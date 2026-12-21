@@ -1473,6 +1473,8 @@ msgstr "Icona del tipus d'activitat"
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_add_student_popup
 #: code:addons/ems/static/src/js/backend/record_cards_field.js:0
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Add"
 msgstr "Afegir"
 
@@ -2426,6 +2428,8 @@ msgstr "Ambdós"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.attendance_template_sumary_table
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__breakdown_html
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
 msgid "Breakdown"
 msgstr "Desglossament"
 
@@ -2550,6 +2554,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -7053,10 +7058,13 @@ msgid "Limesurvey Usr"
 msgstr "Usuari de LimeSurvey"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_order_form_inherit_ems_enrollment
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__url model:ir.model.fields,field_description:ems.field_ems_quality_link__url model:ir.model.fields,field_description:ems.field_ems_quality_procedure__url model:ir.model.fields,field_description:ems.field_ems_quality_process__url
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_document_wizard__link
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__link_url
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__url
+#: code:addons/ems/models/erasmus/quality.py:0
 msgid "Link"
 msgstr "Enllaç"
 
@@ -10847,6 +10855,7 @@ msgstr "Franja horària"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__name
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__name
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
 msgid "Title"
 msgstr "Títol"
 
@@ -20420,6 +20429,7 @@ msgstr "<i class=\"fa fa-address-card me-1\"/>Actualitza les dades de contacte"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__review_state
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Review"
 msgstr "Revisa"
 
@@ -20860,9 +20870,11 @@ msgid "Pass your tag"
 msgstr "Passeu la targeta"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__line_ids model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_form
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_close_wizard__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/erasmus/quality_panel.py:0
 msgid "People"
 msgstr "Persones"
 
@@ -23159,10 +23171,14 @@ msgid "Processes"
 msgstr "Processos"
 
 #. module: ems
+#. odoo-python
 #: model:ir.module.category,name:ems.category_quality
 #: model:ir.ui.menu,name:ems.menu_quality
 #: model:ir.ui.menu,name:ems.menu_erasmus_section_quality
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+#: model:ir.actions.act_window,name:ems.action_erasmus_quality_panel
+#: model:ir.actions.server,name:ems.action_erasmus_quality_panel_open
+#: code:addons/ems/models/erasmus/quality_panel.py:0
 msgid "Quality"
 msgstr "Qualitat"
 
@@ -32026,7 +32042,9 @@ msgid "No serious sanction"
 msgstr "Sense sancions greus"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__sanction_check__not_met
+#: code:addons/ems/models/erasmus/quality_panel.py:0
 msgid "Not met"
 msgstr "No compleix"
 
@@ -43413,18 +43431,6 @@ msgstr "Sol·licitants (congelat)"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "By host entity"
-msgstr "Per entitat d'acollida"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "By participant type"
-msgstr "Per tipus de participant"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_satisfaction
 msgid "Choose a score from 1 to 10."
 msgstr "Tria una puntuació de l'1 al 10."
@@ -43533,6 +43539,7 @@ msgstr "Participant de grup"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_form
 #: code:addons/ems/models/erasmus/project_path.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Improvement"
 msgstr "Millora"
 
@@ -43554,6 +43561,7 @@ msgstr ""
 #: model:ir.ui.menu,name:ems.menu_erasmus_quality_panel
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__cards_html
 msgid "Indicators"
 msgstr "Indicadors"
 
@@ -43594,9 +43602,12 @@ msgid "Mobilities done"
 msgstr "Mobilitats fetes"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality_table
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+#: code:addons/ems/static/src/xml/backend/target_line_field.xml:0
 msgid "No data yet."
 msgstr "Encara no hi ha dades."
 
@@ -43665,14 +43676,6 @@ msgid "Participant type"
 msgstr "Tipus de participant"
 
 #. module: ems
-#. odoo-python
-#: model:ir.actions.act_window,name:ems.action_erasmus_quality_panel
-#: code:addons/ems/models/erasmus/quality.py:0
-#: model:ir.actions.server,name:ems.action_erasmus_quality_panel_open
-msgid "Quality indicators"
-msgstr "Indicadors de qualitat"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_satisfaction__reminder_count
 msgid "Reminders sent"
 msgstr "Recordatoris enviats"
@@ -43693,14 +43696,10 @@ msgstr "Satisfacció"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__satisfaction_chart
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Satisfaction (1-10)"
 msgstr "Satisfacció (1-10)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__breakdown_html
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
-msgid "Satisfaction breakdown"
-msgstr "Desglossament de la satisfacció"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__satisfaction_ids
@@ -43718,6 +43717,8 @@ msgstr "Enquesta de satisfacció"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__satisfaction_ids
 #: model:ir.ui.menu,name:ems.menu_erasmus_satisfaction
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__survey_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Satisfaction surveys"
 msgstr "Enquestes de satisfacció"
 
@@ -43948,6 +43949,7 @@ msgstr "Documentació completa"
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model:ir.actions.act_window,name:ems.action_erasmus_diffusion
 #: model:ir.ui.menu,name:ems.menu_erasmus_diffusion
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__diffusion_ids
 msgid "Diffusion actions"
 msgstr "Accions de difusió"
 
@@ -43999,22 +44001,6 @@ msgstr "Grup de treball de l'equip Erasmus+"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_diffusion__channel__event
 msgid "Event"
 msgstr "Esdeveniment"
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_erasmus_diffusion
-msgid ""
-"Every Erasmus+ email EMS sends to whoever can apply is recorded here by "
-"itself. Add the rest by hand: information sessions, ErasmusDays, the "
-"website, social media."
-msgstr ""
-"Cada correu Erasmus+ que EMS envia a qui s'hi pot presentar queda registrat "
-"aquí automàticament. Afegeix la resta a mà: sessions informatives, "
-"ErasmusDays, el web, les xarxes socials."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
-msgid "Every course and call.<br/>"
-msgstr "Tots els cursos i convocatòries.<br/>"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_quality_history__student_target
@@ -44111,11 +44097,6 @@ msgid "Press"
 msgstr "Premsa"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
-msgid "Print the quality report (PDF)"
-msgstr "Imprimir l'informe de qualitat (PDF)"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/quality.py:0
 msgid "Quality report"
@@ -44128,12 +44109,6 @@ msgid "Recorded by EMS"
 msgstr "Registrada per EMS"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/quality.py:0
-msgid "Reminder before the call closes"
-msgstr "Recordatori abans del tancament de la convocatòria"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
 msgid "Response rate: surveys answered out of the stays over."
 msgstr "Taxa de resposta: enquestes respostes sobre les estades acabades."
@@ -44144,12 +44119,16 @@ msgid "Satisfaction (average)"
 msgstr "Satisfacció (mitjana)"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+#: code:addons/ems/models/erasmus/quality_panel.py:0
 msgid "Satisfaction by host entity"
 msgstr "Satisfacció per entitat d'acollida"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+#: code:addons/ems/models/erasmus/quality_panel.py:0
 msgid "Satisfaction by participant type"
 msgstr "Satisfacció per tipus de participant"
 
@@ -44177,33 +44156,10 @@ msgid "Staff applicants"
 msgstr "Prof. sol·licitants"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
-msgid ""
-"Staff interest: teachers who applied out of the teachers of the FP levels "
-"plus the Direction that validates, frozen the same way."
-msgstr ""
-"Interès del professorat: professorat que ha presentat sol·licitud sobre el "
-"professorat dels nivells d'FP més la direcció que valida, congelat de la "
-"mateixa manera."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_history__student_applicants
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_history_list
 msgid "Student applicants"
 msgstr "Alumnat sol·licitant"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
-msgid ""
-"Student interest: students who applied to the call (submitted applications) "
-"out of every student who could apply (the call's levels: intermediate, "
-"higher and specialisation courses), frozen when the definitive resolution is"
-" published. Target: more than 5 %."
-msgstr ""
-"Interès de l'alumnat: alumnat que ha presentat sol·licitud a la convocatòria"
-" sobre tot l'alumnat que s'hi podia presentar (els nivells de la "
-"convocatòria: grau mitjà, grau superior i cursos d'especialització), "
-"congelat quan es publica la resolució definitiva. Objectiu: més del 5 %."
 
 #. module: ems
 #. odoo-python
@@ -51151,30 +51107,6 @@ msgid "The project's agreements, reports and dissemination. Each participant's d
 msgstr "Convenis, informes i difusió del projecte. Els documents de cada participant ja són al seu expedient."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "Students who applied out of every student of the call's levels: counted at the moment while the call is open, and frozen when its definitive resolution is published, so that it no longer changes. Filtered by project: the calls of its mobilities."
-msgstr "Alumnat que ha sol·licitat sobre tot l'alumnat dels nivells de la convocatòria: es compta en el moment mentre la convocatòria és oberta, i es congela en publicar-ne la resolució definitiva, de manera que ja no canvia. Filtrat per projecte: les convocatòries de les seves mobilitats."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "Teachers who applied out of the FP teachers and the Direction that validates: counted at the moment while the call is open, and frozen when its definitive resolution is published, so that it no longer changes. Filtered by project: the calls of its mobilities."
-msgstr "Docents que han sol·licitat sobre el professorat de FP i la Direcció que valida: es compta en el moment mentre la convocatòria és oberta, i es congela en publicar-ne la resolució definitiva, de manera que ja no canvia. Filtrat per projecte: les convocatòries de les seves mobilitats."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "Average of the participants' scores, from 1 to 10."
-msgstr "Mitjana de les puntuacions dels participants, de l'1 al 10."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "Surveys answered out of the stays over."
-msgstr "Enquestes respostes sobre les estades acabades."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_commitment_letter
 msgid "Read the letter"
 msgstr "Llegeix la carta"
@@ -51591,17 +51523,6 @@ msgid "Interviews to score"
 msgstr "Entrevistes per puntuar"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__low_note
-msgid "Low scores note"
-msgstr "Nota de puntuacions baixes"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/satisfaction.py:0
-msgid "Low scores: %(count)s, %(open)s without an improvement action"
-msgstr "Puntuacions baixes: %(count)s, %(open)s sense acció de millora"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_form
 msgid "Not for any participant? Register it as a project expense: a service paid by the centre is deducted from someone's grant."
 msgstr "No és de cap participant? Registra-la com a despesa del projecte: un servei pagat pel centre es descompta de la beca d'algú."
@@ -51788,12 +51709,6 @@ msgstr "Estimada en part"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_claim__outcome__dismissed
 msgid "Dismissed"
 msgstr "Desestimada"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/quality.py:0
-msgid "Diffusion actions of the course (the call notices EMS sends, and those the team adds): the Mobilitat FP network asks for at least %s a year. Choose a course to see them."
-msgstr "Accions de difusió del curs (els avisos de convocatòria que envia l'EMS i les que afegeix l'equip): la xarxa Mobilitat FP en demana com a mínim %s l'any. Tria un curs per veure-les."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__concreteness__0
@@ -63930,6 +63845,7 @@ msgstr "Només la pot ajornar qui té la tasca o l'equip Erasmus+."
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Open it"
 msgstr "Obre"
 
@@ -66142,6 +66058,7 @@ msgstr "Retornat al SEPIE"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "How is it calculated?"
 msgstr "Com es calcula?"
 
@@ -67865,3 +67782,358 @@ msgstr "Falta %s: 1 pla"
 #: code:addons/ems/models/erasmus/plan_rating.py:0
 msgid "Waiting for %(person)s: %(count)s plans"
 msgstr "Falta %(person)s: %(count)s plans"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(answered)s of %(total)s answered"
+msgstr "%(answered)s de %(total)s respostes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(answered)s of %(total)s participants have answered."
+msgstr "Han respost %(answered)s de %(total)s participants."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(count)s applicants out of %(target)s students (manual load)."
+msgstr "%(count)s sol·licitants de %(target)s alumnes (càrrega manual)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(count)s of %(target)s students: %(individual)s individual and %(group)s group (%(both)s in both)."
+msgstr "%(count)s de %(target)s alumnes: %(individual)s individuals i %(group)s de grup (%(both)s en totes dues)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(count)s of %(target)s students: %(individual)s individual and %(group)s group."
+msgstr "%(count)s de %(target)s alumnes: %(individual)s individuals i %(group)s de grup."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(count)s of the %(target)s a year the Mobilitat FP network asks for"
+msgstr "%(count)s de les %(target)s l'any que demana la xarxa Mobilitat FP"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%(count)s students admitted out of %(target)s (manual load)."
+msgstr "%(count)s alumnes admesos de %(target)s (càrrega manual)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%s answers (manual load)."
+msgstr "%s respostes (càrrega manual)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "%s low scores without improvement"
+msgstr "%s puntuacions baixes sense millora"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "1 low score without improvement"
+msgstr "1 puntuació baixa sense millora"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+msgid "<strong>Course</strong>:"
+msgstr "<strong>Curs</strong>:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "<strong>Earlier courses:</strong> the ones marked \"manual load\" come from the coordination's own records."
+msgstr "<strong>Cursos anteriors:</strong> els marcats com a «càrrega manual» surten dels registres de la coordinació."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "<strong>Satisfaction:</strong> the average of the centre's survey, which each participant answers when the stay is over."
+msgstr "<strong>Satisfacció:</strong> la mitjana de l'enquesta del centre, que cada participant respon quan acaba l'estada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "<strong>Student interest:</strong> the students who applied for a grant, individual or of a group, out of every student enrolled in CFGM, CFGS or the specialisation master. Each student counts once, and who withdraws later still counts. The total of students is kept when the course's first definitive resolution is published."
+msgstr "<strong>Interès de l'alumnat:</strong> els alumnes que han demanat una beca, individual o de grup, entre tots els alumnes matriculats a CFGM, CFGS o curs d'especialització. Cada alumne compta una vegada, i qui renuncia després també compta. El total d'alumnes es desa quan es publica la primera resolució definitiva del curs."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Add a news item"
+msgstr "Afegir una notícia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "Breakdown and filters"
+msgstr "Desglossament i filtres"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__criterion_note
+msgid "Change of criterion"
+msgstr "Canvi de criteri"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_list
+msgid "Counts"
+msgstr "Compta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__is_counted
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_search
+msgid "Counts for the target"
+msgstr "Compta per a l'objectiu"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "Diffusion"
+msgstr "Difusió"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__diffusion_note
+msgid "Diffusion of the course"
+msgstr "Difusió del curs"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
+msgid "EMS could not read the page: type in the title and the date."
+msgstr "EMS no ha pogut llegir la pàgina: escriu el títol i la data."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_quality_history__interest_criterion
+msgid "EMS counts everyone who applied, group mobilities included. The evolution is not joined between courses counted differently."
+msgstr "EMS compta tothom qui ho ha demanat, també a les mobilitats de grup. L'evolució no s'uneix entre cursos comptats de manera diferent."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course__erasmus_target_count
+msgid "Erasmus+ target students (frozen)"
+msgstr "Alumnat destinatari Erasmus+ (congelat)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course__erasmus_target_date
+msgid "Erasmus+ target students frozen on"
+msgstr "Alumnat destinatari Erasmus+ congelat el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+msgid "Every call, project and participant."
+msgstr "Totes les convocatòries, projectes i participants."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+msgid "Every course.<br/>"
+msgstr "Tots els cursos.<br/>"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_quality_history__interest_criterion__applicants
+msgid "Everyone who applied"
+msgstr "Tothom qui ho ha demanat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Interest and answers"
+msgstr "Interès i respostes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+msgid "Interest of a call: its applicants out of whoever could apply to it, kept when its definitive resolution is published. Staff: the teachers of the FP levels plus the Direction that validates."
+msgstr "Interès d'una convocatòria: els seus sol·licitants entre tothom qui s'hi podia presentar, desat quan se'n publica la resolució definitiva. Personal: el professorat dels nivells d'FP més la direcció que valida."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__applied_level_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_applied_level__applied_level_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__applied_level_id
+msgid "Level when applying"
+msgstr "Nivell quan ho va demanar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__url_key
+msgid "Link compared"
+msgstr "Enllaç comparat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__news_url
+msgid "Link of the news"
+msgstr "Enllaç de la notícia"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__low_note
+msgid "Low scores without improvement"
+msgstr "Puntuacions baixes sense millora"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_diffusion__is_counted
+msgid "News, social media, sessions, events, press and the notice of each call's opening. Other emails, no."
+msgstr "Notícies, xarxes socials, sessions, actes, premsa i l'avís d'obertura de cada convocatòria. Els altres correus, no."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "No data yet"
+msgstr "Encara no hi ha dades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "No stay is over yet."
+msgstr "Encara no ha acabat cap estada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Nobody has applied yet."
+msgstr "Encara no ho ha demanat ningú."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__is_opening
+msgid "Notice of a call's opening"
+msgstr "Avís d'obertura d'una convocatòria"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "Paste the link of a news item"
+msgstr "Enganxa l'enllaç d'una notícia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Paste the link of the news first."
+msgstr "Enganxa primer l'enllaç de la notícia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality.py:0
+msgid "Paste the whole link of a public page (https://...): internal addresses are not read."
+msgstr "Enganxa l'enllaç sencer d'una pàgina pública (https://...): les adreces internes no es llegeixen."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "Quality report (PDF)"
+msgstr "Informe de qualitat (PDF)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
+msgid "Read from the page: check them before adding it."
+msgstr "Llegits de la pàgina: comprova'ls abans d'afegir-la."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "See every action"
+msgstr "Veure totes les accions"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "See every survey"
+msgstr "Veure totes les enquestes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "See it"
+msgstr "Veure"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "See the figures in a table"
+msgstr "Veure les xifres en una taula"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__interest_chart
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "Student interest (%)"
+msgstr "Interès de l'alumnat (%)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+msgid "Student interest: the students who applied for a grant, individual (a submitted application) or of a group (an enrolment), out of every student enrolled in CFGM, CFGS or the specialisation master. Each student counts once, also with several applications, and who withdrew or renounced later still counts. The total of students is kept when the course's first definitive resolution is published. Target: more than 5 %."
+msgstr "Interès de l'alumnat: els alumnes que han demanat una beca, individual (una sol·licitud presentada) o de grup (una inscripció), entre tots els alumnes matriculats a CFGM, CFGS o curs d'especialització. Cada alumne compta una vegada, encara que tingui diverses sol·licituds, i qui es va retirar o va renunciar després també compta. El total d'alumnes es desa quan es publica la primera resolució definitiva del curs. Objectiu: més del 5 %."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_history__interest_criterion
+msgid "Students counted"
+msgstr "Alumnat comptat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__survey_note
+msgid "Surveys answered"
+msgstr "Enquestes respostes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Target: %s"
+msgstr "Objectiu: %s"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_diffusion__url
+msgid "The address of the news or the post."
+msgstr "L'adreça de la notícia o de la publicació."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_quality_history__interest_criterion__admitted
+msgid "The admitted ones"
+msgstr "Els admesos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "The filters only change this block; the figures above are the whole course's."
+msgstr "Els filtres només canvien aquest bloc; les xifres de dalt són de tot el curs."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "The news, the social media, the sessions, the events, the press and the notice of each call's opening count. The reminders do not. The list goes in the Mobilitat FP evidence (ZIP)."
+msgstr "Compten les notícies, les xarxes socials, les sessions, els actes, la premsa i l'avís d'obertura de cada convocatòria. Els recordatoris, no. La llista va dins de les evidències Mobilitat FP (ZIP)."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_diffusion
+msgid "The notice of each call's opening is recorded here by itself. Add the rest: the news, information sessions, ErasmusDays, social media."
+msgstr "L'avís d'obertura de cada convocatòria es registra aquí tot sol. Afegeix-hi la resta: les notícies, les sessions informatives, els ErasmusDays, les xarxes socials."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_application__applied_level_id
+#: model:ir.model.fields,help:ems.field_ems_erasmus_applied_level__applied_level_id
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_registration__applied_level_id
+msgid "The student's level then: moving on to another one, or leaving, never changes the interest of that course."
+msgstr "El nivell de l'alumne en aquell moment: canviar de nivell o marxar no canvia mai l'interès d'aquell curs."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality.py:0
+#: model:ir.model.constraint,message:ems.constraint_ems_erasmus_diffusion_link_unique
+msgid "This link is already among the diffusion actions of the course."
+msgstr "Aquest enllaç ja és entre les accions de difusió del curs."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Up to %(last)s the students admitted were counted. From %(first)s, everyone who applied, group mobilities included."
+msgstr "Fins al %(last)s es comptaven els alumnes admesos. Des del %(first)s, tothom qui ho ha demanat, també a les mobilitats de grup."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "Where it comes from"
+msgstr "D'on surt"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_form
+msgid "https://..."
+msgstr "https://..."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/quality_panel.py:0
+msgid "more than %s"
+msgstr "més de %s"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_applied_level
+msgid "Erasmus+: level of the student when applying"
+msgstr "Erasmus+: nivell de l'alumne en demanar-ho"

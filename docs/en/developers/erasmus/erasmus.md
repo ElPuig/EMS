@@ -277,8 +277,8 @@ level (conduct warnings rule nobody out); staff, the internal users of the teach
   (`staff_backend.py`) opens it in the staff's own form for whoever can apply and doesn't manage
   the calls.
 
-Every notice and reminder sent is also recorded as a diffusion action (`quality.py`, channel
-"Email from EMS", which covers the daily summary too).
+The first notice of each call is also recorded as a diffusion action (`quality.py`, channel
+"Email from EMS", which covers the daily summary too); the reminder is not.
 
 ## Application states
 
@@ -665,7 +665,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 | *Mobilities* | Individual mobilities, Group mobilities | Team, Head of Studies / Director |
 | *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |
 | *Payments* | Grant payments, Services paid by the centre, Project expenses: every project's, the ones the Secretary pays | Secretary |
-| *Quality* | Indicators, Satisfaction surveys, Low scores, Diffusion actions | Team |
+| *Quality* | An entry of its own (`action_erasmus_quality_panel_open`, see [Quality](quality.md)): the surveys, the low scores and the diffusion actions open from its screen | Team |
 | *My participation* | Interviews to score, Plans to rate, My group mobilities, Staff calls, My applications, My mobilities | Teachers |
 | *Configuration* | Host entities, Organisational support rates, Earlier course indicators | Team |
 
@@ -2064,7 +2064,7 @@ flowchart LR
 - **Economy:** the comparison pivot opens with three measures (grant, committed, available); the
   expense lists show one amount, `counted_amount`, titled *Amount* (`amount` is optional, *Amount
   entered*). The economic panel and the project list both call `kind` *Kind*.
-- **Quality:** `ems.erasmus.satisfaction` has no pivot view: the quality panel's satisfaction
+- **Quality:** `ems.erasmus.satisfaction` has no pivot view: the quality screen's satisfaction
   breakdown gives the same means.
 - **Configuration:** *Host entities* has its own list and search view (no student-group search
   panel): name, country, city, OID and `res.partner.erasmus_mobility_count` (non-stored, one
@@ -2122,8 +2122,8 @@ flowchart LR
   document".
 - Help where a field was blank: placeholders on the call's `description` and the group's
   `programme`; a line over the project's documents, with `record_complete_count` as a native
-  `progressbar` (`max_value: record_count`); the quality panel's indicators explain themselves on
-  hover (`title` built in `_compute_panel`; the PDF keeps the full text). A group participant shows
+  `progressbar` (`max_value: record_count`); the quality screen explains its
+  figures under each one and in a folded block (the PDF keeps the full text). A group participant shows
   only its name inside its group (`ems_participant_name_only`, a `depends_context` on the display name,
   passed through the follow-up's `log_ids` context).
 - The portal's breadcrumb bar (`portal.portal_breadcrumbs`, inherited by `portal_erasmus_breadcrumbs`)

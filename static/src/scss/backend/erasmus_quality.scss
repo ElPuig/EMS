@@ -1,0 +1,189 @@
+// Issue #1044: the quality screen, with the look of the mobility forms (erasmus_path.scss: the sheet, the
+// cards, the folded blocks) and what only this screen has.
+.o_ems_erasmus_quality {
+    .o_ems_quality_head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 auto 0 0;
+        }
+
+        .o_field_widget {
+            width: auto;
+            margin: 0;
+        }
+
+        select.o_input {
+            min-height: 44px;
+            padding: 0 36px 0 14px;
+            border: 1px solid $ems-ep-line;
+            border-radius: 10px;
+            background-color: #fff;
+            color: $ems-ep-blue;
+            font-weight: 600;
+        }
+    }
+
+    .o_ems_quality_cards {
+        display: grid !important;
+        width: 100%;
+        margin-bottom: 16px;
+
+        > div, > .o_readonly {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .o_ems_money_number {
+            font-size: 2.6rem;
+        }
+    }
+
+    .o_ems_quality_empty {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: $ems-ep-muted;
+        margin: 10px 0;
+    }
+
+    .o_ems_quality_goal {
+        color: $ems-ep-muted;
+        margin-bottom: 10px;
+    }
+
+    .o_ems_quality_badge {
+        display: inline-block;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 4px 10px;
+
+        &.o_ems_quality_met {
+            background: $ems-ep-done;
+            color: $ems-ep-done-ink;
+        }
+
+        &.o_ems_quality_not_met {
+            background: #fdecea;
+            color: #a32419;
+        }
+    }
+
+    .o_ems_quality_evolution {
+        margin-bottom: 12px;
+
+        > h2 {
+            font-size: 1.15rem;
+            color: $ems-ep-ink;
+        }
+
+        h3 {
+            font-size: 0.95rem;
+            margin: 12px 0 4px;
+        }
+    }
+
+    .o_ems_quality_charts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+    }
+
+    .o_ems_target_line_canvas {
+        position: relative;
+        height: 190px;
+    }
+
+    .o_ems_target_line_legend {
+        color: $ems-ep-muted;
+        font-size: 0.85rem;
+
+        i {
+            display: inline-block;
+            width: 24px;
+            border-top: 2px dashed $ems-ep-muted;
+            vertical-align: middle;
+        }
+    }
+
+    .o_ems_quality_table {
+        margin-top: 12px;
+
+        > summary {
+            color: $ems-ep-blue;
+            cursor: pointer;
+        }
+    }
+
+    // One discreet line: this screen is read, its work is in "Pendent".
+    .o_ems_quality_low {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 24px;
+        margin-bottom: 12px;
+
+        .o_field_widget {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-link {
+            font-weight: 700;
+            padding: 4px;
+        }
+    }
+
+    .o_ems_quality_count, .o_ems_quality_count span {
+        display: inline !important;
+        color: $ems-ep-muted;
+        font-weight: 400;
+    }
+
+    .o_ems_quality_count::before {
+        content: "· ";
+    }
+
+    .o_ems_quality_add {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0;
+
+        .o_field_widget {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+
+        .btn {
+            white-space: nowrap;
+        }
+    }
+
+    // ems.css keeps every button column at 32px, for icons; these buttons carry a text.
+    .o_ems_path_fold th.o_list_button {
+        width: 84px !important;
+        max-width: 84px !important;
+    }
+
+    .o_ems_quality_breakdown > .o_ems_money_why {
+        margin: 8px 0 12px;
+    }
+
+    .o_ems_erasmus_quality_table {
+        td:not(:first-child), th:not(:first-child) {
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .o_ems_quality_cards > div, .o_ems_quality_cards > .o_readonly, .o_ems_quality_charts {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

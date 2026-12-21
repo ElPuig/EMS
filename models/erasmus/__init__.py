@@ -23,7 +23,8 @@ from . import attachment, binary
 # electronic_signature after document_review: it signs the documents' signature lines through sign_oca.
 from . import electronic_signature
 from . import history, ir_actions_server, ir_http
-from . import satisfaction, quality
+# quality_panel last: it shows the figures of the three before it (issue #1044).
+from . import satisfaction, student_interest, quality, quality_panel
 # The backend screens of staff calls, after every model they extend.
 from . import staff_backend, staff_wizards
 from . import mobility_wizards

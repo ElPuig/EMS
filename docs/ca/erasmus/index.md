@@ -20,7 +20,7 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 | [La convocatòria del personal](staff-call.md) | La convocatòria per al personal de formació professional: la comissió que valora els plans de mobilitat, els criteris del personal, una sola classificació per a tota la convocatòria i les places |
 | [Preparar les mobilitats](mobility-preparation.md) | El camí de cada mobilitat pas a pas, els projectes del centre, destinacions triades per torns, destinacions pròpies, entitats d'acollida, documents amb qui els signa i els terminis, la carta de compromís signada a l'EMS, la signatura electrònica dels convenis, la llista de passos, les devolucions i el tancament de cada mobilitat |
 | [Mobilitats de grup](group-mobilities.md) | Crear una mobilitat de grup i el seu camí pas a pas, la inscripció de l'alumnat des del portal, la classificació, l'aprovació de la selecció, les renúncies, els expedients i el tancament |
-| [Qualitat Erasmus+](quality.md) | Els indicadors d'interès i de satisfacció, l'enquesta de satisfacció dels participants, les puntuacions baixes i les seves accions de millora |
+| [Qualitat Erasmus+](quality.md) | Els indicadors d'interès i de satisfacció, l'enquesta de satisfacció dels participants, les puntuacions baixes i les seves accions de millora, i les accions de difusió |
 | [Gestió econòmica dels projectes](economy.md) | El camí de cada projecte fins al tancament, les seves xifres, la subvenció de cada projecte, les transferències del SEPIE, els compromisos i els pagaments, els serveis pagats pel centre, les despeses del projecte, el suport organitzatiu i l'exportació a Excel |
 
 ---
@@ -34,7 +34,7 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 | **Mobilitats** | Mobilitats individuals i Mobilitats de grup |
 | **Projectes** | Els projectes Erasmus+ del centre amb les xifres econòmiques i la comparació per convocatòria |
 | **Pagaments** | Només per a la Secretaria: Pagaments de beques, Serveis pagats pel centre i Despeses del projecte |
-| **Qualitat** | Indicadors, Enquestes de satisfacció, Puntuacions baixes i Accions de difusió |
+| **Qualitat** | Una sola pantalla: els dos indicadors, la seva evolució, les enquestes, les accions de difusió i l'informe |
 | **La meva participació** | El que fas com a participant: vegeu el paràgraf següent |
 | **Configuració** | Entitats d'acollida, Tarifes de suport organitzatiu i Indicadors de cursos anteriors |
 

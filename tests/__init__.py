@@ -350,6 +350,7 @@ from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
 from . import test_erasmus_pending_tour
 from . import test_docs_screenshots_erasmus_pending
+from . import test_docs_screenshots_erasmus_quality
 from . import test_docs_screenshots_erasmus_paths
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
@@ -437,7 +438,8 @@ from . import test_erasmus_polish_menus
 from . import test_erasmus_polish_grant_names
 from . import test_erasmus_polish_economy_services
 from . import test_erasmus_polish_actions_tour
-from . import test_erasmus_polish_quality_dashboard
+from . import test_erasmus_quality
+from . import test_erasmus_quality_tour
 from . import test_portal_shared_email, test_student_family_email, test_portal_email_change
 from . import test_file_compression
 from . import test_in_use_guard

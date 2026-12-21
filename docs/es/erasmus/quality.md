@@ -4,20 +4,20 @@
 
 # Calidad Erasmus+
 
-El menú **Erasmus+ › Calidad** reúne los dos indicadores del sistema de calidad Erasmus+ (ISO 9001)
-y de la memoria de la red Mobilitat FP: el **interés** y la **satisfacción**.
+El menú **Erasmus+ › Calidad** abre una sola pantalla con los dos indicadores del sistema de calidad Erasmus+ (ISO 9001)
+y de la memoria de la red Mobilitat FP: el **interés del alumnado** y la **satisfacción**.
 
 ## Los indicadores
 
 | Indicador | Cómo se calcula | Objetivo |
 |-----------|-----------------|----------|
-| Interés del alumnado | Alumnado que ha presentado solicitud a la convocatoria / todo el alumnado que se podía presentar (grado medio, grado superior y cursos de especialización) | más del 5 % |
-| Interés del profesorado | Profesorado que ha presentado solicitud / todo el profesorado de los ciclos de FP, más la directora y el jefe de estudios de FP | - |
+| Interés del alumnado | Alumnado que ha pedido una beca, individual (solicitud presentada) o de grupo (inscripción) / todo el alumnado matriculado en grado medio, grado superior y el máster de especialización | más del 5 % |
 | Satisfacción | Media de las puntuaciones de los participantes, del 1 al 10 | más de 8,5 |
-| Tasa de respuesta | Encuestas respondidas / estancias terminadas | - |
-| Acciones de difusión | Acciones de difusión del curso (solo con un curso elegido) | como mínimo 10 |
 
-Mientras una convocatoria está abierta, su interés se cuenta en el momento de abrir el panel. Cuando se publica su resolución definitiva, la cifra se congela: quien entra en el centro o se va después no la cambia. La satisfacción y la tasa de respuesta siempre se cuentan en el momento (una encuesta respondida ya no cambia).
+- **Cada alumno cuenta una sola vez**, aunque se presente a dos convocatorias o a una convocatoria y a una movilidad de grupo.
+- Quien renuncia a la beca o se retira del grupo también cuenta: la había pedido. Un participante añadido a mano, sin inscripción, no cuenta.
+- El total de alumnado se guarda cuando se publica la primera resolución definitiva del curso, de una convocatoria o de un grupo: quien entra en el centro o se va después no cambia la cifra.
+- Hasta el curso 2025-2026 se contaban los alumnos *admitidos*. A partir de 2026-2027, todos los que lo han pedido, también en las movilidades de grupo.
 
 ## La encuesta de satisfacción
 
@@ -33,19 +33,37 @@ satisfacción con tu experiencia de movilidad Erasmus+?»*, del 1 al 10, con un 
 Una movilidad no se puede cerrar hasta que la encuesta está respondida. Si un participante no
 responde de ninguna manera, la **coordinación** abre la encuesta (desde la movilidad, *Encuesta de satisfacción › Abrir*), escribe el motivo en el apartado *Sin respuesta* y después pulsa **Cerrar sin respuesta** (no pide confirmación; sin motivo, EMS lo pide). El resto del equipo puede abrir la encuesta, pero no cerrarla.
 
-## Pantalla de indicadores
+## La pantalla de Calidad
 
-**Erasmus+ › Calidad › Indicadores** (el panel se titula *Indicadores de calidad*) se abre con el curso actual; vacíalo para ver todos los cursos. Muestra las cifras para los filtros que elijas (curso,
-convocatoria, proyecto, tipo de participante, ciclo, entidad de acogida), en cuatro pestañas: los
-indicadores (columnas *Indicador*, *Valor*, *Objetivo*, *Cumple* en verde o rojo, y *Respuestas*: cuántas personas cuenta la cifra), la satisfacción por tipo de participante y por entidad de acogida, el
-recorrido de cada convocatoria desde las solicitudes hasta las movilidades realizadas, y la
-evolución curso a curso. No muestra nunca el nombre de nadie. Al pasar el ratón por el icono (i) de cada indicador, una línea explica cómo se calcula; el informe en PDF lo explica entero. Las cifras se redondean hacia arriba a partir de la mitad, a un decimal (81,25 % se muestra 81,3 %). Filtradas por proyecto, las cifras de interés son las de las convocatorias de sus movilidades, compartidas con cualquier otro proyecto de las mismas convocatorias.
+![Pantalla de Calidad](../../assets/erasmus/qualitat-pantalla.png)
+
+Se abre con el curso actual. Para ver otro, elígelo arriba a la derecha.
+
+1. **Los dos indicadores:** la cifra, el objetivo, si se cumple (**Cumple** o **No cumple**) y de dónde sale la cifra. Si el curso todavía no tiene datos, dice **Todavía no hay datos**.
+2. **Evolución por curso:** un gráfico por indicador, con el objetivo en línea discontinua. La línea del interés se corta donde cambia la manera de contar, y una nota lo explica. **Ver las cifras en una tabla** muestra las mismas cifras escritas, y también el interés del profesorado.
+3. **Puntuaciones bajas sin mejora:** una línea que solo sale si las hay. **Revisar** las abre.
+4. **El resto, plegado:** las encuestas, la difusión, el desglose y la explicación del cálculo. Haz clic en un título para abrirlo.
+
+### Desglose y filtros
+
+![Desglose y filtros](../../assets/erasmus/qualitat-desglossament.png)
+
+Filtra por convocatoria, proyecto, tipo de participante, ciclo o entidad de acogida. **Los filtros solo cambian este bloque**: las cifras de arriba son siempre las de todo el curso. Encontrarás:
+
+- El interés de cada convocatoria de profesorado, y el de la convocatoria de alumnado o el proyecto que elijas. El interés del profesorado se cuenta sobre todo el profesorado de los ciclos de FP, más la directora y el jefe de estudios de FP.
+- La tasa de respuesta: encuestas respondidas / estancias terminadas.
+- La satisfacción por tipo de participante y por entidad de acogida.
+- El recorrido de cada convocatoria, desde las solicitudes hasta las movilidades realizadas.
+
+El interés de un proyecto es el de las convocatorias de sus movilidades, compartidas con cualquier otro proyecto de las mismas convocatorias. Las cifras se redondean a un decimal, hacia arriba a partir de la mitad (81,25 % se muestra 81,3 %).
 
 ## Respuestas y acciones de mejora
 
-**Erasmus+ › Calidad › Encuestas de satisfacción** lista las respuestas. Todo el equipo Erasmus+ (la coordinación y el técnico de movilidad) ve la puntuación, los comentarios y quién ha respondido, con su movilidad; nadie más. Las dos listas usan cabeceras cortas (*Tipo*, *Acción*, *Seguimiento*); el nombre entero aparece al pasar el ratón. El curso, la entidad de acogida y el comentario están en el menú de columnas, a la derecha de las cabeceras, para que quepan la convocatoria, el participante y el ciclo.
+![Encuestas de satisfacción del curso](../../assets/erasmus/qualitat-enquestes.png)
 
-**Puntuaciones bajas** lista todas las respuestas de 6 o menos con lo que no ha funcionado. El panel de calidad dice cuántas hay debajo de los indicadores (*Puntuaciones bajas: 2, 1 sin acción de mejora*): haz clic para abrirlas, primero las que no tienen acción. Abre una
+El bloque **Encuestas de satisfacción** lista las del curso, con las puntuaciones de 6 o menos en rojo. **Abrir** muestra la encuesta, y **Ver todas las encuestas** abre la lista entera, con sus filtros. Todo el equipo Erasmus+ (la coordinación y el técnico de movilidad) ve la puntuación, los comentarios y quién ha respondido; nadie más.
+
+Cuando hay puntuaciones de 6 o menos sin acción de mejora, la pantalla lo dice debajo de la evolución. Pulsa **Revisar**, abre una
 y elige **Acciones › Crear una acción de mejora**: EMS la crea en la aplicación **Calidad**, sin el
 nombre del participante, y la sigues allí como cualquier otra acción. Es la evidencia que pide la
 auditoría ISO. Un miembro del equipo que no es docente no puede abrir las acciones de Calidad: EMS
@@ -53,16 +71,16 @@ le dice que se ha creado, y la gestiona la comisión de calidad. En la encuesta,
 
 ## Informe de calidad y evidencias de Mobilitat FP
 
-Desde **Indicadores**, el menú **Acciones** ofrece:
+En la pantalla de Calidad, el menú **Acciones** ofrece:
 
-- **Imprimir el informe de calidad (PDF)**: las cifras para los filtros elegidos, las acciones de
+- **Informe de calidad (PDF)**: los dos indicadores del curso, la evolución, el desglose con los filtros elegidos, las acciones de
   mejora, cómo se calcula cada cifra y la fecha. Sin nombres, listo para la auditoría ISO; cada título se queda con su tabla, y el archivo se llama *Erasmus+ quality report - <curso o convocatoria>*. También
   se añade solo a la exportación de cada proyecto, en la carpeta *05 Informe final y auditoría*.
-- **Evidencias Mobilitat FP (ZIP)**, una vez elegido el curso: todo lo que pide la memoria de la
+- **Evidencias Mobilitat FP (ZIP)**, del curso elegido: todo lo que pide la memoria de la
   red, con las mismas carpetas que su Drive: *1-gestio* (las reuniones del equipo Erasmus+),
   *2-documentacio* (las convocatorias con su calendario y sus bases, los totales de cada lista
   publicada y el porcentaje de participantes con la documentación completa), *3-mobilitats* (el
-  informe de calidad) y *4-difusio* (las acciones de difusión con sus evidencias). Súbelo al Drive
+  informe de calidad) y *4-difusio* (las acciones de difusión que cuentan, con su enlace y sus evidencias). Súbelo al Drive
   de la red tal cual: no lleva datos personales (las fechas de la lista de difusión van en formato dd/mm/aaaa). Solo el equipo Erasmus+ y la administración pueden exportarlo.
 
 Para que salgan las reuniones, elige una vez el grupo de trabajo del equipo Erasmus+ en
@@ -70,11 +88,19 @@ Para que salgan las reuniones, elige una vez el grupo de trabajo del equipo Eras
 
 ## Acciones de difusión
 
-**Erasmus+ › Calidad › Acciones de difusión** cuenta para el objetivo de la red (como mínimo 10 al
-año). Cada aviso de convocatoria abierta y cada recordatorio que EMS envía por correo queda
-registrado solo. Añade el resto con **Nuevo**: sesiones informativas, ErasmusDays, la web, las redes
-sociales. Escribe los destinatarios de forma general («alumnado de CFGS»), nunca nombres, y adjunta
-una captura o el cartel si lo tienes. Si no sabes a cuántas personas ha llegado, deja esa cifra vacía.
+![Acciones de difusión del curso](../../assets/erasmus/qualitat-difusio.png)
+
+El bloque **Difusión** dice cuántas acciones lleva el curso de las 10 al año que pide la red Mobilitat FP.
+
+**Para añadir una noticia:** pega su enlace y pulsa **Añadir**. EMS lee la página y propone el título y la fecha: compruébalos antes de guardar. Si no la puede leer, escríbelos tú.
+
+![Añadir una noticia](../../assets/erasmus/qualitat-afegir-noticia.png)
+
+- El enlace tiene que ser de una página pública. El mismo enlace no se puede añadir dos veces en un curso.
+- **Cuentan** las noticias, las redes sociales, las sesiones, los eventos, la prensa y el aviso de apertura de cada convocatoria, que EMS registra solo, una vez por convocatoria.
+- **No cuentan** los recordatorios antes de cerrar una convocatoria ni los otros correos.
+
+Para añadir una acción sin enlace (una sesión, un evento), abre **Ver todas las acciones** y pulsa **Nuevo**. Escribe los destinatarios de forma general («alumnado de CFGS»), nunca nombres, y adjunta una captura o el cartel si lo tienes. Si no sabes a cuántas personas ha llegado, deja esa cifra vacía.
 
 ## Indicadores de cursos anteriores
 
@@ -85,3 +111,5 @@ marcados como *carga manual*. Los cursos 2022-2023 a 2025-2026 ya están.
 Las cabeceras son cortas (*Solic.*, *Dest.*); el nombre entero aparece al pasar el ratón. Las columnas de profesorado (*Prof. solic.*, *Prof. dest.*) están ocultas de entrada: muéstralas desde el menú de columnas, a la derecha de las cabeceras. Quedan vacías cuando no hay dato: una celda vacía y un 0 significan lo mismo, y el panel deja esos cursos en blanco.
 
 Haz clic en una línea para verla entera, con la fuente: la lista oculta la fuente para que se lea bien.
+
+El campo **Alumnado contado** dice cómo se contó cada curso: *Los admitidos* o *Todos los que lo han pedido*. La evolución no une cursos contados de manera distinta. Si consigues cuántos alumnos lo pidieron en uno de esos cursos, cambia la cifra y elige *Todos los que lo han pedido*: la línea se vuelve a unir.

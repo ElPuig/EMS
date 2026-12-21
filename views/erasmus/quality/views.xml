@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <!-- Erasmus+ › Quality: the satisfaction surveys and the indicators panel. The participant's
+        <!-- Erasmus+ › Quality: the screen (issue #1044) and the lists it opens. The participant's
              name (partner_id) is for the Erasmus+ team and the administrator (field groups on the
              model); the reports carry none.
              See docs/en/developers/erasmus/quality.md. -->
@@ -148,68 +148,122 @@
             </field>
         </record>
 
-        <!-- The panel: filters on top, every figure computed on the fly below. -->
+        <!-- Issue #1044: the quality screen. The course and its two indicators first, their evolution, one
+             discreet line for the low scores, and the rest folded. The look is the mobility forms' one
+             (erasmus_path.scss). The charts: static/src/js/backend/target_line_field.js. -->
         <record id="view_erasmus_quality_panel_form" model="ir.ui.view">
             <field name="name">ems.erasmus.quality.panel.form</field>
             <field name="model">ems.erasmus.quality.panel</field>
             <field name="arch" type="xml">
                 <!-- o_field_highlight: the filters are empty fields; without it nothing showed they can be
                      filled in (issue #810, as in the staff application dialog). -->
-                <form string="Quality" create="0" delete="0" class="o_field_highlight">
+                <form string="Quality" create="0" delete="0" class="o_ems_erasmus_path o_ems_erasmus_quality o_field_highlight">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_print_report" type="object" string="Print the quality report (PDF)"/>
-                            <button name="action_network_export" type="object" string="Mobilitat FP evidence (ZIP)"
-                                    invisible="not course_id"/>
+                            <button name="action_print_report" type="object" string="Quality report (PDF)"/>
+                            <button name="action_network_export" type="object" string="Mobilitat FP evidence (ZIP)"/>
                         </div>
                     </header>
                     <sheet>
-                        <group>
-                            <group>
-                                <field name="course_id" options="{'no_create': True}"/>
-                                <field name="call_id" options="{'no_create': True}"/>
-                                <field name="project_id" options="{'no_create': True}"/>
-                            </group>
-                            <group>
-                                <field name="participant_type"/>
-                                <field name="study_id" options="{'no_create': True}"/>
-                                <field name="host_partner_id" options="{'no_create': True}"/>
-                            </group>
-                        </group>
-                        <notebook>
-                            <page string="Indicators" name="indicators">
-                                <field name="indicators_html" nolabel="1" readonly="1"/>
-                                <!-- Issue #789 (12.6): opens the low scores, those without an action first. -->
-                                <field name="low_count" invisible="1"/>
-                                <button name="action_open_low_scores" type="object" class="btn btn-link px-0"
-                                        icon="fa-exclamation-triangle" invisible="not low_count">
-                                    <field name="low_note" readonly="1"/>
-                                </button>
-                            </page>
-                            <page string="Satisfaction breakdown" name="breakdown">
-                                <field name="breakdown_html" nolabel="1" readonly="1"/>
-                            </page>
-                            <page string="Calls" name="funnel">
-                                <field name="funnel_html" nolabel="1" readonly="1"/>
-                            </page>
-                            <page string="Evolution by course" name="evolution">
+                        <div class="o_ems_quality_head">
+                            <h1>Quality</h1>
+                            <label for="course_id" class="visually-hidden"/>
+                            <field name="course_id" widget="selection" required="1"/>
+                        </div>
+                        <field name="cards_html" nolabel="1" readonly="1" class="o_ems_quality_cards"/>
+                        <div class="o_ems_money_tile o_ems_quality_evolution">
+                            <h2>Evolution by course</h2>
+                            <div class="o_ems_quality_charts">
+                                <div>
+                                    <h3>Student interest (%)</h3>
+                                    <field name="interest_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
+                                    <p class="o_ems_money_why" invisible="not criterion_note"><field name="criterion_note" readonly="1"/></p>
+                                </div>
+                                <div>
+                                    <h3>Satisfaction (1-10)</h3>
+                                    <field name="satisfaction_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
+                                </div>
+                            </div>
+                            <details class="o_ems_quality_table">
+                                <summary>See the figures in a table</summary>
                                 <field name="evolution_html" nolabel="1" readonly="1"/>
-                            </page>
-                        </notebook>
+                            </details>
+                        </div>
+                        <div class="o_ems_quality_low" invisible="not low_note">
+                            <field name="low_note" readonly="1"/>
+                            <button name="action_open_low_scores" type="object" class="btn-link" string="Review"/>
+                        </div>
+                        <details class="o_ems_path_fold o_ems_quality_surveys">
+                            <summary>Satisfaction surveys <field name="survey_note" readonly="1" invisible="not survey_note" class="o_ems_quality_count"/></summary>
+                            <field name="survey_ids" nolabel="1" readonly="1">
+                                <list no_open="1" limit="10" decoration-danger="is_low" decoration-muted="state != 'answered'">
+                                    <field name="partner_id" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                    <field name="participant_type"/>
+                                    <field name="state"/>
+                                    <field name="score" widget="ems_blank_zero"/>
+                                    <field name="is_low" column_invisible="1"/>
+                                    <field name="improvement_state" string="Improvement"/>
+                                    <button name="action_open" type="object" string="Open it" class="btn-link"/>
+                                </list>
+                            </field>
+                            <button name="action_open_surveys" type="object" class="btn-link px-0" string="See every survey"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_quality_diffusion">
+                            <summary>Diffusion <field name="diffusion_note" readonly="1" class="o_ems_quality_count"/></summary>
+                            <div class="o_ems_quality_add">
+                                <field name="news_url" placeholder="Paste the link of a news item"/>
+                                <button name="action_add_news" type="object" class="btn-secondary" string="Add"/>
+                            </div>
+                            <field name="diffusion_ids" nolabel="1" readonly="1">
+                                <list no_open="1" limit="10">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="channel"/>
+                                    <field name="url" widget="url" text="See it" invisible="not url"/>
+                                    <button name="action_open" type="object" string="Open it" class="btn-link"/>
+                                </list>
+                            </field>
+                            <button name="action_open_diffusion" type="object" class="btn-link px-0" string="See every action"/>
+                            <p class="o_ems_money_why">The news, the social media, the sessions, the events, the press and the notice of each call's opening count. The reminders do not. The list goes in the Mobilitat FP evidence (ZIP).</p>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_quality_breakdown">
+                            <summary>Breakdown and filters</summary>
+                            <p class="o_ems_money_why">The filters only change this block; the figures above are the whole course's.</p>
+                            <group>
+                                <group>
+                                    <field name="call_id" options="{'no_create': True}" domain="[('course_id', '=', course_id), ('state', '!=', 'draft')]"/>
+                                    <field name="project_id" options="{'no_create': True}"/>
+                                    <field name="participant_type"/>
+                                </group>
+                                <group>
+                                    <field name="study_id" options="{'no_create': True}"/>
+                                    <field name="host_partner_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                            <field name="breakdown_html" nolabel="1" readonly="1"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_quality_how">
+                            <summary>How is it calculated?</summary>
+                            <ul>
+                                <li><strong>Student interest:</strong> the students who applied for a grant, individual or of a group, out of every student enrolled in CFGM, CFGS or the specialisation master. Each student counts once, and who withdraws later still counts. The total of students is kept when the course's first definitive resolution is published.</li>
+                                <li><strong>Satisfaction:</strong> the average of the centre's survey, which each participant answers when the stay is over.</li>
+                                <li><strong>Earlier courses:</strong> the ones marked "manual load" come from the coordination's own records.</li>
+                            </ul>
+                        </details>
                     </sheet>
                 </form>
             </field>
         </record>
 
         <record id="action_erasmus_quality_panel" model="ir.actions.act_window">
-            <field name="name">Quality indicators</field>
+            <field name="name">Quality</field>
             <field name="res_model">ems.erasmus.quality.panel</field>
             <field name="view_mode">form</field>
             <field name="target">current</field>
         </record>
 
         <record id="action_erasmus_quality_panel_open" model="ir.actions.server">
-            <field name="name">Quality indicators</field>
+            <field name="name">Quality</field>
             <field name="model_id" ref="ems.model_ems_erasmus_quality_panel"/>
             <field name="state">code</field>
             <field name="code">action = model.action_open_panel()</field>
@@ -253,6 +307,7 @@
                     <field name="course_name"/>
                     <!-- Issue #810: short headers, the whole name on hover; the staff columns hidden at
                          first (no earlier course has staff figures yet), shown from the columns menu. -->
+                    <field name="interest_criterion" optional="show"/>
                     <field name="student_applicants" string="Appl." help="Student applicants"/>
                     <field name="student_target" string="Elig." help="Eligible students"/>
                     <field name="staff_applicants" string="Staff appl." help="Applicant staff" widget="ems_blank_zero"
@@ -276,6 +331,7 @@
                         <group>
                             <group>
                                 <field name="course_name" placeholder="2022-2023"/>
+                                <field name="interest_criterion"/>
                                 <field name="satisfaction"/>
                                 <field name="satisfaction_count"/>
                             </group>
@@ -304,7 +360,7 @@
             </field>
         </record>
 
-        <!-- Diffusion actions: EMS records its own emails to whoever can apply; the team adds the rest. -->
+        <!-- Diffusion actions: EMS records the notice of each call's opening; the team adds the rest. -->
         <record id="view_erasmus_diffusion_list" model="ir.ui.view">
             <field name="name">ems.erasmus.diffusion.list</field>
             <field name="model">ems.erasmus.diffusion</field>
@@ -319,6 +375,8 @@
                          call, the participant, the type and the cycle were cut. -->
                     <field name="course_id" optional="hide"/>
                     <field name="call_id" optional="hide"/>
+                    <field name="url" widget="url" optional="hide"/>
+                    <field name="is_counted" string="Counts" help="Counts for the target" optional="show"/>
                     <field name="is_automatic" string="Automatic" optional="show"/>
                 </list>
             </field>
@@ -333,6 +391,7 @@
                         <group>
                             <group>
                                 <field name="name" placeholder="E.g. Information session for CFGS students"/>
+                                <field name="url" widget="url" placeholder="https://..."/>
                                 <field name="date"/>
                                 <field name="channel"/>
                                 <field name="audience" placeholder="E.g. students of CFGS (never names)"/>
@@ -341,11 +400,36 @@
                                 <field name="recipient_count" widget="ems_blank_zero" placeholder="Not known"/>
                                 <field name="course_id" options="{'no_create': True}"/>
                                 <field name="call_id" options="{'no_create': True}"/>
+                                <field name="is_counted"/>
                                 <field name="is_automatic" invisible="not is_automatic"/>
                             </group>
                         </group>
                         <field name="attachment_ids" widget="ems_attachments"/>
                     </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Issue #1044: from the link pasted on the quality screen, with what EMS could read of the page. -->
+        <record id="view_erasmus_diffusion_news_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.diffusion.news.form</field>
+            <field name="model">ems.erasmus.diffusion</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <form>
+                    <p class="text-muted" invisible="not name">Read from the page: check them before adding it.</p>
+                    <p class="text-muted" invisible="name">EMS could not read the page: type in the title and the date.</p>
+                    <group>
+                        <field name="name" string="Title"/>
+                        <field name="date"/>
+                        <field name="channel"/>
+                        <field name="url" readonly="1" force_save="1" widget="url"/>
+                        <field name="course_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                    </group>
+                    <footer>
+                        <button string="Add" special="save" class="btn-primary"/>
+                        <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    </footer>
                 </form>
             </field>
         </record>
@@ -358,6 +442,8 @@
                     <field name="name"/>
                     <field name="course_id"/>
                     <field name="call_id"/>
+                    <filter string="Counts for the target" name="counted" domain="[('is_counted', '=', True)]"/>
+                    <separator/>
                     <filter string="Recorded by EMS" name="automatic" domain="[('is_automatic', '=', True)]"/>
                     <filter string="Added by hand" name="manual" domain="[('is_automatic', '=', False)]"/>
                     <group>
@@ -375,7 +461,7 @@
             <field name="search_view_id" ref="view_erasmus_diffusion_search"/>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">No diffusion action yet</p>
-                <p>Every Erasmus+ email EMS sends to whoever can apply is recorded here by itself. Add the rest by hand: information sessions, ErasmusDays, the website, social media.</p>
+                <p>The notice of each call's opening is recorded here by itself. Add the rest: the news, information sessions, ErasmusDays, social media.</p>
             </field>
         </record>
 

@@ -1,19 +1,15 @@
 # -*- coding: utf-8 -*-
 
-import statistics
+from collections import Counter
 from datetime import timedelta
 
-from markupsafe import Markup, escape
+from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import float_round
 
 from .application import NOT_APPLIED
 
-# The two indicators of the Erasmus+ quality system (ISO 9001) and the Mobilitat FP network.
-SATISFACTION_TARGET = 8.5
-STUDENT_INTEREST_TARGET = 5.0
 # A score this low or lower asks for confirmation and for what did not work.
 LOW_SCORE = 6
 # Days after the survey opens to remind a student who has not answered it yet.
@@ -31,8 +27,6 @@ PARTICIPANT_TYPES = [
 LEVEL_TYPES = {'CFGM': 'student_gm', 'CFGS': 'student_gs', 'EFPS': 'student_specialisation'}
 # Who sees each participant's name: the coordinator alone (and the administrator, above everyone).
 NAMES_GROUPS = 'ems.group_erasmus,ems.group_academic_admin'
-ADMITTED = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
-SELECTED = ('selected', 'accepted', 'renounced')
 
 
 class EmsErasmusSatisfaction(models.Model):
@@ -217,6 +211,11 @@ class EmsErasmusSatisfaction(models.Model):
                            'comment': (comment or '').strip() or False, 'answer_date': fields.Datetime.now()})
         self._ems_done()
 
+    def action_open(self):
+        """The survey from the quality screen's list."""
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form'}
+
     def action_mark_not_answered(self):
         """The coordinator closes the survey without an answer, as an exception, with the reason."""
         if not (self.env.user.has_group('ems.group_erasmus_coordinator')
@@ -298,9 +297,7 @@ class EmsErasmusMobility(models.Model):
     def action_open_satisfaction(self):
         """The Erasmus team opens the survey (the coordinator, to close it without an answer)."""
         self.ensure_one()
-        survey = self.satisfaction_ids[:1]
-        return {'type': 'ir.actions.act_window', 'res_model': 'ems.erasmus.satisfaction', 'res_id': survey.id,
-                'view_mode': 'form'}
+        return self.satisfaction_ids[:1].action_open()
 
     def _ems_check_satisfaction(self):
         """Closing needs the satisfaction survey answered, or closed without an answer by the
@@ -381,15 +378,41 @@ class EmsErasmusCall(models.Model):
     interest_date = fields.Datetime(string="Interest frozen on", readonly=True, copy=False)
 
     def _ems_interest(self):
-        """(applicants, target population) of the call: who submitted an application, out of
-        everybody who could apply (`_ems_eligible_partners`: the students of its levels, or the
-        teachers of its FP levels plus the Direction that validates). Frozen once the definitive
-        resolution is published; counted live until then."""
+        """(applicants, target population) of the call. See _ems_interest_by_call."""
         self.ensure_one()
-        if self.interest_date:
-            return self.interest_applicant_count, self.interest_target_count
-        applicants = self.sudo().application_ids.filtered(lambda application: application.state not in NOT_APPLIED)
-        return len(applicants.partner_id), len(self.sudo()._ems_eligible_partners())
+        return self._ems_interest_by_call()[self]
+
+    def _ems_interest_by_call(self):
+        """{call: (applicants, target population)}: who submitted an application, out of everybody who
+        could apply (the rule of `_ems_eligible_partners`: the students of its levels, or the teachers of
+        its FP levels plus the Direction that validates). Frozen once the definitive resolution is
+        published; counted live until then, with the same queries for one call as for many."""
+        calls = self.sudo()
+        counts = {call: (call.interest_applicant_count, call.interest_target_count)
+                  for call in calls if call.interest_date}
+        live = calls.filtered(lambda call: not call.interest_date)
+        if not live:
+            return counts
+        applicants = dict(self.env['ems.erasmus.application'].sudo()._read_group(
+            [('call_id', 'in', live.ids), ('state', 'not in', NOT_APPLIED)], ['call_id'], ['partner_id:count_distinct']))
+        staff_calls = live.filtered(lambda call: call.audience == 'staff')
+        teachers = staff_calls and self.env['hr.employee'].sudo().search([
+            ('employee_type', '=', 'teacher'), ('teaching_ids.group_id.level_id', 'in', staff_calls.staff_level_ids.ids)])
+        students = Counter()
+        for group, count in (live - staff_calls) and self.env['res.partner'].sudo()._read_group([
+                ('contact_type', '=', 'student'),
+                ('main_group_id.level_id', 'in', (live - staff_calls).modality_ids.level_ids.ids)],
+                ['main_group_id'], ['__count']):
+            students[group.level_id] += count
+        for call in live:
+            if call in staff_calls:
+                users = call.validator_ids | teachers.filtered(
+                    lambda teacher, call=call: teacher.teaching_ids.group_id.level_id & call.staff_level_ids).user_id
+                target = len(users.filtered(lambda user: not user.share).partner_id)
+            else:
+                target = sum(students[level] for level in call.modality_ids.level_ids)
+            counts[call] = applicants.get(call, 0), target
+        return counts
 
     def _ems_freeze_interest(self):
         for call in self.sudo().filtered(lambda call: not call.interest_date):
@@ -419,259 +442,3 @@ class ResPartner(models.Model):
 
     def _ems_erasmus_portal_visible(self):
         return super()._ems_erasmus_portal_visible() or bool(self._ems_erasmus_satisfaction_pending())
-
-
-class EmsErasmusQualityPanel(models.TransientModel):
-    """Erasmus+ › Quality: the two indicators (interest, satisfaction) with their target, the
-    response rate, the satisfaction by participant type and by host entity, each call's funnel and
-    the evolution by course, for the filters chosen. Only totals and averages: never a name. The
-    figures are computed when the panel opens, from the surveys and the calls (a few hundred records
-    at most); a call's interest is the one exception, frozen when its definitive resolution is
-    published (`ems.erasmus.call._ems_interest`), so that the history of a closed call never changes."""
-    _name = 'ems.erasmus.quality.panel'
-    _description = 'Erasmus+ quality panel'
-
-    course_id = fields.Many2one(string="Course", comodel_name='ems.course')
-    call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call')
-    project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project')
-    participant_type = fields.Selection(string="Participant type", selection=PARTICIPANT_TYPES)
-    study_id = fields.Many2one(string="Cycle", comodel_name='ems.study')
-    host_partner_id = fields.Many2one(string="Host entity", comodel_name='res.partner',
-                                      domain="[('is_erasmus_host', '=', True)]")
-    indicators_html = fields.Html(string="Indicators", compute='_compute_panel', sanitize=False)
-    breakdown_html = fields.Html(string="Satisfaction breakdown", compute='_compute_panel', sanitize=False)
-    funnel_html = fields.Html(string="Calls", compute='_compute_panel', sanitize=False)
-    evolution_html = fields.Html(string="Evolution by course", compute='_compute_panel', sanitize=False)
-    # Issue #789 (12.6): the low scores still without an improvement action, said where quality is looked at.
-    low_count = fields.Integer(string="Low scores", compute='_compute_panel')
-    low_note = fields.Char(string="Low scores note", compute='_compute_panel')
-
-    @api.depends('course_id', 'call_id', 'project_id', 'participant_type', 'study_id', 'host_partner_id')
-    def _compute_panel(self):
-        self._ems_check_access()
-        headers = self._ems_headers()
-        for panel in self:
-            data = panel._ems_data()
-            # Issue #783 (12.4): how each indicator is calculated, on hover; the PDF prints it in full.
-            rows = []
-            for indicator in data['indicators']:
-                row = panel._ems_indicator_row(indicator)
-                row[0] = Markup('<span title="{}">{} <i class="fa fa-info-circle text-muted"/></span>').format(
-                    indicator['help'], row[0])
-                rows.append(row)
-            panel.indicators_html = panel._ems_table(headers['indicators'], rows)
-            panel.breakdown_html = Markup('').join([
-                Markup("<h5>{}</h5>").format(_("By participant type")),
-                panel._ems_table(headers['by_type'], data['by_type']),
-                Markup("<h5>{}</h5>").format(_("By host entity")),
-                panel._ems_table(headers['by_host'], data['by_host']),
-            ])
-            panel.funnel_html = panel._ems_table(headers['funnel'], data['funnel'])
-            low = data['surveys'].filtered('is_low')
-            panel.low_count = len(low)
-            panel.low_note = _("Low scores: %(count)s, %(open)s without an improvement action",
-                               count=len(low), open=len(low.filtered(lambda survey: not survey.improvement_action_id)))
-            panel.evolution_html = panel._ems_table(headers['evolution'], data['evolution'])
-
-    @api.model
-    def _ems_headers(self):
-        """The columns of each table, shared by the panel and its PDF."""
-        return {
-            # Issue #793 (12.3): the median only in the breakdown, and what "n" counts said in words.
-            'indicators': [_("Indicator"), _("Value"), _("Target"), _("Met"), _("Answers")],
-            'by_type': [_("Participant type"), _("Average"), _("Median"), _("n")],
-            'by_host': [_("Host entity"), _("Average"), _("Median"), _("n")],
-            'funnel': [_("Call"), _("Cycle"), _("Applications"), _("Admitted"), _("With a place"),
-                       _("Mobilities done"), _("Renounced or cancelled")],
-            'evolution': [_("Course"), _("Student interest"), _("Staff interest"), _("Satisfaction"), _("n")],
-            'actions': [_("Code"), _("Content"), _("State"), _("Deadline")],
-        }
-
-    def action_open_low_scores(self):
-        """Issue #789 (12.6): the low scores of the panel's selection, those without an improvement action first."""
-        self._ems_check_access()
-        self.ensure_one()
-        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_satisfaction_low')
-        return dict(action, domain=[('is_low', '=', True)] + self._ems_survey_domain(),
-                    context={'search_default_no_action': 1})
-
-    def _ems_check_access(self):
-        if not (self.env.user.has_group('ems.group_erasmus') or self.env.user.has_group('ems.group_academic_admin')):
-            raise AccessError(_("Only the Erasmus team sees the quality panel."))
-
-    # --- figures ---------------------------------------------------------------------------------
-
-    def _ems_survey_domain(self, course=True):
-        domain = []
-        for name in ('call_id', 'project_id', 'study_id', 'host_partner_id') + (('course_id',) if course else ()):
-            if self[name]:
-                domain.append((name, '=', self[name].id))
-        if self.participant_type:
-            domain.append(('participant_type', '=', self.participant_type))
-        return domain
-
-    def _ems_calls(self, course=True):
-        """The calls the interest is computed on: the call chosen, or those of the course. A
-        participant type narrows it to the students' or the staff's calls."""
-        domain = [('state', '!=', 'draft')]
-        if self.call_id:
-            domain.append(('id', '=', self.call_id.id))
-        if course and self.course_id:
-            domain.append(('course_id', '=', self.course_id.id))
-        if self.participant_type:
-            domain.append(('audience', '=', 'staff' if self.participant_type == 'staff' else 'student'))
-        return self.env['ems.erasmus.call'].sudo().search(domain)
-
-    @api.model
-    def _ems_stats(self, scores):
-        """(average, median, n) of a list of scores, None for an empty one."""
-        if not scores:
-            return None, None, 0
-        return statistics.fmean(scores), statistics.median(scores), len(scores)
-
-    @api.model
-    def _ems_interest(self, calls, memo=None):
-        """Applicants out of the target population of `calls`, as a percentage, and both counts.
-        `memo` (call -> counts) shares a call's counts between the indicators and the evolution of one
-        panel: counting who could apply is the panel's most expensive step (review 2026-11-05)."""
-        memo = {} if memo is None else memo
-        applicants = target = 0
-        for call in calls:
-            if call not in memo:
-                memo[call] = call._ems_interest()
-            call_applicants, call_target = memo[call]
-            applicants += call_applicants
-            target += call_target
-        return (100.0 * applicants / target if target else None), applicants, target
-
-    def _ems_data(self):
-        """Every figure of the panel as plain values, shared by the panel and its export."""
-        self.ensure_one()
-        Survey = self.env['ems.erasmus.satisfaction'].sudo()
-        surveys = Survey.search(self._ems_survey_domain())
-        answered = surveys.filtered(lambda survey: survey.state == 'answered')
-        calls = self._ems_calls()
-        memo = {}
-        student_rate, student_applicants, student_target = self._ems_interest(
-            calls.filtered(lambda call: call.audience == 'student'), memo)
-        staff_rate, staff_applicants, staff_target = self._ems_interest(
-            calls.filtered(lambda call: call.audience == 'staff'), memo)
-        average, median, count = self._ems_stats(answered.mapped('score'))
-        indicators = [
-            {'name': _("Student interest"), 'value': student_rate, 'unit': '%', 'target': STUDENT_INTEREST_TARGET,
-             'n': f"{student_applicants} / {student_target}",
-             'help': _("Students who applied out of every student of the call's levels: counted at the moment while "
-                       "the call is open, and frozen when its definitive resolution is published, so that it no "
-                       "longer changes. Filtered by project: the calls of its mobilities.")},
-            {'name': _("Staff interest"), 'value': staff_rate, 'unit': '%', 'target': None,
-             'n': f"{staff_applicants} / {staff_target}",
-             'help': _("Teachers who applied out of the FP teachers and the Direction that validates: counted at the "
-                       "moment while the call is open, and frozen when its definitive resolution is published, so "
-                       "that it no longer changes. Filtered by project: the calls of its mobilities.")},
-            {'name': _("Satisfaction (1-10)"), 'value': average, 'unit': '', 'target': SATISFACTION_TARGET,
-             'n': count, 'median': median,
-             'help': _("Average of the participants' scores, from 1 to 10.")},
-            {'name': _("Survey response rate"), 'value': 100.0 * len(answered) / len(surveys) if surveys else None,
-             'unit': '%', 'target': None, 'n': f"{len(answered)} / {len(surveys)}",
-             'help': _("Surveys answered out of the stays over.")},
-        ]
-        labels = dict(Survey._fields['participant_type']._description_selection(self.env))
-        by_type = [self._ems_stats_row(labels[key], answered.filtered(lambda survey: survey.participant_type == key))
-                   for key in labels if answered.filtered(lambda survey, key=key: survey.participant_type == key)]
-        by_host = [self._ems_stats_row(host.name or _("Not set"), group)
-                   for host, group in answered.grouped('host_partner_id').items()]
-        return {
-            'indicators': indicators, 'by_type': by_type,
-            'by_host': sorted(by_host, key=lambda row: str(row[0])),
-            'funnel': self._ems_funnel(calls), 'evolution': self._ems_evolution(memo),
-            'surveys': surveys,
-        }
-
-    def _ems_stats_row(self, label, surveys):
-        average, median, count = self._ems_stats(surveys.mapped('score'))
-        return [label, self._ems_number(average), self._ems_number(median), count]
-
-    def _ems_funnel(self, calls):
-        """Each call's way from the applications to the mobilities done, in total and by cycle
-        (the study of the applicant's group; staff have none)."""
-        rows = []
-        # The mobilities of every call in one search, not one per call.
-        mobilities_by_call = self.env['ems.erasmus.mobility'].sudo().search(
-            [('call_id', 'in', calls.ids)]).grouped('call_id')
-        for call in calls.sorted(lambda call: (call.course_id.name or '', call.name or '')):
-            applications = call.sudo().application_ids.filtered(
-                lambda application: application.state not in NOT_APPLIED)
-            mobilities = mobilities_by_call.get(call, self.env['ems.erasmus.mobility'].sudo())
-            by_study = applications.grouped(lambda application: application.partner_id.main_group_id.study_id)
-            groups = [(_("Total"), applications)]
-            if call.audience == 'student' and len(by_study) > 1:
-                groups += sorted(((study.acronym or study.name or _("Not set"), group)
-                                  for study, group in by_study.items()), key=lambda item: str(item[0]))
-            for label, group in groups:
-                group_mobilities = mobilities.filtered(lambda mobility: mobility.application_id in group)
-                rows.append([
-                    call.name if label == _("Total") else '', label, len(group),
-                    len(group.filtered(lambda application: application.state in ADMITTED)),
-                    len(group.filtered(lambda application: application.state in SELECTED)),
-                    len(group_mobilities.filtered(lambda mobility: mobility.state == 'done')),
-                    # Cancelling a mobility also marks its application renounced: each person once.
-                    len(group.filtered(lambda application: application.state == 'renounced')
-                        | group_mobilities.filtered(lambda mobility: mobility.state == 'cancelled').application_id),
-                ])
-        return rows
-
-    def _ems_evolution(self, memo=None):
-        """The two indicators course by course (every course with a call or a survey), with the
-        filters other than the course."""
-        memo = {} if memo is None else memo
-        Survey = self.env['ems.erasmus.satisfaction'].sudo()
-        answered = Survey.search(self._ems_survey_domain(course=False) + [('state', '=', 'answered')])
-        calls = self._ems_calls(course=False)
-        courses = (answered.course_id | calls.course_id).sorted('name')
-        rows = []
-        for course in courses:
-            course_calls = calls.filtered(lambda call: call.course_id == course)
-            student_rate = self._ems_interest(course_calls.filtered(lambda call: call.audience == 'student'), memo)[0]
-            staff_rate = self._ems_interest(course_calls.filtered(lambda call: call.audience == 'staff'), memo)[0]
-            average, _median, count = self._ems_stats(
-                answered.filtered(lambda survey: survey.course_id == course).mapped('score'))
-            rows.append([course.name, self._ems_number(student_rate, '%'), self._ems_number(staff_rate, '%'),
-                         self._ems_number(average), count])
-        return rows
-
-    # --- rendering -------------------------------------------------------------------------------
-
-    @api.model
-    def _ems_number(self, value, unit=''):
-        if value is None:
-            return '-'
-        # Half up, as people round (81.25 % is 81.3 %, not Python's 81.2).
-        value = float_round(value, precision_digits=1, rounding_method='HALF-UP')
-        return f"{value:.1f}{' ' + unit if unit else ''}".replace('.', ',')
-
-    def _ems_indicator_row(self, row):
-        """Issue #793 (12.3): whether the target is met in green or red, as a badge (the panel and its
-        PDF); a count (the diffusion actions) without decimals and its target "≥" instead of ">"."""
-        value, target = row['value'], row['target']
-        at_least = row.get('at_least')
-        number = (lambda figure: str(figure)) if row.get('count') else (
-            lambda figure: self._ems_number(figure, row['unit']))
-        if value is None or target is None:
-            met = '-'
-        else:
-            reached = value >= target if at_least else value > target
-            met = Markup('<span class="badge {}">{}</span>').format(
-                'text-bg-success' if reached else 'text-bg-danger', _("Yes") if reached else _("No"))
-        return [row['name'], '-' if value is None else number(value),
-                f"{'≥' if at_least else '>'} {number(target)}" if target is not None else '-', met, row['n']]
-
-    @api.model
-    def _ems_table(self, header, rows):
-        if not rows:
-            return Markup('<p class="text-muted">{}</p>').format(_("No data yet."))
-        head = Markup('').join(Markup('<th>{}</th>').format(cell) for cell in header)
-        body = Markup('').join(
-            Markup('<tr>{}</tr>').format(Markup('').join(Markup('<td>{}</td>').format(escape(cell)) for cell in row))
-            for row in rows)
-        return Markup('<table class="table table-sm table-striped o_ems_erasmus_quality_table">'
-                      '<thead><tr>{}</tr></thead><tbody>{}</tbody></table>').format(head, body)

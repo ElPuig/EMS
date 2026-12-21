@@ -23,20 +23,13 @@ export function pathBlock(block, state, content) {
 }
 
 /**
- * Quality > Indicators, from its menu: the screen is a server action, and since the build 18.0.20261219
- * Odoo asks for confirmation when one is opened by its address (issue #1047).
+ * Quality, from its menu: the screen is a server action, and since the build 18.0.20261219 Odoo asks
+ * for confirmation when one is opened by its address (issue #1047).
  */
-export function openIndicators() {
-    return [
-        {
-            trigger: ".o_menu_sections button[data-menu-xmlid='ems.menu_erasmus_section_quality']",
-            content: "The quality menu",
-            run: "click",
-        },
-        {
-            trigger: ".dropdown-item[data-menu-xmlid='ems.menu_erasmus_quality_panel']",
-            content: "Its indicators",
-            run: "click",
-        },
-    ];
+export function openQuality() {
+    return {
+        trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_erasmus_section_quality']",
+        content: "The quality entry",
+        run: "click",
+    };
 }

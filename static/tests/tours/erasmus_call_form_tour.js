@@ -71,13 +71,9 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_draft", {
             run: "edit 12/09/2026 14:00:00 && press Tab",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='claims_deadline'] input",
+            // In the trigger, so the step waits for the server's answer.
+            trigger: ".o_form_view .o_field_widget[name='claims_deadline'] input:value(12/14/2026)",
             content: "The claims moved as much",
-            run() {
-                if (!this.anchor.value.includes("12/14/2026")) {
-                    throw new Error(`The claims deadline is ${this.anchor.value}`);
-                }
-            },
         },
         {
             trigger: ".o_form_view .o_form_button_save",

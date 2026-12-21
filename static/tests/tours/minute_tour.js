@@ -631,3 +631,38 @@ registry.category("web_tour.tours").add("ems_minute_kiosk_lists_live", {
         },
     ],
 });
+
+// The items to discuss are put in order by dragging their handle, and the agenda sent with the
+// call follows that order.
+registry.category("web_tour.tours").add("ems_minute_reorder_items", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_notebook .nav-link[name='agenda']",
+            content: "Open the items to discuss",
+            run: "click",
+        },
+        {
+            trigger: ".o_field_widget[name='agenda_ids'] .o_data_row:nth-child(2) .o_row_handle",
+            content: "Drag the second item above the first",
+            run: "drag_and_drop .o_field_widget[name='agenda_ids'] .o_data_row:first-child",
+        },
+        {
+            trigger: ".o_field_widget[name='agenda_ids'] .o_data_row:first-child:contains('Reorder Tour Second')",
+            content: "The second item now goes first",
+        },
+        {
+            trigger: ".o_field_widget[name='agenda_html'] li li:first-child:contains('Reorder Tour Second')",
+            content: "And the agenda follows the new order",
+        },
+        {
+            trigger: ".o_form_button_save",
+            content: "Save",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "The new order is saved",
+        },
+    ],
+});

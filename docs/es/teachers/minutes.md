@@ -91,7 +91,8 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
    (1) La lista de asistentes, ya rellenada con el departamento. (2) Las personas externas a EMS, con la casilla para enviarles la convocatoria.
 6. En la pestaña **Puntos a tratar**, añadid los temas propios de la reunión. El **orden del día** no se
    escribe: se forma solo debajo, con la aprobación del acta anterior (si la hay), el seguimiento de los
-   acuerdos (si quedan abiertos), vuestros puntos y los ruegos y preguntas.
+   acuerdos (si quedan abiertos), vuestros puntos y los ruegos y preguntas. Para cambiar el orden de los puntos,
+   arrastradlos por el icono de la mano que tienen a la izquierda.
 
    ![Pestaña Puntos a tratar con dos puntos y, debajo, el orden del día que se forma con ellos](../../assets/teachers/actes-05-punts.png)
    En la pestaña **Contenido**, rellenad cada sección que el tipo de acta pide.

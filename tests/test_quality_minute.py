@@ -671,6 +671,24 @@ class TestQualityMinute(TransactionCase):
                          [section('previous'), section('agreement_followup'), section('agenda'), section('requests')])
         self.assertFalse(third.agenda_ids, "nothing is added to the items to discuss: they would show twice")
 
+    def test_open_agreements_reach_the_agenda_whatever_the_type(self):
+        """A type without the follow-up section (the staff meeting's) still announces it when there
+        are open agreements, right after approving the previous minute; and not when there are none."""
+        section = lambda name: self.env.ref(f'__import__.minute_section_{name}').name
+        self.type.section_ids.filtered(lambda line: line.section_id.kind == 'agreement_followup').unlink()
+        self._minute()
+        second = self._minute()
+        self.assertEqual([title for title, _items in second._ems_agenda_entries()],
+                         [section('previous'), section('agenda'), section('requests')])
+        self.env['ems.quality.action'].create({
+            'name': 'Open agreement', 'type': 'agreement', 'course_id': self.course.id,
+            'department_id': self.department.id, 'minute_id': second.id,
+        })
+        third = self._minute()
+        self.assertEqual([title for title, _items in third._ems_agenda_entries()],
+                         [section('previous'), section('agreement_followup'), section('agenda'), section('requests')])
+        self.assertIn(section('agreement_followup'), third.agenda_html)
+
     def test_an_agreement_takes_the_scope_of_its_minute(self):
         """As the form saves it: only what its card shows, with the minute it belongs to."""
         chief = create_role_employee(self, create_role_user(self, 'teacher', 'minute.scope.chief@example.com', name='Minute Scope Chief'))

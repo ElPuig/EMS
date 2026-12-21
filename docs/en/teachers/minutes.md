@@ -63,9 +63,11 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
    - **With the NFC tag:** set the **duration** and save the minute. When the meeting starts (see "Holding
      the meeting and writing the minute" below), its attendance opens by itself and the meeting shows on the
      meetings page of the computer at the door. In the **Attendance** block, **Open the kiosk** opens the
-     screen where each person passes their tag; **Close attendance** ends it and
-     fills both lists: whoever passed the tag attended, everybody else is recorded as absent (whoever has an absence, as justified with the note "Has an
-     absence"). If someone
+     screen where each person passes their tag. While you write the minute, both lists fill in by
+     themselves with every tag passed, within a few seconds and without saving or reloading the page:
+     whoever passed it attended, everybody else is missing (whoever has an absence, as justified with the
+     note "Has an absence"). **Close attendance** ends it: whoever has not passed their tag is recorded as
+     absent. If someone
      left their tag at home or it failed, **Actions → Correct the attendance** opens the session: if it
      is already closed, **Reopen** it, mark them by hand (present, or justified with a note) and close it
      again. The minute's lists update by themselves. It can be done until the minute is approved.

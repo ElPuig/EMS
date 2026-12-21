@@ -3,6 +3,7 @@
 import { onMounted, onWillUnmount, useExternalListener } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
+import { getFieldsSpec } from "@web/model/relational_model/utils";
 import { formView } from "@web/views/form/form_view";
 import { EmsCanEditFormController } from "./can_edit_form";
 
@@ -12,6 +13,11 @@ import { EmsCanEditFormController } from "./can_edit_form";
 const TICK = 4000;
 const IDLE = 2500;
 const BETWEEN_SAVES = 12000;
+
+// While attendance is taken at the kiosk, the server writes every tag passed into the minute's
+// lists (issue #1059): the form reads them again this often, and nothing else of the minute.
+const KIOSK_LISTS = ["attendee_ids", "absentee_ids", "absence_notes"];
+const KIOSK_REFRESH = 15000;
 
 // What the writer is typing in, as something that survives the form being redrawn: its position
 // among the form's text boxes (the same after a save, which adds or removes none) and the caret's
@@ -96,9 +102,15 @@ export class EmsMinuteFormController extends EmsCanEditFormController {
         };
         useExternalListener(window, "keydown", noteInput, { capture: true });
         useExternalListener(window, "pointerdown", noteInput, { capture: true });
+        this.lastKioskRefresh = Date.now();
+        this.refreshingKioskLists = false;
         let timer;
         onMounted(() => {
-            timer = browser.setInterval(() => this.autosave(), TICK);
+            // One after the other: the lists are read once the save of this tick, if any, is over.
+            timer = browser.setInterval(async () => {
+                await this.autosave();
+                await this.refreshKioskLists();
+            }, TICK);
         });
         onWillUnmount(() => browser.clearInterval(timer));
     }
@@ -145,6 +157,47 @@ export class EmsMinuteFormController extends EmsCanEditFormController {
             if (saved !== null) {
                 this.onAutosaveStatus(saved ? "saved" : "failed");
             }
+        }
+    }
+
+    /** Whether the lists follow the kiosk now: a meeting being held, attendance taken with the tag, its session open. */
+    followsKiosk(record) {
+        const data = record.data;
+        return !record.isNew && data.state === "meeting" && data.attendance_mode === "nfc" && data.presence_state === "open"
+            && KIOSK_LISTS.every((fieldName) => fieldName in record.activeFields);
+    }
+
+    // The lists are read-only with the tag, so whoever writes the minute never has changes of
+    // their own in them: the values read replace the ones on screen as the server's own, the
+    // record is not marked as modified, and the field being written in is not redrawn (#755).
+    async refreshKioskLists() {
+        const record = this.model.root;
+        if (this.refreshingKioskLists || this.autosaving || Date.now() - this.lastKioskRefresh < KIOSK_REFRESH
+                || document.hidden || !this.followsKiosk(record)) {
+            return;
+        }
+        this.refreshingKioskLists = true;
+        this.lastKioskRefresh = Date.now();
+        try {
+            const activeFields = Object.fromEntries(KIOSK_LISTS.map((fieldName) => [fieldName, record.activeFields[fieldName]]));
+            const specification = getFieldsSpec(activeFields, record.fields, record.evalContext);
+            // In the model's queue, so it never lands in the middle of a save.
+            await this.model.mutex.exec(async () => {
+                const [values] = await this.model.orm.silent.webRead(record.resModel, [record.resId], {
+                    specification,
+                    context: record.context,
+                });
+                // Not if the form moved to another minute meanwhile (the pager) or the session closed.
+                const root = this.model.root;
+                if (values && root.resId === record.resId && this.followsKiosk(root)) {
+                    root._applyValues(values);
+                }
+            });
+        } catch {
+            // Like the automatic save: a missed reading (the connection dropped) is not the
+            // writer's problem, the next one tries again.
+        } finally {
+            this.refreshingKioskLists = false;
         }
     }
 

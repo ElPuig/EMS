@@ -21,6 +21,10 @@
 
 - New tests for the backup model, its download, the hidden database manager, the anonymisation and the configuration helper (also run by CI), plus a tour of the backups screen.
 
+## System requirement:
+
+- GnuPG (`gnupg` in `apt-requirements.txt`, installed by `install.sh`/`upgrade.sh`) is now required to encrypt backups.
+
 # Related with
 
 - Closes #1050

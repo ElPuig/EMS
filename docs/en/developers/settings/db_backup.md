@@ -31,6 +31,10 @@ flowchart LR
 | Administrator | yes | yes | guarded | yes | yes |
 | Everybody else | no | no | no | no | no |
 
+## Requirement
+
+`gpg` (package `gnupg`, listed in `apt-requirements.txt`) must be installed: `install.sh`, `upgrade.sh` and the CI install it from that file, so every deploy brings it. Without it the screen refuses to start a backup and says so.
+
 ## "Odoo way"
 
 Odoo has no per-user backup screen: its database manager is public by design (master password only) and cannot be

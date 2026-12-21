@@ -13,3 +13,5 @@ poppler-utils
 ghostscript
 # A bold and a regular font, to draw the picture of an arrangement in its email (issue #991).
 fonts-dejavu-core
+# GnuPG, to encrypt the database backups to the centre public key (issue #1050).
+gnupg

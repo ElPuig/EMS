@@ -70,6 +70,11 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
 
      ![Requadre de l'assistència amb el tag NFC, amb el botó Obre el quiosc](../../assets/teachers/actes-04-nfc.png)
 
+     El quiosc accepta targetes des de l'inici de la reunió. Si la gent arriba abans, passa la targeta a la pàgina
+     de reunions de l'ordinador de l'entrada i tria **Ara mateix** o quants minuts abans de l'inici s'obre; alhora
+     quedes marcat com a present (vegeu «Pàgina de reunions» a
+     [Assistència a reunions amb la targeta NFC](../secretary/meeting-attendance.md)).
+
    Si a la reunió hi ve algú de fora de l'EMS (la família d'un alumne, un professor d'un altre institut...),
    activeu **Afegeix persones externes** i afegiu-lo a la taula que apareix: nom, cognoms, correu i, si cal, l'entitat o la relació.
    Desmarqueu **Present** si estava convidat, però no hi va venir. Surt a l'acta amb el nom i l'entitat;

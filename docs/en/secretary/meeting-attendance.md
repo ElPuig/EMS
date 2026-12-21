@@ -40,7 +40,7 @@ To add someone to the list, click **Add a line** and pick them. To remove someon
 
 To open the kiosk on another computer, copy the **Kiosk link** (1) and paste it in the browser: no login is needed.
 
-The kiosk only takes tags between the meeting's **Starts** and **Ends** times. Before it shows "Attendance has not started yet" and afterwards "Attendance is closed", with no need to reload the screen: it switches on and off by itself. To extend the meeting, increase the **Duration** or the **Ends** time.
+The kiosk takes tags from the meeting's **Starts** time until its **Ends** time. To open it earlier, fill in **Kiosk opens minutes before** (up to 60), or let whoever runs the meeting choose it on the meetings page (see "Meetings page"). Until it opens it shows the time it will open at, for example "Attendance opens at 16:45", and once the meeting has ended "Attendance is closed", with no need to reload the screen: it switches on and off by itself. To extend the meeting, increase the **Duration** or the **Ends** time.
 
 Each reading shows the person's name in a colour:
 
@@ -50,7 +50,7 @@ Each reading shows the person's name in a colour:
 | Blue | Already registered | They had already passed their tag. |
 | Orange | Registered, but not on the convened list | Registered, but was not convened. |
 | Red | Unknown tag | The tag does not belong to any employee. |
-| Grey | Attendance has not started yet / Attendance is closed | Outside the time window no tags are taken. |
+| Grey | Attendance opens at… / Attendance is closed | Outside the time window no tags are taken. |
 
 ![Kiosk screen](../../assets/secretary/meeting-presence-kiosk-ok.png)
 
@@ -74,13 +74,25 @@ While the meeting is open, the form's **Summary** and the **People** list show w
 
 Computers with an NFC reader that serve several meetings can keep the meetings page always open. It needs no login: `https://ems.elpuig.xeill.net/ems/meetings` (in your installation, the EMS address followed by `/ems/meetings`). Set it as the browser's home page, in full screen (**F11**).
 
-1. Pass your tag over the reader. The meetings you can open today appear.
-2. Click the meeting: its kiosk opens.
-3. When it is over, click **Meetings**, at the top right of the kiosk, to go back to the meetings page.
+1. Pass your tag over the reader. The meetings you can open today appear. If you only have one, it is chosen straight away.
+2. Click the meeting. If attendance has already started, its kiosk opens.
+3. If it has not started yet, the page asks when it should start:
+   - **Right now** (1): the kiosk takes tags from this moment.
+   - Or how many **minutes before the start** (2) it opens, from 1 to 60 (15 are offered). The page shows the time it will open at (3); click **OK**.
+
+   The kiosk opens and, until that time comes, says when it will take tags.
+4. If you are on the convened list, you are marked present as soon as you answer, even if the kiosk opens later.
+5. When it is over, click **Meetings**, at the top right of the kiosk, to go back to the meetings page.
 
 ![Meetings page after passing a tag](../../assets/secretary/meeting-presence-hub.png)
 
-It lists the meetings where **Start attendance** has been clicked and that have not ended yet, with their times, the room and whether they are **In progress** or **Not started yet**. If nobody picks a meeting, the list clears after 30 seconds.
+![The meetings page asking when the kiosk opens](../../assets/secretary/meeting-presence-hub-ask.png)
+
+![Kiosk waiting to open](../../assets/secretary/meeting-presence-kiosk-waiting.png)
+
+To change the time it opens, pass your tag again before then: the question shows again with the minutes you chose. If nobody chooses anything, the kiosk opens at the meeting's **Starts** time.
+
+It lists the meetings where **Start attendance** has been clicked and that have not ended yet, with their times, the room and whether they are **In progress** or **Not started yet**. If nobody picks a meeting, the list clears after 30 seconds; the question, after a minute without an answer.
 
 Each person sees the meetings:
 

@@ -71,6 +71,11 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
 
      ![Recuadro de la asistencia con el tag NFC, con el botón Abrir el quiosco](../../assets/teachers/actes-04-nfc.png)
 
+     El quiosco acepta tarjetas desde el inicio de la reunión. Si la gente llega antes, pasa la tarjeta en la página
+     de reuniones del ordenador de la entrada y elige **Ahora mismo** o cuántos minutos antes del inicio se abre; a la
+     vez quedas marcado como presente (véase «Página de reuniones» en
+     [Asistencia a reuniones con la tarjeta NFC](../secretary/meeting-attendance.md)).
+
    Si a la reunión viene alguien de fuera de EMS (la familia de un alumno, un profesor de otro instituto...),
    activad **Añadir personas externas** y añadidlo en la tabla que aparece: nombre, apellidos, correo y, si hace falta, la entidad o la relación.
    Desmarcad **Presente** si estaba invitado pero no vino. Sale en el acta con el nombre y la entidad;

@@ -36,6 +36,14 @@ class EmsMeetingPresenceController(http.Controller):
     def meetings_scan(self, barcode=None):
         return request.env['ems.meeting.presence'].sudo()._ems_hub_scan(barcode)
 
+    @http.route('/ems/meetings/start', type='json', auth='public', methods=['POST'])
+    def meetings_start(self, barcode=None, presence_id=None, mode=None, minutes=None):
+        """Whoever runs a meeting picked it on the meetings page (issue #1058): when its kiosk opens,
+        and their own attendance. The tag is checked again on the server, as on every scan."""
+        if not isinstance(presence_id, int):
+            return {'status': 'forbidden'}
+        return request.env['ems.meeting.presence'].sudo()._ems_hub_start(barcode, presence_id, mode=mode, minutes=minutes)
+
     @http.route('/ems/presence/<string:token>', type='http', auth='public', methods=['GET'])
     def kiosk(self, token, back=None):
         """The page, whatever the state of the session: it says by itself whether it is open. An
@@ -52,6 +60,7 @@ class EmsMeetingPresenceController(http.Controller):
                 'token': presence.access_token,
                 'name': presence.name,
                 'status': presence._ems_kiosk_status(),
+                'opensAt': presence._ems_opens_label(),
                 'windowLabel': presence._ems_window_label(),
                 'showCodeBox': presence._ems_show_code_box(),
                 'backUrl': '/ems/meetings' if back else '',
@@ -67,7 +76,11 @@ class EmsMeetingPresenceController(http.Controller):
         presence = self._get_presence(token)
         if not presence:
             return {'status': 'invalid'}
-        return {'status': presence._ems_kiosk_status(), **presence._ems_kiosk_progress()}
+        return {
+            'status': presence._ems_kiosk_status(),
+            'opens_at': presence._ems_opens_label(),
+            **presence._ems_kiosk_progress(),
+        }
 
     @http.route('/ems/presence/<string:token>/scan', type='json', auth='public', methods=['POST'])
     def scan(self, token, barcode=None):

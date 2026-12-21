@@ -71,6 +71,11 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
 
      ![Box of the attendance taken with the NFC tag, with the Open the kiosk button](../../assets/teachers/actes-04-nfc.png)
 
+     The kiosk takes tags from the start of the meeting. If people arrive earlier, pass your tag on the meetings
+     page of the computer at the door and choose **Right now** or how many minutes before the start it opens; you
+     are marked present at the same time (see "Meetings page" in
+     [Meeting attendance with the NFC tag](../secretary/meeting-attendance.md)).
+
    If somebody from outside EMS comes to the meeting (a student's family, a teacher from another school...),
    switch on **Add people from outside EMS** and add them to the table that appears: first name, surname, email and, if useful, their organisation
    or relationship. Untick **Present** for somebody who was invited but did not come. The minute names

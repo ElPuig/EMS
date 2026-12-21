@@ -293,6 +293,9 @@ registry.category("web_tour.tours").add("ems_meeting_presence_kiosk_reader", {
 
 // Issue #526: the meetings page, a fixed address the computers with a reader keep open, anonymous
 // and in production (no code box: only a reader's burst of keys counts).
+// Issues #526 and #1058: the meetings page, anonymous and with a reader only. The convener has two
+// meetings: the one going on opens its kiosk at once; the later one asks when to open, and 20
+// minutes before the start is chosen.
 registry.category("web_tour.tours").add("ems_meeting_presence_hub", {
     test: true,
     steps: () => [
@@ -323,13 +326,17 @@ registry.category("web_tour.tours").add("ems_meeting_presence_hub", {
             content: "The page says whose meetings these are",
         },
         {
-            trigger: ".o_ems_presence_hub_meeting:contains('Hub tour meeting')",
-            content: "Their meeting is listed: open it",
+            trigger: ".o_ems_presence_hub_meeting.o_ems_presence_hub_open:contains('Hub tour meeting')",
+            content: "The meeting going on is listed: open it",
             run: "click",
         },
         {
             trigger: ".o_ems_presence_kiosk .o_ems_presence_title:contains('Hub tour meeting')",
-            content: "Its kiosk opens",
+            content: "Its kiosk opens straight away, with no question",
+        },
+        {
+            trigger: ".o_ems_presence_attendees .o_ems_presence_list_count:contains('1')",
+            content: "The convener is already in",
         },
         {
             trigger: ".o_ems_presence_back",
@@ -339,6 +346,77 @@ registry.category("web_tour.tours").add("ems_meeting_presence_hub", {
         {
             trigger: ".o_ems_presence_hub .o_ems_presence_prompt",
             content: "The meetings page waits for the next tag",
+            run: () => pressKeys([..."TESTHUBTOUR1", "Enter"]),
+        },
+        {
+            trigger: ".o_ems_presence_hub_meeting.o_ems_presence_hub_not_open:contains('Hub tour later meeting')",
+            content: "The later meeting: pick it",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_presence_hub_question:contains('right now')",
+            content: "The page asks when the kiosk should open",
+        },
+        {
+            trigger: ".o_ems_presence_hub_minutes",
+            content: "Fifteen minutes are offered: make it twenty",
+            run: "edit 20",
+        },
+        {
+            trigger: ".o_ems_presence_hub_preview:contains('Attendance will open at')",
+            content: "The page says when it will open",
+        },
+        {
+            trigger: ".o_ems_presence_hub_confirm:enabled",
+            content: "Confirm it",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_presence_kiosk .o_ems_presence_title:contains('Hub tour later meeting')",
+            content: "Its kiosk opens",
+        },
+        {
+            trigger: ".o_ems_presence_card_muted:contains('Attendance opens at')",
+            content: "And says when it will take tags",
+        },
+    ],
+});
+
+// Issue #1058: someone with a single meeting goes straight to the question, no list. A number of
+// minutes out of range cannot be confirmed; "Right now" opens the kiosk at once.
+registry.category("web_tour.tours").add("ems_meeting_presence_hub_single", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_presence_hub .o_ems_presence_prompt",
+            content: "The meetings page waits for a tag",
+            run: () => pressKeys([..."TESTHUBTOUR2", "Enter"]),
+        },
+        {
+            trigger: "body:not(:has(.o_ems_presence_hub_list)) .o_ems_presence_hub_ask .o_ems_presence_hub_name:contains('Hub tour single meeting')",
+            content: "The only meeting is asked about straight away",
+        },
+        {
+            trigger: ".o_ems_presence_hub_minutes",
+            content: "More than an hour",
+            run: "edit 90",
+        },
+        {
+            trigger: ".o_ems_presence_hub_preview.text-danger:contains('Choose between 1 and 60 minutes')",
+            content: "The page says the range",
+        },
+        {
+            trigger: ".o_ems_presence_hub_confirm:disabled",
+            content: "And it cannot be confirmed",
+        },
+        {
+            trigger: ".o_ems_presence_hub_now",
+            content: "Open it right now",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_presence_kiosk .o_ems_presence_stage .o_ems_presence_prompt",
+            content: "The kiosk takes tags already",
         },
     ],
 });

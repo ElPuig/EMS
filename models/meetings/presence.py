@@ -15,6 +15,10 @@ from odoo.tools.image import image_data_uri
 
 # How long a meeting attendance stays open for tags when nobody says otherwise: a staff meeting.
 DEFAULT_DURATION = 2.0
+# How early the convener can open the kiosk before the official start (issue #1058), in minutes,
+# and what the meetings page offers them by default.
+MAX_LEAD_MINUTES = 60
+DEFAULT_LEAD_MINUTES = 15
 
 # What the kiosk's lists do to a name to make it shorter: drop the last surname. A name is one
 # string here, with nothing saying which words are given names and which surnames, so it is only
@@ -63,6 +67,8 @@ class EmsMeetingPresence(models.Model):
     _order = "date desc, id desc"
     _sql_constraints = [
         ('unique_access_token', 'unique (access_token)', "Another meeting attendance already uses this token."),
+        ('kiosk_lead_minutes_range', f'CHECK (kiosk_lead_minutes BETWEEN 0 AND {MAX_LEAD_MINUTES})',
+         "The kiosk can open at most an hour before the meeting starts."),
     ]
 
     name = fields.Char(string="Meeting", required=True, tracking=True)
@@ -73,6 +79,30 @@ class EmsMeetingPresence(models.Model):
         default=DEFAULT_DURATION,
         tracking=True,
         help="In hours. The kiosk only takes tags between the start and the end.",
+    )
+    # Issue #1058: people arrive before the official start. Whoever runs the meeting decides, from
+    # the meetings page, to open the kiosk right away or some minutes before the start. The minutes
+    # are kept relative to the start, so moving the meeting moves the opening with it.
+    kiosk_lead_minutes = fields.Integer(
+        string="Kiosk opens minutes before",
+        default=0,
+        copy=False,
+        tracking=True,
+        help="How many minutes before the start the kiosk takes tags. Whoever runs the meeting can also "
+             "choose it from the meetings page when passing their tag.",
+    )
+    kiosk_opened_at = fields.Datetime(
+        string="Kiosk opened early at",
+        copy=False,
+        readonly=True,
+        tracking=True,
+        help="When whoever runs the meeting opened the kiosk ahead of time from the meetings page.",
+    )
+    kiosk_opens_at = fields.Datetime(
+        string="Kiosk opens at",
+        compute="_compute_kiosk_opens_at",
+        help="When the kiosk starts taking tags: the start, minus the minutes chosen, or earlier if "
+             "it was opened ahead of time.",
     )
     date_end = fields.Datetime(
         string="Ends",
@@ -180,6 +210,14 @@ class EmsMeetingPresence(models.Model):
         for presence in self:
             presence.kiosk_url = f"{base_url}/ems/presence/{presence.access_token}" if presence.access_token else False
 
+    @api.depends('date', 'kiosk_lead_minutes', 'kiosk_opened_at')
+    def _compute_kiosk_opens_at(self):
+        for presence in self:
+            opens_at = presence.date and presence.date - timedelta(minutes=presence.kiosk_lead_minutes)
+            if opens_at and presence.kiosk_opened_at:
+                opens_at = min(opens_at, presence.kiosk_opened_at)
+            presence.kiosk_opens_at = opens_at
+
     @api.depends('date', 'duration')
     def _compute_date_end(self):
         for presence in self:
@@ -236,6 +274,16 @@ class EmsMeetingPresence(models.Model):
         return presences
 
     def write(self, vals):
+        if 'kiosk_opened_at' in vals and not self.env.su:
+            # Read-only on the form: only the meetings page sets it (as superuser, from the tag of
+            # whoever runs the meeting), so a plain write cannot either.
+            raise UserError(_("The kiosk is opened ahead of time from the meetings page."))
+        if 'date' in vals:
+            # Opening the kiosk right away was decided for the meeting's old time: at another time
+            # it opens as that one says. The minutes before the start move with it.
+            new_date = fields.Datetime.to_datetime(vals['date'])
+            moved = self.filtered(lambda presence: presence.kiosk_opened_at and presence.date != new_date)
+            moved.sudo().kiosk_opened_at = False
         result = super().write(vals)
         if {'date', 'duration', 'date_end'} & set(vals):
             # Another day or another time: other absences may overlap it.
@@ -391,28 +439,85 @@ class EmsMeetingPresence(models.Model):
         ], order='date, id').filtered(lambda presence: presence._ems_run_by(employee))
 
     @api.model
+    def _ems_hub_employee(self, barcode):
+        """The employee whose tag `barcode` was read from, or an empty recordset."""
+        barcode = (barcode or '').strip()
+        return self.env['hr.employee'].search([('barcode', '=', barcode)], limit=1) if barcode else self.env['hr.employee']
+
+    @api.model
     def _ems_hub_scan(self, barcode):
         """What the meetings page shows for the tag `barcode` was read from. Meant to be called with
         sudo() from its anonymous route. Returns a status ('ok', 'none' when the person has no
         meeting to open today, 'unknown'), who it was and the meetings, each with the link to its
-        kiosk (which then offers the way back to the meetings page)."""
-        barcode = (barcode or '').strip()
-        employee = self.env['hr.employee'].search([('barcode', '=', barcode)], limit=1) if barcode else False
+        kiosk (which then offers the way back to the meetings page) and what the page needs to ask
+        when its kiosk should open (issue #1058): the start's local time and minute of the day, the
+        minutes left until it and the minutes before it chosen so far (or the default)."""
+        employee = self._ems_hub_employee(barcode)
         if not employee:
             return {'status': 'unknown'}
         meetings = self._ems_meetings_run_by(employee)
-        return {
-            'status': 'ok' if meetings else 'none',
-            'employee_name': employee.name,
-            'meetings': [{
+        now = fields.Datetime.now()
+        result = []
+        for presence in meetings:
+            start = presence._ems_local(presence.date)
+            result.append({
                 'id': presence.id,
                 'name': presence.name,
-                'url': f'/ems/presence/{presence.access_token}?back=1',
+                'url': presence._ems_hub_kiosk_url(),
                 'window': presence._ems_window_label(),
                 'room': presence.space_id.name or '',
                 'status': presence._ems_kiosk_status(),
-            } for presence in meetings],
+                'start': start.strftime('%H:%M'),
+                'start_minute': start.hour * 60 + start.minute,
+                'minutes_to_start': int((presence.date - now).total_seconds() // 60),
+                'lead_minutes': presence.kiosk_lead_minutes or DEFAULT_LEAD_MINUTES,
+                'max_lead_minutes': MAX_LEAD_MINUTES,
+            })
+        return {
+            'status': 'ok' if meetings else 'none',
+            'employee_name': employee.name,
+            'meetings': result,
         }
+
+    def _ems_hub_kiosk_url(self):
+        self.ensure_one()
+        return f'/ems/presence/{self.access_token}?back=1'
+
+    @api.model
+    def _ems_hub_start(self, barcode, presence_id, mode=None, minutes=None):
+        """Whoever runs a meeting chose it on the meetings page (issue #1058). Meant to be called with
+        sudo() from its anonymous route: the tag is the only credential, so it is checked again here,
+        never trusted from the page. While the kiosk is not open yet, `mode` 'now' opens it right
+        away and 'lead' opens it `minutes` before the start; once open, nothing changes. Either way,
+        the person is marked present if they are convened, even if the kiosk opens later. Returns a
+        status ('ok', 'unknown', 'forbidden', 'invalid_minutes') and the kiosk's link."""
+        employee = self._ems_hub_employee(barcode)
+        if not employee:
+            return {'status': 'unknown'}
+        presence = self._ems_meetings_run_by(employee).filtered(lambda item: item.id == presence_id)
+        if not presence:
+            return {'status': 'forbidden'}
+        if presence._ems_kiosk_status() == 'not_open':
+            if mode == 'now':
+                presence.kiosk_opened_at = fields.Datetime.now()
+                presence._ems_post_opening(employee)
+            elif mode == 'lead':
+                if not isinstance(minutes, int) or isinstance(minutes, bool) or not 1 <= minutes <= MAX_LEAD_MINUTES:
+                    return {'status': 'invalid_minutes'}
+                presence.kiosk_lead_minutes = minutes
+                presence._ems_post_opening(employee)
+        line = presence.line_ids.filtered(lambda item: item.employee_id.id == employee.id and item.state != 'present')
+        if line:
+            presence._ems_mark_scanned(line)
+        return {'status': 'ok', 'url': presence._ems_hub_kiosk_url()}
+
+    def _ems_post_opening(self, employee):
+        """Say in the chatter who decided when the kiosk opens: the meetings page acts as superuser,
+        so the tracked change alone would not tell."""
+        self.ensure_one()
+        centre = self.env['res.company']._ems_centre_env()
+        time = self._ems_local(self.kiosk_opens_at).strftime('%H:%M')
+        self.message_post(body=centre._("%(name)s set the kiosk to open at %(time)s.", name=employee.name, time=time))
 
     @api.model
     def _ems_hub_labels(self):
@@ -428,6 +533,18 @@ class EmsMeetingPresence(models.Model):
             'error': _("The tag could not be read, try again"),
             'open': _("In progress"),
             'not_open': _("Not started yet"),
+            # Issue #1058: when the kiosk of a meeting not open yet should start taking tags.
+            # %(time)s and %(max)s are filled in by the page.
+            'ask': _("Do you want to start registering attendance right now, or some minutes before "
+                     "the official start of the meeting (at %(time)s)?"),
+            'now': _("Right now"),
+            'minutes_before': _("minutes before the start"),
+            'opens_at': _("Attendance will open at %(time)s."),
+            'opens_now': _("Attendance will open right away."),
+            'confirm': _("OK"),
+            'cancel': _("Cancel"),
+            'invalid_minutes': _("Choose between 1 and %(max)s minutes."),
+            'forbidden': _("You cannot open this meeting"),
         }
 
     def _ems_show_code_box(self):
@@ -439,13 +556,14 @@ class EmsMeetingPresence(models.Model):
 
     def _ems_kiosk_status(self):
         """What the kiosk page is told about the session itself: 'open', or why it takes no tags.
-        Open takes them only between the start and the end, both included: before it the meeting
-        has not started, after it the attendance is closed, whatever the session's own state."""
+        Open takes them only between its opening (the start, or earlier if whoever runs it chose so,
+        see kiosk_opens_at) and the end, both included: before it the meeting has not started, after
+        it the attendance is closed, whatever the session's own state."""
         self.ensure_one()
         status = {'draft': 'not_open', 'open': 'open', 'closed': 'closed'}[self.state]
         if status == 'open':
             now = fields.Datetime.now()
-            if now < self.date:
+            if now < self.kiosk_opens_at:
                 status = 'not_open'
             elif now > self.date_end:
                 status = 'closed'
@@ -462,6 +580,15 @@ class EmsMeetingPresence(models.Model):
         start, end = (self._ems_local(moment) for moment in (self.date, self.date_end))
         pattern = '%H:%M' if start.date() == end.date() else '%d/%m %H:%M'
         return f"{start.strftime(pattern)} - {end.strftime(pattern)}"
+
+    def _ems_opens_label(self):
+        """'16:45': when the kiosk starts taking tags, in local time, for the kiosk to say it while
+        it waits. Empty once that moment has passed, and for a session nobody has started yet (a
+        draft opens when someone starts it, not at a time)."""
+        self.ensure_one()
+        if self.state != 'open' or fields.Datetime.now() >= self.kiosk_opens_at:
+            return ''
+        return self._ems_local(self.kiosk_opens_at).strftime('%H:%M')
 
     def _ems_kiosk_names(self, employees):
         """{employee id: the name the kiosk's lists show} for `employees`: the short one, unless
@@ -518,6 +645,8 @@ class EmsMeetingPresence(models.Model):
             'not_convened': _("Registered, but not on the convened list"),
             'unknown': _("Unknown tag"),
             'not_open': _("Attendance has not started yet"),
+            # Issue #1058: %(time)s is filled in by the page with when the kiosk opens.
+            'opens_at': _("Attendance opens at %(time)s"),
             'closed': _("Attendance is closed"),
             'error': _("The tag could not be registered, try again"),
             'prompt': _("Pass your tag"),
@@ -537,7 +666,7 @@ class EmsMeetingPresence(models.Model):
         self.ensure_one()
         status = self._ems_kiosk_status()
         if status != 'open':
-            return {'status': status, **self._ems_kiosk_progress()}
+            return {'status': status, 'opens_at': self._ems_opens_label(), **self._ems_kiosk_progress()}
         barcode = (barcode or '').strip()
         employee = self.env['hr.employee'].sudo().search([
             ('barcode', '=', barcode), ('company_id', '=', self.company_id.id),
@@ -550,9 +679,7 @@ class EmsMeetingPresence(models.Model):
         if line.state == 'present':
             status = 'already'
         elif line:
-            line.with_context(ems_presence_scan=True).write({
-                'state': 'present', 'checkin_time': fields.Datetime.now(), 'method': 'nfc',
-            })
+            self._ems_mark_scanned(line)
         else:
             status = self._ems_add_unconvened_scan(employee)
         return {
@@ -561,6 +688,11 @@ class EmsMeetingPresence(models.Model):
             'employee_avatar': employee.avatar_256 and image_data_uri(employee.avatar_256),
             **self._ems_kiosk_progress(),
         }
+
+    def _ems_mark_scanned(self, line):
+        line.with_context(ems_presence_scan=True).write({
+            'state': 'present', 'checkin_time': fields.Datetime.now(), 'method': 'nfc',
+        })
 
     def _ems_add_unconvened_scan(self, employee):
         """Someone who was not convened passed the tag: they are there, so they are added, flagged.

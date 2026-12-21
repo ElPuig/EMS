@@ -9,10 +9,14 @@ the test's own rolled-back transaction so no real person can appear, PNGs writte
 """
 
 import json
+from datetime import timedelta
 
+from pytz import UTC
+
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
-from .common import DocsScreenshotMixin, create_role_employee, create_role_user, mock_outgoing_email
+from .common import DocsScreenshotMixin, create_role_employee, create_role_user, mock_outgoing_email, shift_ems_clock
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -112,14 +116,48 @@ class TestDocsScreenshotsMeetingPresence(DocsScreenshotMixin, HttpCase):
                            " el.textContent = times[i]; }); })()"],
                       wait_after=['.o_ems_presence_card_success', '.o_ems_presence_time'])
 
+    # A reader passing a tag on the meetings page.
+    @staticmethod
+    def _pass_tag_js(barcode):
+        return ("(function () { %s.split('').concat('Enter').forEach(function (key) {"
+                " document.body.dispatchEvent(new KeyboardEvent('keydown', {key: key, bubbles: true})); }); })()"
+                % json.dumps(barcode))
+
     def test_capture_meetings_page(self):
-        """The meetings page right after the convener of the staff meeting passed their tag. The
-        window shown is made up, as the kiosk's, so the shot does not depend on when it is taken."""
+        """The meetings page (issue #526) and when the kiosk opens (issue #1058), for a convener with
+        two meetings today: one going on and one at 17:00. The clock is moved to 10:00 of the
+        company's day, so the times shown never depend on when the shot is taken."""
         self.env.company.partner_id.write({'lang': 'ca_ES', 'tz': 'Europe/Madrid'})
+        now = shift_ems_clock(self)
+        convener = self.teachers[2]
+        start = now.replace(hour=17, minute=0, second=0, microsecond=0).astimezone(UTC).replace(tzinfo=None)
+        meetings = self.env['ems.meeting.presence']
+        for name, date in (('Reunió de coordinació de cicles', fields.Datetime.now() - timedelta(minutes=10)),
+                           ('Reunió d\'equip docent de 1r', start)):
+            meetings |= meetings.create({
+                'name': name, 'scope': 'manual', 'kiosk_lang': 'ca_ES', 'convener_id': convener.id, 'date': date,
+                'line_ids': [(0, 0, {'employee_id': teacher.id}) for teacher in self.teachers[:6]],
+            })
+        meetings.action_open()
+        later = meetings[1]
+        # The list, right after the convener passed their tag.
         self._capture('/ems/meetings', '.o_ems_presence_hub', 'meeting-presence-hub.png',
                       wait_for='.o_ems_presence_prompt',
-                      run=["(function () { 'DOCSHOT001'.split('').concat('Enter').forEach(function (key) {"
-                           " document.body.dispatchEvent(new KeyboardEvent('keydown', {key: key, bubbles: true})); }); })()",
-                           "document.querySelector('.o_ems_presence_hub_details > span').textContent = '17:00 - 19:00';"
-                           " document.querySelector('.o_ems_presence_hub').style.minHeight = '0';"],
+                      run=[self._pass_tag_js(convener.barcode),
+                           "document.querySelector('.o_ems_presence_hub').style.minHeight = '0';"],
                       wait_after=['.o_ems_presence_hub_meeting', '.o_ems_presence_hub'])
+        # The question, for the meeting at 17:00.
+        self._capture('/ems/meetings', '.o_ems_presence_hub', 'meeting-presence-hub-ask.png',
+                      wait_for='.o_ems_presence_prompt',
+                      run=[self._pass_tag_js(convener.barcode),
+                           "document.querySelector('.o_ems_presence_hub_not_open').click();",
+                           "document.querySelector('.o_ems_presence_hub').style.minHeight = '0';"],
+                      wait_after=['.o_ems_presence_hub_meeting', '.o_ems_presence_hub_ask', '.o_ems_presence_hub'],
+                      marks=[('.o_ems_presence_hub_now', 1, 'left'), ('.o_ems_presence_hub_minutes', 2, 'left'),
+                             ('.o_ems_presence_hub_preview', 3, 'left')])
+        # Its kiosk, once the convener chose 15 minutes before the start on the meetings page: it
+        # says when it opens, and the convener is already in.
+        self.env['ems.meeting.presence']._ems_hub_start(convener.barcode, later.id, mode='lead', minutes=15)
+        self._capture(f'/ems/presence/{later.access_token}', '.o_ems_presence_kiosk',
+                      'meeting-presence-kiosk-waiting.png', wait_for='.o_ems_presence_card_muted',
+                      run=self.COMPACT_KIOSK_JS, wait_after='.o_ems_presence_card_muted')

@@ -190,7 +190,8 @@ class EmsErasmusPending(models.AbstractModel):
             groups.append(self._ems_path_row(group, steps, current, step_tasks, today, kind='group', name=group.name,
                                              detail=_("%s places", group.student_places) if group.student_places else ''))
         if groups:
-            result['rows'].append(self._ems_groups_row(sorted(groups, key=self._ems_urgency)))
+            result['rows'].append(self._ems_groups_row(sorted(
+                groups, key=lambda row: (row['turn'] == 'waiting', self._ems_urgency(row)))))
         return result
 
     @api.model
@@ -299,7 +300,8 @@ class EmsErasmusPending(models.AbstractModel):
             'detail': _("%(group)s: %(step)s", group=first['name'], step=first['title']) if late or mine
             else ", ".join(child['name'] for child in children),
             'date': first['date'], 'late': bool(late), 'turn': 'mine' if mine else 'waiting',
-            'words': _("%s your turn", len(mine)) if mine else _("Waiting"), 'waiting_for': False,
+            'words': _("Waiting") if not mine else _("1 your turn") if len(mine) == 1 else _("%s your turn", len(mine)),
+            'waiting_for': False,
             'blocks': self._ems_count_blocks([child['blocks'] for child in children]), 'children': children,
             'activity_id': False, 'activity_ids': [], 'postponed_until': False, 'postpone_reason': False}
 
@@ -309,7 +311,7 @@ class EmsErasmusPending(models.AbstractModel):
             'key': f'activity-{activity.id}', 'activity_id': activity.id, 'activity_ids': [activity.id],
             'title': self._ems_task_title(activity.summary or activity.activity_type_id.name, activity.res_name),
             'subtitle': activity.res_name, 'res_model': activity.res_model, 'res_id': activity.res_id,
-            # A path's step without a deadline has today's on its task: not a real date (issue #1056).
+            # A task given without a deadline has the day it was given: not a real date (issue #1056).
             'date': not activity.ems_undated and str(activity.date_deadline),
             'late': not activity.ems_undated and activity.date_deadline < today,
             'waiting_for': False, 'postponed_until': False, 'postpone_reason': False,
@@ -588,6 +590,17 @@ class EmsErasmusPending(models.AbstractModel):
         return textwrap.shorten(' '.join(text.split()), width=RECENT_LENGTH, placeholder='…')
 
 
+class MailActivityMixin(models.AbstractModel):
+    _inherit = 'mail.activity.mixin'
+
+    def activity_schedule(self, act_type_xmlid='', date_deadline=None, summary='', note='', **act_values):
+        """Issue #1056: without a deadline Odoo writes today's date; on an Erasmus+ record the task
+        says so, and "Inici" shows no date instead of "It was due on" from the next day on."""
+        if not date_deadline and self._name.startswith('ems.erasmus.'):
+            act_values.setdefault('ems_undated', True)
+        return super().activity_schedule(act_type_xmlid, date_deadline, summary, note, **act_values)
+
+
 class MailActivity(models.Model):
     """Issue #1001: an Erasmus+ task postponed with a date and a reason (the V13 prototype's
     "Ajorna"), shown in "En espera" until that date, when it comes back on its own; "Recupera"
@@ -599,8 +612,9 @@ class MailActivity(models.Model):
     ems_postponed_until = fields.Date(string="Postponed until", readonly=True, copy=False)
     ems_postponed_reason = fields.Char(string="Reason for postponing", readonly=True, copy=False)
     # Issue #1056: written by the paths (steps._ems_sync_step_tasks), so "Inici" knows which step a task
-    # asks for whatever the language it is named in, and that a step without a deadline has no real date.
+    # asks for whatever the language it is named in.
     ems_step_key = fields.Char(string="Erasmus+ step", readonly=True, copy=False)
+    # An Erasmus+ task given without a deadline: Odoo requires a date and writes that day's.
     ems_undated = fields.Boolean(string="Without a deadline", readonly=True, copy=False)
 
     def _ems_check_postpone(self):

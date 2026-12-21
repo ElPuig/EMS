@@ -141,6 +141,6 @@ En la pestaña **Beca y gastos** introduces la **beca** de cada participante (al
 
 El docente responsable también ve esta pestaña (las facturas, las becas, el dinero de bolsillo y si está pagado), pero nunca las cuentas bancarias.
 
-La lista de **Movilidades de grupo** muestra, de cada grupo, el paso que toca (**Ahora toca**), el docente responsable, las fechas y el estado; los demás datos se añaden desde el selector de columnas. La vista kanban tiene una columna por estado, en el orden del proceso (de *Borrador* a *Cerrada*), con los inscritos, los seleccionados, los documentos que faltan o por revisar y los empates. Los documentos pendientes son solo los de la etapa en la que está el grupo: los del regreso no cuentan hasta que toca.
+La pantalla **Movilidades de grupo** tiene una tarjeta por grupo, con el docente responsable, las fechas, el paso que viene ahora y de quién es el turno, y la barra de los seis bloques del camino. Los grupos cerrados o cancelados están en **Terminadas**, plegados. La vista de lista muestra también el estado, y los demás datos se añaden desde el selector de columnas.
 
-![Las movilidades de grupo, una columna por estado](../../assets/erasmus/mobilitat-grup-kanban.png)
+![Las movilidades de grupo como tarjetas](../../assets/erasmus/mobilitats-grup-targetes.png)

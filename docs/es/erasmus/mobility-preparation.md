@@ -60,7 +60,7 @@ Al abrir una movilidad, arriba está la franja azul con el participante, el luga
 - **Ahora toca** es el único paso que hay que hacer ahora: dice qué falta, quién tiene que hacerlo, la fecha límite y, si es cosa vuestra, el **botón** para hacerlo. Debajo solo están los campos que ese paso necesita. Si el paso es de otra persona, la tarjeta dice a quién se espera y no hay botón.
 - **Cómo funciona este paso** abre este manual en el paso correspondiente.
 - **Todos los pasos**, **Expediente** (las pestañas con todos los datos) y **Resumen de la movilidad** están plegados debajo: haced clic para abrirlos.
-- Las demás acciones están en el desplegable **Acciones**. Los pasos que son vuestros también aparecen en [Pendiente](pending.md).
+- Las demás acciones están en el desplegable **Acciones**. Los pasos que son vuestros también aparecen en [Inicio](pending.md).
 
 | Paso | Quién lo hace | Qué hay que hacer |
 |---|---|---|
@@ -136,7 +136,7 @@ Una vez acabada la estancia (fase *Regreso*), haced clic en **Acciones > Cerrar 
 
 Para cancelar una movilidad (por ejemplo, no se han entregado a tiempo los documentos de viaje), haced clic en **Acciones > Cancelar la movilidad**: una ventana os pide el motivo. Una vez cancelada, el motivo aparece arriba de la ficha. La solicitud queda como renuncia y la plaza queda libre. Se puede cancelar hasta que acaba la estancia. El participante también puede renunciar desde el portal, pero solo hasta que empieza la estancia.
 
-**Si el participante tiene que devolver dinero** (ha cobrado más de lo que le toca, o la movilidad se ha cancelado después del anticipo), el camino muestra el paso **Devolución** con lo que debe. Cada vez que llegue una parte, **Registra una devolución** y escribid el importe: EMS descuenta lo que falta y lo deja escrito en el historial. Una movilidad cancelada con dinero pendiente sigue en **Pendiente** hasta que se devuelve.
+**Si el participante tiene que devolver dinero** (ha cobrado más de lo que le toca, o la movilidad se ha cancelado después del anticipo), el camino muestra el paso **Devolución** con lo que debe. Cada vez que llegue una parte, **Registra una devolución** y escribid el importe: EMS descuenta lo que falta y lo deja escrito en el historial. Una movilidad cancelada con dinero pendiente sigue en **Inicio** hasta que se devuelve.
 
 > **Personas tituladas:** un alumno que se titula y hace la movilidad en verano mantiene el acceso al portal después del cambio de curso, hasta que la movilidad se cierra o se cancela. Entonces EMS le quita el acceso, tal como habría hecho el cambio de curso.
 

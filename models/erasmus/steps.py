@@ -162,6 +162,14 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             resolved.append({**step, 'state': state})
         return resolved
 
+    def _ems_end_of_day(self, date):
+        """The last moment of `date`, a step's deadline."""
+        return date and self.env['ems.datetime_utils'].time_float_to_utc_datetime(date, 23.99).replace(tzinfo=None)
+
+    def _ems_date_range(self, start, end):
+        """"29/03/2027 – 12/04/2027", in one piece: a card never splits it in two lines."""
+        return start and end and f"{format_date(self.env, start)}\N{NO-BREAK SPACE}–\N{NO-BREAK SPACE}{format_date(self.env, end)}"
+
     def _ems_progress(self, done, every):
         """"5 of 7", a step's count. A method, not a function inside the one listing the steps: `_`
         finds the reader's language through `self`."""

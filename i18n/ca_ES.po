@@ -8399,8 +8399,6 @@ msgstr "Pla de pagament"
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
 #: code:addons/ems/static/src/js/backend/grade_input.js:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_session_line__phone_state__pending
-#: model:ir.actions.client,name:ems.action_erasmus_pending
-#: model:ir.ui.menu,name:ems.menu_erasmus_pending
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__pending_amount
 msgid "Pending"
@@ -64238,7 +64236,7 @@ msgstr "En espera"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Your turn"
-msgstr "Ara toca"
+msgstr "Et toca"
 
 #. module: ems
 #. odoo-javascript
@@ -68384,6 +68382,12 @@ msgstr "%s en marxa"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+msgid "1 your turn"
+msgstr "1 et toca"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
 msgid "%s your turn"
 msgstr "%s et toquen"
 
@@ -68468,7 +68472,7 @@ msgstr "Acabades"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Fold"
+msgid "Fold back"
 msgstr "Plega"
 
 #. module: ems

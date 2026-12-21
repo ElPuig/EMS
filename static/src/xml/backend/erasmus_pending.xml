@@ -174,7 +174,7 @@
                 </Dropdown>
                 <button t-if="props.row.kind === 'groups'" type="button" class="btn btn-link o_ems_ep_unfold"
                         t-att-aria-expanded="props.unfolded ? 'true' : 'false'" t-on-click="() => this.props.toggle()">
-                    <t t-if="props.unfolded">Fold <i class="fa fa-chevron-up ms-1"/></t>
+                    <t t-if="props.unfolded">Fold back <i class="fa fa-chevron-up ms-1"/></t>
                     <t t-else="">Show <i class="fa fa-chevron-down ms-1"/></t>
                 </button>
             </div>

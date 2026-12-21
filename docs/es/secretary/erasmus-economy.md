@@ -45,7 +45,7 @@ Un gasto cuenta en el presupuesto del proyecto desde que se registra: pagarlo no
 
 ## Pagar a un socio
 
-Cuando parte de la subvención es de otro centro, el equipo Erasmus te pide que le transfieras su parte. Recibes una tarea en **Erasmus+ > Pendiente**: ábrela y usa **Registrar transferencia**, con la fecha, la referencia del banco y el justificante, igual que con un gasto. No es un gasto del proyecto: solo baja lo que hay en cuenta.
+Cuando parte de la subvención es de otro centro, el equipo Erasmus te pide que le transfieras su parte. Recibes una tarea en **Erasmus+ > Inicio**: ábrela y usa **Registrar transferencia**, con la fecha, la referencia del banco y el justificante, igual que con un gasto. No es un gasto del proyecto: solo baja lo que hay en cuenta.
 
 ## Dinero de bolsillo de las movilidades de grupo
 
@@ -59,7 +59,7 @@ Cada pago muestra el **IBAN** y el **titular** que ha indicado el participante (
 
 ## Registrar una devolución de una movilidad de grupo
 
-Si un participante se retira después de haber cobrado, o el grupo se cancela, tiene que devolver el dinero. Recibes una tarea (**Devolución**) en **Erasmus+ > Pendiente**. Cuando llegue el dinero a la cuenta del centro:
+Si un participante se retira después de haber cobrado, o el grupo se cancela, tiene que devolver el dinero. Recibes una tarea (**Devolución**) en **Erasmus+ > Inicio**. Cuando llegue el dinero a la cuenta del centro:
 
 1. Haz clic en **Continuar**: se abre la movilidad de grupo, y el paso **Devolución** dice quién tiene que devolver dinero y cuánto.
 2. Haz clic en **Registra una devolución**, elige quién la hace y escribe el importe.
@@ -71,7 +71,7 @@ Si un participante se retira después de haber cobrado, o el grupo se cancela, t
 
 ## Consultar el presupuesto de un proyecto
 
-**Erasmus+ > Proyectos** muestra, por proyecto y en total, el apoyo organizativo generado, gastado y que queda, y lo que tiene que haber **en cuenta**, para compararlo con el banco. Abre un proyecto para ver en qué paso está, qué queda para becas, qué queda de apoyo y qué hay en cuenta; las demás cifras están en **Presupuesto**, plegado. Cuando el paso es **La secretaría paga**, lista lo que tienes que transferir. Lo demás está en el **Expediente**, plegado debajo, con la pestaña **Economía**. Usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas. Cada descarga queda registrada. Un proyecto cerrado es solo de lectura, salvo sus gastos de apoyo organizativo.
+**Erasmus+ > Proyectos** muestra una tarjeta por proyecto, con lo que viene ahora, el apoyo que queda y lo que hay en cuenta. La vista de **lista** muestra, por proyecto y en total, el apoyo organizativo generado, gastado y que queda, y lo que tiene que haber **en cuenta**, para compararlo con el banco. Abre un proyecto para ver en qué paso está, qué queda para becas, qué queda de apoyo y qué hay en cuenta; las demás cifras están en **Presupuesto**, plegado. Cuando el paso es **La secretaría paga**, lista lo que tienes que transferir. Lo demás está en el **Expediente**, plegado debajo, con la pestaña **Economía**. Usa **Acciones > Descargar la economía (Excel)** para descargar su informe económico (resumen, becas y pagos, gastos, apoyo organizativo y transferencias del SEPIE). Los avisos y el Excel muestran el nombre y la beca de cada participante, porque los pagas. Cada descarga queda registrada. Un proyecto cerrado es solo de lectura, salvo sus gastos de apoyo organizativo.
 
 ---
 

@@ -5,7 +5,8 @@
 - "Pending" is now "Home" ("Inici"). For the Erasmus+ team, one row per process under way (staff, students, groups) with its six blocks, what comes next, its date and whose turn it is. Only the most urgent one has the main button, "Carry on".
 - After a call its row shows its individual mobilities, with how many are at each block, until they end. The group mobilities are one row that unfolds and stays as it was left; the most urgent group comes out of it, and a late one is named without unfolding.
 - The rest of the tasks, what waits for others, the joint review and the recent activity are folded at the end, only when there is something in them. Whoever is not in the team keeps their task list.
-- Only real dates are shown: a step without a deadline has none, and goes after the ones with one.
+- Only real dates are shown: a step or a task without a deadline has none, and goes after the ones with one. The EU Survey task has its own deadline.
+- Inside "Groups", the ones that are the reader's turn go first.
 
 ## Erasmus+ calls, projects and mobilities as cards (issue #1056):
 
@@ -29,7 +30,9 @@
 ## Erasmus+ cards and "Home" (issue #1056):
 
 - `steps_card_html` and `card_group` on the steps mixin; `ems_step_key` and `ems_undated` on `mail.activity`.
-- Migration `18.0.0.58.4`: writes the step on the existing tasks and drops the old translations of the renamed texts.
+- Migration `18.0.0.58.4`: writes the step on the existing tasks, takes the invented date off the ones without a deadline and drops the old translations of the renamed texts.
+- `mail.activity.mixin.activity_schedule` marks an Erasmus+ task scheduled without a deadline (`ems_undated`).
+- The file viewer's tour waits for the file to be on screen: it closed the viewer before the browser asked for it.
 
 # Related with
 

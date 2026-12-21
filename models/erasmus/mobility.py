@@ -528,6 +528,8 @@ class EmsErasmusMobility(models.Model):
         result = super().write(vals)
         if {'date_start', 'date_end', 'state'} & set(vals):
             self._ems_sync_training_leave()
+        if {'date_end', 'eu_survey_deadline'} & set(vals):
+            self._ems_date_eu_survey_tasks()
         if 'project_id' in vals:
             # Issue #772: a staff member's project, assigned after selection, brings its documents.
             self.filtered(lambda mobility: mobility.audience == 'staff')._ems_sync_open_requirements()
@@ -868,17 +870,20 @@ class EmsErasmusMobility(models.Model):
             # In the staff member's language: the weekly cron runs as the system user (English).
             local = mobility.with_context(lang=user.lang or self.env.lang)
             note = local._ems_documents_task_note()
-            deadlines = mobility._ems_documents_to_correct().filtered('deadline').mapped('deadline')
+            deadline = mobility._ems_documents_deadline()
             task = by_mobility.get((mobility.id, user.id))
             if task:
-                task.write({'note': note, 'date_deadline': min(deadlines) if deadlines else task.date_deadline})
+                task.write({'note': note, 'date_deadline': deadline or task.date_deadline, 'ems_undated': not deadline})
             else:
                 task = mobility.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
                     activity_type_id=activity_type.id, user_id=user.id, note=note,
-                    summary=local._ems_documents_task_summary(),
-                    **({'date_deadline': min(deadlines)} if deadlines else {}))
+                    summary=local._ems_documents_task_summary(), date_deadline=deadline)
             kept |= task
         (tasks - kept).unlink()
+
+    def _ems_documents_deadline(self):
+        """The first deadline of what is still to hand in, or None."""
+        return min(self._ems_documents_to_correct().filtered('deadline').mapped('deadline'), default=None)
 
     def _ems_documents_task_summary(self):
         return _("Erasmus+: hand in what is missing")
@@ -952,6 +957,12 @@ class EmsErasmusMobility(models.Model):
 
     def _ems_eu_survey_name(self):
         return self.partner_id.name
+
+    def _ems_date_eu_survey_tasks(self):
+        """The open tasks to validate an answered EU Survey follow its deadline, except a postponed one."""
+        for mobility in self.sudo().filtered(lambda mobility: mobility.eu_survey_state == 'done' and mobility.eu_survey_deadline):
+            mobility._ems_step_activities('eu_survey').filtered(lambda task: not task.ems_postponed_until).write(
+                {'date_deadline': mobility.eu_survey_deadline, 'ems_undated': False})
 
     def _ems_portal_eu_survey(self):
         """The participant says on the portal they answered the EU Survey."""

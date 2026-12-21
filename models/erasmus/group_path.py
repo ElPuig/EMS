@@ -85,7 +85,7 @@ class EmsErasmusGroupMobility(models.Model):
             # The group's teachers do not read the projects: only the programme's name is shown.
             kind = kinds.get(mobility.sudo().project_id.kind, '')
             place = " · ".join(filter(None, [mobility.city, mobility.country_id.name]))
-            dates = start and end and f"{format_date(self.env, start)} – {format_date(self.env, end)}"
+            dates = mobility._ems_date_range(start, end)
             mobility.path_eyebrow = _("%s · Group", kind)
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
@@ -268,10 +268,6 @@ class EmsErasmusGroupMobility(models.Model):
 
         self._ems_add_return_steps(add, back)
         return steps
-
-    def _ems_end_of_day(self, date):
-        """The last moment of `date`, a step's deadline."""
-        return date and self.env['ems.datetime_utils'].time_float_to_utc_datetime(date, 23.99).replace(tzinfo=None)
 
     def _ems_add_enrolment_steps(self, add):
         missing = self._ems_setup_missing()

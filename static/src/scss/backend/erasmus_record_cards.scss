@@ -98,6 +98,20 @@
         }
     }
 
+    // Two cards of a row may differ in height (a longer name, one more line): the bar and the state stay at
+    // the bottom of both, whatever Odoo wraps the field in.
+    .o_kanban_record,
+    .o_kanban_record :has(.o_ems_card_steps),
+    .o_ems_card_steps {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .o_kanban_record :has(.o_ems_card_steps),
+    .o_ems_card_steps {
+        flex: 1 1 auto;
+    }
+
     .o_ems_card_head {
         display: flex;
         align-items: flex-start;
@@ -157,7 +171,8 @@
     .o_ems_bar {
         display: flex;
         gap: 4px;
-        margin-top: 14px;
+        margin-top: auto;
+        padding-top: 14px;
 
         span {
             flex: 1 1 0;

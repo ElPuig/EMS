@@ -12,7 +12,7 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 
 | Manual | Description |
 |--------|------------|
-| [Pending: what to do now](pending.md) | The first entry of Erasmus+: the task to do now, the ones you have to do, what waits for somebody else, postponing a task, the joint review of the documents and the recent activity |
+| [Home: what to do now and how each process is going](pending.md) | The first entry of Erasmus+: the most urgent thing, one row per process (staff, students and groups) with its six blocks and, folded, the other tasks, what waits for somebody else, the joint review of the documents and the recent activity |
 | [Phases and deadlines, step by step](process-and-deadlines.md) | What EMS does on its own and what you do in each phase, what happens when each deadline arrives, how to organise the interviews with two people and the staff language certificate |
 | [Calls and applications](calls-and-applications.md) | Creating and publishing a call, reviewing the documents, asking for corrections and admitting or excluding applications |
 | [Scoring and interviews](scoring-and-interviews.md) | The criteria of the call, the interviews with two evaluators and the ranking of each modality |
@@ -29,7 +29,7 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 
 | Menu | What you will find |
 |------|-------------|
-| **Pending** | What to do now: see [Pending: what to do now](pending.md) |
+| **Home** | The most urgent thing and how each process is going: see [Home](pending.md) |
 | **Calls** | The calls; each call opens its applications, ranking, resolutions, claims and place offers |
 | **Mobilities** | Individual mobilities and Group mobilities |
 | **Projects** | The centre's Erasmus+ projects with their economic figures and the comparison per call |
@@ -38,7 +38,9 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 | **My participation** | What you do as a participant: see the next paragraph |
 | **Configuration** | Host entities, Organisational support rates and Earlier course indicators |
 
-Each person only sees the menus that concern them: the Secretary, for example, only sees **Pending**, **Projects** and **Payments**; the team and the management read the payments and expenses in each project's tabs. Every teacher has the **Erasmus+** app, right below **Meetings**, with the **My participation** section: it holds **Staff calls**, **My applications** and **My mobilities** (to apply to the staff call, follow your application and prepare your mobility, see [Applying for an Erasmus+ staff mobility](../teachers/erasmus-staff-call.md)), and the personal entries (**Interviews to score**, **Plans to rate**, **My group mobilities**), which only show to whoever has something in them: an interviewer sees **Interviews to score**, a member of the panel **Plans to rate**. So, if you are in the Erasmus team and also apply to the staff call, what you do as a participant is under **My participation** and the management under the other sections.
+Each person only sees the menus that concern them: the Secretary, for example, only sees **Home**, **Projects** and **Payments**; the team and the management read the payments and expenses in each project's tabs. Every teacher has the **Erasmus+** app, right below **Meetings**, with the **My participation** section: it holds **Staff calls**, **My applications** and **My mobilities** (to apply to the staff call, follow your application and prepare your mobility, see [Applying for an Erasmus+ staff mobility](../teachers/erasmus-staff-call.md)), and the personal entries (**Interviews to score**, **Plans to rate**, **My group mobilities**), which only show to whoever has something in them: an interviewer sees **Interviews to score**, a member of the panel **Plans to rate**. So, if you are in the Erasmus team and also apply to the staff call, what you do as a participant is under **My participation** and the management under the other sections.
+
+Calls, projects and mobilities open as **cards**: each one says what comes next, until when and whose turn it is, with a bar of the six blocks of its path (the colours are the ones of [Home](pending.md)). Click the card to open it. The finished ones are folded at the end, under **Finished**. The **list** is the second view (buttons at the top right), with the totals and the actions for several at once; the columns you do not see are in the column picker.
 
 **From the call:** the form of a call has a button for each step of its process (**Applications**, **Ranking**, **Interviews** or **Plan ratings**, **Resolutions**, **Claims**, **Place offers** and **Mobilities**), each one showing how many there are and only that call's records. The **Ranking** stays on hand after the definitive resolution. The interviews and the panel's plan ratings are only reached that way.
 

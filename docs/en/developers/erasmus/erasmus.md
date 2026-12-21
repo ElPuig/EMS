@@ -533,7 +533,7 @@ flowchart LR
 |---|---|---|
 | Summary | `total`: everything that is the reader's, the folded tasks included | Everyone |
 | First row (`now`) | The most urgent thing (`_ems_first`, `_ems_urgency`): late first, then by date, **undated after dated**. A process or a loose task (a row without blocks). Its button, *Carry on*, is the only main one | Everyone |
-| Process rows (`rows`) | Fixed order: staff, students, groups (`_ems_processes`). A call under way is a row with its path's blocks; once its path is done, a row with its individual mobilities, a count per block, until they end (`_ems_mobilities_row`); the group mobilities, one row (`_ems_groups_row`) that unfolds into one per group. The most urgent group leaves the fold when it is the first thing; a late one is named in the folded row | Team |
+| Process rows (`rows`) | Fixed order: staff, students, groups (`_ems_processes`). A call under way is a row with its path's blocks; once its path is done, a row with its individual mobilities, a count per block, until they end (`_ems_mobilities_row`); the group mobilities, one row (`_ems_groups_row`) that unfolds into one per group, the reader's turns first and then the waiting ones. The most urgent group leaves the fold when it is the first thing; a late one is named in the folded row | Team |
 | *More things to do* (`todo`) | One's own open tasks that no row shows and, for the team, the ones other members hold | Everyone (folded for the team) |
 | *Waiting* (`waiting`) | What another person or role must do and no row says (projects' blocked steps, somebody's scores, issue #1054), and the postponed tasks | Team; own postponed for everyone |
 | *Coming up* (`upcoming`) | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only with nothing else to do | Everyone |
@@ -542,8 +542,14 @@ flowchart LR
 
 **A row's task.** The paths write on their tasks which step they are for (`mail.activity.ems_step_key`) and whether
 the step has no deadline (`ems_undated`: Odoo requires a due date, so without it "no date" would read "today"). A
-row takes the tasks of its record's current step, so the same thing is never shown twice. Both are written by
-`_ems_sync_step_tasks`, which also keeps a postponed task's date until its day.
+row takes the tasks of its record's current step, so the same thing is never shown twice. `_ems_sync_step_tasks`
+writes both and keeps a postponed task's date until its day.
+
+**Only real dates.** Any other task scheduled on an `ems.erasmus.*` record without a deadline is marked `ems_undated`
+too (`activity_schedule` in `pending.py`): validating a proposal, answering a claim, a transfer, a free place... The
+ones with a deadline carry it: a score its evaluation's, a file's documents the first one's, the EU Survey the
+mobility's `eu_survey_deadline` (its open tasks follow it when it changes, unless postponed). A task due later is
+not in the daily summary until that day, like any activity.
 
 **The bar** (`_ems_block_states`, shared with the path's rail and the cards): blue done, yellow the reader's turn,
 amber waiting for somebody else, red late, grey not reached, always with the words too (`_ems_step_turn`).
@@ -589,7 +595,7 @@ which the due date alone cannot: a postponed task is in *Waiting* until its due 
 the things to do on its own; *Bring back* (`action_ems_recover`) returns it to today. Only an Erasmus+ task, by
 its owner or the team (else `UserError`/`AccessError`); every other app's tasks keep both fields empty.
 
-**Cost.** Measured on the dev database (7 calls, 12 mobilities, 15 groups, 5 projects): 0.6 s cold, 0.25 s warm. One
+**Cost.** Measured on the dev database (7 calls, 12 mobilities, 15 groups, 5 projects): 0.34 s cold (218 queries), 0.09 s warm. One
 search of one's own tasks and, for the team, one of everyone's, both on the indexed
 `res_model`/`user_id` of `mail.activity`; one grouped query per model with `_ems_pending_available_from`,
 and one read of the evaluations, their applications and calls (`_ems_scores`), however many tasks or evaluators;
@@ -602,7 +608,8 @@ Calls, projects, individual and group mobilities and the screens of *My particip
 the second view, with its totals and batch actions. One shape (`.o_ems_erasmus_cards`,
 `static/src/scss/backend/erasmus_record_cards.scss`), two per row on a computer and one on a phone: icon, name, one
 line of context, what comes next with its date, the bar. The whole card opens the form (Odoo's own click and
-keyboard); there is no button on it.
+keyboard); there is no button on it. Cards of one row share their height, with the bar and the state at the bottom,
+and a date range never breaks in two lines (`_ems_date_range`).
 
 - **Native kanban, no widget.** The inside of the card is one computed field of the mixin, `steps_card_html`
   (`_ems_render_card_steps`), with the same reader groups as the path (`PATH_READERS`, `GROUP_PATH_READERS`):

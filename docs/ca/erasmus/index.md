@@ -12,7 +12,7 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 
 | Manual | Descripció |
 |--------|------------|
-| [Pendent: què toca fer ara](pending.md) | La primera entrada d'Erasmus+: la tasca que toca ara, les que tens per fer, el que espera algú altre, ajornar una tasca, la revisió conjunta dels documents i l'activitat recent |
+| [Inici: què toca fer i com va cada procés](pending.md) | La primera entrada d'Erasmus+: la cosa més urgent, una fila per procés (personal, alumnat i grups) amb els seus sis blocs, i, plegats, la resta de tasques, el que espera algú altre, la revisió conjunta dels documents i l'activitat recent |
 | [Les fases i els terminis, pas a pas](process-and-deadlines.md) | Què fa l'EMS sol i què has de fer tu en cada fase, què passa quan arriba cada termini, com organitzar les entrevistes amb dues persones i el certificat de llengua del personal |
 | [Convocatòries i sol·licituds](calls-and-applications.md) | Crear i publicar una convocatòria, revisar els documents, demanar esmenes i admetre o excloure sol·licituds |
 | [Baremació i entrevistes](scoring-and-interviews.md) | Els criteris de la convocatòria, les entrevistes amb dues persones avaluadores i la classificació de cada modalitat |
@@ -29,7 +29,7 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 
 | Menú | Hi trobareu |
 |------|-------------|
-| **Pendent** | El que toca fer ara: vegeu [Pendent: què toca fer ara](pending.md) |
+| **Inici** | La cosa més urgent i com va cada procés: vegeu [Inici](pending.md) |
 | **Convocatòries** | Les convocatòries; des de cada convocatòria s'obren les sol·licituds, la classificació, les resolucions, les reclamacions i les ofertes de plaça |
 | **Mobilitats** | Mobilitats individuals i Mobilitats de grup |
 | **Projectes** | Els projectes Erasmus+ del centre amb les xifres econòmiques i la comparació per convocatòria |
@@ -38,7 +38,9 @@ Aquesta secció conté els manuals per a l'**equip Erasmus+**: la coordinació E
 | **La meva participació** | El que fas com a participant: vegeu el paràgraf següent |
 | **Configuració** | Entitats d'acollida, Tarifes de suport organitzatiu i Indicadors de cursos anteriors |
 
-Cada persona només veu els menús que li toquen: la Secretaria, per exemple, només veu **Pendent**, **Projectes** i **Pagaments**; l'equip i la direcció consulten els pagaments i les despeses a les pestanyes de cada projecte. Tot el professorat té l'aplicació **Erasmus+**, just a sota de **Reunions**, amb la secció **La meva participació**: hi ha **Convocatòries de personal**, **Les meves sol·licituds** i **Les meves mobilitats** (per presentar-te a la convocatòria de personal, seguir la sol·licitud i preparar la mobilitat, vegeu [Sol·licitar una mobilitat Erasmus+ de personal](../teachers/erasmus-staff-call.md)), i les entrades personals (**Entrevistes per puntuar**, **Plans per valorar**, **Les meves mobilitats de grup**), que només veu qui hi té alguna cosa: qui fa entrevistes veu **Entrevistes per puntuar**, i qui és de la comissió, **Plans per valorar**. Així, si ets de l'equip Erasmus i també et presentes a la convocatòria de personal, el que fas com a participant és a **La meva participació** i la gestió, a la resta de seccions.
+Cada persona només veu els menús que li toquen: la Secretaria, per exemple, només veu **Inici**, **Projectes** i **Pagaments**; l'equip i la direcció consulten els pagaments i les despeses a les pestanyes de cada projecte. Tot el professorat té l'aplicació **Erasmus+**, just a sota de **Reunions**, amb la secció **La meva participació**: hi ha **Convocatòries de personal**, **Les meves sol·licituds** i **Les meves mobilitats** (per presentar-te a la convocatòria de personal, seguir la sol·licitud i preparar la mobilitat, vegeu [Sol·licitar una mobilitat Erasmus+ de personal](../teachers/erasmus-staff-call.md)), i les entrades personals (**Entrevistes per puntuar**, **Plans per valorar**, **Les meves mobilitats de grup**), que només veu qui hi té alguna cosa: qui fa entrevistes veu **Entrevistes per puntuar**, i qui és de la comissió, **Plans per valorar**. Així, si ets de l'equip Erasmus i també et presentes a la convocatòria de personal, el que fas com a participant és a **La meva participació** i la gestió, a la resta de seccions.
+
+Les convocatòries, els projectes i les mobilitats s'obren com a **targetes**: cada una diu què ve ara, fins quan i de qui és el torn, amb una barra dels sis blocs del seu camí (els colors són els d'[Inici](pending.md)). Fes clic a la targeta per obrir-la. Les que ja han acabat queden plegades al final, a **Acabades**. La **llista** és la segona vista (botons de dalt a la dreta), amb els totals i les accions per a unes quantes alhora; les columnes que no es veuen són al selector de columnes.
 
 **Des de la convocatòria:** el formulari de cada convocatòria té un botó per a cada pas del procés (**Sol·licituds**, **Classificació**, **Entrevistes** o **Valoracions de plans**, **Resolucions**, **Reclamacions**, **Ofertes de plaça** i **Mobilitats**), i cadascun mostra quants n'hi ha i només els registres d'aquesta convocatòria. La **Classificació** continua a mà després de la resolució definitiva. Les entrevistes i les valoracions dels plans de la comissió només s'obren d'aquesta manera.
 

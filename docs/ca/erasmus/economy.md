@@ -12,7 +12,11 @@ Per a cada projecte Erasmus+, l'EMS mostra quina subvenció té, quant s'ha rebu
 
 ## Els projectes
 
-**Erasmus+ > Projectes**, una entrada pròpia a la barra després de Mobilitats, mostra una fila per projecte: si està *En marxa* o *Tancat*, el **suport generat**, el **suport gastat**, el **suport que queda**, el que hi ha **al compte** i quants avisos té, amb els totals a baix. Serveix per comparar amb el banc. Les altres xifres (subvenció, compromès, pagat, disponible...) són al selector de columnes. La llista s'obre amb els projectes en marxa i els tancats que encara tenen suport per gastar; quan un projecte tancat s'acaba el suport, deixa de sortir-hi. Podeu filtrar per tipus (KA121-VET, KA131-HED), segons si s'ha rebut el pagament final, o els projectes *Per sobre de la subvenció*, i agrupar-los per any de convocatòria. La vista **taula dinàmica** compara convocatòries i tipus de projecte: s'obre amb la subvenció, el que està compromès i el que queda disponible (les altres xifres, a **Mesures**). Per veure projectes antics arxivats, feu servir el filtre **També els arxivats**.
+**Erasmus+ > Projectes**, una entrada pròpia a la barra després de Mobilitats, mostra una targeta per projecte, amb el que ve ara al seu camí, el **suport que queda** i el que hi ha **al compte**. Els tancats són a **Acabades**, plegats.
+
+![Els projectes com a targetes](../../assets/erasmus/projectes-targetes.png)
+
+La vista de **llista** té una fila per projecte: si està *En marxa* o *Tancat*, el **suport generat**, el **suport gastat**, el **suport que queda**, el que hi ha **al compte** i quants avisos té, amb els totals a baix. Serveix per comparar amb el banc. Les altres xifres (subvenció, compromès, pagat, disponible...) són al selector de columnes. La llista s'obre amb els projectes en marxa i els tancats que encara tenen suport per gastar; quan un projecte tancat s'acaba el suport, deixa de sortir-hi. Podeu filtrar per tipus (KA121-VET, KA131-HED), segons si s'ha rebut el pagament final, o els projectes *Per sobre de la subvenció*, i agrupar-los per any de convocatòria. La vista **taula dinàmica** compara convocatòries i tipus de projecte: s'obre amb la subvenció, el que està compromès i el que queda disponible (les altres xifres, a **Mesures**). Per veure projectes antics arxivats, feu servir el filtre **També els arxivats**.
 
 Feu clic en un projecte per obrir-lo pel seu camí.
 
@@ -36,7 +40,7 @@ La fitxa d'un projecte té la mateixa forma que la d'una mobilitat: a dalt, els 
 | <a id="step-final_report"></a>**Afegeix l'informe final** | L'equip | Surt quan totes les mobilitats són tancades, mentre s'espera el saldo. |
 | <a id="step-close"></a>**Tanca el projecte** | L'equip | Quan tota la resta és feta (vegeu *Un projecte tancat*). |
 
-Els passos de l'equip surten a **Pendent** com qualsevol altra tasca, i els que esperen una altra persona, a **En espera**.
+Els passos de l'equip surten a **Inici**, a **Coses més per fer**, i els que esperen una altra persona, a **En espera**.
 
 ## Les tres targetes dels diners
 

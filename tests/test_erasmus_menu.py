@@ -58,6 +58,11 @@ class TestErasmusMenu(ErasmusScoringCase):
                      self.admin_user):
             self.assertEqual(self._bar(user)[0], 'Home', user.login)
 
+    def test_home_is_inici_in_the_menu_and_the_tab(self):
+        """Issue #1056: a translation left from its earlier name won over the new one."""
+        for record in (self.env.ref('ems.menu_erasmus_pending'), self.env.ref('ems.action_erasmus_pending')):
+            self.assertEqual([record.with_context(lang=lang).name for lang in ('ca_ES', 'es_ES')], ['Inici', 'Inicio'])
+
     def test_calls_open_the_list_of_calls(self):
         """Its applications, ranking, resolutions, claims and offers are the call's buttons."""
         calls = self.env.ref('ems.menu_erasmus_section_calls')

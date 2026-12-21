@@ -1,9 +1,11 @@
+import importlib.util
 from datetime import timedelta
 
 from lxml import etree
 
 from odoo import fields
 from odoo.tests.common import tagged
+from odoo.tools.misc import file_path
 
 from .common import create_role_user, next_student_id, shift_ems_clock
 from .test_erasmus_group_mobility import ErasmusGroupMobilityCase
@@ -238,6 +240,77 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         self.assertEqual(set(row['res_ids']), {first.id, second.id})
         self.assertIn('2 mobilities', row['title'])
 
+    # Only real dates: a task given without a deadline has none
+
+    def _claim(self, mobility):
+        return self.env['ems.erasmus.claim'].create({
+            'application_id': mobility.application_id.id, 'kind': 'appeal', 'description': 'Test'})
+
+    def _survey_answered(self, mobility):
+        mobility.sudo().write({'state': 'preparing', 'date_start': self._today() - timedelta(days=40),
+                               'date_end': self._today() - timedelta(days=10)})
+        mobility._ems_portal_eu_survey()
+        return mobility.activity_ids.filtered(
+            lambda task: task.activity_type_id == self.env.ref('mail.mail_activity_data_todo'))
+
+    def _day_passes(self, tasks):
+        """What was given yesterday, as the screen finds it today."""
+        for task in tasks:
+            task.date_deadline -= timedelta(days=1)
+
+    def test_a_task_without_a_deadline_shows_no_date(self):
+        """Odoo writes today's date on it: the day after, it said "It was due on" and went first."""
+        mobility, _second = self._accepted()
+        mobility._ems_ask_validation()
+        proposal = mobility.activity_ids.filtered(lambda task: 'proposal' in task.summary)
+        claim = self._claim(mobility).activity_ids
+        self._day_passes(proposal | claim)
+        for task in proposal[:1] | claim[:1]:
+            item = self.env['ems.erasmus.pending']._ems_activity_item(task, self._today())
+            self.assertEqual((item['date'], item['late']), (False, False), task.summary)
+
+    def test_a_score_without_a_deadline_shows_no_date_until_it_has_one(self):
+        self.call.interview_deadline = False
+        mobility, _second = self._accepted()
+        interview = self.env['ems.erasmus.interview'].create({
+            'application_id': mobility.application_id.id, 'evaluator_id': self.hos_user.id})
+        interview.application_id.interview_date = False
+        interview._ems_refresh_activities()
+        self.assertTrue(interview.activity_ids.ems_undated)
+        self.call.interview_deadline = fields.Datetime.now() + timedelta(days=5)
+        interview._ems_refresh_activities()
+        self.assertFalse(interview.activity_ids.ems_undated)
+
+    def test_the_eu_survey_is_validated_by_its_own_deadline(self):
+        mobility, _second = self._accepted()
+        tasks = self._survey_answered(mobility)
+        self.assertTrue(tasks)
+        self.assertEqual(set(tasks.mapped('date_deadline')), {mobility.eu_survey_deadline})
+        self.assertFalse(any(tasks.mapped('ems_undated')))
+        moved, postponed = self._today() + timedelta(days=50), self._today() + timedelta(days=3)
+        tasks[0].action_ems_postpone(str(postponed), 'Waiting')
+        mobility.eu_survey_deadline = moved
+        self.assertEqual((tasks[0].date_deadline, set(tasks[1:].mapped('date_deadline'))), (postponed, {moved}))
+        step = next(step for step in mobility.sudo()._ems_current_steps()[mobility][0] if step['key'] == 'eu_survey')
+        self.assertEqual(self.env['ems.erasmus.pending']._ems_step_day(step), str(moved), "The path says the same.")
+
+    def test_the_migration_corrects_the_tasks_already_given(self):
+        mobility, second = self._accepted()
+        survey = self._survey_answered(mobility)
+        claim = self._claim(second).activity_ids
+        by_hand = self._task(second, self.erasmus_user, days=2)
+        by_hand.automated = False
+        given = survey | claim
+        given.write({'date_deadline': self._today() - timedelta(days=2), 'ems_undated': False})
+        path = file_path('ems/migrations/18.0.0.58.4/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_58_4', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration._leave_only_real_dates(self.env)
+        self.assertEqual(set(survey.mapped('date_deadline')), {mobility.eu_survey_deadline})
+        self.assertFalse(any(survey.mapped('ems_undated')) or by_hand.ems_undated)
+        self.assertTrue(all(claim.mapped('ems_undated')))
+
 
 @tagged('post_install', '-at_install')
 class TestErasmusIniciGroups(ErasmusIniciMixin, ErasmusGroupMobilityCase):
@@ -276,6 +349,16 @@ class TestErasmusIniciGroups(ErasmusIniciMixin, ErasmusGroupMobilityCase):
         self.assertEqual((row['context'], row['title'], row['words']), ('2 under way', '1 group is your turn', '1 your turn'))
         self.assertNotIn(pending['now']['res_id'], [child['res_id'] for child in row['children']])
         self.assertEqual((pending['total'], pending['todo']), (2, []))
+
+    def test_the_readers_groups_go_before_the_ones_that_wait(self):
+        """Whatever their dates: the first one waits for the students, with a deadline."""
+        self.others[0].with_user(self.coordinator_user).action_open_enrolment()
+        self.others[0].with_user(self.coordinator_user).copy({'name': 'Test Zadar'})
+        self._sync()
+        row = self._pending(self.technician_user)['rows'][0]
+        turns = [child['turn'] for child in row['children']]
+        self.assertEqual(set(turns), {'mine', 'waiting'})
+        self.assertEqual(turns, sorted(turns), "Mine first, then the ones that wait.")
 
     def test_a_late_group_is_seen_without_unfolding(self):
         self.others.with_user(self.coordinator_user).action_open_enrolment()

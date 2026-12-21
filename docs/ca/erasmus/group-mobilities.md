@@ -140,6 +140,6 @@ A la pestanya **Beca i despeses** introduïu la **beca** de cada participant (al
 
 El docent responsable també veu aquesta pestanya (les factures, les beques, els diners de butxaca i si està pagat), però mai els comptes bancaris.
 
-La llista de **Mobilitats de grup** mostra, de cada grup, el pas que toca (**Ara toca**), el docent responsable, les dates i l'estat; les altres dades s'afegeixen des del selector de columnes. La vista kanban té una columna per estat, en l'ordre del procés (d'*Esborrany* a *Tancada*), amb els inscrits, els seleccionats, els documents que falten o per revisar i els empats. Els documents pendents són només els de l'etapa en què és el grup: els de la tornada no compten fins que toca.
+La pantalla **Mobilitats de grup** té una targeta per grup, amb el docent responsable, les dates, el pas que ve ara i de qui és el torn, i la barra dels sis blocs del camí. Els grups tancats o cancel·lats són a **Acabades**, plegats. La vista de llista mostra també l'estat, i les altres dades s'afegeixen des del selector de columnes.
 
-![Les mobilitats de grup, una columna per estat](../../assets/erasmus/mobilitat-grup-kanban.png)
+![Les mobilitats de grup com a targetes](../../assets/erasmus/mobilitats-grup-targetes.png)

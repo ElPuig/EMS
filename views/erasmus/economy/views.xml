@@ -61,7 +61,7 @@
                                 <div class="o_ems_card_icon" title="Project"><i class="fa fa-folder-open"/></div>
                                 <div class="o_ems_card_name">
                                     <field name="display_name" class="o_ems_card_label"/>
-                                    <div class="o_ems_card_muted"><field name="kind"/><t t-if="record.date_start.raw_value"> · <field name="date_start"/> - <field name="date_end"/></t></div>
+                                    <div class="o_ems_card_muted"><field name="kind"/><t t-if="record.date_start.raw_value"> · <span class="text-nowrap"><field name="date_start"/> - <field name="date_end"/></span></t></div>
                                 </div>
                             </div>
                             <div class="o_ems_card_figures" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">

@@ -12,7 +12,11 @@ Para cada proyecto Erasmus+, EMS muestra qué subvención tiene, cuánto se ha r
 
 ## Los proyectos
 
-**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra una fila por proyecto: si está *En marcha* o *Cerrado*, el **apoyo generado**, el **apoyo gastado**, el **apoyo que queda**, lo que hay **en cuenta** y cuántos avisos tiene, con los totales abajo. Sirve para comparar con el banco. Las demás cifras (subvención, comprometido, pagado, disponible...) están en el selector de columnas. La lista se abre con los proyectos en marcha y los cerrados que aún tienen apoyo por gastar; cuando a un proyecto cerrado se le acaba el apoyo, deja de salir. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
+**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra una tarjeta por proyecto, con lo que viene ahora en su camino, el **apoyo que queda** y lo que hay **en cuenta**. Los cerrados están en **Terminadas**, plegados.
+
+![Los proyectos como tarjetas](../../assets/erasmus/projectes-targetes.png)
+
+La vista de **lista** tiene una fila por proyecto: si está *En marcha* o *Cerrado*, el **apoyo generado**, el **apoyo gastado**, el **apoyo que queda**, lo que hay **en cuenta** y cuántos avisos tiene, con los totales abajo. Sirve para comparar con el banco. Las demás cifras (subvención, comprometido, pagado, disponible...) están en el selector de columnas. La lista se abre con los proyectos en marcha y los cerrados que aún tienen apoyo por gastar; cuando a un proyecto cerrado se le acaba el apoyo, deja de salir. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
 
 Haz clic en un proyecto para abrirlo por su camino.
 
@@ -38,7 +42,7 @@ La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, lo
 | <a id="step-final_report"></a>**Añadir el informe final** | El equipo | Sale cuando todas las movilidades están cerradas, mientras se espera el saldo. |
 | <a id="step-close"></a>**Cerrar el proyecto** | El equipo | Cuando todo lo demás está hecho (consulta *Un proyecto cerrado*). |
 
-Los pasos del equipo salen en **Pendiente** como cualquier otra tarea, y los que esperan a otra persona, en **En espera**.
+Los pasos del equipo salen en **Inicio**, en **Cosas más por hacer**, y los que esperan a otra persona, en **En espera**.
 
 ## Las tres tarjetas del dinero
 

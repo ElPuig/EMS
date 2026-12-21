@@ -71,7 +71,12 @@ out, and it stays set. `_schedule_family_assistance_notification()` skips a stat
 `create_notification_entries()` queues the notifications of the statuses it has just created or
 found for the lines it was given, not every status of the tutor's day: the rest are not its
 business (a status recorded without a family notification on purpose, such as the absences
-restored by reverting an expected withdrawal, `ems_skip_family_notification`, stays that way).
+restored by reverting an expected withdrawal, `ems_skip_family_notification`, stays that way). The
+records are handled with `sudo()`: whoever takes the roll-call is usually not the student's tutor,
+whose issues the record rules keep to the tutor's chain. Cost, measured on the dev database
+(`odoo shell`, a line set to *Miss* on the busiest tutor-day, 112 issues): 102 ms and 55 queries
+cold, 18 ms and 17 queries warm; queuing every status of the day, as before, took 268 ms and 395
+queries cold.
 
 **Upgrade:** `migrations/18.0.0.58.1/post-migrate.py` sets `family_notified` on every status with
 recipients whose job finished (`done`) or whose job is gone and that is older than the removal

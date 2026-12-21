@@ -597,8 +597,10 @@ class EmsAttendanceSessionHeader(models.Model):
 
         # NOTE: Status data is grouped by tutor and only got the ones which should be notified.
         # noti internal structure: attendance_issue_tutor (1) --> (N) attendance_issue_student (1) --> (N) attendance_issue_status
-        issue_tutors = self.env['ems.attendance_issue_tutor']
-        issue_statuses = self.env['ems.attendance_issue_status']
+        # sudo(), as _get_or_create_*() returns them: the teacher taking the roll-call is usually
+        # not the student's tutor, whose issues the record rules keep to the tutor's chain.
+        issue_tutors = self.env['ems.attendance_issue_tutor'].sudo()
+        issue_statuses = self.env['ems.attendance_issue_status'].sudo()
         for tutor_id in issue_status_by_tutor:
             for issue_status_data in issue_status_by_tutor[tutor_id]:
                 issue_tutor = self._get_or_create_issue_tutor(tutor_id, self.date)

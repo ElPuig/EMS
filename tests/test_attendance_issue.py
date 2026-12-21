@@ -216,6 +216,13 @@ class TestAttendanceIssue(TransactionCase):
         self.assertTrue(rectification.notification_id)
         self.assertEqual(original.rectified_by, rectification)
 
+    def test_teacher_who_is_not_the_tutor_queues_the_notification(self):
+        teacher_user = create_role_user(self, 'teacher', 'issue_session_teacher')
+        self.teacher.user_id = teacher_user
+        line = self.session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        line.with_user(teacher_user).status_id = self.env.ref('ems.attendance_status_miss')
+        self.assertTrue(self._status_of(line).notification_id)
+
     def test_only_the_system_records_a_sent_notification(self):
         status = self._status_of(self._mark_miss(self.student1))
         teacher = create_role_user(self, 'teacher', 'issue_teacher_rpc')

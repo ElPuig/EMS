@@ -12,6 +12,7 @@
 - Each issue now records for good that it was sent to the student and family ("Sent to the student
   and family", also a column on Daily issues), set only by the server. A roll-call edit only queues
   the notifications of the lines it changed, so an absence recorded without telling the family (an
-  expected withdrawal reverted) stays that way.
+  expected withdrawal reverted) stays that way. Setting an absence on the busiest tutor-day of the
+  dev database went from 268 ms (395 queries) to 102 ms (55 queries) cold.
 - Migration (18.0.0.58.1): marks as sent every issue with recipients whose job finished, or whose
   job was already deleted (22,232 of 22,237 on the dev database, 0.18 s, idempotent).

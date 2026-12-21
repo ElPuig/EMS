@@ -21,7 +21,7 @@ flowchart LR
   (**Settings → Backup encryption key**). The server never holds the private key; a private key is refused.
   Without a key a backup cannot start.
 - Format: `zip` (database and filestore) or `dump` (`pg_dump`, database only). Destination: Drive, download, or both.
-- A download is encrypted too, available once and for 24 hours, streamed, and the file is removed when the transfer closes.
+- A download is encrypted too, available once and for 24 hours, streamed, and the file is removed from disk as soon as the download starts (the open descriptor keeps it readable), so even an interrupted transfer leaves nothing behind.
 - Only `base.group_system`. The checks are server side too (create/write/unlink guards, `action_start`, the download
   controller), so a hidden button or a forged RPC gets the same refusal (`TestDbBackup`).
 - The file path is derived from `os.path.basename(file_name)` inside `<data_dir>/ems_backups` (mode 0700).

@@ -14,7 +14,6 @@ _logger = logging.getLogger(__name__)
 
 BACKUP_GROUP = 'base.group_system'
 DOWNLOAD_VALID_HOURS = 24
-FORMAT_EXTENSION = {'zip': 'zip', 'dump': 'dump'}
 # The only fields an administrator sets, and only before the backup starts; the rest is the job's.
 USER_FIELDS = {'backup_format', 'to_drive', 'to_download'}
 
@@ -145,7 +144,7 @@ class EmsDbBackup(models.Model):
         company = self.env.company.sudo()
         version = self.env['ir.module.module'].sudo().search([('name', '=', 'ems')], limit=1).latest_version
         stamp = fields.Datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        name = f"ems_v{version}_{stamp}.{FORMAT_EXTENSION[self.backup_format]}.gpg"
+        name = f"ems_v{version}_{stamp}.{self.backup_format}.gpg"
         self.file_name = name
         encrypted = self._file_path()
         plain = encrypted[:-len('.gpg')]

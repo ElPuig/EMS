@@ -60,8 +60,9 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
      did not come to **Absentees**. Whoever has an absence or a leave request at the time of the meeting is
      already there, with the note "Has an absence" in **About the absences** (never the reason); if they
      come anyway, move them back to **Attendees**.
-   - **With the NFC tag:** set the **duration** and save the minute. The kiosk is offered once the meeting
-     has started (see "Holding the meeting and writing the minute" below): then, in the **Attendance** block, **Open the kiosk** opens the
+   - **With the NFC tag:** set the **duration** and save the minute. When the meeting starts (see "Holding
+     the meeting and writing the minute" below), its attendance opens by itself and the meeting shows on the
+     meetings page of the computer at the door. In the **Attendance** block, **Open the kiosk** opens the
      screen where each person passes their tag; **Close attendance** ends it and
      fills both lists: whoever passed the tag attended, everybody else is recorded as absent (whoever has an absence, as justified with the note "Has an
      absence"). If someone

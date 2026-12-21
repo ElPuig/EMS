@@ -92,7 +92,7 @@ Los ordenadores con lector NFC que sirven para varias reuniones pueden tener sie
 
 Para cambiar la hora de apertura, vuelve a pasar la tarjeta antes de que llegue: vuelve a salir la pregunta con los minutos que habías elegido. Si nadie elige nada, el quiosco se abre a la hora **Comienza** de la reunión.
 
-Aparecen las reuniones en las que se ha hecho clic en **Iniciar la asistencia** y que aún no han terminado, con el horario, la sala y si están **En proceso** o **Aún no ha empezado**. Si nadie elige ninguna reunión, la lista se borra a los 30 segundos; la pregunta, al cabo de un minuto sin respuesta.
+Aparecen las reuniones con la asistencia iniciada (**Iniciar la asistencia** en la reunión, o el inicio de la reunión en su acta) y que aún no han terminado, con el horario, la sala y si están **En proceso** o **Aún no ha empezado**. Si nadie elige ninguna reunión, la lista se borra a los 30 segundos; la pregunta, al cabo de un minuto sin respuesta.
 
 Cada persona ve las reuniones:
 

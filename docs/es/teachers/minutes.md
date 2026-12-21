@@ -61,8 +61,9 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
      ausencia o una solicitud de ausencia a la hora de la reunión ya está ahí, con la nota «Tiene una
      ausencia» en **Sobre las ausencias** (nunca el motivo); si viene igualmente, volvedlo a mover a
      **Asistentes**.
-   - **Con el tag NFC:** indicad la **duración** y guardad el acta. El quiosco se ofrece una vez ha empezado
-     la reunión (véase «Hacer la reunión y redactar el acta», más abajo): entonces, en el bloque **Asistencia**, **Abrir el quiosco**
+   - **Con el tag NFC:** indicad la **duración** y guardad el acta. Cuando empieza la reunión (véase «Hacer
+     la reunión y redactar el acta», más abajo), su asistencia se abre sola y la reunión aparece en la página de
+     reuniones del ordenador de la puerta. En el bloque **Asistencia**, **Abrir el quiosco**
      abre la pantalla donde cada persona pasa su tag; **Cerrar la asistencia** termina la
      recogida y rellena las dos listas: quien ha pasado el tag ha asistido, el resto consta como ausente (quien tiene una ausencia, como justificado con la nota «Tiene una ausencia»).
      Si alguien se ha dejado el tag o no le ha funcionado, **Acciones → Corregir la asistencia** abre la

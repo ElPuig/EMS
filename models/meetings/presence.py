@@ -404,6 +404,12 @@ class EmsMeetingPresence(models.Model):
             presence.state = 'open'
         return True
 
+    def _ems_nobody_registered(self):
+        """Open, and nobody marked present yet: the session can still go back to draft with the
+        minute it belongs to (issue #1058), nothing taken at the kiosk is lost."""
+        self.ensure_one()
+        return self.state == 'open' and not self.line_ids.filtered(lambda line: line.state == 'present')
+
     def action_open_kiosk(self):
         self.ensure_one()
         return {'type': 'ir.actions.act_url', 'url': self.kiosk_url, 'target': 'new'}

@@ -92,7 +92,7 @@ Computers with an NFC reader that serve several meetings can keep the meetings p
 
 To change the time it opens, pass your tag again before then: the question shows again with the minutes you chose. If nobody chooses anything, the kiosk opens at the meeting's **Starts** time.
 
-It lists the meetings where **Start attendance** has been clicked and that have not ended yet, with their times, the room and whether they are **In progress** or **Not started yet**. If nobody picks a meeting, the list clears after 30 seconds; the question, after a minute without an answer.
+It lists the meetings whose attendance has started (**Start attendance** on the meeting, or the start of the meeting on its minute) and that have not ended yet, with their times, the room and whether they are **In progress** or **Not started yet**. If nobody picks a meeting, the list clears after 30 seconds; the question, after a minute without an answer.
 
 Each person sees the meetings:
 

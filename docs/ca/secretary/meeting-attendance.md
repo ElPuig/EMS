@@ -92,7 +92,7 @@ Els ordinadors amb lector NFC que serveixen per a diverses reunions poden tenir 
 
 Per canviar l'hora d'obertura, torna a passar la targeta abans que arribi: torna a sortir la pregunta amb els minuts que havies triat. Si ningú no tria res, el quiosc s'obre a l'hora **Comença** de la reunió.
 
-Surten les reunions en què s'ha fet clic a **Comença l'assistència** i que encara no han acabat, amb l'horari, la sala i si estan **En procés** o **Encara no ha començat**. Si ningú no tria cap reunió, la llista s'esborra al cap de 30 segons; la pregunta, al cap d'un minut sense resposta.
+Surten les reunions amb l'assistència començada (**Comença l'assistència** a la reunió, o l'inici de la reunió a la seva acta) i que encara no han acabat, amb l'horari, la sala i si estan **En procés** o **Encara no ha començat**. Si ningú no tria cap reunió, la llista s'esborra al cap de 30 segons; la pregunta, al cap d'un minut sense resposta.
 
 Cada persona veu les reunions:
 

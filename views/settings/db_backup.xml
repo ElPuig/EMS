@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_ems_db_backup_list" model="ir.ui.view">
+        <field name="name">ems.db_backup.list</field>
+        <field name="model">ems.db_backup</field>
+        <field name="arch" type="xml">
+            <list create="1" edit="0" decoration-danger="state == 'failed'" decoration-muted="state == 'draft'">
+                <field name="create_date" string="Date"/>
+                <field name="user_id"/>
+                <field name="backup_format"/>
+                <field name="to_drive"/>
+                <field name="to_download"/>
+                <field name="file_size" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'" decoration-info="state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ems_db_backup_form" model="ir.ui.view">
+        <field name="name">ems.db_backup.form</field>
+        <field name="model">ems.db_backup</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <div name="ems_actions" string="Actions">
+                        <button name="action_start" type="object" string="Start backup" invisible="state != 'draft'"
+                                confirm="The backup is encrypted and can take several minutes. Start it now?"/>
+                        <button name="action_download" type="object" string="Download" invisible="not file_available"
+                                help="The encrypted file can be downloaded once, until the time shown."/>
+                    </div>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="What">
+                            <field name="backup_format" readonly="state != 'draft'" widget="radio"/>
+                        </group>
+                        <group string="Where">
+                            <field name="to_drive" readonly="state != 'draft'"/>
+                            <field name="to_download" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group invisible="state == 'draft'">
+                        <group>
+                            <field name="user_id"/>
+                            <field name="file_name"/>
+                            <field name="file_size"/>
+                        </group>
+                        <group>
+                            <field name="download_expires" invisible="not file_available"/>
+                            <field name="drive_file_id" invisible="not drive_file_id"/>
+                        </group>
+                    </group>
+                    <group invisible="not error">
+                        <field name="error" nolabel="1" colspan="2"/>
+                    </group>
+                    <p class="text-muted" invisible="state != 'draft'">
+                        The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ems_db_backup" model="ir.actions.act_window">
+        <field name="name">Backups</field>
+        <field name="res_model">ems.db_backup</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_ems_db_backup" name="Backups" parent="base.menu_administration"
+              action="action_ems_db_backup" sequence="95" groups="base.group_system"/>
+</odoo>

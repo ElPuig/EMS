@@ -3624,6 +3624,8 @@ msgid "Data downloaded"
 msgstr "Datos descargados"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_list
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_list
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__date model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__issue_date model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__date model:ir.model.fields,field_description:ems.field_ems_minute__date model:ir.model.fields.selection,name:ems.selection__ems_authorization_field__field_type__date model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__date model_terms:ir.ui.view,arch_db:ems.view_attendance_report_analysis_search model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model_terms:ir.ui.view,arch_db:ems.minute_approved_email
@@ -4188,6 +4190,8 @@ msgid "Documents"
 msgstr "Documentos"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__done
@@ -4213,6 +4217,8 @@ msgid "Done"
 msgstr "Hecho"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/attachments_field.xml:0
@@ -4247,6 +4253,8 @@ msgid "Downloading surveys"
 msgstr "Descargando encuestas"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__draft
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__state__draft model:ir.model.fields.selection,name:ems.selection__ems_notice__state__draft model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__draft model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__state__draft model:ir.model.fields.selection,name:ems.selection__ems_signed_record__state__draft
@@ -4767,6 +4775,8 @@ msgid "Extraordinary"
 msgstr "Extraordinaria"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice__state__failed model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__failed
 msgid "Failed"
@@ -4836,6 +4846,8 @@ msgid "File"
 msgstr "Archivo"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_benefit__document_name model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__file_name model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_applicant_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__file_name
@@ -6121,6 +6133,8 @@ msgid "Import students from Esfera (SAGA)"
 msgstr "Importar alumnos desde Esfera"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__pending
 #. odoo-python
 #: code:addons/ems/models/meetings/presence.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__started
@@ -9731,6 +9745,8 @@ msgid "Starting process in the background, you'll be notified on completion (it 
 msgstr "Iniciando proceso en segundo plano; recibirás una notificación al finalizar (puede tardar un momento)."
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__state
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__state
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__state_id model:ir.model.fields,field_description:ems.field_ems_grade_subject__state model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__state model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__state model:ir.model.fields,field_description:ems.field_ems_notice__state model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__state model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__state
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
@@ -18191,6 +18207,8 @@ msgid "Request"
 msgstr "Solicitud"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__user_id
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__user_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__requester_id
@@ -27833,6 +27851,8 @@ msgid "What was said"
 msgstr "Qué se dijo"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #: model:ir.model.fields,field_description:ems.field_ems_minute__place_name
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Where"
@@ -38297,6 +38317,8 @@ msgid "Version"
 msgstr "Versión"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__scope
 msgid "What"
 msgstr "Qué"
@@ -51181,6 +51203,8 @@ msgid "Discard reasons"
 msgstr "Motivos de descarte"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__error
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__error
 #: model:ems.absence_pending.discard_reason,name:ems.absence_pending_discard_reason_error
 msgid "Error"
 msgstr "Error"
@@ -67500,3 +67524,237 @@ msgstr "La lista no está al día: si se preparara ahora, no sería la misma (l�
 #: code:addons/ems/models/erasmus/resolution.py:0
 msgid "Set a future claims deadline on the call before publishing the provisional resolution."
 msgstr "Pon un plazo de reclamaciones futuro en la convocatoria antes de publicar la resolución provisional."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "GnuPG is not installed on the server, so backups cannot be encrypted."
+msgstr "GnuPG no está instalado en el servidor, por lo que no se pueden cifrar las copias."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#, python-format
+msgid "GnuPG failed: %(error)s"
+msgstr "GnuPG ha fallado: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "This is a private key. Paste the public key only: the server must not be able to read the backups."
+msgstr "Esta es una clave privada. Pegad solo la clave pública: el servidor no debe poder leer las copias."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "No usable public key found in the text."
+msgstr "No se ha encontrado ninguna clave pública utilizable en el texto."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+msgid "Only administrators can manage database backups."
+msgstr "Solo los administradores pueden gestionar las copias de seguridad de la base de datos."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Only the format and the destination are chosen; the rest is filled in by the backup itself."
+msgstr "Solo se eligen el formato y el destino; el resto lo rellena la propia copia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "A backup cannot be edited once it has started."
+msgstr "Una copia no se puede editar una vez iniciada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "This backup has already been started."
+msgstr "Esta copia ya se ha iniciado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Choose where the backup goes: Drive, a download, or both."
+msgstr "Elegid adónde va la copia: a Drive, a una descarga, o a ambas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Set the backup encryption key in Settings first: backups are never produced unencrypted."
+msgstr "Configurad antes la clave de cifrado de las copias en Ajustes: las copias nunca se hacen sin cifrar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The Google Workspace integration or the backups folder in Drive is not set up."
+msgstr "La integración de Google Workspace o la carpeta de copias en Drive no está configurada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "This backup is no longer available for download."
+msgstr "Esta copia ya no se puede descargar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Nothing was uploaded to Drive: the integration is in dry-run mode or not set up."
+msgstr "No se ha subido nada a Drive: la integración está en modo de prueba o no está configurada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_format
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_format
+msgid "Format"
+msgstr "Formato"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__to_drive
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__to_drive
+msgid "Upload to Drive"
+msgstr "Subir a Drive"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__to_download
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__to_download
+msgid "Download here"
+msgstr "Descargarla aquí"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size
+msgid "Size (bytes)"
+msgstr "Tamaño (bytes)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_available
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_available
+msgid "File Available"
+msgstr "Fichero disponible"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__download_expires
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__download_expires
+msgid "Download Expires"
+msgstr "Caducidad de la descarga"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__drive_file_id
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__drive_file_id
+msgid "Drive file"
+msgstr "Fichero en Drive"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backup encryption key"
+msgstr "Clave de cifrado de las copias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+msgid "OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup."
+msgstr "Clave pública OpenPGP (texto blindado) con la que se cifra cada copia. Solo quien tenga la clave privada correspondiente puede leer una copia."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__zip
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__zip
+msgid "Zip: database and files"
+msgstr "Zip: base de datos y ficheros"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__dump
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__dump
+msgid "pg_dump: database only"
+msgstr "pg_dump: solo la base de datos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_db_backup
+#: model:ir.model,name:ems.model_ems_db_backup
+msgid "Database backup"
+msgstr "Copia de seguridad de la base de datos"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+msgid "Backups"
+msgstr "Copias de seguridad"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_purge_ir_actions_server
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_purge_ir_actions_server
+msgid "EMS: Purge expired backup downloads"
+msgstr "EMS: Elimina las descargas de copias caducadas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "Start backup"
+msgstr "Iniciar copia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "The backup is encrypted and can take several minutes. Start it now?"
+msgstr "La copia se cifra y puede tardar varios minutos. ¿La queréis iniciar ahora?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "The encrypted file can be downloaded once, until the time shown."
+msgstr "El fichero cifrado se puede descargar una sola vez, hasta la hora indicada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it."
+msgstr "La copia siempre se cifra con la clave definida en Ajustes, de modo que solo puede leerla quien tenga la clave privada correspondiente."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to, the ones uploaded to Drive and the ones downloaded from Settings > Backups. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused."
+msgstr "Clave pública OpenPGP (el texto entre BEGIN PGP PUBLIC KEY BLOCK y END PGP PUBLIC KEY BLOCK) con la que se cifra cada copia: las que se suben a Drive y las que se descargan desde Ajustes > Copias de seguridad. El servidor solo conserva la clave pública: puede cifrar una copia pero nunca leerla. Quien tenga la clave privada correspondiente es el único que puede restaurar una copia. Una clave privada se rechaza."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "New backup"
+msgstr "Copia nueva"

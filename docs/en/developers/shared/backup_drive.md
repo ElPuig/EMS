@@ -32,6 +32,14 @@ flowchart LR
 - **Skipped without error:** Google Workspace disabled, folder empty, or dry-run (only logged).
 - The service account is a member of the shared drive (a service account has no "My Drive" quota).
 
+## Encryption
+
+When the company has a backup encryption key (`res.company.backup_gpg_public_key`, an OpenPGP public key),
+`_gw_upload_backup(path, encrypted=True)` encrypts the file to `<name>.gpg` (`models/shared/backup_crypto.py`,
+streamed disk to disk) before uploading it and removes the temporary copy. Without a key the upload still happens
+unencrypted, with a WARNING in the log, so a deploy never loses its off-site copy. Backups taken from the
+Settings screen are described in [Database backups](../settings/db_backup.md).
+
 ## Access
 
 The field carries `groups='base.group_system'` (company and settings): only the Administrator reads or edits

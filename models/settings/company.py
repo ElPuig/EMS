@@ -13,7 +13,7 @@ from odoo.addons.base.models.res_partner import _lang_get
 from odoo.exceptions import UserError, ValidationError
 from cryptography.fernet import Fernet
 
-from ..shared import base
+from ..shared import backup_crypto, base
 from .mail_guard import DEV_SERVER_ROLE
 
 _logger = logging.getLogger(__name__)
@@ -244,9 +244,17 @@ class ems_company(models.Model):
     backup_drive_folder_url = fields.Char(
         string="Backups folder in Drive", groups='base.group_system',
         help="Shared drive folder where every pre-deploy backup is uploaded; the ones older than 30 days are sent to the bin.")
+    backup_gpg_public_key = fields.Text(
+        string="Backup encryption key", groups='base.group_system', copy=False,
+        help="OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup.")
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)
     google_ws_sa_json_encrypted = fields.Char(copy=False)
+
+    @api.constrains('backup_gpg_public_key')
+    def _check_backup_gpg_public_key(self):
+        for company in self.filtered(lambda c: c.sudo().backup_gpg_public_key):
+            backup_crypto.check_public_key(company.sudo().backup_gpg_public_key)
 
     @api.constrains('secretariat_email', 'erasmus_contact_email')
     def _check_secretariat_email_format(self):
@@ -470,6 +478,17 @@ class ems_company(models.Model):
         if config['test_enable']:
             return
         self._ems_check_environment_declaration()
+        self._ems_check_database_manager_hidden()
+
+    @api.model
+    def _ems_check_database_manager_hidden(self):
+        """Warns once per server start when odoo.conf leaves the database manager reachable
+        (list_db). update.sh and install.sh set list_db = False; a hand-made conf may not."""
+        if config['list_db']:
+            _logger.warning(
+                "EMS: odoo.conf has list_db enabled, so the database manager is reachable from the web. "
+                "Set list_db = False (update.sh does it on every deploy); administrators take backups "
+                "from Settings > Backups.")
 
     @api.model
     def _ems_check_environment_declaration(self):

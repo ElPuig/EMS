@@ -112,6 +112,7 @@ class ems_settings(models.TransientModel):
    google_ws_sa_json  = fields.Text(related="company_id.google_ws_sa_json", readonly=False)
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
    backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
+   backup_gpg_public_key = fields.Text(related="company_id.backup_gpg_public_key", readonly=False, groups='base.group_system')
 
    # A default, not a compute: the settings form gets its values from onchange(), which never
    # computes a field with no dependencies. latest_version is the version the database was last

@@ -1,0 +1,2 @@
+"id","name","model_id/id","user_id/id","state","code","interval_number","interval_type"
+"ems.ir_cron_db_backup_purge","EMS: Purge expired backup downloads","ems.model_ems_db_backup","base.user_root","code","model._cron_purge_expired()","1","hours"

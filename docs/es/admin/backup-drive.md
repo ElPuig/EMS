@@ -33,3 +33,7 @@ Para dejar de subir copias, vaciad el campo. Los ficheros que ya están en la ca
 ---
 
 [← Volver al índice](index.md)
+
+## Cifrado
+
+Si la empresa tiene una clave de cifrado de las copias (**Ajustes → Clave de cifrado de las copias**), la copia que se sube a Drive se cifra con ella y el nombre termina en `.gpg`; solo puede abrirla quien tenga la clave privada correspondiente. Véase [Copias de seguridad de la base de datos](backups.md).

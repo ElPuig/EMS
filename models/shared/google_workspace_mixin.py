@@ -14,6 +14,7 @@ from odoo.exceptions import UserError
 from odoo.tools import SQL, config
 
 from ..settings.mail_guard import DEV_SERVER_ROLE
+from . import backup_crypto
 
 _logger = logging.getLogger(__name__)
 
@@ -42,7 +43,7 @@ except ImportError:
 DRIVE_FOLDER_ID = re.compile(r'(?:/folders/|^)([\w-]{10,})')
 
 # Deploy backups kept in Drive (issue #962): same age limit as the copies kept on the server.
-BACKUP_NAME = re.compile(r'^ems_v.+\.zip$')
+BACKUP_NAME = re.compile(r'^ems_v.+\.(zip|dump)(\.gpg)?$')
 BACKUP_RETENTION_DAYS = 30
 
 GW_SCOPES = ['https://www.googleapis.com/auth/admin.directory.user']
@@ -113,10 +114,14 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         return build('drive', 'v3', credentials=self._gw_credentials(GW_DRIVE_SCOPES), cache_discovery=False)
 
     @api.model
-    def _gw_upload_backup(self, path):
-        """Put a deploy backup in the backups folder of the shared drive and trash the ones older
-        than BACKUP_RETENTION_DAYS (issue #962). Called by deploy.sh through 'odoo shell'.
+    def _gw_upload_backup(self, path, encrypted=False):
+        """Put a backup in the backups folder of the shared drive and trash the ones older than
+        BACKUP_RETENTION_DAYS (issue #962). Called by deploy.sh through 'odoo shell' and by the
+        backups screen (ems.db_backup).
 
+        Encrypted to the company's backup key before it leaves the server (`encrypted` says the
+        file already is). Without a key the file goes up as it is, with a warning: a deploy must
+        not lose its off-site copy because the key was never configured.
         Streamed from the file in chunks (the zip has the whole filestore): never held in memory.
         Returns the Drive file id, or False when nothing was uploaded (not configured, dry-run)."""
         company = self.env.company.sudo()
@@ -125,17 +130,28 @@ class GoogleWorkspaceMixin(models.AbstractModel):
             _logger.info("Backup not uploaded to Drive: the Google Workspace integration or the backups folder is not set up.")
             return False
         folder_id = match.group(1)
-        name = os.path.basename(path)
         if company.google_ws_dry_run:
-            _logger.info("[GW dry-run] upload backup %s to Drive folder %s", name, folder_id)
+            _logger.info("[GW dry-run] upload backup %s to Drive folder %s", os.path.basename(path), folder_id)
             return False
-        service = self._gw_get_drive_service()
-        media = MediaFileUpload(path, mimetype='application/zip', resumable=True)
-        request = service.files().create(
-            body={'name': name, 'parents': [folder_id]}, media_body=media, fields='id', supportsAllDrives=True)
-        result = None
-        while result is None:
-            _status, result = request.next_chunk()
+        key = company.backup_gpg_public_key
+        if not encrypted and not key:
+            _logger.warning("Backup %s is uploaded to Drive WITHOUT encryption: no backup encryption key in Settings.", os.path.basename(path))
+        to_encrypt = not encrypted and key
+        upload_path = f"{path}.gpg" if to_encrypt else path
+        try:
+            if to_encrypt:
+                backup_crypto.encrypt_file(key, path, upload_path)
+            service = self._gw_get_drive_service()
+            media = MediaFileUpload(upload_path, mimetype='application/octet-stream', resumable=True)
+            request = service.files().create(
+                body={'name': os.path.basename(upload_path), 'parents': [folder_id]}, media_body=media,
+                fields='id', supportsAllDrives=True)
+            result = None
+            while result is None:
+                _status, result = request.next_chunk()
+        finally:
+            if to_encrypt and os.path.exists(upload_path):
+                os.remove(upload_path)
         self._gw_trash_old_backups(service, folder_id)
         return result['id']
 

@@ -122,6 +122,7 @@
         # Before form.xml: the settings button references this action by XML ID.
         'views/settings/course.xml',
         'views/settings/course_transition_wizard.xml',
+        'views/settings/db_backup.xml',
         'views/settings/menu.xml',
         'views/settings/walkout_levels.xml',
         'views/settings/form.xml',
@@ -541,6 +542,7 @@
         'data/main/ir.cron-ex_officio_withdrawal.csv',
         'data/main/ir.cron-student_walkout.csv',
         'data/main/ir.cron-grade_claim.csv',
+        'data/main/ir.cron-db_backup.csv',
         'data/main/product.category.csv',
         'data/main/ems.strike.reason.csv',
         'data/main/ems.convalidation.info_reason.csv',
@@ -719,6 +721,7 @@
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/server_action_confirmation.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
+            'ems/static/tests/tours/db_backup_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',

@@ -33,3 +33,7 @@ Per deixar de pujar còpies, buideu el camp. Els fitxers que ja són a la carpet
 ---
 
 [← Tornar a l'índex](index.md)
+
+## Xifratge
+
+Si l'empresa té una clau de xifratge de les còpies (**Configuració → Clau de xifratge de les còpies**), la còpia pujada a Drive es xifra amb ella i el nom acaba en `.gpg`; només la pot obrir qui tingui la clau privada corresponent. Vegeu [Còpies de seguretat de la base de dades](backups.md).

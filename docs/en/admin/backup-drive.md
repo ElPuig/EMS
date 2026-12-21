@@ -33,3 +33,7 @@ To stop uploading backups, empty the field. The files already in the folder stay
 ---
 
 [← Back to index](index.md)
+
+## Encryption
+
+If the company has a backup encryption key (**Settings → Backup encryption key**), the copy uploaded to Drive is encrypted with it and its name ends in `.gpg`; only whoever holds the matching private key can open it. See [Database backups](backups.md).

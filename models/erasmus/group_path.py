@@ -66,6 +66,7 @@ class EmsErasmusGroupMobility(models.Model):
     step_action = fields.Char(groups=GROUP_PATH_READERS)
     steps_html = fields.Html(groups=GROUP_PATH_READERS)
     steps_rail_html = fields.Html(groups=GROUP_PATH_READERS)
+    steps_card_html = fields.Html(groups=GROUP_PATH_READERS)
 
     path_eyebrow = fields.Char(string="Banner label", compute='_compute_path_banner')
     path_subtitle = fields.Char(string="Banner subtitle", compute='_compute_path_banner')
@@ -88,6 +89,11 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.path_eyebrow = _("%s · Group", kind)
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
+
+    @api.depends('state')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.state in CLOSED_STATES else 'active'
 
     @api.depends('participant_ids.refund_pending', 'recovered_amount')
     def _compute_refund_pending(self):

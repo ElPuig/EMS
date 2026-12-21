@@ -63,7 +63,8 @@ class TestErasmusStatusBars(ErasmusMobilityCase):
         for xmlid in ('view_erasmus_mobility_form', 'view_erasmus_mobility_list'):
             arch = view_arch(self.env, xmlid)
             self.assertFalse(arch.xpath("//field[@name='preparation_complete' or @name='return_complete']"), xmlid)
-        self.assertEqual(view_arch(self.env, 'view_erasmus_mobility_kanban').get('default_group_by'), 'phase')
+        # Issue #1056: the cards have the path's bar, in two groups: under way and finished.
+        self.assertEqual(view_arch(self.env, 'view_erasmus_mobility_kanban').get('default_group_by'), 'card_group')
         offer = view_arch(self.env, 'view_erasmus_offer_form').xpath("//header/field[@name='state']")[0]
         self.assertIn('expired', offer.get('statusbar_visible').split(','))
 

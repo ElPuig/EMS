@@ -48,6 +48,11 @@ class EmsErasmusMobility(models.Model):
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
 
+    @api.depends('state')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.state in ('done', 'cancelled') else 'active'
+
     # --- the path -----------------------------------------------------------------------------
 
     def _ems_steps_now(self):
@@ -55,6 +60,12 @@ class EmsErasmusMobility(models.Model):
 
     def _ems_steps_can_act(self):
         return self._ems_can_manage()
+
+    def _ems_step_turn(self, step):
+        # The Direction validates a proposal without being in the team: `by` is off for whoever can.
+        if step and step['key'] == 'direction' and step['state'] != 'blocked':
+            return ('late' if step['state'] == 'late' else 'mine'), _("Your turn")
+        return super()._ems_step_turn(step)
 
     def _ems_step_blocks(self):
         # "Mobility stay" and "Return home": the plain "Stay" and "Return" are buttons elsewhere ("Queda't").

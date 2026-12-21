@@ -73,7 +73,7 @@ erDiagram
   asks for it (the review of each invoice, the Secretary's transfers: `_ems_step_activities()`). It is
   synchronised at once when a record that moves it changes (`ems.erasmus.step.source`) and hourly for what only a
   date changes (`ems.ir_cron_erasmus_project_path`). A step waiting for somebody else is listed in
-  "Pendent" by `pending._ems_waiting_steps()`, except `mobilities`, whose mobilities have their own rows.
+  "Inici" by `pending._ems_waiting_steps()`, except `mobilities`, whose mobilities have their own rows.
 
 ### A closed project
 
@@ -268,7 +268,7 @@ enough information for the organisational support.
   in the column picker), every amount with its total. It opens with *Under way or with support left*
   (`current`): the closed projects show until their support is spent. Filters by action, final payment and
   *above the grant*, grouping by call year and action, and a pivot view to compare calls; a row opens the
-  project's form. On a phone it opens as cards (`view_erasmus_economy_panel_kanban`).
+  project's form. It opens as cards (`view_erasmus_economy_panel_kanban`, see [Cards and lists](erasmus.md#cards-and-lists-issue-1056)).
 - The project's form has the mobilities' shape: banner, blocks, the current step with its one button and
   its work open, **three cards** (*Available for grants*, *Support left* with its bar, *In the account*, each with
   where it comes from), the partners' card when it has any, the warnings, and, folded, *Movements* (its

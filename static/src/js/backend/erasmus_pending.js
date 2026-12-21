@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -11,12 +12,22 @@ import { deserializeDate, deserializeDateTime, formatDate, formatDateTime } from
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { serverNow, syncServerClock } from "./server_clock";
 
-// Issue #1001 - "Pendent", the first entry of Erasmus+ (the V13 prototype's look): the one task to
-// do now ("Ara toca"), then "Per fer" and "En espera", five each and "Mostra'n més". It keeps
-// nothing: the server computes it all when the screen opens (ems.erasmus.pending.get_pending, see
-// models/erasmus/pending.py), and this only paints it and calls its actions.
+// Issue #1056 - "Inici" ("Pendent" until then, #1001), the first entry of Erasmus+: the one thing to do
+// now with the screen's one main button and, for the Erasmus+ team, a row per process with its blocks,
+// the rest folded. Whoever is not in the team reads their own tasks, "Per fer" and "En espera", five each
+// and "Mostra'n més". It keeps nothing but whether the groups were unfolded: the server computes it all
+// when the screen opens (ems.erasmus.pending.get_pending, see models/erasmus/pending.py), and this only
+// paints it and calls its actions.
 
 const VISIBLE_ROWS = 5;
+const GROUPS_OPEN_KEY = "ems.erasmus_inici.groups_open";
+const ICONS = {
+    staff: "fa-briefcase",
+    student: "fa-graduation-cap",
+    group: "fa-users",
+    groups: "fa-users",
+    task: "fa-file-text-o",
+};
 
 // Postpone a task (the prototype's "Ajorna"): until a later day, saying why.
 class ErasmusPostponeDialog extends Component {
@@ -39,9 +50,49 @@ class ErasmusPostponeDialog extends Component {
     }
 }
 
+// A process's row, and the first thing whatever it is (issue #1056).
+class ErasmusProcessRow extends Component {
+    static template = "ems.ErasmusProcessRow";
+    static components = { Dropdown, DropdownItem };
+    static props = {
+        row: Object,
+        first: { type: Boolean, optional: true },
+        unfolded: { type: Boolean, optional: true },
+        open: Function,
+        postpone: Function,
+        recover: Function,
+        toggle: { type: Function, optional: true },
+    };
+
+    get icon() {
+        return ICONS[this.props.row.kind] || ICONS.task;
+    }
+
+    get dateText() {
+        const { date, late, turn } = this.props.row;
+        if (!date) {
+            return "";
+        }
+        const day = formatDate(deserializeDate(date));
+        return late || turn === "late" ? _t("It was due on %s", day) : _t("Until %s", day);
+    }
+
+    // The bar in words, for a screen reader: colours alone say nothing.
+    blockTitle(block) {
+        return {
+            past: _t("Done"),
+            mine: _t("Your turn"),
+            late: _t("Late: your turn"),
+            waiting: _t("Waiting for somebody else"),
+            next: _t("Not started yet"),
+            skip: _t("Not applicable"),
+        }[block.state];
+    }
+}
+
 export class ErasmusPending extends Component {
     static template = "ems.ErasmusPending";
-    static components = { Dropdown, DropdownItem };
+    static components = { Dropdown, DropdownItem, ErasmusProcessRow };
     static props = ["*"];
 
     setup() {
@@ -49,7 +100,11 @@ export class ErasmusPending extends Component {
         this.action = useService("action");
         this.dialog = useService("dialog");
         this.notification = useService("notification");
-        this.state = useState({ data: null, expanded: { todo: false, waiting: false } });
+        this.state = useState({
+            data: null,
+            expanded: { todo: false, waiting: false },
+            groupsOpen: browser.localStorage.getItem(GROUPS_OPEN_KEY) === "1",
+        });
         onWillStart(async () => {
             await syncServerClock(this.orm);
             await this.load();
@@ -58,6 +113,22 @@ export class ErasmusPending extends Component {
 
     async load() {
         this.state.data = await this.orm.call("ems.erasmus.pending", "get_pending", []);
+    }
+
+    // Everything that is the reader's, the folded tasks included.
+    get summary() {
+        const { total } = this.state.data;
+        if (!total) {
+            return _t("All up to date. Nothing is your turn now.");
+        }
+        return total === 1
+            ? _t("One thing is your turn.")
+            : _t("%s things are your turn. Start with this one.", total);
+    }
+
+    toggleGroups() {
+        this.state.groupsOpen = !this.state.groupsOpen;
+        browser.localStorage.setItem(GROUPS_OPEN_KEY, this.state.groupsOpen ? "1" : "0");
     }
 
     rows(group) {
@@ -83,7 +154,8 @@ export class ErasmusPending extends Component {
 
     open(item) {
         if (item.res_ids?.length > 1) {
-            // Issue #1054: the scores a row groups, under their call: the row's count changes.
+            // The scores a row groups (issue #1054) or the mobilities at one step (#1056), under their
+            // call: the row's count changes.
             return this.openList(item.subtitle, item.res_model, item.res_ids);
         }
         return this.action.doAction({

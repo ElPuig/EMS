@@ -1,0 +1,216 @@
+// Issue #1056: the Erasmus+ cards (calls, projects, mobilities and "My participation"), one shape for all
+// of them, two per row on a computer, and the shared look of the long lists. The colours are in
+// erasmus_colors.scss, which has to come first by name.
+.o_ems_erasmus_cards {
+    .o_kanban_renderer {
+        --KanbanRecord-width: 100%;
+        background: $ems-ep-background;
+        // The groups one under the other, not Odoo's columns side by side: there are only two.
+        flex-flow: column nowrap !important;
+        align-items: stretch;
+        min-height: 100%;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 20px 16px 40px;
+
+        &.o_kanban_ungrouped,
+        .o_kanban_group:not(.o_column_folded) {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-content: start;
+            gap: 16px;
+        }
+
+        &.o_kanban_ungrouped {
+            // Centred as the grouped cards, with the background up to the edges.
+            padding-inline: unquote("max(16px, calc((100% - 1000px) / 2))");
+        }
+    }
+
+    .o_kanban_group {
+        width: 100%;
+        max-width: 1000px !important;
+        min-height: 0 !important;
+        flex: 0 0 auto !important;
+        margin: 0 auto 16px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    .o_kanban_header {
+        grid-column: 1 / -1;
+        position: static !important;
+        padding: 0 !important;
+        background: transparent !important;
+
+        .o_column_title {
+            color: $ems-ep-blue !important;
+            font-size: 1.05rem !important;
+            font-weight: 600 !important;
+        }
+
+        .o_kanban_config {
+            display: none;
+        }
+    }
+
+    // The folded group, a line to open and not a turned column.
+    .o_column_folded {
+        cursor: pointer !important;
+
+        .o_column_title {
+            position: static !important;
+            transform: none !important;
+            opacity: 1 !important;
+            flex-grow: 0 !important;
+        }
+
+        button.o_column_unfold {
+            cursor: pointer !important;
+            color: $ems-ep-blue;
+            padding: 0 6px !important;
+
+            .fa-caret-left {
+                display: none;
+            }
+        }
+    }
+
+    .o_kanban_load_more {
+        grid-column: 1 / -1;
+    }
+
+    .o_kanban_ghost {
+        display: none !important;
+    }
+
+    .o_kanban_record {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 18px 20px !important;
+        border: 1px solid #d6e0f2;
+        border-radius: 12px;
+
+        &:hover,
+        &:focus-visible {
+            border-color: $ems-ep-blue;
+        }
+    }
+
+    .o_ems_card_head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .o_ems_card_icon {
+        color: $ems-ep-blue;
+        font-size: 1.5rem;
+        width: 28px;
+        flex: none;
+        text-align: center;
+        padding-top: 2px;
+    }
+
+    .o_ems_card_name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_ems_card_label {
+        color: $ems-ep-blue;
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    .o_ems_card_muted {
+        color: $ems-ep-muted;
+        font-size: 0.9rem;
+    }
+
+    .o_ems_card_late {
+        color: $ems-ep-late;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .o_ems_card_figures {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin-top: 12px;
+    }
+
+    .o_ems_card_next {
+        background: $ems-ep-background;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin: 14px 0 0;
+    }
+
+    .o_ems_card_title {
+        color: $ems-ep-ink;
+        font-weight: 600;
+    }
+
+    .o_ems_bar {
+        display: flex;
+        gap: 4px;
+        margin-top: 14px;
+
+        span {
+            flex: 1 1 0;
+            height: 6px;
+            border-radius: 3px;
+            background: $ems-bar-next;
+        }
+
+        .o_ems_bar_past,
+        .o_ems_bar_done { background: $ems-ep-blue; }
+        .o_ems_bar_mine { background: $ems-ep-yellow; }
+        .o_ems_bar_late { background: $ems-ep-late; }
+        .o_ems_bar_waiting { background: $ems-bar-waiting; }
+        .o_ems_bar_skip { opacity: 0.5; }
+    }
+
+    .o_ems_card_foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        color: $ems-ep-muted;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_kanban_renderer {
+            padding: 12px 10px 32px;
+
+            &.o_kanban_ungrouped,
+            .o_kanban_group:not(.o_column_folded) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    }
+}
+
+// The long lists stay as they are, easier to read: taller rows, the module's colours, the state as a label.
+.o_ems_erasmus_list .o_list_table {
+    thead th {
+        color: $ems-ep-blue;
+        background: $ems-ep-background;
+    }
+
+    .o_data_row > td {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        vertical-align: middle;
+    }
+
+    .o_data_row:hover > td {
+        background: $ems-ep-background;
+    }
+}

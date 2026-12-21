@@ -26,6 +26,11 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             run: "click",
         },
         {
+            trigger: ".o_cp_switch_buttons .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view table:not(:has(th[data-name='modality_id'])) .o_data_row:has(td[name='project_id']:contains('2096-VET')) td[name='partner_id']",
             content: "The list shows the project's short name, and no modality",
         },

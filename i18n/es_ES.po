@@ -1243,6 +1243,40 @@ msgstr "Acción necesaria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
 msgid "Active"
 msgstr "Activo"
 
@@ -2588,6 +2622,24 @@ msgstr "Cancelar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
 #. odoo-python
 #: code:addons/ems/models/erasmus/project_money.py:0
+#: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_economy__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_expense__state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
+#: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_economy__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_expense__state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__cancelled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
 msgid "Cancelled"
 msgstr "Cancelado"
 
@@ -4213,6 +4265,7 @@ msgstr "Documentos"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__done
 #: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_direction_state__done
@@ -4233,6 +4286,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Done"
 msgstr "Hecho"
 
@@ -4515,6 +4569,8 @@ msgstr "En cola"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_group__enrolled_student_ids model_terms:ir.ui.view,arch_db:ems.view_group_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__state__enrolled
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__state__enrolled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__state__enrolled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__state__enrolled
 msgid "Enrolled"
@@ -5079,6 +5135,10 @@ msgstr "Viernes"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 msgid "From"
 msgstr "De"
 
@@ -5400,6 +5460,7 @@ msgid "Group:"
 msgstr "Grupo:"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__group_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__group_ids model:ir.model.fields,field_description:ems.field_ems_notice__group_ids model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard_subject_line__group_ids model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__group_ids model:ir.ui.menu,name:ems.menu_groups
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification_wizard__group_ids
@@ -5411,6 +5472,7 @@ msgstr "Grupo:"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_scope_mixin__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__group_ids
+#: code:addons/ems/models/erasmus/pending.py:0
 msgid "Groups"
 msgstr "Grupos"
 
@@ -5557,7 +5619,11 @@ msgstr "Titular"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/contacts/portal.py:0
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: model:ir.actions.client,name:ems.action_erasmus_pending
+#: model:ir.ui.menu,name:ems.menu_erasmus_pending
 msgid "Home"
 msgstr "Inicio"
 
@@ -10103,6 +10169,7 @@ msgid "Student:"
 msgstr "Alumno/a:"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_student_form model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__student_ids model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_send_wizard_form
 #: model:ir.ui.menu,name:ems.menu_students_root
@@ -10114,6 +10181,10 @@ msgstr "Alumno/a:"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_form
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_list
+#: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/pending.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 msgid "Students"
 msgstr "Estudiantes"
 
@@ -10289,6 +10360,20 @@ msgstr "Enviar"
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_submitted
 #: model_terms:ir.ui.view,arch_db:ems.portal_documentation
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
@@ -10874,6 +10959,10 @@ msgstr "Hoy"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__recipient_ids
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 msgid "To"
@@ -12968,6 +13057,8 @@ msgstr "openpyxl es necesario para importar ficheros xlsx."
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_document__applicant_uploads
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_field__applicant_input
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__application_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
 msgid "Applicant"
 msgstr "Solicitante"
 
@@ -20740,6 +20831,14 @@ msgstr "Cerrar la asistencia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__vote_phase_state__closed
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__join_phase_state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
 msgid "Closed"
 msgstr "Cerrada"
 
@@ -21128,7 +21227,9 @@ msgstr "No se ha podido leer la tarjeta, inténtelo de nuevo"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/meetings/presence.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Not started yet"
 msgstr "Aún no ha empezado"
 
@@ -22024,6 +22125,14 @@ msgstr "Validar el justificante de la ausencia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
@@ -27609,6 +27718,7 @@ msgstr "Actas y registros"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__previous_approved__na
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_applicable
@@ -27619,6 +27729,7 @@ msgstr "Actas y registros"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__skip
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Not applicable"
 msgstr "No aplicable"
 
@@ -31683,6 +31794,7 @@ msgstr "Observaciones del solicitante"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_renounce_wizard__application_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__application_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_kanban
 msgid "Application"
 msgstr "Solicitud"
 
@@ -31775,6 +31887,7 @@ msgstr "Documento de la convocatoria"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 msgid "Calls"
 msgstr "Convocatorias"
 
@@ -32158,6 +32271,7 @@ msgstr "Plazas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__project_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__project_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Project"
 msgstr "Proyecto"
 
@@ -32550,6 +32664,8 @@ msgid "EMS: Erasmus+, interview call"
 msgstr "EMS: Erasmus+, convocatoria a la entrevista"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__is_eligible
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__is_eligible
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__is_eligible
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__is_eligible
 msgid "Eligible"
@@ -33488,6 +33604,20 @@ msgstr "Resultados"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__selected
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__ranking_result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__proposed_result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result_override__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__selected
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__ranking_result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__proposed_result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result_override__selected
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__selected
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 msgid "Selected"
 msgstr "Seleccionada"
 
@@ -34036,6 +34166,25 @@ msgstr "La ve la comisión"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_quality_panel__participant_type__staff
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_satisfaction__participant_type__staff
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+#: code:addons/ems/models/erasmus/pending.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_participant__audience__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_history__role__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_satisfaction__participant_type__staff
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+#: code:addons/ems/models/erasmus/pending.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_participant__audience__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_history__role__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_satisfaction__participant_type__staff
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
 msgid "Staff"
 msgstr "Personal"
@@ -34724,6 +34873,7 @@ msgstr "Tutor legal"
 #: model:ir.model.fields,field_description:ems.field_res_users__erasmus_mobility_count
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_form_erasmus_host
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 msgid "Mobilities"
 msgstr "Movilidades"
 
@@ -34751,6 +34901,7 @@ msgstr "Movilidades"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_refund_wizard__mobility_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__mobility_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__mobility_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_kanban
 msgid "Mobility"
 msgstr "Movilidad"
 
@@ -36992,6 +37143,7 @@ msgstr ""
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__interview_deadline
+#: model:ir.model.fields,help:ems.field_ems_erasmus_plan_rating__rating_deadline
 msgid "Until when evaluators can reopen and change their interviews (student calls) or their evaluations of mobility plans (staff calls), and the due date of the panel's tasks."
 msgstr "Hasta cuándo las personas evaluadoras pueden reabrir y cambiar sus entrevistas (convocatorias de alumnado) o sus evaluaciones de planes de movilidad (convocatorias de personal), y la fecha de vencimiento de las tareas de la comisión."
 
@@ -38637,10 +38789,14 @@ msgstr "Asistencia: quién ha faltado. Si no, de quién se trata."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 msgid "Back"
 msgstr "Volver"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 msgid "Back home"
@@ -38996,6 +39152,7 @@ msgstr "Acuerdo de aprendizaje del grupo"
 #: model:ir.model.fields,field_description:ems.field_res_users__erasmus_group_count
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_form_erasmus_host
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 msgid "Group mobilities"
 msgstr "Movilidades de grupo"
 
@@ -39027,6 +39184,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__group_mobility_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_payment_search
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__group_mobility_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 msgid "Group mobility"
 msgstr "Movilidad de grupo"
 
@@ -41819,6 +41977,7 @@ msgstr "Tiene planes de movilidad del personal Erasmus+ por valorar."
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_applications
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_applications
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_kanban
 msgid "My applications"
 msgstr "Mis solicitudes"
 
@@ -44487,6 +44646,7 @@ msgstr "Plan de movilidad"
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_mobilities
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_mobilities
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_kanban
 msgid "My mobilities"
 msgstr "Mis movilidades"
 
@@ -44629,6 +44789,7 @@ msgstr "Convocatoria de personal"
 #: model:ir.actions.act_window,name:ems.action_erasmus_staff_calls
 #: model:ir.ui.menu,name:ems.menu_erasmus_staff_calls
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_list
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 msgid "Staff calls"
 msgstr "Convocatorias de personal"
 
@@ -44776,6 +44937,7 @@ msgstr "en el portal del centro"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 msgid "Apply to the call"
 msgstr "Presenta la solicitud"
 
@@ -49740,7 +49902,9 @@ msgid "Report"
 msgstr "Informe"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_form
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Show"
 msgstr "Mostrar"
 
@@ -51547,6 +51711,7 @@ msgstr "Beca y gastos"
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_interviews
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_interviews
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
 msgid "Interviews to score"
 msgstr "Entrevistas por puntuar"
 
@@ -51597,6 +51762,7 @@ msgstr "Pendiente de transferir"
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_plan_ratings
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_plan_ratings
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
 msgid "Plans to rate"
 msgstr "Planes por valorar"
 
@@ -61977,6 +62143,7 @@ msgstr "Ninguna convocatoria"
 
 #. module: ems
 #: model_terms:ir.actions.act_window,help:ems.action_erasmus_my_group_mobility
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_group_mobility
 msgid "No group mobilities"
 msgstr "Ninguna movilidad de grupo"
 
@@ -62776,8 +62943,10 @@ msgstr "Tarde: te toca a ti"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Waiting for somebody else"
 msgstr "Esperando a otra persona"
 
@@ -64085,18 +64254,26 @@ msgstr "Tarea «%s» recuperada."
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
 msgid "Until"
 msgstr "Hasta el"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: code:addons/ems/models/erasmus/pending.py:0
 msgid "Waiting"
 msgstr "En espera"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Your turn"
 msgstr "Ahora toca"
 
@@ -65689,6 +65866,7 @@ msgstr "la coordinación Erasmus+"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "the Erasmus+ team"
 msgstr "el equipo Erasmus+"
 
@@ -67708,6 +67886,11 @@ msgstr "Este pago es más de lo que queda de la parte del socio. Lo puedes guard
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__project_state__running
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__card_group__active
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__card_group__active
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__card_group__active
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__card_group__active
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__card_group__active
 msgid "Under way"
 msgstr "En marcha"
 
@@ -68175,3 +68358,290 @@ msgstr "más de %s"
 #: model:ir.model,name:ems.model_ems_erasmus_applied_level
 msgid "Erasmus+: level of the student when applying"
 msgstr "Erasmus+: nivel del alumno al solicitarlo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%(group)s: %(step)s"
+msgstr "%(group)s: %(step)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%(step)s · %(count)s mobilities"
+msgstr "%(step)s · %(count)s movilidades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%(step)s · %(name)s"
+msgstr "%(step)s · %(name)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "%(step)s: %(count)s"
+msgstr "%(step)s: %(count)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s groups are late"
+msgstr "%s grupos van tarde"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s groups are your turn"
+msgstr "En %s grupos te toca a ti"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s mobilities"
+msgstr "%s movilidades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s places"
+msgstr "%s plazas"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "%s things are your turn. Start with this one."
+msgstr "Te tocan %s cosas. Empieza por esta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s under way"
+msgstr "%s en marcha"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%s your turn"
+msgstr "%s te tocan"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "1 group is late"
+msgstr "1 grupo va tarde"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "1 group is your turn"
+msgstr "En 1 grupo te toca a ti"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "1 mobility"
+msgstr "1 movilidad"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "1 more thing to do"
+msgstr "1 cosa más por hacer"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "1 under way"
+msgstr "1 en marcha"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "All up to date. Nothing is your turn now."
+msgstr "Todo al día. Ahora no te toca nada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Course %s"
+msgstr "Curso %s"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_group_mobility
+msgid "Create one with New group."
+msgstr "Cree una con Nuevo grupo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__steps_card_html
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__steps_card_html
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__steps_card_html
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__steps_card_html
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_steps_mixin__steps_card_html
+msgid "Current step and path"
+msgstr "Paso actual y camino"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_mail_activity__ems_step_key
+msgid "Erasmus+ step"
+msgstr "Paso Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Every interview is scheduled: the evaluators score theirs before the deadline."
+msgstr "Todas las entrevistas tienen fecha: cada evaluador puntúa las suyas antes del plazo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__card_group__finished
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__card_group__finished
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__card_group__finished
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__card_group__finished
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__card_group__finished
+msgid "Finished"
+msgstr "Terminadas"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "Fold"
+msgstr "Plegar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
+msgid "It does not take applications now"
+msgstr "Ahora no admite solicitudes"
+
+#. module: ems
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ems/models/erasmus/steps.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "It was due on %s"
+msgstr "Vencía el %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "Late: your turn"
+msgstr "Tarde: te toca"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Nothing is your turn"
+msgstr "No te toca nada"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_erasmus_project
+msgid "One card per project: its organisational support left, the money there is in the account and what comes next. The list has the rest of the figures. Open a project for its Economy tab."
+msgstr "Una tarjeta por proyecto: el apoyo organizativo que queda, el dinero que hay en la cuenta y qué viene ahora. La lista tiene el resto de cifras. Abra un proyecto para ver su pestaña Economía."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "One thing is your turn."
+msgstr "Te toca una cosa."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Postponed until %s"
+msgstr "Aplazado hasta el %s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__rating_deadline
+msgid "Rate before"
+msgstr "Valorar antes del"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
+msgid "Rate the mobility plan"
+msgstr "Valora el plan de movilidad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
+msgid "Score the interview"
+msgstr "Puntúa la entrevista"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_group
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__card_group
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__card_group
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_group
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_steps_mixin__card_group
+msgid "Situation"
+msgstr "Situación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "Step %(step)s of %(total)s · %(block)s"
+msgstr "Paso %(step)s de %(total)s · %(block)s"
+
+#. module: ems
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ems/models/erasmus/steps.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "Until %s"
+msgstr "Hasta el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/steps.py:0
+msgid "Waiting for %s"
+msgstr "Esperando a %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "Waiting for others ·"
+msgstr "En espera ·"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__steps_card_html
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__steps_card_html
+#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__steps_card_html
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__steps_card_html
+#: model:ir.model.fields,help:ems.field_ems_erasmus_steps_mixin__steps_card_html
+msgid "What a record's card shows: what comes next, its date and the path as a thin bar."
+msgstr "Lo que muestra la tarjeta: qué viene ahora, la fecha y el camino en una barra fina."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__card_group
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__card_group
+#: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__card_group
+#: model:ir.model.fields,help:ems.field_ems_erasmus_project__card_group
+#: model:ir.model.fields,help:ems.field_ems_erasmus_steps_mixin__card_group
+msgid "Whether it is under way: the finished ones are folded at the end of the cards."
+msgstr "Si está en marcha: las terminadas quedan plegadas al final de las tarjetas."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_mail_activity__ems_undated
+msgid "Without a deadline"
+msgstr "Sin plazo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
+msgid "You have an application in this call"
+msgstr "Tienes una solicitud"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "more things to do"
+msgstr "cosas más por hacer"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "the evaluators"
+msgstr "los evaluadores"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+msgid "· Applications:"
+msgstr "· Solicitudes:"

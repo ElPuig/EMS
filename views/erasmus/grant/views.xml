@@ -9,7 +9,7 @@
             <field name="name">ems.erasmus.invoice.list</field>
             <field name="model">ems.erasmus.invoice</field>
             <field name="arch" type="xml">
-                <list string="Services paid by the centre">
+                <list class="o_ems_erasmus_list" string="Services paid by the centre">
                     <field name="date"/>
                     <field name="name"/>
                     <field name="supplier_id"/>
@@ -236,7 +236,7 @@
             <field name="name">ems.erasmus.payment.list</field>
             <field name="model">ems.erasmus.payment</field>
             <field name="arch" type="xml">
-                <list string="Grant payments" create="false" decoration-muted="state == 'paid'">
+                <list class="o_ems_erasmus_list" string="Grant payments" create="false" decoration-muted="state == 'paid'">
                     <header>
                         <button name="action_register_transfer" type="object" string="Register transfer"
                                 groups="ems.group_secretary,ems.group_academic_admin"/>
@@ -250,12 +250,12 @@
                     <field name="currency_id" column_invisible="1"/>
                     <field name="amount" sum="Total"/>
                     <field name="bank_account"/>
-                    <field name="bank_holder" optional="show"/>
+                    <field name="bank_holder" optional="hide"/>
                     <field name="state" widget="badge" decoration-warning="state == 'to_pay'"
                            decoration-success="state == 'paid'"/>
                     <field name="paid_date" optional="show"/>
                     <field name="transfer_reference" optional="hide"/>
-                    <field name="receipt_ids" string="Receipt" widget="ems_attachments" optional="show"/>
+                    <field name="receipt_ids" string="Receipt" widget="ems_attachments" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -347,7 +347,7 @@
             <field name="model">res.partner</field>
             <field name="priority">90</field>
             <field name="arch" type="xml">
-                <list string="Host entities">
+                <list class="o_ems_erasmus_list" string="Host entities">
                     <field name="name"/>
                     <field name="country_id"/>
                     <field name="city"/>

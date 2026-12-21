@@ -4,6 +4,7 @@ from markupsafe import Markup
 from pytz import UTC
 
 from odoo import SUPERUSER_ID, _, api, fields, models
+from odoo.tools import format_date
 
 # Where each step is explained, in the reader's language (the user manual of the Erasmus+ team).
 MANUAL_URL = 'https://docs.ems.elpuig.xeill.net/{lang}/erasmus/{page}.html#step-{key}'
@@ -11,6 +12,8 @@ MANUAL_LANGS = {'ca': 'ca', 'es': 'es'}
 # The states a step shows once resolved (_ems_resolve_steps).
 STEP_STATES = [('done', "Done"), ('now', "Now"), ('todo', "To do"), ('late', "Late"),
                ('blocked', "Waiting for others"), ('optional', "Optional"), ('skip', "Not applicable")]
+# Issue #1056: the cards' two groups, in this order (Odoo sorts a selection's groups by their key).
+CARD_GROUPS = [('active', "Under way"), ('finished', "Finished")]
 # Who reads a record's path (the view shows it to them only): counts over applications others
 # must not read by RPC either.
 PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary'
@@ -40,6 +43,9 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     # The manual of the Erasmus+ team with an anchor per step (step-<key>).
     _ems_steps_manual_page = 'process-and-deadlines'
 
+    card_group = fields.Selection(string="Situation", selection=CARD_GROUPS, compute='_compute_card_group', store=True,
+                                  index=True, help="Whether it is under way: the finished ones are folded at the end of "
+                                                   "the cards.")
     step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
     step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
     step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps', groups=PATH_READERS)
@@ -51,6 +57,9 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     steps_rail_html = fields.Html(string="Path", compute='_compute_steps', sanitize=False, groups=PATH_READERS,
                                   help="The blocks of the path in a row: the past ones ticked, the "
                                        "current one highlighted.")
+    steps_card_html = fields.Html(string="Current step and path", compute='_compute_steps', sanitize=False,
+                                  groups=PATH_READERS,
+                                  help="What a record's card shows: what comes next, its date and the path as a thin bar.")
 
     @api.depends_context('uid', 'lang')
     def _compute_steps(self):
@@ -67,9 +76,24 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 'step_action': can_act and current and current['state'] != 'blocked' and current['action'],
                 'steps_html': record._ems_render_steps(steps),
                 'steps_rail_html': record._ems_render_rail(steps, process),
+                'steps_card_html': record._ems_render_card_steps(steps, current, process),
             })
 
+    @api.model
+    def web_read_group(self, domain, fields, groupby, limit=None, offset=0, orderby=False, lazy=True):
+        """The cards' finished group starts folded. Odoo only lets the records of a relation say so
+        (`_fold_name`), never a selection's value."""
+        result = super().web_read_group(domain, fields, groupby, limit=limit, offset=offset, orderby=orderby, lazy=lazy)
+        if groupby and groupby[0] == 'card_group':
+            for group in result['groups']:
+                group['__fold'] = group['card_group'] == 'finished'
+        return result
+
     # --- to implement -------------------------------------------------------------------------
+
+    def _compute_card_group(self):
+        """Each model says when it is finished, with its own dependencies."""
+        self.card_group = 'active'
 
     def _ems_steps_by_record(self):
         """{record: [step]} for every record of self, in the order of the process."""
@@ -218,16 +242,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         numbered. With no current step every block is ticked, except one with no step that applies
         (e.g. the stay of a cancelled mobility), which never happened. Each block carries data-block
         and data-state ('past', 'now', 'next' or 'skip'), for the tours."""
-        blocks = self._ems_step_blocks()
-        if not blocks:
-            return False
-        keys = [key for key, _label in blocks]
-        index = keys.index(current['block']) if current and current['block'] in keys else len(keys)
-        applies = {step['block'] for step in steps if step['state'] != 'skip'}
         items = []
-        for position, (key, label) in enumerate(blocks):
-            state = 'now' if position == index else 'skip' if key not in applies else \
-                'past' if position < index else 'next'
+        for position, (key, label, state) in enumerate(self._ems_block_states(steps, current)):
             mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else \
                 Markup("<i class='fa fa-minus' title='{}'></i>").format(_("Not applicable")) if state == 'skip' \
                 else position + 1
@@ -236,7 +252,65 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 "<span class='o_ems_rail_mark'>{mark}</span><span class='o_ems_rail_label'>{label}</span></li>").format(
                 state=state, key=key, current=Markup(" aria-current='step'") if state == 'now' else '', mark=mark,
                 label=label))
-        return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items))
+        return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items)) if items else False
+
+    def _ems_block_states(self, steps, current):
+        """[(block key, label, 'past', 'now', 'next' or 'skip')]: where the process is, for the rail of
+        the forms and the thin bar of the cards and "Inici"."""
+        blocks = self._ems_step_blocks()
+        keys = [key for key, _label in blocks]
+        index = keys.index(current['block']) if current and current['block'] in keys else len(keys)
+        applies = {step['block'] for step in steps if step['state'] != 'skip'}
+        return [(key, label, 'now' if position == index else 'skip' if key not in applies else
+                 'past' if position < index else 'next') for position, (key, label) in enumerate(blocks)]
+
+    def _ems_step_title(self, step):
+        """What comes next, with its count: "Interviews: 18 of 34"."""
+        if not step:
+            return _("Every step is done")
+        return _("%(step)s: %(count)s", step=step['label'], count=step['count_text']) if step.get('count_text') \
+            else step['label']
+
+    def _ems_step_turn(self, step):
+        """(whose turn it is: 'mine', 'late' (mine too, its date passed), 'waiting' or 'done', in words)."""
+        if not step:
+            return 'done', _("Done")
+        if step['state'] == 'blocked':
+            return 'waiting', _("Waiting for %s", step['by'])
+        # Whoever only reads the path has no turn: it is the team's.
+        if not self._ems_steps_can_act():
+            return 'waiting', _("Waiting for %s", _("the Erasmus+ team"))
+        return ('late' if step['state'] == 'late' else 'mine'), _("Your turn")
+
+    def _ems_step_is_late(self, step):
+        """Its date has passed, whoever it waits for."""
+        return bool(step and step['deadline'] and step['deadline'] < self._ems_steps_now())
+
+    def _ems_render_card_steps(self, steps, current, process):
+        """Issue #1056: the inside of a record's card, the same for the four paths: what comes next, its
+        date and the blocks as a thin bar, with where it is and whose turn it is in words too."""
+        turn, words = self._ems_step_turn(current)
+        blocks = self._ems_block_states(steps, process)
+        if not blocks:
+            return False
+        date = ''
+        if current and current['deadline']:
+            late = self._ems_step_is_late(current)
+            day = self.env['ems.datetime_utils'].utc_datetime_to_local(current['deadline'].replace(tzinfo=UTC)).date()
+            date = Markup("<div class='{css}'>{text}</div>").format(
+                css='o_ems_card_late' if late else 'o_ems_card_muted',
+                text=(_("It was due on %s") if late else _("Until %s")) % format_date(self.env, day))
+        position = next((index for index, block in enumerate(blocks) if block[2] == 'now'), None)
+        where = _("Step %(step)s of %(total)s · %(block)s", step=position + 1, total=len(blocks),
+                  block=blocks[position][1]) if position is not None else ''
+        return Markup(
+            "<div class='o_ems_card_steps' data-turn='{turn}'><div class='o_ems_card_next'><div class='o_ems_card_title'>"
+            "{title}</div>{date}</div><div class='o_ems_bar' aria-hidden='true'>{bar}</div>"
+            "<div class='o_ems_card_foot'><span>{where}</span><span class='o_ems_turn o_ems_turn_{turn}'>{words}</span></div>"
+            "</div>").format(
+                turn=turn, title=self._ems_step_title(current), date=date, where=where, words=words,
+                bar=Markup('').join(Markup("<span class='o_ems_bar_{}' data-block='{}'></span>").format(
+                    turn if state == 'now' else state, key) for key, _label, state in blocks))
 
     def _ems_step_activities(self, key):
         """The open tasks that already ask somebody for the step `key` (e.g. the Secretary's, to
@@ -267,7 +341,17 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             for summary, step in to_give.items():
                 deadline = step['deadline'] and utils.utc_datetime_to_local(
                     step['deadline'].replace(tzinfo=UTC)).date() or today
-                record._ems_sync_user_tasks(activity_type, record._ems_step_users(step), deadline, summary=summary)
+                tasks = record.activity_ids.filtered(lambda activity: activity.activity_type_id == activity_type
+                                                     and activity.summary == summary)
+                # Postponed from "Inici" (issue #1056): the sync does not bring it back before its day.
+                postponed = tasks.filtered(lambda task: task.ems_postponed_until and task.ems_postponed_until > today)[:1]
+                values = {'ems_step_key': step['key'], 'ems_undated': not step['deadline'],
+                          **{name: postponed[name] for name in ('ems_postponed_until', 'ems_postponed_reason') if postponed}}
+                record._ems_sync_user_tasks(activity_type, record._ems_step_users(step),
+                                            postponed.ems_postponed_until or deadline, summary=summary)
+                record.activity_ids.filtered(
+                    lambda activity: activity.activity_type_id == activity_type and activity.summary == summary
+                    and any(activity[name] != value for name, value in values.items())).write(values)
 
     # --- the tasks follow the step at once (issue #1002) ----------------------------------------
 

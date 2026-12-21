@@ -47,6 +47,11 @@ class EmsErasmusProject(models.Model):
             project.path_eyebrow = kinds.get(project.kind)
             project.path_subtitle = " · ".join(filter(None, [project.name, dates, closed]))
 
+    @api.depends('active', 'closed_date')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.closed_date or not record.active else 'active'
+
     @api.depends_context('uid', 'lang')
     def _compute_path_rows_html(self):
         """The amounts of the current step, in its card: the invoices to review, what has to come back

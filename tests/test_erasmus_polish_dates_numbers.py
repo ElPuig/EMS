@@ -20,6 +20,7 @@ KEEP_TIME = {
 KEEP_TIME_VIEWS = {
     ('ems.erasmus.call.staff.form', 'date_close'),
     ('ems.erasmus.call.staff.list', 'date_close'),
+    ('ems.erasmus.call.staff.kanban', 'date_close'),
 }
 
 

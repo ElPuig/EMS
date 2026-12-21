@@ -87,6 +87,7 @@ class EmsErasmusPlanRating(models.Model):
     # Issue #697: the mobility plan (annex 1) as the applicant wrote it in the form, the only part of
     # the application the panel sees.
     # Both proposals, A (main) and B (backup), are rated together with one score.
+    rating_deadline = fields.Datetime(string="Rate before", related='application_id.call_id.interview_deadline')
     plan_proposal_a = fields.Text(string="Proposal A", related='application_id.proposal_a')
     plan_proposal_b = fields.Text(string="Proposal B (backup)", related='application_id.proposal_b')
     plan_attachment_ids = fields.Many2many(string="Files for the panel", comodel_name='ir.attachment',

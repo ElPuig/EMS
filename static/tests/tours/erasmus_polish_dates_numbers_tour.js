@@ -26,6 +26,11 @@ registry.category("web_tour.tours").add("ems_erasmus_call_dates", {
     url: "/odoo/action-ems.action_erasmus_call",
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: `.o_list_view .o_data_row:contains('${CALL}') td[name='date_close']${DAY_ONLY}`,
             content: "The list shows the closing day alone",
         },
@@ -47,6 +52,16 @@ registry.category("web_tour.tours").add("ems_erasmus_offer_dates", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_offer",
     steps: () => [
+        {
+            trigger: ".o_list_view:not(:has(th[data-name='offer_date'])) .o_optional_columns_dropdown_toggle",
+            content: "When it was offered is one click away, in the column picker (issue #1056)",
+            run: "click",
+        },
+        {
+            trigger: ".o-dropdown--menu input[name='offer_date']",
+            content: "Show it",
+            run: "click",
+        },
         {
             trigger: `.o_list_view .o_data_row td[name='offer_date']${DAY_ONLY}`,
             content: "When it was offered: the day alone",

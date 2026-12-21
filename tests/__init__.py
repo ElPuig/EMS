@@ -457,6 +457,8 @@ from . import test_student_phone_check_tour
 from . import test_docs_screenshots_phone
 from . import test_erasmus_menu
 from . import test_erasmus_pending
+from . import test_erasmus_inici
+from . import test_erasmus_cards
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student

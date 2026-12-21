@@ -292,6 +292,17 @@ class EmsErasmusCall(models.Model):
             else:
                 call.phase = 'resolution' if 'provisional' in kinds else 'scoring'
 
+    @api.depends('phase', 'choice_open', 'destination_ids', 'modality_ids.places', 'offer_ids.state',
+                 'application_ids.state', 'mobility_ids.state', 'mobility_ids.project_id')
+    def _compute_card_group(self):
+        """Finished once its path has no step left: with every place answered there may still be a free one
+        to offer, a project to assign or the destination choice to open."""
+        self.card_group = 'active'
+        steps = self.sudo().filtered(lambda call: call.phase == 'finished')._ems_current_steps()
+        for call, (_steps, current) in steps.items():
+            if not current:
+                call.card_group = 'finished'
+
     @api.depends('resolution_ids.state', 'resolution_ids.kind')
     def _compute_has_final_resolution(self):
         for call in self:
@@ -1284,6 +1295,11 @@ class EmsErasmusCall(models.Model):
             values['rated'].add(application.id)
             values['ratings']['total'] += counted
             values['ratings']['done'] += counted * (state == 'submitted')
+        for application, state in self.env['ems.erasmus.interview'].sudo()._read_group(
+                [('application_id.call_id', 'in', ids), ('application_id.state', 'in', RANKED_STATES)],
+                ['application_id', 'state']):
+            data[application.call_id.id]['interviewing'].add(application.id)
+            data[application.call_id.id]['to_score'] |= state == 'draft'
         for application, in self.env['ems.erasmus.application.document'].sudo()._read_group(
                 [('application_id.call_id', 'in', ids), ('application_id.state', '=', 'submitted'),
                  ('stage', '=', 'application'), ('review_state', '=', 'needs_change')], ['application_id']):
@@ -1293,14 +1309,15 @@ class EmsErasmusCall(models.Model):
         return data
 
     def _ems_step_activities(self, key):
-        """Issue #1054: the panel's own tasks ask for "Panel ratings", unless a rating left has none
-        (e.g. reopened): then only the step says it is missing."""
+        """Issue #1054: the panel's own tasks ask for "Panel ratings", and the evaluators' for the
+        interviews, unless a score left has none (e.g. reopened): then only the step says it is missing."""
         activities = super()._ems_step_activities(key)
-        if key == 'ratings':
-            left = self.env['ems.erasmus.plan_rating'].sudo().search([
+        model = {'ratings': 'ems.erasmus.plan_rating', 'interviews': 'ems.erasmus.interview'}.get(key)
+        if model:
+            left = self.env[model].sudo().search([
                 ('application_id.call_id', '=', self.id), ('application_id.state', 'in', RANKED_STATES),
                 ('evaluator_id', '!=', False), ('state', '=', 'draft')])
-            if all(rating.activity_ids for rating in left):
+            if all(record.activity_ids for record in left):
                 activities |= left.activity_ids
         return activities
 
@@ -1314,7 +1331,8 @@ class EmsErasmusCall(models.Model):
     @api.model
     def _ems_step_data_empty(self):
         return {'states': Counter(), 'ranked': Counter(), 'published': set(), 'claims': Counter(),
-                'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter()}
+                'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter(),
+                'interviewing': set(), 'to_score': False}
 
     def _ems_call_steps(self, data):
         """The steps of this call, in the order of its process: a students' call's or a staff
@@ -1412,9 +1430,12 @@ class EmsErasmusCall(models.Model):
                 _("Some admitted applicants have no record average yet: recompute it once EMS has their grades (e.g. "
                   "after the 1st assessment), or enter it from their certificate."),
                 count=ranked_flags['average'], total=ranked, action='action_recompute_grade_average')
+            # Issue #1056: once every one is scheduled, only the evaluators' scores are missing.
+            scheduled = ranked and data['to_score'] and len(data['interviewing']) == ranked
             add('interviews', 'scoring', _("Interviews"), scored(ranked_flags['interviewed']),
+                _("Every interview is scheduled: the evaluators score theirs before the deadline.") if scheduled else
                 _("Schedule the interviews of the admitted applicants: each evaluator scores theirs before the "
-                  "deadline."),
+                  "deadline."), by=scheduled and _("the evaluators"),
                 count=ranked_flags['interviewed'], total=ranked, deadline=self.interview_deadline,
                 action='action_schedule_interviews')
             add('score', 'scoring', _("Complete scores"), scored(ranked_flags['complete']),

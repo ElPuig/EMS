@@ -10,7 +10,7 @@
         <menuitem name="Erasmus+" sequence="9" id="menu_erasmus"
                   groups="ems.group_teacher,ems.group_erasmus,ems.group_head_of_studies,ems.group_erasmus_evaluator,ems.group_erasmus_panel,ems.group_secretary,ems.group_academic_admin,ems.group_erasmus_group_teacher"/>
 
-        <!-- Sections (issue #1001): "Pending" first, for everyone, so opening the app lands on it; then
+        <!-- Sections (issue #1001): "Home" first, for everyone, so opening the app lands on it; then
              the calls, the mobilities and the projects, which the Erasmus team manages; the Secretary's
              payments; what is one's own as a teacher ("My participation", like Staff attendance's "My
              time off"); and the coordination's quality and configuration. Each one shows only to whoever
@@ -28,10 +28,10 @@
         <menuitem name="My mobilities" sequence="11" id="menu_erasmus_my_mobilities"
                   parent="menu_erasmus_section_mine" action="action_erasmus_my_mobilities"
                   groups="ems.group_teacher"/>
-        <!-- Issue #1001: "Pendent", what each person has to do now, is the first entry, so opening the
+        <!-- Issues #1001 and #1056: "Inici", what each person has to do now, is the first entry, so opening the
              app lands on it. Calls opens the list of calls: the applications, ranking, resolutions,
              claims and offers of each one are its buttons (they were five entries more). -->
-        <menuitem name="Pending" sequence="1" id="menu_erasmus_pending" parent="menu_erasmus"
+        <menuitem name="Home" sequence="1" id="menu_erasmus_pending" parent="menu_erasmus"
                   action="action_erasmus_pending"
                   groups="ems.group_teacher,ems.group_erasmus,ems.group_head_of_studies,ems.group_erasmus_evaluator,ems.group_erasmus_panel,ems.group_secretary,ems.group_academic_admin,ems.group_erasmus_group_teacher"/>
         <menuitem name="Calls" sequence="10" id="menu_erasmus_section_calls" parent="menu_erasmus"

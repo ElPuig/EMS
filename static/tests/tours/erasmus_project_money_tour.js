@@ -139,6 +139,11 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_list", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row:has(td[name='project_state']:contains('Under way')):has(td[name='display_name']:contains('2019-HED'))",
             content: "An open project",
         },
@@ -202,7 +207,12 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_phone_list", 
     test: true,
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_record:contains('2019-VET'):contains('Closed'):contains('13,000')",
+            trigger: ".o_kanban_view .o_kanban_group:contains('Finished') .o_kanban_load_more button",
+            content: "The closed ones are folded (issue #1056)",
+            run: "click",
+        },
+        {
+            trigger: ".o_kanban_view .o_kanban_record:contains('2019-VET'):contains('13,000')",
             content: "The closed project, with its support left",
             run: "click",
         },

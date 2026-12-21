@@ -94,6 +94,12 @@ class TestErasmusCards(ErasmusCardsMixin, TransactionCase):
         self.assertIn('o_ems_card_title', str(draft.steps_card_html))
         self.assertNotIn("<div class='o_ems_card_muted'></div>", str(draft.steps_card_html))
 
+    def test_the_dates_stay_in_one_line(self):
+        """A line may break after the dash, even before a no-break space: the word joiner forbids it."""
+        dates = self.mobility._ems_date_range(fields.Date.to_date('2027-03-29'), fields.Date.to_date('2027-04-12'))
+        self.assertIn('\N{NO-BREAK SPACE}–\N{WORD JOINER}\N{NO-BREAK SPACE}', dates)
+        self.assertNotIn(' ', dates)
+
     def test_no_query_per_card(self):
         """Ten more groups do not add a query per card and path step."""
         Mobility = self.env['ems.erasmus.group.mobility']

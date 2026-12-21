@@ -67829,3 +67829,39 @@ msgstr "Centre soci"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__attachment_ids
 msgid "Signed agreement"
 msgstr "Conveni signat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Score interviews: %s"
+msgstr "Puntuar entrevistes: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Waiting for %s: 1 interview"
+msgstr "Falta %s: 1 entrevista"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Waiting for %(person)s: %(count)s interviews"
+msgstr "Falta %(person)s: %(count)s entrevistes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Rate mobility plans: %s"
+msgstr "Valorar plans de mobilitat: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Waiting for %s: 1 plan"
+msgstr "Falta %s: 1 pla"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Waiting for %(person)s: %(count)s plans"
+msgstr "Falta %(person)s: %(count)s plans"

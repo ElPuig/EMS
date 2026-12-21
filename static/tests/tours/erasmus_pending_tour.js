@@ -150,3 +150,58 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_scroll", {
         },
     ],
 });
+
+// Issue #1054: an evaluator's interviews are one row, which opens the list with exactly those.
+registry.category("web_tour.tours").add("ems_erasmus_pending_scores", {
+    steps: () => [
+        {
+            trigger: ".o_ems_ep_hero .o_ems_ep_now_title:contains('3')",
+            content: "One row with the three interviews left",
+        },
+        {
+            trigger: ".o_ems_ep_todo:not(:has(.o_ems_ep_row))",
+            content: "No row per interview",
+        },
+        {
+            trigger: ".o_ems_ep_continue",
+            content: "Continua opens them",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view:has(.o_data_row:nth-child(3)):not(:has(.o_data_row:nth-child(4)))",
+            content: "The three of them",
+        },
+        {
+            trigger: ".o_data_row:contains('Tour interviewed 1') .o_data_cell:first",
+            content: "Open one",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='motivation']",
+            content: "Its form, to score it",
+        },
+    ],
+});
+
+// Another member's scores wait, under that person's name: never the rest of the team's to do.
+registry.category("web_tour.tours").add("ems_erasmus_pending_scores_team", {
+    steps: () => [
+        {
+            trigger: ".o_ems_ep_waiting .o_ems_ep_row:contains('Tour Coordinator'):contains('2')",
+            content: "The coordinator's interviews wait in one row",
+        },
+        {
+            trigger: ".o_ems_ep_todo:not(:has(.o_ems_ep_row:contains('Tour interviewed')))",
+            content: "None is the technician's to do",
+        },
+        {
+            trigger: ".o_ems_ep_waiting .o_ems_ep_row:contains('Tour Coordinator') .o_ems_ep_row_title",
+            content: "Open them",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view:has(.o_data_row:nth-child(2)):not(:has(.o_data_row:nth-child(3)))",
+            content: "The two of them",
+        },
+    ],
+});

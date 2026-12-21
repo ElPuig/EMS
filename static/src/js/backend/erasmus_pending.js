@@ -82,11 +82,25 @@ export class ErasmusPending extends Component {
     }
 
     open(item) {
+        if (item.res_ids?.length > 1) {
+            // Issue #1054: the scores a row groups, under their call: the row's count changes.
+            return this.openList(item.subtitle, item.res_model, item.res_ids);
+        }
         return this.action.doAction({
             type: "ir.actions.act_window",
             res_model: item.res_model,
             res_id: item.res_id,
             views: [[item.view_id || false, "form"]],
+        });
+    }
+
+    openList(name, model, ids) {
+        return this.action.doAction({
+            type: "ir.actions.act_window",
+            name,
+            res_model: model,
+            domain: [["id", "in", ids]],
+            views: [[false, "list"], [false, "form"]],
         });
     }
 
@@ -106,13 +120,7 @@ export class ErasmusPending extends Component {
     }
 
     review(group) {
-        return this.action.doAction({
-            type: "ir.actions.act_window",
-            name: group.name,
-            res_model: "ems.erasmus.mobility",
-            domain: [["id", "in", group.mobility_ids]],
-            views: [[false, "list"], [false, "form"]],
-        });
+        return this.openList(group.name, "ems.erasmus.mobility", group.mobility_ids);
     }
 
     remind(group) {

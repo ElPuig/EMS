@@ -3,7 +3,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_role_user, mock_outgoing_email
+from .common import create_role_user, mock_outgoing_email, next_student_id
 from .test_erasmus import create_erasmus_fixtures
 
 
@@ -44,6 +44,27 @@ class ErasmusPendingTourMixin:
         return (record or cls.call).sudo().with_context(mail_activity_quick_update=True).activity_schedule(
             'mail.mail_activity_data_todo', user_id=user.id, summary=summary,
             date_deadline=cls.env['ems.datetime_utils'].get_local_today() + timedelta(days=days))
+
+    @classmethod
+    def _interviews(cls, evaluator, count):
+        """`count` interviews already started for `evaluator` (issue #1054: one row)."""
+        for index in range(count):
+            student = cls.env['res.partner'].create({
+                'name': f'Tour interviewed {index}', 'contact_type': 'student', 'student_id': next_student_id(),
+                'main_group_id': cls.group.id, 'birth_date': '2000-01-01'})
+            application = cls.env['ems.erasmus.application']._ems_portal_get_or_create(cls.call, student)
+            application.interview_date = fields.Datetime.now() - timedelta(hours=1)
+            cls.env['ems.erasmus.interview'].create({'application_id': application.id, 'evaluator_id': evaluator.id})
+
+    def test_pending_scores_tour(self):
+        evaluator = create_role_user(self, 'teacher', 'test_pending_tour_evaluator')
+        self._interviews(evaluator, 3)
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_pending_scores', login=evaluator.login)
+
+    def test_pending_scores_team_tour(self):
+        self.erasmus_user.name = 'Tour Coordinator'
+        self._interviews(self.erasmus_user, 2)
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_pending_scores_team', login=self.technician.login)
 
     def test_pending_teacher_tour(self):
         self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_pending_teacher', login=self.teacher.login)

@@ -1292,6 +1292,18 @@ class EmsErasmusCall(models.Model):
             data[call.id]['missing_id'] = count
         return data
 
+    def _ems_step_activities(self, key):
+        """Issue #1054: the panel's own tasks ask for "Panel ratings", unless a rating left has none
+        (e.g. reopened): then only the step says it is missing."""
+        activities = super()._ems_step_activities(key)
+        if key == 'ratings':
+            left = self.env['ems.erasmus.plan_rating'].sudo().search([
+                ('application_id.call_id', '=', self.id), ('application_id.state', 'in', RANKED_STATES),
+                ('evaluator_id', '!=', False), ('state', '=', 'draft')])
+            if all(rating.activity_ids for rating in left):
+                activities |= left.activity_ids
+        return activities
+
     def _ems_steps_by_record(self):
         # The steps are counts and flags anyone who reads the call may see, but they read models
         # (draws, destinations, panel) a reader such as a teacher has no access to: read them as sudo.

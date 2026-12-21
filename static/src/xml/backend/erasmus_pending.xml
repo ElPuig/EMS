@@ -91,7 +91,9 @@
                                         </t>
                                     </Dropdown>
                                 </t>
-                                <div t-else="" class="o_ems_ep_row_side o_ems_ep_who" t-esc="item.waiting_for"/>
+                                <div t-elif="item.waiting_for" class="o_ems_ep_row_side o_ems_ep_who" t-esc="item.waiting_for"/>
+                                <!-- Somebody's scores: the row already names who (issue #1054). -->
+                                <div t-else="" class="o_ems_ep_row_side" t-att-class="{'o_ems_ep_late': item.late}" t-esc="formatDay(item.date)"/>
                             </div>
                             <button t-if="hasMore('waiting')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('waiting')">
                                 <t t-if="state.expanded.waiting">See less <i class="fa fa-minus ms-1"/></t>

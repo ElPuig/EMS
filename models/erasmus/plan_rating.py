@@ -137,6 +137,14 @@ class EmsErasmusPlanRating(models.Model):
     def _ems_activity_summary(self):
         return self.env['ems.base'].ems_elide(_("Rate the Erasmus+ mobility plan of %s", self.partner_id.name))
 
+    @api.model
+    def _ems_pending_title(self, count, person=False):
+        if not person:
+            return _("Rate mobility plans: %s", count)
+        if count == 1:
+            return _("Waiting for %s: 1 plan", person)
+        return _("Waiting for %(person)s: %(count)s plans", person=person, count=count)
+
     def action_submit_next(self):
         """Submit and open the next plan this member still has to rate (each one rates 10 to 30)."""
         self.ensure_one()

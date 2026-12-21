@@ -68,12 +68,14 @@ class EmsErasmusPending(models.AbstractModel):
                 upcoming.append({**item, 'available_from': start and fields.Datetime.to_string(start)})
             else:
                 todo.append(item)
+        scores = self._ems_scores(own)
+        todo, waiting, upcoming = (self._ems_group_scores(items, scores) for items in (todo, waiting, upcoming))
         self._ems_set_form_views(todo + waiting + upcoming)
         if is_team:
             team_todo, others_waiting, copies = self._ems_others(erasmus, own, today)
             # Postponing one's copy of a team's task postpones the team's.
             for item in todo + waiting + upcoming:
-                item['activity_ids'] += copies.get(item['activity_id'], [])
+                item['activity_ids'] += [copy for activity_id in item['activity_ids'] for copy in copies.get(activity_id, [])]
             shown = {activity_id for item in todo + team_todo + waiting + others_waiting + upcoming
                      for activity_id in item['activity_ids']}
             waiting += others_waiting + self._ems_waiting_steps(shown)
@@ -100,6 +102,51 @@ class EmsErasmusPending(models.AbstractModel):
             'date': str(activity.date_deadline), 'late': activity.date_deadline < today,
             'waiting_for': False, 'postponed_until': False, 'postpone_reason': False,
         }
+
+    @api.model
+    def _ems_scores(self, activities):
+        """Issue #1054: {activity id: (model, call, evaluator)} of the scores among `activities`: the
+        tasks EMS gives an evaluator to score an interview or rate a plan (ems.erasmus.evaluation),
+        not one added by hand on the same record. One read per model."""
+        records = {model: {record.id: record for record in records.sudo()}
+                   for model, records in self._ems_records_by_model(
+                       (activity.res_model, activity.res_id) for activity in activities).items()
+                   if hasattr(records, '_ems_pending_title')}
+        scores = {}
+        for activity in activities.filtered(lambda activity: activity.automated and activity.res_model in records):
+            evaluation = records[activity.res_model][activity.res_id]
+            if evaluation.evaluator_id == activity.user_id:
+                scores[activity.id] = activity.res_model, evaluation.application_id.call_id, activity.user_id
+        return scores
+
+    @api.model
+    def _ems_group_scores(self, items, scores, by_person=False):
+        """The rows with the scores of the same kind, call and evaluator in one, at the place of the
+        earliest; what is not a score keeps its own row, and so do the ones postponed to another day.
+        `by_person` names the evaluator (the others' rows, for the team); without it, the last one of
+        one's own left keeps its task's name, which says whose it is."""
+        groups = {}
+        for item in items:
+            score = scores.get(item['activity_id'])
+            key = (*score, item['postponed_until'], item['postpone_reason']) if score else item['key']
+            groups.setdefault(key, []).append(item)
+        rows = []
+        for group in groups.values():
+            first = group[0]
+            score = scores.get(first['activity_id'])
+            if not score or (len(group) == 1 and not by_person):
+                rows.append(first)
+                continue
+            model, call, user = score
+            row = {**first, 'key': f"scores-{model}-{call.id}-{user.id}-{first['activity_id']}",
+                   'activity_ids': [activity_id for item in group for activity_id in item['activity_ids']],
+                   'res_ids': [item['res_id'] for item in group],
+                   'title': self.env[model]._ems_pending_title(len(group), by_person and user.name),
+                   'subtitle': call.display_name}
+            if 'available_from' in first:
+                row['available_from'] = min(filter(None, (item['available_from'] for item in group)), default=False)
+            rows.append(row)
+        return rows
 
     @api.model
     def _ems_set_form_views(self, items):
@@ -161,21 +208,26 @@ class EmsErasmusPending(models.AbstractModel):
     def _ems_others(self, erasmus, own, today):
         """For the team, the others' tasks, one row per record and task whoever holds it, and none
         the user already has: ([to do], [waiting], {own task id: its copies' ids}). A task of the
-        team itself, held by another member, is the user's to do too; only what another person or
-        role must do waits."""
+        team itself, held by another member, is the user's to do too; what another person or role must
+        do waits, and so does a score, its evaluator's even in the team (issue #1054)."""
         own_keys = {self._ems_task_key(activity): activity.id for activity in own}
         others = self._ems_readable(self.env['mail.activity'].search(
             [('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus)], order='date_deadline, id'))
-        groups, copies = {}, {}
+        scores = self._ems_scores(others)
+        groups, copies, waiting_scores = {}, {}, []
         for activity in others:
             key = self._ems_task_key(activity)
-            if key in own_keys:
+            if activity.id in scores:
+                item = self._ems_activity_item(activity, today)
+                waiting_scores.append(self._ems_postponed_item(item, activity)
+                                      if self._ems_is_postponed(activity, today) else item)
+            elif key in own_keys:
                 copies.setdefault(own_keys[key], []).append(activity.id)
             else:
                 groups.setdefault(key, []).append(activity)
         team = self.env['ems.erasmus.call']._ems_erasmus_team()
-        labels = self._ems_waiting_labels(others.user_id)
-        todo, waiting = [], []
+        labels = self._ems_waiting_labels(others.filtered(lambda activity: activity.id not in scores).user_id)
+        todo, waiting = [], self._ems_group_scores(waiting_scores, scores, by_person=True)
         for activities in groups.values():
             first = activities[0]
             item = {**self._ems_activity_item(first, today), 'activity_ids': [activity.id for activity in activities]}

@@ -19,6 +19,8 @@
 - **Waiting:** the tasks you have postponed.
 - **Coming up:** a task that cannot be done yet, such as an interview that has not started, with **Available from** and the date. It is only shown when you have nothing else to do.
 
+If you have several interviews to score or mobility plans to rate in a call, they are a single row with how many are left, for example **Score interviews: 5**. **Carry on** opens the list with those, and postponing the row postpones them all.
+
 When you have nothing pending, **Your turn** says **All up to date**.
 
 ## Postponing a task

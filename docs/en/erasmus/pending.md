@@ -24,6 +24,13 @@ The tasks of a call's path (for example **Admit or exclude the applications** or
 
 The steps of the individual and group mobilities work the same way: the team's show under **Your turn** or **To do** (for example, **Confirm the host entity**), and the ones waiting for the participant, the family, a signature or a date, under **Waiting**. **Carry on** opens the mobility at its path (see [Preparing the mobilities](mobility-preparation.md) and [Group mobilities](group-mobilities.md)).
 
+The interviews to score and the mobility plans to rate, however, belong to each person:
+
+- Yours are a single row per call, with how many are left: **Score interviews: 5** or **Rate mobility plans: 7**. When only one is left, the row names the applicant.
+- Somebody else's, even another team member's, are under **Waiting**, in one row per person and call with their name and the date: **Waiting for Anna Prova: 5 interviews**. That way you know whom to ask.
+
+Opening the row shows the list with those interviews or plans (or the form, if only one is left). Postponing it postpones them all.
+
 Only tasks on records you can open are listed. Task names have no "Erasmus+:" in front, since everything here is Erasmus+; the daily summary and Odoo's activities keep it.
 
 ## Postponing a task

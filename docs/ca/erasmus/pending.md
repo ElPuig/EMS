@@ -22,6 +22,13 @@ Les tasques del camí de la convocatòria (per exemple, **Admetre o excloure les
 
 Els passos de les mobilitats individuals i de grup funcionen igual: els que són de l'equip surten a **Ara toca** o **Per fer** (per exemple, **Confirma l'entitat d'acollida**), i els que esperen el participant, la família, una signatura o una data, a **En espera**. **Continua** obre la mobilitat al seu camí (vegeu [Preparar les mobilitats](mobility-preparation.md) i [Mobilitats de grup](group-mobilities.md)).
 
+Les entrevistes per puntuar i els plans de mobilitat per valorar, en canvi, són de cada persona:
+
+- Els teus surten en una sola fila per convocatòria, amb els que queden: **Puntuar entrevistes: 5** o **Valorar plans de mobilitat: 7**. Quan només en queda un, la fila porta el nom de la persona candidata.
+- Els d'una altra persona, encara que sigui de l'equip, surten a **En espera**, en una fila per persona i convocatòria amb el seu nom i la data: **Falta Anna Prova: 5 entrevistes**. Així saps a qui ho has de demanar.
+
+En obrir la fila surt la llista amb aquestes entrevistes o aquests plans (o la fitxa, si només en queda un). Ajornar-la els ajorna tots.
+
 Només hi surten les tasques de registres que pots obrir. Els noms de les tasques no porten «Erasmus+:» al davant, perquè aquí tot és Erasmus+; al resum diari i a les activitats d'Odoo sí que el porten.
 
 ## Ajornar una tasca

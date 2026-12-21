@@ -274,7 +274,9 @@ class EmsAttendanceSessionHeader(models.Model):
         return issue_tutor
 
     def _schedule_family_assistance_notification(self, issue_status, eta, rectification):
-        if issue_status.notification_id.id != False or not issue_status.send_to or issue_status.send_to == "": return
+        # family_notified as well as the job: queue_job deletes a finished job after 30 days (#1053).
+        if issue_status.notification_id or issue_status.family_notified or not issue_status.send_to:
+            return
 
         noti = issue_status.with_delay(
             eta = eta,
@@ -594,27 +596,26 @@ class EmsAttendanceSessionHeader(models.Model):
         if notification_status_eta is None: notification_status_eta = self._get_notification_status_eta()
 
         # NOTE: Status data is grouped by tutor and only got the ones which should be notified.
-        notis = []
+        # noti internal structure: attendance_issue_tutor (1) --> (N) attendance_issue_student (1) --> (N) attendance_issue_status
+        issue_tutors = self.env['ems.attendance_issue_tutor']
+        issue_statuses = self.env['ems.attendance_issue_status']
         for tutor_id in issue_status_by_tutor:
             for issue_status_data in issue_status_by_tutor[tutor_id]:
                 issue_tutor = self._get_or_create_issue_tutor(tutor_id, self.date)
                 issue_student = self._get_or_create_issue_student(issue_tutor, issue_status_data["student_id"])
-                self._get_or_create_issue_status(issue_student, issue_status_data["attendance_session_line_id"], issue_status_data["send_to"], rectification, issue_kind)
+                issue_statuses |= self._get_or_create_issue_status(issue_student, issue_status_data["attendance_session_line_id"], issue_status_data["send_to"], rectification, issue_kind)
+                issue_tutors |= issue_tutor
 
-                if not issue_tutor in notis: notis.append(issue_tutor)
-
-        for notification_tutor in notis:
-            # noti internal structure: attendance_issue_tutor (1) --> (N) attendance_issue_student (1) --> (N) attendance_issue_status
-            # notifications for the tutors: one pending report per tutor, at the moment they chose (_schedule_tutor_report); notifications for the family (status): after a timeout (default 15 minutes).
-
-            notification_tutor._schedule_tutor_report()
-            # Absences restored in bulk (a reverted expected withdrawal, issue #644) only reach
-            # the tutor: a burst of past-dated emails would only confuse the family.
-            if self.env.context.get('ems_skip_family_notification'):
-                continue
-            for issue_student in notification_tutor.attendance_issue_student_ids:
-                for issue_status in issue_student.attendance_issue_status_ids:
-                    self._schedule_family_assistance_notification(issue_status, notification_status_eta, rectification)
+        # The tutors: one pending report each, at the moment they chose (_schedule_tutor_report).
+        issue_tutors._schedule_tutor_report()
+        # Absences restored in bulk (a reverted expected withdrawal, issue #644) only reach
+        # the tutor: a burst of past-dated emails would only confuse the family.
+        if self.env.context.get('ems_skip_family_notification'):
+            return
+        # The student and family: after a timeout (default 15 minutes). Only the issues of these
+        # lines: the rest of the tutor's day is not this call's business (issue #1053).
+        for issue_status in issue_statuses:
+            self._schedule_family_assistance_notification(issue_status, notification_status_eta, rectification)
 
     def collect_issue_status_data(self, attendance_session_line_id, status_by_tutor, rectification=False):
         if rectification or attendance_session_line_id.status_is_notificable():

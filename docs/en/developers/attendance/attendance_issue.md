@@ -49,6 +49,35 @@ erDiagram
   (`res.company.attendance_issue_status_delay`, default 15 min) — enough time for a
   same-period status correction to happen before anyone gets emailed.
 
+### Whether the student and family were already told: `family_notified` (issue #1053)
+
+`queue_job` deletes finished jobs after the channel's `removal_interval` (30 days), and
+`notification_id` is `ondelete='set null'`: a month after a notification went out, its status no
+longer points at any job. The job therefore can't be the record of what was sent. Before #1053 two
+things went wrong once it was gone:
+
+- `_schedule_family_assistance_notification()` skipped a status only while it had a job, so the
+  next edit of a roll-call of that tutor and day queued the old notification again (on a dev copy of
+  production, 252 notifications of absences one to three months old reached 52 students and
+  families on two days).
+- `pending` read the job's state, so an absence notified long ago looked unsent: justifying it
+  deleted the issue silently instead of sending the family a rectification.
+
+`family_notified` (stored, read-only) is set by `send_notification()` once the emails have gone
+out, and it stays set. `_schedule_family_assistance_notification()` skips a status with a job **or**
+`family_notified`, and `pending` is `not family_notified` and the job missing or still
+`pending`/`enqueued`.
+
+`create_notification_entries()` queues the notifications of the statuses it has just created or
+found for the lines it was given, not every status of the tutor's day: the rest are not its
+business (a status recorded without a family notification on purpose, such as the absences
+restored by reverting an expected withdrawal, `ems_skip_family_notification`, stays that way).
+
+**Upgrade:** `migrations/18.0.0.58.1/post-migrate.py` sets `family_notified` on every status with
+recipients whose job finished (`done`) or whose job is gone and that is older than the removal
+interval (a job only disappears once finished). A status with recipients and no job that is newer
+than that was never queued (the withdrawal case above) and stays unset.
+
 ---
 
 ## The tutor's report: a section of their daily summary

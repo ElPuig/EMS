@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from unittest.mock import patch
 
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
 from .common import create_level_study, create_role_user, shift_ems_clock, mock_outgoing_email, next_student_id
@@ -177,6 +178,60 @@ class TestAttendanceIssue(TransactionCase):
         orphan = self.env['ems.attendance_issue_status'].browse(status_ids)
         self.assertTrue(orphan.send_notification())
         self.mail_transport.assert_not_called()
+
+    # --- a notification already sent, whose job queue_job has purged (issue #1053) --------
+
+    def _status_of(self, line):
+        return self.env['ems.attendance_issue_status'].search([('attendance_session_line_id', '=', line.id)])
+
+    def _send_and_purge(self, status):
+        """What happens to a notification a month on: its job ran, and queue_job's autovacuum
+        deleted it (notification_id is set null)."""
+        status.send_notification()
+        status.notification_id.sudo().unlink()
+        status.invalidate_recordset()
+        self.assertFalse(status.notification_id)
+
+    def test_sent_notification_is_not_queued_again_once_its_job_is_gone(self):
+        first = self._status_of(self._mark_miss(self.student1))
+        self._send_and_purge(first)
+        self.assertTrue(first.family_notified)
+        self.assertFalse(first.pending)
+
+        # Another issue of the same tutor and day: only its own notification is queued.
+        second = self._status_of(self._mark_miss(self.student2))
+        self.assertTrue(second.notification_id)
+        self.assertFalse(first.notification_id)
+
+    def test_correcting_an_absence_notified_long_ago_sends_a_rectification(self):
+        """Before #1053 the issue looked unsent once its job was gone, and was deleted silently."""
+        line = self._mark_miss(self.student1)
+        original = self._status_of(line)
+        self._send_and_purge(original)
+
+        line.status_id = self.env.ref('ems.attendance_status_attended')
+
+        rectification = self._status_of(line).filtered('rectification')
+        self.assertEqual(len(rectification), 1)
+        self.assertTrue(rectification.notification_id)
+        self.assertEqual(original.rectified_by, rectification)
+
+    def test_only_the_system_records_a_sent_notification(self):
+        status = self._status_of(self._mark_miss(self.student1))
+        teacher = create_role_user(self, 'teacher', 'issue_teacher_rpc')
+        with self.assertRaises(AccessError):
+            status.with_user(teacher).write({'family_notified': True})
+
+    def test_issue_recorded_without_family_notification_stays_without_it(self):
+        """The absences restored by reverting an expected withdrawal reach only the tutor
+        (ems_skip_family_notification): another line of the same tutor and day must not queue them."""
+        line = self.session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
+        line.with_context(ems_skip_family_notification=True).status_id = self.env.ref('ems.attendance_status_miss')
+        silent = self._status_of(line)
+        self.assertFalse(silent.notification_id)
+
+        self._mark_miss(self.student2)
+        self.assertFalse(silent.notification_id)
 
     # --- the tutor's daily summary, with everything not reported yet ----------------------
 

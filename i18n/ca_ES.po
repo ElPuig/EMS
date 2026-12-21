@@ -67462,3 +67462,14 @@ msgstr "La llista no està al dia: si es preparés ara, no seria la mateixa (lí
 #: code:addons/ems/models/erasmus/resolution.py:0
 msgid "Set a future claims deadline on the call before publishing the provisional resolution."
 msgstr "Posa un termini de reclamacions futur a la convocatòria abans de publicar la resolució provisional."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__family_notified
+msgid "Sent to the student and family"
+msgstr "Enviada a l'alumne/a i la família"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_issue.py:0
+msgid "Only the system records whether a notification was sent."
+msgstr "Només el sistema registra si s'ha enviat una notificació."

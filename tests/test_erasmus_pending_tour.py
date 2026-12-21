@@ -58,6 +58,12 @@ class TestErasmusPendingTour(ErasmusPendingTourMixin, HttpCase):
     # Odoo's loader only collects a class's own test methods unless told otherwise.
     allow_inherited_tests_method = True
 
+    def test_scroll_tour(self):
+        """Issue #1054: on a computer only, since Odoo lets a phone scroll by itself."""
+        for day in range(8, 31):
+            self._task(self.technician, f'Tour long task {day}', day)
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_pending_scroll', login=self.technician.login)
+
     def test_navbar_tour(self):
         self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_navbar', login=self.teacher.login)
 

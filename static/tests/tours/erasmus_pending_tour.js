@@ -119,3 +119,34 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_team", {
         },
     ],
 });
+
+// Issue #1054: on a computer the page scrolls, so the last row of a long queue can be reached. Reading
+// the page's own scroll and not scrollIntoView(), which also moves a box the user cannot scroll.
+registry.category("web_tour.tours").add("ems_erasmus_pending_scroll", {
+    steps: () => [
+        {
+            trigger: ".o_ems_ep_todo .o_ems_ep_toggle",
+            content: "Show the whole queue",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_ep_todo .o_ems_ep_row:contains('Tour long task 30')",
+            content: "Scroll down to the last row",
+            run() {
+                const page = this.anchor.closest(".o_content");
+                if (page.scrollHeight <= page.clientHeight) {
+                    throw new Error("The queue is too short to try the scroll");
+                }
+                const { overflowY, scrollbarWidth } = getComputedStyle(page);
+                if (!["auto", "scroll"].includes(overflowY) || scrollbarWidth === "none") {
+                    throw new Error(`The page does not scroll: overflow ${overflowY}, scrollbar ${scrollbarWidth}`);
+                }
+                page.scrollTop = page.scrollHeight;
+                const row = this.anchor.getBoundingClientRect();
+                if (row.top < 0 || row.bottom > window.innerHeight) {
+                    throw new Error(`The last row is out of the window: ${row.top} to ${row.bottom} of ${window.innerHeight}`);
+                }
+            },
+        },
+    ],
+});

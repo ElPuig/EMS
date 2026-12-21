@@ -503,7 +503,8 @@ untouched.
 
 The section is the one with a menu for the current screen. A screen without a menu of its own (a record
 opened from another one) keeps the section it was opened from; after reloading the page, the one of the
-first screen in the address.
+first screen in the address. A section whose menu runs a server action (*Quality*) opens a window action
+with another id, so that one names its section in its context (`ems_erasmus_section`, the menu's xmlid).
 
 ## Pendent (issue #1001)
 

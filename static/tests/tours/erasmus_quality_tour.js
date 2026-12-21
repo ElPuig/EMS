@@ -17,6 +17,10 @@ registry.category("web_tour.tours").add("ems_erasmus_quality", {
     steps: () => [
         openQuality(),
         {
+            trigger: ".o_menu_sections:not(:has([data-menu-xmlid='ems.menu_erasmus_pending'].o_ems_section_active)) .o_ems_section_active[data-menu-xmlid='ems.menu_erasmus_section_quality']",
+            content: "The bar marks Quality, and only it",
+        },
+        {
             trigger: ".o_ems_quality_cards .o_ems_money_tile:contains('Student interest'):contains('2 individual and 2 group (1 in both)')",
             content: "The student interest, by person",
         },

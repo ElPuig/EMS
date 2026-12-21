@@ -260,6 +260,9 @@
             <field name="res_model">ems.erasmus.quality.panel</field>
             <field name="view_mode">form</field>
             <field name="target">current</field>
+            <!-- Its menu opens the server action below: this tells the top bar which section to mark
+                 (erasmus_navbar.js). -->
+            <field name="context">{'ems_erasmus_section': 'ems.menu_erasmus_section_quality'}</field>
         </record>
 
         <record id="action_erasmus_quality_panel_open" model="ir.actions.server">

@@ -34,7 +34,7 @@ To start the process, click the **my enrollment** link in the email, or access t
 
 ## Step 1 — Accessing the portal and the Enrollment section
 
-Once you have logged in, you will land on the portal's home page (*My account*). From the top menu or the central cards, click **Enrollment and authorizations**.
+Once you have logged in, you will land on the portal's home page (*My account*). Open the **Paperwork** menu and click **Enrollment and authorizations** (1), or click the card with the same name.
 
 ![Portal home page with access to the Enrollment section](../../assets/families/Matricula-confirmacio-00.png)
 
@@ -119,7 +119,7 @@ At the bottom of the details section you must indicate how you want to pay the e
 
 ## Step 6 — Registering the bank account (IBAN)
 
-To register the bank account, go to the **Documentation** section in the top menu. In the **Bank account (IBAN)** section, fill in the **Update bank account** form:
+To register the bank account, go to the **Documentation** section in the **Paperwork** menu. In the **Bank account (IBAN)** section, fill in the **Update bank account** form:
 
 * The account **IBAN**.
 * **Account holder** (full name).

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { studentLinkSteps } from "./grade_matrix_helpers";
 
 // The session dropdown once it offers the seeded slot: right after a mode or date change the
 // dropdown is already there with the previous list, so a step waits for the option itself.
@@ -20,6 +21,15 @@ function selectSlot(timeRange = "") {
     select.dispatchEvent(new Event("change"));
 }
 
+// Issue #1042: the position shown before a student's name; "" when removed from the roll-call.
+function orderStep(name, order) {
+    const number = order ? `.ems-av-order:contains(/^${order}$/)` : ".ems-av-order:empty";
+    return {
+        trigger: `.ems-av-line:has(.ems-av-name:contains('${name}')):has(${number})`,
+        content: order ? `${name} is number ${order}` : `${name} has no number`,
+    };
+}
+
 // Fills the gaps left by attendance_passlist_tour.js/attendance_status_tour.js (which
 // already cover: starting a session from a planned slot, marking a status, adding notes) and
 // strike_tour.js (strike issuing + History's strike_count column). Never driven in a real
@@ -35,6 +45,7 @@ function selectSlot(timeRange = "") {
 // `sequence`, right after "Attended" in column 2) - deliberately not column 2, since that's
 // the default every freshly auto-populated line already has, so clicking it wouldn't prove a
 // real change.
+let lineLoads = 0;
 registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
     test: true,
     url: "/odoo/action-ems.action_attendance_passlist",
@@ -57,11 +68,26 @@ registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
         {
             trigger: ".ems-av-start-btn",
             content: "Start the first period's session",
-            run: "click",
+            run(helpers) {
+                const { rpcBus } = odoo.loader.modules.get("@web/core/network/rpc");
+                rpcBus.addEventListener("RPC:REQUEST", ({ detail }) => {
+                    const { model, method } = detail.data.params;
+                    if (model === "ems.attendance_session_line" && method === "search_read") {
+                        lineLoads++;
+                    }
+                });
+                return helpers.click();
+            },
         },
         {
+            // Issue #1042: a second load, with the list already on screen, undid whatever was marked meanwhile.
             trigger: ".ems-av-name:contains('Zoe Aguilar')",
-            content: "Both seeded students are loaded",
+            content: "Both seeded students are loaded, only once",
+            run() {
+                if (lineLoads !== 1) {
+                    throw new Error(`The students were loaded ${lineLoads} times`);
+                }
+            },
         },
         {
             trigger: ".ems-av-line:has(.ems-av-name:contains('Zoe Aguilar')) .ems-av-td-status:nth-child(3) .ems-av-status-btn",
@@ -130,6 +156,8 @@ registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
             trigger: ".ems-av-table tbody tr:first-child .ems-av-name:contains('Ana Bosch')",
             content: "Ana Bosch (first name comes before Zoe alphabetically) now sorts first",
         },
+        orderStep("Ana Bosch", 1),
+        orderStep("Zoe Aguilar", 2),
         {
             trigger: ".ems-av-sort-wrap select",
             content: "Sort by last name ascending",
@@ -139,6 +167,8 @@ registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
             trigger: ".ems-av-table tbody tr:first-child .ems-av-name:contains('Zoe Aguilar')",
             content: "Zoe Aguilar (last name Aguilar comes before Bosch) now sorts first - proves the sort actually re-ran",
         },
+        orderStep("Zoe Aguilar", 1),
+        orderStep("Ana Bosch", 2),
         {
             trigger: slotOption("09:00 - 10:00"),
             content: "Select the second, back-to-back period's planned slot (09:00 - 10:00)",
@@ -235,6 +265,8 @@ registry.category("web_tour.tours").add("ems_attendance_session_guard", {
                 }
             },
         },
+        // Issue #1042: a guard teacher, who doesn't teach this student, can open their form too.
+        ...studentLinkSteps(".ems-av-name", "", ".ems-av-line .ems-av-name:contains('Zoe Aguilar')", "Zoe Aguilar"),
     ],
 });
 
@@ -294,6 +326,17 @@ registry.category("web_tour.tours").add("ems_attendance_session_remove_line", {
         },
         { trigger: ".ems-av-start-btn", content: "Start the session", run: "click" },
         {
+            trigger: ".ems-av-table",
+            content: "The session's students are loaded",
+        },
+        {
+            trigger: ".ems-av-sort-wrap select",
+            content: "Sort by first name, so Ana Bosch goes first",
+            run: "select name:asc",
+        },
+        orderStep("Ana Bosch", 1),
+        orderStep("Zoe Aguilar", 2),
+        {
             trigger: `${anaRow} .ems-av-remove-btn`,
             content: "Remove Ana Bosch from the roll-call",
             run: "click",
@@ -303,11 +346,14 @@ registry.category("web_tour.tours").add("ems_attendance_session_remove_line", {
             trigger: `.ems-av-line--removed:has(.ems-av-name:contains('Ana Bosch')) .ems-av-status-btn:disabled`,
             content: "Ana Bosch's row is greyed out and her status buttons are locked",
         },
+        orderStep("Ana Bosch", ""),
+        orderStep("Zoe Aguilar", 1),
         {
             trigger: `${anaRow} .ems-av-restore-btn`,
             content: "Restore her",
             run: "click",
         },
+        orderStep("Zoe Aguilar", 2),
         {
             trigger: `${anaRow}:not(.ems-av-line--removed) .ems-av-remove-btn`,
             content: "She's back on the roll-call: remove her again for good",

@@ -631,6 +631,23 @@
     font-weight: 600;
 }
 
+/* The student's photo and name link to their form (issue #1012): they keep the look of plain
+   text, with the link showing only on hover. */
+.o_grade_student_link,
+.o_grade_student_link:hover {
+    color: inherit;
+}
+
+.o_grade_student_link:hover span {
+    text-decoration: underline;
+}
+
+.o_grade_tutor_student {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
 /* Jump directly to a student (alternative to the ◀ ▶ buttons). */
 .o_grade_tutor_student_select {
     max-width: 220px;
@@ -683,6 +700,32 @@
     /* right-to-left flow clips the START (left) of the string, keeping the descriptive tail visible. */
     direction: rtl;
     text-align: left;
+}
+
+/* Who graded the subject (issue #1014): under its name, very small and grey. */
+.o_grade_tutor_teachers {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    font-weight: normal;
+    line-height: 1.1;
+    color: #8a8f94;
+}
+
+.o_grade_tutor_teachers_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0 0 0 10px;
+    font-size: 11px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.o_grade_tutor_teachers_toggle .form-check-input {
+    margin: 0;
 }
 
 /* Disabled RA cell (a subject that does not have this positional outcome). */

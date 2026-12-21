@@ -9,6 +9,7 @@ from odoo.addons.ems.models.shared.mail_thread import STAFF_MAIL_LAYOUT
 
 from ..shared.ir_mail_server import INLINE_IMAGE_PREFIX
 from ..shared.schedule_report_mixin import HOUR_EPSILON
+from .guard_board_log import board_audited
 
 # How a group's day changes because of a teacher's absence (issues #539/#581), as communicated
 # to its students and families through an ems.notice. Each one belongs to one "side" of the day:
@@ -585,6 +586,7 @@ class EmsAbsenceCover(models.Model):
     # current user may manage the absent teacher's cover, whatever the screen showed.
 
     @api.model
+    @board_audited
     def board_assign(self, day, hour_from, hour_to, absent_employee_id, group_id, guard_employee_id, message=False,
                      duty_id=False):
         """Sends `guard_employee_id` to cover `absent_employee_id`'s class of `group_id` in the
@@ -614,6 +616,7 @@ class EmsAbsenceCover(models.Model):
         return cover.id
 
     @api.model
+    @board_audited
     def board_arrange(self, day, hour_from, hour_to, absent_employee_id, group_id, arrangement_type,
                       employee_id=False, note=False, vacated_hour_from=0.0, vacated_hour_to=0.0):
         """Resolves `absent_employee_id`'s class of `group_id` in the period with an internal
@@ -703,7 +706,8 @@ class EmsAbsenceCover(models.Model):
                 'notice_error': _("The notice could not be sent and stays a draft for you to review: %s", error)}
 
     @api.model
-    def board_apply_plan(self, day, steps, reopen=None):
+    @board_audited
+    def board_apply_plan(self, day, steps, reopen=None, offered=None):
         """Applies the steps of a detected plan (issue #645) the planner kept, in their order:
         `steps` are their 'payload' (see ems.course._arrangement_plan_data). Any subset is
         possible as long as no kept step needs one left out - a move into the gap another one
@@ -726,6 +730,8 @@ class EmsAbsenceCover(models.Model):
           which is then a correction: one email per group. `reopen`, `(group id, side)`, is the
           side whose communicated change the plan replaces (see
           ems.course.get_change_proposal_options): it is planned as if nothing had been told.
+        `offered` (issue #1027) is every step the board showed, checked or not: it is only
+        recorded in the board's log (see board_audited), to tell afterwards what was left out.
         The teachers whose lessons move are told once, when their move is in effect. A notice that
         cannot be sent stays a draft, and the moves waiting for it with it, for the planner to
         review and send from its form. Returns `{'cover_ids', 'notice_action', 'notice_error',
@@ -733,7 +739,7 @@ class EmsAbsenceCover(models.Model):
         False; and the classes the applied steps still leave to a guard (issue #710, `{'group_id',
         'hour_from', 'hour_to'}`), for the board to ask who goes."""
         if reopen:
-            return self.with_context(ems_reopen_side=list(reopen)).board_apply_plan(day, steps)
+            self = self.with_context(ems_reopen_side=list(reopen))
         day = fields.Date.to_date(day)
         course = self.env['ems.course']
         course._check_board_day_open(day)
@@ -887,6 +893,7 @@ class EmsAbsenceCover(models.Model):
         }
 
     @api.model
+    @board_audited
     def board_support(self, day, hour_from, hour_to, guard_employee_id, teacher_employee_id, group_id, message=False):
         """Sends `guard_employee_id`, on guard in the period, to `teacher_employee_id`'s class of
         `group_id` to support them, for the part of the class their guard duty overlaps, and tells
@@ -914,6 +921,7 @@ class EmsAbsenceCover(models.Model):
         return cover.id
 
     @api.model
+    @board_audited
     def board_release(self, cover_id, message=False):
         """Takes the guard off a class (because it no longer needs covering, or the planner
         changed their mind) and tells them so; on an internal arrangement, withdraws it."""
@@ -931,6 +939,7 @@ class EmsAbsenceCover(models.Model):
     # assignment stays with the absent teacher's chain of command.
 
     @api.model
+    @board_audited
     def board_self_assign(self, day, hour_from, hour_to, absent_employee_id, group_id, duty_id=False):
         """The current user, on regular guard duty in the period, covers `absent_employee_id`'s
         class of `group_id` - or their guard duty `duty_id` (issue #606) - themselves: the part of
@@ -947,6 +956,7 @@ class EmsAbsenceCover(models.Model):
         return self._board_create_cover(day, span_from, span_to, absent, group, duty, guard, needed).id
 
     @api.model
+    @board_audited
     def board_self_release(self, cover_id):
         """The current user stops covering a class they took themselves. One their planner sent
         them to can only be released by the planner."""
@@ -963,6 +973,7 @@ class EmsAbsenceCover(models.Model):
     # has not checked in, resolved by checking them in at the current time.
 
     @api.model
+    @board_audited
     def board_mark_present(self, day, hour_from, hour_to, absent_employee_id, group_id=False, duty_id=False):
         """Checks `absent_employee_id` in now, on behalf of the current user - on guard in the period
         or managing the absence (ems.course._can_mark_present) - because they are in the classroom

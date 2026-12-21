@@ -14,7 +14,7 @@ Not to be confused with **Strikes** (Coexistence), the disciplinary record, nor 
 
 - **Nothing when a proposal is made**: the tutor watches over it.
 - **A notice in your daily summary** when a tutor (or someone above them) aborts a proposal, with the reason.
-- **The minute, by email**, when the proposal closes: at least 48 hours before the walkout (by default), with the vote count, the students who join it and a link to download the supporting document (log in to EMS first if it asks you to). If somebody joins it, you also get the task **Validate the student walkout**.
+- **The minute, by email**, when the proposal closes: at least 48 hours before the walkout (by default), with the vote count, the students who join it and a link to download the supporting document (log in to EMS first if it asks you to). If the group supports it, you also get the task **Validate the student walkout**, whether somebody joins it or not.
 
 The minute reaches the Head or Deputy Head of Studies above the group's tutor; for a group with no tutor, every Head and Deputy Head of Studies.
 
@@ -26,7 +26,10 @@ Open the proposal from the email or from **Student's Attendances > Student walko
 
 ![Closed proposal with its Actions: Validate, Do not validate](../../assets/head_of_studies/hos-walkout-closed.png)
 
-- **Actions > Validate**: confirms the walkout. The students who join it stay off the roll-calls of that day; the family's answer for a minor (acknowledging receipt and saying whether it agrees) changes nothing there, but a family that did not say it agrees gets, for information, the notice of each class the minor does not attend. Every student of the group is told, the family of each minor who joins too, and the tutor.
+- **Actions > Validate**: confirms the walkout. The students who join it stay off the roll-calls of that day; the family's answer for a minor (acknowledging receipt and saying whether it agrees) changes nothing there, but a family that did not say it agrees gets, for information, the notice of each class the minor does not attend. Every student of the group is told, the family of each minor who joins too, and the tutor. If nobody joined, you validate it all the same (to state that you have checked it) and nobody is told.
+- **Validating several at once**: in **Student walkouts**, select the proposals, open the Actions menu of the list and choose **Validate**. Each one is checked on its own: those you cannot validate (still in vote, not supported, already validated or of students you are not above) are named in a warning and the rest are validated. Not validating and undoing a validation are done one by one, since each asks for its reason.
+
+  ![Selected proposals in the list, with Validate in the Actions menu](../../assets/head_of_studies/hos-walkout-list-validate.png)
 - **Actions > Do not validate**: choose a reason; the classes of that day of the students who join it count as absences. Every student is told, and so are the tutor and the families of the minors who joined it.
 - **Actions > Undo the validation** (on a validated proposal): like not validating it, the classes of that day count as absences again. Students, families and tutor are told, with the reason.
 

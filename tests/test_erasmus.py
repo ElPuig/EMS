@@ -57,6 +57,19 @@ def upload(application, call_document, name='file.pdf', content=PDF):
     application._ems_portal_save({}, {call_document.id: [(name, content)]})
 
 
+def publish_resolution(resolution):
+    """Prepare and publish a call's list. The provisional one needs the claims open (issue #1046):
+    they are while it is published, and back to the test's own deadline afterwards."""
+    call = resolution.call_id.sudo()
+    deadline = call.claims_deadline
+    resolution.action_prepare()
+    if resolution.kind == 'provisional':
+        call.claims_deadline = fields.Datetime.now() + timedelta(days=7)
+    resolution.action_publish()
+    call.claims_deadline = deadline
+    return resolution
+
+
 @tagged('post_install', '-at_install')
 class TestErasmusCall(TransactionCase):
 

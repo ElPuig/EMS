@@ -258,9 +258,10 @@ class TestDailySummary(DailySummaryCase):
         other = create_role_user(self, 'teacher', 'summary_stranger', email='summary.stranger@example.com')
         mine = self.env['res.partner'].create({'name': 'Summary Mine Record'})
         theirs = self.env['res.partner'].create({'name': 'Summary Theirs Record'})
-        self._assign(self.teacher_user, record=mine)
-        self._assign(self.teacher_user, activity_type='mail.mail_activity_data_call', record=mine)
-        self._assign(other, record=theirs)
+        self._assign(self.teacher_user, record=mine, date_deadline=SUMMARY_DAY)
+        self._assign(self.teacher_user, activity_type='mail.mail_activity_data_call', record=mine,
+                     date_deadline=SUMMARY_DAY)
+        self._assign(other, record=theirs, date_deadline=SUMMARY_DAY)
         with self._at(9.25):
             message = self.teacher_user._ems_send_daily_summary()
         body = message.body
@@ -271,6 +272,46 @@ class TestDailySummary(DailySummaryCase):
         self.assertIn(self.env.ref('mail.mail_activity_data_call').name, body)
         self.assertNotIn("For your information", body)
         self.assertEqual(message.subject, 'EMS: daily summary (pending tasks: 2)')
+
+    def test_overdue_tasks_come_first_and_say_how_late(self):
+        """Issue #1023: the overdue tasks go in a block of their own before the ones due today,
+        whatever their type, with how many days late each one is; the subject counts them."""
+        # The overdue tasks are of the type listed second, so only their own block puts them first.
+        first_type, second_type = sorted(('mail.mail_activity_data_todo', 'mail.mail_activity_data_call'),
+                                         key=lambda xmlid: (self.env.ref(xmlid).sequence, self.env.ref(xmlid).id))
+        records = {name: self.env['res.partner'].create({'name': f'Summary {name} Record'})
+                   for name in ('Today', 'Late', 'Yesterday')}
+        self._assign(self.teacher_user, activity_type=first_type, record=records['Today'], date_deadline=SUMMARY_DAY)
+        self._assign(self.teacher_user, activity_type=second_type, record=records['Late'],
+                     date_deadline=SUMMARY_DAY - timedelta(days=13))
+        self._assign(self.teacher_user, activity_type=second_type, record=records['Yesterday'],
+                     date_deadline=SUMMARY_DAY - timedelta(days=1))
+        with self._at(9.25):
+            message = self.teacher_user._ems_send_daily_summary()
+        body = message.body
+        self.assertLess(body.index('Summary Late Record'), body.index('Summary Today Record'))
+        self.assertLess(body.index('Summary Yesterday Record'), body.index('Summary Today Record'))
+        self.assertIn('13 days late', body)
+        self.assertIn('1 day late', body)
+        self.assertEqual(message.subject, 'EMS: daily summary (pending tasks: 3, 2 overdue)')
+
+    def test_the_email_has_one_button_to_ems(self):
+        """Issue #1023: the summary is sent on the user's own partner, so the card's button would
+        open their own contact card; it opens EMS instead, and the body has no button of its own."""
+        self._assign(self.teacher_user)
+        self.mail_transport.reset_mock()
+        self._run_cron(8.0)
+        self._run_cron(9.25)
+        sent = [call.args[0] for call in self.mail_transport.call_args_list
+                if 'summary.teacher@example.com' in call.args[0]['To']]
+        self.assertEqual(len(sent), 1)
+        html = sent[0].get_body(preferencelist=('html',)).get_content()
+        base_url = self.teacher_user.get_base_url()
+        self.assertIn(f'href="{base_url}/odoo"', html)
+        self.assertIn(f'{base_url}/odoo/action-mail.mail_activity_action_my', html)
+        self.assertNotIn(f'model=res.partner&amp;res_id={self.teacher_user.partner_id.id}', html)
+        self.assertEqual(html.count('Open in EMS'), 1)
+        self.assertNotIn('Open EMS<', html)
 
     def test_content_caps_each_type(self):
         self._assign(self.teacher_user, count=23)
@@ -312,7 +353,7 @@ class TestDailySummary(DailySummaryCase):
         self.assertIn('Summary Overdue Record', message.body)
         self.assertIn('Summary Due Record', message.body)
         self.assertNotIn('Summary Later Record', message.body)
-        self.assertEqual(message.subject, 'EMS: daily summary (pending tasks: 2)')
+        self.assertEqual(message.subject, 'EMS: daily summary (pending tasks: 2, 1 overdue)')
 
     def test_task_not_due_yet_waits_for_its_day(self):
         """Postponing a task is moving its due date: it leaves the summary until that day and

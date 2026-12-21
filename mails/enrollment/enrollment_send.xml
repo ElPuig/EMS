@@ -27,7 +27,7 @@
                         </p>
                         <p>To complete the enrollment, please follow these steps:</p>
                         <ol>
-                            <li>Access the school portal: <a t-attf-href="{{ object.get_base_url() }}/ca/my/gestion-matriculas">my enrollment</a></li>
+                            <li>Access the school portal: <a t-attf-href="{{ object.partner_id._ems_portal_url('/ca/my/gestion-matriculas') }}">my enrollment</a></li>
                             <li>Respond to the required authorizations.</li>
                             <li>Review the enrollment fees.</li>
                             <li>Review the possible discounts or exemptions (CFGS).</li>
@@ -67,7 +67,7 @@
                         </p>
                         <p>Per completar la matrícula, si us plau, segueixi els passos següents:</p>
                         <ol>
-                            <li>Accedeixi al portal del centre: <a t-attf-href="{{ object.get_base_url() }}/ca/my/gestion-matriculas">la meva matrícula</a></li>
+                            <li>Accedeixi al portal del centre: <a t-attf-href="{{ object.partner_id._ems_portal_url('/ca/my/gestion-matriculas') }}">la meva matrícula</a></li>
                             <li>Respongui les autoritzacions requerides.</li>
                             <li>Revisi els conceptes econòmics de la matrícula.</li>
                             <li>Revisi les possibles bonificacions o exempcions (CFGS).</li>
@@ -107,7 +107,7 @@
                         </p>
                         <p>Para completar la matrícula, siga los siguientes pasos:</p>
                         <ol>
-                            <li>Acceda al portal del centro: <a t-attf-href="{{ object.get_base_url() }}/ca/my/gestion-matriculas">mi matrícula</a></li>
+                            <li>Acceda al portal del centro: <a t-attf-href="{{ object.partner_id._ems_portal_url('/ca/my/gestion-matriculas') }}">mi matrícula</a></li>
                             <li>Responda las autorizaciones requeridas.</li>
                             <li>Revise los conceptos económicos de la matrícula.</li>
                             <li>Revise las posibles bonificaciones o exenciones (CFGS).</li>

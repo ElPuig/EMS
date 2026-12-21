@@ -332,6 +332,23 @@ class TestDocsScreenshotsHeadOfStudies(HttpCase, DocsScreenshotMixin):
             max_height=520,
         )
 
+    def test_capture_management_transfer(self):
+        # Issue #1007: the employee form of a teacher managed by another area than their department's.
+        Department = self.env['hr.department']
+        school = Department.create({
+            'name': 'ESO i BTX (proves)', 'is_top_level': True, 'top_level_area': 'academic', 'top_level_role': 'hos'})
+        vet = Department.create({
+            'name': 'FP (proves)', 'is_top_level': True, 'top_level_area': 'academic', 'top_level_role': 'dhos'})
+        languages = Department.create({'name': 'Idiomes (proves)', 'parent_id': school.id})
+        teacher = self.env['hr.employee'].create({
+            'name': '0000 Laia Exemple', 'employee_type': 'teacher', 'department_id': languages.id,
+            'transferred_area_id': vet.id, 'private_email': 'laia.exemple@example.com'})
+        self._capture(
+            '/odoo/action-ems.action_employee_kanban/%d' % teacher.id, '.o_form_sheet',
+            'hos-staff-management-transfer.png', login='doc_shot_hos',
+            wait_for=".o_field_widget[name='transferred_area_id']", max_height=520,
+        )
+
     def test_capture_absence_change_message(self):
         """The dialog a decision opens on a request the Head corrected (issue #615): the
         employee had picked "Health" and it is an ATRI absence."""
@@ -449,3 +466,24 @@ class TestDocsScreenshotsHeadOfStudies(HttpCase, DocsScreenshotMixin):
             '.o_form_sheet', 'hos-planning-form.png',
             login='doc_shot_hos', wait_for=".o_form_sheet div[name='planning_outcome_ids'] .o_data_row",
         )
+
+    def test_capture_modify_selected_evaluations(self):
+        # Issue #1020: "Modify evaluation" on the rows selected in the evaluations list.
+        groups = self.env['ems.group'].create([
+            {'course': 1, 'acronym': acronym, 'level_id': self.level.id, 'study_id': self.study.id}
+            for acronym in ('A', 'B', 'C')])
+        sessions = self.env['ems.grade_subject'].create(
+            [{'group_id': group.id, 'subject_id': self.subject.id, 'round': '1'} for group in groups])
+        # Scoped to the fixture: the real list would show the centre's own groups.
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Avaluacions', 'res_model': 'ems.grade_evaluation', 'view_mode': 'list',
+            'domain': [('id', 'in', sessions.evaluation_id.ids)],
+        })
+        self._capture(
+            f'/odoo/action-{action.id}', '.o_web_client', 'evaluation-sessions-06-seleccio.png',
+            login='doc_shot_hos', wait_for='.o_data_row',
+            click=['.o_data_row:nth-of-type(1) .o_list_record_selector input',
+                   '.o_data_row:nth-of-type(2) .o_list_record_selector input',
+                   '.o_cp_action_menus button'],
+            wait_after=['.o_list_selection_box', '.o_list_selection_box', '.o-dropdown--menu .o_menu_item'],
+            padding=0, max_height=330, beyond_viewport=False)

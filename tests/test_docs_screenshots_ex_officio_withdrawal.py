@@ -69,6 +69,7 @@ class TestDocsScreenshotsExOfficioWithdrawal(DocsScreenshotMixin, HttpCase):
             'name': "Baixes d'ofici", 'res_model': 'ems.ex_officio_withdrawal', 'view_mode': 'list,form',
             'domain': [('student_id', 'in', (self.student | self.comp_student | self.other_student
                                              | self.comp_student2).ids)],
+            'context': "{'search_default_my_turn': 1}",  # as the real action (issue #1023)
         })
         return f'/odoo/action-{action.id}/{case_file.id}' if case_file else f'/odoo/action-{action.id}'
 
@@ -122,8 +123,12 @@ class TestDocsScreenshotsExOfficioWithdrawal(DocsScreenshotMixin, HttpCase):
         proposal = self.Withdrawal.create({'student_id': self.other_student.id, 'origin': 'detected',
                                            'first_absence_date': self.today - timedelta(days=7)})
         case_file = self._case_at(self.student, 'tutor_contact')
-        self._capture(self._url(False), '.o_list_renderer', 'baixa-ofici-01-llista.png', login='doc_shot_bo_tutor',
-                      wait_for='.o_list_renderer .o_data_row')
+        # And one whose call is three days late, for the deadline in red (issue #1023).
+        late = self._case_at(self.comp_student2, 'tutor_contact')
+        late.current_step_id.sudo().due_date = self.today - timedelta(days=3)
+        # The list opens on "Waiting on me", with its own search panel: capture the whole content.
+        self._capture(self._url(False), '.o_content', 'baixa-ofici-01-llista.png', login='doc_shot_bo_tutor',
+                      wait_for='.o_list_renderer .o_data_row .text-danger')
         # A proposal: the tutor starts it or dismisses it from Actions.
         self._capture(self._url(proposal), '.o_content', 'baixa-ofici-02-proposta.png', login='doc_shot_bo_tutor',
                       wait_for=ACTIONS_TOGGLE, click=ACTIONS_TOGGLE,

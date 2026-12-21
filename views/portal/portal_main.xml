@@ -18,9 +18,9 @@
                 </div>
 
                 <!-- A family whose children are all adult and did not authorize sharing with it
-                     (res.partner.get_portal_students) keeps its account but has nobody to see. -->
+                     (res.partner._ems_portal_all_students) keeps its account but has nobody to see. -->
                 <t t-set="_ems_partner" t-value="request.env.user.partner_id"/>
-                <div t-if="_ems_partner.contact_type == 'family' and not _ems_partner.get_portal_students()"
+                <div t-if="_ems_partner.contact_type == 'family' and not _ems_partner._ems_portal_all_students()"
                      class="alert alert-info mt-3 ems-portal-no-students" role="alert">
                     There is no student whose information you can consult. A student of legal age must authorize sharing his information with the family before you can consult it again.
                 </div>
@@ -48,6 +48,8 @@
                     </t>
                 </div>
 
+                <!-- The same entries as the header menu (res.partner._ems_portal_menu_keys, issue #1037). -->
+                <t t-set="_ems_menu_keys" t-value="_ems_partner._ems_portal_menu_keys()"/>
                 <div class="row g-4 mt-2">
                     
                     <t t-call="portal.portal_docs_entry">
@@ -69,7 +71,7 @@
                     <!-- Hidden to whoever may only consult: a minor on his own account, or a family
                          looking at its adult child (res.partner._ems_portal_is_view_only,
                          controllers/portal_view_only.py). -->
-                    <t t-if="not request.env.user.partner_id._ems_portal_is_view_only()">
+                    <t t-if="'enrollment' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/matriculas.svg'"/>
                             <t t-set="title">Enrollment and authorizations</t>
@@ -77,7 +79,8 @@
                             <t t-set="text">Manage enrollment, authorizations and payments</t>
                             <t t-set="config_card" t-value="True"/> 
                         </t>
-
+                    </t>
+                    <t t-if="'documentation' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/documentacion.svg'"/>
                             <t t-set="title">Documentation</t>
@@ -90,7 +93,7 @@
                     <!-- Convalidations have their own rule (issue #529): the family of an adult who
                          authorized sharing may file them too, and a minor reads his own
                          (res.partner._ems_convalidation_portal_visible). -->
-                    <t t-if="request.env.user.partner_id._ems_convalidation_portal_visible()">
+                    <t t-if="'convalidations' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/convalidaciones.svg'"/>
                             <t t-set="title">Convalidations</t>
@@ -102,7 +105,7 @@
 
                     <!-- Issue #835: current students of a level that may request a certificate
                          (res.partner._ems_certificate_portal_visible), same filing rule as convalidations. -->
-                    <t t-if="request.env.user.partner_id._ems_certificate_portal_visible()">
+                    <t t-if="'certificates' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/certificats.svg'"/>
                             <t t-set="title">Certificates</t>
@@ -114,7 +117,7 @@
 
                     <!-- Issue #683: students who can apply to a published Erasmus+ call, or already
                          applied (res.partner._ems_erasmus_portal_visible). -->
-                    <t t-if="request.env.user.partner_id._ems_erasmus_portal_visible()">
+                    <t t-if="'erasmus' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/erasmus.svg'"/>
                             <t t-set="title">Erasmus+</t>
@@ -126,7 +129,7 @@
 
                     <!-- Issue #800: a delegate who may call a student walkout, or a student in a call
                          (res.partner._ems_walkout_portal_visible). -->
-                    <t t-if="request.env.user.partner_id._ems_walkout_portal_visible()">
+                    <t t-if="'walkouts' in _ems_menu_keys">
                         <t t-call="portal.portal_docs_entry">
                             <t t-set="icon" t-value="'/ems/static/src/img/vagues.svg'"/>
                             <t t-set="title">Student walkouts</t>

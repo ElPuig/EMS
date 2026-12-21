@@ -67,14 +67,14 @@ class EmsStaffWalkoutReport(models.TransientModel):
         areas = self.area_id or self.env['hr.department'].search(AREA_DOMAIN, order='name')
         teachers = self.env['hr.employee'].sudo().search([
             ('employee_type', '=', 'teacher'), ('schedule_import_code', '=', False),
-            ('department_id', 'child_of', areas.ids)])
+            *self.env['hr.employee']._ems_area_domain(areas)])
         slots = self.env['ems.absence_pending']._ems_scheduled_slots(self.date, teachers)
         day = self._get_control_sheet_day(teachers, slots)
-        area_of = self._get_department_areas(teachers)
+        area_of = self._get_employee_areas(teachers)
         slots_by_area = defaultdict(lambda: defaultdict(lambda: slots.browse()))
         for slot in slots:
             teacher = slot.calendar_id.employee_id
-            slots_by_area[area_of[teacher.department_id.id]][teacher] |= slot
+            slots_by_area[area_of[teacher.id]][teacher] |= slot
         result = []
         for area in areas:
             teacher_slots = slots_by_area.get(area.id)

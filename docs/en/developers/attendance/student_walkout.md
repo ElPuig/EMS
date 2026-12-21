@@ -392,7 +392,7 @@ flowchart TD
   a "Change my answer" button (Bootstrap collapse) while joining lasts.
 - **Close** (`_ems_close`): renders the minute (`ems.report_student_walkout`, centre language), emails
   it to the Head of Studies right away (`email_template_student_walkout_head`: the walkout is a few
-  days off, so not in the daily summary) and, when the group supports it and somebody joins,
+  days off, so not in the daily summary) and, when the group supports it (somebody joining or not),
   schedules the quiet task "Validate the student walkout"; the tutor gets a copy. The families are
   not told yet. Every student who joins is taken off the roll-calls of the day
   (`_ems_apply_walkout_lines`, see below). When it closes after joining, each student with portal
@@ -421,14 +421,22 @@ flowchart TD
   joining. Only its managers keep seeing it (`res.partner._ems_walkout_calls`: the opener and the
   group's current delegate and sub-delegate, the same people as `_ems_is_manager`); the rest of the
   group no longer does. Nobody closes a phase by hand.
-- **Validate** (`action_validate()`): Head of Studies / Deputy / Director in the tutor scope of every
-  joining student (`_ems_user_may_validate`, the same rule as justifying them), or an administrator.
-  Justifies nothing: it marks the task as done and moves the proposal to `validated`. The task only
-  exists when somebody joins. Then every student with portal access gets
+- **Validate** (`action_validate()`, issue #1039): a closed proposal the group supports
+  (`_ems_has_something_to_validate`; nobody needs to have joined). Head of Studies / Deputy / Director in
+  the tutor scope of every joining student (of every student of the proposal when nobody joined;
+  `_ems_user_may_validate`, the same rule as justifying them), or an administrator. Justifies nothing: it
+  marks the task as done and moves the proposal to `validated`. When nobody joined, nobody is told (no
+  students, families or tutors). Otherwise every student with portal access gets
   `email_template_student_walkout_validated`, the family of each minor who joins (agreeing or not) and
   of each adult who joins and shares with it `email_template_student_walkout_family` (for information,
   nothing to do), and the tutor a copy. The justification reason `attendance_justification_reason_walkout`
   stays in the catalog for justifications made by hand (e.g. a whole group's strike day, issue #795).
+  `_ems_validation_error()` returns why the current user cannot validate a proposal (or `False`) and is
+  shared by `action_validate` (raises it) and `action_validate_selected()`, bound to the list only
+  (server action `action_student_walkout_validate_selected`, Head of Studies and administrators): it checks
+  each proposal on its own, validates those that apply and returns a notification naming the ones that do
+  not and why. Abort, do not validate and undo the validation are not bulk actions: their wizard asks a
+  reason for one proposal.
 - **Student emails during school hours.** Every email to students goes through
   `_ems_mail_students`, which sets `mail.mail.scheduled_date` (Odoo's own mail queue sends it then)
   to `ems.group._ems_school_send_time()` of the student's main group (unless the proposal counts

@@ -41,7 +41,7 @@ export class GradeEvaluation extends Component {
         this.saveStatus = useState({ value: "idle" });
         this.students = { save: null, reload: null };
         // The subject form's leave check for unapplied changes (grade_subject_form.js).
-        this.leaveGuard = useState({ check: null, dirty: false, save: null, reload: null });
+        this.leaveGuard = useState({ check: null, dirty: false, save: null, reload: null, status: null });
         // The embedded subject form does not hear the screen being left: this does, so what is pending
         // is saved however the user leaves (the way back, a menu).
         useSetupAction({ beforeLeave: () => this.leaveGuard.check?.() });
@@ -232,12 +232,14 @@ export class GradeEvaluation extends Component {
             : this.action.doAction("ems.action_grade_evaluation_list", { clearBreadcrumbs: true });
     }
 
-    // The same save indicator for every view. The students' view saves on its own; the two forms
-    // (a subject's analysis, the group's minute) on leaving, or from the indicator.
+    // The same save indicator for every view. The students' view and the group's minute save on
+    // their own; a subject's analysis on leaving, or from the indicator.
     get autosave() {
         const form = this.state.tab === "subjects" || this.showsGroup;
         if (form) {
-            return { manual: true, status: { value: this.leaveGuard.dirty ? "pending" : "idle" }, flush: () => this.leaveGuard.save?.() };
+            const { dirty, status } = this.leaveGuard;
+            const value = status === "saving" || status === "failed" ? status : dirty ? "pending" : status || "idle";
+            return { manual: true, status: { value }, flush: () => this.leaveGuard.save?.() };
         }
         return { status: this.saveStatus, flush: () => this.students.save?.() };
     }

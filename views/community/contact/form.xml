@@ -131,8 +131,10 @@
                                  the suspension, and the suspension only schedules the
                                  deletion. Neither date is part of google_ws_state, so these
                                  are driven by the date fields themselves. -->
-                            <button name="action_cancel_scheduled_deactivation" type="object"
-                                    string="Cancel scheduled deactivation"
+                            <!-- Issue #1013: postponed, never cancelled for good, so no account of
+                                 someone who has left lives on without a recent decision. -->
+                            <button name="action_postpone_google_deactivation" type="object"
+                                    string="Postpone deactivation"
                                     invisible="not google_ws_deactivation_date"
                                     groups="ems.group_secretary,ems.group_academic_admin"/>
                             <button name="action_delete_google_account" type="object"
@@ -476,6 +478,14 @@
                                 <field name="auth_leave" invisible="1"/>
                                 <span class="badge text-bg-success" invisible="auth_leave == False">Yes</span>
                                 <span class="badge text-bg-secondary" invisible="auth_leave == True">No</span>
+                            </div>
+                        </group>
+                        <group>
+                            <span class="o_form_label" title="The family certifies that the student does not bring a phone to the centre.">Does not bring a phone</span>
+                            <div class="o_row">
+                                <field name="auth_phone" invisible="1"/>
+                                <span class="badge text-bg-success" invisible="auth_phone == False">Yes</span>
+                                <span class="badge text-bg-secondary" invisible="auth_phone == True">No</span>
                             </div>
                         </group>
                     </group>

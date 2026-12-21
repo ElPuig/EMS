@@ -18,11 +18,7 @@ class EMSPortalController(CustomerPortal):
     # -------------------------------------------------------------
     @http.route('/my/select-student/<int:student_id>', type='http', auth='user', methods=['POST'], website=True)
     def select_student(self, student_id, **post):
-        partner = request.env.user.partner_id
-        students = partner.get_portal_students()
-        match = students.filtered(lambda s: s.id == student_id)
-        if match:
-            partner.sudo().write({'selected_student_id': match[0].id})
+        request.env['res.partner']._ems_portal_viewer_selects(student_id)
         next_url = post.get('next', '/my/home')
         if not next_url.startswith('/my/'):
             next_url = '/my/home'
@@ -48,7 +44,6 @@ class EMSPortalController(CustomerPortal):
         if not current_course:
             current_course = request.env['ems.course'].search([('is_current', '=', True)], limit=1)
         partner = request.env.user.partner_id
-        students = partner.get_portal_students()
         student = partner.get_portal_student()
         enrollment = student.get_portal_enrollment(current_course)
 
@@ -92,7 +87,6 @@ class EMSPortalController(CustomerPortal):
             'payment_terms': payment_terms,
             'viewing_as_family': student != partner,
             'student': student,
-            'students': students,
             'inner_circle_ids': student.get_portal_inner_circle_ids() if student else [],
             'iban_doc': iban_doc,
             'iban_valid': iban_valid,
@@ -346,7 +340,6 @@ class EMSPortalController(CustomerPortal):
     @ems_portal_manage_required
     def portal_documentation(self, **kwargs):
         partner = request.env.user.partner_id
-        students = partner.get_portal_students()
         student = partner.get_portal_student()
 
         submissions = request.env['ems.student.document'].sudo().search([
@@ -365,7 +358,6 @@ class EMSPortalController(CustomerPortal):
         values = self._prepare_portal_layout_values()
         values.update({
             'student': student,
-            'students': students,
             'viewing_as_family': student != partner,
             'submissions': submissions,
             'current_bank': bank,

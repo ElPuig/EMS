@@ -38,7 +38,7 @@
                         </ul>
                         <p>
                             You can answer them from the school portal:
-                            <a t-attf-href="{{ object.get_base_url() }}/my/gestion-matriculas">Enrollment and authorizations</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/my/gestion-matriculas') }}">Enrollment and authorizations</a>.
                         </p>
                         <p>A more detailed manual is available: <a t-attf-href="https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html">Student portal guide.</a></p>
                         <p>
@@ -70,7 +70,7 @@
                         </ul>
                         <p>
                             Les podeu respondre des del portal del centre:
-                            <a t-attf-href="{{ object.get_base_url() }}/ca/my/gestion-matriculas">Matrícula i autoritzacions</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/ca/my/gestion-matriculas') }}">Matrícula i autoritzacions</a>.
                         </p>
                         <p>Teniu disponible un manual més detallat: <a t-attf-href="https://docs.ems.elpuig.xeill.net/ca/families/manual-portal-alumne.html">Guia del portal de l'alumnat.</a></p>
                         <p>
@@ -102,7 +102,7 @@
                         </ul>
                         <p>
                             Podéis responderlas desde el portal del centro:
-                            <a t-attf-href="{{ object.get_base_url() }}/es/my/gestion-matriculas">Matrícula y autorizaciones</a>.
+                            <a t-attf-href="{{ object._ems_portal_url('/es/my/gestion-matriculas') }}">Matrícula y autorizaciones</a>.
                         </p>
                         <p>Tenéis disponible un manual más detallado: <a t-attf-href="https://docs.ems.elpuig.xeill.net/es/families/manual-portal-alumne.html">Guía del portal del alumnado.</a></p>
                         <p>

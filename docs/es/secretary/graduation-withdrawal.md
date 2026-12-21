@@ -100,14 +100,14 @@ Una baja de un curso anterior no se deshace: el alumno se vuelve a matricular po
 
 La cuenta no se toca el día en que el alumno se va: sigue funcionando 30 días, después se suspende y, 30 días más tarde, se elimina definitivamente (buzón y archivos de Drive incluidos).
 
-En la parte superior de la ficha del alumno:
+En el menú **Acciones** de la ficha del alumno:
 
-- **Cancelar la desactivación programada** — conserva la cuenta aunque el alumno se haya ido. EMS envía un correo al alumno (a la dirección personal y a la corporativa) para decirle que la cuenta no se desactivará; si se desarchiva al alumno antes de la fecha, ocurre lo mismo.
+- **Aplazar la desactivación** — mantiene la cuenta activa hasta una fecha posterior. Elija la nueva fecha (se proponen 30 días después de la programada; para conservarla todo el curso, elija el final del curso). EMS envía un correo al alumno (a la dirección personal y a la corporativa) con las nuevas fechas. Cuando llega la nueva fecha, la cuenta se suspende, salvo que la vuelva a aplazar.
 - **Suspender la cuenta de Google** — la suspende de inmediato, sin esperar los 30 días. Esto también inicia la cuenta atrás de 30 días hasta la eliminación.
 - **Eliminar la cuenta de Google** — la elimina definitivamente, sin esperar. Pide confirmación antes; no se puede deshacer.
 - **Reactivar la cuenta de Google** — recupera una cuenta suspendida y anula su eliminación.
 
-Si el alumno vuelve (desarchivar la ficha), esto se hace automáticamente: se anula el paso que estuviera programado, o se reactiva la cuenta si ya estaba suspendida. Si la cuenta ya se había eliminado, se crea una nueva con credenciales nuevas.
+Si el alumno vuelve (**Deshacer la baja**, o una nueva matrícula), esto se hace automáticamente: se anula el paso que estuviera programado y EMS envía un correo al alumno para decirle que la cuenta no se desactivará, o se reactiva la cuenta si ya estaba suspendida. Si la cuenta ya se había eliminado, se crea una nueva con credenciales nuevas. Desarchivar la ficha no hace volver al alumno: la desactivación sigue programada.
 
 Para ver a todo el alumnado con algo pendiente, ve a **Comunidad educativa → Estudiantes → Listado de estudiantes** y usa los filtros **Suspensión de Google pendiente** o **Eliminación de Google pendiente**. Ambas fechas están disponibles como columnas opcionales en la vista de lista (el selector del extremo derecho de la cabecera), de modo que puedes ordenar por ellas; **Agrupar por → Fecha de suspensión de Google** las agrupa por mes.
 

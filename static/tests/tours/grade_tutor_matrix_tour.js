@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import {
     clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
-    openEvaluation, typedWhileSavingSteps,
+    openEvaluation, studentLinkSteps, typedWhileSavingSteps,
 } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // The students' view of an evaluation ("Planning and Grading > Grades > Evaluation") is a
@@ -137,6 +137,65 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_minute_breadcrum
         { trigger: ".o_grade_evaluation_group .o_form_view", content: "Its form is embedded" },
         { trigger: ".o_grade_evaluation_minute", content: "Open the minute", run: "click" },
         { trigger: ".o_control_panel .breadcrumb-item:contains('TGTM1A')", content: "The evaluation keeps its name" },
+    ],
+});
+
+// Issue #1014: the teachers who graded each subject, under its name, hidden from a checkbox that the
+// browser remembers.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_teachers", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        {
+            trigger: ".o_list_view",
+            content: "Start with the teachers shown, whatever an earlier run left",
+            run() {
+                window.localStorage.removeItem("ems.grade_tutor_matrix.hide_teachers");
+            },
+        },
+        openEvaluation("TGTM1A"),
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_teachers:contains('Test Teacher (Grade Tutor Matrix Tour)')",
+            content: "The subject's teacher is under its name",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr.o_grade_tutor_row_closed .o_grade_tutor_teachers:contains('Other Group Teacher (Grade Tutor Matrix Tour)')",
+            content: "And the teacher of the module taken with another group",
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input:checked",
+            content: "Hide the teachers",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_subject:not(:has(.o_grade_tutor_teachers))",
+            content: "The teachers are gone",
+        },
+        {
+            trigger: ".o_grade_evaluation",
+            content: "Reload the screen",
+            run() {
+                window.location.reload();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input:not(:checked)",
+            content: "The choice is remembered",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_subject:not(:has(.o_grade_tutor_teachers))",
+            content: "Still without the teachers",
+        },
+        {
+            trigger: ".o_grade_tutor_teachers_toggle input",
+            content: "Show them again",
+            run: "click",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child .o_grade_tutor_teachers:contains('Test Teacher (Grade Tutor Matrix Tour)')",
+            content: "The teachers are back",
+        },
     ],
 });
 
@@ -302,11 +361,51 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_session", 
             content: "Write a test",
             run: "edit Written by the tour",
         },
-        { trigger: ".o_ems_board_mode_student", content: "Back to the students: the form is saved", run: "click" },
+        // Issue #1022: saved on its own, without leaving the view or the field.
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved while staying on the group" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] .o_field_widget[name='tests'] textarea",
+            content: "Still writing where one was",
+            run() {
+                if (document.activeElement !== this.anchor) {
+                    throw new Error("The automatic save took the cursor out of the field.");
+                }
+            },
+        },
+        { trigger: ".o_ems_board_mode_student", content: "Back to the students", run: "click" },
         { trigger: ".o_grade_tutor_name:contains('Beta')", content: "The same student" },
         { trigger: ".o_ems_board_finish", content: "Finish the session", run: "click" },
         { trigger: ".modal-footer .btn-primary", content: "Confirm", run: "click" },
         { trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='to_approve']", content: "The minute waits for approval" },
+    ],
+});
+
+// Issue #1022: a refused automatic save says so and can be retried, and what is pending can be saved
+// by hand, from the bar.
+const testsBox = ".o_form_view div[name='block_board_difficulties'] .o_field_widget[name='tests'] textarea";
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_board_group_save_failed", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_ems_board_mode_group", content: "The whole group", run: "click" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] td[name='tests']",
+            content: "The group's difficulties",
+            run: "click",
+        },
+        { trigger: testsBox, content: "Write a test", run: "edit Refused once" },
+        { trigger: ".o_grade_autosave[data-state='failed']", content: "Not saved" },
+        { trigger: ".o_grade_autosave[data-state='failed'] button", content: "Retry", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_grade_autosave[data-state='saved']", content: "Saved on the retry" },
+        {
+            trigger: ".o_form_view div[name='block_board_difficulties'] td[name='tests']",
+            content: "Back to the cell",
+            run: "click",
+        },
+        { trigger: testsBox, content: "Write again", run: "edit Saved by hand" },
+        { trigger: ".o_grade_autosave[data-state='pending'] button", content: "Save from the bar", run: "click" },
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved by hand" },
     ],
 });
 
@@ -365,5 +464,16 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_keyboard", {
             trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
+    ],
+});
+
+// Issue #1012: the student's photo and name open their form in EMS.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_student_link", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_grade_tutor_name:contains('Alpha')", content: "The first student is shown" },
+        ...studentLinkSteps(".o_grade_tutor_student", ".o_grade_tutor_avatar", ".o_grade_tutor_name:contains('Alpha')", "Alpha"),
     ],
 });

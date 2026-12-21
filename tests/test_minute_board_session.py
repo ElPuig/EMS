@@ -1,3 +1,4 @@
+import importlib.util
 import re
 from datetime import timedelta
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
+from odoo.tools import file_path
 
 from .common import next_student_id, previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
@@ -105,22 +107,113 @@ class TestMinuteBoardSession(TransactionCase):
         with self.assertRaises(UserError):
             minute.with_user(self.tutor_user).action_board_finish_session()
 
-    def test_finishing_records_how_long_it_lasted_unless_a_room_is_booked(self):
+    def _room(self):
+        # A room of its own: a real one may be taken at the hour the suite runs.
+        return self.env['ems.space'].create({
+            'code': 'TMBS-A', 'name': 'Test Board Room', 'reservable': True,
+            'space_type_id': self.env.ref('ems.space_type_classroom').id,
+            'work_location_id': self.env.ref('ems.work_location_main').id})
+
+    def test_holding_a_board_never_touches_its_room_reservation(self):
+        """Issue #1015: the room is reserved as planned. Starting late, over what comes next in it,
+        and running long neither move the reservation nor fail."""
         minute = self._to_board()
+        room = self._room()
+        planned = fields.Datetime.now().replace(second=0, microsecond=0) + timedelta(days=3)
+        minute.sudo().write({'space_id': room.id, 'start_datetime': planned, 'duration': 0.5})
+        reservation = minute.space_reservation_ids
+        now = fields.Datetime.now().replace(second=0, microsecond=0)
+        self.env['ems.space_reservation'].create(
+            {'space_id': room.id, 'start_datetime': now + timedelta(minutes=30), 'duration': 1, 'reason': 'Next one'})
         minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertGreaterEqual(minute.start_datetime, now)
+        self.assertEqual((reservation.start_datetime, reservation.duration), (planned, 0.5))
         self._see_everybody(minute)
         later = minute.start_datetime + timedelta(minutes=90)
         with patch.object(fields.Datetime, 'now', return_value=later):
             minute.with_user(self.tutor_user).action_board_finish_session()
-        self.assertEqual(minute.duration, 1.5)
-        # With a room, a longer meeting could clash with the next reservation.
-        self._move('board')
-        # A room of its own: a real one may be taken at the hour the suite runs.
-        room = self.env['ems.space'].create({'code': 'TMBS-A', 'name': 'Test Board Room'})
-        minute.sudo().write({'space_id': room.id, 'duration': 1.0})
-        with patch.object(fields.Datetime, 'now', return_value=later):
-            minute.with_user(self.tutor_user).action_board_finish_session()
-        self.assertEqual(minute.duration, 1.0)
+        self.assertEqual((minute.state, minute.duration), ('to_approve', 1.5))
+        self.assertEqual(minute.space_reservation_ids, reservation)
+        self.assertEqual((reservation.start_datetime, reservation.duration), (planned, 0.5))
+
+    # --- issue #1019: a reinforcement group follows the boards of its students' main groups ---------
+
+    def _reinforced(self):
+        """A reinforcement group of two main groups with a student each, everything in the board.
+        Returns its session and the second main group's."""
+        other = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id, 'tutor_id': self.tutor.id})
+        student = self.env['res.partner'].create({
+            'name': 'Second Student', 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': other.id})
+        reinforcement = self.env['ems.group'].create({
+            'name': 'T1019 Reinforcement', 'group_type': 'reinforcement', 'acronym': 'TR',
+            'parent_group_ids': [(6, 0, (self.group | other).ids)]})
+        sessions = self.env['ems.grade_subject']
+        for group in (other, reinforcement):
+            for enrolled in (student if group == other else student | self.student):
+                self.env['ems.enrollment'].create({'student_id': enrolled.id, 'group_id': group.id, 'subject_id': self.subject.id})
+            session = self.env['ems.grade_subject'].create(
+                {'group_id': group.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+            session.fill_students()
+            sessions |= session
+        write_grade_analysis(sessions)
+        (sessions | self.grade_subject).with_user(self.head_of_studies).write({'state': 'board'})
+        return sessions[1], sessions[0]
+
+    def _hold(self, session):
+        minute = session._ems_board_minutes()
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        minute.with_user(self.tutor_user).action_board_finish_session()
+
+    def test_the_reinforcement_is_ready_once_all_its_students_boards_are(self):
+        reinforcement, second = self._reinforced()
+        self._hold(self.grade_subject)
+        self.assertEqual((self.grade_subject.state, reinforcement.state), ('ready', 'board'))
+        self._hold(second)
+        self.assertEqual(reinforcement.state, 'ready')
+        # One of them reopened: back to the board, and forwards again with it.
+        second.with_user(self.head_of_studies).write({'state': 'board'})
+        self.assertEqual(reinforcement.state, 'board')
+        second.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.assertEqual(reinforcement.state, 'ready')
+
+    def test_the_migration_moves_a_reinforcement_left_in_the_board(self):
+        reinforcement, second = self._reinforced()
+        # As before this fix: the boards finished, the reinforcement behind.
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_grade_subject SET state = 'ready' WHERE id IN %s",
+                            [(self.grade_subject.id, second.id)])
+        self.env.invalidate_all()
+        self._migrate()
+        self.assertEqual(reinforcement.state, 'ready')
+
+    def test_modify_evaluation_of_a_main_group_moves_its_reinforcement(self):
+        """The way out by hand: the reinforcement group is not listed, its main group takes it along."""
+        reinforcement, second = self._reinforced()
+        self._hold(self.grade_subject)
+        wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.head_of_studies).create(
+            {'mode': 'group', 'group_ids': [(6, 0, self.group.ids)]})
+        wizard.target_state = 'ready'
+        self.assertIn('T1019 Reinforcement', wizard.summary)
+        wizard.action_apply_state()
+        self.assertEqual((reinforcement.state, second.state), ('ready', 'board'))
+
+    def _migrate(self):
+        path = file_path('ems/migrations/18.0.0.57.0/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_57_0', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.migrate(self.env.cr, '18.0.0.56.0')
+        self.env.invalidate_all()
+
+    def test_migration_puts_online_boards_back_in_person(self):
+        minute = self._to_board()
+        minute.sudo().modality = 'online'
+        self.env.flush_all()
+        self._migrate()
+        self.assertEqual(minute.modality, 'in-person')
+        self.assertFalse(minute.space_reservation_ids)
 
     def test_not_finished_once_the_evaluation_left_the_board(self):
         minute = self._to_board()

@@ -34,7 +34,7 @@ Per iniciar el tràmit, feu clic sobre l'enllaç **la meva matrícula** del corr
 
 ## Pas 1 — Accés al portal i a l'apartat Matrícula
 
-Un cop heu iniciat sessió, arribareu a la pàgina d'inici del portal (*El meu compte*). Des del menú superior o des de les targetes centrals, feu clic a **Matrícula i autoritzacions**.
+Un cop heu iniciat sessió, arribareu a la pàgina d'inici del portal (*El meu compte*). Obriu el menú **Tràmits** i feu clic a **Matrícula i autoritzacions** (1), o bé feu clic a la targeta del mateix nom.
 
 ![Pàgina d'inici del portal amb l'accés a l'apartat Matrícula](../../assets/families/Matricula-confirmacio-00.png)
 
@@ -119,7 +119,7 @@ A la part inferior de la secció de detalls heu d'indicar com voleu pagar la mat
 
 ## Pas 6 — Registrar el compte bancari (IBAN)
 
-Per donar d'alta el compte bancari, aneu a l'apartat **Documentació** del menú superior. A la secció **Compte bancari (IBAN)** ompliu el formulari **Actualitzar compte bancari**:
+Per donar d'alta el compte bancari, aneu a l'apartat **Documentació** del menú **Tràmits**. A la secció **Compte bancari (IBAN)** ompliu el formulari **Actualitzar compte bancari**:
 
 * **IBAN** del compte.
 * **Titular del compte** (nom complet).

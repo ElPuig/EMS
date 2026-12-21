@@ -30,6 +30,13 @@ class TestGradeCoTeaching(TransactionCase):
         self.assertEqual(self.grade_subject.teaching_user_ids,
                          self.teacher_user | self.co_user | self.substitute_user)
 
+    def test_teacher_names_read_without_employee_rights(self):
+        # Issue #1014: the tutors' view names every teacher of the session, for users who cannot
+        # read employees (a plain teacher here).
+        names = ', '.join((self.teacher | self.co_teacher).sorted('name').mapped('name'))
+        self.assertEqual(self.grade_subject.with_user(self.co_user).teacher_names, names)
+        self.assertEqual(self.subject_line.with_user(self.co_user).teacher_names, names)
+
     def test_co_teacher_and_substitute_grade_the_session(self):
         for user, score in ((self.co_user, 7), (self.substitute_user, 8)):
             self.assertTrue(self._reads(user))

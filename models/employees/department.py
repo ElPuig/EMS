@@ -225,7 +225,7 @@ class ems_department(models.Model):
         res = super().write(vals)
         if old_group_values != [[department.sudo()[field] for field in group_fields] for department in self]:
             self.env['hr.employee']._gw_enqueue_group_changes(
-                ['|', '|', ('department_id', 'child_of', self.ids), ('managing_department_ids', 'child_of', self.ids),
+                ['|', '|', ('department_id', 'child_of', self.ids), ('transferred_area_id', 'in', self.ids),
                  ('google_ws_taught_department_ids', 'child_of', self.ids)])
         for department in self:
             if old_values[department] != [department[field] for field in cascade_fields]:
@@ -336,6 +336,8 @@ class ems_department(models.Model):
             ('headed_department_ids', 'in', departments.ids),
             ('seminar_department_ids', 'in', departments.ids),
         ])
+        # Issue #1007: those this area manages from another one follow its manager too.
+        employees |= employees.search([('transferred_area_id', 'in', departments.ids)])
         (employees | self.manager_id)._compute_parent_id()
         (employees | self.manager_id)._compute_leave_manager()
         # Writing 'parent_id' makes hr_holidays hand its approver group to whoever that field

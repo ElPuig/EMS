@@ -920,6 +920,77 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         with open(os.path.join(self.OUTPUT_DIR, 'guard-duty-16-correu-reorganitzacio.png'), 'wb') as picture:
             picture.write(diagram._render_png(diagram._build_days(covers)))
 
+    def test_capture_guard_duty_changes_tab_guards_and_permissions(self):
+        """Issue #1033, as a teacher: the "Changes of the day" tab with a group that has a guard
+        teacher, one that comes in later and has a guard, one with a lesson moved that leaves
+        earlier and one that only comes in later and leaves earlier. Every name and group is
+        invented, and only these groups are read (the database may hold real arrangements that day)."""
+        if not self.env.company.current_course_id:
+            self.env.company.current_course_id = self.env['ems.course'].create({'start': 1998, 'end': 1999})
+        level, study, _group = create_level_study_group(self, 'DOC1033', level={'name': 'Formació professional'}, study={
+            'code': 'DOC1033ST', 'acronym': 'AIX', 'name': 'Administració (exemple)',
+        }, group={'acronym': 'A', 'course': 1})
+        subject = self.env['ems.subject'].create({
+            'code': 'DOC1033SUB', 'acronym': 'MP', 'name': 'Mòdul exemple', 'study_ids': [(6, 0, [study.id])]})
+        groups = {letter: self.env['ems.group'].create({
+            'course': 1, 'acronym': letter, 'level_id': level.id, 'study_id': study.id, 'shift': 'morning'}) for letter in 'BCDE'}
+        day = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
+        while day.weekday() != 0:
+            day += timedelta(days=1)
+        make_working_day(self, day)
+
+        def lesson(group, name, hour):
+            employee = self.env['hr.employee'].create({'name': name, 'employee_type': 'teacher'})
+            calendar = self.env['resource.calendar'].create({
+                'name': f'{name} Calendar', 'employee_id': employee.id, 'attendance_ids': [(5, 0, 0)]})
+            employee.resource_calendar_id = calendar
+            calendar.apply_schedule_changes([{
+                'dayofweek': '0', 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning',
+                'subject_id': subject.id, 'group_ids': [group.id], 'name': 'MP'}])
+            return employee
+
+        def cover(group, hour, absent, **values):
+            return self.env['ems.absence_cover'].create({
+                'date': day, 'hour_from': hour, 'hour_to': hour + 1, 'absent_employee_id': absent.id,
+                'group_id': group.id, **values})
+
+        def told(group, changes):
+            self.env['ems.notice'].create({
+                'subject': 'Canvi d\'horari', 'message': 'Canvi d\'horari', 'group_ids': [(6, 0, group.ids)],
+                'absence_date': day, 'absence_group_id': group.id, 'absence_changes': changes, 'state': 'sent'})
+
+        guard = self.env['hr.employee'].create({'name': '0000 Marta Guàrdia', 'employee_type': 'teacher'})
+        # B: a guard teacher in the lesson of a teacher who is away.
+        lesson(groups['B'], '0000 Pere Exemple', 8)
+        cover(groups['B'], 9, lesson(groups['B'], '0000 Anna Mostra', 9), cover_type='guard', guard_employee_id=guard.id)
+        # C: comes in at 9:00 (the 8:00 lesson has nobody), and a guard teacher at 9:00.
+        lesson(groups['C'], '0000 Jordi Prova', 8)
+        cover(groups['C'], 9, lesson(groups['C'], '0000 Núria Fictícia', 9), cover_type='guard', guard_employee_id=guard.id)
+        lesson(groups['C'], '0000 Pau Exemple', 10)
+        told(groups['C'], [['late_entry', 9.0]])
+        # D: a lesson moved into the gap, so the group leaves at 10:00.
+        lesson(groups['D'], '0000 Laia Mostra', 8)
+        gap = lesson(groups['D'], '0000 Marc Prova', 9)
+        mover = lesson(groups['D'], '0000 Clara Fictícia', 10)
+        cover(groups['D'], 9, gap, cover_type='arrangement', arrangement_type='move', guard_employee_id=mover.id,
+              vacated_hour_from=10, vacated_hour_to=11)
+        told(groups['D'], [['early_leave', 10.0]])
+        # E: only the families were told: they come in at 9:00 and leave at 10:00.
+        for hour, name in ((8, 'Rosa Exemple'), (9, 'Biel Mostra'), (10, 'Eva Prova')):
+            lesson(groups['E'], f'0000 {name}', hour)
+        told(groups['E'], [['late_entry', 9.0], ['early_leave', 10.0]])
+        # Only this fixture's groups, never the database's real arrangements of that day.
+        diagram_model = type(self.env['ems.arrangement_diagram'])
+        original = diagram_model._groups_in_scope
+        patcher = patch.object(diagram_model, '_groups_in_scope', lambda diagram, groups_, area_ids=None: original(
+            diagram, groups_, area_ids).filtered(lambda group: group in self.env['ems.group'].union(*groups.values())))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        self._capture(f'/odoo/action-ems.action_guard_duty_board?date={day}&shift=morning&view=changes', '.o_guard_memory',
+                      'guard-duty-19-memoria-guardies-permisos.png', login='doc_shot_teacher',
+                      wait_for='.o_guard_memory .o_guard_memory_card', viewport_width=1700)
+
     def test_capture_guard_duty_gap_left(self):
         """Issue #710, as the Department Chief: Carla, who teaches the group at 9:00 and 11:00, is
         away; Pau, away until 11:00, can bring his 12:00 lesson to 11:00 and the group leaves at
@@ -1099,42 +1170,56 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             marks=[(".o_field_widget[name='ems_digest_moment']", '1', 'right'),
                    (".o_field_widget[name='notification_type']", '2', 'right')],
         )
-        # 2. The email itself. A few pending tasks of different kinds on invented records, the
-        # summary rendered exactly as the cron would send it (models/shared/daily_summary.py), then
-        # shown in the browser in place of the backend, under its subject line, to capture it.
+        # 2. The email itself, as it reaches the inbox: a few pending tasks of different kinds on
+        # invented records (two overdue, one due today, one not due yet and so left out) and a
+        # notice, sent the way the scheduled job sends it (models/shared/daily_summary.py), with
+        # the card layout. Its HTML is shown in an iframe, under its subject line, so the backend's
+        # own styles don't touch it.
+        mock_outgoing_email(self)
+        self.teacher_user.notification_type = 'email'
         def records(names):
             return self.env['res.partner'].create([{'name': name} for name in names])
         today = self.env['ems.datetime_utils'].get_local_today()
         tasks = (
-            ('ems.mail_activity_convalidation_review', records(
-                ['Laia Serra Puig', 'Marc Vidal Roca', 'Nora Ferrer Soler']),
-             "Sol·licitud de convalidació"),
+            ('ems.mail_activity_convalidation_review', records(['Laia Serra Puig', 'Marc Vidal Roca']),
+             "Sol·licitud de convalidació", -3),
             ('ems.mail_activity_absence_document_validate', records(['Jordi Exemple Mas']),
-             "Validar el justificant"),
+             "Validar el justificant", -1),
             ('ems.mail_activity_attendance_correction', records(['Anna Exemple Font']),
-             "Correcció de fitxatge"),
+             "Correcció de fitxatge", 0),
+            ('ems.mail_activity_attendance_correction', records(['Nora Ferrer Soler']),
+             "Correcció de fitxatge", 2),
         )
-        for offset, (activity_type, partners, summary) in enumerate(tasks):
+        for activity_type, partners, summary, offset in tasks:
             for partner in partners:
                 partner.activity_schedule(activity_type, user_id=self.teacher_user.id, summary=summary,
-                                          date_deadline=today + timedelta(days=offset - 1))
+                                          date_deadline=today + timedelta(days=offset))
         # And a notice for their information (issue #644), about an invented student.
         student = self.env['res.partner'].create({'name': 'Pol Exemple Riera', 'contact_type': 'student',
                                                   'student_id': next_student_id()})
         self.env['ems.info_notice']._ems_queue(self.teacher_user, student, lambda _user: Markup("<p>{}</p>").format(
             "La tutora ha demanat la baixa de Pol Exemple Riera. Mentre es tramita, ja no apareix com a esperat "
             "als teus passis de llista (surt en gris, «no ha d'assistir»)."))
-        content = self.teacher_user._ems_daily_summary_content()
-        subject, body = content['subject'], content['body']
+        message = self.teacher_user.with_context(mail_notify_force_send=False)._ems_send_daily_summary()
+        mail = self.env['mail.mail'].search([('mail_message_id', '=', message.id)], limit=1)
         page = (
-            '<div id="ems-digest" style="background:#fff;padding:24px;max-width:760px;">'
+            '<div id="ems-digest" style="background:#fff;padding:16px;width:680px;">'
             '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;'
-            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>%s</div>'
-        ) % (subject, body)
+            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>'
+            '<iframe id="ems-digest-mail" style="border:0;width:100%%;"></iframe></div>'
+        ) % message.subject
+        load = (
+            'document.body.innerHTML = %s;'
+            'var frame = document.getElementById("ems-digest-mail");'
+            'frame.onload = function () {'
+            '  frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px";'
+            '  frame.classList.add("ems-ready"); };'
+            'frame.srcdoc = %s;'
+        ) % (json.dumps(page), json.dumps(mail.body_html))
         self._capture(
             '/odoo', '#ems-digest', 'resum-diari-02-correu.png',
             login='doc_shot_teacher', wait_for='.o_main_navbar',
-            run='document.body.innerHTML = %s;' % json.dumps(page), wait_after='#ems-digest',
+            run=load, wait_after='#ems-digest-mail.ems-ready',
         )
 
     def test_capture_daily_summary_snooze(self):
@@ -1601,7 +1686,11 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         fixture = self._grading_fixture()
         students, second_round, sessions = fixture['students'], fixture['second_round'], fixture['sessions']
         today = self.env['ems.datetime_utils'].get_local_today()
-        sessions.write({'claim_date_from': today + timedelta(days=30), 'claim_date_to': today + timedelta(days=34)})
+        utils = self.env['ems.datetime_utils']
+        # Issue #1031: the period has a time (the centre's, stored in UTC): from 08:00 to 12:00.
+        claims = {'claim_date_from': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=30), 8.0)),
+                  'claim_date_to': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=34), 12.0))}
+        sessions.write(claims)
         # A provisional outcome column (RA3 ticked).
         second_round.provisional_outcome_ids = second_round.grade_outcome_line_ids.outcome_id.filtered(
             lambda outcome: outcome.acronym == 'RA3')
@@ -1661,7 +1750,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'group_id': third_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         scheduled.fill_students()
         start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
-        self.env['ems.minute']._ems_book_boards(scheduled, {third_group.id: (start, self.env['ems.space'])})
+        self.env['ems.minute']._ems_book_boards(
+            scheduled, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
         reschedule_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
@@ -1674,8 +1764,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # The evaluation in progress of two groups in the board stage, about to be published.
         board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
-            'teacher_id': self.teacher_employee.id, 'claim_date_from': today + timedelta(days=30),
-            'claim_date_to': today + timedelta(days=34)})
+            'teacher_id': self.teacher_employee.id, **claims})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.

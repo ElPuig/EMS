@@ -112,18 +112,22 @@ Aquí solo se muestra que la persona falta. El tipo de ausencia, el motivo y el 
 
 ## Cambios del día
 
-Cuando los docentes han reorganizado las clases ese día en lugar de enviar una guardia (un intercambio, una clase movida a una hora libre, dos grupos juntos o una reorganización descrita a mano), la tercera pestaña, **Cambios del día** (junto a **Tabla de ausencias** y **Horario de guardias**), las dibuja, y un número junto al nombre dice cuántos cambios hay. Solo cuentan las reorganizaciones en vigor; una que aún espera el aviso a las familias no cuenta todavía, y un docente de guardia enviado a una clase no es una reorganización por sí sola.
+La tercera pestaña, **Cambios del día** (junto a **Tabla de ausencias** y **Horario de guardias**), dibuja qué es distinto del horario habitual ese día: las reorganizaciones que han acordado los docentes en lugar de enviar una guardia (un intercambio, una clase movida a una hora libre, dos grupos juntos o una reorganización descrita a mano), los docentes de guardia enviados a un grupo y los permisos para entrar más tarde o salir antes que se han comunicado a las familias. Un número junto al nombre dice cuántos cambios hay. Solo cuenta lo que está en vigor: una reorganización que aún espera el aviso a las familias, o un aviso que todavía no se ha enviado, no cuentan.
 
 ![Cambios del día: dos grupos, cada uno con su horario como era a la izquierda y como es ahora a la derecha, con una flecha por cada clase que se mueve](../../assets/teachers/guard-duty-15-memoria-canvis.png)
 
-La pestaña sigue los filtros de arriba: el día, el turno (**Mañana** o **Tarde**) y las áreas marcadas. La línea de arriba resume lo que se ve: cuántas clases se han movido o intercambiado, cuántas horas siguen siendo clase normal en lugar de cubrirlas un docente de guardia y cuántas reorganizaciones se han acordado a mano. Después viene una caja por cada grupo que han tocado las reorganizaciones, una junto a otra si la pantalla es lo bastante ancha:
+La pestaña sigue los filtros de arriba: el día, el turno (**Mañana** o **Tarde**) y las áreas marcadas. La línea de arriba resume lo que se ve: cuántas clases se han movido o intercambiado, cuántas horas siguen siendo clase normal en lugar de cubrirlas un docente de guardia cuántas reorganizaciones se han acordado a mano, cuántos cambios de horario se han comunicado a las familias y cuántos docentes de guardia hay asignados a grupos. Después viene una caja por cada grupo con algo ese día, una junto a otra si la pantalla es lo bastante ancha:
 
 - A la izquierda, **Horario original**; a la derecha, **Horario nuevo**.
 - Una clase **rosa** es una clase cuyo docente está ausente.
 - Una **flecha** por cada clase que se mueve, de la hora que tenía a la hora a la que va. Cada docente que se mueve tiene su color, y la clase donde acaba la flecha tiene el borde de ese color.
 - Una clase **discontinua** con el texto **Guardia:** es una clase que cubre un docente de guardia ese día.
 - Una hora **gris discontinua** con el texto **Sin clase** es la hora que una clase movida deja sin nadie.
+- Cada clase muestra cuándo empieza y cuándo acaba (por ejemplo **09:00-10:00**).
 - Una hora **amarilla con puntos** es una reorganización descrita a mano: muestra lo que se escribió, sin flecha, porque un texto libre no tiene una hora de origen.
+- Una caja **naranja** con una flecha, como **↓ Entran a las 09:00** o **↑ Salen a las 10:00**, es un permiso que se ha comunicado a las familias: el grupo entra más tarde o sale antes. Las clases anteriores a la entrada, o a partir de la salida, no se dan: por eso no se dibujan en el horario nuevo (la caja ocupa el lugar de la primera) y en el original salen rosas, porque su docente está ausente. La flecha señala dónde empieza el día, o dónde acaba.
+
+![Cambios del día: cuatro grupos, uno con un docente de guardia, uno que entra más tarde con un docente de guardia, uno con una clase movida que sale antes y uno que entra más tarde y sale antes](../../assets/teachers/guard-duty-19-memoria-guardies-permisos.png)
 
 Es solo una memoria para leer: las reorganizaciones las decide, y las deshace, quien organiza la ausencia (véase [Organizar una ausencia](#organizar-una-ausencia)).
 

@@ -59,7 +59,7 @@ Al costat de la pantalla (a sota, en una pantalla estreta) hi ha els **missatges
 
 En obrir la sessió es mostra una graella tipus full de càlcul:
 
-- **Files:** un alumne per fila, amb foto, nom i cognoms.
+- **Files:** un alumne per fila, amb foto, nom i cognoms. Fes clic a la foto o al nom per obrir la fitxa de l'alumne en una pestanya nova del navegador.
 - **Columnes de RA:** una columna per cada resultat d'aprenentatge del mòdul, amb el seu acrònim i el seu pes (per exemple, **RA1-60%**). El pes el dona la [programació](planning.md) del mòdul; una de creada o canviada més tard arriba també a les avaluacions encara no publicades, igual que els resultats d'aprenentatge afegits després al mòdul. Tots els mòduls d'un perfil de PFI, també els de formació general, tenen els resultats d'aprenentatge del seu currículum oficial, de manera que la seva graella llista l'alumnat com la de qualsevol altre.
 - **Columna Empresa:** la nota de pràctiques en empresa (part externa), quan el mòdul en té.
 - **Columnes de nota del mòdul:** **Centre**, **Final** i **Comentaris** (vegeu [Les columnes de nota del mòdul](#les-columnes-de-nota-del-mòdul)).

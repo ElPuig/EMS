@@ -17,6 +17,7 @@ The reasons teachers pick from when issuing a strike are configurable under **Co
 - Each reason has a **Name** (translatable) and a **Sequence** (drag to reorder — the first active one in the list is the reason preselected in both strike dialogs: roll-call and **New strike**).
 - Use the standard **Archive** action (⚙ menu on the form, or select rows in the list and use the same menu) to retire a reason without deleting it — existing strikes keep referencing it correctly. Archived reasons are hidden by default; use **Filters → Archived** in the list to see them again, or to Unarchive one.
 - The seeded "Other / General" reason (`ems.strike_reason_other`) is first in the list, so it's the one preselected by default — keep it active and at the top unless you want a different default.
+- **Notify the family at once**: turn it on for a reason whose strikes must always reach the family immediately, whatever the setting in [Configuring Family Notification](#configuring-family-notification) says. The reason *Improper use of a mobile device or electronic equipment* comes with it turned on. The usual rule about who may be notified still applies (the family of a minor, or of an adult student who authorized sharing).
 
 ---
 
@@ -40,7 +41,7 @@ The same "Strikes Settings" block also has a **Possible duplicate warning** opti
 
 ## Assigning the Coexistence Role
 
-Coexistence coordinators are assigned like any other role, under **Community → Configuration → Teachers → Roles**, by adding an employee to the "Coexistence coordinator" role. Unlike most coordination roles, this one is not limited to a single person — assign one per Head of Studies / Deputy Head of Studies branch as needed, since escalation emails are routed to whichever coordinator shares the issuing teacher's branch. See the [Teacher Roles and Permission Levels](teacher-roles.md) manual for the general role-assignment workflow.
+Coexistence coordinators are assigned like any other role, under **Community → Configuration → Teachers → Roles**, by adding an employee to the "Coexistence coordinator" role. Unlike most coordination roles, this one is not limited to a single person — assign one per Head of Studies / Deputy Head of Studies branch as needed, since escalation emails are routed to the coordinator of the student's branch: the one under the Head of Studies of the department that manages the student's group (set in each study's **Managed by the department**), or under the tutor's Head of Studies when no department manages it. When neither leads to a coordinator, every coordinator receives it. See the [Teacher Roles and Permission Levels](teacher-roles.md) manual for the general role-assignment workflow.
 
 ---
 

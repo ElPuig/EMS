@@ -19,6 +19,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Tipos de certificado y circuitos de aprobación](certificate-types.md) — Qué certificados se pueden pedir, qué documentación exigen, quién puede adjuntarla y quién hace cada paso hasta que se expiden.
 - [Idioma del centro](centre-language.md) — El idioma en el que EMS escribe por su cuenta y que reciben los usuarios nuevos.
 - [Carpeta de las actas en Drive](minutes-drive.md) — Guardar una copia del PDF de cada acta en una carpeta de una unidad compartida.
+- [Carpeta de copias de seguridad en Drive](backup-drive.md) — Subir la copia de seguridad de cada despliegue a una carpeta de una unidad compartida.
 - [Compresión de los ficheros subidos](uploaded-files-compression.md) — Los PDF y las imágenes se hacen más ligeros automáticamente tras subirlos.
 - [Aspecto de los correos de EMS](email-appearance.md) — Cómo son los correos que envía EMS y dónde se cambian sus colores.
 - [Grupos de trabajo](workgroups.md) — Agrupaciones libres de empleados (equipos de proyecto, comisiones).
@@ -29,6 +30,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Gestionar la cuenta de Google de un alumno](student-google-account.md) — Crear, suspender o restablecer la contraseña de la cuenta de Google de un alumno y descargar sus credenciales (administración y coordinación TAC).
 - [Configurar el carné de estudiante](student-card-settings.md) — Subir el sello del centro y cambiar el color de cada nivel en el carné.
 - [Strikes: gestionar motivos y umbral de escalado](strike.md) — Configurar la lista de motivos de strike y el umbral de escalado de convivencia.
+- [Móviles: configurar el guardado en el armario](phone-storage.md) — Los niveles que guardan los móviles, la declaración de no traer móvil y el motivo de strike.
 - [Estados de asistencia: gestionar las opciones del pasar lista](attendance-status.md) — Añadir, reordenar o retirar los estados que los profesores pueden elegir en la vista de pasar lista.
 - [Motivos de justificación](attendance-justification-reasons.md) — Los motivos que eligen los tutores al justificar faltas: orden, motivo por defecto, detalles y motivos de día completo.
 - [Horarios de los docentes y marcos horarios](working-schedules.md) — Configurar las plantillas de horario, el marco predeterminado, y editar/importar el horario semanal de un docente.

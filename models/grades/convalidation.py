@@ -220,10 +220,11 @@ class EmsConvalidation(models.Model):
         return Course.search([('is_enrollment_default', '=', True)], limit=1) \
             or Course.search([('is_current', '=', True)], limit=1)
 
-    @api.depends('study_id')
+    @api.depends('study_id', 'student_id')
     def _compute_allowed_subject_ids(self):
         for convalidation in self:
-            convalidation.allowed_subject_ids = convalidation.study_id._ems_convalidable_subjects()
+            convalidation.allowed_subject_ids = self._ems_enrolled_subjects(
+                convalidation.student_id, convalidation.study_id)
 
     @api.depends('state')
     @api.depends_context('uid')
@@ -899,34 +900,56 @@ class EmsConvalidation(models.Model):
     # --- portal helpers ------------------------------------------------------
 
     @api.model
+    def _ems_enrollment_order(self, student):
+        """The student's non-cancelled enrollment order of the course being enrolled into, if any."""
+        course = self._default_course_id()
+        return self.env['sale.order'].sudo().search([
+            ('partner_id', '=', student.id),
+            ('ems_course_id', '=', course.id),
+            ('state', '!=', 'cancel'),
+        ], limit=1) if course and student else self.env['sale.order']
+
+    @api.model
     def _ems_portal_study(self, student):
         """The study a portal student can request convalidations for, or an empty recordset.
 
         The enrollment of the course being enrolled into wins over the current group: a
         student finishing SMX and enrolling into DAM asks for DAM's modules. Only studies
         whose level allows convalidations qualify."""
-        course = self._default_course_id()
-        order = self.env['sale.order'].sudo().search([
-            ('partner_id', '=', student.id),
-            ('ems_course_id', '=', course.id),
-            ('state', '!=', 'cancel'),
-        ], limit=1) if course else self.env['sale.order']
-        study = order.ems_study_id or student.sudo().main_group_id.study_id
+        study = self._ems_enrollment_order(student).ems_study_id or student.sudo().main_group_id.study_id
         return study if study.level_id.allows_convalidation else study.browse()
 
     @api.model
+    def _ems_enrolled_subjects(self, student, study):
+        """The convalidable subjects of `study` the student is enrolled in (issue #1035): only
+        those can be requested. While enrolling, the order says what they take (an applicant has
+        no ems.enrollment until placed, and the order also carries a repeater's modules of earlier
+        courses); with no order, their enrollments do. Tolerates empty recordsets."""
+        convalidable = study._ems_convalidable_subjects()
+        if not student or not convalidable:
+            return convalidable.browse()
+        order = self._ems_enrollment_order(student)
+        if order:
+            enrolled = self.env['ems.subject'].sudo().search([
+                ('product_id', 'in', order._ems_module_lines().filtered('product_uom_qty').product_id.ids)])
+        else:
+            enrolled = self.env['ems.enrollment'].sudo().search([('student_id', '=', student.id)]).subject_id
+        return convalidable & enrolled
+
+    @api.model
     def _ems_portal_requestable_subjects(self, student, study):
-        """Subjects the student can still ask for: the study's, minus those already requested
-        and not officially rejected (a rejected subject can be asked for again with new
-        documents, once the refusal is official: before that, freeing it would give a decision
-        that can still change away, issue #719)."""
+        """Subjects the student can still ask for: the ones they are enrolled in, minus those
+        already requested and not officially rejected (a rejected subject can be asked for again
+        with new documents, once the refusal is official: before that, freeing it would give a
+        decision that can still change away, issue #719)."""
+        enrolled = self._ems_enrolled_subjects(student, study)
         taken = self.env['ems.convalidation.line'].sudo().search([
             ('student_id', '=', student.id),
-            ('subject_id', 'in', study._ems_convalidable_subjects().ids),
+            ('subject_id', 'in', enrolled.ids),
             ('convalidation_id.state', '!=', 'cancelled'),
             '|', ('state', '!=', 'rejected'), ('convalidation_id.state', 'not in', OFFICIAL_STATES),
         ]).mapped('subject_id')
-        return study._ems_convalidable_subjects() - taken
+        return enrolled - taken
 
     def _ems_portal_add_documents(self, attachments, message):
         """A reply from the portal: the files land in the request's own documents, and the text
@@ -999,6 +1022,22 @@ class EmsConvalidationLine(models.Model):
                     'study': line.convalidation_id.study_id.display_name,
                 })
 
+    def _ems_check_enrolled(self):
+        """Issue #1035: a subject is requested only while the student is enrolled in it. Checked when
+        the subject is set, not on every write: completing the request withdraws the student from
+        what it convalidated, and that must not lock its own lines."""
+        for convalidation in self.convalidation_id:
+            lines = self.filtered(lambda line: line.convalidation_id == convalidation)
+            enrolled = self.env['ems.convalidation']._ems_enrolled_subjects(
+                convalidation.student_id, convalidation.study_id)
+            missing = lines.subject_id - enrolled
+            if missing:
+                raise ValidationError(_("%(student)s is not enrolled in: %(subjects)s. Only enrolled subjects "
+                                        "can be requested.") % {
+                    'student': convalidation.student_id.display_name,
+                    'subjects': ", ".join(missing.mapped('display_name')),
+                })
+
     @api.constrains('grade', 'grade_type')
     def _check_grade(self):
         for line in self.filtered(lambda line: line.grade_type == 'grade'):
@@ -1015,6 +1054,7 @@ class EmsConvalidationLine(models.Model):
                 [vals['convalidation_id'] for vals in decided if vals.get('convalidation_id')]
             )._ems_check_state(REVIEW_STATES)
         lines = super().create(vals_list)
+        lines._ems_check_enrolled()
         lines._ems_sync_grades()
         return lines
 
@@ -1034,7 +1074,9 @@ class EmsConvalidationLine(models.Model):
         self._ems_check_can_decide()
         # A changed subject leaves its previous one to be re-evaluated too.
         previous_pairs, courses = self._ems_grade_keys()
+        moved = self.filtered(lambda line: line.subject_id.id != vals.get('subject_id', line.subject_id.id))
         res = super().write(vals)
+        moved._ems_check_enrolled()
         self._ems_sync_grades(previous_pairs, courses)
         return res
 

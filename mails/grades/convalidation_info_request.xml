@@ -28,7 +28,7 @@
                         <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
                         <p>
                             You can answer and attach the documents on the school portal:
-                            <a t-attf-href="{{ object.get_base_url() }}/my/convalidaciones">Convalidations</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/my/convalidaciones') }}">Convalidations</a>.
                         </p>
                         <p>
                             Kind regards,<br/>
@@ -54,7 +54,7 @@
                         <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
                         <p>
                             Podeu respondre i adjuntar la documentació al portal del centre:
-                            <a t-attf-href="{{ object.get_base_url() }}/ca/my/convalidaciones">Convalidacions</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/ca/my/convalidaciones') }}">Convalidacions</a>.
                         </p>
                         <p>
                             Ben cordialment,<br/>
@@ -80,7 +80,7 @@
                         <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
                         <p>
                             Podéis responder y adjuntar la documentación desde el portal del centro:
-                            <a t-attf-href="{{ object.get_base_url() }}/es/my/convalidaciones">Convalidaciones</a>.
+                            <a t-attf-href="{{ object.student_id._ems_portal_url('/es/my/convalidaciones') }}">Convalidaciones</a>.
                         </p>
                         <p>
                             Un cordial saludo,<br/>

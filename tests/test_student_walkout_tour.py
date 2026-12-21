@@ -45,6 +45,26 @@ class TestStudentWalkoutTour(HttpCase):
         self.start_tour("/odoo", "ems_student_walkout_validate", login=self.head_of_studies.login)
         self.assertEqual(self.walkout.state, 'validated')
 
+    def _closed_nobody_joined(self):
+        walkout = open_walkout(self, days=10)
+        for student in (self.delegate, self.subdelegate):
+            walkout._ems_portal_vote(student, 'yes')
+        end_phase(walkout)
+        self.assertEqual(walkout.state, 'closed')
+        return walkout
+
+    def test_head_of_studies_validates_a_call_nobody_joined(self):
+        """Issue #1039."""
+        nobody = self._closed_nobody_joined()
+        self.start_tour("/odoo", "ems_student_walkout_validate_nobody", login=self.head_of_studies.login)
+        self.assertEqual((nobody.state, self.walkout.state), ('validated', 'closed'))
+
+    def test_head_of_studies_validates_several_calls_from_the_list(self):
+        """Issue #1039: two closed calls (one nobody joined) and one still being voted."""
+        nobody = self._closed_nobody_joined()
+        self.start_tour("/odoo", "ems_student_walkout_validate_selected", login=self.head_of_studies.login)
+        self.assertEqual((nobody.state, self.walkout.state, self.voting.state), ('validated', 'validated', 'voting'))
+
     def _joining(self):
         walkout = open_walkout(self, days=9)
         for student in (self.delegate, self.subdelegate):
@@ -76,7 +96,10 @@ class TestStudentWalkoutTour(HttpCase):
     def test_family_ratifies_on_the_portal(self):
         walkout = self._joining()
         walkout._ems_portal_join(self.classmate, True)
-        self.start_tour("/my/vagues", "ems_student_walkout_portal_ratify", login=self.family_user.login)
+        # Through the email's link (issue #1036): the family has two children and only the second one
+        # joins, so it must land on that one, not on the first one selected by default.
+        self.start_tour(f"/my/vagues?ems_student={self.classmate.id}", "ems_student_walkout_portal_ratify",
+                        login=self.family_user.login)
         line = walkout.line_ids.filtered(lambda line: line.student_id == self.classmate)
         self.assertEqual(line.ratification, 'ratified')
 

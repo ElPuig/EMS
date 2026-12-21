@@ -158,11 +158,14 @@ flowchart LR
   reason required, tracked).
 - **Provisional and definitive lists (SEPIE: lists of admitted, excluded and waiting list).** The
   calls' resolutions (`ems.erasmus.resolution`) as they are: frozen lines, only the masked identity
-  document published (`mask_document_id`), rank, record average (its column reads *Average*, not the calls' *Score*) and result, the exclusion reason
-  only for the student, a PDF kept for the dossier. `action_publish_provisional` (state
+  document published (`mask_document_id`), rank, the number it ranks by (`_ems_ranking_score()`:
+  called *Score* in the PDF and the email, or *Average* when the mobility is not `rank_by_score`) and
+  result, the exclusion reason only for the student, a PDF kept for the dossier. `action_publish_provisional` (state
   `validation`, a future `claims_deadline` required) creates, prepares and publishes the
   provisional list from the proposal with its exceptions (`_ems_list_result`); each student gets
-  `email_template_erasmus_resolution_published` (the calls' template) and claims from the portal. `action_approve_selection` refuses until the provisional list is published
+  `email_template_erasmus_resolution_published` (the calls' template), which says until
+  when they can claim from the portal, the excluded too. `action_approve_selection` refuses until the
+  provisional list is published
   and its `claims_deadline` has passed, with every claim answered (as the calls' definitive resolution);
   it freezes `result`, publishes the definitive list, opens the files and emails each student
   **their own** result (`email_template_erasmus_group_result`, so the definitive list sends no

@@ -18,7 +18,7 @@ La pestaña **Perfil** muestra los datos que constan en el centro, en un máximo
 
 ## Abrir los datos de contacto
 
-Abrid el portal, haced clic en **Perfil** y después en **Actualizar los datos de contacto** (1). Cuando el centro os los ha pedido, el aviso de arriba del todo de la página de inicio también tiene un botón **Revisar**, y el correo del centro lleva un enlace a la misma página.
+Abrid el portal y entrad en el **Perfil**, desde vuestro nombre, arriba a la derecha, o desde la tarjeta **Perfil** de la página de inicio. Después haced clic en **Actualizar los datos de contacto** (1). Cuando el centro os los ha pedido, el aviso de arriba del todo de la página de inicio también tiene un botón **Revisar**, y el correo del centro lleva un enlace a la misma página.
 
 ![Pestaña Perfil con el botón Actualizar los datos de contacto](../../assets/families/dades-contacte-01-perfil.png)
 

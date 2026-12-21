@@ -113,19 +113,23 @@ export class EmsMinuteFormController extends EmsCanEditFormController {
             return;
         }
         this.autosaving = true;
+        // Null while nothing was attempted, then whether it was written.
+        let saved = null;
         try {
             // isDirty() also collects what is still only in an editor, so nothing typed is missed.
             if ((await record.isDirty()) && record._checkValidity({ silent: true })) {
                 this.lastAutosave = Date.now();
+                saved = false;
+                this.onAutosaveStatus("saving");
                 // Saving must not take the cursor out of the text being written (issue #755). When
                 // only existing lines changed the form is not reloaded, so nothing is redrawn; new
                 // lines need the reload for their ids, and the cursor is put back where it was.
                 if (!addsLines(record._getChanges())) {
-                    await record.save({ reload: false, onError: () => {} });
+                    saved = await record.save({ reload: false, onError: () => {} });
                 } else {
                     const root = this.rootRef.el;
                     const caret = root && rememberCaret(root);
-                    await record.save({ onError: () => {} });
+                    saved = await record.save({ onError: () => {} });
                     if (caret) {
                         // After the redraw the save causes, which happens on the next frame.
                         await new Promise((resolve) => browser.requestAnimationFrame(() => browser.setTimeout(resolve)));
@@ -138,8 +142,15 @@ export class EmsMinuteFormController extends EmsCanEditFormController {
             // wrote is still on screen, and the next pause tries again.
         } finally {
             this.autosaving = false;
+            if (saved !== null) {
+                this.onAutosaveStatus(saved ? "saved" : "failed");
+            }
         }
     }
+
+    // How the automatic save goes ("saving", "saved", "failed"), for a screen that shows it: the
+    // minute's own page does not, the board's group step does.
+    onAutosaveStatus() {}
 }
 
 registry.category("views").add("ems_minute_form", { ...formView, Controller: EmsMinuteFormController });

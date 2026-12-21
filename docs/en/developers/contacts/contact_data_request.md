@@ -154,7 +154,8 @@ A family answers for one child at a time (`get_portal_student()`), but a family 
 belongs to its other children too, and is often already on file as a contact of one of them.
 
 - **Which children.** `res.partner._ems_portal_siblings(student)`: the other children the portal
-  partner *acts for* (`get_portal_students()` minus `student`, filtered by `_ems_portal_can_act_for()`;
+  partner *acts for* (`_ems_portal_all_students()` minus `student`, every child and not only the one
+  selected on the portal, filtered by `_ems_portal_can_act_for()`;
   a view-only child is never one). Each new contact card offers them as **Also a contact of**
   (`n<k>_also_<child id>` checkboxes, ticked by default). The controller reads the ticks by iterating
   those children, never ids from the form, so a crafted post cannot reach anyone else's child. The

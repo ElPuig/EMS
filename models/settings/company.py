@@ -61,6 +61,14 @@ class ems_company(models.Model):
         ('email', "When the group receives the email within its schedule"),
     ], default='email', required=True)
     walkout_count_days_off = fields.Boolean(string="Student walkout counts the days without class", default=False)
+    # Issue #463: the levels whose students store their phones in the phone closet. Empty = nobody does.
+    # Everything about phone storage (the roll-call button, the "does not bring a phone" declaration)
+    # follows this one list.
+    phone_storage_level_ids = fields.Many2many(
+        string="Levels that store their phones", comodel_name='ems.level',
+        relation='res_company_phone_storage_level_rel', column1='company_id', column2='level_id',
+        help="The students of these levels store their phones in the phone closet at the start of the day, "
+             "and are asked for the declaration of not bringing a phone. Leave it empty to turn it off.")
     # Minutes; 0 disables the possible-duplicate warning (ems.strike.get_duplicate_warning).
     strike_duplicate_window = fields.Integer(default=1)
     # NOTE: defaults to 'all' so an installation upgrading into this version keeps today's
@@ -233,6 +241,9 @@ class ems_company(models.Model):
     minute_drive_folder_url = fields.Char(
         string="Minutes folder in Drive",
         help="Shared drive folder where every minute's PDF is kept up to date, one file per minute named after its code.")
+    backup_drive_folder_url = fields.Char(
+        string="Backups folder in Drive", groups='base.group_system',
+        help="Shared drive folder where every pre-deploy backup is uploaded; the ones older than 30 days are sent to the bin.")
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)
     google_ws_sa_json_encrypted = fields.Char(copy=False)
@@ -354,6 +365,14 @@ class ems_company(models.Model):
         if lang:
             self.env['ir.default'].sudo().set('res.partner', 'lang', lang)
             self.env['ems.group'].sudo().search([])._mark_public_schedule_dirty()
+
+    @api.model
+    def _ems_seed_phone_storage_levels(self):
+        """Issue #463: a new installation, and the upgrade that brings the feature, start with the levels
+        that store their phones at the centre (ESO and the middle-grade cycles); from then on the centre
+        sets them in Settings."""
+        levels = self.env.ref('ems.level_eso', raise_if_not_found=False) | self.env.ref('ems.level_cfgm', raise_if_not_found=False)
+        self.search([]).write({'phone_storage_level_ids': [(6, 0, levels.ids)]})
 
     @api.model
     def _ems_seed_centre_lang(self):
@@ -648,8 +667,8 @@ class ems_company(models.Model):
         self.ensure_one()
         if not self.ems_absence_circuit_area_ids:
             return None
-        return [('employee_type', '=', 'teacher'),
-                ('department_id', 'child_of', self.ems_absence_circuit_area_ids.ids)]
+        return [('employee_type', '=', 'teacher')] + self.env['hr.employee']._ems_area_domain(
+            self.ems_absence_circuit_area_ids)
 
     def _ems_is_corporate_email(self, email):
         """True if `email` belongs to the centre's own Google Workspace domain (or a subdomain

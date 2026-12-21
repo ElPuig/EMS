@@ -4,7 +4,6 @@ import re
 from collections import defaultdict
 
 from odoo import models
-from odoo.tools import format_date
 
 from .grade_subject import SECOND_SITTING
 
@@ -16,7 +15,7 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     def _ems_grades_portal_url(self):
-        return f"{self.get_base_url()}/my/calificaciones"
+        return self._ems_portal_url("/my/calificaciones")
 
     def _ems_portal_current_round(self):
         """The student's current evaluation on the portal (issue #879): the latest round with a
@@ -42,6 +41,7 @@ class ResPartner(models.Model):
         sudo: a portal user has no access to the grade models; the caller resolves the student
         (get_portal_student()), so it only ever reads that student's lines. Two searches in all."""
         self.ensure_one()
+        datetime_utils = self.env["ems.datetime_utils"]
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", self.id),
             ("evaluation_state", "in", PORTAL_GRADE_STATES),
@@ -107,8 +107,8 @@ class ResPartner(models.Model):
                 "notes": line.notes,
                 "pdac_note": "" if line.is_convalidated else lines_by_session[session.id]._ems_pdac_note(),
                 "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
-                "claim_from": session.claim_date_from,
-                "claim_to": session.claim_date_to,
+                "claim_from": datetime_utils.format_local_datetime(session.claim_date_from),
+                "claim_to": datetime_utils.format_local_datetime(session.claim_date_to),
                 "published": session.state == "published",
             })
         # The tutor's comment for the family, from the round's evaluation board minute (issue #880).
@@ -132,6 +132,7 @@ class EmsGradeSubject(models.Model):
         whoever is kept informed about them (_ems_informed_recipients: the family while a minor).
         No grades in it, only the link and the claims period. Queued, not sent on the spot."""
         template = self.env.ref("ems.email_template_grades_published").sudo()
+        datetime_utils = self.env["ems.datetime_utils"]
         labels_by_lang = {}
         lines = self.sudo().grade_subject_line_ids.filtered("student_id")
         sessions_by_student_round = defaultdict(lambda: self.browse())
@@ -148,6 +149,6 @@ class EmsGradeSubject(models.Model):
                 template.with_context(
                     lang=lang,
                     ems_round_label=labels_by_lang[lang].get(round_key, round_key),
-                    ems_claim_from=format_date(self.env, claim_from, lang_code=lang) if claim_from else "",
-                    ems_claim_to=format_date(self.env, claim_to, lang_code=lang) if claim_to else "",
+                    ems_claim_from=datetime_utils.format_local_datetime(claim_from),
+                    ems_claim_to=datetime_utils.format_local_datetime(claim_to),
                 ).send_mail(student.id, force_send=False, email_values={"email_to": recipient.email})

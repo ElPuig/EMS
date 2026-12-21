@@ -62,7 +62,7 @@ En obrir una mobilitat, a dalt hi ha la franja blava amb el participant, el lloc
 
 | Pas | Qui el fa | Què cal fer |
 |---|---|---|
-| <a id="step-turn"></a>**Tria la destinació** / **Recupera el torn** | El participant; l'equip, si ha perdut el torn | Tria al portal quan li toca. Si se li ha passat el torn, **Recupera el torn** us en demana el motiu: torna a la cua segons el seu ordre, i rep el torn quan ningú més en té cap d'obert. Si no el recupereu, tria al final entre el que quedi. |
+| <a id="step-turn"></a>**Tria la destinació** / **Recupera el torn** | El participant; l'equip, si ha perdut el torn | Tria al portal quan li toca. Si ha deixat passar el torn, **Recupera el torn** us en demana el motiu: torna a la cua segons el seu ordre, i rep el torn quan ningú més en té cap d'obert. Si no el recupereu, tria al final entre el que quedi. |
 | <a id="step-proposal"></a>**Valida la destinació pròpia** | L'equip | **Valida la proposta**, o rebutgeu-la amb el motiu. |
 | <a id="step-propose"></a><a id="step-direction"></a>Personal: **Proposta d'activitat** i **Validació de la Direcció** | El participant i la direcció | La persona proposa l'activitat i la direcció la valida. Mentrestant, espereu. |
 | <a id="step-host"></a>**Confirma l'entitat d'acollida** | L'equip | Entitat d'acollida, persona de contacte, dates i projecte. |

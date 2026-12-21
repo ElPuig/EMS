@@ -42,6 +42,9 @@ class TestConvalidationTour(HttpCase):
         grade, in a closed round, is convalidated."""
         teacher_employee = self.teacher.employee_ids[:1]
         self.group.tutor_id = teacher_employee
+        # The shared fixture already enrolls the student; the session below expects to be the one
+        # filling it in, as before enrolling became a condition of the request (issue #1035).
+        self.env['ems.enrollment'].search([('student_id', '=', self.student.id)]).unlink()
         self.env['ems.enrollment'].create({
             'student_id': self.student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         session = self.env['ems.grade_subject'].search([
@@ -55,7 +58,8 @@ class TestConvalidationTour(HttpCase):
         session.state = 'board'
         self._resolve(grade_type)
         self.request.sudo().action_complete()
-        self.assertTrue(session.grade_subject_line_ids.is_convalidated)
+        self.assertTrue(session.grade_subject_line_ids.filtered(
+            lambda line: line.student_id == self.student).is_convalidated)
         return session
 
     def _propose(self, grade_type='grade'):
@@ -120,6 +124,8 @@ class TestConvalidationTour(HttpCase):
             'name': 'Still Under Review Student', 'contact_type': 'student', 'student_id': next_student_id(),
             'main_group_id': self.group.id, 'birth_date': '2000-01-01',
         })
+        self.env['ems.enrollment'].create({
+            'student_id': other.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.env['ems.convalidation'].create({
             'student_id': other.id, 'study_id': self.study.id, 'course_id': self.course.id,
             'line_ids': [(0, 0, {'subject_id': self.subject.id})],

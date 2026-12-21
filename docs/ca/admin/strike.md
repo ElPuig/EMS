@@ -17,6 +17,7 @@ Els motius entre els quals trien els professors en posar un strike es configuren
 - Cada motiu té un **Nom** (traduïble) i una **Seqüència** (arrossega per reordenar — el primer actiu de la llista és el motiu preseleccionat als dos diàlegs de strike: passar llista i **Nou strike**).
 - Fes servir l'acció estàndard **Arxivar** (menú ⚙ al formulari, o selecciona files a la llista i fes servir el mateix menú) per retirar un motiu sense esborrar-lo — els strikes existents el continuen referenciant correctament. Els motius arxivats queden amagats per defecte; fes servir **Filtres → Arxivat** a la llista per tornar-los a veure, o per desarxivar-ne un.
 - El motiu inicial "Other / General" (`ems.strike_reason_other`) és el primer de la llista, així que és el que es preselecciona per defecte — mantén-lo actiu i al capdamunt si no vols un altre motiu per defecte.
+- **Avís immediat a la família**: activa-ho en un motiu els strikes del qual han d'arribar sempre i de seguida a la família, sigui quin sigui el que digui l'opció de [Configurar la notificació a la família](#configurar-la-notificació-a-la-família). El motiu *Ús inadequat d'un dispositiu mòbil o equip electrònic* ja ve amb l'opció activada. La regla habitual sobre qui es pot avisar continua vigent (la família d'un menor, o d'un alumne major d'edat que hagi autoritzat compartir).
 
 ---
 
@@ -40,7 +41,7 @@ El mateix bloc "Strikes Settings" també té l'opció **Avís de possible duplic
 
 ## Assignar el rol de Convivència
 
-Els coordinadors de convivència s'assignen com qualsevol altre rol, a **Comunitat → Configuració → Professorat → Rols**, afegint un empleat al rol "Coexistence coordinator". A diferència de la majoria de rols de coordinació, aquest no es limita a una sola persona — assigna'n un per cada branca de cap d'estudis / cap d'estudis adjunt/a segons calgui, ja que els correus d'escalat s'envien al coordinador que comparteixi la branca del professor que ha posat el strike. Consulta el manual [Rols de professorat i nivells de permisos](teacher-roles.md) per al flux general d'assignació de rols.
+Els coordinadors de convivència s'assignen com qualsevol altre rol, a **Comunitat → Configuració → Professorat → Rols**, afegint un empleat al rol "Coexistence coordinator". A diferència de la majoria de rols de coordinació, aquest no es limita a una sola persona — assigna'n un per cada branca de cap d'estudis / cap d'estudis adjunt/a segons calgui, ja que els correus d'escalat s'envien al coordinador de la branca de l'alumne: el que depèn del cap d'estudis del departament que gestiona el grup de l'alumne (indicat a cada estudi, al camp **Gestionat pel departament**), o del cap d'estudis del tutor quan cap departament no el gestiona. Si cap dels dos camins no porta a cap coordinador, el reben tots els coordinadors. Consulta el manual [Rols de professorat i nivells de permisos](teacher-roles.md) per al flux general d'assignació de rols.
 
 ---
 

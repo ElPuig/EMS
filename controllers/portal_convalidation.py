@@ -52,7 +52,6 @@ class EmsPortalConvalidationController(CustomerPortal):
             'can_request': bool(student),
             # A minor reading his own page: why he cannot file a request himself.
             'minor_without_family': not student and not viewed.is_adult and not viewed._ems_family_contacts(),
-            'students': partner.get_portal_students(),
             'viewing_as_family': viewed != partner,
             'period_open': company._ems_convalidation_period_open(),
             'period_next_change': company._ems_convalidation_period_next_change(),
@@ -61,6 +60,8 @@ class EmsPortalConvalidationController(CustomerPortal):
             'study': study,
             'requestable_subjects': Convalidation._ems_portal_requestable_subjects(student, study)
             if study else request.env['ems.subject'],
+            # Issue #1035: tells "nothing left to request" from "enrolled in nothing convalidable".
+            'has_enrolled_subjects': bool(Convalidation._ems_enrolled_subjects(student, study)),
             'convalidations': convalidations,
             'attendance_notice': company._ems_convalidation_attendance_notice(),
             'basis_options': selections['basis']['selection'],

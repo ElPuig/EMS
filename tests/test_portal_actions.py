@@ -71,9 +71,11 @@ class TestPortalActions(HttpCase):
         return self.url_open(url=url, data=payload, files=files)
 
     def test_select_student(self):
+        """A student has no child to choose: the route answers and stores nothing (only a family
+        does, issue #1036, TestPortalSelectedStudent)."""
         response = self._post('/my/select-student/%d' % self.student.id)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.student.selected_student_id, self.student)
+        self.assertFalse(self.student.selected_student_id)
 
     def test_enrollment_authorize(self):
         response = self._post(

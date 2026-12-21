@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.56.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.58.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -156,6 +156,7 @@
             'views/community/contact/update_wizard.xml',            
             'views/community/contact/portal_access_wizard.xml',
             'views/community/contact/google_credentials_download.xml',
+            'views/community/contact/google_deactivation_postpone_wizard.xml',
             'views/community/contact/student_card_print.xml',
             'views/community/contact/native_action_bindings.xml',
             'views/community/contact/exit_wizards.xml',
@@ -485,6 +486,7 @@
         'mails/communications/communication.xml',        
         'mails/attendance/attendance_issue_status.xml',
         'mails/attendance/attendance_issue_rectification.xml',
+        'mails/attendance/phone_not_stored.xml',
         'mails/coexistence/strike_notification.xml',
         'mails/coexistence/strike_escalation.xml',
         'mails/enrollment/enrollment_send.xml',
@@ -538,6 +540,7 @@
         'data/main/ir.cron-preenrollment_period.csv',
         'data/main/ir.cron-ex_officio_withdrawal.csv',
         'data/main/ir.cron-student_walkout.csv',
+        'data/main/ir.cron-grade_claim.csv',
         'data/main/product.category.csv',
         'data/main/ems.strike.reason.csv',
         'data/main/ems.convalidation.info_reason.csv',
@@ -622,6 +625,7 @@
         'data/custom/res.partner.csv',
         'data/custom/crm.team.csv',
         'data/custom/ems.authorization.template.csv',
+        'data/custom/ems.authorization.template-phone.csv',
         'data/custom/ir.sequence-enrollment_number.csv',
         'data/custom/erasmus/ems.erasmus.project.csv',
         'data/custom/erasmus/ems.erasmus.support.rate.csv',
@@ -713,6 +717,8 @@
             # sign_oca 18.0 ships an Odoo 16-style tour (odoo.define + require("web_tour.tour")) that
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
+            'ems/static/tests/server_action_confirmation.js',
+            'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',

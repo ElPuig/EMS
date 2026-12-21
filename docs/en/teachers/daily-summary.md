@@ -36,11 +36,11 @@ Urgent matters (for example, a guard duty for today) still arrive straight away.
 
 Only the sections with something in them are shown:
 
-- **Pending tasks:** the tasks in your activities tray (🕒) due today or overdue, grouped by type (for example, *Review convalidation request*). For each task, a link that opens it in EMS, its description and its due date; overdue ones are marked in brackets. If a type has more than 20 tasks, the 20 due soonest are shown, plus how many more there are.
+- **Pending tasks:** the tasks in your activities tray (🕒) due today or overdue. The **overdue** ones come first, in a red box, each with the date it was due and how many days late it is; then the ones **due today**. In each block they are grouped by type (for example, *Review convalidation request*), with a link that opens each task in EMS and its description. If a type has more than 20 tasks, the 20 due soonest are shown, plus how many more there are. The **My Activities** link opens all your tasks, where you can [postpone](#postponing-a-task) them.
 - **Your students' attendance issues** (tutors only): absences, delays, etc. recorded since the previous summary, by day and student. See [Your Students' Attendance Issues Report](../tutors/attendance-issues-report.md).
 - **For your information:** notices that ask nothing of you, grouped by the student, the agreement or the Erasmus+ call they are about. For example, that a student of yours has an [expected withdrawal](../tutors/withdrawal-expected.md) and no longer appears in your roll-calls, that they won't attend a subject of yours while their convalidation request is resolved, or that some of their subjects have been convalidated. Also, for the [agreements](../quality/actions.md) you are responsible for: that you have a new one, each follow-up entry someone else adds, and those agreed and done in the meeting itself. And that an [Erasmus+ staff call](erasmus-staff-call.md) you can apply to is open, or is about to close and you have not applied.
 
-The subject line sums it up, for example *EMS: daily summary (pending tasks: 3, notices: 1)*.
+The subject line sums it up, for example *EMS: daily summary (pending tasks: 3, 1 overdue, notices: 1)*. The **Open in EMS** button, at the end, opens EMS.
 
 ---
 

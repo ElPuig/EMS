@@ -379,11 +379,14 @@ class EmsMinute(models.Model):
                 continue
             start, end = minute._ems_room_span()
             # Who the meeting's reservation is made for: its creator, or whoever is creating it.
-            owner = minute._origin.create_uid or self.env.user
+            owners = minute._origin.create_uid or self.env.user
+            # An evaluation board is also dated by the Head of Studies, over their own reservation.
+            if minute.grade_round:
+                owners |= self.env.user
             holders = {holder['reservation_id']: holder for holder in minute.space_id._get_space_busy(
                 start, end, exclude_reservations=minute._origin.space_reservation_ids) if holder['reservation_id']}
             own = Reservation.browse(holders).sudo().filtered(
-                lambda reservation: reservation.user_id == owner and not reservation.minute_id)
+                lambda reservation: reservation.user_id in owners and not reservation.minute_id)
             if not own:
                 continue
             minute.absorbable_reservation_ids = own.sudo(False)
@@ -932,14 +935,14 @@ class EmsMinute(models.Model):
             'convener_name': self._ems_convener().name,
         }
 
-    def _ems_meeting_mail(self, template, subject, values, email_to, pdf=None, staff=True, linked=True):
+    def _ems_meeting_mail_vals(self, template, subject, values, staff=True, linked=True):
         """A message about the meeting from whoever sends it (the call, the draft), rendered from
         `template` inside the meetings card layout, with a button to the minute for the `staff`
-        (a guest from outside EMS cannot open it); `pdf`, the minute's PDF to attach for a guest. Not
-        `linked` for a minute about to be deleted: no button, and the message outlives it."""
+        (a guest from outside EMS cannot open it). Not `linked` for a minute about to be deleted: no
+        button, and the message outlives it. Everything but who it goes to."""
         qweb = self.env['ir.qweb']
         body = qweb._render(template, values, minimal_qcontext=True)
-        vals = {
+        return {
             'subject': subject,
             'body_html': qweb._render(MAIL_LAYOUT, {
                 'body': body,
@@ -949,35 +952,41 @@ class EmsMinute(models.Model):
             }, minimal_qcontext=True),
             'email_from': self.env.user.email_formatted or self.env.company.email_formatted,
             'reply_to': self.env.user.email_formatted or self.env.company.email_formatted,
-            'email_to': email_to,
             'model': linked and self._name,
             'res_id': linked and self.id,
             'auto_delete': False,
         }
-        if pdf:
-            vals['attachment_ids'] = [(0, 0, {
-                'name': f"{self.code or self.name}.pdf", 'raw': pdf, 'mimetype': 'application/pdf',
-                'res_model': self._name, 'res_id': self.id,
-            })]
-        return self.env['mail.mail'].sudo().create(vals)
 
     def _ems_mail_people(self, template, subject, values, staff, guests, guest_values=None, guest_pdf=None, linked=True):
-        """Email a message about the meeting (the call, the draft, the approved minute): one message
-        to the `staff`, with every address in it, and one to each of the `guests` from outside EMS,
-        with `guest_values` over `values` (leaving out what they cannot open) and the PDF that
-        `guest_pdf` gives attached, rendered only if there is a guest. Not `linked`, they are left in
-        the mail queue and outlive the minute. Returns how many people."""
-        mails = self.env['mail.mail'].sudo()
+        """Email a message about the meeting (the call, the draft, the approved minute), one to each
+        person, as EMS's other mass emails do (strikes, notices): one message to many was refused by
+        the outgoing server past 50 recipients (issue #1009). The `staff` get it with a button to the
+        minute; the `guests` from outside EMS with `guest_values` over `values` (leaving out what
+        they cannot open) and the PDF that `guest_pdf` gives attached, rendered only if there is a
+        guest. Each body is rendered once for all. They are queued and Odoo's mail queue sends them in
+        the background straight away, so nobody waits on the screen for a hundred emails to leave;
+        one that fails stays in Settings > Technical > Emails. Not `linked`, they outlive the minute.
+        Returns how many people."""
+        vals_list = []
         if staff:
-            mails |= self._ems_meeting_mail(template, subject, values, ", ".join(staff.mapped('work_email')), linked=linked)
-        pdf = guest_pdf() if guests and guest_pdf else None
-        for guest in guests:
-            mails |= self._ems_meeting_mail(template, subject, {**values, **(guest_values or {})},
-                                            formataddr((f"{guest.name} {guest.surname}", guest.email)), pdf,
-                                            staff=False, linked=linked)
-        if linked:
-            mails.send()
-        return len(staff) + len(guests)
+            staff_vals = self._ems_meeting_mail_vals(template, subject, values, linked=linked)
+            vals_list += [{**staff_vals, 'email_to': email} for email in staff.mapped('work_email')]
+        if guests:
+            guest_vals = self._ems_meeting_mail_vals(template, subject, {**values, **(guest_values or {})},
+                                                     staff=False, linked=linked)
+            pdf = guest_pdf() if guest_pdf else None
+            for guest in guests:
+                vals = {**guest_vals, 'email_to': formataddr((f"{guest.name} {guest.surname}", guest.email))}
+                if pdf:
+                    vals['attachment_ids'] = [(0, 0, {
+                        'name': f"{self.code or self.name}.pdf", 'raw': pdf, 'mimetype': 'application/pdf',
+                        'res_model': self._name, 'res_id': self.id,
+                    })]
+                vals_list.append(vals)
+        mails = self.env['mail.mail'].sudo().create(vals_list)
+        # The queue's own cron runs hourly: wake it up now.
+        self.env.ref('mail.ir_cron_mail_scheduler_action').sudo()._trigger()
+        return len(mails)
 
     def _ems_convener(self):
         """Who calls the meeting: whoever is to approve its minute, which by default is the person

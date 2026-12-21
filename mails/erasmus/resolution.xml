@@ -18,7 +18,7 @@
                 <![CDATA[
                     <div style="font-family: Arial, sans-serif; font-size: 14px;">
                         <t t-set="call" t-value="object.resolution_id.call_id"/>
-                        <t t-set="claims_deadline" t-value="call.claims_deadline or object.resolution_id.group_mobility_id.claims_deadline"/>
+                        <t t-set="claims_deadline" t-value="object._ems_claims_deadline()"/>
                         <p>Hello <t t-out="object.partner_id.name"/>,</p>
                         <p>
                             A new list has been published: <strong t-out="object.resolution_id.name"/>.
@@ -39,7 +39,8 @@
                                 Position <strong t-out="object.rank"/>, <strong t-out="object._ems_format_score()"/> points.
                             </p>
                             <p t-elif="object.group_registration_id">
-                                Position <strong t-out="object.rank"/>, record average <strong t-out="object._ems_format_score()"/>.
+                                Position <strong t-out="object.rank"/>,
+                                <t t-if="object.resolution_id.group_mobility_id.rank_by_score">score</t><t t-else="">average</t> <strong t-out="object._ems_format_score()"/>.
                             </p>
                             <p t-else="">
                                 Modality <strong t-out="object.modality_id.name"/>: position <strong t-out="object.rank"/>,
@@ -49,10 +50,6 @@
                                 <p t-if="object.result == 'selected'">With this provisional result you would get a place.</p>
                                 <p t-elif="object.result == 'reserve'">With this provisional result you would be on the reserve list.</p>
                                 <p t-else="">With this provisional result you do not reach the minimum score.</p>
-                                <p>
-                                    If you disagree, you can claim from the Erasmus+ page of the EMS portal
-                                    <t t-if="claims_deadline">until <strong t-out="object.env['ems.erasmus.call']._ems_local_format(claims_deadline)"/></t>.
-                                </p>
                             </t>
                             <t t-else="">
                                 <p t-if="object.application_id.state == 'accepted'">
@@ -85,6 +82,9 @@
                                 <p t-else="">You have not been selected: you do not reach the minimum score.</p>
                             </t>
                         </t>
+                        <p t-if="claims_deadline">
+                            If you disagree, you can claim <t t-out="object._ems_mail_place()"/> until <strong t-out="object.env['ems.erasmus.call']._ems_local_format(claims_deadline)"/>.
+                        </p>
                         <p t-if="object.resolution_id.kind in ('definitive', 'rectification')" t-out="object.resolution_id._ems_appeal_notice()"/>
                         <p t-if="object.result in ('excluded', 'admitted')">
                             You can see the published list <t t-out="object._ems_mail_place()"/>:

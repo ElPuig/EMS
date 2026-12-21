@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import {
     clickGradeMatrixCell, editGradeMatrixCell, pressInGradeMatrixCell, typeInGradeMatrixCell,
-    openEvaluationSubject, typedWhileSavingSteps,
+    openEvaluationSubject, studentLinkSteps, typedWhileSavingSteps,
 } from "@ems/../tests/tours/grade_matrix_helpers";
 
 // A cell that does not open its edit box.
@@ -431,5 +431,22 @@ registry.category("web_tour.tours").add("ems_grade_matrix_keyboard", {
             trigger: ".o_grade_autosave[data-state='saved'], .o_grade_autosave[data-state='idle']",
             content: "Applied",
         },
+    ],
+});
+
+// Issue #1012: in the teacher's grid too, the student's photo and name open their form in EMS.
+registry.category("web_tour.tours").add("ems_grade_matrix_student_link", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        ...openSeededSession,
+        {
+            trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_last .o_grade_student_link:contains('Alpha')",
+            content: "The surname links to the form too",
+        },
+        ...studentLinkSteps(
+            ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_first .o_grade_student_link", ".o_grade_matrix_avatar",
+            ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_c_last:contains('Alpha')", "Alpha",
+        ),
     ],
 });

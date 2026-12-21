@@ -6,7 +6,7 @@ import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_
 
 // Covers the two-stage leaving lifecycle (#388) as it is rendered on the student form
 // (views/community/contact/form.xml): the scheduled-deactivation banner with its
-// "Cancel scheduled deactivation" button, and - once the account is suspended - the
+// "Postpone deactivation" wizard (#1013), and - once the account is suspended - the
 // scheduled-deletion banner with its confirm-guarded "Delete Google account" button.
 // Both are driven by date fields rather than google_ws_state, so an arch/modifier
 // mistake here would never show up in the state tests; only a real render catches it.
@@ -41,14 +41,27 @@ registry.category("web_tour.tours").add("ems_student_google_workspace_lifecycle"
             trigger: ".o_form_view:not(:has(.alert-danger))",
             content: "No deletion is scheduled yet: the account is still active",
         },
-        ...clickAction("action_cancel_scheduled_deactivation", "Call off the scheduled deactivation"),
+        ...clickAction("action_postpone_google_deactivation", "Postpone the scheduled deactivation"),
         {
-            trigger: ".o_form_view:not(:has(.alert-warning:contains('scheduled to be deactivated')))",
-            content: "The banner is gone: the account is kept",
+            trigger: ".modal .o_field_widget[name='new_date'] input",
+            content: "A later date is proposed (the grace period again)",
+        },
+        {
+            trigger: ".modal-footer button[name='action_confirm']",
+            content: "Postpone it",
+            run: "click",
+        },
+        {
+            trigger: ".o-mail-Message:contains('postponed')",
+            content: "The chatter records the postponement",
+        },
+        {
+            trigger: ".alert-warning:contains('scheduled to be deactivated')",
+            content: "Still scheduled, only later: an account is never kept for good",
         },
         ...checkActions(
-            { offered: ["action_suspend_google_account"], notOffered: ["action_cancel_scheduled_deactivation"] },
-            "Nothing left to call off: only the active account's own actions are offered",
+            { offered: ["action_postpone_google_deactivation", "action_suspend_google_account"] },
+            "It can be postponed again",
         ),
         {
             trigger: ".o_breadcrumb a",

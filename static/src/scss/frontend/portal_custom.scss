@@ -89,6 +89,20 @@ header nav.navbar .ems-custom-navbar .nav-link.active {
     border-bottom: 4px solid #e88a1a !important; /* Franja inferior naranja gruesa */
 }
 
+/* Child selector (issue #1037): a pill at the right of the header, a long name truncated. */
+header nav.navbar .ems-portal-student-selector > .nav-link {
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50rem;
+    padding: 0.25rem 0.75rem;
+    max-width: 16rem;
+}
+
+@media (max-width: 991.98px) {
+    header nav.navbar .ems-portal-student-selector > .nav-link {
+        max-width: 9rem;
+    }
+}
+
 /* 7. BURBUJAS DE COMUNICACIONES - Colores corporativos */
 
 /* Mensajes del alumno/familia - Burdeos */

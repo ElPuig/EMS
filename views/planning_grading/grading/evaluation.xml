@@ -20,6 +20,17 @@
             </field>
         </record>
 
+        <!-- Issue #1020. List only: an evaluation's screen is a client action, not a form. -->
+        <record model="ir.actions.server" id="action_grade_evaluation_modify_selected">
+            <field name="name">Modify evaluation</field>
+            <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
+            <field name="binding_model_id" ref="ems.model_ems_grade_evaluation"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(6, 0, [ref('ems.group_head_of_studies'), ref('ems.group_academic_admin')])]"/>
+            <field name="state">code</field>
+            <field name="code">action = records.action_modify_selected()</field>
+        </record>
+
         <record model="ir.ui.view" id="view_grade_evaluation_search">
             <field name="name">ems.grade_evaluation.search</field>
             <field name="model">ems.grade_evaluation</field>

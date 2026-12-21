@@ -37,6 +37,8 @@ Cada paso te da una **tarea** el día que toca, que ves en tu resumen diario.
 
 Navega a: **Gestión académica → Bajas de oficio**. Ves los expedientes de tu alumnado, el paso en que está cada uno y cuándo acaba el plazo siguiente.
 
+La lista se abre con **Pendiente de mí**: los expedientes donde tienes una tarea pendiente. Quita ese filtro para ver el resto (el filtro **Abierta** deja solo los que siguen en curso). La columna **Estado** dice de quién es el turno mientras el expediente está en proceso (por ejemplo, *En proceso: Secretaría*), y el plazo siguiente se pone en rojo cuando ya ha pasado. Dentro del expediente, el mismo estado sale al lado de los pasos de arriba.
+
 ![La lista de bajas de oficio](../../assets/tutors/baixa-ofici-01-llista.png)
 
 ---
@@ -89,7 +91,7 @@ Cuando aceptas tu paso, el expediente pasa al responsable siguiente (Convivencia
 
 Si el alumno pide la baja voluntaria o es expulsado, el expediente se cierra solo.
 
-Cuando Secretaría ha tramitado la baja, el alumno ya no tiene grupo, pero el expediente sigue siendo tuyo (y del jefe de departamento o de seminario, del jefe de estudios y de la dirección que tienes por encima) el resto de ese curso: conserva el tutor que el alumno tenía al marcharse. La lista solo muestra al principio los expedientes abiertos; quita el filtro **Abierta** para ver uno cerrado. A partir del curso siguiente solo lo ven Secretaría, Convivencia, Orientación, la dirección, el jefe de estudios y los administradores.
+Cuando Secretaría ha tramitado la baja, el alumno ya no tiene grupo, pero el expediente sigue siendo tuyo (y del jefe de departamento o de seminario, del jefe de estudios y de la dirección que tienes por encima) el resto de ese curso: conserva el tutor que el alumno tenía al marcharse. Para ver uno cerrado, quita los filtros de la lista. A partir del curso siguiente solo lo ven Secretaría, Convivencia, Orientación, la dirección, el jefe de estudios y los administradores.
 
 ## Vídeos
 

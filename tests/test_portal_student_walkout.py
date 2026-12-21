@@ -31,7 +31,7 @@ class TestPortalStudentWalkout(HttpCase):
     def test_delegate_sees_the_card_and_calls_a_walkout(self):
         self._login(self.delegate)
         home = self.url_open('/my/home').text
-        self.assertIn('href="/my/vagues" class="nav-link"', home)
+        self.assertRegex(home, r'href="/my/vagues"[^>]*class="(?:nav-link|dropdown-item)\b')
         self.assertIn('/my/vagues/nova', self.url_open('/my/vagues').text)
         form = self.url_open('/my/vagues/nova')
         self.assertEqual(form.status_code, 200)
@@ -170,9 +170,11 @@ class TestPortalStudentWalkout(HttpCase):
         walkout._ems_portal_join(self.classmate, True)
         line = walkout.line_ids.filtered(lambda line: line.student_id == self.classmate)
         self.authenticate(self.family_user.login, self.family_user.login)
+        # The portal shows the selected child only (issue #1036): the one that joins the walkout.
+        self.family_user.partner_id._ems_portal_select_student(self.classmate.id)
         home = self.url_open('/my/home').text
         self.assertIn('o_ems_walkout_ratify_banner', home)
-        self.assertIn('href="/my/vagues" class="nav-link"', home)
+        self.assertRegex(home, r'href="/my/vagues"[^>]*class="(?:nav-link|dropdown-item)\b')
         page = self.url_open('/my/vagues').text
         self.assertIn('o_ems_walkout_ratify', page)
         self.assertIn(f'<strong>{self.classmate.name}</strong>', page)
@@ -214,7 +216,7 @@ class TestPortalStudentWalkout(HttpCase):
         """The student's own portal: the walkouts entry and the proposal form (a delegate or
         sub-delegate), never a family's ratification page."""
         home = self.url_open('/my/home').text
-        self.assertIn('href="/my/vagues" class="nav-link"', home)
+        self.assertRegex(home, r'href="/my/vagues"[^>]*class="(?:nav-link|dropdown-item)\b')
         self.assertNotIn('o_ems_walkout_ratify_banner', home)
         self.assertIn('/my/vagues/nova', self.url_open('/my/vagues').text)
         self.assertEqual(self.url_open('/my/vagues/nova').status_code, 200)

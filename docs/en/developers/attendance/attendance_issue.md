@@ -116,6 +116,26 @@ list the whole course again.
 
 ---
 
+## Phone-not-stored issues
+
+Issue #463. When a teacher marks a student's phone as *not stored* (see [student_phone_check.md](student_phone_check.md)), the tutor, the student and the family are told through this same pipeline, so the delay, the cancellation and the rectification behave exactly as for an absence.
+
+`ems.attendance_issue_status` gets `issue_kind` (`attendance` by default, or `phone`). A phone issue has **no `attendance_status_id`** (a student can be present and not have stored the phone), the same way `not_expected_reason` already allows an issue without a status (#844). It stays anchored to the roll-call line where the phone was marked, because the model requires one.
+
+**One line, two kinds of issue.** The pipeline looked an issue up by the line alone (`get_issue_status()`, the "already exists" test in `_get_or_create_issue_status()` and the `must_rectify` search), so a student with a severe delay *and* a phone not stored on the same line would have had one issue swallow the other. Every one of those lookups now also filters by `issue_kind`, and rectifying a phone issue never marks an attendance issue as rectified, nor the other way round.
+
+| Piece | Phone issue |
+|-------|-------------|
+| Recipients (`send_to`) | Built like an attendance issue's: the student's email plus the family's when the student is a minor or has `auth_share`. One shared builder, not a copy (`collect_issue_status_data()` is split so both kinds use it) |
+| Student / family emails | `mail_phone_not_stored_student`, `mail_phone_not_stored_family` (chosen by `issue_kind` in `send_notification()`) |
+| Correction | `mail_phone_not_stored_rectification`: says the phone is now recorded as stored. Sent only if the first email already went out; before that the issue is deleted and its queued job cancelled by `unlink()` |
+| Tutor's summary | Its own line ("phone not stored in the closet"). `_tutor_report_key()` includes `issue_kind`, so a phone issue is never joined to consecutive classes of an attendance issue, the phone issues are sorted after the attendance ones so they never cut a run of consecutive classes, and `_tutor_report_whole_day()` returns nothing for a day that has one (a day with a phone issue is listed line by line, never as "whole-day absent") |
+| Daily issues list | Same list and views; the kind shows in the status column |
+
+A phone issue is never created for a student with `auth_phone`, nor for an absent one (checked in `ems.student_phone_check.set_state()`).
+
+---
+
 ## Two real bugs found and fixed in this pass
 
 Both were only ever exercised by `with_delay()`'s queued job actually running — since

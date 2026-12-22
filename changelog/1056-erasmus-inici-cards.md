@@ -30,7 +30,7 @@
 ## Erasmus+ cards and "Home" (issue #1056):
 
 - `steps_card_html` and `card_group` on the steps mixin; `ems_step_key` and `ems_undated` on `mail.activity`.
-- Migration `18.0.0.58.4`: writes the step on the existing tasks, takes the invented date off the ones without a deadline and drops the old translations of the renamed texts.
+- Migration `18.0.0.59.0`: writes the step on the existing tasks, takes the invented date off the ones without a deadline and drops the old translations of the renamed texts.
 - `mail.activity.mixin.activity_schedule` marks an Erasmus+ task scheduled without a deadline (`ems_undated`).
 - The file viewer's tour waits for the file to be on screen: it closed the viewer before the browser asked for it.
 

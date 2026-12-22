@@ -35,7 +35,7 @@
 
 ## Migration (issue #1048):
 
-- `migrations/18.0.0.58.2/pre-migrate.py` drops the old Catalan and Spanish translations of four renamed texts so the new ones load (production does not overwrite translations). Fold it into the release version's folder if that one is lower.
+- `migrations/18.0.0.59.0/pre-migrate.py` drops the old Catalan and Spanish translations of four renamed texts so the new ones load (production does not overwrite translations).
 
 # Related with
 

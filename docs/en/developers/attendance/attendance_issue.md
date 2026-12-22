@@ -78,7 +78,7 @@ whose issues the record rules keep to the tutor's chain. Cost, measured on the d
 cold, 18 ms and 17 queries warm; queuing every status of the day, as before, took 268 ms and 395
 queries cold.
 
-**Upgrade:** `migrations/18.0.0.58.1/post-migrate.py` sets `family_notified` on every status with
+**Upgrade:** `migrations/18.0.0.59.0/post-migrate.py` sets `family_notified` on every status with
 recipients whose job finished (`done`) or whose job is gone and that is older than the removal
 interval (a job only disappears once finished). A status with recipients and no job that is newer
 than that was never queued (the withdrawal case above) and stays unset.

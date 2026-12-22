@@ -302,7 +302,7 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         by_hand.automated = False
         given = survey | claim
         given.write({'date_deadline': self._today() - timedelta(days=2), 'ems_undated': False})
-        path = file_path('ems/migrations/18.0.0.58.4/post-migrate.py')
+        path = file_path('ems/migrations/18.0.0.59.0/post-migrate.py')
         spec = importlib.util.spec_from_file_location('ems_migration_58_4', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)

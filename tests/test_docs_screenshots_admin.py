@@ -653,3 +653,29 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             self._form_url('hr.employee', employee), '.o_notebook', 'admin-google-groups-employee.png',
             login='doc_shot_admin', wait_for=tab, click=tab,
             wait_after=".o_field_widget[name='google_ws_group_ids'] .o_tag", max_height=420)
+
+    def test_capture_backups(self):
+        Backup = self.env['ems.db_backup'].sudo()
+        Backup.search([])._forget()  # this box's own backups never appear in a manual
+        company = self.env.company
+        company.write({'backup_encrypt': True, 'backup_mode': 'local', 'backup_mode_target': False})
+        base = {'state': 'done', 'storage': 'local', 'user_id': self.admin_user.id}
+        Backup.create([
+            dict(base, file_name='ems_v18.0.0.59.0_2026-12-21_09-00-00.zip.gpg', file_size=412 * 1048576,
+                 backup_date='2026-12-21 08:00:00', version='18.0.0.59.0', backup_format='zip'),
+            dict(base, file_name='ems_v18.0.0.59.0_2026-12-20_22-00-00.dump.gpg', file_size=96 * 1048576,
+                 backup_date='2026-12-20 21:00:00', version='18.0.0.59.0', backup_format='dump'),
+            dict(base, file_name='ems_v18.0.0.58.0_2026-12-18_07-30-00.zip.gpg', file_size=398 * 1048576,
+                 backup_date='2026-12-18 06:30:00', version='18.0.0.58.0', backup_format='zip',
+                 origin='deploy', user_id=False),
+        ])
+        self._capture(
+            '/odoo/action-ems.action_ems_db_backup', '.o_list_table', 'admin-backups-list.png',
+            login='doc_shot_admin', wait_for='.o_data_row')
+        self._capture(
+            '/odoo/action-base_setup.action_general_configuration',
+            '.o_settings_container:has(#backup_mode)', 'admin-backups-settings.png',
+            login='doc_shot_admin', wait_for='a.tab[data-key="ems"]',
+            run=['document.querySelector(\'a.tab[data-key="ems"]\').click()',
+                 "document.querySelector('#backup_mode').scrollIntoView({block: 'start'})"],
+            wait_after=['#backup_mode', '#backup_rotation'], beyond_viewport=False)

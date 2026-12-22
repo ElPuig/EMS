@@ -23,6 +23,8 @@ Navegueu a: **Configuració → Gestió EMS → Configuració de les còpies de 
 3. **On es guarden les còpies**: **En aquest servidor** (per defecte) o **A Drive**.
 4. **Rotació de les còpies**: vegeu més avall.
 
+![Configuració de les còpies](../../assets/admin/admin-backups-settings.png)
+
 ### Guardar-les a Drive
 
 1. Trieu **A Drive**: apareix l'ajust **Carpeta de còpies de seguretat a Drive** (cal tenir activada la integració de Google Workspace). Ompliu-lo (una carpeta d'una unitat compartida amb accés restringit, amb el compte de servei de la integració de Google Workspace com a **Gestor de contingut**; vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
@@ -44,15 +46,17 @@ Navegueu a: **Configuració → Còpies de seguretat**
    - **pg_dump: només la base de dades**: més lleugera i ràpida; no té documents ni fotos.
 3. Premeu **Inicia la còpia** (desar el formulari fa el mateix): la còpia s'inicia a l'instant, no hi ha esborrany.
 
-La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En curs** a **Feta**, o **Fallida** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
+La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En procés** a **Fet**, o **Fallat** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
 
 ---
 
 ## La llista
 
-En obrir **Configuració → Còpies de seguretat** la llista s'actualitza amb Drive (quan és allà on es guarden). Cada línia mostra la data, l'origen (**Configuració**, **Desplegament** o **Trobada a Drive**, per a un fitxer que algú ha posat a la carpeta), la versió de l'EMS, qui l'ha demanada, el format, la mida i on es guarda.
+En obrir **Configuració → Còpies de seguretat** la llista s'actualitza amb Drive (quan és allà on es guarden). Cada línia mostra la data, l'origen (**Ajustos**, **Desplegament** o **Trobada a Drive**, per a un fitxer que algú ha posat a la carpeta), la versió de l'EMS, qui l'ha demanada, el format, la mida i on es guarda.
 
-- **Descarregar**: obriu la còpia i premeu **Accions → Descarrega**. El fitxer acaba en `.gpg`: qui tingui la clau privada l'obre amb `gpg --decrypt <fitxer>.gpg > <fitxer>`. Es pot descarregar tantes vegades com calgui mentre existeixi.
+![Llista de còpies](../../assets/admin/admin-backups-list.png)
+
+- **Descarregar**: obriu la còpia i premeu **Accions → Descarregar**. Si la còpia està xifrada, el fitxer acaba en `.gpg`: qui tingui la clau privada l'obre amb `gpg --decrypt <fitxer>.gpg > <fitxer>`. Es pot descarregar tantes vegades com calgui mentre existeixi.
 - **Esborrar**: seleccioneu-la a la llista i esborreu-la. Se suprimeix del servidor, o va a la paperera de Drive (recuperable durant 30 dies).
 
 ---

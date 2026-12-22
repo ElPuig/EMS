@@ -23,6 +23,8 @@ Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguri
 3. **Dónde se guardan las copias**: **En este servidor** (por defecto) o **En Drive**.
 4. **Rotación de las copias**: ved más abajo.
 
+![Configuración de las copias](../../assets/admin/admin-backups-settings.png)
+
 ### Guardarlas en Drive
 
 1. Elegid **En Drive**: aparece el ajuste **Carpeta de copias de seguridad en Drive** (hace falta tener activada la integración de Google Workspace). Rellenadlo (una carpeta de una unidad compartida con acceso restringido, con la cuenta de servicio de la integración de Google Workspace como **Gestor de contenido**; ved [Carpeta de copias de seguridad en Drive](backup-drive.md)).
@@ -44,7 +46,7 @@ Navegad a: **Ajustes → Copias de seguridad**
    - **pg_dump: solo la base de datos**: más ligera y rápida; no tiene documentos ni fotos.
 3. Pulsad **Iniciar copia** (guardar el formulario hace lo mismo): la copia se inicia al instante, no hay borrador.
 
-La copia se ejecuta en segundo plano y puede tardar varios minutos: podéis salir de la página y volver. El estado pasa de **En curso** a **Hecha**, o **Fallida** con el motivo escrito en el formulario. Hacedla fuera del horario de clase si podéis: carga el servidor.
+La copia se ejecuta en segundo plano y puede tardar varios minutos: podéis salir de la página y volver. El estado pasa de **En proceso** a **Hecho**, o **Fallido** con el motivo escrito en el formulario. Hacedla fuera del horario de clase si podéis: carga el servidor.
 
 ---
 
@@ -52,7 +54,9 @@ La copia se ejecuta en segundo plano y puede tardar varios minutos: podéis sali
 
 Al abrir **Ajustes → Copias de seguridad** la lista se actualiza con Drive (cuando es allí donde se guardan). Cada línea muestra la fecha, el origen (**Ajustes**, **Despliegue** o **Encontrada en Drive**, para un fichero que alguien ha puesto en la carpeta), la versión de EMS, quién la pidió, el formato, el tamaño y dónde se guarda.
 
-- **Descargar**: abrid la copia y pulsad **Acciones → Descargar**. El fichero termina en `.gpg`: quien tenga la clave privada lo abre con `gpg --decrypt <fichero>.gpg > <fichero>`. Se puede descargar tantas veces como haga falta mientras exista.
+![Lista de copias](../../assets/admin/admin-backups-list.png)
+
+- **Descargar**: abrid la copia y pulsad **Acciones → Descargar**. Si la copia está cifrada, el fichero termina en `.gpg`: quien tenga la clave privada lo abre con `gpg --decrypt <fichero>.gpg > <fichero>`. Se puede descargar tantas veces como haga falta mientras exista.
 - **Borrar**: seleccionadla en la lista y borradla. Se elimina del servidor, o va a la papelera de Drive (recuperable durante 30 días).
 
 ---

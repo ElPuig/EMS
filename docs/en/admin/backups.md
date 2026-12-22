@@ -23,6 +23,8 @@ Navigate to: **Settings → EMS Management → Backups Settings**
 3. **Where backups are kept**: **On this server** (the default) or **In Drive**.
 4. **Backup rotation**: see below.
 
+![Backup settings](../../assets/admin/admin-backups-settings.png)
+
 ### Keeping them in Drive
 
 1. Choose **In Drive**: the **Backups folder in Drive** setting appears (it needs the Google Workspace integration enabled). Fill it in (a folder of a shared drive with restricted access, with the service account of the Google Workspace integration as **Content manager**; see [Backups folder in Drive](backup-drive.md)).
@@ -52,7 +54,9 @@ The backup runs in the background and can take several minutes: you can leave th
 
 Opening **Settings → Backups** brings the list up to date with Drive (when that is where they are kept). Each line shows the date, the origin (**Settings**, **Deploy**, or **Found in Drive** for a file somebody put in the folder), the EMS version, who asked for it, the format, the size and where it is kept.
 
-- **Download**: open the backup and click **Actions → Download**. The file ends in `.gpg`: whoever holds the private key opens it with `gpg --decrypt <file>.gpg > <file>`. It can be downloaded as many times as needed while it exists.
+![List of backups](../../assets/admin/admin-backups-list.png)
+
+- **Download**: open the backup and click **Actions → Download**. If the backup is encrypted, the file ends in `.gpg`: whoever holds the private key opens it with `gpg --decrypt <file>.gpg > <file>`. It can be downloaded as many times as needed while it exists.
 - **Delete**: select it in the list and delete it. It is removed from the server, or sent to Drive's bin (recoverable for 30 days).
 
 ---

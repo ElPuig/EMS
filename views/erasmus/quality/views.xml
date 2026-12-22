@@ -203,7 +203,7 @@
                                     <field name="score" widget="ems_blank_zero"/>
                                     <field name="is_low" column_invisible="1"/>
                                     <field name="improvement_state" string="Improvement"/>
-                                    <button name="action_open" type="object" string="Open it" class="btn-link"/>
+                                    <button name="get_formview_action" type="object" string="Open it" class="btn-link"/>
                                 </list>
                             </field>
                             <button name="action_open_surveys" type="object" class="btn-link px-0" string="See every survey"/>
@@ -220,7 +220,7 @@
                                     <field name="name"/>
                                     <field name="channel"/>
                                     <field name="url" widget="url" text="See it" invisible="not url"/>
-                                    <button name="action_open" type="object" string="Open it" class="btn-link"/>
+                                    <button name="get_formview_action" type="object" string="Open it" class="btn-link"/>
                                 </list>
                             </field>
                             <button name="action_open_diffusion" type="object" class="btn-link px-0" string="See every action"/>

@@ -46,7 +46,7 @@ Navegueu a: **Configuració → Còpies de seguretat**
    - **pg_dump: només la base de dades**: més lleugera i ràpida; no té documents ni fotos.
 3. Premeu **Inicia la còpia** (desar el formulari fa el mateix): la còpia s'inicia a l'instant, no hi ha esborrany.
 
-La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En procés** a **Fet**, o **Fallat** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
+La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En procés** a **Fet**, o **Ha fallat** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
 
 ---
 

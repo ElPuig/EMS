@@ -90,7 +90,7 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_team", {
             content: "The partners are in the Economy tab",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='partner_payment_ids'] .o_data_row:has(.text-bg-warning) button[name='action_open']",
+            trigger: ".o_form_view .o_field_widget[name='partner_payment_ids'] .o_data_row:has(.text-bg-warning) button[name='get_formview_action']",
             content: "Open the payment",
             run: "click",
         },

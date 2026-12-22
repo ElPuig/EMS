@@ -133,11 +133,6 @@ class EmsErasmusPartnerPayment(models.Model):
     def action_mark_unpaid(self):
         return _undo_wizard_action(self)
 
-    def action_open(self):
-        self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form'}
-
-
 class EmsErasmusProject(models.Model):
     """The partners of a project and its three cards (what is left for grants, of the support and in the
     account), with what each figure is made of."""

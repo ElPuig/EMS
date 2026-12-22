@@ -397,6 +397,14 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
                 self.assertRaises(UserError):
             self.env['ems.db_backup'].with_user(self.admin)._request_mode('local')
 
+    def test_the_place_cannot_be_written_without_moving_the_backups(self):
+        """Read-only on screen, so refused by RPC too, the administrator included."""
+        company = self.env.company.with_user(self.admin)
+        for values in ({'backup_mode': 'drive'}, {'backup_mode_target': 'drive'}, {'backup_drive_error': False}):
+            with self.assertRaises(UserError):
+                company.write(values)
+        self.assertEqual(self.env.company.backup_mode, 'local')
+
     def test_the_settings_screen_changes_the_place_through_the_move(self):
         Settings = self.env['res.config.settings'].with_user(self.admin)
         self.drive.down = True

@@ -109,7 +109,7 @@ class TestMeetingPresenceTour(HttpCase):
         """The meetings page, anonymous and in production (reader only), in English, at 10:00 in the
         company's time so a meeting three hours later is still today's."""
         self.env['ir.config_parameter'].sudo().set_param('ems.environment_type', 'production')
-        self.env.company.partner_id.lang = 'en_US'
+        self.env.company.ems_lang = 'en_US'  # nobody logs in: the page speaks the centre language
         shift_ems_clock(self)
         return fields.Datetime.now()
 

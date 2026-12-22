@@ -134,7 +134,7 @@ En la lista, la columna **Proyecto** muestra el proyecto de la factura o, si es 
 
 ## Gastos del proyecto
 
-La pestaña **Gastos del proyecto** del proyecto, junto a *Servicios pagados por el centro*, recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
+La pestaña **Gastos del proyecto** de la ficha del proyecto, junto a *Servicios pagados por el centro*, recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
 
 1. Haz clic en **Nuevo** y rellena el proyecto, el concepto, la categoría (*Apoyo organizativo*, que ya sale elegida, u *Otros gastos del proyecto*), la fecha y el importe. Opcionalmente, el proveedor, la movilidad a la que se refiere (solo el equipo Erasmus la puede elegir) y la factura o el justificante.
 2. El gasto cuenta como comprometido desde que se guarda, y Secretaría recibe una tarea para pagarlo. Pagarlo no lo vuelve a descontar.

@@ -441,6 +441,10 @@ class ems_company(models.Model):
                 rule.sudo().active = wanted
 
     def write(self, vals):
+        # Where the backups are kept only changes by moving them (ems.db_backup._request_mode), and
+        # what that move and Drive's test say is the server's to record.
+        if not self.env.su and {'backup_mode', 'backup_mode_target', 'backup_mode_error', 'backup_drive_error'} & set(vals):
+            raise UserError(_("Where the backups are kept is changed from Settings, which moves them first."))
         old_directors = {company: company.director_id for company in self}
         res = super().write(vals)
         if 'ems_hos_all_attendances' in vals:

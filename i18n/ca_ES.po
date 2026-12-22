@@ -4839,7 +4839,7 @@ msgstr "Extraordinària"
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice__state__failed model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__failed
 msgid "Failed"
-msgstr "Fallat"
+msgstr "Ha fallat"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_family_list model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__families model:ir.ui.menu,name:ems.menu_families
@@ -69184,3 +69184,9 @@ msgstr "minuts abans de l'inici"
 #: code:addons/ems/models/meetings/presence.py:0
 msgid "The kiosk is opened ahead of time from the meetings page."
 msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "Where the backups are kept is changed from Settings, which moves them first."
+msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer les trasllada."

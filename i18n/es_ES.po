@@ -69222,3 +69222,9 @@ msgstr "minutos antes del inicio"
 #: code:addons/ems/models/meetings/presence.py:0
 msgid "The kiosk is opened ahead of time from the meetings page."
 msgstr "El quiosco se abre por adelantado desde la página de reuniones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "Where the backups are kept is changed from Settings, which moves them first."
+msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."

@@ -6,7 +6,7 @@ Administrators take, list, download and delete backups of the database from **Se
 
 `ems.db_backup` is the catalogue: format, state (`pending` / `done` / `failed`), origin (`manual`, `deploy`, `drive`), date, EMS version, size, where it is kept (`storage`: `local`, `outbox`, `drive`), the Drive file id and the last error.
 
-Where finished backups live is one company setting (`res.company.backup_mode`): **local** (the `ems_backups` folder in Odoo's data dir, mode 0700) or **drive** (the backups folder of the shared drive). One place, never both, so list, download, rotation and delete always look at the same files and nothing has to be kept in sync. In drive mode the list is brought up to date from Drive when the menu opens (`action_open` → `_sync_drive`): files Drive has and the catalogue lacks (a deploy's, one put there by hand) are added, records whose file is gone are dropped.
+Where finished backups live is one company setting (`res.company.backup_mode`): **local** (the `ems_backups` folder in Odoo's data dir, mode 0700) or **drive** (the backups folder of the shared drive). One place, never both, so list, download, rotation and delete always look at the same files and nothing has to be kept in sync. In drive mode the list is brought up to date from Drive when the menu opens (`action_open` → `_sync_drive`): files Drive has and the catalogue lacks (a deploy's, one put there by hand) are added, records whose file is gone are dropped. `backup_mode`, its target and both error fields are only written by that move and by the Drive test: `res.company.write` refuses them to any user, the administrator included.
 
 ```mermaid
 flowchart TD

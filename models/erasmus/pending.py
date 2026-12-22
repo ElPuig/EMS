@@ -162,8 +162,7 @@ class EmsErasmusPending(models.AbstractModel):
             step_tasks = of_step(call, current)
             result['shown'] |= stale | step_tasks
             row = self._ems_path_row(call, steps, current, step_tasks, today, kind=call.audience,
-                                     name=_("Staff") if call.audience == 'staff' else _("Students"),
-                                     detail=self._ems_call_context(call))
+                                     name=call._ems_audience_name(), detail=call._ems_call_context())
             stages = self._ems_mobility_stages(call, by_call.get(call, []), today)
             if finished:
                 row = self._ems_mobilities_row(row, len(by_call[call]), stages)
@@ -171,7 +170,7 @@ class EmsErasmusPending(models.AbstractModel):
                 row['words'] = self._ems_scorers_words(current['key'], scorers[call], row['words'])
             count = call.application_count
             row.update(application_count=count,
-                       applications_text=self._ems_applications_text(count, call._ems_places()))
+                       applications_text=call._ems_applications_text(count, call._ems_places()))
             result['cards'].append(row)
             for step in steps:
                 # A reminder is no part of the row, but still something to do or to wait for (issue #1045).
@@ -203,23 +202,6 @@ class EmsErasmusPending(models.AbstractModel):
                 detail=_("%s places", group.student_places) if group.student_places else ''))
         result['groups'].sort(key=lambda row: (row['turn'] == 'waiting', self._ems_urgency(row)))
         return result
-
-    @api.model
-    def _ems_call_context(self, call):
-        """A card's second line: the kind of call and its course."""
-        course = call.course_id.name
-        if not course:
-            return call.name
-        return _("Mobilities %s", course) if call.audience == 'staff' else _("Internships %s", course)
-
-    @api.model
-    def _ems_applications_text(self, count, places):
-        """What follows a card's big number: "applications for 16 places"."""
-        if not places:
-            return _("application") if count == 1 else _("applications")
-        if places == 1:
-            return _("application for 1 place") if count == 1 else _("applications for 1 place")
-        return _("application for %s places", places) if count == 1 else _("applications for %s places", places)
 
     @api.model
     def _ems_scorers_words(self, step_key, count, words):

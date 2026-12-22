@@ -19,6 +19,7 @@ from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TEAM
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
+from .steps import PATH_READERS
 from .workflow import check_workflow_create, check_workflow_write
 
 # The centre's two Erasmus+ projects: CFGM goes on KA121-VET, CFGS on KA131-HED.
@@ -189,6 +190,15 @@ class EmsErasmusCall(models.Model):
                                                 compute='_compute_has_final_resolution')
     has_admission_list = fields.Boolean(string="Admission list published", compute='_compute_has_final_resolution')
     application_count = fields.Integer(string="Number of applications", compute='_compute_application_count')
+    # Issue #1065: what a call's card says on "Calls". Not stored: it depends on the current course and
+    # on the reader's language.
+    card_past = fields.Boolean(string="Of an earlier course", compute='_compute_card')
+    card_name = fields.Char(string="Short name", compute='_compute_card')
+    card_type = fields.Char(string="Kind of call", compute='_compute_card')
+    card_state = fields.Char(string="Where the call is", compute='_compute_card')
+    applications_text = fields.Char(string="Applications for the places", compute='_compute_card')
+    card_path_html = fields.Html(string="Path on the card", compute='_compute_card_path', sanitize=False,
+                                 groups=PATH_READERS)
     mobility_count = fields.Integer(string="Number of mobilities", compute='_compute_step_counts')
     claim_count = fields.Integer(string="Number of claims", compute='_compute_step_counts')
     resolution_count = fields.Integer(string="Number of resolutions", compute='_compute_step_counts')
@@ -232,6 +242,87 @@ class EmsErasmusCall(models.Model):
             [('call_id', 'in', self.ids)], ['call_id'], ['__count']))
         for call in self:
             call.application_count = counts.get(call, 0)
+
+    @api.depends('audience', 'course_id', 'name', 'phase', 'card_group', 'application_count', 'modality_ids.places',
+                 'project_place_ids.places')
+    @api.depends_context('company', 'lang', 'uid')
+    def _compute_card(self):
+        current = self.env.company.current_course_id
+        # Two calls of one audience in a course: the call's own name tells them apart.
+        same = {(course, audience): count for course, audience, count in self._read_group(
+            [('course_id', 'in', self.course_id.ids)], ['course_id', 'audience'], ['__count'])}
+        # One read of the places for every card (_ems_places).
+        self.sudo().mapped('project_place_ids.places')
+        self.mapped('modality_ids.places')
+        phases = dict(self._fields['phase']._description_selection(self.env))
+        for call in self:
+            course = call.course_id
+            past = bool(course and current and course.start < current.start)
+            audience = call._ems_audience_name()
+            call.card_past = past
+            call.card_name = f"{audience} {course.name}" if past else audience
+            call.card_type = call.name if not course or same.get((course, call.audience), 0) > 1 \
+                else call._ems_type_name()
+            call.card_state = _("Call finished") if call.card_group == 'finished' else phases.get(call.phase)
+            call.applications_text = False if past else call._ems_applications_text(
+                call.application_count, call._ems_places())
+
+    @api.depends('card_past', 'phase')
+    @api.depends_context('uid', 'lang')
+    def _compute_card_path(self):
+        """The bar of a card, as "Inici" draws it: the blocks, the current one by whose turn it is, its
+        name and its number. A line of an earlier course has none."""
+        self.card_path_html = False
+        words = {'past': _("Done"), 'mine': _("Your turn"), 'late': _("Late: your turn"),
+                 'waiting': _("Waiting for somebody else"), 'next': _("Not started yet"), 'skip': _("Not applicable")}
+        for call, (steps, current) in self.filtered(lambda call: not call.card_past)._ems_current_steps().items():
+            blocks = call._ems_block_states(steps, next((step for step in steps if step.get('process')), current))
+            turn = call._ems_step_turn(current)[0]
+            position = next((index for index, block in enumerate(blocks) if block[2] == 'now'), None)
+            segments = Markup('').join(Markup(
+                "<li class='o_ems_ep_block_{state}' data-block='{key}' title='{title}'>"
+                "<span class='visually-hidden'>{title}</span></li>").format(
+                    state=turn if state == 'now' else state, key=key,
+                    title=f"{label}: {words[turn if state == 'now' else state]}") for key, label, state in blocks)
+            call.card_path_html = Markup(
+                "<ol class='o_ems_ep_segments'>{segments}</ol><div class='o_ems_ep_call_phase'>"
+                "<span class='o_ems_ep_call_phase_name'>{phase}</span><span>{step}</span></div>").format(
+                    segments=segments, phase=_("Done") if position is None else blocks[position][1],
+                    step=_("Step %(step)s of %(total)s", step=len(blocks) if position is None else position + 1,
+                           total=len(blocks)))
+
+    def _ems_audience_name(self):
+        """A card's name."""
+        return _("Staff") if self.audience == 'staff' else _("Students")
+
+    def _ems_type_name(self):
+        return _("Mobilities") if self.audience == 'staff' else _("Internships")
+
+    def _ems_call_context(self):
+        """The second line of a call's card on "Inici": the kind of call and its course."""
+        course = self.course_id.name
+        if not course:
+            return self.name
+        return _("Mobilities %s", course) if self.audience == 'staff' else _("Internships %s", course)
+
+    @api.model
+    def _ems_applications_text(self, count, places):
+        """What follows a card's big number: "applications for 16 places"."""
+        if not places:
+            return _("application") if count == 1 else _("applications")
+        if places == 1:
+            return _("application for 1 place") if count == 1 else _("applications for 1 place")
+        return _("application for %s places", places) if count == 1 else _("applications for %s places", places)
+
+    @api.model
+    def web_read_group(self, domain, fields, groupby, limit=None, offset=0, orderby=False, lazy=True):
+        """The cards' headings say "Course 2026-2027"."""
+        result = super().web_read_group(domain, fields, groupby, limit=limit, offset=offset, orderby=orderby, lazy=lazy)
+        if groupby and groupby[0] == 'course_id':
+            for group in result['groups']:
+                if group['course_id']:
+                    group['course_id'] = (group['course_id'][0], _("Course %s", group['course_id'][1]))
+        return result
 
     def _compute_step_counts(self):
         """Issue #784 (2.7): a number on every button of the call's form. Only counts, so read as

@@ -34,7 +34,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Tour path call') .o_ems_bar",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Tour path call') .o_ems_ep_segments",
             content: "Its card has the path as a bar (issue #1056)",
         },
         {

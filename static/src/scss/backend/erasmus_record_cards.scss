@@ -203,6 +203,72 @@
     }
 }
 
+// "Calls" (issue #1065): the course under way's cards as "Inici"'s, about 1024 px wide, and the earlier
+// courses' calls one line each.
+.o_ems_erasmus_calls {
+    @include ems-ep-call-parts;
+
+    .o_kanban_group {
+        max-width: 1024px !important;
+    }
+
+    .o_kanban_header .o_column_title {
+        color: $ems-ep-ink !important;
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+
+        // No count after "Course 2026-2027".
+        span:not(.text-truncate) {
+            display: none;
+        }
+    }
+
+    .o_kanban_renderer .o_kanban_group:not(.o_column_folded) {
+        column-gap: 24px;
+    }
+
+    .o_kanban_renderer .o_kanban_group .o_kanban_record {
+        padding: 28px !important;
+        font-size: 1rem;
+    }
+
+    .o_kanban_renderer .o_kanban_group:has(.o_ems_call_line):not(.o_column_folded) {
+        row-gap: 0;
+    }
+
+    .o_kanban_renderer .o_kanban_group .o_kanban_record:has(.o_ems_call_line) {
+        grid-column: 1 / -1;
+        padding: 16px 0 !important;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid $ems-ep-line;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .o_ems_call_line {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr) auto;
+        gap: 4px 16px;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_call_line_name {
+        color: $ems-ep-ink;
+        font-weight: 600;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_kanban_renderer .o_kanban_group .o_kanban_record:not(:has(.o_ems_call_line)) {
+            padding: 18px !important;
+        }
+
+        .o_ems_call_line {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+    }
+}
+
 // The long lists stay as they are, easier to read: taller rows, the module's colours, the state as a label.
 .o_ems_erasmus_list .o_list_table {
     thead th {

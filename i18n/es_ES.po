@@ -4284,6 +4284,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Done"
 msgstr "Hecho"
 
@@ -4332,6 +4333,7 @@ msgstr "Descargando encuestas"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__phase__draft
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 msgid "Draft"
 msgstr "Borrador"
 
@@ -10192,6 +10194,7 @@ msgstr "Alumno/a:"
 #: code:addons/ems/models/erasmus/pending.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Students"
 msgstr "Estudiantes"
 
@@ -16877,6 +16880,7 @@ msgstr "Tipo de ausencia"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_leave_type__ems_short_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__code
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_name
 msgid "Short name"
 msgstr "Nombre corto"
 
@@ -21239,6 +21243,7 @@ msgstr "No se ha podido leer la tarjeta, inténtelo de nuevo"
 #. odoo-javascript
 #: code:addons/ems/models/meetings/presence.py:0
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Not started yet"
 msgstr "Aún no ha empezado"
 
@@ -27740,6 +27745,7 @@ msgstr "Actas y registros"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__skip
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Not applicable"
 msgstr "No aplicable"
 
@@ -34102,6 +34108,7 @@ msgstr "La ve la comisión"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Staff"
 msgstr "Personal"
 
@@ -34771,6 +34778,7 @@ msgid "Legal guardian"
 msgstr "Tutor legal"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 #: model:ir.actions.act_window,name:ems.action_erasmus_mobility
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__mobility_ids
@@ -34785,6 +34793,7 @@ msgstr "Tutor legal"
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_form_erasmus_host
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Mobilities"
 msgstr "Movilidades"
 
@@ -62850,6 +62859,7 @@ msgstr "Tarde: te toca a ti"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Waiting for somebody else"
 msgstr "Esperando a otra persona"
 
@@ -64119,6 +64129,7 @@ msgstr "En espera"
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Your turn"
 msgstr "Te toca"
 
@@ -68891,7 +68902,9 @@ msgstr "Vencía el %s"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Late: your turn"
 msgstr "Tarde: te toca"
 
@@ -69518,48 +69531,56 @@ msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Mobilities %s"
 msgstr "Movilidades %s"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Internships %s"
 msgstr "Prácticas %s"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "application"
 msgstr "solicitud"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "applications"
 msgstr "solicitudes"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "application for 1 place"
 msgstr "solicitud para 1 plaza"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "applications for 1 place"
 msgstr "solicitudes para 1 plaza"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "application for %s places"
 msgstr "solicitud para %s plazas"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "applications for %s places"
 msgstr "solicitudes para %s plazas"
 
@@ -69595,7 +69616,9 @@ msgstr "%(call)s · %(mobilities)s"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/call.py:0
 msgid "Step %(step)s of %(total)s"
 msgstr "Paso %(step)s de %(total)s"
 
@@ -69664,3 +69687,46 @@ msgstr "No hay ninguna convocatoria en marcha."
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "See the calls"
 msgstr "Ver las convocatorias"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Internships"
+msgstr "Prácticas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Call finished"
+msgstr "Terminada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Course %s"
+msgstr "Curso %s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_past
+msgid "Of an earlier course"
+msgstr "De un curso anterior"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_type
+msgid "Kind of call"
+msgstr "Tipo de convocatoria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_state
+msgid "Where the call is"
+msgstr "Dónde está la convocatoria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__applications_text
+msgid "Applications for the places"
+msgstr "Solicitudes para las plazas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_path_html
+msgid "Path on the card"
+msgstr "Camino en la tarjeta"

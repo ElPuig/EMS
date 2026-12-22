@@ -295,9 +295,9 @@ registry.category("web_tour.tours").add("ems_erasmus_inici_empty", {
 });
 
 // Issue #1056: a call, a project and a mobility from their cards; the finished ones are folded.
-const openCard = (name) => [
+const openCard = (name, bar = ".o_ems_bar span") => [
     {
-        trigger: `.o_ems_erasmus_cards .o_kanban_record:contains('${name}') .o_ems_bar span`,
+        trigger: `.o_ems_erasmus_cards .o_kanban_record:contains('${name}') ${bar}`,
         content: "The card has its path as a bar",
     },
     {
@@ -315,11 +315,17 @@ for (const kind of ["call", "project", "mobility"]) {
     registry.category("web_tour.tours").add(`ems_erasmus_cards_${kind}`, {
         steps: () => [
             // The projects' own filter leaves out the closed ones with nothing left.
-            ...(kind === "project" ? [] : [{
+            ...(kind !== "mobility" ? [] : [{
                 trigger: ".o_ems_erasmus_cards .o_kanban_group.o_column_folded:contains('Finished')",
                 content: "The finished ones are folded at the end",
             }]),
-            ...openCard(kind === "mobility" ? "Test SMX2 morning" : `Cards tour ${kind}`),
+            // Issue #1065: a call of an earlier course is one line under the course's cards.
+            ...(kind !== "call" ? [] : [{
+                trigger: ".o_ems_erasmus_calls .o_ems_call_line:contains('Call finished')",
+                content: "The earlier course, as a line",
+            }]),
+            ...(kind === "call" ? openCard("Cards tour call", ".o_ems_ep_segments li")
+                : openCard(kind === "mobility" ? "Test SMX2 morning" : `Cards tour ${kind}`)),
         ],
     });
 }

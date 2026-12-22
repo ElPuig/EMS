@@ -5,6 +5,8 @@
 ## Erasmus+ "Home" with a card per call:
 - The Erasmus+ team sees a large card per call under way (students first, then staff): applications over places, the path's bar, the current step and one button. Group mobilities and the other tasks are folded in one line each.
 - The "Recent activity" list is gone from "Home"; each record keeps its history.
+## Erasmus+ "Calls" by course:
+- The calls of the course under way are large cards as "Home"'s (applications over places, path, step); earlier courses are one line each.
 
 # Fixes:
 ## Erasmus+ "Home" opens what it names:

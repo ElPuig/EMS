@@ -152,12 +152,7 @@
     <t t-name="ems.ErasmusCallCard">
         <article class="o_ems_ep_call" t-att-data-key="props.row.key" t-att-data-turn="props.row.turn" t-att-data-kind="props.row.kind">
             <div class="o_ems_ep_call_head">
-                <span class="o_ems_ep_call_icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path t-if="props.row.kind === 'staff'" d="M4 7.5h16a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1zM8.5 7.5V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2.5M3 13h18"/>
-                        <path t-else="" d="M2 9.5 12 4.5l10 5-10 5zM6 11.8v4.7c3.500 2.700 8.5 2.700 12 0v-4.7M22 9.5v5"/>
-                    </svg>
-                </span>
+                <span class="o_ems_ep_call_icon" t-att-class="{'o_ems_ep_call_icon_staff': props.row.kind === 'staff'}" aria-hidden="true"/>
                 <div class="o_ems_ep_call_who">
                     <a href="#" class="o_ems_ep_call_name" t-on-click.prevent="() => this.props.open(props.row)" t-esc="props.row.name"/>
                     <div class="o_ems_ep_call_context" t-esc="props.row.context"/>

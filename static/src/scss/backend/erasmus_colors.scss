@@ -162,3 +162,93 @@ $ems-ep-late: #b3261e;
     &.o_ems_turn_waiting { box-shadow: inset 0 0 0 1px $ems-ep-blue; color: $ems-ep-blue; }
     &.o_ems_turn_done { background: $ems-ep-done; color: $ems-ep-done-ink; }
 }
+
+// A call's large card (issue #1065): its head, its count and its path, on "Inici" and on "Calls".
+@mixin ems-ep-call-parts {
+    .o_ems_ep_call_head {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    // The icon is a mask, so that the OWL screen and the kanban share it.
+    .o_ems_ep_call_icon {
+        @include ems-ep-icon-box;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+
+        &::before {
+            content: "";
+            width: 24px;
+            height: 24px;
+            background: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9.5 12 4.5l10 5-10 5zM6 11.8v4.7c3.5 2.7 8.5 2.7 12 0v-4.7M22 9.5v5'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        &.o_ems_ep_call_icon_staff::before {
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h16a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1zM8.5 7.5V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2.5M3 13h18'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+    }
+
+    .o_ems_ep_call_who {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_ems_ep_call_name {
+        color: $ems-ep-ink;
+        font-weight: 700;
+        font-size: 1.4rem;
+        line-height: 1.2;
+    }
+
+    .o_ems_ep_call_context {
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_call_count {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 12px;
+        margin: 14px 0 12px;
+        color: $ems-ep-muted;
+        font-size: 1.1rem;
+
+        strong {
+            color: $ems-ep-blue;
+            font-size: 3.6rem;
+            line-height: 1.1;
+        }
+    }
+
+    .o_ems_ep_segments {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+        list-style: none;
+        margin: 0 0 12px;
+        padding: 0;
+
+        li { @include ems-ep-segment; }
+        .o_ems_ep_block_past { @include ems-ep-segment-done; }
+        .o_ems_ep_block_mine { @include ems-ep-segment-current; }
+        .o_ems_ep_block_late { @include ems-ep-segment-late; }
+        .o_ems_ep_block_waiting { @include ems-ep-segment-waiting; }
+        .o_ems_ep_block_skip { opacity: 0.5; }
+    }
+
+    .o_ems_ep_call_phase {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_call_phase_name {
+        color: $ems-ep-blue;
+        font-weight: 700;
+    }
+}

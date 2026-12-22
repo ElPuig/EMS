@@ -685,9 +685,19 @@ and a date range never breaks in two lines (`_ems_date_range`).
   (`_ems_render_card_steps`), with the same reader groups as the path (`PATH_READERS`, `GROUP_PATH_READERS`):
   nobody reads a path they could not. Whoever cannot (a teacher's own application or mobility) gets what to do now
   and its date (`staff_next_step`, `staff_next_deadline`) and no bar.
+- **Calls, one group per course (issue #1065).** The kanban is grouped by `course_id`, headed "Course 2026-2027"
+  (the call's `web_read_group`), newest course first and students before staff (`default_order`). The current
+  course's calls (and later ones') are large cards as "Inici"'s: icon, "Students"/"Staff", "Internships"/"Mobilities"
+  (the call's own name when the course has two of one audience), the applications over the places, the bar, the
+  phase and "Step 4 of 6". An earlier course's call (`card_past`) is one line: "Students 2025-2026", its type and
+  "Call finished" or its phase. The fields are non-stored (`_compute_card`, `_compute_card_path`): they depend on the
+  current course and the reader's language; the path is read for the large cards only. The head, count and bar
+  share their SCSS with "Inici" (`ems-ep-call-parts`, `erasmus_colors.scss`; the icon is a CSS mask) and their texts
+  with `ems.erasmus.pending`. The call's own name is also on the card for screen readers. Cost, with 34 student and 7 staff applications and two earlier courses: 57 queries and 40 ms (38 and 38 ms
+  before): a fixed number per course group, none per card (the earlier courses' calls were not loaded while folded).
 - **Finished ones folded.** `card_group` (stored, `active`/`finished`) groups the cards. Odoo only folds a kanban
   group by a field of a related record (`_fold_name`), never a selection's value, so the mixin's `web_read_group`
-  sets it for this field. Each model says when it is finished: a call, once its path has no step left (its phase
+  sets it for this field. Calls are grouped by course instead (above). Each model says when it is finished: a call, once its path has no step left (its phase
   alone is not enough: a free place, a project to assign or the destination choice may be left); a mobility, done
   or cancelled; a project, closed or archived.
 - **Projects** also show the support left and the money in the account, the same fields as the list and the form.

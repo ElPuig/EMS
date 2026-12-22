@@ -83,3 +83,11 @@ th[data-name="deprecated"]{
     white-space: pre-line !important;
     vertical-align: top;
 }
+
+/* Settings: the style sheet editor takes the whole width of its box. */
+.o_setting_box .o_field_widget[name="ems_custom_style_css"],
+.o_setting_box .o_field_widget[name="ems_custom_style_css"] .o_field_code,
+.o_setting_box .o_field_widget[name="ems_custom_style_css"] .ace_editor {
+    width: 100% !important;
+    min-width: min(1000px, 65vw);
+}

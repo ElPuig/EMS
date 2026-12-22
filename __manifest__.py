@@ -126,6 +126,7 @@
         'views/settings/menu.xml',
         'views/settings/walkout_levels.xml',
         'views/settings/form.xml',
+        'views/shared/custom_style.xml',
         'views/settings/hr_attendance_form.xml',
         'views/settings/hr_employees_form.xml',
         'views/settings/res_users_form.xml',

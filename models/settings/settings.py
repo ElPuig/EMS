@@ -24,6 +24,8 @@ class ems_settings(models.TransientModel):
    _inherit = "res.config.settings"
 
    # NOTE: check within company why this filed has been created as a related one, and also where is the string property defined.
+   ems_custom_style_enabled = fields.Boolean(related="company_id.ems_custom_style_enabled", readonly=False)
+   ems_custom_style_css = fields.Text(related="company_id.ems_custom_style_css", readonly=False)
    attendance_issue_status_delay = fields.Integer(related="company_id.attendance_issue_status_delay", readonly=False)
    attendance_issue_tutor_default = fields.Float(related="company_id.attendance_issue_tutor_default", readonly=False)
    attendance_manual_justified = fields.Boolean(related="company_id.attendance_manual_justified", readonly=False)

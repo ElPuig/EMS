@@ -171,6 +171,8 @@ class ems_company(models.Model):
     # (_ems_convalidation_attendance_notice).
     convalidation_attendance_notice = fields.Html(translate=True, sanitize=True)
 
+    ems_custom_style_enabled = fields.Boolean(string="Custom style")
+    ems_custom_style_css = fields.Text(string="Style sheet (CSS)")
     current_course_id = fields.Many2one(comodel_name="ems.course")
     # Issue #881: the share of a course's hours a student must pass for the second sitting's
     # board to propose that they promote; below it, they repeat. The Head of Studies sets it

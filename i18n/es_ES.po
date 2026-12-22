@@ -1142,6 +1142,7 @@ msgstr "Acrónimo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__mode
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__action
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Action"
 msgstr "Acción"
 
@@ -1181,6 +1182,7 @@ msgstr "Acción"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction
 msgid "Action Needed"
 msgstr "Acción necesaria"
 
@@ -1277,6 +1279,8 @@ msgstr "Acción necesaria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__active
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__active
 msgid "Active"
 msgstr "Activo"
 
@@ -1374,6 +1378,7 @@ msgstr "Confirmar el archivado de grupo(s) con alumnos activos"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_ids
 msgid "Activities"
 msgstr "Actividades"
 
@@ -1425,6 +1430,7 @@ msgstr "Actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Decorador de la excepción en una actividad"
 
@@ -1462,6 +1468,7 @@ msgstr "Decorador de la excepción en una actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_state
 msgid "Activity State"
 msgstr "Estado de la actividad"
 
@@ -1499,6 +1506,7 @@ msgstr "Estado de la actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icono de tipo de actividad"
 
@@ -1888,6 +1896,7 @@ msgstr "Aprobado"
 #: model_terms:ir.ui.view,arch_db:ems.view_workgroup_search
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Archived"
 msgstr "Archivado"
 
@@ -2021,6 +2030,7 @@ msgstr "Archivo adjunto"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_attachment_count
 msgid "Attachment Count"
 msgstr "Cantidad de adjuntos"
 
@@ -2518,6 +2528,7 @@ msgstr "Puede cancelarse"
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__can_edit
 msgid "Can edit"
 msgstr "Puede editar"
 
@@ -2789,6 +2800,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_review_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -2814,6 +2826,7 @@ msgstr "Cerrando encuestas"
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__code
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__code
 msgid "Code"
 msgstr "Código"
 
@@ -3109,6 +3122,8 @@ msgstr "País"
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__course_id
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__course_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Course"
 msgstr "Curso"
 
@@ -3371,6 +3386,9 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3578,6 +3596,9 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3645,6 +3666,7 @@ msgstr "Acceso actual"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Current course"
 msgstr "Curso actual"
 
@@ -3723,6 +3745,7 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_date
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Date"
 msgstr "Fecha"
 
@@ -3765,6 +3788,7 @@ msgstr "Define los textos legales, consentimientos y normas necesarios para las 
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_sale_order_template__ems_study_id
+#: model:ir.model.fields,help:ems.field_ems_enrollment_proposal_wizard__dest_study_id
 msgid "Define which study this enrollment belongs to."
 msgstr "Define a qué estudio pertenece esta matrícula."
 
@@ -3868,6 +3892,8 @@ msgstr "Descripción"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_income__name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_line__name
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__description
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__description
 msgid "Description"
 msgstr "Descripción"
 
@@ -4127,6 +4153,9 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -4276,6 +4305,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__done
 msgid "Done"
 msgstr "Hecho"
 
@@ -4900,6 +4930,7 @@ msgstr "Campo para almacenar el color que se utilizará en la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_file_removal_wizard__attachment_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__file
 #, python-format
 msgid "File"
 msgstr "Archivo"
@@ -5024,6 +5055,7 @@ msgstr "Seguimiento"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -5063,6 +5095,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Compañeros)"
 
@@ -5100,6 +5133,7 @@ msgstr "Seguidores (Compañeros)"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome p. ej. fa-tasks"
 
@@ -5436,6 +5470,7 @@ msgstr "Datos de grupo"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_procedure_search
 #: model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Group by"
 msgstr "Agrupar por"
 
@@ -5538,6 +5573,7 @@ msgstr "Tiene tasas"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
 
@@ -5856,6 +5892,9 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__id
 msgid "ID"
 msgstr "ID"
 
@@ -5901,6 +5940,7 @@ msgstr "IDALU"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_icon
 msgid "Icon"
 msgstr "Icono"
 
@@ -5938,6 +5978,7 @@ msgstr "Icono"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icono para indicar una actividad de excepción."
 
@@ -5981,6 +6022,7 @@ msgstr "Si el IBAN está mapeado y una fila tiene valor, todas las cuentas banca
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 
@@ -6050,6 +6092,8 @@ msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes fallaron al intentar ser entregados."
 
@@ -6129,6 +6173,8 @@ msgstr "Derechos de imagen"
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 model_terms:ir.ui.view,arch_db:ems.report_enrollment model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__to_import
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid "Import"
 msgstr "Importar"
 
@@ -6353,6 +6399,7 @@ msgstr "Es tasa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
 
@@ -6674,6 +6721,9 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6881,6 +6931,9 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -7270,6 +7323,7 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
 
@@ -7310,6 +7364,7 @@ msgstr "Error de entrega del mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_ids
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -7451,6 +7506,7 @@ msgstr "Madre"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
 
@@ -7500,6 +7556,7 @@ msgstr "NUSS"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__name
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_new_wizard__name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__name
 msgid "Name"
 msgstr "Nombre"
 
@@ -7566,6 +7623,7 @@ msgstr "Nuevo contacto de alumno/a"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Fecha límite de la siguiente actividad"
 
@@ -7603,6 +7661,7 @@ msgstr "Fecha límite de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_summary
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_summary
 msgid "Next Activity Summary"
 msgstr "Resumen de la siguiente actividad"
 
@@ -7640,6 +7699,7 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
 
@@ -7891,6 +7951,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Cantidad de acciones"
 
@@ -7930,6 +7991,7 @@ msgstr "Cantidad de acciones"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error_counter
 msgid "Number of errors"
 msgstr "Cantidad de errores"
 
@@ -7968,6 +8030,7 @@ msgstr "Cantidad de errores"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Cantidad de mensajes que requieren de una acción"
 
@@ -8006,6 +8069,7 @@ msgstr "Cantidad de mensajes que requieren de una acción"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Cantidad de mensajes con error de entrega"
 
@@ -8127,6 +8191,7 @@ msgstr "Solo los tutores pueden justificar las faltas de los alumnos."
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__open
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__open
 #: model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Open"
 msgstr "Abierta"
 
@@ -8717,6 +8782,7 @@ msgstr "Plantilla de presupuesto"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating_ids
 msgid "Ratings"
 msgstr "Cualificaciones"
 
@@ -9068,6 +9134,7 @@ msgstr "Detalles de la respuesta"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_user_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_user_id
 msgid "Responsible User"
 msgstr "Usuario responsable"
 
@@ -9248,6 +9315,7 @@ msgstr "En ejecución"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de entrega de un SMS"
 
@@ -9602,6 +9670,7 @@ msgstr "Enviado el"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__sequence
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__sequence
 msgid "Sequence"
 msgstr "Secuencia"
 
@@ -9906,6 +9975,9 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__state
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "State"
 msgstr "Estado"
 
@@ -9969,6 +10041,7 @@ msgstr "Estado"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -10393,6 +10466,7 @@ msgstr "Nota de la asignatura sugerida aplicando las ponderaciones de la planifi
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__summary
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__summary
 msgid "Summary"
 msgstr "Resumen"
 
@@ -10548,6 +10622,7 @@ msgstr "Enseñanza: relación ternaria entre profesor-grupo-asignatura."
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__attendance_template_id model:ir.model.fields,field_description:ems.field_ems_authorization__template_id model:ir.model.fields,field_description:ems.field_ems_authorization_field__template_id model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form
 #: model:ir.model.fields,field_description:ems.field_ems_minute__template_document_id model:ir.model.fields,field_description:ems.field_ems_signed_record__template_document_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__template_file
 msgid "Template"
 msgstr "Plantilla"
 
@@ -10991,6 +11066,7 @@ msgstr ""
 #: code:addons/ems/static/src/js/backend/board_students_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_grant_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__total
 msgid "Total"
 msgstr "Total"
 
@@ -11091,6 +11167,7 @@ msgid "Tutorships"
 msgstr "Tutorías"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__kind
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__type model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
@@ -11104,6 +11181,9 @@ msgstr "Tutorías"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_type_id
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__document_type
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__type
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Type"
 msgstr "Tipo"
 
@@ -11148,6 +11228,7 @@ msgstr "Conflicto"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipo de actividad de excepción en el registro."
 
@@ -11268,6 +11349,7 @@ msgstr "Actualizar alumnos desde CSV"
 #: code:addons/ems/models/communications/limesurvey.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__upload
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__upload
 msgid "Upload"
 msgstr "Subir"
 
@@ -11488,6 +11570,7 @@ msgstr "Estamos trabajando en esta sección para ofrecerte la mejor experiencia.
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -11526,6 +11609,7 @@ msgstr "Mensajes del sitio web"
 #: model:ir.model.fields,help:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__website_message_ids
 msgid "Website communication history"
 msgstr "Historial de comunicaciones del sitio web"
 
@@ -11643,6 +11727,7 @@ msgstr "Grupos de trabajo: Los empleados (profesores, proveedores y PAS) pueden 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_workgroup_tree model:ir.ui.menu,name:ems.menu_workgroups
 #: model_terms:ir.ui.view,arch_db:ems.view_workgroup_search
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Workgroups"
 msgstr "Grupos de trabajo"
 
@@ -12866,6 +12951,7 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_import_wizard.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__issues_html
 msgid "Errors"
 msgstr "Errores"
 
@@ -18296,6 +18382,7 @@ msgstr "Marcad los módulos que ya habéis superado en otros estudios."
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Evento de calendario de la siguiente actividad"
 
@@ -20832,6 +20919,7 @@ msgstr "Cerrar la asistencia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__closed
 msgid "Closed"
 msgstr "Cerrada"
 
@@ -21519,7 +21607,9 @@ msgstr ""
 "decreto del título."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validation_date
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Proposal date"
 msgstr "Fecha de la propuesta"
 
@@ -21531,6 +21621,7 @@ msgstr "Propuesta devuelta al jefe de estudios por la dirección:"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validated_by_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Proposed by"
 msgstr "Propuesta por"
 
@@ -22392,6 +22483,7 @@ msgid "A strike can't be dated in the future."
 msgstr "No se puede poner un strike con fecha futura."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/list_header_actions.xml:0
@@ -22437,6 +22529,9 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__action_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 msgid "Actions"
 msgstr "Acciones"
 
@@ -22636,6 +22731,7 @@ msgstr "Sesiones permitidas"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__template_label
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__template_name
 msgid "Template name"
 msgstr "Nombre de la plantilla"
 
@@ -23050,6 +23146,7 @@ msgstr "Acuerdo"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__analysed
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__analysed
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__analysed
 msgid "Analysed (planning)"
 msgstr "Analizado (planificación)"
 
@@ -23096,6 +23193,7 @@ msgstr "De centro"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__type__change
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__change
 msgid "Change plan"
 msgstr "Planificación de cambios"
 
@@ -23126,6 +23224,7 @@ msgstr "Correctivas y preventivas"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__deadline_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__deadline
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Deadline"
 msgstr "Fecha límite"
 
@@ -23152,8 +23251,12 @@ msgid "Educational Management System - Quality"
 msgstr "Educational Management System - Calidad"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__efficacy_criteria
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__efficacy_criteria
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "How will efficacy be measured"
 msgstr "Cómo se medirá la eficacia"
 
@@ -23178,6 +23281,7 @@ msgstr "Acciones de mejora"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__in_progress
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__in_progress
 msgid "In progress (implementation)"
 msgstr "En proceso (implantación)"
 
@@ -23195,6 +23299,7 @@ msgstr "Acuerdos de reunión"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__new
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__new
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__new
 msgid "New (pending)"
 msgstr "Nuevo (pendiente)"
 
@@ -23261,10 +23366,14 @@ msgid "Procedures"
 msgstr "Procedimientos"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__process_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_procedure__process_id
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_document_search
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_procedure_search
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__process_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Process"
 msgstr "Proceso"
 
@@ -23302,7 +23411,9 @@ msgid "Repair action"
 msgstr "Acción reparadora"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__resources
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Resources"
 msgstr "Recursos"
 
@@ -23312,22 +23423,27 @@ msgid "Responsibility"
 msgstr "Responsabilidad"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_employee_ids
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__responsible_employee_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible people"
 msgstr "Personas responsables"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_role_id
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible post"
 msgstr "Cargo responsable"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__review
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__review
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__review
 msgid "Review (measuring efficacy)"
 msgstr "Revisión (medida de la eficacia)"
 
@@ -23374,8 +23490,12 @@ msgid "When the deadline was agreed as a description rather than a date."
 msgstr "Cuando el plazo se acordó como una descripción y no como una fecha."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__completion_criteria
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__completion_criteria
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "When will it be finished"
 msgstr "Cuándo estará finalizada"
 
@@ -23455,6 +23575,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__file_name
 msgid "File name"
 msgstr "Nombre del fichero"
 
@@ -23609,6 +23730,7 @@ msgstr ""
 #: model:ir.model.fields,help:ems.field_ems_quality_procedure__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_action__can_edit
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__can_edit
 msgid "Whether the current user may write this record."
 msgstr "Si el usuario actual puede modificar este registro."
 
@@ -27563,7 +27685,7 @@ msgstr "Arrastrado de"
 #: code:addons/ems/models/quality/minute.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard__centre_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record__centre_name
-#: code:addons/ems/models/certificates/certificate.py
+#: code:addons/ems/models/certificates/certificate.py:0
 msgid "Centre"
 msgstr "Centro"
 
@@ -27707,6 +27829,7 @@ msgstr "Tipos de acta"
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_minute
 #: model:ir.ui.menu,name:ems.menu_minutes_list
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__minute_ids
 msgid "Minutes and records"
 msgstr "Actas y registros"
 
@@ -29004,10 +29127,13 @@ msgid "Check-in registered by"
 msgstr "Entrada registrada por"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__origin
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__origin
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__origin
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__origin_id
 msgid "Origin"
 msgstr "Origen"
 
@@ -32026,12 +32152,14 @@ msgid "Information for applicants"
 msgstr "Información para los solicitantes"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_task__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_task__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_document_wizard__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__description
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Instructions"
 msgstr "Instrucciones"
 
@@ -35120,6 +35248,7 @@ msgstr "Firmado por el participante"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__step_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__state
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__state
 msgid "Step"
 msgstr "Paso"
 
@@ -37757,6 +37886,9 @@ msgstr "Pregunta de la convocatoria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard_line__rating
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Rating"
 msgstr "Valoración"
 
@@ -43636,11 +43768,13 @@ msgstr ""
 "movilidad Erasmus+?"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__indicators_html
 #: model:ir.ui.menu,name:ems.menu_erasmus_quality_panel
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__cards_html
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Indicators"
 msgstr "Indicadores"
 
@@ -47670,6 +47804,7 @@ msgstr "Recibido del SEPIE"
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__name
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Reference"
 msgstr "Referencia"
 
@@ -58082,6 +58217,7 @@ msgstr "Resultado o diagnóstico del grupo"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__high
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__high
 msgid "High"
 msgstr "Alta"
 
@@ -58092,11 +58228,13 @@ msgstr "Cómo se ha detectado la dificultad: un cuestionario inicial, una entrev
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__low
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__low
 msgid "Low"
 msgstr "Baja"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__medium
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__medium
 msgid "Medium"
 msgstr "Media"
 
@@ -69233,3 +69371,693 @@ msgstr "El quiosco se abre por adelantado desde la página de reuniones."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "%(factor)s goes from %(low)s to %(high)s."
+msgstr "%(factor)s va de %(low)s a %(high)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(records)s record(s), %(actions)s action(s) and %(entries)s evolution "
+"entry(ies) will be created."
+msgstr ""
+"Se crearán %(records)s registro(s), %(actions)s acción(es) y %(entries)s "
+"entrada(s) de evolución."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(ref)s derives from %(parent)s, which is neither in the file nor in EMS."
+msgstr "%(ref)s deriva de %(parent)s, que no está ni en el archivo ni en EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: \"%(value)s\" is not a date."
+msgstr "%(where)s: «%(value)s» no es una fecha."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: \"%(value)s\" is not a whole number."
+msgstr "%(where)s: «%(value)s» no es un número entero."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: %(label)s \"%(value)s\" is not one EMS knows."
+msgstr "%(where)s: %(label)s «%(value)s» no es ninguno de los que tiene EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: the reference %(ref)s is repeated."
+msgstr "%(where)s: la referencia %(ref)s está repetida."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: there is no controlled document with code %(code)s."
+msgstr "%(where)s: no hay ningún documento controlado con el código %(code)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(where)s: there is no record with reference \"%(ref)s\" in the Records "
+"sheet."
+msgstr ""
+"%(where)s: no hay ningún registro con la referencia «%(ref)s» en la pestaña "
+"Registros."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) imported."
+msgstr "Se han importado %s registro(s)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) were already imported and were left as they are."
+msgstr "%s registro(s) ya se habían importado y se han dejado como estaban."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) were already imported and will be left as they are."
+msgstr "%s registro(s) ya se habían importado y se dejarán como están."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the action has no description."
+msgstr "%s: la acción no tiene descripción."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the action has no type."
+msgstr "%s: la acción no tiene tipo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the evolution entry has no date."
+msgstr "%s: la entrada de evolución no tiene fecha."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the evolution entry has no state."
+msgstr "%s: la entrada de evolución no tiene estado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no description."
+msgstr "%s: el registro no tiene descripción."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no reference."
+msgstr "%s: el registro no tiene referencia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no type."
+msgstr "%s: el registro no tiene tipo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid ""
+"A follow-up entry belongs to one agreement or action, or to one quality "
+"record."
+msgstr ""
+"Una entrada de seguimiento pertenece a un acuerdo o una acción, o a un "
+"registro de calidad."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Action type"
+msgstr "Tipo de acción"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Analysis and actions"
+msgstr "Análisis y acciones"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_quality_issue_unique_code
+msgid "Another record already uses this code."
+msgstr "Otro registro ya usa este código."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
+msgid ""
+"Anything that could work better, or something that went wrong: quality "
+"coordination analyses it and you follow here what is done."
+msgstr ""
+"Cualquier cosa que podría funcionar mejor, o algo que ha salido mal: la "
+"coordinación de calidad lo analiza y aquí sigues lo que se hace."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Assessment of efficacy"
+msgstr "Valoración de la eficacia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Cause analysis"
+msgstr "Análisis de la causa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Change plans"
+msgstr "Planificación de cambios"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__check
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Check"
+msgstr "Comprobar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__document_ids
+msgid "Controlled documents"
+msgstr "Documentos controlados"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Controlled documents: their codes separated by semicolons. Documents and "
+"links: free text, its links are kept."
+msgstr ""
+"Documentos controlados: sus códigos separados por punto y coma. Documentos y"
+" enlaces: texto libre, se conservan sus enlaces."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__proposal_date
+msgid "Date of the proposal"
+msgstr "Fecha de la propuesta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Dates as dates or as dd/mm/yyyy. Do not delete the hidden first row of each "
+"sheet: EMS reads the columns by it."
+msgstr ""
+"Las fechas, como fecha o como dd/mm/aaaa. No borres la primera fila oculta "
+"de cada pestaña: EMS lee las columnas a partir de ella."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__parent_id
+msgid "Derives from"
+msgstr "Deriva de"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Derives from: the reference of another record in this file or the code of a "
+"record already in EMS."
+msgstr ""
+"Deriva de: la referencia de otro registro de este archivo o el código de un "
+"registro que ya está en EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__links
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Documents and links"
+msgstr "Documentos y enlaces"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Download the template"
+msgstr "Descargar la plantilla"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__entry_date
+msgid "Entry date"
+msgstr "Fecha de entrada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__followup_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "Evolution"
+msgstr "Evolución"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Evolution: each entry with its date and state; the latest one sets the "
+"record's state. Without evolution, a record with actions is Analysed and one"
+" without them is New."
+msgstr ""
+"Evolución: cada entrada con su fecha y estado; la última determina el estado"
+" del registro. Sin evolución, un registro con acciones queda Analizado, y "
+"uno sin acciones, Nuevo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Filled template"
+msgstr "Plantilla rellenada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
+msgid "From minutes I attended"
+msgstr "De actas de reuniones a las que he asistido"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__has_errors
+msgid "Has errors"
+msgstr "Tiene errores"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__impact
+msgid "Impact on the system"
+msgstr "Impacto sobre el sistema"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_issue_import
+msgid "Import quality records from the EMS template."
+msgstr "Importar registros de calidad desde la plantilla de EMS."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid ""
+"Import quality records with their actions and evolution: download the "
+"template, fill it in and upload it. Nothing is created until you have "
+"checked it."
+msgstr ""
+"Importa registros de calidad con sus acciones y su evolución: descarga la "
+"plantilla, rellénala y súbela. No se crea nada hasta que la hayas "
+"comprobado."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_issue_import
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_list
+msgid "Import records"
+msgstr "Importar registros"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__legacy_ref
+msgid "Import reference"
+msgstr "Referencia de importación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Improvement opportunities"
+msgstr "Oportunidades de mejora"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__om
+msgid "Improvement opportunity"
+msgstr "Oportunidad de mejora"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__indicators
+msgid "Indicators that trigger it"
+msgstr "Indicadores que la provocan"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "Links to documents that help understand it (optional)"
+msgstr "Enlaces a documentos que ayuden a entenderlo (opcional)"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__links
+msgid ""
+"Links to the documents behind it: titles, addresses or both, as written."
+msgstr ""
+"Enlaces a los documentos en que se basa: títulos, direcciones o ambas cosas,"
+" tal como se escribieron."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Lists"
+msgstr "Listas"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_issue_proposal
+#: model:ir.ui.menu,name:ems.menu_quality_issue_proposals
+msgid "My proposals"
+msgstr "Mis propuestas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__state
+msgid ""
+"New until it has actions, then the state of its latest evolution entry."
+msgstr ""
+"Nuevo hasta que tiene acciones; después, el estado de la última entrada de "
+"evolución."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Nonconformities"
+msgstr "No conformidades"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__nc
+msgid "Nonconformity"
+msgstr "No conformidad"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__obs
+msgid "Observation"
+msgstr "Observación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Observations"
+msgstr "Observaciones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid ""
+"Only quality coordination, the quality committee and the Director plan the "
+"actions of a quality record."
+msgstr ""
+"Solo la coordinación de calidad, la comisión de calidad y la dirección "
+"planifican las acciones de un registro de calidad."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__opportunity
+msgid "Opportunity assessment"
+msgstr "Evaluación de la oportunidad"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_origin
+#: model:ir.ui.menu,name:ems.menu_quality_origins
+msgid "Origins"
+msgstr "Orígenes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Other documents: paste a link, or a title with its link"
+msgstr "Otros documentos: pega un enlace, o un título con su enlace"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__probability
+msgid "Probability"
+msgstr "Probabilidad"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
+msgid "Propose an improvement"
+msgstr "Proponer una mejora"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_action__issue_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_followup__issue_id
+msgid "Quality record"
+msgstr "Registro de calidad"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_origin
+msgid ""
+"Quality record origin: where a risk, nonconformity or improvement was "
+"detected."
+msgstr ""
+"Origen de un registro de calidad: dónde se ha detectado un riesgo, una no "
+"conformidad o una mejora."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_issue
+msgid ""
+"Quality record: a risk, nonconformity, improvement opportunity, observation "
+"or change plan."
+msgstr ""
+"Registro de calidad: un riesgo, una no conformidad, una oportunidad de "
+"mejora, una observación o una planificación de cambios."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Quality records"
+msgstr "Registros de calidad"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Quality records: one row per record in the Records sheet; its actions in "
+"Actions and its evolution in Evolution, one row each, linked by the record's"
+" reference."
+msgstr ""
+"Registros de calidad: una fila por registro en la pestaña Registros; sus "
+"acciones en Acciones y su evolución en Evolución, una fila por cada una, "
+"unidas por la referencia del registro."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Rating: impact and probability from 1 to 5 for risks; impact and opportunity"
+" from 0 to 10 for improvements, observations and change plans; impact from 0"
+" to 10 for nonconformities. Leave them empty if it was not rated."
+msgstr ""
+"Valoración: impacto y probabilidad del 1 al 5 para los riesgos; impacto y "
+"oportunidad del 0 al 10 para las oportunidades de mejora, las observaciones "
+"y las planificaciones de cambios; impacto del 0 al 10 para las no "
+"conformidades. Déjalo vacío si no se ha valorado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Record reference"
+msgstr "Referencia del registro"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.actions.act_window,name:ems.action_quality_issue
+#: model:ir.ui.menu,name:ems.menu_quality_issues
+msgid "Records"
+msgstr "Registros"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__child_ids
+msgid "Records derived from it"
+msgstr "Registros que derivan de él"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Reference: any text that identifies the record, unique in the file (for "
+"example its registry, tab and row). A record already imported with the same "
+"reference is left as it is, so the file can be uploaded again."
+msgstr ""
+"Referencia: cualquier texto que identifique el registro, único en el archivo"
+" (por ejemplo, su registro, pestaña y fila). Un registro ya importado con la"
+" misma referencia se deja como está, de modo que el archivo se puede volver "
+"a subir."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Related records"
+msgstr "Registros relacionados"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_workgroup_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Responsible workgroups"
+msgstr "Grupos de trabajo responsables"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Responsible workgroups and people: several separated by semicolons; "
+"workgroups by their name, as in the Lists sheet, and people by their name or"
+" work email, as in EMS."
+msgstr ""
+"Grupos de trabajo y personas responsables: varios separados por punto y "
+"coma; los grupos por su nombre, como en la pestaña Listas, y las personas "
+"por su nombre o su correo de trabajo, como en EMS."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__risk
+msgid "Risk"
+msgstr "Riesgo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Risks"
+msgstr "Riesgos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__analysis
+msgid "Root cause analysis"
+msgstr "Análisis de la causa raíz"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The Records sheet is empty."
+msgstr "La pestaña Registros está vacía."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file could not be read as a spreadsheet: %s"
+msgstr "El archivo no se ha podido leer como hoja de cálculo: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"The file has %s error(s): correct them in the spreadsheet and upload it "
+"again. Nothing has been imported."
+msgstr ""
+"El archivo tiene %s error(es): corrígelos en la hoja de cálculo y vuelve a "
+"subirlo. No se ha importado nada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file has errors: check it again."
+msgstr "El archivo tiene errores: vuelve a comprobarlo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file is not the EMS template for quality records."
+msgstr "El archivo no es la plantilla de EMS para registros de calidad."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_action__minute_id
+msgid ""
+"The minute this agreement was taken in. An action of a quality record comes "
+"from the record instead."
+msgstr ""
+"El acta en la que se tomó este acuerdo. Una acción de un registro de calidad"
+" proviene del registro."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__process_id
+msgid ""
+"The process it concerns. Quality coordination sets it on analysing a "
+"proposal."
+msgstr ""
+"El proceso al que se refiere. La coordinación de calidad lo indica al "
+"analizar una propuesta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid ""
+"The records will be created now. Records already imported are left as they "
+"are. Continue?"
+msgstr ""
+"Ahora se crearán los registros. Los que ya se habían importado se dejan como"
+" están. ¿Quieres continuar?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__legacy_ref
+msgid "The reference the record had in the template it was imported from."
+msgstr ""
+"La referencia que tenía el registro en la plantilla desde la que se importó."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_action__responsible_workgroup_ids
+msgid ""
+"Their members answer for it as responsible people, and whoever joins or "
+"leaves the group later too."
+msgstr ""
+"Sus miembros son las personas responsables; quien se incorpore más adelante "
+"también lo será, y quien salga dejará de serlo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "To analyse"
+msgstr "Por analizar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Type, process, origin, action type, responsible post and state: choose them "
+"from the drop-down lists, which are also in the Lists sheet."
+msgstr ""
+"Tipo, proceso, origen, tipo de acción, cargo responsable y estado: elígelos "
+"de las listas desplegables, que también están en la pestaña Listas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Upload another file"
+msgstr "Subir otro archivo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Upload the filled template first."
+msgstr "Primero sube la plantilla rellenada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__proposal_type
+msgid "What is it"
+msgstr "Qué es"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "What was detected"
+msgstr "Qué se ha detectado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "What you have seen, and what could be done better"
+msgstr "Qué has visto y qué se podría hacer mejor"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__proposal_date
+msgid "When the actions were proposed."
+msgstr "Cuándo se propusieron las acciones."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Why it happened"
+msgstr "Por qué ha ocurrido"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "You may not turn this record into that type."
+msgstr "No puedes convertir este registro en ese tipo."

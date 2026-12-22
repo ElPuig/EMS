@@ -9,8 +9,7 @@
                     <field name="state" invisible="1"/>
                     <field name="has_errors" invisible="1"/>
                     <div invisible="state != 'upload'">
-                        <p>Import quality records with their actions and evolution: download the template, fill it in and upload it.
-                            Nothing is created until you have checked it.</p>
+                        <p>Import quality records with their actions and evolution: download the template, fill it in and upload it. Nothing is created until you have checked it.</p>
                         <button name="action_download_template" type="object" string="Download the template" icon="fa-download" class="btn-link ps-0"/>
                         <group>
                             <field name="file" filename="file_name" string="Filled template"/>

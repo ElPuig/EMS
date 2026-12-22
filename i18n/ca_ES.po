@@ -1142,6 +1142,7 @@ msgstr "Acrònim"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type_step__action
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__mode
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__action
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Action"
 msgstr "Acció"
 
@@ -1181,6 +1182,7 @@ msgstr "Acció"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction
 msgid "Action Needed"
 msgstr "Acció Necessària"
 
@@ -1277,6 +1279,8 @@ msgstr "Acció Necessària"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__active
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__active
 msgid "Active"
 msgstr "Actiu"
 
@@ -1374,6 +1378,7 @@ msgstr "Confirmar l'arxivat de grup(s) amb alumnes actius"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_ids
 msgid "Activities"
 msgstr "Activitats"
 
@@ -1425,6 +1430,7 @@ msgstr "Activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Decorador de l'excepció a una activitat"
 
@@ -1462,6 +1468,7 @@ msgstr "Decorador de l'excepció a una activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_state
 msgid "Activity State"
 msgstr "Estat de l'activitat"
 
@@ -1499,6 +1506,7 @@ msgstr "Estat de l'activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icona del tipus d'activitat"
 
@@ -1888,6 +1896,7 @@ msgstr "Aprovat"
 #: model_terms:ir.ui.view,arch_db:ems.view_workgroup_search
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_form
 #: model_terms:ir.ui.view,arch_db:ems.view_google_group_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Archived"
 msgstr "Arxivat"
 
@@ -2021,6 +2030,7 @@ msgstr "Adjunt"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_attachment_count
 msgid "Attachment Count"
 msgstr "Quantitat d'adjunts"
 
@@ -2518,6 +2528,7 @@ msgstr "Pot cancel·lar-se"
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__can_edit
 msgid "Can edit"
 msgstr "Pot editar"
 
@@ -2789,6 +2800,7 @@ msgstr "Aula de referència:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_review_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid "Close"
 msgstr "Tancar"
 
@@ -2814,6 +2826,7 @@ msgstr "Tancant enquestes"
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__code
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__code
 msgid "Code"
 msgstr "Codi"
 
@@ -3109,6 +3122,8 @@ msgstr "País"
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__course_id
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__course_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Course"
 msgstr "Curs"
 
@@ -3371,6 +3386,9 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3578,6 +3596,9 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3645,6 +3666,7 @@ msgstr "Accés actual"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
 #: model:ir.model.fields,field_description:ems.field_ems_student_history_line__is_provisional
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Current course"
 msgstr "Curs actual"
 
@@ -3723,6 +3745,7 @@ msgstr "Dades descarregades"
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_date
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Date"
 msgstr "Data"
 
@@ -3765,6 +3788,7 @@ msgstr "Definiu els textos legals, consentiments i normes necessaris per a les m
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_sale_order_template__ems_study_id
+#: model:ir.model.fields,help:ems.field_ems_enrollment_proposal_wizard__dest_study_id
 msgid "Define which study this enrollment belongs to."
 msgstr "Defineix a quin estudi pertany aquesta matrícula."
 
@@ -3868,6 +3892,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_income__name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_line__name
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__description
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__description
 msgid "Description"
 msgstr "Descripció"
 
@@ -4127,6 +4153,9 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4276,6 +4305,7 @@ msgstr "Documents"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__done
 msgid "Done"
 msgstr "Fet"
 
@@ -4900,6 +4930,7 @@ msgstr "Camp per emmagatzemar el color que s'utilitzarà a la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_file_removal_wizard__attachment_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__file
 #, python-format
 msgid "File"
 msgstr "Fitxer"
@@ -5024,6 +5055,7 @@ msgstr "Seguiment"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_follower_ids
 msgid "Followers"
 msgstr "Seguidors"
 
@@ -5063,6 +5095,7 @@ msgstr "Seguidors"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidors (Companys)"
 
@@ -5100,6 +5133,7 @@ msgstr "Seguidors (Companys)"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icona de font impressionant, p. ex. tasques-fa"
 
@@ -5436,6 +5470,7 @@ msgstr "Dades de grup"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_procedure_search
 #: model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Group by"
 msgstr "Agrupar per"
 
@@ -5538,6 +5573,7 @@ msgstr "Té taxes"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__has_message
 msgid "Has Message"
 msgstr "Té missatge"
 
@@ -5856,6 +5892,9 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__id
 msgid "ID"
 msgstr "ID"
 
@@ -5901,6 +5940,7 @@ msgstr "IDALU"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_icon
 msgid "Icon"
 msgstr "Icona"
 
@@ -5938,6 +5978,7 @@ msgstr "Icona"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icona per indicar una activitat d'excepció."
 
@@ -5981,6 +6022,7 @@ msgstr "Si l'IBAN està mapejat i una fila té valor, tots els comptes bancaris 
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si està marcat, nous missatges que requereixen de la vostra atenció. "
 
@@ -6050,6 +6092,8 @@ msgstr "Si està marcat, nous missatges que requereixen de la vostra atenció. "
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si està marcat, alguns missatges han fallat en intentar ser lliurats."
 
@@ -6129,6 +6173,8 @@ msgstr "Drets d'imatge"
 #: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 model_terms:ir.ui.view,arch_db:ems.report_enrollment model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__to_import
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid "Import"
 msgstr "Importa"
 
@@ -6353,6 +6399,7 @@ msgstr "És taxa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_is_follower
 msgid "Is Follower"
 msgstr "És seguidor"
 
@@ -6674,6 +6721,9 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6881,6 +6931,9 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -7270,6 +7323,7 @@ msgstr "Missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de lliurament del missatge"
 
@@ -7310,6 +7364,7 @@ msgstr "Error de lliurament del missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_ids
 msgid "Messages"
 msgstr "Missatges"
 
@@ -7451,6 +7506,7 @@ msgstr "Mare"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Data límit de la meva activitat"
 
@@ -7500,6 +7556,7 @@ msgstr "NUSS"
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__name
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_new_wizard__name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__name
 msgid "Name"
 msgstr "Nom"
 
@@ -7566,6 +7623,7 @@ msgstr "Nou contacte d'alumne/a"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Data límit de la següent activitat"
 
@@ -7603,6 +7661,7 @@ msgstr "Data límit de la següent activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_summary
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_summary
 msgid "Next Activity Summary"
 msgstr "Resum de l'activitat següent"
 
@@ -7640,6 +7699,7 @@ msgstr "Resum de l'activitat següent"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipus d'activitat següent"
 
@@ -7891,6 +7951,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Quantitat d'accions"
 
@@ -7930,6 +7991,7 @@ msgstr "Quantitat d'accions"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error_counter
 msgid "Number of errors"
 msgstr "Quantitat d'errors"
 
@@ -7968,6 +8030,7 @@ msgstr "Quantitat d'errors"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Quantitat de missatges que requereixen d'una acció"
 
@@ -8006,6 +8069,7 @@ msgstr "Quantitat de missatges que requereixen d'una acció"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Quantitat de missatges amb error de lliurament"
 
@@ -8127,6 +8191,7 @@ msgstr "Només els tutors poden justificar les faltes dels alumnes."
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__open
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__open
 #: model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Open"
 msgstr "Oberta"
 
@@ -8717,6 +8782,7 @@ msgstr "Plantilla de pressupost"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating_ids
 msgid "Ratings"
 msgstr "Qualificacions"
 
@@ -9068,6 +9134,7 @@ msgstr "Detalls de la resposta"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_user_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_user_id
 msgid "Responsible User"
 msgstr "Usuari responsable"
 
@@ -9248,6 +9315,7 @@ msgstr "En execució"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de lliurament d'un SMS"
 
@@ -9602,6 +9670,7 @@ msgstr "Enviat el"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__sequence
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__sequence
+#: model:ir.model.fields,field_description:ems.field_ems_quality_origin__sequence
 msgid "Sequence"
 msgstr "Seqüència"
 
@@ -9906,6 +9975,9 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__state
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "State"
 msgstr "Estat"
 
@@ -9969,6 +10041,7 @@ msgstr "Estat"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -10393,6 +10466,7 @@ msgstr "Nota de l'assignatura suggerida aplicant les ponderacions de la planific
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__summary
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__summary
 msgid "Summary"
 msgstr "Resum"
 
@@ -10548,6 +10622,7 @@ msgstr "Ensenyament: relació ternària entre professor-grup-assignatura."
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__attendance_template_id model:ir.model.fields,field_description:ems.field_ems_authorization__template_id model:ir.model.fields,field_description:ems.field_ems_authorization_field__template_id model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form
 #: model:ir.model.fields,field_description:ems.field_ems_minute__template_document_id model:ir.model.fields,field_description:ems.field_ems_signed_record__template_document_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__template_file
 msgid "Template"
 msgstr "Plantilla"
 
@@ -10991,6 +11066,7 @@ msgstr ""
 #: code:addons/ems/static/src/js/backend/board_students_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_grant_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__total
 msgid "Total"
 msgstr "Total"
 
@@ -11091,6 +11167,7 @@ msgid "Tutorships"
 msgstr "Tutories"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__kind
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__type model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
@@ -11104,6 +11181,9 @@ msgstr "Tutories"
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation_wizard__space_type_id
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_form_ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__document_type
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__type
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Type"
 msgstr "Tipus"
 
@@ -11148,6 +11228,7 @@ msgstr "Conflicte"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipus de l'activitat d'excepció registrada."
 
@@ -11268,6 +11349,7 @@ msgstr "Actualitzar alumnes des de CSV"
 #: code:addons/ems/models/communications/limesurvey.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__upload
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__upload
 msgid "Upload"
 msgstr "Pujar"
 
@@ -11488,6 +11570,7 @@ msgstr "Estem treballant en aquesta secció per oferir-te la millor experiència
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__website_message_ids
 msgid "Website Messages"
 msgstr "Missatges del lloc web"
 
@@ -11526,6 +11609,7 @@ msgstr "Missatges del lloc web"
 #: model:ir.model.fields,help:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__website_message_ids
 msgid "Website communication history"
 msgstr "Històric de comunicacions del lloc web"
 
@@ -11643,6 +11727,7 @@ msgstr "Grup de treball: Els empleats (professors, proveïdors i PAS) poden defi
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_workgroup_tree model:ir.ui.menu,name:ems.menu_workgroups
 #: model_terms:ir.ui.view,arch_db:ems.view_workgroup_search
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 msgid "Workgroups"
 msgstr "Grups de treball"
 
@@ -12866,6 +12951,7 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_import_wizard.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__issues_html
 msgid "Errors"
 msgstr "Errors"
 
@@ -18294,6 +18380,7 @@ msgstr "Marqueu els mòduls que ja heu superat en altres estudis."
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Esdeveniment de calendari de la següent activitat"
 
@@ -20827,6 +20914,7 @@ msgstr "Tanca l'assistència"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__closed
 msgid "Closed"
 msgstr "Tancada"
 
@@ -21513,7 +21601,9 @@ msgstr ""
 "decret del títol."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validation_date
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Proposal date"
 msgstr "Data de la proposta"
 
@@ -21525,6 +21615,7 @@ msgstr "Proposta retornada al cap d'estudis per la direcció:"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validated_by_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Proposed by"
 msgstr "Proposada per"
 
@@ -22386,6 +22477,7 @@ msgid "A strike can't be dated in the future."
 msgstr "No es pot posar un strike amb data futura."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
 #: code:addons/ems/static/src/xml/backend/list_header_actions.xml:0
@@ -22431,6 +22523,9 @@ msgstr "No es pot posar un strike amb data futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__action_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 msgid "Actions"
 msgstr "Accions"
 
@@ -22630,6 +22725,7 @@ msgstr "Sessions permeses"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__template_label
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__template_name
 msgid "Template name"
 msgstr "Nom de la plantilla"
 
@@ -23044,6 +23140,7 @@ msgstr "Acord"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__analysed
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__analysed
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__analysed
 msgid "Analysed (planning)"
 msgstr "Analitzat (planificació)"
 
@@ -23090,6 +23187,7 @@ msgstr "De centre"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__type__change
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__change
 msgid "Change plan"
 msgstr "Planificació de canvis"
 
@@ -23120,6 +23218,7 @@ msgstr "Correctives i preventives"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__deadline_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__deadline
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Deadline"
 msgstr "Data límit"
 
@@ -23146,8 +23245,12 @@ msgid "Educational Management System - Quality"
 msgstr "Educational Management System - Qualitat"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__efficacy_criteria
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__efficacy_criteria
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "How will efficacy be measured"
 msgstr "Com es mesurarà l'eficàcia"
 
@@ -23172,6 +23275,7 @@ msgstr "Accions de millora"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__in_progress
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__in_progress
 msgid "In progress (implementation)"
 msgstr "En procés (implantació)"
 
@@ -23189,6 +23293,7 @@ msgstr "Acords de reunió"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__new
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__new
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__new
 msgid "New (pending)"
 msgstr "Nou (pendent)"
 
@@ -23255,10 +23360,14 @@ msgid "Procedures"
 msgstr "Procediments"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__process_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_procedure__process_id
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_document_search
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_procedure_search
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__process_id
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Process"
 msgstr "Procés"
 
@@ -23296,7 +23405,9 @@ msgid "Repair action"
 msgstr "Acció reparadora"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__resources
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Resources"
 msgstr "Recursos"
 
@@ -23306,22 +23417,27 @@ msgid "Responsibility"
 msgstr "Responsabilitat"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_employee_ids
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__responsible_employee_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible people"
 msgstr "Persones responsables"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_role_id
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible post"
 msgstr "Càrrec responsable"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_action__state__review
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_followup__state__review
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__state__review
 msgid "Review (measuring efficacy)"
 msgstr "Revisió (mesura de l'eficàcia)"
 
@@ -23368,8 +23484,12 @@ msgid "When the deadline was agreed as a description rather than a date."
 msgstr "Quan el termini es va acordar com una descripció i no com una data."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__completion_criteria
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__completion_criteria
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "When will it be finished"
 msgstr "Quan estarà finalitzada"
 
@@ -23449,6 +23569,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__file_name
 msgid "File name"
 msgstr "Nom del fitxer"
 
@@ -23602,6 +23723,7 @@ msgstr ""
 #: model:ir.model.fields,help:ems.field_ems_quality_procedure__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_action__can_edit
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__can_edit
 msgid "Whether the current user may write this record."
 msgstr "Si l'usuari actual pot modificar aquest registre."
 
@@ -27555,7 +27677,7 @@ msgstr "Arrossegat de"
 #: code:addons/ems/models/quality/minute.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_previous_curriculum_wizard__centre_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record__centre_name
-#: code:addons/ems/models/certificates/certificate.py
+#: code:addons/ems/models/certificates/certificate.py:0
 msgid "Centre"
 msgstr "Centre"
 
@@ -27699,6 +27821,7 @@ msgstr "Tipus d'acta"
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_minute
 #: model:ir.ui.menu,name:ems.menu_minutes_list
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__minute_ids
 msgid "Minutes and records"
 msgstr "Actes i registres"
 
@@ -28996,10 +29119,13 @@ msgid "Check-in registered by"
 msgstr "Entrada registrada per"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__origin
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__origin
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__origin
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__origin_id
 msgid "Origin"
 msgstr "Origen"
 
@@ -32016,12 +32142,14 @@ msgid "Information for applicants"
 msgstr "Informació per als sol·licitants"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_task__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_task__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_document_wizard__description
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__description
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Instructions"
 msgstr "Instruccions"
 
@@ -35104,6 +35232,7 @@ msgstr "Signat pel participant"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__step_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__state
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__state
 msgid "Step"
 msgstr "Pas"
 
@@ -37741,6 +37870,9 @@ msgstr "Pregunta de la convocatòria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard_line__rating
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "Rating"
 msgstr "Valoració"
 
@@ -43611,11 +43743,13 @@ msgstr ""
 "mobilitat Erasmus+?"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__indicators_html
 #: model:ir.ui.menu,name:ems.menu_erasmus_quality_panel
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__cards_html
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Indicators"
 msgstr "Indicadors"
 
@@ -47644,6 +47778,7 @@ msgstr "Rebut del SEPIE"
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__name
+#: code:addons/ems/models/quality/issue_import.py:0
 msgid "Reference"
 msgstr "Referència"
 
@@ -58044,6 +58179,7 @@ msgstr "Resultat o diagnòstic del grup"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__high
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__high
 msgid "High"
 msgstr "Alta"
 
@@ -58054,11 +58190,13 @@ msgstr "Com s'ha detectat la dificultat: un qüestionari inicial, una entrevista
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__low
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__low
 msgid "Low"
 msgstr "Baixa"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_board_difficulty__priority__medium
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__rating__medium
 msgid "Medium"
 msgstr "Mitjana"
 
@@ -69195,3 +69333,694 @@ msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer les trasllada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "%(factor)s goes from %(low)s to %(high)s."
+msgstr "%(factor)s va de %(low)s a %(high)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(records)s record(s), %(actions)s action(s) and %(entries)s evolution "
+"entry(ies) will be created."
+msgstr ""
+"Es crearan %(records)s registre(s), %(actions)s acció(ns) i %(entries)s "
+"entrada(es) d'evolució."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(ref)s derives from %(parent)s, which is neither in the file nor in EMS."
+msgstr "%(ref)s deriva de %(parent)s, que no és ni al fitxer ni a l'EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: \"%(value)s\" is not a date."
+msgstr "%(where)s: «%(value)s» no és una data."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: \"%(value)s\" is not a whole number."
+msgstr "%(where)s: «%(value)s» no és un nombre enter."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: %(label)s \"%(value)s\" is not one EMS knows."
+msgstr "%(where)s: %(label)s «%(value)s» no és cap dels que té l'EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: the reference %(ref)s is repeated."
+msgstr "%(where)s: la referència %(ref)s està repetida."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: there is no controlled document with code %(code)s."
+msgstr "%(where)s: no hi ha cap document controlat amb el codi %(code)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"%(where)s: there is no record with reference \"%(ref)s\" in the Records "
+"sheet."
+msgstr ""
+"%(where)s: no hi ha cap registre amb la referència «%(ref)s» a la pestanya "
+"Registres."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) imported."
+msgstr "S'han importat %s registre(s)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) were already imported and were left as they are."
+msgstr "%s registre(s) ja s'havien importat i s'han deixat com estaven."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s record(s) were already imported and will be left as they are."
+msgstr "%s registre(s) ja s'havien importat i es deixaran com estan."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the action has no description."
+msgstr "%s: l'acció no té descripció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the action has no type."
+msgstr "%s: l'acció no té tipus."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the evolution entry has no date."
+msgstr "%s: l'entrada d'evolució no té data."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the evolution entry has no state."
+msgstr "%s: l'entrada d'evolució no té estat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no description."
+msgstr "%s: el registre no té descripció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no reference."
+msgstr "%s: el registre no té referència."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%s: the record has no type."
+msgstr "%s: el registre no té tipus."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid ""
+"A follow-up entry belongs to one agreement or action, or to one quality "
+"record."
+msgstr ""
+"Una entrada de seguiment pertany a un acord o una acció, o a un registre de "
+"qualitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Action type"
+msgstr "Tipus d'acció"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Analysis and actions"
+msgstr "Anàlisi i accions"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_quality_issue_unique_code
+msgid "Another record already uses this code."
+msgstr "Un altre registre ja fa servir aquest codi."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
+msgid ""
+"Anything that could work better, or something that went wrong: quality "
+"coordination analyses it and you follow here what is done."
+msgstr ""
+"Qualsevol cosa que podria funcionar millor, o alguna cosa que ha anat "
+"malament: la coordinació de qualitat l'analitza i aquí en segueixes el que "
+"es fa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Assessment of efficacy"
+msgstr "Valoració de l'eficàcia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Cause analysis"
+msgstr "Anàlisi de la causa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Change plans"
+msgstr "Planificació de canvis"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__check
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Check"
+msgstr "Comprovar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__document_ids
+msgid "Controlled documents"
+msgstr "Documents controlats"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Controlled documents: their codes separated by semicolons. Documents and "
+"links: free text, its links are kept."
+msgstr ""
+"Documents controlats: els seus codis separats per punt i coma. Documents i "
+"enllaços: text lliure, se'n conserven els enllaços."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__proposal_date
+msgid "Date of the proposal"
+msgstr "Data de la proposta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Dates as dates or as dd/mm/yyyy. Do not delete the hidden first row of each "
+"sheet: EMS reads the columns by it."
+msgstr ""
+"Les dates, com a data o com a dd/mm/aaaa. No esborris la primera fila "
+"amagada de cada pestanya: l'EMS hi llegeix les columnes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__parent_id
+msgid "Derives from"
+msgstr "Deriva de"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Derives from: the reference of another record in this file or the code of a "
+"record already in EMS."
+msgstr ""
+"Deriva de: la referència d'un altre registre d'aquest fitxer o el codi d'un "
+"registre que ja és a l'EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__links
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Documents and links"
+msgstr "Documents i enllaços"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Download the template"
+msgstr "Descarregar la plantilla"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__entry_date
+msgid "Entry date"
+msgstr "Data d'entrada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__followup_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "Evolution"
+msgstr "Evolució"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Evolution: each entry with its date and state; the latest one sets the "
+"record's state. Without evolution, a record with actions is Analysed and one"
+" without them is New."
+msgstr ""
+"Evolució: cada entrada amb la seva data i estat; la darrera determina "
+"l'estat del registre. Sense evolució, un registre amb accions queda "
+"Analitzat, i un sense accions, Nou."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Filled template"
+msgstr "Plantilla omplerta"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
+msgid "From minutes I attended"
+msgstr "D'actes de reunions a què he assistit"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__has_errors
+msgid "Has errors"
+msgstr "Té errors"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__impact
+msgid "Impact on the system"
+msgstr "Impacte sobre el sistema"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_issue_import
+msgid "Import quality records from the EMS template."
+msgstr "Importar registres de qualitat des de la plantilla de l'EMS."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid ""
+"Import quality records with their actions and evolution: download the "
+"template, fill it in and upload it. Nothing is created until you have "
+"checked it."
+msgstr ""
+"Importa registres de qualitat amb les seves accions i evolució: descarrega "
+"la plantilla, omple-la i puja-la. No es crea res fins que no l'hagis "
+"comprovada."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_issue_import
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_list
+msgid "Import records"
+msgstr "Importar registres"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__legacy_ref
+msgid "Import reference"
+msgstr "Referència d'importació"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Improvement opportunities"
+msgstr "Oportunitats de millora"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__om
+msgid "Improvement opportunity"
+msgstr "Oportunitat de millora"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__indicators
+msgid "Indicators that trigger it"
+msgstr "Indicadors que la provoquen"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "Links to documents that help understand it (optional)"
+msgstr "Enllaços a documents que ajudin a entendre-ho (opcional)"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__links
+msgid ""
+"Links to the documents behind it: titles, addresses or both, as written."
+msgstr ""
+"Enllaços als documents en què es basa: títols, adreces o totes dues coses, "
+"tal com s'han escrit."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Lists"
+msgstr "Llistes"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_issue_proposal
+#: model:ir.ui.menu,name:ems.menu_quality_issue_proposals
+msgid "My proposals"
+msgstr "Les meves propostes"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__state
+msgid ""
+"New until it has actions, then the state of its latest evolution entry."
+msgstr ""
+"Nou fins que té accions; després, l'estat de la darrera entrada d'evolució."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Nonconformities"
+msgstr "No conformitats"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__nc
+msgid "Nonconformity"
+msgstr "No conformitat"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__obs
+msgid "Observation"
+msgstr "Observació"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Observations"
+msgstr "Observacions"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid ""
+"Only quality coordination, the quality committee and the Director plan the "
+"actions of a quality record."
+msgstr ""
+"Només la coordinació de qualitat, la comissió de qualitat i la direcció "
+"planifiquen les accions d'un registre de qualitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__opportunity
+msgid "Opportunity assessment"
+msgstr "Avaluació de l'oportunitat"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_quality_origin
+#: model:ir.ui.menu,name:ems.menu_quality_origins
+msgid "Origins"
+msgstr "Orígens"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Other documents: paste a link, or a title with its link"
+msgstr "Altres documents: enganxa-hi un enllaç, o un títol amb el seu enllaç"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__probability
+msgid "Probability"
+msgstr "Probabilitat"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
+msgid "Propose an improvement"
+msgstr "Proposar una millora"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_action__issue_id
+#: model:ir.model.fields,field_description:ems.field_ems_quality_followup__issue_id
+msgid "Quality record"
+msgstr "Registre de qualitat"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_origin
+msgid ""
+"Quality record origin: where a risk, nonconformity or improvement was "
+"detected."
+msgstr ""
+"Origen d'un registre de qualitat: on s'ha detectat un risc, una no "
+"conformitat o una millora."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_issue
+msgid ""
+"Quality record: a risk, nonconformity, improvement opportunity, observation "
+"or change plan."
+msgstr ""
+"Registre de qualitat: un risc, una no conformitat, una oportunitat de "
+"millora, una observació o una planificació de canvis."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Quality records"
+msgstr "Registres de qualitat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Quality records: one row per record in the Records sheet; its actions in "
+"Actions and its evolution in Evolution, one row each, linked by the record's"
+" reference."
+msgstr ""
+"Registres de qualitat: una fila per registre a la pestanya Registres; les "
+"seves accions a Accions i la seva evolució a Evolució, una fila per "
+"cadascuna, unides per la referència del registre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Rating: impact and probability from 1 to 5 for risks; impact and opportunity"
+" from 0 to 10 for improvements, observations and change plans; impact from 0"
+" to 10 for nonconformities. Leave them empty if it was not rated."
+msgstr ""
+"Valoració: impacte i probabilitat de l'1 al 5 per als riscos; impacte i "
+"oportunitat del 0 al 10 per a les oportunitats de millora, les observacions "
+"i les planificacions de canvis; impacte del 0 al 10 per a les no "
+"conformitats. Deixa-ho buit si no s'ha valorat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Record reference"
+msgstr "Referència del registre"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.actions.act_window,name:ems.action_quality_issue
+#: model:ir.ui.menu,name:ems.menu_quality_issues
+msgid "Records"
+msgstr "Registres"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__child_ids
+msgid "Records derived from it"
+msgstr "Registres que en deriven"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Reference: any text that identifies the record, unique in the file (for "
+"example its registry, tab and row). A record already imported with the same "
+"reference is left as it is, so the file can be uploaded again."
+msgstr ""
+"Referència: qualsevol text que identifiqui el registre, únic al fitxer (per "
+"exemple, el seu registre, pestanya i fila). Un registre ja importat amb la "
+"mateixa referència es deixa com està, de manera que el fitxer es pot tornar "
+"a pujar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Related records"
+msgstr "Registres relacionats"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_workgroup_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+msgid "Responsible workgroups"
+msgstr "Grups de treball responsables"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Responsible workgroups and people: several separated by semicolons; "
+"workgroups by their name, as in the Lists sheet, and people by their name or"
+" work email, as in EMS."
+msgstr ""
+"Grups de treball i persones responsables: diversos separats per punt i coma;"
+" els grups pel nom, com a la pestanya Llistes, i les persones pel nom o pel "
+"correu de feina, com a l'EMS."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__type__risk
+msgid "Risk"
+msgstr "Risc"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Risks"
+msgstr "Riscos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__analysis
+msgid "Root cause analysis"
+msgstr "Anàlisi de la causa arrel"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The Records sheet is empty."
+msgstr "La pestanya Registres és buida."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file could not be read as a spreadsheet: %s"
+msgstr "El fitxer no s'ha pogut llegir com a full de càlcul: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"The file has %s error(s): correct them in the spreadsheet and upload it "
+"again. Nothing has been imported."
+msgstr ""
+"El fitxer té %s error(s): corregeix-los al full de càlcul i torna'l a pujar."
+" No s'ha importat res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file has errors: check it again."
+msgstr "El fitxer té errors: torna'l a comprovar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "The file is not the EMS template for quality records."
+msgstr "El fitxer no és la plantilla de l'EMS per a registres de qualitat."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_action__minute_id
+msgid ""
+"The minute this agreement was taken in. An action of a quality record comes "
+"from the record instead."
+msgstr ""
+"L'acta en què es va prendre aquest acord. Una acció d'un registre de "
+"qualitat prové del registre."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__process_id
+msgid ""
+"The process it concerns. Quality coordination sets it on analysing a "
+"proposal."
+msgstr ""
+"El procés al qual fa referència. La coordinació de qualitat l'indica en "
+"analitzar una proposta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid ""
+"The records will be created now. Records already imported are left as they "
+"are. Continue?"
+msgstr ""
+"Ara es crearan els registres. Els que ja s'havien importat es deixen com "
+"estan. Vols continuar?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__legacy_ref
+msgid "The reference the record had in the template it was imported from."
+msgstr ""
+"La referència que tenia el registre a la plantilla des de la qual es va "
+"importar."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_action__responsible_workgroup_ids
+msgid ""
+"Their members answer for it as responsible people, and whoever joins or "
+"leaves the group later too."
+msgstr ""
+"Els seus membres en són les persones responsables; qui s'hi incorpori més "
+"endavant també ho serà, i qui en surti deixarà de ser-ho."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "To analyse"
+msgstr "Per analitzar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid ""
+"Type, process, origin, action type, responsible post and state: choose them "
+"from the drop-down lists, which are also in the Lists sheet."
+msgstr ""
+"Tipus, procés, origen, tipus d'acció, càrrec responsable i estat: tria'ls de"
+" les llistes desplegables, que també són a la pestanya Llistes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Upload another file"
+msgstr "Pujar un altre fitxer"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "Upload the filled template first."
+msgstr "Primer puja la plantilla omplerta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__proposal_type
+msgid "What is it"
+msgstr "Què és"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "What was detected"
+msgstr "Què s'ha detectat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
+msgid "What you have seen, and what could be done better"
+msgstr "Què has vist i què es podria fer millor"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__proposal_date
+msgid "When the actions were proposed."
+msgstr "Quan es van proposar les accions."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Why it happened"
+msgstr "Per què ha passat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "You may not turn this record into that type."
+msgstr "No pots convertir aquest registre en aquest tipus."

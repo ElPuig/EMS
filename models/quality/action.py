@@ -94,7 +94,7 @@ class EmsQualityAction(models.Model):
         comodel_name="ems.minute",
         ondelete='cascade',
         index=True,
-        help="The minute this agreement was taken in. Later phases add the other origins.",
+        help="The minute this agreement was taken in. An action of a quality record comes from the record instead.",
     )
     # An action of a quality record's plan (issue #889): it has no follow-up of its own and takes
     # the record's state, which the record's evolution drives.

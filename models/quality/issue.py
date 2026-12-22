@@ -64,7 +64,7 @@ class EmsQualityIssue(models.Model):
     origin_id = fields.Many2one(string="Origin", comodel_name="ems.quality.origin")
     # Until phase 5 brings the indicator model, as the registries write them (PE3_4, PC1.02...).
     indicators = fields.Char(string="Indicators that trigger it")
-    links = fields.Html(string="Documents and links", help="Links to the documents behind it: the old registries' links are kept here as they were.")
+    links = fields.Html(string="Documents and links", help="Links to the documents behind it: titles, addresses or both, as written.")
     document_ids = fields.Many2many(string="Controlled documents", comodel_name="ems.quality.document",
                                     relation="ems_quality_issue_document_rel", column1="issue_id", column2="document_id")
     minute_ids = fields.Many2many(string="Minutes and records", comodel_name="ems.minute",

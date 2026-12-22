@@ -313,10 +313,19 @@ class EmsMinute(models.Model):
         Nobody writes the agenda: it follows from the minute. The sections its type marks as part
         of the agenda give the points - approving the previous minute only when there is one,
         following up the agreements only when some are still open - and the section of kind
-        'agenda' unfolds into the items to discuss, the only part that is typed in."""
+        'agenda' unfolds into the items to discuss, the only part that is typed in.
+
+        Open agreements are followed up in every meeting that has them (the minute shows their
+        block whatever its type), so the agenda announces it even when the type leaves that section
+        out, e.g. the staff meeting: right after approving the previous minute."""
         self.ensure_one()
+        sections = self.type_id.section_ids.sorted('sequence').mapped('section_id').filtered('in_agenda')
+        if self.followed_agreement_ids and 'agreement_followup' not in sections.mapped('kind'):
+            followup = self.env['ems.minute.section'].search([('kind', '=', 'agreement_followup')], limit=1)
+            position = next((index + 1 for index, section in enumerate(sections) if section.kind == 'previous_approval'), 0)
+            sections = sections[:position] + followup + sections[position:]
         entries = []
-        for section in self.type_id.section_ids.sorted('sequence').mapped('section_id').filtered('in_agenda'):
+        for section in sections:
             if section.kind == 'previous_approval' and not self.previous_minute_id:
                 continue
             if section.kind == 'agreement_followup' and not self.followed_agreement_ids:

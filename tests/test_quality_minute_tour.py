@@ -96,6 +96,19 @@ class TestQualityMinuteTour(HttpCase):
         self.assertEqual(set(minute.absentee_ids.ids), {alpha.id, beta.id})
         self.assertEqual(minute.attendee_ids.ids, [writer.id])
 
+    def test_reorder_the_items_to_discuss_tour(self):
+        """The drag handle of the items to discuss really moves them (it showed but did nothing)."""
+        writer = self.env['hr.employee.public'].browse(self.user.employee_id.id)
+        minute = self.env['ems.minute'].create({
+            'type_id': self.env.ref('__import__.minute_type_dep').id,
+            'department_id': self.department.id,
+            'redactor_employee_id': writer.id,
+            'agenda_ids': [(0, 0, {'sequence': 10, 'name': 'Reorder Tour First'}),
+                           (0, 0, {'sequence': 20, 'name': 'Reorder Tour Second'})],
+        })
+        self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_reorder_items", login="minute.tour@example.com")
+        self.assertEqual(minute.agenda_ids.sorted('sequence').mapped('name'), ['Reorder Tour Second', 'Reorder Tour First'])
+
     def test_autosave_keeps_the_focus_tour(self):
         """Issue #755: the save the minute does by itself while it is being written must not take
         the cursor out of the text box, for an item already saved and for one just added."""

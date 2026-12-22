@@ -90,7 +90,8 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
    (1) The list of attendees, already filled in from the department. (2) The people from outside EMS, with the box to send them the call.
 6. In the **Items to discuss** tab, add the meeting's own topics. The **agenda** is not typed in: it is
    put together below, with the approval of the previous minute (when there is one), the follow-up of the
-   agreements (when some are still open), your items and any other business.
+   agreements (when some are still open), your items and any other business. To change the order of the
+   items, drag them by the hand icon on their left.
 
    ![Items to discuss tab with two items and, below, the agenda put together from them](../../assets/teachers/actes-05-punts.png)
    In the **Content** tab, fill in each section the type asks for. The ones marked as

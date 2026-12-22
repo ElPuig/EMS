@@ -327,7 +327,10 @@
                                 <h3>Items to discuss</h3>
                                 <field name="agenda_ids" widget="ems_text_blocks" readonly="state == 'approved'"
                                        options="{'body_field': 'notes', 'title_editable': true, 'can_add': true, 'can_delete': true, 'numbered': true}">
-                                    <list>
+                                    <!-- The same order as the list in "Items to discuss": the web client keeps the
+                                         order of the field's last list, and without its handle field first
+                                         the drag handle there shows but cannot move anything. -->
+                                    <list default_order="sequence, id">
                                         <field name="sequence"/>
                                         <field name="name" placeholder="Item"/>
                                         <field name="notes" widget="html" placeholder="What is said about this item"/>
@@ -341,7 +344,8 @@
                                      items: it is put together from them. -->
                                 <field name="section_value_ids" widget="ems_text_blocks" readonly="state == 'approved'"
                                        options="{'body_field': 'content', 'filter_field': 'is_written'}">
-                                    <list>
+                                    <!-- Same order as the list in "Content", or its drag handle stops working (see the items above). -->
+                                    <list default_order="sequence, id">
                                         <field name="section_id"/>
                                         <field name="sequence"/>
                                         <field name="name"/>

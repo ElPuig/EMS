@@ -89,7 +89,8 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
    (1) La llista d'assistents, ja omplerta amb el departament. (2) Les persones externes a l'EMS, amb la casella per enviar-los la convocatòria.
 6. A la pestanya **Punts a tractar**, afegiu els temes propis de la reunió. L'**ordre del dia** no s'escriu:
    es forma sol a sota, amb l'aprovació de l'acta anterior (si n'hi ha), el seguiment dels acords (si en
-   queden d'oberts), els vostres punts i els precs i preguntes.
+   queden d'oberts), els vostres punts i els precs i preguntes. Per canviar l'ordre dels punts, arrossegueu-los
+   per la icona de la mà que tenen a l'esquerra.
 
    ![Pestanya Punts a tractar amb dos punts i, a sota, l'ordre del dia que se'n forma](../../assets/teachers/actes-05-punts.png)
    A la pestanya **Contingut**, ompliu cada secció que el tipus d'acta demana. Les

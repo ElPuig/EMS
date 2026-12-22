@@ -11,6 +11,10 @@
 
 - "Replace the rules", in "Actions", changes the call's PDF, the information for applicants or both once it is published, always with a reason. The reason and what they replace stay in the call's history; applicants and staff read the new ones. Nothing else of a published call can change, and nobody is emailed.
 
+## The emails of a call's applicants, to copy (issue #1045):
+
+- "Copy the applicants' emails", in "Actions", shows the addresses of everybody who submitted an application, once each and separated by commas, with a copy button and a reminder to paste them in BCC. Drafts and families are left out, and whoever has no address is named.
+
 # Fixes:
 
 ## A minute lost the title written by hand (issue #1045):
@@ -27,3 +31,4 @@
 # Related with
 
 - Closes #1045
+- Closes #972

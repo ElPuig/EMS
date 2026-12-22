@@ -119,5 +119,24 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             trigger: "body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentCard, body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentList",
             content: "The reason, with what it replaces, in the call's history",
         },
+        // ... and the applicants' emails.
+        ...clickAction("action_copy_applicant_emails", "Copy the applicants' emails"),
+        {
+            trigger: ".o_dialog .o_field_widget[name='emails']:contains('committee1@example.com')",
+            content: "The address of whoever applied",
+        },
+        {
+            trigger: ".o_dialog .modal-footer .o_clipboard_button",
+            content: "And its copy button",
+        },
+        {
+            trigger: ".o_dialog .modal-footer .btn-secondary[special='cancel'], .o_dialog .modal-footer button.btn-secondary:not(.o_clipboard_button)",
+            content: "Close",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.o_dialog)) .o_form_view",
+            content: "Closed",
+        },
     ],
 });

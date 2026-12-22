@@ -4,14 +4,14 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
 from .common import mock_outgoing_email
-from .test_erasmus import PDF, create_erasmus_fixtures
+from .test_erasmus import PDF, create_erasmus_fixtures, upload
 
 NEW_PDF = b'%PDF-1.4 the corrected rules'
 
 
 @tagged('post_install', '-at_install')
 class TestErasmusCallTools(TransactionCase):
-    """Issue #1045 - the rules of a published call corrected with a reason."""
+    """Issue #1045 - the rules of a published call corrected with a reason, and the applicants' emails."""
 
     @classmethod
     def setUpClass(cls):
@@ -84,12 +84,52 @@ class TestErasmusCallTools(TransactionCase):
             with self.assertRaises(UserError):
                 self.team_call.write(vals)
 
+    # --- the applicants' emails ---------------------------------------------------------------
+
+    def _apply(self, partner, submit=True):
+        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, partner)
+        if submit:
+            upload(application, self.cv)
+            if partner == self.minor:
+                upload(application, self.authorization)
+            application.sudo().action_submit()
+        return application
+
+    def _emails(self):
+        action = self.team_call.action_copy_applicant_emails()
+        return self.env[action['res_model']].with_user(self.erasmus_user).with_context(action['context']).create({})
+
+    def test_the_emails_of_whoever_applied(self):
+        self.outsider.write({'main_group_id': self.group.id, 'student_email': 'erasmus.draft@example.com'})
+        self._apply(self.outsider, submit=False)
+        self.team_call.invalidate_recordset()
+        self.assertFalse(self.team_call.has_applicants, "A draft is not an application yet.")
+        with self.assertRaises(UserError):
+            self.team_call.action_copy_applicant_emails()
+        self.student.email = 'personal@example.com'
+        self._apply(self.student)
+        excluded = self._apply(self.minor)
+        excluded.sudo().state = 'excluded'
+        self.team_call.invalidate_recordset()
+        wizard = self._emails()
+        self.assertEqual(wizard.emails, 'erasmus.minor@example.com, erasmus.student@example.com')
+        self.assertEqual((wizard.email_count, wizard.without_email), (2, ''))
+        # The same address is shown once; whoever has none is named.
+        self.minor.student_email = 'ERASMUS.student@example.com'
+        self.assertEqual(self._emails().email_count, 1)
+        self.minor.student_email = False
+        self.assertEqual(self._emails().without_email, self.minor.name)
+
     # --- who ----------------------------------------------------------------------------------
 
     def test_only_the_erasmus_team(self):
+        self._apply(self.student)
         for user in (self.hos_user, self.teacher_user):
             call = self.call.with_user(user)
-            with self.assertRaises(AccessError):
-                call.action_replace_rules()
+            for action in (call.action_replace_rules, call.action_copy_applicant_emails):
+                with self.assertRaises(AccessError):
+                    action()
             with self.assertRaises(AccessError):
                 self._replace(user=user, description='<p>Other</p>')
+            with self.assertRaises(AccessError):
+                self.env['ems.erasmus.call.emails_wizard'].with_user(user).create({'call_id': self.call.id})

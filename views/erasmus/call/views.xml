@@ -73,6 +73,10 @@
                                     invisible="state == 'draft'"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."/>
+                            <button name="action_copy_applicant_emails" type="object" string="Copy the applicants' emails"
+                                    invisible="not has_applicants"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="The addresses of everybody who submitted an application, to paste in an email of your own."/>
                             <button name="action_send_to_panel" type="object" string="Send plans to the panel"
                                     invisible="audience != 'staff' or phase != 'scoring'"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
@@ -111,6 +115,7 @@
                                     help="The selected who accepted their place choose their destination on the portal, by turns in rank order."/>
                         </div>
                         <field name="state" invisible="1"/>
+                        <field name="has_applicants" invisible="1"/>
                         <field name="phase" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -614,6 +619,28 @@
                     <footer>
                         <button name="action_replace" type="object" string="Replace" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_emails_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.emails_wizard.form</field>
+            <field name="model">ems.erasmus.call.emails_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Copy the applicants' emails">
+                    <field name="call_id" invisible="1"/>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Paste them in BCC, never in "To"</strong>: otherwise everybody reads the others' addresses.
+                    </div>
+                    <p class="text-muted">Everybody who submitted an application, the excluded too: <field name="email_count" class="oe_inline"/> addresses. Neither the drafts nor the families are here.</p>
+                    <field name="emails" readonly="1" class="border rounded p-2 bg-white d-block" invisible="not emails"/>
+                    <div class="alert alert-info mt-2" role="alert" invisible="not without_email">
+                        Without an email address: <field name="without_email" class="oe_inline"/>
+                    </div>
+                    <footer>
+                        <field name="emails" widget="CopyClipboardButton" string="Copy the emails" invisible="not emails"/>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
                     </footer>
                 </form>
             </field>

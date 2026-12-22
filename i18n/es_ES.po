@@ -2804,6 +2804,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_review_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3387,6 +3388,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3595,6 +3597,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4143,6 +4146,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5871,6 +5875,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6689,6 +6694,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6897,6 +6903,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -31878,6 +31885,7 @@ msgstr "Pedido al solicitante en el requerimiento de subsanación actual."
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_project__call_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__call_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__call_id
 msgid "Call"
 msgstr "Convocatoria"
 
@@ -42134,6 +42142,7 @@ msgstr "El aviso ya se envió el"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__missing_email
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__without_email
 msgid "Without an email address"
 msgstr "Sin dirección de correo"
 
@@ -68982,3 +68991,67 @@ msgstr "Se adjunta lo que los solicitantes leían hasta ahora."
 #: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "Write why the rules change: it stays in the call's history."
 msgstr "Escribe por qué cambian las bases: queda en el historial de la convocatoria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "<strong>Paste them in BCC, never in \"To\"</strong>: otherwise everybody reads the others' addresses."
+msgstr "<strong>Pégalos en CCO, nunca en «Para»</strong>: si no, todo el mundo ve las direcciones de los demás."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_emails.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Copy the applicants' emails"
+msgstr "Copiar los correos de los solicitantes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "Copy the emails"
+msgstr "Copiar los correos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__emails
+msgid "Emails"
+msgstr "Correos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_call_emails_wizard
+msgid "Erasmus+ applicants' emails of a call"
+msgstr "Correos de los solicitantes de una convocatoria Erasmus+"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "Everybody who submitted an application, the excluded too:"
+msgstr "Todos los que han enviado la solicitud, también los excluidos:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__has_applicants
+msgid "Has submitted applications"
+msgstr "Tiene solicitudes enviadas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_emails.py:0
+msgid "Nobody has submitted an application to this call yet."
+msgstr "Todavía nadie ha enviado ninguna solicitud a esta convocatoria."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__email_count
+msgid "Number of addresses"
+msgstr "Número de direcciones"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "The addresses of everybody who submitted an application, to paste in an email of your own."
+msgstr "Las direcciones de todos los que han enviado la solicitud, para pegarlas en un correo tuyo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "Without an email address:"
+msgstr "Sin dirección de correo:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "addresses. Neither the drafts nor the families are here."
+msgstr "direcciones. No están los borradores ni las familias."

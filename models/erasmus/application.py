@@ -112,6 +112,8 @@ CENTRE_PROJECTS_HELP = ("If you coordinate or take part in them: the centre proj
 # The activities of a staff mobility's proposal (ems.erasmus.mobility.proposal_activity).
 STAFF_ACTIVITIES = [('job_shadowing', "Job shadowing"), ('course', "Structured course"),
                     ('teaching', "Teaching assignment")]
+# Issue #1065: the tabs of a call's applications, in the order it opens on them (application_board.py).
+TAB_ORDER = ('review', 'ready', 'waiting')
 
 
 class EmsErasmusApplication(models.Model):

@@ -39,3 +39,4 @@ from . import mobility_path, group_path, project_path
 from . import group_wizard
 # What a change on the path comes from, after every model it extends.
 from . import step_sources
+from . import application_board

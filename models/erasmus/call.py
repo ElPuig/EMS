@@ -15,7 +15,7 @@ from odoo.tools.sql import column_exists
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
-from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TEAM
+from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TAB_ORDER, TEAM
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
@@ -1359,10 +1359,17 @@ class EmsErasmusCall(models.Model):
 
     def action_view_applications(self):
         action = self._ems_call_action('ems.action_erasmus_application')
-        # Issue #978: on the submitted ones; the drafts and the ones never submitted, removing the filter.
+        # Issue #1065: the calm view first, on the tab with something to do (drafts only in "All"); the
+        # full list, with its columns and batch actions, one click away in the view switcher.
+        board = self.env['ems.erasmus.application'].ems_review_board(self.id)
         action['context'] = {'default_call_id': self.id, 'ems_staff_call': self.audience == 'staff',
-                             'search_default_submitted_only': 1,
-                             'group_by': ['modality_id'] if self.audience == 'student' else []}
+                             **{f'search_default_tab_{group}': 1 for group in TAB_ORDER if board[group]
+                                and not any(board[other] for other in TAB_ORDER[:TAB_ORDER.index(group)])}}
+        full = 'ems.view_erasmus_application_call_list' if self.audience == 'student' \
+            else 'ems.view_erasmus_application_list'
+        action['views'] = [(self.env.ref('ems.view_erasmus_application_kanban').id, 'kanban'),
+                           (self.env.ref(full).id, 'list'), (False, 'form')]
+        action['view_mode'] = 'kanban,list,form'
         return action
 
     def action_view_interviews(self):

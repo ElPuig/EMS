@@ -479,6 +479,14 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_application_columns",
             run: "click",
         },
         {
+            trigger: ".o_ems_erasmus_applications",
+            content: "The calm view opens first: go to the full list",
+        },
+        {
+            trigger: ".o_cp_switch_buttons button.o_list",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view thead:has(th[data-name='project_id']):not(:has(th[data-name='study_id'], th[data-name='shift']))",
             content: "No Study or Shift column in a staff call",
         },

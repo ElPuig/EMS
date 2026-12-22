@@ -10412,6 +10412,7 @@ msgstr "Nota de la asignatura sugerida aplicando las ponderaciones de la planifi
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__summary
 #: model:ir.model.fields,field_description:ems.field_ems_history_record_delete_wizard__summary
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__review_summary
 msgid "Summary"
 msgstr "Resumen"
 
@@ -20465,6 +20466,7 @@ msgstr ""
 "secretaría."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_contact_data_request__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_absence_pending__state__pending
@@ -20475,6 +20477,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_invoice__state__to_review
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_search
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__review
 msgid "To review"
 msgstr "Por revisar"
 
@@ -20540,6 +20544,7 @@ msgstr "<i class=\"fa fa-address-card me-1\"/>Actualizar los datos de contacto"
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__review_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_kanban
 msgid "Review"
 msgstr "Revisar"
 
@@ -31769,6 +31774,7 @@ msgstr "Solicitud"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: model:ir.actions.act_window,name:ems.action_erasmus_application
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__application_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
@@ -31776,6 +31782,7 @@ msgstr "Solicitud"
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_list
+#: code:addons/ems/static/src/xml/backend/erasmus_applications.xml:0
 msgid "Applications"
 msgstr "Solicitudes"
 
@@ -45843,9 +45850,12 @@ msgid "Email to the family sent"
 msgstr "Correo a la familia enviado"
 
 #. module: ems
+#. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__family_email_state__ready
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_list
+#: code:addons/ems/models/erasmus/application_board.py:0
 msgid "Ready"
 msgstr "Listo"
 
@@ -63916,6 +63926,7 @@ msgstr "Solo puede aplazarla quien tiene la tarea o el equipo Erasmus+."
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_kanban
 msgid "Open it"
 msgstr "Abrir"
 
@@ -69809,3 +69820,93 @@ msgstr "Fechas de la convocatoria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__step_title
 msgid "Next step with its count"
 msgstr "Siguiente paso con el recuento"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "Waiting for the student"
+msgstr "Esperando al alumno"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "Waiting for the teacher"
+msgstr "Esperando al profesor"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "All"
+msgstr "Todas"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "Admit the ready one"
+msgstr "Admitir la que está lista"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "Admit the %s ready ones"
+msgstr "Admitir las %s listas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__review_group
+msgid "Turn"
+msgstr "Turno"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__waiting
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "Waiting for the applicant"
+msgstr "Esperando a la persona solicitante"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__ready
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "Ready to admit"
+msgstr "Lista para admitir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+msgid "For the team to review"
+msgstr "Por revisar por el equipo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "1 document to review"
+msgstr "1 documento por revisar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "%s documents to review"
+msgstr "%s documentos por revisar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Corrections to request"
+msgstr "Hay que pedir las subsanaciones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "No longer meets the requirements"
+msgstr "Ya no cumple los requisitos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "1 document to correct or hand in"
+msgstr "1 documento por corregir o entregar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "%s documents to correct or hand in"
+msgstr "%s documentos por corregir o entregar"

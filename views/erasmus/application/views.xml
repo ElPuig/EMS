@@ -54,6 +54,14 @@
                     <!-- Issue #978: the call's list opens on it (action_view_applications). -->
                     <filter name="submitted_only" string="Submitted" domain="[('state', 'not in', ('draft', 'not_submitted'))]"/>
                     <separator/>
+                    <!-- Issue #1065: the tabs of a call's applications (one definition: review_group). -->
+                    <filter name="tab_review" string="For the team to review" domain="[('review_group', '=', 'review')]"
+                            invisible="not context.get('default_call_id')"/>
+                    <filter name="tab_waiting" string="Waiting for the applicant" domain="[('review_group', '=', 'waiting')]"
+                            invisible="not context.get('default_call_id')"/>
+                    <filter name="tab_ready" string="Ready to admit" domain="[('review_group', '=', 'ready')]"
+                            invisible="not context.get('default_call_id')"/>
+                    <separator/>
                     <filter name="to_review" string="To review" domain="[('state', '=', 'submitted')]"/>
                     <filter name="subsanation" string="Corrections requested" domain="[('state', '=', 'subsanation')]"/>
                     <filter name="with_documents_to_correct" string="With documents to correct"
@@ -73,6 +81,44 @@
                         <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
                     </group>
                 </search>
+            </field>
+        </record>
+
+        <!-- Issue #1065: the call's full list keeps its grouping by modality (students). -->
+        <record id="view_erasmus_application_call_list" model="ir.ui.view">
+            <field name="name">ems.erasmus.application.list.call</field>
+            <field name="model">ems.erasmus.application</field>
+            <field name="inherit_id" ref="view_erasmus_application_list"/>
+            <field name="mode">primary</field>
+            <field name="priority">40</field>
+            <field name="arch" type="xml">
+                <list position="attributes">
+                    <attribute name="default_group_by">modality_id</attribute>
+                </list>
+            </field>
+        </record>
+
+        <!-- Issue #1065: a call's applications, one line each; the tabs and the one button are the
+             js_class's (static/src/js/backend/erasmus_applications.js). -->
+        <record id="view_erasmus_application_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.application.kanban</field>
+            <field name="model">ems.erasmus.application</field>
+            <field name="priority">40</field>
+            <field name="arch" type="xml">
+                <kanban class="o_ems_erasmus_applications" js_class="ems_erasmus_applications" create="false"
+                        can_open="1" default_order="submit_date, id" limit="80">
+                    <templates>
+                        <t t-name="card" class="o_ems_app_line">
+                            <field name="partner_id" class="o_ems_app_name"/>
+                            <field name="review_summary" class="o_ems_app_summary"/>
+                            <field name="review_group" invisible="1"/>
+                            <span class="o_ems_app_open">
+                                <t t-if="record.review_group.raw_value === 'review'">Review</t>
+                                <t t-else="">Open it</t>
+                            </span>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 

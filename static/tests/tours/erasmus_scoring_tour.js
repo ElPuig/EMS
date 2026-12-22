@@ -233,6 +233,14 @@ registry.category("web_tour.tours").add("ems_erasmus_application_study_shift", {
             run: "click",
         },
         {
+            trigger: ".o_ems_erasmus_applications",
+            content: "The calm view opens first: go to the full list",
+        },
+        {
+            trigger: ".o_cp_switch_buttons button.o_list",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view thead th[data-name='study_id'] ~ th[data-name='shift']",
             content: "The Study and Shift columns are shown",
         },

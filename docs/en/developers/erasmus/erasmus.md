@@ -217,6 +217,45 @@ are hidden (`column_invisible="parent.kind == 'admission'"`).
 **Missing identity documents** are shown on the `admission_list` step (blocked, *by the Secretary*,
 with how many): without them the list cannot be prepared (`_ems_check_can_prepare`).
 
+### A call's applications in tabs (issue #1065)
+
+`action_view_applications` (the path's step button and the call's "Applications" button) opens
+`view_erasmus_application_kanban`, one line per application (name, group and what is missing or its
+state), with the full list (columns, grouping by modality for students, search, selection, batch
+actions) one click away in the view switcher, and the native breadcrumb and form pager. The menu
+action `action_erasmus_application` is unchanged.
+
+The tabs are one server definition, `review_group` (non-stored, searchable,
+`models/erasmus/application_board.py`), only for `submitted`/`subsanation` applications, so drafts
+and decided ones only show under "All":
+
+```mermaid
+flowchart TD
+    A[submitted / subsanation] --> B{documents waiting for review, or<br/>corrections still to request after closing?}
+    B -- yes --> R[To review]
+    B -- no --> C{subsanation?}
+    C -- yes --> W[Waiting]
+    C -- no --> D{_ems_admit_blocker empty?}
+    D -- yes --> OK[Ready]
+    D -- no --> E{documents returned or missing?}
+    E -- yes --> W
+    E -- no --> R
+```
+
+The call opens on the first non-empty of To review, Ready, Waiting (`search_default_tab_*`), or All.
+
+| Who | Sees the tabs | "Admit the N ready ones" |
+|---|---|---|
+| Erasmus+ team, academic administrator | yes | yes (`ems_admit_ready`, checked server-side) |
+| Other readers of the call's applications | yes | no (`AccessError` by RPC) |
+
+`ems_admit_ready(call_id)` finds the ready set again on the server and runs the list's
+`action_admit_bulk` on it: same checks, task handling and messages (neither asks for confirmation).
+
+The `ems_erasmus_applications` js_class (`static/src/js/backend/erasmus_applications.js`) exists
+because Odoo has no tabs with counts over a view: it adds the title, the pills and the button above
+its own kanban, and the pills only toggle the search view's `tab_*` filters.
+
 ### Deadlines from the closing date (issue #767)
 
 Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the
@@ -2103,8 +2142,9 @@ flowchart LR
   closed. The modalities list shows the project only on a staff call.
 - **Ranking**: `ranking_result` (non-stored) gives the cut of the places; the menu's ranking is
   ordered by call, with its column. The application list counts `documents_to_review` (never on a
-  draft nor on one never submitted, `NOT_APPLIED`); the call's **Applications** opens it on the
-  `submitted_only` filter (`search_default_submitted_only`), the general menu does not. A line
+  draft nor on one never submitted, `NOT_APPLIED`); the call's **Applications** opens them in
+  tabs (issue #1065, above), where drafts only show under "All"; the full list keeps the
+  `submitted_only` filter. A line
   marked *Needs changes* that has a file shows a second ✓ with `confirm=` (issue #978; the plain one,
   only on a file pending review, issue #859). The application's Documents and admission tab shows each line's `file_state` as a badge (greyed out when
   optional or not applicable), the files that count (`current_attachment_ids`), the `link_url` of a

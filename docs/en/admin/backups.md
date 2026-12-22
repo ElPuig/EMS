@@ -24,11 +24,10 @@ Navigate to: **Settings → EMS Management → Backups Settings**
 
 ### Keeping them in Drive
 
-1. Fill in the **Backups folder in Drive** (a folder of a shared drive with restricted access, with the service account of the Google Workspace integration as **Content manager**; see [Backups folder in Drive](backup-drive.md)).
-2. Click **Test Drive**. EMS uploads a tiny file, finds it and deletes it: if it works, a green message says so. **Drive can only be chosen after this test worked**, and the test is repeated every day: if Drive stops accepting files (an expired credential, a folder moved) the administrators are told in their daily summary.
-3. Choose **In Drive** and save.
+1. Choose **In Drive**: the **Backups folder in Drive** setting appears (it needs the Google Workspace integration enabled). Fill it in (a folder of a shared drive with restricted access, with the service account of the Google Workspace integration as **Content manager**; see [Backups folder in Drive](backup-drive.md)).
+2. Save. EMS first **tests the folder**: it uploads a tiny file, finds it and deletes it. If Drive does not accept it, the reason is shown and nothing changes. The test is also repeated every day while Drive is in use: if Drive stops accepting files (an expired credential, a folder moved) the administrators are told in their daily summary.
 
-Changing the place **moves every existing backup** to the new one in the background: from the server to Drive they are uploaded and then removed from the disk; from Drive to the server they are downloaded (EMS first checks there is room) and then sent to Drive's bin. The place only changes when all of them moved; if one fails, the reason is shown in Settings and everything stays where it was. If you change the Drive folder, test it again.
+Changing the place **moves every existing backup** to the new one in the background: from the server to Drive they are uploaded and then removed from the disk; from Drive to the server they are downloaded (EMS first checks there is room) and then sent to Drive's bin. The place only changes when all of them moved; if one fails, the reason is shown in Settings and everything stays where it was. If you change the Drive folder, it is tested again when you save.
 
 If Drive does not answer when a backup is taken, the backup **waits on the server** (the list shows *Waiting for Drive*) and is uploaded later, every hour. Nothing is lost. After several failed attempts, and if the waiting backups take too much space, the administrators are told in their daily summary.
 
@@ -88,7 +87,7 @@ By default the backup is restored into a **new** database called `ems_restored`,
 
 ## Good to know
 
-- If a backup does not start, the message tells what is missing: the encryption key, the Drive test, or a move of backups in progress.
+- If a backup does not start, the message tells what is missing: the encryption key or a move of backups in progress.
 - A backup in progress cannot be deleted.
 - The old web page to manage databases is switched off for everyone: this screen replaces it.
 

@@ -127,7 +127,7 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
             self.addCleanup(patcher.stop)
 
     def _use_drive(self):
-        self.env.company.write({'backup_mode': 'drive', 'backup_drive_tested': fields.Datetime.now()})
+        self.env.company.write({'backup_mode': 'drive'})
 
     def _backup(self, **values):
         return self.env['ems.db_backup'].with_user(self.admin).create(values)
@@ -170,12 +170,8 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         with self.assertRaises(Exception):
             self.env.company.backup_gpg_public_key = self.private_key
 
-    def test_it_never_starts_without_key_or_without_a_tested_drive(self):
+    def test_it_never_starts_without_a_key(self):
         self.env.company.backup_gpg_public_key = False
-        with self.assertRaises(UserError):
-            self._backup().action_start()
-        self.env.company.backup_gpg_public_key = self.public_key
-        self.env.company.backup_mode = 'drive'
         with self.assertRaises(UserError):
             self._backup().action_start()
 
@@ -308,25 +304,24 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     # ---- Drive test and the mode --------------------------------------------------------------------
 
-    def test_the_drive_test_unlocks_the_mode_and_a_change_of_folder_undoes_it(self):
+    def test_the_drive_test_keeps_the_last_error(self):
         company = self.env.company
         ok, _error = self.env['ems.db_backup']._test_drive()
         self.assertTrue(ok)
-        self.assertTrue(company.backup_drive_tested)
-        company.backup_drive_folder_url = 'https://drive.google.com/drive/folders/18CzLabbkkD6vkAOkhDAuu1jZiFCNC-0z'
-        self.assertFalse(company.backup_drive_tested)
+        self.assertFalse(company.backup_drive_error)
         self.drive.down = True
         ok, _error = self.env['ems.db_backup']._test_drive()
         self.assertFalse(ok)
         self.assertIn('Drive is down', company.backup_drive_error)
 
-    def test_drive_mode_needs_the_test(self):
+    def test_choosing_drive_tests_it_first(self):
+        self.drive.down = True
         with self.assertRaises(UserError):
             self.env['ems.db_backup'].with_user(self.admin)._request_mode('drive')
+        self.assertFalse(self.env.company.backup_mode_target)
 
     def test_moving_to_drive_uploads_everything_then_changes_the_mode(self):
         local = self._taken()
-        self.env.company.backup_drive_tested = fields.Datetime.now()
         self.env['ems.db_backup'].with_user(self.admin)._switch_mode('drive')
         self.assertEqual(self.env.company.backup_mode, 'drive')
         self.assertEqual(local.storage, 'drive')
@@ -363,9 +358,11 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     def test_the_settings_screen_changes_the_place_through_the_move(self):
         Settings = self.env['res.config.settings'].with_user(self.admin)
-        with self.assertRaises(UserError):  # Drive not tested yet
+        self.drive.down = True
+        with self.assertRaises(UserError):  # Drive does not accept the test: nothing changes
             Settings.create({'backup_mode': 'drive'}).execute()
-        self.env.company.backup_drive_tested = fields.Datetime.now()
+        self.assertFalse(self.env.company.backup_mode_target)
+        self.drive.down = False
         Settings.create({'backup_mode': 'drive'}).execute()
         self.assertEqual(self.env.company.backup_mode, 'local', "it changes when the move ends, not before")
         self.assertEqual(self.env.company.backup_mode_target, 'drive')

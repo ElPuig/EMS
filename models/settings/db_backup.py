@@ -144,8 +144,6 @@ class EmsDbBackup(models.Model):
                 raise UserError(_("Set the backup encryption key in Settings first: backups are never produced unencrypted."))
             if company.backup_mode_target:
                 raise UserError(_("The backups are being moved to another place: wait until it ends."))
-            if company.backup_mode == 'drive' and not company.backup_drive_tested:
-                raise UserError(_("Test the connection to Drive in Settings first."))
             backup.sudo().state = 'pending'  # the group was checked above
             backup.with_delay(description=f"Database backup #{backup.id}")._run()
         return True
@@ -385,15 +383,15 @@ class EmsDbBackup(models.Model):
 
     @api.model
     def _test_drive(self):
-        """The connection test (Settings button and the daily job): returns (ok, error) and stores
-        the result on the company, which is what unlocks the Drive mode."""
+        """The connection test (when Drive is chosen as the place, and the daily job): returns
+        (ok, error) and keeps the last error on the company for Settings to show."""
         company = self.env.company.sudo()
         try:
             self.env['google.workspace.mixin']._gw_backup_test()
         except Exception as error:  # noqa: BLE001 - whatever failed is shown as the reason
-            company.write({'backup_drive_tested': False, 'backup_drive_error': str(error)})
+            company.write({'backup_drive_error': str(error)})
             return False, str(error)
-        company.write({'backup_drive_tested': fields.Datetime.now(), 'backup_drive_error': False})
+        company.write({'backup_drive_error': False})
         return True, False
 
     @api.model
@@ -416,8 +414,10 @@ class EmsDbBackup(models.Model):
             return
         if company.backup_mode_target:
             raise UserError(_("The backups are already being moved: wait until it ends."))
-        if target == 'drive' and not company.backup_drive_tested:
-            raise UserError(_("Test the connection to Drive in Settings first."))
+        if target == 'drive':
+            ok, error = self._test_drive()
+            if not ok:
+                raise UserError(_("Drive did not accept the test, so the backups stay where they are: %(error)s", error=error))
         if target == 'local':
             self._sync_drive()
             needed = int(sum(self.sudo().search([('storage', '=', 'drive')]).mapped('file_size')))

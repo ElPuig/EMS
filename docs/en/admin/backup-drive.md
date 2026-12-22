@@ -25,7 +25,7 @@ Navigate to: **Settings → EMS Management → Backups Settings → Backups fold
 
 1. In Google Drive, create a folder in a shared drive and copy its link. **The backups hold all the centre's personal data**: give the folder restricted access, not the one of the minutes.
 2. Add the service account of the Google Workspace integration (the `client_email` of its JSON key) as a member of that shared drive, with the **Content manager** role.
-3. In EMS, paste the link in **Backups folder in Drive**, save, and click **Test Drive**. Only after the test works can **In Drive** be chosen as the place for the backups.
+3. In EMS, paste the link in **Backups folder in Drive**, choose **In Drive** and save: EMS tests the folder first and only then moves the backups.
 
 The Google Workspace integration must be enabled (**Enable Google Workspace**) and **Dry-run mode** off: with it on nothing is sent to Drive and the test fails.
 

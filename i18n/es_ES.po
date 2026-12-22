@@ -67639,12 +67639,6 @@ msgstr "Las copias se están moviendo a otro sitio: esperad a que acabe."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/settings/db_backup.py:0
-msgid "Test the connection to Drive in Settings first."
-msgstr "Probad antes la conexión con Drive en Ajustes."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
 msgid "This backup is not available for download."
 msgstr "Esta copia no se puede descargar."
 
@@ -67710,12 +67704,6 @@ msgstr "Solo se elige el formato; el resto lo rellena la propia copia."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/settings/settings.py:0
-msgid "Drive accepted the test: backups can be kept there."
-msgstr "Drive ha aceptado la prueba: se pueden guardar allí las copias."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/shared/google_workspace_mixin.py:0
 msgid "Google Workspace is in dry-run mode: nothing is sent to Drive."
 msgstr "Google Workspace está en modo de prueba: no se envía nada a Drive."
@@ -67747,12 +67735,6 @@ msgstr "Versión de EMS"
 #: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_error
 msgid "Backup Drive Error"
 msgstr "Error de Drive en las copias"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_tested
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_tested
-msgid "Drive last tested"
-msgstr "Última prueba de Drive"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__backup_keep_last
@@ -67816,12 +67798,6 @@ msgstr "Solo se cambia desde la pantalla de Ajustes, que antes mueve las copias 
 #: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode_target
 msgid "Set while the existing backups are being moved to the other place."
 msgstr "Se rellena mientras las copias existentes se mueven al otro sitio."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_drive_tested
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_tested
-msgid "Last time the whole path to the backups folder worked. Emptied when the folder or the service account change."
-msgstr "Última vez que todo el camino hasta la carpeta de copias funcionó. Se vacía cuando cambian la carpeta o la cuenta de servicio."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_company__backup_keep_last
@@ -67909,18 +67885,8 @@ msgstr "Enlace a una carpeta de una unidad compartida con acceso restringido: la
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Test Drive"
-msgstr "Probar Drive"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Drive accepted the last test."
-msgstr "Drive ha aceptado la última prueba."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Drive can only be chosen after the test above worked."
-msgstr "En este servidor o en la carpeta de Drive: un solo sitio, de modo que la lista, las descargas y la rotación miran siempre los mismos ficheros. Cambiarlo mueve antes todas las copias existentes al sitio nuevo (una tarea en segundo plano); el sitio solo cambia cuando todas se han movido. En modo Drive, una copia que Drive no acepta espera en el servidor y se vuelve a subir más tarde, así que no se pierde ninguna. Solo se puede elegir Drive después de que la prueba anterior haya funcionado."
+msgid "On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Choosing Drive tests the folder first: if Drive does not accept the test, nothing changes."
+msgstr "En este servidor o en la carpeta de Drive: un solo sitio, de modo que la lista, las descargas y la rotación miran siempre los mismos ficheros. Cambiarlo mueve antes todas las copias existentes al sitio nuevo (una tarea en segundo plano); el sitio solo cambia cuando todas se han movido. En modo Drive, una copia que Drive no acepta espera en el servidor y se vuelve a subir más tarde, así que no se pierde ninguna. Si elegís Drive, primero se prueba su carpeta: si Drive no acepta la prueba, no cambia nada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -67982,3 +67948,9 @@ msgstr "Clave guardada"
 #: code:addons/ems/models/settings/company.py:0
 msgid "The Service Account JSON is not a Google service account key."
 msgstr "El JSON de la cuenta de servicio no es una clave de cuenta de servicio de Google."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
+msgstr "Drive no ha aceptado la prueba, así que las copias se quedan donde están: %(error)s"

@@ -25,7 +25,7 @@ Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguri
 
 1. En Google Drive, cread una carpeta en una unidad compartida y copiad su enlace. **Las copias de seguridad contienen todos los datos personales del centro**: dad a la carpeta un acceso restringido, no el de las actas.
 2. Añadid la cuenta de servicio de la integración de Google Workspace (el `client_email` de su clave JSON) como miembro de esa unidad compartida, con el rol **Gestor de contenido**.
-3. En EMS, pegad el enlace en **Carpeta de copias de seguridad en Drive**, guardad y pulsad **Probar Drive**. Solo cuando la prueba funciona se puede elegir **En Drive** como sitio de las copias.
+3. En EMS, pegad el enlace en **Carpeta de copias de seguridad en Drive**, elegid **En Drive** y guardad: EMS prueba primero la carpeta y solo después mueve las copias.
 
 La integración de Google Workspace debe estar activada (**Activar Google Workspace**) y el **Modo de prueba (dry-run)** desactivado: con él activado no se envía nada a Drive y la prueba falla.
 

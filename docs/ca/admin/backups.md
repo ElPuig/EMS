@@ -24,11 +24,10 @@ Navegueu a: **Configuració → Gestió EMS → Configuració de les còpies de 
 
 ### Guardar-les a Drive
 
-1. Ompliu la **Carpeta de còpies de seguretat a Drive** (una carpeta d'una unitat compartida amb accés restringit, amb el compte de servei de la integració de Google Workspace com a **Gestor de contingut**; vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
-2. Premeu **Prova Drive**. L'EMS puja un fitxer minúscul, el troba i l'esborra: si tot va bé, un missatge verd ho diu. **Només es pot triar Drive després que la prova hagi funcionat**, i la prova es repeteix cada dia: si Drive deixa d'acceptar fitxers (una credencial caducada, una carpeta moguda), els administradors ho saben pel resum diari.
-3. Trieu **A Drive** i deseu.
+1. Trieu **A Drive**: apareix l'ajust **Carpeta de còpies de seguretat a Drive** (cal tenir activada la integració de Google Workspace). Ompliu-lo (una carpeta d'una unitat compartida amb accés restringit, amb el compte de servei de la integració de Google Workspace com a **Gestor de contingut**; vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
+2. Deseu. L'EMS **prova primer la carpeta**: puja un fitxer minúscul, el troba i l'esborra. Si Drive no l'accepta, es mostra el motiu i no canvia res. La prova es repeteix també cada dia mentre es fa servir Drive: si Drive deixa d'acceptar fitxers (una credencial caducada, una carpeta moguda), els administradors ho saben pel resum diari.
 
-Canviar el lloc **mou totes les còpies existents** al lloc nou en segon pla: del servidor a Drive es pugen i després s'esborren del disc; de Drive al servidor es baixen (l'EMS comprova abans que hi ha espai) i després van a la paperera de Drive. El lloc només canvia quan totes s'han mogut; si una falla, el motiu es mostra a Configuració i tot queda on era. Si canvieu la carpeta de Drive, torneu a fer la prova.
+Canviar el lloc **mou totes les còpies existents** al lloc nou en segon pla: del servidor a Drive es pugen i després s'esborren del disc; de Drive al servidor es baixen (l'EMS comprova abans que hi ha espai) i després van a la paperera de Drive. El lloc només canvia quan totes s'han mogut; si una falla, el motiu es mostra a Configuració i tot queda on era. Si canvieu la carpeta de Drive, es prova de nou en desar.
 
 Si Drive no respon quan es fa una còpia, la còpia **espera al servidor** (la llista mostra *Esperant Drive*) i es puja més tard, cada hora. No es perd res. Després de diversos intents fallits, o si les còpies que esperen ocupen massa espai, els administradors ho saben pel resum diari.
 
@@ -88,7 +87,7 @@ Per defecte la còpia es restaura en una base de dades **nova** anomenada `ems_r
 
 ## Bo de saber
 
-- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge, la prova de Drive o un trasllat de còpies en curs.
+- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge o un trasllat de còpies en curs.
 - Una còpia en curs no es pot esborrar.
 - La pàgina web antiga per gestionar bases de dades està desactivada per a tothom: aquesta pantalla la substitueix.
 

@@ -25,7 +25,7 @@ Aneu a: **Configuració → Gestió de l'EMS → Configuració de les còpies de
 
 1. A Google Drive, creeu una carpeta en una unitat compartida i copieu-ne l'enllaç. **Les còpies de seguretat contenen totes les dades personals del centre**: doneu a la carpeta un accés restringit, no el de les actes.
 2. Afegiu el compte de servei de la integració de Google Workspace (el `client_email` de la seva clau JSON) com a membre d'aquesta unitat compartida, amb el rol **Gestor de contingut**.
-3. A l'EMS, enganxeu l'enllaç a **Carpeta de còpies de seguretat a Drive**, deseu i premeu **Prova Drive**. Només quan la prova funciona es pot triar **A Drive** com a lloc de les còpies.
+3. A l'EMS, enganxeu l'enllaç a **Carpeta de còpies de seguretat a Drive**, trieu **A Drive** i deseu: l'EMS prova primer la carpeta i només després mou les còpies.
 
 La integració de Google Workspace ha d'estar activada (**Activar Google Workspace**) i el **Mode de prova (dry-run)** desactivat: amb ell activat no s'envia res a Drive i la prova falla.
 

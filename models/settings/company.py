@@ -253,9 +253,6 @@ class ems_company(models.Model):
         [('local', "On this server"), ('drive', "In Drive")], groups='base.group_system', copy=False, readonly=True,
         help="Set while the existing backups are being moved to the other place.")
     backup_mode_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
-    backup_drive_tested = fields.Datetime(
-        string="Drive last tested", groups='base.group_system', copy=False, readonly=True,
-        help="Last time the whole path to the backups folder worked. Emptied when the folder or the service account change.")
     backup_drive_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
     backup_rotation = fields.Selection(
         [('none', "Keep everything"), ('age', "By age"), ('space', "By space used")],
@@ -441,8 +438,6 @@ class ems_company(models.Model):
 
     def write(self, vals):
         old_directors = {company: company.director_id for company in self}
-        if {'backup_drive_folder_url', 'google_ws_sa_json', 'google_ws_enabled'} & set(vals):
-            vals = dict(vals, backup_drive_tested=False)  # the path changed: it has to be proven again
         res = super().write(vals)
         if 'ems_hos_all_attendances' in vals:
             self._sync_hos_all_attendances_rule()

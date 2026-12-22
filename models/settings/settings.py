@@ -125,7 +125,6 @@ class ems_settings(models.TransientModel):
       default='local', groups='base.group_system')
    backup_mode_target = fields.Selection(related="company_id.backup_mode_target", groups='base.group_system')
    backup_mode_error = fields.Text(related="company_id.backup_mode_error", groups='base.group_system')
-   backup_drive_tested = fields.Datetime(related="company_id.backup_drive_tested", groups='base.group_system')
    backup_drive_error = fields.Text(related="company_id.backup_drive_error", groups='base.group_system')
    backup_rotation = fields.Selection(related="company_id.backup_rotation", readonly=False, groups='base.group_system')
    backup_retention_days = fields.Integer(related="company_id.backup_retention_days", readonly=False, groups='base.group_system')
@@ -237,15 +236,6 @@ class ems_settings(models.TransientModel):
       cron = self.env['res.company']._ems_sync_auto_checkout_cron()
       if cron:
          cron.nextcall = self.env['ems.datetime_utils'].next_occurrence_utc(self.auto_checkout_time)
-
-   def action_test_backup_drive(self):
-      """The "Test" button: proves the whole path to the backups folder (the settings are saved first)."""
-      self.env['ems.db_backup']._check_administrator()
-      ok, error = self.env['ems.db_backup']._test_drive()
-      return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-         'type': 'success' if ok else 'danger', 'sticky': not ok,
-         'message': self.env._("Drive accepted the test: backups can be kept there.") if ok else error,
-         'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
    @api.model
    def _get_latest_ems_release(self, timeout):

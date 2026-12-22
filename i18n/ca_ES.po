@@ -67565,8 +67565,8 @@ msgstr "Inicia la còpia"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup is encrypted and can take several minutes. Start it now?"
-msgstr "La còpia es xifra i pot trigar uns quants minuts. La voleu iniciar ara?"
+msgid "The backup can take several minutes. Start it now?"
+msgstr "La còpia pot trigar uns quants minuts. La voleu iniciar ara?"
 
 #. module: ems
 #. odoo-python

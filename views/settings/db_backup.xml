@@ -25,7 +25,7 @@
                 <header>
                     <div name="ems_actions" string="Actions">
                         <button name="action_start" type="object" string="Start backup" invisible="state != 'draft'"
-                                confirm="The backup is encrypted and can take several minutes. Start it now?"/>
+                                confirm="The backup can take several minutes. Start it now?"/>
                         <button name="action_download" type="object" string="Download" invisible="state != 'done' or not storage"/>
                     </div>
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>

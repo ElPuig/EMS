@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #1000 - the call's path, as the Mobility technician: the call list shows its next step, the
 // form says what comes now with one button, and clicking it marks the step done. Keys and states,
@@ -96,6 +97,27 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
         {
             trigger: ".o_form_view .o_ems_call_path .o_ems_steps_legend",
             content: "The colours' legend",
+        },
+        // Issue #1045: the rules corrected with a reason...
+        ...clickAction("action_replace_rules", "Replace the rules of the published call"),
+        {
+            trigger: ".o_dialog .o_field_widget[name='reason'] textarea",
+            content: "Why",
+            run: "edit Tour reason",
+        },
+        {
+            trigger: ".o_dialog .o_field_widget[name='description'] .odoo-editor-editable:contains('Tour first text')",
+            content: "The information it had, to correct",
+            run: "editor Tour second text",
+        },
+        {
+            trigger: ".o_dialog .modal-footer button[name='action_replace']",
+            content: "Replace",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentCard, body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentList",
+            content: "The reason, with what it replaces, in the call's history",
         },
     ],
 });

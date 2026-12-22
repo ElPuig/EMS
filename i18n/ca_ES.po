@@ -2589,6 +2589,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3385,6 +3386,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3592,6 +3594,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -4139,6 +4142,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5866,6 +5870,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6683,6 +6688,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6890,6 +6896,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8763,6 +8770,7 @@ msgstr "Motiu de rebuig (obligatori abans de rebutjar)"
 #. odoo-python
 #: code:addons/ems/static/src/js/backend/attendance_session_view.js:0 code:addons/ems/models/contacts/student_document.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "Reason:"
 msgstr "Motiu:"
 
@@ -12551,6 +12559,7 @@ msgstr "Sortida original"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__reason
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__reason
 msgid "Reason"
 msgstr "Motiu"
 
@@ -31859,6 +31868,7 @@ msgstr "Demanat al sol·licitant en el requeriment d'esmena actual."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__call_id
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_project__call_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__call_id
 msgid "Call"
 msgstr "Convocatòria"
 
@@ -32064,9 +32074,13 @@ msgid "Image consent"
 msgstr "Consentiment d'imatge"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__description
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: code:addons/ems/models/erasmus/call_rules.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__description
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
 msgid "Information for applicants"
 msgstr "Informació per als sol·licitants"
 
@@ -43278,6 +43292,7 @@ msgstr "%s: enganxa l'enllaç sencer, que comenci per https://."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "%s: upload it as a PDF file."
 msgstr "%s: puja'l en format PDF."
 
@@ -43303,8 +43318,10 @@ msgid "About one minute: why would you like to take part in Erasmus+ and what ta
 msgstr "Un minut aproximadament: «Why would you like to take part in Erasmus+ and what tasks would you like to do in your host company?». Desa'l a Google Drive amb el compte del centre, fes clic a Comparteix i, a Accés general, tria Institut Puig Castellar amb el rol Lector. Copia l'enllaç i enganxa'l aquí."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__rules_document
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__rules_document
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "Call rules (PDF)"
 msgstr "Bases de la convocatòria (PDF)"
 
@@ -68839,3 +68856,91 @@ msgstr "la comissió i l'acta no coincideixen"
 #: code:addons/ems/models/erasmus/committee.py:0
 msgid "whoever approves it"
 msgstr "qui l'aprova"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Change the PDF, the information or both. Applicants read the new ones from now on, and the ones they read until now stay in the call's history."
+msgstr "Canvia el PDF, la informació o totes dues coses. A partir d'ara els sol·licitants llegeixen el nou, i el que llegien fins ara queda a l'historial de la convocatòria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."
+msgstr "Canvia el PDF de la convocatòria o la informació per als sol·licitants, amb un motiu. El que hi havia queda a l'historial de la convocatòria."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__current_filename
+msgid "Current rules"
+msgstr "Bases actuals"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "E.g. the claims deadline was wrong"
+msgstr "P. ex. el termini de reclamacions era incorrecte"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "EMS tells nobody: if the change affects whoever has already applied, write to them yourself."
+msgstr "EMS no avisa ningú: si el canvi afecta qui ja ha fet la sol·licitud, escriu-los tu."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_call_rules_wizard
+msgid "Erasmus+ replacement of the rules of a published call"
+msgstr "Substitució de les bases d'una convocatòria Erasmus+ publicada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call_rules_wizard__rules_document
+msgid "Leave it empty to keep the current PDF."
+msgstr "Deixa-ho buit per mantenir el PDF actual."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__rules_document
+msgid "New rules (PDF)"
+msgstr "Bases noves (PDF)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__rules_filename
+msgid "New rules file name"
+msgstr "Nom del fitxer de les bases noves"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Nothing changes: upload another PDF or change the information for applicants."
+msgstr "No canvia res: puja un altre PDF o canvia la informació per als sol·licitants."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Replace"
+msgstr "Substituir"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Replace the rules"
+msgstr "Substituir les bases"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Replaced:"
+msgstr "Substituït:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "The rules of a draft are changed on the call itself."
+msgstr "Les bases d'un esborrany es canvien a la mateixa convocatòria."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "What applicants read until now is attached."
+msgstr "S'hi adjunta el que els sol·licitants llegien fins ara."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Write why the rules change: it stays in the call's history."
+msgstr "Escriu per què canvien les bases: queda a l'historial de la convocatòria."

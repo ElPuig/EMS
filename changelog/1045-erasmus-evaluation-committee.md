@@ -7,6 +7,10 @@
 - The step says where the minute is (to prepare, in preparation, waiting for answers or for approval) and is done once it is approved. It reminds without stopping the call. Calls already published get no task.
 - If the committee changes later, a minute in preparation is updated; one already opened only says that they differ.
 
+## Replacing the rules of a published Erasmus+ call (issue #1045):
+
+- "Replace the rules", in "Actions", changes the call's PDF, the information for applicants or both once it is published, always with a reason. The reason and what they replace stay in the call's history; applicants and staff read the new ones. Nothing else of a published call can change, and nobody is emailed.
+
 # Fixes:
 
 ## A minute lost the title written by hand (issue #1045):

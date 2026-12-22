@@ -23,7 +23,10 @@ class ErasmusCallPathTourMixin:
             'staff_level_ids': [(6, 0, cls.env.ref('ems.level_cfgm').ids)],
             'validator_ids': [(6, 0, cls.technician.ids)],
             'panel_ids': [(0, 0, {'user_id': user.id}) for user in cls.members],
+            'description': '<p>Tour first text</p>',
             'date_open': now + timedelta(days=1), 'date_close': now + timedelta(days=10)})
+        cls.env['ems.erasmus.application'].create({
+            'call_id': cls.call.id, 'partner_id': cls.members[0].partner_id.id, 'state': 'submitted'})
 
 
 @tagged('post_install', '-at_install')
@@ -35,6 +38,7 @@ class TestErasmusCallPathTour(ErasmusCallPathTourMixin, HttpCase):
         self.start_tour('/odoo/action-ems.action_erasmus_call', 'ems_erasmus_call_path', login=self.technician.login)
         self.assertEqual(self.call.state, 'published')
         self.assertEqual(self.call.committee_minute_id.state, 'draft')
+        self.assertIn('Tour second text', self.call.description)
 
 
 @tagged('post_install', '-at_install')

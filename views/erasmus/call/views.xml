@@ -68,6 +68,11 @@
                                     confirm="Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"/>
                             <button name="action_back_to_draft" type="object" string="Back to draft"
                                     invisible="state != 'published'"/>
+                            <!-- Issue #1045: what applicants read, corrected with a reason once it is published. -->
+                            <button name="action_replace_rules" type="object" string="Replace the rules"
+                                    invisible="state == 'draft'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."/>
                             <button name="action_send_to_panel" type="object" string="Send plans to the panel"
                                     invisible="audience != 'staff' or phase != 'scoring'"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
@@ -584,6 +589,30 @@
                     <footer>
                         <button name="action_send" type="object" string="Send the notice" class="btn-primary"
                                 invisible="not recipient_count"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_rules_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.rules_wizard.form</field>
+            <field name="model">ems.erasmus.call.rules_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Replace the rules">
+                    <field name="call_id" invisible="1"/>
+                    <p class="text-muted">Change the PDF, the information or both. Applicants read the new ones from now on, and the ones they read until now stay in the call's history.</p>
+                    <div class="alert alert-info" role="alert">EMS tells nobody: if the change affects whoever has already applied, write to them yourself.</div>
+                    <group>
+                        <field name="current_filename" invisible="not current_filename"/>
+                        <field name="rules_document" filename="rules_filename" options="{'accepted_file_extensions': '.pdf'}"/>
+                        <field name="rules_filename" invisible="1"/>
+                        <field name="reason" placeholder="E.g. the claims deadline was wrong"/>
+                    </group>
+                    <separator string="Information for applicants"/>
+                    <field name="description" widget="ems_html_codeview"/>
+                    <footer>
+                        <button name="action_replace" type="object" string="Replace" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
                     </footer>
                 </form>

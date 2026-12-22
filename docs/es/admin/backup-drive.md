@@ -17,7 +17,7 @@ EMS puede guardar las copias de seguridad de la base de datos en una carpeta de 
 
 ## Acceso
 
-Navegad a: **Ajustes → Gestión EMS → Configuración de Google Workspace → Carpeta de copias de seguridad en Drive**
+Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguridad → Carpeta de copias de seguridad en Drive**
 
 ---
 

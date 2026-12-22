@@ -16,7 +16,7 @@ Administrators take, list, download and delete backups of the whole database fro
 
 ## Set it up
 
-Navigate to: **Settings → EMS Management → Google Workspace Settings → Backups**
+Navigate to: **Settings → EMS Management → Backups Settings**
 
 1. **Backup encryption key**: paste the **public** key (the text between `-----BEGIN PGP PUBLIC KEY BLOCK-----` and `-----END PGP PUBLIC KEY BLOCK-----`) and save. A private key is refused: the server must never be able to read the backups it makes. No backup starts until this key is set.
 2. **Where backups are kept**: **On this server** (the default) or **In Drive**.

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import calendar
+import json
 import logging
 from datetime import date, timedelta
 
@@ -273,6 +274,8 @@ class ems_company(models.Model):
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)
     google_ws_sa_json_encrypted = fields.Char(copy=False)
+    google_ws_sa_json_set = fields.Boolean(string="Key stored", compute='_compute_google_ws_sa_json_info')
+    google_ws_sa_json_email = fields.Char(string="Service account email", compute='_compute_google_ws_sa_json_info')
 
     @api.constrains('backup_retention_days', 'backup_max_size_mb', 'backup_keep_last', 'backup_outbox_max_mb')
     def _check_backup_limits(self):
@@ -797,6 +800,27 @@ class ems_company(models.Model):
                     company.google_ws_sa_json = False
             else:
                 company.google_ws_sa_json = False
+
+    @api.depends('google_ws_sa_json_encrypted')
+    def _compute_google_ws_sa_json_info(self):
+        """Whether a key is stored and its service account, so the screen never has to show the key."""
+        for company in self:
+            company.google_ws_sa_json_set = bool(company.google_ws_sa_json_encrypted)
+            try:
+                company.google_ws_sa_json_email = json.loads(company.sudo().google_ws_sa_json or '{}').get('client_email')
+            except ValueError:
+                company.google_ws_sa_json_email = False
+
+    @api.model
+    def _ems_check_sa_json(self, raw):
+        """The pasted key, stripped, once it is known to be a service account key."""
+        try:
+            info = json.loads(raw)
+        except ValueError:
+            info = None
+        if not isinstance(info, dict) or info.get('type') != 'service_account' or not info.get('client_email'):
+            raise UserError(self.env._("The Service Account JSON is not a Google service account key."))
+        return raw.strip()
 
     def _inverse_google_ws_sa_json(self):
         key = self._get_fernet_key()

@@ -17,7 +17,7 @@ EMS can keep its database backups in a Drive folder instead of on the server (se
 
 ## Access
 
-Navigate to: **Settings → EMS Management → Google Workspace Settings → Backups folder in Drive**
+Navigate to: **Settings → EMS Management → Backups Settings → Backups folder in Drive**
 
 ---
 

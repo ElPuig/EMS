@@ -16,7 +16,7 @@ Los administradores hacen, consultan, descargan y borran copias de toda la base 
 
 ## Configuración
 
-Navegad a: **Ajustes → Gestión EMS → Configuración de Google Workspace → Copias de seguridad**
+Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguridad**
 
 1. **Clave de cifrado de las copias**: pegad la clave **pública** (el texto entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` y `-----END PGP PUBLIC KEY BLOCK-----`) y guardad. Una clave privada se rechaza: el servidor no debe poder leer nunca las copias que hace. No se inicia ninguna copia hasta que existe esta clave.
 2. **Dónde se guardan las copias**: **En este servidor** (por defecto) o **En Drive**.

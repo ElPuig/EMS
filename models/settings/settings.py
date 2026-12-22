@@ -109,7 +109,12 @@ class ems_settings(models.TransientModel):
    google_ws_ou_asp = fields.Char(related="company_id.google_ws_ou_asp", readonly=False)
    google_ws_ou_staff_suspended = fields.Char(related="company_id.google_ws_ou_staff_suspended", readonly=False)
    google_ws_dry_run  = fields.Boolean(related="company_id.google_ws_dry_run", readonly=False)
-   google_ws_sa_json  = fields.Text(related="company_id.google_ws_sa_json", readonly=False)
+   # The stored key is never shown again: the field only receives a new one, and the screen says
+   # whether one is set and for which service account (client_email).
+   google_ws_sa_json  = fields.Text()
+   google_ws_sa_json_change = fields.Boolean(string="Replace the key")
+   google_ws_sa_json_set = fields.Boolean(related="company_id.google_ws_sa_json_set")
+   google_ws_sa_json_email = fields.Char(related="company_id.google_ws_sa_json_email")
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
    backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
    backup_gpg_public_key = fields.Text(related="company_id.backup_gpg_public_key", readonly=False, groups='base.group_system')
@@ -221,6 +226,8 @@ class ems_settings(models.TransientModel):
 
    def set_values(self):
       super().set_values()
+      if self.google_ws_sa_json and self.env.user.has_group('base.group_system'):
+         self.env.company.sudo().google_ws_sa_json = self.env['res.company']._ems_check_sa_json(self.google_ws_sa_json)
       if self.env.user.has_group('base.group_system') and self.backup_mode != self.env.company.sudo().backup_mode:
          self.env['ems.db_backup']._request_mode(self.backup_mode)
       Level = self.env['ems.level'].sudo()

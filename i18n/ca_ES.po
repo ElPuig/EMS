@@ -56836,8 +56836,8 @@ msgstr "Ruta de la unitat organitzativa on es creen els comptes del professorat.
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
-msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
+msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
+msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada i no es torna a mostrar. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -67914,3 +67914,34 @@ msgstr "Avisa quan les pujades pendents ocupin més de"
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused."
 msgstr "Clau pública OpenPGP (el text entre BEGIN PGP PUBLIC KEY BLOCK i END PGP PUBLIC KEY BLOCK) amb què es xifra cada còpia. El servidor només conserva la clau pública: pot xifrar una còpia però mai llegir-la. Qui tingui la clau privada corresponent és l'únic que pot restaurar una còpia. Una clau privada es rebutja."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups Settings"
+msgstr "Configuració de les còpies de seguretat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Configured"
+msgstr "Configurada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_change model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Replace the key"
+msgstr "Substitueix la clau"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_email model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_email
+msgid "Service account email"
+msgstr "Correu del compte de servei"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_set model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_set
+msgid "Key stored"
+msgstr "Clau desada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The Service Account JSON is not a Google service account key."
+msgstr "El JSON del compte de servei no és una clau de compte de servei de Google."

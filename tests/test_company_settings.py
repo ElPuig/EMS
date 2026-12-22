@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import config
 
@@ -84,3 +84,30 @@ class TestCompanySettings(TransactionCase):
         with self.assertRaises(AssertionError):
             with self.assertLogs('odoo.addons.ems.models.settings.company', level='WARNING'):
                 self.env.company._register_hook()
+
+
+class TestServiceAccountKeySetting(TransactionCase):
+    """The settings screen never shows the stored key again: it only accepts a new one."""
+
+    KEY = '{"type": "service_account", "client_email": "bot@project.iam.gserviceaccount.com"}'
+
+    def test_saved_key_is_stored_and_not_returned(self):
+        settings = self.env['res.config.settings'].create({'google_ws_sa_json': self.KEY})
+        settings.set_values()
+
+        company = self.env.company
+        self.assertEqual(company.google_ws_sa_json, self.KEY)
+        self.assertTrue(company.google_ws_sa_json_set)
+        self.assertEqual(company.google_ws_sa_json_email, 'bot@project.iam.gserviceaccount.com')
+        self.assertFalse(self.env['res.config.settings'].create({}).google_ws_sa_json)
+
+    def test_empty_field_keeps_the_stored_key(self):
+        self.env.company.google_ws_sa_json = self.KEY
+        self.env['res.config.settings'].create({}).set_values()
+        self.assertEqual(self.env.company.google_ws_sa_json, self.KEY)
+
+    def test_something_else_than_a_service_account_key_is_refused(self):
+        for text in ('not json', '{"type": "authorized_user"}', '[]'):
+            settings = self.env['res.config.settings'].create({'google_ws_sa_json': text})
+            with self.assertRaises(UserError):
+                settings.set_values()

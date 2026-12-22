@@ -16,7 +16,7 @@ Els administradors fan, consulten, descarreguen i esborren còpies de tota la ba
 
 ## Configuració
 
-Navegueu a: **Configuració → Gestió EMS → Configuració de Google Workspace → Còpies de seguretat**
+Navegueu a: **Configuració → Gestió EMS → Configuració de les còpies de seguretat**
 
 1. **Clau de xifratge de les còpies**: enganxeu-hi la clau **pública** (el text entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` i `-----END PGP PUBLIC KEY BLOCK-----`) i deseu. Una clau privada es rebutja: el servidor no ha de poder llegir mai les còpies que fa. No s'inicia cap còpia fins que hi ha aquesta clau.
 2. **On es guarden les còpies**: **En aquest servidor** (per defecte) o **A Drive**.

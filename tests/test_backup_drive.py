@@ -3,6 +3,7 @@ import os
 import tempfile
 from unittest.mock import MagicMock, patch
 
+from odoo.addons.ems.models.shared import google_workspace_mixin as mixin_module
 from odoo.addons.ems.models.shared.google_workspace_mixin import HttpError
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
@@ -73,12 +74,33 @@ class TestBackupDrive(TransactionCase):
         self.mixin._gw_backup_trash('OLD')
         files.update.assert_called_once_with(fileId='OLD', body={'trashed': True}, supportsAllDrives=True)
 
-    def test_the_test_uploads_finds_and_deletes_a_probe(self):
+    def test_the_test_uploads_finds_and_bins_a_probe(self):
+        """Issue #1067: a Content manager may only bin a file of a shared drive, never delete it."""
         self._setup()
         files = self._service()
         self.assertTrue(self.mixin._gw_backup_test())
         files.get.assert_called_once()
-        files.delete.assert_called_once_with(fileId='NEW', supportsAllDrives=True)
+        files.update.assert_called_once_with(fileId='NEW', body={'trashed': True}, supportsAllDrives=True)
+        files.delete.assert_not_called()
+
+    def test_the_stream_reaches_drive_before_it_is_read(self):
+        """Issue #1067: a download is read after the request's cursor is closed, so everything that
+        needs the database has to happen when the stream is asked for, not on its first chunk."""
+        self._setup()
+        files = self._service()
+        stream = self.mixin._gw_backup_stream('F1')
+        files.get_media.assert_called_once_with(fileId='F1', supportsAllDrives=True)
+
+        def downloader(buffer, _request, chunksize):
+            parts = [b'last', b'first ']
+
+            def next_chunk():
+                buffer.write(parts.pop())
+                return None, not parts
+            return MagicMock(next_chunk=next_chunk)
+
+        with patch.object(mixin_module, 'MediaIoBaseDownload', downloader):
+            self.assertEqual(list(stream), [b'first ', b'last'])
 
     def test_the_test_says_why_drive_refused(self):
         self._setup()

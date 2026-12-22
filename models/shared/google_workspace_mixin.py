@@ -168,9 +168,14 @@ class GoogleWorkspaceMixin(models.AbstractModel):
 
     @api.model
     def _gw_backup_stream(self, file_id, chunk_size=8 * 1024 * 1024):
-        """Generator over a Drive file's bytes, one chunk at a time (never the whole file in memory)."""
+        """Generator over a Drive file's bytes, one chunk at a time (never the whole file in memory).
+        The request is built here, not in the generator: a download is read once the HTTP request has
+        closed its cursor, when the settings can no longer be read."""
         service, _folder_id = self._gw_backup_drive()
-        request = service.files().get_media(fileId=file_id, supportsAllDrives=True)
+        return self._gw_read_chunks(service.files().get_media(fileId=file_id, supportsAllDrives=True), chunk_size)
+
+    @staticmethod
+    def _gw_read_chunks(request, chunk_size):
         buffer = io.BytesIO()
         downloader = MediaIoBaseDownload(buffer, request, chunksize=chunk_size)
         done = False
@@ -195,8 +200,9 @@ class GoogleWorkspaceMixin(models.AbstractModel):
 
     @api.model
     def _gw_backup_test(self):
-        """Prove the whole path works: upload a tiny file, find it and delete it for good. Raises
-        UserError with the reason when something does not."""
+        """Prove the whole path works: upload a tiny file, find it and send it to the bin (deleting it
+        for good is only allowed to a Manager of the shared drive). Raises UserError with the reason
+        when something does not."""
         service, _folder_id = self._gw_backup_drive()
         with tempfile.NamedTemporaryFile(suffix='.txt') as probe:
             probe.write(b'EMS backups folder test')
@@ -204,7 +210,7 @@ class GoogleWorkspaceMixin(models.AbstractModel):
             try:
                 file_id = self._gw_backup_upload(probe.name, name='ems_test_backups_folder.txt')
                 service.files().get(fileId=file_id, fields='id', supportsAllDrives=True).execute()
-                service.files().delete(fileId=file_id, supportsAllDrives=True).execute()
+                self._gw_backup_trash(file_id)
             except HttpError as error:
                 raise UserError(_("Google Drive refused the test: %(error)s", error=error)) from error
         return True

@@ -21,6 +21,9 @@ STUDENT_DATA_MODELS = (
     'ems.student.year_record',
     'ems.student.year_record.subject',
     'ems.student.year_record.outcome',
+    # What the attendance history displays (issue #1064).
+    'ems.attendance_template',
+    'ems.attendance_schedule',
     'ems.attendance_session_header',
     'ems.attendance_session_line',
     'ems.attendance_justification',

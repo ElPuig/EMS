@@ -125,7 +125,7 @@ graph LR
 `group_student_data_reader` has **no `category_id`**, so it never shows up as a role selector on
 the user form - it is granted only by implication, never picked by hand. It is deliberately
 self-sufficient (it carries its own ACL lines rather than relying on `group_teacher`'s):
-it never depends on another group happening to be granted alongside it.
+it never depends on another group happening to be granted alongside it. Its posts also hold `group_teacher`, whose own record rules on `ems.attendance_template`/`ems.attendance_schedule` keep them to one's own, so this group carries a read-all rule for both: the attendance history displays the schedule of every session.
 
 `group_coexistence` gained `group_teacher` in this issue, matching `group_tac` and
 `group_orientation`. That is not a courtesy: the Students screen is served by an

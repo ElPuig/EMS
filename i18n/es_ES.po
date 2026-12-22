@@ -61941,8 +61941,8 @@ msgstr "<span class=\"o_stat_text\">Valoraciones de planes</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "<span class=\"text-muted\" invisible=\"score_complete\">(incomplete)</span>"
-msgstr "<span class=\"text-muted\" invisible=\"score_complete\">(incompleta)</span>"
+msgid "<span class=\"text-muted text-nowrap\" invisible=\"score_complete\">(incomplete)</span>"
+msgstr "<span class=\"text-muted text-nowrap\" invisible=\"score_complete\">(incompleta)</span>"
 
 #. module: ems
 #. odoo-python

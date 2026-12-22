@@ -67932,3 +67932,9 @@ msgstr "Mida (MB)"
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "Start backup"
 msgstr "Inicia la còpia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free)."
+msgstr "No hi ha prou espai lliure al servidor per fer una còpia (calen %(needed)s MB, n'hi ha %(free)s MB lliures)."

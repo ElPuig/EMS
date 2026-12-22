@@ -88,7 +88,7 @@ Por defecto la copia se restaura en una base de datos **nueva** llamada `ems_res
 
 ## Bueno saber
 
-- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado (o elegir no cifrar) o un traslado de copias en curso.
+- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado (o elegir no cifrar), poco espacio libre en disco (se pide el doble del tamaño de la base de datos) o un traslado de copias en curso.
 - Una copia en curso no se puede borrar.
 - La antigua página web para gestionar bases de datos está desactivada para todos: esta pantalla la sustituye.
 

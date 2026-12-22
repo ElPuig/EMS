@@ -88,7 +88,7 @@ Per defecte la còpia es restaura en una base de dades **nova** anomenada `ems_r
 
 ## Bo de saber
 
-- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge (o triar no xifrar) o un trasllat de còpies en curs.
+- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge (o triar no xifrar), massa poc espai de disc lliure (se'n demana el doble de la mida de la base de dades) o un trasllat de còpies en curs.
 - Una còpia en curs no es pot esborrar.
 - La pàgina web antiga per gestionar bases de dades està desactivada per a tothom: aquesta pantalla la substitueix.
 

@@ -88,7 +88,7 @@ By default the backup is restored into a **new** database called `ems_restored`,
 
 ## Good to know
 
-- If a backup does not start, the message tells what is missing: the encryption key (or choosing not to encrypt) or a move of backups in progress.
+- If a backup does not start, the message tells what is missing: the encryption key (or choosing not to encrypt), too little free disk space (twice the size of the database is asked) or a move of backups in progress.
 - A backup in progress cannot be deleted.
 - The old web page to manage databases is switched off for everyone: this screen replaces it.
 

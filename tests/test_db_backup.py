@@ -6,6 +6,7 @@ import subprocess
 import json
 import tempfile
 from datetime import timedelta
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.ems.models.settings import db_backup as db_backup_module
@@ -172,6 +173,11 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     def test_the_size_is_shown_in_megabytes(self):
         self.assertEqual(self._done(0, 3 * 1024 * 1024).file_size_mb, 3.0)
+
+    def test_it_does_not_start_when_the_disk_cannot_hold_it(self):
+        with patch.object(db_backup_module.shutil, 'disk_usage', return_value=SimpleNamespace(free=1024)):
+            with self.assertRaises(UserError):
+                self._backup()
 
     def test_creating_a_backup_queues_it_at_once(self):
         backup = self._backup()

@@ -25,6 +25,7 @@ VERSION_IN_NAME = re.compile(r'^ems_v(.+?)_\d{4}-\d{2}-\d{2}_')
 # A restored copy needs about the size of the backups again, plus room to work: refuse a move to
 # this server that would leave less free space than this share of what is going to be written.
 DISK_MARGIN = 1.2
+BACKUP_DISK_FACTOR = 2  # free space asked, in database sizes, before a backup starts
 
 
 def backup_directory():
@@ -153,6 +154,15 @@ class EmsDbBackup(models.Model):
             raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
         if company.backup_mode_target:
             raise UserError(_("The backups are being moved to another place: wait until it ends."))
+        # The dump, the zip and the encrypted file can exist at the same time: refuse to start when
+        # the disk could not hold twice the size of the database.
+        self.env.cr.execute("SELECT pg_database_size(current_database())")
+        needed = self.env.cr.fetchone()[0] * BACKUP_DISK_FACTOR
+        free = shutil.disk_usage(backup_directory()).free
+        if free < needed:
+            raise UserError(_(
+                "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free).",
+                needed=int(needed) // (1024 * 1024), free=free // (1024 * 1024)))
 
     def _run(self):
         """The job: dump, encrypt, keep it where the company says. A failure is stored on the

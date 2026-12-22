@@ -279,8 +279,8 @@
                             <setting string="Service Account JSON" help="Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)." id="google_ws_sa_json">
                                 <div class="d-flex flex-column gap-1">
                                     <div class="d-flex align-items-center gap-2 flex-wrap" invisible="not google_ws_sa_json_set">
-                                        <i class="fa fa-check text-success" role="img" title="Configured"/>
-                                        <span class="text-success">Configured</span>
+                                        <div class="text-success"><i class="fa fa-check" role="img"/></div>
+                                        <div class="text-success">Configured</div>
                                         <field name="google_ws_sa_json_email" readonly="1" class="fw-bold w-auto" style="width:auto !important"/>
                                     </div>
                                     <div invisible="not google_ws_sa_json_set">
@@ -299,7 +299,7 @@
                         </block>
 
                         <block title="Backups Settings" name="ems_backup_settings">
-                            <setting string="Backups folder in Drive" help="Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)." id="backup_drive_folder_url">
+                            <setting string="Backups folder in Drive" help="Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)." id="backup_drive_folder_url" invisible="not google_ws_enabled">
                                 <field name="backup_drive_folder_url" placeholder="https://drive.google.com/drive/folders/..."/>
                                 <div class="mt8">
                                     <button name="action_test_backup_drive" type="object" string="Test Drive" class="btn-link" icon="oi-arrow-right"/>

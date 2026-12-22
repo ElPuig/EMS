@@ -446,6 +446,7 @@ by the team's members.
 | `type` | `Selection`, required | `agreement`, `immediate`, `repair`, `corrective`, `preventive`, `improvement`, `change` |
 | `responsible_role_id` | `Many2one → ems.role` | |
 | `responsible_employee_ids` | `Many2many → hr.employee` | The centre's real data holds values like "\<name\> + volunteers", so several people must be expressible alongside the post |
+| `responsible_workgroup_ids` | `Many2many → ems.workgroup` | A team answering as a whole (the management team "Equip directiu", the committee, an improvement team; issue #889). Its **current** members are responsible people: `ems.workgroup.write()` re-syncs the tasks and followers of its open agreements when its members change |
 | `deadline_date` | `Date` | |
 | `deadline_text` | `Char` | Real deadlines are often prose ("by the final meeting of the year"); both are kept |
 | `resources` | `Char` | |
@@ -542,7 +543,8 @@ approved.
   deadline): the chain of the department's Department or Seminar Chief and of the group's tutor; while its
   minute is not approved, whoever writes or approves the minute and whoever added the agreement to it; the
   creator of an action from no minute.
-- **Responsible people** (`responsible_employee_ids`), the holders of `responsible_role_id` and everybody
+- **Responsible people** (`responsible_employee_ids`, plus the current members of `responsible_workgroup_ids`,
+  both gathered by `_ems_responsible_employees()`), the holders of `responsible_role_id` and everybody
   above those people (`responsible_scope_user_ids`, non-stored and searchable, built on
   `tutor_scope_user_ids` like the minute's `approver_scope_user_ids`) create follow-up entries, which drive
   the state, and write the `description` (how to carry it out), nothing else: their own write rule

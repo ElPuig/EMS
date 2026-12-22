@@ -618,6 +618,8 @@
         'data/custom/ccff/ems.planning_outcome-opt.csv',
         'data/custom/ems.space.csv',
         'data/custom/ems.group.csv',
+        # The management team, which answers for agreements as a workgroup (issue #889).
+        'data/custom/ems.workgroup.csv',
         'data/custom/hr.department.csv',
         'data/custom/resource.calendar.csv',
         'data/custom/resource.calendar.attendance.csv',

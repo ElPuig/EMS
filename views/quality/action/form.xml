@@ -29,6 +29,7 @@
                             <group string="Responsibility">
                                 <field name="type" readonly="id and not can_manage_content"/>
                                 <field name="responsible_role_id" readonly="id and not can_manage_content"/>
+                                <field name="responsible_workgroup_ids" readonly="id and not can_manage_content" widget="many2many_tags" options="{'no_create': True}"/>
                                 <field name="responsible_employee_ids" readonly="id and not can_manage_content" widget="many2many_tags"/>
                                 <field name="involved_employee_ids" readonly="id and not can_manage_content" widget="many2many_tags"/>
                                 <field name="resources" readonly="id and not can_manage_content"/>

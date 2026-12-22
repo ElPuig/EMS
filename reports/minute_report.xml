@@ -288,7 +288,8 @@
                                                 <div t-if="not is_html_empty(agreement.description)" t-out="agreement.description" style="font-size: 0.9em;"/>
                                             </td>
                                             <td>
-                                                <span t-out="agreement.responsible_role_id.name or ''"/><span t-if="agreement.responsible_role_id and people">, </span>
+                                                <t t-set="teams" t-value="', '.join(agreement.responsible_role_id.mapped('name') + agreement.responsible_workgroup_ids.mapped('name'))"/>
+                                                <span t-out="teams"/><span t-if="teams and people">, </span>
                                                 <!-- A whole department is said as a number, as on screen. -->
                                                 <span t-out="doc._ems_people_label(people)"/>
                                             </td>

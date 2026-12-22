@@ -1243,6 +1243,40 @@ msgstr "Acció Necessària"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_offer__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
 msgid "Active"
 msgstr "Actiu"
 
@@ -2487,10 +2521,10 @@ msgstr "Pot cancel·lar-se"
 msgid "Can edit"
 msgstr "Pot editar"
 
-#. odoo-python
-#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #. module: ems
 #. odoo-javascript
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #: code:addons/ems/static/src/js/backend/grade_apply.js:0
 #: code:addons/ems/static/src/js/backend/attendance_session_view.js:0 code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0 code:addons/ems/static/src/xml/backend/schedule_grid_readonly_field.xml:0 model_terms:ir.ui.view,arch_db:ems.portal_documentation model_terms:ir.ui.view,arch_db:ems.view_attendance_report_wizard model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_wizard_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_add_student_popup model_terms:ir.ui.view,arch_db:ems.view_notice_form model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form model_terms:ir.ui.view,arch_db:ems.view_working_schedules_import_wizard
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_intervention_wizard_form
@@ -2561,6 +2595,7 @@ msgid "Cancel"
 msgstr "Cancel·la"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__status__cancelled model_terms:ir.ui.view,arch_db:ems.view_student_document_search
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__is_cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__cancelled
@@ -2588,7 +2623,8 @@ msgstr "Cancel·la"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__econ_state__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__cancelled
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__cancelled
-#. odoo-python
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: code:addons/ems/models/erasmus/project_money.py:0
 #: code:addons/ems/models/erasmus/project_money.py:0
 msgid "Cancelled"
 msgstr "Cancel·lat"
@@ -3683,10 +3719,10 @@ msgstr "Dades descarregades"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconcile_wizard__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense_reconciliation__date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__date
-#: code:addons/ems/models/erasmus/project_money.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_list
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_date
+#: code:addons/ems/models/erasmus/project_money.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
 msgid "Date"
 msgstr "Data"
 
@@ -4244,11 +4280,11 @@ msgid "Done"
 msgstr "Fet"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/attachments_field.xml:0
 #: code:addons/ems/models/communications/limesurvey.py:0
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "Download"
 msgstr "Descarregar"
 
@@ -4799,9 +4835,9 @@ msgid "Extraordinary"
 msgstr "Extraordinària"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice__state__failed model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__failed
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__failed
 msgid "Failed"
 msgstr "Fallat"
 
@@ -4869,10 +4905,10 @@ msgid "File"
 msgstr "Fitxer"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_benefit__document_name model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__file_name model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_applicant_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__file_name
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_name
 msgid "File Name"
 msgstr "Nom de fitxer"
 
@@ -5087,6 +5123,10 @@ msgstr "Divendres"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_from
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 msgid "From"
@@ -6172,12 +6212,12 @@ msgid "Import students from Esfera (SAGA)"
 msgstr "Importar alumnes des d'Esfera"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__pending
 #. odoo-python
 #: code:addons/ems/models/meetings/presence.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__started
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__state__in_progress
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__pending
 msgid "In progress"
 msgstr "En procés"
 
@@ -7971,10 +8011,10 @@ msgstr "Quantitat de missatges amb error de lliurament"
 
 #. module: ems
 #. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
 #: model:ir.model.fields.selection,name:ems.selection__ems_enrollment_slot__state__ok
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_saved_modal
-#: code:addons/ems/models/meetings/presence.py:0
 msgid "OK"
 msgstr "D'acord"
 
@@ -9861,11 +9901,11 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_list
 #: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__claim_state
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__state
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__state
 msgid "State"
 msgstr "Estat"
 
@@ -10121,6 +10161,7 @@ msgid "Student:"
 msgstr "Alumne/a:"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_student_form model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__student_ids model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_send_wizard_form
 #: model:ir.ui.menu,name:ems.menu_students_root
@@ -10132,6 +10173,10 @@ msgstr "Alumne/a:"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__student_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_form
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_list
+#: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/pending.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 msgid "Students"
 msgstr "Estudiants"
 
@@ -10307,6 +10352,20 @@ msgstr "Enviar"
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_submitted
 #: model_terms:ir.ui.view,arch_db:ems.portal_documentation
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__submitted
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
@@ -10892,6 +10951,10 @@ msgstr "Avuí"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__recipient_ids
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 msgid "To"
@@ -18281,10 +18344,10 @@ msgid "Request"
 msgstr "Sol·licitud"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__user_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__requester_id
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__user_id
 msgid "Requested by"
 msgstr "Sol·licitada per"
 
@@ -20756,6 +20819,14 @@ msgstr "Tanca l'assistència"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__vote_phase_state__closed
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_walkout__join_phase_state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__state__closed
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
 msgid "Closed"
 msgstr "Tancada"
 
@@ -22041,6 +22112,14 @@ msgstr "Validar el justificant de l'absència"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_eu_survey__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__eu_survey_state__validated
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__eu_survey_state__validated
@@ -27930,9 +28009,9 @@ msgid "What was said"
 msgstr "Què s'hi va dir"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #: model:ir.model.fields,field_description:ems.field_ems_minute__place_name
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "Where"
 msgstr "On"
 
@@ -31425,7 +31504,6 @@ msgstr "L'idioma en què escriu EMS, sigui quin sigui l'idioma de qui el fa serv
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "%s (copy)"
 msgstr "%s (còpia)"
 
@@ -31433,53 +31511,6 @@ msgstr "%s (còpia)"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid ", before"
 msgstr ", abans del"
-
-#. module: ems
-#: model:mail.template,body_html:ems.email_template_erasmus_application_submitted
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n"
-"                        </p>\n"
-"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
-"                        <t t-if=\"documents\">\n"
-"                            <p>These are the documents you sent:</p>\n"
-"                            <t t-out=\"documents\"/>\n"
-"                        </t>\n"
-"                        <p>\n"
-"                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n"
-"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n"
-"                        <p>\n"
-"                            Hem rebut la teva sol·licitud a la convocatòria <strong t-out=\"object.call_id.name\"/>.\n"
-"                        </p>\n"
-"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
-"                        <t t-if=\"documents\">\n"
-"                            <p>Aquests són els documents que has enviat:</p>\n"
-"                            <t t-out=\"documents\"/>\n"
-"                        </t>\n"
-"                        <p>\n"
-"                            Pots seguir la teva sol·licitud <t t-out=\"object._ems_mail_place()\"/>:\n"
-"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Salutacions,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
 
 #. module: ems
 #: model:mail.template,body_html:ems.email_template_erasmus_application_subsanation
@@ -31605,13 +31636,11 @@ msgstr "<i class=\"fa fa-save me-1\"/>Desa l'esborrany"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "A call with submitted applications cannot go back to draft."
 msgstr "Una convocatòria amb sol·licituds enviades no pot tornar a esborrany."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/call.py:0
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "A level can only belong to one modality of the call."
 msgstr "Un nivell només pot pertànyer a una modalitat de la convocatòria."
@@ -31629,13 +31658,11 @@ msgstr "Admet sol·licituds"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "Add at least one modality before publishing the call."
 msgstr "Afegeix almenys una modalitat abans de publicar la convocatòria."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/call.py:0
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Add at least one required document before publishing the call."
 msgstr ""
@@ -32061,7 +32088,6 @@ msgstr "Cal corregir"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "No email sent: the applicant has no email address."
 msgstr "No s'ha enviat cap correu: el sol·licitant no té adreça electrònica."
 
@@ -32090,7 +32116,6 @@ msgstr "Nombre de sol·licituds"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "Only the Erasmus team changes an application."
 msgstr "Només l'equip Erasmus pot modificar una sol·licitud."
 
@@ -32106,7 +32131,6 @@ msgstr ""
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/application.py:0
 msgid ""
 "Only the Head of Studies or the Director record the serious sanction check."
@@ -32278,7 +32302,6 @@ msgstr "Enviada el"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/staff_backend.py:0
 msgid "The application can no longer be changed."
 msgstr "La sol·licitud ja no es pot modificar."
@@ -32286,13 +32309,11 @@ msgstr "La sol·licitud ja no es pot modificar."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "The application can no longer be submitted."
 msgstr "La sol·licitud ja no es pot enviar."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/application.py:0
 msgid "The application of %s is not in the right state for this action."
 msgstr "La sol·licitud de %s no és en un estat que permeti aquesta acció."
@@ -32300,13 +32321,11 @@ msgstr "La sol·licitud de %s no és en un estat que permeti aquesta acció."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "The call %s is not in the right state for this action."
 msgstr "La convocatòria %s no és en un estat que permeti aquesta acció."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/call.py:0
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "The call must close after it opens."
 msgstr "La convocatòria s'ha de tancar després d'obrir-se."
@@ -32314,13 +32333,11 @@ msgstr "La convocatòria s'ha de tancar després d'obrir-se."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "The document %s can no longer be changed."
 msgstr "El document %s ja no es pot modificar."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/application.py:0
 msgid "The state of an application only changes through its actions."
 msgstr "L'estat d'una sol·licitud només canvia amb les seves accions."
@@ -32342,7 +32359,6 @@ msgstr "Aquesta convocatòria no admet sol·licituds."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "Upload the required documents first: %s"
 msgstr "Primer puja els documents obligatoris: %s"
 
@@ -32359,13 +32375,11 @@ msgstr "Vàlid"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "Write the exclusion reason first."
 msgstr "Primer escriu el motiu d'exclusió."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/staff_backend.py:0
 msgid "You cannot apply to this call."
@@ -32876,7 +32890,6 @@ msgstr "Primer puntua tots els criteris: %s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/interview.py:0
-#: code:addons/ems/models/erasmus/interview.py:0
 msgid "Score the Erasmus+ interview of %s"
 msgstr "Puntuar l'entrevista Erasmus+ de %s"
 
@@ -32891,7 +32904,6 @@ msgstr "Baremació"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
-#: code:addons/ems/models/erasmus/application.py:0
 msgid "Set the interview date of %s first."
 msgstr "Primer indica la data de l'entrevista de %s."
 
@@ -32902,7 +32914,6 @@ msgstr "El certificat oficial de llengua estrangera de nivell més alt que ha ap
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
 #: code:addons/ems/models/erasmus/application.py:0
 msgid ""
 "The interview call must be sent at least 24 hours before the interview."
@@ -34031,6 +34042,7 @@ msgid "Shown to the panel"
 msgstr "La veu la comissió"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__staff
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_participant__audience__staff
@@ -34041,7 +34053,6 @@ msgstr "La veu la comissió"
 #: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report_line__employee_type
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_line_search
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_staff
-#. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__audience__staff
@@ -34051,6 +34062,11 @@ msgstr "La veu la comissió"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_satisfaction__participant_type__staff
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
+#: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/models/erasmus/pending.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 msgid "Staff"
 msgstr "Personal"
 
@@ -38359,8 +38375,8 @@ msgid "Version"
 msgstr "Versió"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__scope
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__scope
 msgid "What"
 msgstr "Què"
 
@@ -50720,7 +50736,6 @@ msgstr "Podeu respondre fins al"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
-#: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_family
 msgid "Your answer:"
 msgstr "La vostra resposta:"
 
@@ -50974,8 +50989,8 @@ msgid "Discard reasons"
 msgstr "Motius de descart"
 
 #. module: ems
-#: model:ems.absence_pending.discard_reason,name:ems.absence_pending_discard_reason_error
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__error
+#: model:ems.absence_pending.discard_reason,name:ems.absence_pending_discard_reason_error
 msgid "Error"
 msgstr "Error"
 
@@ -56628,11 +56643,6 @@ msgstr "Ruta de la unitat organitzativa on es creen els comptes del professorat.
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
-msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Which strikes notify the family (minors, or authorized adults). The student and tutor are always notified."
 msgstr "Quines amonestacions s'avisen a la família (menors, o majors d'edat que ho autoritzen). L'alumne i el tutor sempre reben l'avís."
 
@@ -58733,20 +58743,17 @@ msgstr "Aquests dies el personal fa l'horari d'estiu; la resta de l'any, el d'hi
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/employees/seasonal_schedule.py:0
-#: code:addons/ems/models/employees/seasonal_schedule.py:0
 msgid "Only a staff schedule can have summer hours, and never a class."
 msgstr "Només un horari del personal d'administració i serveis pot tenir horari d'estiu, i mai una classe."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/employees/seasonal_schedule.py:0
-#: code:addons/ems/models/employees/seasonal_schedule.py:0
 msgid "Only administration and services staff have a staff schedule."
 msgstr "Només el personal d'administració i serveis té aquest tipus d'horari."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/employees/seasonal_schedule.py:0
 #: code:addons/ems/models/employees/seasonal_schedule.py:0
 msgid "Only the Secretary, the Director and the administrator can change a staff schedule."
 msgstr "Només el secretari, el director i l'administrador poden canviar un horari del personal d'administració i serveis."
@@ -58805,7 +58812,6 @@ msgstr "Estiu:"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/employees/summer_period.py:0
 #: code:addons/ems/models/employees/summer_period.py:0
 msgid "The summer period %s overlaps another one."
 msgstr "El període d'estiu %s se superposa amb un altre."
@@ -59786,6 +59792,7 @@ msgstr "Nota de centre orientativa"
 #: model:ir.model.fields,help:ems.field_ems_grade_subject_line__internal_is_provisional
 msgid "Whether some learning outcome behind the internal grade is not evaluated yet or has an orientative grade."
 msgstr "Si algun resultat d'aprenentatge de la nota de centre encara no està avaluat o té una nota orientativa."
+
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_year_record_subject__result_state__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_review_wizard__preview_result_state__pending
@@ -61083,7 +61090,6 @@ msgstr "Aquest document s'havia retornat per corregir. Vols marcar-lo com a vàl
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 msgid "Submitted"
 msgstr "Presentades"
-
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_student_year_record__is_document_only
@@ -63155,31 +63161,6 @@ msgstr "Les dates programades d'un compte de Google només les canvia l'EMS: fes
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Backups folder in Drive"
 msgstr "Carpeta de còpies de seguretat a Drive"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_folder_url
-msgid ""
-"Shared drive folder where every pre-deploy backup is uploaded; the "
-"ones older than 30 days are sent to the bin."
-msgstr ""
-"Carpeta d'una unitat compartida on es puja la còpia de seguretat de "
-"cada desplegament; les de més de 30 dies s'envien a la paperera."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid ""
-"Link to a folder of a shared drive with restricted access: the backups"
-" hold all the centre's personal data. After every successful deploy "
-"the backup taken before it is uploaded there, and the ones older than "
-"30 days are sent to the bin. The service account must be a member of "
-"the shared drive (Content manager)."
-msgstr ""
-"Enllaç a una carpeta d'una unitat compartida amb accés restringit: les"
-" còpies de seguretat contenen totes les dades personals del centre. "
-"Després de cada desplegament correcte, s'hi puja la còpia feta abans "
-"i les de més de 30 dies s'envien a la paperera. El compte de servei ha"
-" de ser membre de la unitat compartida (Gestor de contingut)."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__arguments
@@ -67257,6 +67238,598 @@ msgid "Set a future claims deadline on the call before publishing the provisiona
 msgstr "Posa un termini de reclamacions futur a la convocatòria abans de publicar la resolució provisional."
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
+msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada i no es torna a mostrar. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "GnuPG is not installed on the server, so backups cannot be encrypted."
+msgstr "El GnuPG no està instal·lat al servidor, per tant, no es poden xifrar les còpies."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#, python-format
+msgid "GnuPG failed: %(error)s"
+msgstr "El GnuPG ha fallat: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "This is a private key. Paste the public key only: the server must not be able to read the backups."
+msgstr "Aquesta és una clau privada. Enganxeu-hi només la clau pública: el servidor no ha de poder llegir les còpies."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "No usable public key found in the text."
+msgstr "No s'ha trobat cap clau pública utilitzable al text."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+msgid "Only administrators can manage database backups."
+msgstr "Només els administradors poden gestionar les còpies de seguretat de la base de dades."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "A backup cannot be edited."
+msgstr "Una còpia no es pot editar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Set the backup encryption key in Settings first, or choose not to encrypt the backups."
+msgstr "Configureu abans la clau de xifratge de les còpies a Configuració, o trieu no xifrar-les."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "The Google Workspace integration or the backups folder in Drive is not set up."
+msgstr "La integració de Google Workspace o la carpeta de còpies a Drive no està configurada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_format
+msgid "Format"
+msgstr "Format"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size
+msgid "Size (bytes)"
+msgstr "Mida (bytes)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__drive_file_id
+msgid "Drive file"
+msgstr "Fitxer a Drive"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backup encryption key"
+msgstr "Clau de xifratge de les còpies"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+msgid "OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup."
+msgstr "Clau pública OpenPGP (text blindat) amb què es xifra cada còpia. Només qui tingui la clau privada corresponent pot llegir una còpia."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__zip
+msgid "Zip: database and files"
+msgstr "Zip: base de dades i fitxers"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__dump
+msgid "pg_dump: database only"
+msgstr "pg_dump: només la base de dades"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_db_backup
+msgid "Database backup"
+msgstr "Còpia de seguretat de la base de dades"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+#: model:ir.actions.server,name:ems.action_ems_db_backup_open
+msgid "Backups"
+msgstr "Còpies de seguretat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "New backup"
+msgstr "Còpia nova"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The backup limits must be at least 1."
+msgstr "Els límits de les còpies han de ser com a mínim 1."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "A backup in progress cannot be deleted."
+msgstr "Una còpia en curs no es pot esborrar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "Drive did not let the backup go to the bin: %(error)s"
+msgstr "Drive no ha deixat enviar la còpia a la paperera: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backups are being moved to another place: wait until it ends."
+msgstr "Les còpies s'estan movent a un altre lloc: espereu que acabi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "This backup is not available for download."
+msgstr "Aquesta còpia no es pot descarregar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backup file is not on this server any more."
+msgstr "El fitxer de la còpia ja no és en aquest servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(count)s backup(s) are waiting on the server because Drive does not accept them: %(error)s"
+msgstr "%(count)s còpies esperen al servidor perquè Drive no les accepta: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "The backups waiting for Drive take %(size)s MB on the server."
+msgstr "Les còpies que esperen Drive ocupen %(size)s MB al servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "Drive stopped accepting backups: %(error)s"
+msgstr "Drive ha deixat d'acceptar còpies: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backups are already being moved: wait until it ends."
+msgstr "Les còpies ja s'estan movent: espereu que acabi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "There is not enough free space on this server to bring the backups from Drive (%(needed)s MB needed, %(free)s MB free)."
+msgstr "No hi ha prou espai lliure en aquest servidor per baixar les còpies de Drive (en calen %(needed)s MB i només n'hi ha %(free)s de lliures)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(name)s could not be uploaded to Drive: %(error)s"
+msgstr "Drive no ha acceptat %(name)s: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(name)s was not downloaded completely."
+msgstr "%(name)s no s'ha descarregat completament."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Only the format is chosen; the rest is filled in by the backup itself."
+msgstr "Només es tria el format; la resta l'omple la mateixa còpia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "Google Workspace is in dry-run mode: nothing is sent to Drive."
+msgstr "Google Workspace està en mode de prova: no s'envia res a Drive."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+#, python-format
+msgid "Google Drive refused the test: %(error)s"
+msgstr "Google Drive ha refusat la prova: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__storage
+msgid "Kept"
+msgstr "Guardada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__upload_attempts
+msgid "Upload Attempts"
+msgstr "Intents de pujada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__version
+msgid "EMS version"
+msgstr "Versió de l'EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_error
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_error
+msgid "Backup Drive Error"
+msgstr "Error de Drive a les còpies"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_keep_last
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_keep_last
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Always keep the last"
+msgstr "Conserva sempre les últimes"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_max_size_mb
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_max_size_mb
+msgid "Space for backups (MB)"
+msgstr "Espai per a les còpies (MB)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Where backups are kept"
+msgstr "On es guarden les còpies"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_error
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_error
+msgid "Backup Mode Error"
+msgstr "Error del trasllat de còpies"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_target
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_target
+msgid "Backup Mode Target"
+msgstr "Lloc de destí de les còpies"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_outbox_max_mb
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_outbox_max_mb
+msgid "Pending uploads: warn above (MB)"
+msgstr "Pujades pendents: avisa a partir de (MB)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_retention_days
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_retention_days
+msgid "Keep backups for (days)"
+msgstr "Conserva les còpies durant (dies)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_rotation
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_rotation
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backup rotation"
+msgstr "Rotació de les còpies"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_mode
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode
+msgid "Changed only through the Settings screen, which moves the existing backups first."
+msgstr "Només es canvia des de la pantalla de Configuració, que abans mou les còpies existents."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_mode_target
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode_target
+msgid "Set while the existing backups are being moved to the other place."
+msgstr "S'omple mentre les còpies existents es mouen a l'altre lloc."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_keep_last
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_keep_last
+msgid "The newest backups are never removed by the rotation, whatever the limit."
+msgstr "La rotació no suprimeix mai les còpies més noves, sigui quin sigui el límit."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_outbox_max_mb
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_outbox_max_mb
+msgid "Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size."
+msgstr "Les còpies que esperen que Drive respongui es guarden al servidor; s'avisa els administradors per sobre d'aquesta mida."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+msgid "Shared drive folder where the backups are kept when the backup mode is Drive."
+msgstr "Carpeta de la unitat compartida on es guarden les còpies quan el lloc de les còpies és Drive."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__deploy
+msgid "Deploy"
+msgstr "Desplegament"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__drive
+msgid "Found in Drive"
+msgstr "Trobada a Drive"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__local
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode__local
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode__local
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode_target__local
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode_target__local
+msgid "On this server"
+msgstr "En aquest servidor"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__outbox
+msgid "Waiting for Drive"
+msgstr "Esperant Drive"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__none
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__none
+msgid "Keep everything"
+msgstr "Conserva-ho tot"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__age
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__age
+msgid "By age"
+msgstr "Per antiguitat"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__space
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__space
+msgid "By space used"
+msgstr "Per espai ocupat"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_outbox_ir_actions_server
+msgid "EMS: Upload the backups waiting for Drive"
+msgstr "EMS: Puja les còpies que esperen Drive"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_rotate_ir_actions_server
+msgid "EMS: Rotate the backups"
+msgstr "EMS: Rota les còpies"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_test_drive_ir_actions_server
+msgid "EMS: Test the Drive backups folder"
+msgstr "EMS: Prova la carpeta de còpies de Drive"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "The backup starts as soon as you save and can take several minutes: it appears in the list when it ends. The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
+msgstr "La còpia s'inicia en desar i pot trigar uns quants minuts: apareix a la llista quan acaba. La còpia es xifra amb la clau definida a Configuració (llevat que Configuració digui de no xifrar), de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)."
+msgstr "Enllaç a una carpeta d'una unitat compartida amb accés restringit: les còpies de seguretat contenen totes les dades personals del centre. El compte de servei ha de ser membre de la unitat compartida (Gestor de contingut)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Choosing Drive tests the folder first: if Drive does not accept the test, nothing changes."
+msgstr "En aquest servidor o a la carpeta de Drive: un sol lloc, de manera que la llista, les descàrregues i la rotació sempre miren els mateixos fitxers. Canviar-ho mou abans totes les còpies existents al lloc nou (una tasca en segon pla); el lloc només canvia quan totes s'han mogut. En mode Drive, una còpia que Drive no accepta espera al servidor i es torna a pujar més tard, així que no es perd cap. Si trieu Drive, primer se'n prova la carpeta: si Drive no accepta la prova, no canvia res."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The backups are being moved; this screen shows the new place when it ends."
+msgstr "Les còpies s'estan movent; aquesta pantalla mostrarà el lloc nou quan acabi."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Removes the oldest backups so they do not pile up: by age or by the space they take. The newest ones below are never removed, whatever the limit. Backups in Drive go to Drive's bin (recoverable for 30 days)."
+msgstr "Suprimeix les còpies més antigues perquè no s'acumulin: per antiguitat o per l'espai que ocupen. Les més noves de sota no se suprimeixen mai, sigui quin sigui el límit. Les còpies de Drive van a la paperera de Drive (recuperables durant 30 dies)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "days"
+msgstr "dies"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "MB"
+msgstr "MB"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Warn when pending uploads take more than"
+msgstr "Avisa quan les pujades pendents ocupin més de"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused."
+msgstr "Clau pública OpenPGP (el text entre BEGIN PGP PUBLIC KEY BLOCK i END PGP PUBLIC KEY BLOCK) amb què es xifra cada còpia. El servidor només conserva la clau pública: pot xifrar una còpia però mai llegir-la. Qui tingui la clau privada corresponent és l'únic que pot restaurar una còpia. Una clau privada es rebutja."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups Settings"
+msgstr "Configuració de les còpies de seguretat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Configured"
+msgstr "Configurada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_change model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Replace the key"
+msgstr "Substitueix la clau"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_email model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_email
+msgid "Service account email"
+msgstr "Correu del compte de servei"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_set model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_set
+msgid "Key stored"
+msgstr "Clau desada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The Service Account JSON is not a Google service account key."
+msgstr "El JSON del compte de servei no és una clau de compte de servei de Google."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
+msgstr "Drive no ha acceptat la prova, de manera que les còpies es queden on són: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_encrypt
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Encrypt the backups"
+msgstr "Xifra les còpies"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_encrypt
+msgid "Backups hold all the centre's personal data. Without encryption, whoever can read the backup folder on this server or in Drive reads them all."
+msgstr "Les còpies contenen totes les dades personals del centre. Sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason."
+msgstr "Recomanat. Les còpies contenen totes les dades personals del centre: sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes, igual que qui obtingui una còpia descarregada. Canvieu-ho només amb un bon motiu."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/settings.py:0
+msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
+msgstr "Configureu la clau de xifratge de les còpies, o desmarqueu «Xifra les còpies»: els ajustos no es poden desar sense una de les dues coses."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size_mb
+msgid "Size (MB)"
+msgstr "Mida (MB)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "Start backup"
+msgstr "Inicia la còpia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free)."
+msgstr "No hi ha prou espai lliure al servidor per fer una còpia (calen %(needed)s MB, n'hi ha %(free)s MB lliures)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__family_notified
+msgid "Sent to the student and family"
+msgstr "Enviada a l'alumne/a i la família"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_issue.py:0
+msgid "Only the system records whether a notification was sent."
+msgstr "Només el sistema registra si s'ha enviat una notificació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "The task will reach %(count)s people"
+msgstr "La tasca arribarà a %(count)s persones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "Everybody holding the post \"%(post)s\" gets the task \"Carry out the agreement\". If only some of them have to carry it out, leave the post empty and choose them in Responsible people."
+msgstr "Tothom qui ocupa el càrrec \"%(post)s\" rep la tasca \"Dur a terme l'acord\". Si només l'han de dur a terme algunes d'aquestes persones, deixa el càrrec buit i tria-les a Persones responsables."
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_erasmus_application_submitted
+msgid ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hello <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            We have received your application to <strong t-out=\"object.call_id.name\"/>.\n"
+"                        </p>\n"
+"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
+"                        <t t-if=\"documents\">\n"
+"                            <p>These are the documents you sent:</p>\n"
+"                            <t t-out=\"documents\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            You can follow your application <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Kind regards,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
+"                        <p>Hola <t t-out=\"object.partner_id.name\"/>,</p>\n"
+"                        <p>\n"
+"                            Hem rebut la teva sol·licitud a la convocatòria <strong t-out=\"object.call_id.name\"/>.\n"
+"                        </p>\n"
+"                        <t t-set=\"documents\" t-value=\"object._ems_mail_received_documents()\"/>\n"
+"                        <t t-if=\"documents\">\n"
+"                            <p>Aquests són els documents que has enviat:</p>\n"
+"                            <t t-out=\"documents\"/>\n"
+"                        </t>\n"
+"                        <p>\n"
+"                            Pots seguir la teva sol·licitud <t t-out=\"object._ems_mail_place()\"/>:\n"
+"                            <a t-attf-href=\"{{ object._ems_mail_url() }}\">Erasmus+</a>.\n"
+"                        </p>\n"
+"                        <p>\n"
+"                            Salutacions,<br/>\n"
+"                            <t t-out=\"user.company_id.name\"/>\n"
+"                        </p>\n"
+"                    </div>\n"
+"                \n"
+"            "
+
+#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__tie_break
 msgid "Published on the portal before the enrolment opens. EMS ranks by the score (the record average, +1 for fewer opportunities accredited, -0.5 per conduct warning this course, at most -1.5), then the fewer opportunities accredited, then the draw the Erasmus coordinator runs in EMS for a remaining tie."
 msgstr "Es publica al portal abans d'obrir la inscripció. L'EMS ordena per la puntuació (la mitjana de l'expedient, +1 per menys oportunitats acreditades, -0,5 per cada amonestació d'aquest curs, com a màxim -1,5), després per les menys oportunitats acreditades i, si queda un empat, pel sorteig que fa el coordinador Erasmus a l'EMS."
@@ -68205,551 +68778,6 @@ msgstr "més de %s"
 #: model:ir.model,name:ems.model_ems_erasmus_applied_level
 msgid "Erasmus+: level of the student when applying"
 msgstr "Erasmus+: nivell de l'alumne en demanar-ho"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
-msgstr "Enganxa aquí la clau JSON completa del compte de servei de Google Cloud. Es desa xifrada i no es torna a mostrar. El compte de servei ha de tenir un rol d'administrador personalitzat limitat a les unitats organitzatives gestionades (alumnat i personal)."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-msgid "GnuPG is not installed on the server, so backups cannot be encrypted."
-msgstr "El GnuPG no està instal·lat al servidor, per tant, no es poden xifrar les còpies."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-#, python-format
-msgid "GnuPG failed: %(error)s"
-msgstr "El GnuPG ha fallat: %(error)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-msgid "This is a private key. Paste the public key only: the server must not be able to read the backups."
-msgstr "Aquesta és una clau privada. Enganxeu-hi només la clau pública: el servidor no ha de poder llegir les còpies."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-#. odoo-python
-#: code:addons/ems/models/shared/backup_crypto.py:0
-msgid "No usable public key found in the text."
-msgstr "No s'ha trobat cap clau pública utilitzable al text."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#: code:addons/ems/controllers/db_backup.py:0
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#: code:addons/ems/controllers/db_backup.py:0
-msgid "Only administrators can manage database backups."
-msgstr "Només els administradors poden gestionar les còpies de seguretat de la base de dades."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "A backup cannot be edited."
-msgstr "Una còpia no es pot editar."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "Set the backup encryption key in Settings first, or choose not to encrypt the backups."
-msgstr "Configureu abans la clau de xifratge de les còpies a Configuració, o trieu no xifrar-les."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#: code:addons/ems/models/shared/google_workspace_mixin.py:0
-msgid "The Google Workspace integration or the backups folder in Drive is not set up."
-msgstr "La integració de Google Workspace o la carpeta de còpies a Drive no està configurada."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_format
-msgid "Format"
-msgstr "Format"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size
-msgid "Size (bytes)"
-msgstr "Mida (bytes)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__drive_file_id
-msgid "Drive file"
-msgstr "Fitxer a Drive"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Backup encryption key"
-msgstr "Clau de xifratge de les còpies"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
-#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
-msgid "OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup."
-msgstr "Clau pública OpenPGP (text blindat) amb què es xifra cada còpia. Només qui tingui la clau privada corresponent pot llegir una còpia."
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__zip
-msgid "Zip: database and files"
-msgstr "Zip: base de dades i fitxers"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__dump
-msgid "pg_dump: database only"
-msgstr "pg_dump: només la base de dades"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_db_backup
-msgid "Database backup"
-msgstr "Còpia de seguretat de la base de dades"
-
-#. module: ems
-#: model:ir.ui.menu,name:ems.menu_ems_db_backup
-#: model:ir.actions.act_window,name:ems.action_ems_db_backup
-#: model:ir.ui.menu,name:ems.menu_ems_db_backup
-#: model:ir.actions.act_window,name:ems.action_ems_db_backup
-#: model:ir.actions.server,name:ems.action_ems_db_backup_open
-msgid "Backups"
-msgstr "Còpies de seguretat"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "New backup"
-msgstr "Còpia nova"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/company.py:0
-msgid "The backup limits must be at least 1."
-msgstr "Els límits de les còpies han de ser com a mínim 1."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "A backup in progress cannot be deleted."
-msgstr "Una còpia en curs no es pot esborrar."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "Drive did not let the backup go to the bin: %(error)s"
-msgstr "Drive no ha deixat enviar la còpia a la paperera: %(error)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "The backups are being moved to another place: wait until it ends."
-msgstr "Les còpies s'estan movent a un altre lloc: espereu que acabi."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "This backup is not available for download."
-msgstr "Aquesta còpia no es pot descarregar."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "The backup file is not on this server any more."
-msgstr "El fitxer de la còpia ja no és en aquest servidor."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "%(count)s backup(s) are waiting on the server because Drive does not accept them: %(error)s"
-msgstr "%(count)s còpies esperen al servidor perquè Drive no les accepta: %(error)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "The backups waiting for Drive take %(size)s MB on the server."
-msgstr "Les còpies que esperen Drive ocupen %(size)s MB al servidor."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "Drive stopped accepting backups: %(error)s"
-msgstr "Drive ha deixat d'acceptar còpies: %(error)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "The backups are already being moved: wait until it ends."
-msgstr "Les còpies ja s'estan movent: espereu que acabi."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "There is not enough free space on this server to bring the backups from Drive (%(needed)s MB needed, %(free)s MB free)."
-msgstr "No hi ha prou espai lliure en aquest servidor per baixar les còpies de Drive (en calen %(needed)s MB i només n'hi ha %(free)s de lliures)."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "%(name)s could not be uploaded to Drive: %(error)s"
-msgstr "Drive no ha acceptat %(name)s: %(error)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#, python-format
-msgid "%(name)s was not downloaded completely."
-msgstr "%(name)s no s'ha descarregat completament."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "Only the format is chosen; the rest is filled in by the backup itself."
-msgstr "Només es tria el format; la resta l'omple la mateixa còpia."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/google_workspace_mixin.py:0
-msgid "Google Workspace is in dry-run mode: nothing is sent to Drive."
-msgstr "Google Workspace està en mode de prova: no s'envia res a Drive."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/shared/google_workspace_mixin.py:0
-#, python-format
-msgid "Google Drive refused the test: %(error)s"
-msgstr "Google Drive ha refusat la prova: %(error)s"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__storage
-msgid "Kept"
-msgstr "Guardada"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__upload_attempts
-msgid "Upload Attempts"
-msgstr "Intents de pujada"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__version
-msgid "EMS version"
-msgstr "Versió de l'EMS"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_error
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_error
-msgid "Backup Drive Error"
-msgstr "Error de Drive a les còpies"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_keep_last
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_keep_last
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Always keep the last"
-msgstr "Conserva sempre les últimes"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_max_size_mb
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_max_size_mb
-msgid "Space for backups (MB)"
-msgstr "Espai per a les còpies (MB)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Where backups are kept"
-msgstr "On es guarden les còpies"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_error
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_error
-msgid "Backup Mode Error"
-msgstr "Error del trasllat de còpies"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_target
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_target
-msgid "Backup Mode Target"
-msgstr "Lloc de destí de les còpies"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_outbox_max_mb
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_outbox_max_mb
-msgid "Pending uploads: warn above (MB)"
-msgstr "Pujades pendents: avisa a partir de (MB)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_retention_days
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_retention_days
-msgid "Keep backups for (days)"
-msgstr "Conserva les còpies durant (dies)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_rotation
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_rotation
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Backup rotation"
-msgstr "Rotació de les còpies"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_mode
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode
-msgid "Changed only through the Settings screen, which moves the existing backups first."
-msgstr "Només es canvia des de la pantalla de Configuració, que abans mou les còpies existents."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_mode_target
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode_target
-msgid "Set while the existing backups are being moved to the other place."
-msgstr "S'omple mentre les còpies existents es mouen a l'altre lloc."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_keep_last
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_keep_last
-msgid "The newest backups are never removed by the rotation, whatever the limit."
-msgstr "La rotació no suprimeix mai les còpies més noves, sigui quin sigui el límit."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_outbox_max_mb
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_outbox_max_mb
-msgid "Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size."
-msgstr "Les còpies que esperen que Drive respongui es guarden al servidor; s'avisa els administradors per sobre d'aquesta mida."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
-msgid "Shared drive folder where the backups are kept when the backup mode is Drive."
-msgstr "Carpeta de la unitat compartida on es guarden les còpies quan el lloc de les còpies és Drive."
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__deploy
-msgid "Deploy"
-msgstr "Desplegament"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__drive
-msgid "Found in Drive"
-msgstr "Trobada a Drive"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__local
-#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode__local
-#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode__local
-#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode_target__local
-#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode_target__local
-msgid "On this server"
-msgstr "En aquest servidor"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__outbox
-msgid "Waiting for Drive"
-msgstr "Esperant Drive"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__none
-#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__none
-msgid "Keep everything"
-msgstr "Conserva-ho tot"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__age
-#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__age
-msgid "By age"
-msgstr "Per antiguitat"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__space
-#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__space
-msgid "By space used"
-msgstr "Per espai ocupat"
-
-#. module: ems
-#: model:ir.actions.server,name:ems.ir_cron_db_backup_outbox_ir_actions_server
-msgid "EMS: Upload the backups waiting for Drive"
-msgstr "EMS: Puja les còpies que esperen Drive"
-
-#. module: ems
-#: model:ir.actions.server,name:ems.ir_cron_db_backup_rotate_ir_actions_server
-msgid "EMS: Rotate the backups"
-msgstr "EMS: Rota les còpies"
-
-#. module: ems
-#: model:ir.actions.server,name:ems.ir_cron_db_backup_test_drive_ir_actions_server
-msgid "EMS: Test the Drive backups folder"
-msgstr "EMS: Prova la carpeta de còpies de Drive"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup starts as soon as you save and can take several minutes: it appears in the list when it ends. The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
-msgstr "La còpia s'inicia en desar i pot trigar uns quants minuts: apareix a la llista quan acaba. La còpia es xifra amb la clau definida a Configuració (llevat que Configuració digui de no xifrar), de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)."
-msgstr "Enllaç a una carpeta d'una unitat compartida amb accés restringit: les còpies de seguretat contenen totes les dades personals del centre. El compte de servei ha de ser membre de la unitat compartida (Gestor de contingut)."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Choosing Drive tests the folder first: if Drive does not accept the test, nothing changes."
-msgstr "En aquest servidor o a la carpeta de Drive: un sol lloc, de manera que la llista, les descàrregues i la rotació sempre miren els mateixos fitxers. Canviar-ho mou abans totes les còpies existents al lloc nou (una tasca en segon pla); el lloc només canvia quan totes s'han mogut. En mode Drive, una còpia que Drive no accepta espera al servidor i es torna a pujar més tard, així que no es perd cap. Si trieu Drive, primer se'n prova la carpeta: si Drive no accepta la prova, no canvia res."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "The backups are being moved; this screen shows the new place when it ends."
-msgstr "Les còpies s'estan movent; aquesta pantalla mostrarà el lloc nou quan acabi."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Removes the oldest backups so they do not pile up: by age or by the space they take. The newest ones below are never removed, whatever the limit. Backups in Drive go to Drive's bin (recoverable for 30 days)."
-msgstr "Suprimeix les còpies més antigues perquè no s'acumulin: per antiguitat o per l'espai que ocupen. Les més noves de sota no se suprimeixen mai, sigui quin sigui el límit. Les còpies de Drive van a la paperera de Drive (recuperables durant 30 dies)."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "days"
-msgstr "dies"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "MB"
-msgstr "MB"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Warn when pending uploads take more than"
-msgstr "Avisa quan les pujades pendents ocupin més de"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused."
-msgstr "Clau pública OpenPGP (el text entre BEGIN PGP PUBLIC KEY BLOCK i END PGP PUBLIC KEY BLOCK) amb què es xifra cada còpia. El servidor només conserva la clau pública: pot xifrar una còpia però mai llegir-la. Qui tingui la clau privada corresponent és l'únic que pot restaurar una còpia. Una clau privada es rebutja."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Backups Settings"
-msgstr "Configuració de les còpies de seguretat"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Configured"
-msgstr "Configurada"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_change model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Replace the key"
-msgstr "Substitueix la clau"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_email model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_email
-msgid "Service account email"
-msgstr "Correu del compte de servei"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_set model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_set
-msgid "Key stored"
-msgstr "Clau desada"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/company.py:0
-msgid "The Service Account JSON is not a Google service account key."
-msgstr "El JSON del compte de servei no és una clau de compte de servei de Google."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
-msgstr "Drive no ha acceptat la prova, de manera que les còpies es queden on són: %(error)s"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_company__backup_encrypt
-#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_encrypt
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Encrypt the backups"
-msgstr "Xifra les còpies"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_company__backup_encrypt
-#: model:ir.model.fields,help:ems.field_res_config_settings__backup_encrypt
-msgid "Backups hold all the centre's personal data. Without encryption, whoever can read the backup folder on this server or in Drive reads them all."
-msgstr "Les còpies contenen totes les dades personals del centre. Sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason."
-msgstr "Recomanat. Les còpies contenen totes les dades personals del centre: sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes, igual que qui obtingui una còpia descarregada. Canvieu-ho només amb un bon motiu."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/settings.py:0
-msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
-msgstr "Configureu la clau de xifratge de les còpies, o desmarqueu «Xifra les còpies»: els ajustos no es poden desar sense una de les dues coses."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size_mb
-msgid "Size (MB)"
-msgstr "Mida (MB)"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "Start backup"
-msgstr "Inicia la còpia"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free)."
-msgstr "No hi ha prou espai lliure al servidor per fer una còpia (calen %(needed)s MB, n'hi ha %(free)s MB lliures)."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__family_notified
-msgid "Sent to the student and family"
-msgstr "Enviada a l'alumne/a i la família"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/attendance_issue.py:0
-msgid "Only the system records whether a notification was sent."
-msgstr "Només el sistema registra si s'ha enviat una notificació."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/quality/action.py:0
-#, python-format
-msgid "The task will reach %(count)s people"
-msgstr "La tasca arribarà a %(count)s persones"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/quality/action.py:0
-#, python-format
-msgid "Everybody holding the post \"%(post)s\" gets the task \"Carry out the agreement\". If only some of them have to carry it out, leave the post empty and choose them in Responsible people."
-msgstr "Tothom qui ocupa el càrrec \"%(post)s\" rep la tasca \"Dur a terme l'acord\". Si només l'han de dur a terme algunes d'aquestes persones, deixa el càrrec buit i tria-les a Persones responsables."
 
 #. module: ems
 #. odoo-python

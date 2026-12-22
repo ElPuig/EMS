@@ -303,7 +303,7 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         given = survey | claim
         given.write({'date_deadline': self._today() - timedelta(days=2), 'ems_undated': False})
         path = file_path('ems/migrations/18.0.0.59.0/post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_migration_58_4', path)
+        spec = importlib.util.spec_from_file_location('ems_migration_59_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
         migration._leave_only_real_dates(self.env)

@@ -37,6 +37,13 @@ EXCEL_LABELS = {
 class ErasmusProjectMoneyCase(ErasmusProjectPathCase):
     """Issue #1048 - the example's project: 100,000 € with a partner, its grants and its support."""
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # The texts checked are in euros; a clean install's company, and so its projects, use dollars.
+        cls.env.company.currency_id = cls.env.ref('base.EUR')
+        cls.env['ems.erasmus.project'].with_context(active_test=False).search([]).currency_id = cls.env.company.currency_id
+
     def _share(self, amount=20000, project=None, name='Institut Soci (inventat)', **vals):
         return self.env['ems.erasmus.partner.share'].with_user(self.erasmus_user).create({
             'project_id': (project or self.vet).id, 'name': name, 'amount': amount, **vals})

@@ -282,6 +282,7 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         self.assertFalse(interview.activity_ids.ems_undated)
 
     def test_the_eu_survey_is_validated_by_its_own_deadline(self):
+        create_role_user(self, 'erasmus', 'zz_inici_second_member')  # One postpones, the others' tasks move.
         mobility, _second = self._accepted()
         tasks = self._survey_answered(mobility)
         self.assertTrue(tasks)

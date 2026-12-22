@@ -91,6 +91,10 @@ class TestServiceAccountKeySetting(TransactionCase):
 
     KEY = '{"type": "service_account", "client_email": "bot@project.iam.gserviceaccount.com"}'
 
+    def setUp(self):
+        super().setUp()
+        self.env.company.backup_encrypt = False  # Settings cannot be saved without a key (#1050).
+
     def test_saved_key_is_stored_and_not_returned(self):
         settings = self.env['res.config.settings'].create({'google_ws_sa_json': self.KEY})
         settings.set_values()

@@ -20,6 +20,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Idioma del centro](centre-language.md) — El idioma en el que EMS escribe por su cuenta y que reciben los usuarios nuevos.
 - [Carpeta de las actas en Drive](minutes-drive.md) — Guardar una copia del PDF de cada acta en una carpeta de una unidad compartida.
 - [Carpeta de copias de seguridad en Drive](backup-drive.md) — Subir la copia de seguridad de cada despliegue a una carpeta de una unidad compartida.
+- [Copias de seguridad de la base de datos](backups.md) — Hacer una copia cifrada desde Ajustes, a Drive, a una descarga o a ambas.
 - [Compresión de los ficheros subidos](uploaded-files-compression.md) — Los PDF y las imágenes se hacen más ligeros automáticamente tras subirlos.
 - [Aspecto de los correos de EMS](email-appearance.md) — Cómo son los correos que envía EMS y dónde se cambian sus colores.
 - [Grupos de trabajo](workgroups.md) — Agrupaciones libres de empleados (equipos de proyecto, comisiones).

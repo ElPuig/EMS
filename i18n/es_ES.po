@@ -3683,6 +3683,8 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__date
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_list
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_date
 msgid "Date"
 msgstr "Fecha"
 
@@ -4233,6 +4235,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 msgid "Done"
 msgstr "Hecho"
 
@@ -4241,6 +4244,7 @@ msgstr "Hecho"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/attachments_field.xml:0
 #: code:addons/ems/models/communications/limesurvey.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "Download"
 msgstr "Descargar"
 
@@ -4793,6 +4797,7 @@ msgstr "Extraordinaria"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice__state__failed model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__failed
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_tutor__status__failed
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__failed
 msgid "Failed"
 msgstr "Fallido"
 
@@ -4863,6 +4868,7 @@ msgstr "Archivo"
 #: model:ir.model.fields,field_description:ems.field_ems_student_benefit__document_name model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__file_name model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_applicant_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_import_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_name
 msgid "File Name"
 msgstr "Nombre de archivo"
 
@@ -6161,6 +6167,7 @@ msgstr "Importar alumnos desde Esfera"
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__started
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__state__in_progress
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__pending
 msgid "In progress"
 msgstr "En proceso"
 
@@ -9848,6 +9855,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__state
 msgid "State"
 msgstr "Estado"
 
@@ -18266,6 +18274,7 @@ msgstr "Solicitud"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__requester_id
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__user_id
 msgid "Requested by"
 msgstr "Solicitada por"
 
@@ -27915,6 +27924,7 @@ msgstr "Qué se dijo"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__place_name
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "Where"
 msgstr "Dónde"
 
@@ -28901,6 +28911,7 @@ msgstr "Entrada registrada por"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__origin
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__origin
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__origin
 msgid "Origin"
 msgstr "Origen"
 
@@ -38343,6 +38354,7 @@ msgstr "Versión"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__scope
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 msgid "What"
 msgstr "Qué"
 
@@ -48671,6 +48683,7 @@ msgstr "Calendario"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model:ir.module.category,name:ems.category_settings
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__manual
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -49257,6 +49270,11 @@ msgstr "Sin justificar, tal como se han marcado: %s"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__drive
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode__drive
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode__drive
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode_target__drive
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode_target__drive
 msgid "In Drive"
 msgstr "En Drive"
 
@@ -50955,6 +50973,7 @@ msgstr "Motivos de descarte"
 
 #. module: ems
 #: model:ems.absence_pending.discard_reason,name:ems.absence_pending_discard_reason_error
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__error
 msgid "Error"
 msgstr "Error"
 
@@ -68175,3 +68194,523 @@ msgstr "más de %s"
 #: model:ir.model,name:ems.model_ems_erasmus_applied_level
 msgid "Erasmus+: level of the student when applying"
 msgstr "Erasmus+: nivel del alumno al solicitarlo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)."
+msgstr "Pega aquí la clave JSON completa de la cuenta de servicio de Google Cloud. Se guarda cifrada y no se vuelve a mostrar. La cuenta de servicio debe tener un rol de administrador personalizado limitado a las unidades organizativas gestionadas (alumnado y personal)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "GnuPG is not installed on the server, so backups cannot be encrypted."
+msgstr "GnuPG no está instalado en el servidor, por lo que no se pueden cifrar las copias."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#, python-format
+msgid "GnuPG failed: %(error)s"
+msgstr "GnuPG ha fallado: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "This is a private key. Paste the public key only: the server must not be able to read the backups."
+msgstr "Esta es una clave privada. Pegad solo la clave pública: el servidor no debe poder leer las copias."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+#. odoo-python
+#: code:addons/ems/models/shared/backup_crypto.py:0
+msgid "No usable public key found in the text."
+msgstr "No se ha encontrado ninguna clave pública utilizable en el texto."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/controllers/db_backup.py:0
+msgid "Only administrators can manage database backups."
+msgstr "Solo los administradores pueden gestionar las copias de seguridad de la base de datos."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "A backup cannot be edited."
+msgstr "Una copia no se puede editar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Set the backup encryption key in Settings first, or choose not to encrypt the backups."
+msgstr "Configurad antes la clave de cifrado de las copias en Ajustes, o elegid no cifrarlas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "The Google Workspace integration or the backups folder in Drive is not set up."
+msgstr "La integración de Google Workspace o la carpeta de copias en Drive no está configurada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__backup_format
+msgid "Format"
+msgstr "Formato"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size
+msgid "Size (bytes)"
+msgstr "Tamaño (bytes)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__drive_file_id
+msgid "Drive file"
+msgstr "Fichero en Drive"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_gpg_public_key
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backup encryption key"
+msgstr "Clave de cifrado de las copias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_company__backup_gpg_public_key
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_gpg_public_key
+msgid "OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup."
+msgstr "Clave pública OpenPGP (texto blindado) con la que se cifra cada copia. Solo quien tenga la clave privada correspondiente puede leer una copia."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__zip
+msgid "Zip: database and files"
+msgstr "Zip: base de datos y ficheros"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__backup_format__dump
+msgid "pg_dump: database only"
+msgstr "pg_dump: solo la base de datos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_db_backup
+msgid "Database backup"
+msgstr "Copia de seguridad de la base de datos"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+#: model:ir.ui.menu,name:ems.menu_ems_db_backup
+#: model:ir.actions.act_window,name:ems.action_ems_db_backup
+#: model:ir.actions.server,name:ems.action_ems_db_backup_open
+msgid "Backups"
+msgstr "Copias de seguridad"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "New backup"
+msgstr "Copia nueva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The backup limits must be at least 1."
+msgstr "Los límites de las copias deben ser como mínimo 1."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "A backup in progress cannot be deleted."
+msgstr "Una copia en curso no se puede borrar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "Drive did not let the backup go to the bin: %(error)s"
+msgstr "Drive no ha dejado enviar la copia a la papelera: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backups are being moved to another place: wait until it ends."
+msgstr "Las copias se están moviendo a otro sitio: esperad a que acabe."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "This backup is not available for download."
+msgstr "Esta copia no se puede descargar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backup file is not on this server any more."
+msgstr "El fichero de la copia ya no está en este servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(count)s backup(s) are waiting on the server because Drive does not accept them: %(error)s"
+msgstr "%(count)s copias esperan en el servidor porque Drive no las acepta: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "The backups waiting for Drive take %(size)s MB on the server."
+msgstr "Las copias que esperan a Drive ocupan %(size)s MB en el servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "Drive stopped accepting backups: %(error)s"
+msgstr "Drive ha dejado de aceptar copias: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "The backups are already being moved: wait until it ends."
+msgstr "Las copias ya se están moviendo: esperad a que acabe."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "There is not enough free space on this server to bring the backups from Drive (%(needed)s MB needed, %(free)s MB free)."
+msgstr "No hay suficiente espacio libre en este servidor para bajar las copias de Drive (hacen falta %(needed)s MB, hay %(free)s MB libres)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(name)s could not be uploaded to Drive: %(error)s"
+msgstr "%(name)s no se ha podido subir a Drive: %(error)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+#, python-format
+msgid "%(name)s was not downloaded completely."
+msgstr "%(name)s no se ha descargado completamente."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Only the format is chosen; the rest is filled in by the backup itself."
+msgstr "Solo se elige el formato; el resto lo rellena la propia copia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+msgid "Google Workspace is in dry-run mode: nothing is sent to Drive."
+msgstr "Google Workspace está en modo de prueba: no se envía nada a Drive."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/google_workspace_mixin.py:0
+#, python-format
+msgid "Google Drive refused the test: %(error)s"
+msgstr "Google Drive ha rechazado la prueba: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__storage
+msgid "Kept"
+msgstr "Guardada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__upload_attempts
+msgid "Upload Attempts"
+msgstr "Intentos de subida"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__version
+msgid "EMS version"
+msgstr "Versión de EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_drive_error
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_drive_error
+msgid "Backup Drive Error"
+msgstr "Error de Drive en las copias"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_keep_last
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_keep_last
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Always keep the last"
+msgstr "Conservar siempre las últimas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_max_size_mb
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_max_size_mb
+msgid "Space for backups (MB)"
+msgstr "Espacio para las copias (MB)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Where backups are kept"
+msgstr "Dónde se guardan las copias"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_error
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_error
+msgid "Backup Mode Error"
+msgstr "Error del traslado de copias"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_mode_target
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_mode_target
+msgid "Backup Mode Target"
+msgstr "Sitio de destino de las copias"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_outbox_max_mb
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_outbox_max_mb
+msgid "Pending uploads: warn above (MB)"
+msgstr "Subidas pendientes: avisar a partir de (MB)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_retention_days
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_retention_days
+msgid "Keep backups for (days)"
+msgstr "Conservar las copias durante (días)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_rotation
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_rotation
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backup rotation"
+msgstr "Rotación de las copias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_mode
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode
+msgid "Changed only through the Settings screen, which moves the existing backups first."
+msgstr "Solo se cambia desde la pantalla de Ajustes, que antes mueve las copias existentes."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_mode_target
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_mode_target
+msgid "Set while the existing backups are being moved to the other place."
+msgstr "Se rellena mientras las copias existentes se mueven al otro sitio."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_keep_last
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_keep_last
+msgid "The newest backups are never removed by the rotation, whatever the limit."
+msgstr "La rotación no elimina nunca las copias más nuevas, sea cual sea el límite."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_outbox_max_mb
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_outbox_max_mb
+msgid "Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size."
+msgstr "Las copias que esperan a que Drive responda se guardan en el servidor; se avisa a los administradores por encima de este tamaño."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+msgid "Shared drive folder where the backups are kept when the backup mode is Drive."
+msgstr "Carpeta de la unidad compartida donde se guardan las copias cuando el sitio de las copias es Drive."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__deploy
+msgid "Deploy"
+msgstr "Despliegue"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__origin__drive
+msgid "Found in Drive"
+msgstr "Encontrada en Drive"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__local
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode__local
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode__local
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_mode_target__local
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_mode_target__local
+msgid "On this server"
+msgstr "En este servidor"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__storage__outbox
+msgid "Waiting for Drive"
+msgstr "Esperando Drive"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__none
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__none
+msgid "Keep everything"
+msgstr "Conservarlo todo"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__age
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__age
+msgid "By age"
+msgstr "Por antigüedad"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_company__backup_rotation__space
+#: model:ir.model.fields.selection,name:ems.selection__res_config_settings__backup_rotation__space
+msgid "By space used"
+msgstr "Por espacio ocupado"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_outbox_ir_actions_server
+msgid "EMS: Upload the backups waiting for Drive"
+msgstr "EMS: Sube las copias que esperan a Drive"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_rotate_ir_actions_server
+msgid "EMS: Rotate the backups"
+msgstr "EMS: Rota las copias"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_db_backup_test_drive_ir_actions_server
+msgid "EMS: Test the Drive backups folder"
+msgstr "EMS: Prueba la carpeta de copias de Drive"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "The backup starts as soon as you save and can take several minutes: it appears in the list when it ends. The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
+msgstr "La copia se inicia al guardar y puede tardar varios minutos: aparece en la lista cuando termina. La copia se cifra con la clave definida en Ajustes (salvo que Ajustes diga que no se cifre), de modo que solo puede leerla quien tenga la clave privada correspondiente. Se guarda donde dice Ajustes: en este servidor o en Drive."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)."
+msgstr "Enlace a una carpeta de una unidad compartida con acceso restringido: las copias de seguridad contienen todos los datos personales del centro. La cuenta de servicio debe ser miembro de la unidad compartida (Gestor de contenido)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Choosing Drive tests the folder first: if Drive does not accept the test, nothing changes."
+msgstr "En este servidor o en la carpeta de Drive: un solo sitio, de modo que la lista, las descargas y la rotación miran siempre los mismos ficheros. Cambiarlo mueve antes todas las copias existentes al sitio nuevo (una tarea en segundo plano); el sitio solo cambia cuando todas se han movido. En modo Drive, una copia que Drive no acepta espera en el servidor y se vuelve a subir más tarde, así que no se pierde ninguna. Si elegís Drive, primero se prueba su carpeta: si Drive no acepta la prueba, no cambia nada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "The backups are being moved; this screen shows the new place when it ends."
+msgstr "Las copias se están moviendo; esta pantalla mostrará el sitio nuevo cuando acabe."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Removes the oldest backups so they do not pile up: by age or by the space they take. The newest ones below are never removed, whatever the limit. Backups in Drive go to Drive's bin (recoverable for 30 days)."
+msgstr "Elimina las copias más antiguas para que no se acumulen: por antigüedad o por el espacio que ocupan. Las más nuevas de abajo no se eliminan nunca, sea cual sea el límite. Las copias de Drive van a la papelera de Drive (recuperables durante 30 días)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "days"
+msgstr "días"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "MB"
+msgstr "MB"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Warn when pending uploads take more than"
+msgstr "Avisar cuando las subidas pendientes ocupen más de"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused."
+msgstr "Clave pública OpenPGP (el texto entre BEGIN PGP PUBLIC KEY BLOCK y END PGP PUBLIC KEY BLOCK) con la que se cifra cada copia. El servidor solo conserva la clave pública: puede cifrar una copia pero nunca leerla. Quien tenga la clave privada correspondiente es el único que puede restaurar una copia. Una clave privada se rechaza."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Backups Settings"
+msgstr "Configuración de las copias de seguridad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Configured"
+msgstr "Configurada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_change model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Replace the key"
+msgstr "Sustituir la clave"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_email model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_email
+msgid "Service account email"
+msgstr "Correo de la cuenta de servicio"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__google_ws_sa_json_set model:ir.model.fields,field_description:ems.field_res_config_settings__google_ws_sa_json_set
+msgid "Key stored"
+msgstr "Clave guardada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The Service Account JSON is not a Google service account key."
+msgstr "El JSON de la cuenta de servicio no es una clave de cuenta de servicio de Google."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
+msgstr "Drive no ha aceptado la prueba, así que las copias se quedan donde están: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_encrypt
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Encrypt the backups"
+msgstr "Cifrar las copias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_encrypt
+msgid "Backups hold all the centre's personal data. Without encryption, whoever can read the backup folder on this server or in Drive reads them all."
+msgstr "Las copias contienen todos los datos personales del centro. Sin cifrado, quien pueda leer la carpeta de copias de este servidor o de Drive las lee todas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason."
+msgstr "Recomendado. Las copias contienen todos los datos personales del centro: sin cifrado, quien pueda leer la carpeta de copias de este servidor o de Drive las lee todas, igual que quien obtenga una copia descargada. Cambiadlo solo con un buen motivo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/settings.py:0
+msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
+msgstr "Configurad la clave de cifrado de las copias, o desmarcad «Cifrar las copias»: los ajustes no se pueden guardar sin una de las dos cosas."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size_mb
+msgid "Size (MB)"
+msgstr "Tamaño (MB)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "Start backup"
+msgstr "Iniciar copia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/db_backup.py:0
+msgid "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free)."
+msgstr "No hay espacio libre suficiente en el servidor para hacer una copia (hacen falta %(needed)s MB, hay %(free)s MB libres)."

@@ -276,16 +276,62 @@
                                 <field name="google_ws_ou_staff_suspended"/>
                             </setting>
 
-                            <setting string="Service Account JSON" help="Paste here the full JSON key of the Google Cloud service account. It is stored encrypted. The service account must have a custom admin role scoped to the managed OUs (students and staff)." id="google_ws_sa_json">
-                                <field name="google_ws_sa_json" widget="text" placeholder='{ "type": "service_account", ... }'/>
+                            <setting string="Service Account JSON" help="Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)." id="google_ws_sa_json">
+                                <div class="d-flex flex-column gap-1">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap" invisible="not google_ws_sa_json_set">
+                                        <div class="text-success"><i class="fa fa-check" role="img"/></div>
+                                        <div class="text-success">Configured</div>
+                                        <field name="google_ws_sa_json_email" readonly="1" class="fw-bold w-auto" style="width:auto !important"/>
+                                    </div>
+                                    <div invisible="not google_ws_sa_json_set">
+                                        <field name="google_ws_sa_json_change"/>
+                                        <label for="google_ws_sa_json_change" string="Replace the key"/>
+                                    </div>
+                                    <field name="google_ws_sa_json" widget="text" rows="4"
+                                           invisible="google_ws_sa_json_set and not google_ws_sa_json_change"
+                                           placeholder='{ "type": "service_account", ... }'/>
+                                </div>
                             </setting>
 
                             <setting string="Minutes folder in Drive" help="Link to a folder of a shared drive. Every minute's PDF is kept there, in whatever state the minute is, as a single file named after its code that is replaced each time the minute changes state. The service account must be a member of the shared drive (Content manager)." id="minute_drive_folder_url">
                                 <field name="minute_drive_folder_url" placeholder="https://drive.google.com/drive/folders/..."/>
                             </setting>
+                        </block>
 
-                            <setting string="Backups folder in Drive" help="Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. After every successful deploy the backup taken before it is uploaded there, and the ones older than 30 days are sent to the bin. The service account must be a member of the shared drive (Content manager)." id="backup_drive_folder_url">
+                        <block title="Backups Settings" name="ems_backup_settings">
+                            <setting string="Backups folder in Drive" help="Link to a folder of a shared drive with restricted access: the backups hold all the centre's personal data. The service account must be a member of the shared drive (Content manager)." id="backup_drive_folder_url" invisible="not google_ws_enabled or backup_mode != 'drive'">
                                 <field name="backup_drive_folder_url" placeholder="https://drive.google.com/drive/folders/..."/>
+                                <div class="text-danger mt8" invisible="not backup_drive_error"><field name="backup_drive_error" nolabel="1"/></div>
+                            </setting>
+
+                            <setting string="Where backups are kept" help="On this server, or in the Drive folder: one place, so the list, the downloads and the rotation always look at the same files. Changing it moves every existing backup to the new place first (a background job); the place only changes when all of them moved. In Drive mode, a backup Drive does not accept waits on the server and is uploaded again later, so none is lost. Choosing Drive tests the folder first: if Drive does not accept the test, nothing changes." id="backup_mode">
+                                <field name="backup_mode" widget="radio"/>
+                                <div class="text-info" invisible="not backup_mode_target">The backups are being moved; this screen shows the new place when it ends.</div>
+                                <div class="text-danger" invisible="not backup_mode_error"><field name="backup_mode_error" nolabel="1"/></div>
+                            </setting>
+
+                            <setting string="Backup rotation" help="Removes the oldest backups so they do not pile up: by age or by the space they take. The newest ones below are never removed, whatever the limit. Backups in Drive go to Drive's bin (recoverable for 30 days)." id="backup_rotation">
+                                <field name="backup_rotation" widget="radio"/>
+                                <div class="mt8" invisible="backup_rotation != 'age'">
+                                    <field name="backup_retention_days"/> days
+                                </div>
+                                <div class="mt8" invisible="backup_rotation != 'space'">
+                                    <field name="backup_max_size_mb"/> MB
+                                </div>
+                                <div class="mt8" invisible="backup_rotation == 'none'">
+                                    Always keep the last <field name="backup_keep_last"/>
+                                </div>
+                                <div class="mt8">
+                                    Warn when pending uploads take more than <field name="backup_outbox_max_mb"/> MB
+                                </div>
+                            </setting>
+
+                            <setting string="Encrypt the backups" help="Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason." id="backup_encrypt">
+                                <field name="backup_encrypt"/>
+                            </setting>
+
+                            <setting string="Backup encryption key" help="OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused." id="backup_gpg_public_key" invisible="not backup_encrypt">
+                                <field name="backup_gpg_public_key" widget="text" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----"/>
                             </setting>
                         </block>
 

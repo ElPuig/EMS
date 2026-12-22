@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import calendar
+import json
 import logging
 from datetime import date, timedelta
 
@@ -13,7 +14,7 @@ from odoo.addons.base.models.res_partner import _lang_get
 from odoo.exceptions import UserError, ValidationError
 from cryptography.fernet import Fernet
 
-from ..shared import base
+from ..shared import backup_crypto, base
 from .mail_guard import DEV_SERVER_ROLE
 
 _logger = logging.getLogger(__name__)
@@ -243,10 +244,51 @@ class ems_company(models.Model):
         help="Shared drive folder where every minute's PDF is kept up to date, one file per minute named after its code.")
     backup_drive_folder_url = fields.Char(
         string="Backups folder in Drive", groups='base.group_system',
-        help="Shared drive folder where every pre-deploy backup is uploaded; the ones older than 30 days are sent to the bin.")
+        help="Shared drive folder where the backups are kept when the backup mode is Drive.")
+    backup_mode = fields.Selection(
+        [('local', "On this server"), ('drive', "In Drive")], string="Where backups are kept",
+        default='local', required=True, groups='base.group_system', copy=False, readonly=True,
+        help="Changed only through the Settings screen, which moves the existing backups first.")
+    backup_mode_target = fields.Selection(
+        [('local', "On this server"), ('drive', "In Drive")], groups='base.group_system', copy=False, readonly=True,
+        help="Set while the existing backups are being moved to the other place.")
+    backup_mode_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
+    backup_drive_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
+    backup_rotation = fields.Selection(
+        [('none', "Keep everything"), ('age', "By age"), ('space', "By space used")],
+        string="Backup rotation", default='age', required=True, groups='base.group_system')
+    backup_retention_days = fields.Integer(string="Keep backups for (days)", default=30, groups='base.group_system')
+    backup_max_size_mb = fields.Integer(string="Space for backups (MB)", default=10240, groups='base.group_system')
+    backup_keep_last = fields.Integer(
+        string="Always keep the last", default=3, groups='base.group_system',
+        help="The newest backups are never removed by the rotation, whatever the limit.")
+    backup_outbox_max_mb = fields.Integer(
+        string="Pending uploads: warn above (MB)", default=5120, groups='base.group_system',
+        help="Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size.")
+    backup_encrypt = fields.Boolean(
+        string="Encrypt the backups", default=True, groups='base.group_system', copy=False,
+        help="Backups hold all the centre's personal data. Without encryption, whoever can read the "
+             "backup folder on this server or in Drive reads them all.")
+    backup_gpg_public_key = fields.Text(
+        string="Backup encryption key", groups='base.group_system', copy=False,
+        help="OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup.")
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)
     google_ws_sa_json_encrypted = fields.Char(copy=False)
+    google_ws_sa_json_set = fields.Boolean(string="Key stored", compute='_compute_google_ws_sa_json_info')
+    google_ws_sa_json_email = fields.Char(string="Service account email", compute='_compute_google_ws_sa_json_info')
+
+    @api.constrains('backup_retention_days', 'backup_max_size_mb', 'backup_keep_last', 'backup_outbox_max_mb')
+    def _check_backup_limits(self):
+        for company in self.sudo():
+            if min(company.backup_retention_days, company.backup_max_size_mb,
+                   company.backup_keep_last, company.backup_outbox_max_mb) < 1:
+                raise ValidationError(_("The backup limits must be at least 1."))
+
+    @api.constrains('backup_gpg_public_key')
+    def _check_backup_gpg_public_key(self):
+        for company in self.filtered(lambda c: c.sudo().backup_gpg_public_key):
+            backup_crypto.check_public_key(company.sudo().backup_gpg_public_key)
 
     @api.constrains('secretariat_email', 'erasmus_contact_email')
     def _check_secretariat_email_format(self):
@@ -470,6 +512,17 @@ class ems_company(models.Model):
         if config['test_enable']:
             return
         self._ems_check_environment_declaration()
+        self._ems_check_database_manager_hidden()
+
+    @api.model
+    def _ems_check_database_manager_hidden(self):
+        """Warns once per server start when odoo.conf leaves the database manager reachable
+        (list_db). update.sh and install.sh set list_db = False; a hand-made conf may not."""
+        if config['list_db']:
+            _logger.warning(
+                "EMS: odoo.conf has list_db enabled, so the database manager is reachable from the web. "
+                "Set list_db = False (update.sh does it on every deploy); administrators take backups "
+                "from Settings > Backups.")
 
     @api.model
     def _ems_check_environment_declaration(self):
@@ -746,6 +799,27 @@ class ems_company(models.Model):
                     company.google_ws_sa_json = False
             else:
                 company.google_ws_sa_json = False
+
+    @api.depends('google_ws_sa_json_encrypted')
+    def _compute_google_ws_sa_json_info(self):
+        """Whether a key is stored and its service account, so the screen never has to show the key."""
+        for company in self:
+            company.google_ws_sa_json_set = bool(company.google_ws_sa_json_encrypted)
+            try:
+                company.google_ws_sa_json_email = json.loads(company.sudo().google_ws_sa_json or '{}').get('client_email')
+            except ValueError:
+                company.google_ws_sa_json_email = False
+
+    @api.model
+    def _ems_check_sa_json(self, raw):
+        """The pasted key, stripped, once it is known to be a service account key."""
+        try:
+            info = json.loads(raw)
+        except ValueError:
+            info = None
+        if not isinstance(info, dict) or info.get('type') != 'service_account' or not info.get('client_email'):
+            raise UserError(self.env._("The Service Account JSON is not a Google service account key."))
+        return raw.strip()
 
     def _inverse_google_ws_sa_json(self):
         key = self._get_fernet_key()

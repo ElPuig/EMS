@@ -1,0 +1,102 @@
+# -*- coding: utf-8 -*-
+import importlib.util
+import os
+import re
+
+from odoo.modules.module import get_module_path
+from odoo.tests.common import TransactionCase, tagged
+
+from .common import create_role_user
+
+DEV_DIR = os.path.join(get_module_path('ems'), 'scripts', 'dev')
+REAL_NAME = 'Marta Pons Vidal'
+REAL_EMAIL = 'marta.pons.vidal@gmail.com'
+REAL_DNI = '48123456Z'
+REAL_PHONE = '600123456'
+REAL_IBAN = 'ES9121000418450200051332'
+
+
+def _load_leak_scan():
+    spec = importlib.util.spec_from_file_location('ems_leak_scan', os.path.join(DEV_DIR, 'leak_scan.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@tagged('post_install', '-at_install')
+class TestAnonymizeProduction(TransactionCase):
+    """scripts/dev/anonymize.sql, run by import_production.sh on a copy of a production backup.
+    Executed here inside the test transaction (rolled back at the end), without the BEGIN/COMMIT
+    the script carries for psql. What it cannot see is caught in the import by scripts/dev/leak_scan.py,
+    which searches the whole copy for the original values."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner = cls.env['res.partner'].create({'firstname': 'Marta', 'lastname': 'Pons Vidal', 'email': REAL_EMAIL})
+        cls.env.cr.execute(
+            "UPDATE res_partner SET phone = %s, document_id = %s, medical_id = %s, student_id = %s, birth_date = '2008-03-17', "
+            "comment = 'asthma' WHERE id = %s", (REAL_PHONE, REAL_DNI, 'MED-77', '123456789', cls.partner.id))
+        cls.company_partner = cls.env.company.partner_id
+        cls.bank = cls.env['res.partner.bank'].create({'acc_number': REAL_IBAN, 'partner_id': cls.partner.id})
+        cls.employee = cls.env['hr.employee'].create({'name': 'Joan Roca Mas', 'work_email': 'joan.roca@elpuig.example'})
+        cls.env.cr.execute("UPDATE hr_employee SET identification_id = '99887766X', private_phone = '611000111' WHERE id = %s",
+                           (cls.employee.id,))
+        cls.teacher = create_role_user(cls, 'teacher', 'real.teacher@elpuig.example')
+        cls.partner.message_post(body=f"Call with the family of {REAL_NAME}")
+        cls.env['ir.attachment'].create({'name': 'dni.pdf', 'res_model': 'res.partner', 'res_id': cls.partner.id,
+                                         'raw': b'scan of the identity card'})
+        cls._anonymise()
+
+    @classmethod
+    def _anonymise(cls):
+        with open(os.path.join(DEV_DIR, 'anonymize.sql'), encoding='utf-8') as script:
+            sql = script.read()
+        sql = re.sub(r'^(BEGIN|COMMIT);\s*$', '', sql, flags=re.MULTILINE)
+        sql = sql.replace(":'dev_password_hash'", "'$pbkdf2-sha512$1000$dev'")
+        cls.env.cr.execute(sql)
+        cls.env.invalidate_all()
+
+    def _row(self, table, record_id, *columns):
+        self.env.cr.execute(f"SELECT {', '.join(columns)} FROM {table} WHERE id = %s", (record_id,))
+        return self.env.cr.fetchone()
+
+    def test_a_person_keeps_no_personal_datum(self):
+        values = self._row('res_partner', self.partner.id, 'name', 'firstname', 'lastname', 'email', 'phone', 'document_id',
+                           'medical_id', 'student_id', 'birth_date', 'comment')
+        text = ' '.join(str(value) for value in values)
+        for real in ('Marta', 'Pons', 'Vidal', 'gmail', REAL_PHONE, REAL_DNI, 'MED-77', '123456789', 'asthma'):
+            self.assertNotIn(real, text)
+        self.assertEqual(values[0], f'Nom{self.partner.id} Cognom{self.partner.id}')
+        self.assertEqual(values[3], f'partner{self.partner.id}@example.com')
+        self.assertEqual((values[8].year, values[8].month), (2008, 6), "a birth date keeps the year, the day is the same for everybody")
+        self.assertNotEqual(values[8].day, 17)
+
+    def test_the_centre_itself_is_not_renamed(self):
+        self.assertEqual(self._row('res_partner', self.company_partner.id, 'name')[0], self.env.company.partner_id.name)
+
+    def test_staff_and_bank_accounts(self):
+        employee = self._row('hr_employee', self.employee.id, 'name', 'work_email', 'identification_id', 'private_phone')
+        self.assertNotIn('Joan', ' '.join(str(value) for value in employee))
+        self.assertNotIn('99887766X', employee)
+        self.assertNotIn(REAL_IBAN, self._row('res_partner_bank', self.bank.id, 'acc_number', 'sanitized_acc_number'))
+
+    def test_messages_and_attachments_are_gone(self):
+        self.env.cr.execute("SELECT body FROM mail_message WHERE model = 'res.partner' AND res_id = %s", (self.partner.id,))
+        self.assertTrue(all('Marta' not in str(body) for (body,) in self.env.cr.fetchall()))
+        self.env.cr.execute("SELECT count(*) FROM ir_attachment WHERE res_model = 'res.partner' AND res_id = %s", (self.partner.id,))
+        self.assertEqual(self.env.cr.fetchone()[0], 0)
+
+    def test_logins(self):
+        """Every user gets the development password and anonymous login, except the administrators."""
+        self.assertEqual(self._row('res_users', self.teacher.id, 'login')[0], f'user{self.teacher.id}')
+        self.assertEqual(self._row('res_users', self.env.ref('base.user_admin').id, 'login')[0], self.env.ref('base.user_admin').login)
+        self.assertEqual(self._row('res_users', self.teacher.id, 'password')[0], '$pbkdf2-sha512$1000$dev')
+
+    def test_sensitive_values_are_looked_for_in_their_usual_spellings(self):
+        leak_scan = _load_leak_scan()
+        self.assertIn('600 123 456', set(leak_scan.variants('phone', '600 123 456')))
+        self.assertIn('600123456', set(leak_scan.variants('phone', '600 123 456')))
+        self.assertIn('es9121000418450200051332', set(leak_scan.variants('iban', 'ES91 2100 0418 4502 0005 1332')))
+        self.assertTrue(leak_scan.IBAN.match('es9121000418450200051332'))
+        self.assertFalse(leak_scan.IBAN.match('8.000000'), "a number in an IBAN column is not an IBAN")

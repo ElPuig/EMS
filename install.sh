@@ -8,6 +8,10 @@ source "$MODULES_DIR/ems/scripts/oca_repos.sh"
 oca_clone_missing "$MODULES_DIR"
 oca_sync_addons_path /etc/odoo/odoo.conf "$MODULES_DIR"
 
+# Options every installation keeps the same (scripts/odoo_conf.sh).
+source "$MODULES_DIR/ems/scripts/odoo_conf.sh"
+odoo_conf_harden /etc/odoo/odoo.conf
+
 echo "Installing system (apt) Python dependencies..."
 sudo apt-get update -qq
 # Some packages (e.g. python3-lxml-html-clean) only exist as a separate apt package

@@ -49,7 +49,7 @@ backup_database() {
     VERSION=$(sudo -u odoo psql -d ems -t -c "SELECT latest_version FROM ir_module_module WHERE name='ems';" | tr -d ' \n')
     BACKUP_INFO="$WORK_DIR/backup_info.json"
     # 'odoo shell' exits 0 on a Python error, hence the explicit sys.exit and the size check below.
-    if odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY && [ -s "$WORK_DIR/pre_deploy.zip" ]
+    if sudo -u odoo odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY && [ -s "$WORK_DIR/pre_deploy.zip" ]
 import logging
 import sys
 try:
@@ -90,7 +90,7 @@ legacy_backup_database() {
 # backup itself exists, and a deploy that worked must not end red because of its record.
 register_backup() {
     [ -f "$BACKUP_INFO" ] || return 0
-    if ! odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY
+    if ! sudo -u odoo odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY
 import logging
 import sys
 try:

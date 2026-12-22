@@ -65,12 +65,25 @@ if as_odoo psql -lqt | cut -d'|' -f1 | grep -qw "$DB"; then
 fi
 as_odoo createdb "$DB"
 
+# A restored production copy must never be reachable by the Odoo service, not even while it loads:
+# its jobs and crons would run against it and send real email (CLAUDE.md, "Lock a restored
+# production copy"). So it is locked while still empty, and loaded by postgres acting as odoo.
+load_as=(as_odoo)
+role=()
+if [ "$DB" != "ems" ]; then
+    as_postgres psql -qc "REVOKE CONNECT ON DATABASE $DB FROM PUBLIC, odoo;"
+    load_as=(as_postgres)
+    role=(--role=odoo)
+fi
+
+# The files are read here and piped in: postgres cannot enter the work folder.
 echo ">> Loading the database..."
 if [ "$FORMAT" = dump ]; then
-    as_odoo pg_restore --no-owner -d "$DB" "$SOURCE"
+    "${load_as[@]}" pg_restore --no-owner "${role[@]}" -d "$DB" < "$SOURCE"
 else
     as_odoo python3 -m zipfile -e "$SOURCE" "$WORK/unzipped"
-    as_odoo psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$WORK/unzipped/dump.sql" > /dev/null
+    { [ "$DB" = "ems" ] || echo "SET ROLE odoo;"; cat "$WORK/unzipped/dump.sql"; } \
+        | "${load_as[@]}" psql -q -v ON_ERROR_STOP=1 -d "$DB" > /dev/null
     if [ -d "$WORK/unzipped/filestore" ]; then
         echo ">> Putting the files back..."
         as_odoo rm -rf "$FILESTORE_ROOT/$DB"
@@ -80,9 +93,6 @@ else
 fi
 
 if [ "$DB" != "ems" ]; then
-    # A restored production copy must not be reachable by the Odoo service: its jobs and crons
-    # would run against it and send real email (CLAUDE.md, "Lock a restored production copy").
-    as_postgres psql -qc "REVOKE CONNECT ON DATABASE $DB FROM PUBLIC, odoo;"
     echo ">> $DB is locked away from the Odoo service: query it with 'sudo -u postgres psql -d $DB', drop it when done."
 else
     echo ">> Restored as ems. Next: ./upgrade.sh, then start the service."

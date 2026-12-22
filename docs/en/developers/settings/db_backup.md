@@ -52,7 +52,7 @@ A backup is one dump (the filestore goes into the zip file by file, no temporary
 
 ## Restoring
 
-`scripts/restore_backup.sh` restores a `.gpg`, `.zip` or `.dump` backup without Odoo's web interface (it needs the private key in the user's gpg keyring). By default into a new database locked away from the Odoo service; `--db ems --replace` for production, followed by `./upgrade.sh`. Tested with both formats on throwaway databases. A backup does not contain `odoo.conf`: keep its `secret` separately. User manual: [`docs/en/admin/backups.md`](../../admin/backups.md).
+`scripts/restore_backup.sh` restores a `.gpg`, `.zip` or `.dump` backup without Odoo's web interface (it needs the private key in the user's gpg keyring). By default into a new database, locked away from the Odoo service from the moment it is created, before loading it; `--db ems --replace` for production, followed by `./upgrade.sh`. Tested with both formats on throwaway databases. A backup does not contain `odoo.conf`: keep its `secret` separately. User manual: [`docs/en/admin/backups.md`](../../admin/backups.md).
 
 ## Production to development import
 

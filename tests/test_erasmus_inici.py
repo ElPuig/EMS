@@ -240,6 +240,85 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         self.assertEqual(set(row['res_ids']), {first.id, second.id})
         self.assertIn('2 mobilities', row['title'])
 
+    # What Inici names, the form it opens offers (issue #1065)
+
+    def _named(self, pending, mobility):
+        """The items of "Inici" that are about this mobility."""
+        items = [pending['now']] + pending['rows'] + pending['todo']
+        return [item for item in items if item and item['res_model'] == mobility._name
+                and item.get('res_ids', [item['res_id']]) == [mobility.id]]
+
+    def _card(self, mobility, item):
+        """The path's card of the form "Continua" opens."""
+        mobility.invalidate_recordset()
+        context = {'lang': 'en_US', **({'ems_step_key': item['step_key']} if item.get('step_key') else {})}
+        return mobility.with_user(self.erasmus_user).with_context(context)
+
+    def _sync_mobility(self, mobility):
+        self.env.flush_all()
+        mobility.sudo()._ems_sync_path_tasks()
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+    def _check_named(self, mobility):
+        """[step key of the card] of each thing "Inici" names about the mobility."""
+        self._sync_mobility(mobility)
+        keys = []
+        for item in self._named(self._pending(self.erasmus_user), mobility):
+            card = self._card(mobility, item)
+            self.assertEqual(item['title'].split(' · ')[0], card.step_label)
+            # The button the step has, if any (e.g. the team's documents are uploaded on the Record).
+            step = next(step for step in mobility.sudo()._ems_current_steps()[mobility][0]
+                        if step['key'] == card.step_key)
+            self.assertEqual(card.step_action, step['action'], card.step_label)
+            keys.append(card.step_key)
+        return keys
+
+    def _back_with_the_survey_answered(self, mobility):
+        """Back from the stay, the EU Survey answered, something before it in the path still to do."""
+        mobility.document_ids.sudo().is_required = False
+        step = self.env['ems.erasmus.call.task'].create({
+            'call_id': mobility.call_id.id, 'name': 'Test return step', 'stage': 'return'})
+        self.env['ems.erasmus.mobility.task'].sudo().create({
+            'mobility_id': mobility.id, 'call_task_id': step.id, 'is_required': True})
+        return self._survey_answered(mobility)
+
+    def test_the_eu_survey_named_by_inici_is_validated_on_the_form_it_opens(self):
+        mobility, _second = self._accepted()
+        host = self.env['res.partner'].create({'name': 'Test Inici Host', 'is_company': True, 'is_erasmus_host': True})
+        project = self.env['ems.erasmus.project'].create({'name': 'TEST-INICI-EU', 'kind': 'ka121_vet'})
+        mobility.sudo().write({'state': 'preparing', 'host_partner_id': host.id, 'project_id': project.id,
+                               'grant_amount': 1000})
+        task = self._back_with_the_survey_answered(mobility)
+        self._sync_mobility(mobility)
+        item = next(item for item in self._named(self._pending(self.erasmus_user), mobility)
+                    if set(task.ids) & set(item['activity_ids']))
+        card = self._card(mobility, item)
+        self.assertEqual((card.step_label, card.step_action, item['title']),
+                         ('Validate the EU Survey', 'action_eu_survey_validate', 'Validate the EU Survey'))
+        card.action_eu_survey_validate()
+        card = self._card(mobility, item)
+        self.assertNotEqual(card.step_key, 'eu_survey', "Done: the card goes back to the path's own step.")
+
+    def test_every_step_named_by_inici_is_the_one_on_the_form(self):
+        mobility, second = self._accepted()
+        (second).write({'cancel_reason': 'End'})
+        second.with_user(self.erasmus_user).action_cancel()
+        self._destinations(2)
+        self.call.with_user(self.erasmus_user).action_open_destination_choice()
+        mobility.sudo().write({'state': 'preparing', 'destination_id': self.call.destination_ids[:1].id})
+        self.assertEqual(self._check_named(mobility), ['host'])
+        host = self.env['res.partner'].create({'name': 'Test Inici Host', 'is_company': True, 'is_erasmus_host': True})
+        project = self.env['ems.erasmus.project'].create({'name': 'TEST-INICI-WALK', 'kind': 'ka121_vet'})
+        mobility.write({'host_partner_id': host.id, 'project_id': project.id,
+                        'date_start': self._today() + timedelta(days=60), 'date_end': self._today() + timedelta(days=90)})
+        self.assertEqual(self._check_named(mobility), ['grant'])
+        mobility.grant_amount = 1000
+        self._back_with_the_survey_answered(mobility)
+        keys = self._check_named(mobility)
+        self.assertIn('eu_survey', keys)
+        self.assertGreater(len(set(keys)), 1, "The path's own step is named too.")
+
     # Only real dates: a task given without a deadline has none
 
     def _claim(self, mobility):

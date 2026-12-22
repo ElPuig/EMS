@@ -323,3 +323,27 @@ registry.category("web_tour.tours").add("ems_erasmus_cards_empty", {
         },
     ],
 });
+
+// Issue #1065: what a row names, the form "Continua" opens offers, whatever the path's order says.
+registry.category("web_tour.tours").add("ems_erasmus_pending_step", {
+    steps: () => [
+        {
+            trigger: ".o_ems_ep_now:contains('Erasmus Test Student') .o_ems_ep_continue",
+            content: "The EU Survey to validate, its task's row",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_path_now button[name='action_eu_survey_validate']",
+            content: "The card has its button, though the path has something before it",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_path_now:not(:has(button[name='action_eu_survey_validate']))",
+            content: "Validated: back to the path's own step",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
+        },
+    ],
+});

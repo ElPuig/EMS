@@ -39697,6 +39697,7 @@ msgstr "Pujats:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/mobility_path.py:0
 msgid "Validate the EU Survey"
 msgstr "Valida l'EU Survey"
 

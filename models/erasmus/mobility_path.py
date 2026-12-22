@@ -183,7 +183,8 @@ class EmsErasmusMobility(models.Model):
         # Return.
         self._ems_add_document_steps(add, 'return', 'return')
         self._ems_add_checklist_step(add, 'return', 'return', _("Checklist on return"))
-        add('eu_survey', 'return', _("EU Survey"), self.eu_survey_state == 'validated',
+        add('eu_survey', 'return', _("Validate the EU Survey") if self.eu_survey_state == 'done' else _("EU Survey"),
+            self.eu_survey_state == 'validated',
             _("The participant has answered the EU Survey: check it and validate it.")
             if self.eu_survey_state == 'done' else _("The participant answers the EU Survey (European Commission) "
                                                       "and says so on the portal."),

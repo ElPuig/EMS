@@ -60,7 +60,7 @@ class EmsErasmusPending(models.AbstractModel):
         own = self._ems_readable(Activity.search([('user_id', '=', self.env.uid), ('res_model', 'in', erasmus)],
                                                  order='date_deadline, id'))
         processes = self._ems_processes(erasmus, today) if is_team else {
-            'rows': [], 'todo': [], 'waiting': [], 'shown': Activity}
+            'rows': [], 'todo': [], 'waiting': [], 'shown': Activity, 'paths': {}}
         own -= processes['shown']
         available_from = self._ems_available_from(own)
         todo, team_todo, waiting, upcoming = [], [], [], []
@@ -87,6 +87,7 @@ class EmsErasmusPending(models.AbstractModel):
                      for activity_id in item['activity_ids']}
             waiting += others_waiting + processes['waiting'] + self._ems_waiting_steps(shown, today)
             waiting.sort(key=self._ems_urgency)
+            self._ems_set_steps(todo + team_todo + waiting + upcoming, processes['paths'])
         now_item, rows, rest, total = self._ems_first(processes['rows'], todo, team_todo)
         return {
             'is_team': is_team,
@@ -129,14 +130,14 @@ class EmsErasmusPending(models.AbstractModel):
         """One row per process under way, for the team: each call until its places are given, then its
         individual mobilities until they end, and the group mobilities in one folded row. Each path is
         read once. {'rows', 'todo' and 'waiting': the steps of mobilities no row shows, one per call and
-        step, 'shown': the tasks all of these stand for}."""
+        step, 'shown': the tasks all of these stand for, 'paths': {record: its steps} of what was read}."""
         # Imported here: this module loads before the mobility's (models/erasmus/__init__.py).
         from .mobility import OPEN_STATES
         tasks = {}
         for task in self.env['mail.activity'].search([('user_id', '!=', False), ('res_model', 'in', erasmus)]):
             tasks[task.res_model, task.res_id] = tasks.get((task.res_model, task.res_id), task.browse()) | task
         everyone = self.env['mail.activity'].union(*tasks.values())
-        result = {'rows': [], 'todo': [], 'waiting': [], 'shown': self.env['mail.activity']}
+        result = {'rows': [], 'todo': [], 'waiting': [], 'shown': self.env['mail.activity'], 'paths': {}}
 
         def of_step(record, step):
             """The tasks that ask for this step: its own, and the ones EMS already gives for it. A
@@ -152,12 +153,14 @@ class EmsErasmusPending(models.AbstractModel):
         calls = self.env['ems.erasmus.call'].search([('phase', '!=', 'finished')]) | mobilities.call_id
         by_call = {}
         for mobility, (steps, current) in mobilities._ems_current_steps().items():
+            result['paths'][mobility] = steps
             step_tasks = of_step(mobility, current)
             result['shown'] |= step_tasks
             by_call.setdefault(mobility.call_id, []).append((mobility, steps, current, step_tasks))
         for call, (steps, current) in calls.sorted(
                 lambda call: (call.audience != 'staff', call.date_close or call.create_date, call.id)
                 )._ems_current_steps().items():
+            result['paths'][call] = steps
             finished = call.phase == 'finished'
             # The hourly sync closes the task of a step already done: it is not a second thing to do.
             stale = tasks.get((call._name, call.id), everyone.browse()).filtered('ems_step_key')
@@ -193,6 +196,7 @@ class EmsErasmusPending(models.AbstractModel):
         groups = []
         for group, (steps, current) in self.env['ems.erasmus.group.mobility'].search(
                 [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps().items():
+            result['paths'][group] = steps
             step_tasks = of_step(group, current)
             result['shown'] |= step_tasks
             groups.append(self._ems_path_row(group, steps, current, step_tasks, today, kind='group', name=group.name,
@@ -392,6 +396,35 @@ class EmsErasmusPending(models.AbstractModel):
                 lambda record: record.audience == 'staff' and self.env.user in record.partner_id.user_ids))
         for item in items:
             item['view_id'] = forms[item['res_model']] if (item['res_model'], item['res_id']) in staff else False
+
+    @api.model
+    def _ems_set_steps(self, items, paths):
+        """Issue #1065: a task that asks for a step of its record's path is that step: it takes the
+        step's name and "Continua" opens the form on it ('step_key', steps._compute_steps), so
+        both say the same whatever the order of the path. Each path is read once: `paths` has the
+        ones the processes' rows already read."""
+        by_record = {}
+        for item in items:
+            # The processes' rows are their path's step already.
+            if item['key'].startswith('activity-'):
+                by_record.setdefault((item['res_model'], item['res_id']), []).append(item)
+        every = self.env['mail.activity'].browse(
+            [activity_id for group in by_record.values() for item in group for activity_id in item['activity_ids']])
+        for model, records in self._ems_records_by_model(by_record).items():
+            if not hasattr(records, '_ems_current_steps'):
+                continue
+            read = {record: paths[record] for record in records if record in paths}
+            read.update({record: steps for record, (steps, _current) in records.filtered(
+                lambda record: record not in paths)._ems_current_steps().items()})
+            for record, steps in read.items():
+                steps = [step for step in steps if record._ems_step_is_open(step)]
+                for item in by_record[model, record.id]:
+                    tasks = every.browse(item['activity_ids']).with_prefetch(every._prefetch_ids)
+                    keys = set(tasks.mapped('ems_step_key'))
+                    step = next((step for step in steps if step['key'] in keys), None) if any(keys) else \
+                        next((step for step in steps if tasks & record._ems_step_activities(step['key'])), None)
+                    if step:
+                        item.update(title=step['label'], step_key=step['key'])
 
     @api.model
     def _ems_records_by_model(self, pairs):

@@ -64,12 +64,18 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                                   groups=PATH_READERS,
                                   help="What a record's card shows: what comes next, its date and the path as a thin bar.")
 
-    @api.depends_context('uid', 'lang')
+    @api.depends_context('uid', 'lang', 'ems_step_key')
     def _compute_steps(self):
         can_act = self._ems_steps_can_act()
+        # Issue #1065: "Inici" opens a form naming a step (a task asks for it before the process's
+        # order does): the card is that step's, while the reader can take it.
+        asked = can_act and len(self) == 1 and self.env.context.get('ems_step_key')
         for record, (steps, current) in self._ems_current_steps().items():
             # The rail shows where the process is, the card what the reader has to do.
             process = next((step for step in steps if step.get('process')), current)
+            named = asked and next((step for step in steps if step['key'] == asked and self._ems_step_is_open(step)), None)
+            if named:
+                current = {**named, 'state': 'late' if named['state'] == 'late' else 'now'}
             record.update({
                 'step_key': current and current['key'],
                 'step_label': current and current['label'] or _("Every step is done"),
@@ -144,6 +150,11 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                     current = own
             result[record] = (steps, current)
         return result
+
+    @api.model
+    def _ems_step_is_open(self, step):
+        """Whether a resolved step can be taken now by the staff, in its turn or not."""
+        return not step['by'] and step['state'] in ('now', 'late', 'todo')
 
     def _ems_resolve_steps(self, steps):
         """The first pending step is the current one: 'blocked' when it waits for somebody else,

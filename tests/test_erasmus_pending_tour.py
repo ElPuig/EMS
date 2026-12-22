@@ -5,6 +5,7 @@ from odoo.tests.common import HttpCase, tagged
 
 from .common import create_role_user, mock_outgoing_email, next_student_id
 from .test_erasmus import create_erasmus_fixtures
+from .test_erasmus_mobility import ErasmusMobilityCase
 
 
 class ErasmusPendingTourMixin:
@@ -102,3 +103,21 @@ class TestErasmusPendingTourPhone(ErasmusPendingTourMixin, HttpCase):
 
     def test_navbar_phone_tour(self):
         self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_navbar_phone', login=self.teacher.login)
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusIniciStepTour(HttpCase, ErasmusMobilityCase):
+    """Issue #1065 - "Continua" opens the form on the step the row names."""
+
+    def test_inici_step_tour(self):
+        mock_outgoing_email(self)
+        mobility, _second = self._accepted()
+        today = self.env['ems.datetime_utils'].get_local_today()
+        # Long ago, so that its task goes before anything else of the database.
+        mobility.sudo().write({'state': 'preparing', 'date_start': today - timedelta(days=430),
+                               'date_end': today - timedelta(days=400)})
+        self.env['mail.activity'].search(
+            [('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+        mobility._ems_portal_eu_survey()
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_pending_step', login=self.erasmus_user.login)
+        self.assertEqual(mobility.eu_survey_state, 'validated')

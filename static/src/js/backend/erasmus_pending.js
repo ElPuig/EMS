@@ -163,6 +163,8 @@ export class ErasmusPending extends Component {
             res_model: item.res_model,
             res_id: item.res_id,
             views: [[item.view_id || false, "form"]],
+            // The step the row names, which the path's card then shows (issue #1065).
+            context: item.step_key ? { ems_step_key: item.step_key } : {},
         });
     }
 

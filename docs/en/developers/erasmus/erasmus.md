@@ -660,6 +660,8 @@ and one read of the evaluations, their applications and calls (`_ems_scores`), h
 the steps of the published and closed calls (`_ems_step_data`, grouped queries per call set); one grouped
 query for the joint review; one bounded search (30) of messages. No loop searches.
 
+**A task that asks for a step is that step (issue #1065).** A task can ask for a step before the path's order reaches it (e.g. validating an answered EU Survey while something of the record is still missing). For the team, "Inici" matches each task to an open step of its record's path (`_ems_set_steps`: the task's `ems_step_key`, else `_ems_step_activities`; open = nobody else's and pending, `_ems_step_is_open`), titles the row with the step's name and gives it a `step_key`. "Continua" passes it as the context key `ems_step_key`, and the path's card (`steps._compute_steps`) shows that step as "Your turn" while it can be taken; the rail and the list of every step stay as they are, and once it is done the card goes back to the first pending step. The context only chooses which step is shown: every button keeps its own server-side check.
+
 ## Cards and lists (issue #1056)
 
 Calls, projects, individual and group mobilities and the screens of *My participation* open as cards; the list is

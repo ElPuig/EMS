@@ -60,8 +60,9 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
      grup i el seu tutor). Només cal moure a **Persones que hi manquen** qui no hi hagi vingut. Qui té una
      absència o una sol·licitud d'absència a l'hora de la reunió ja hi és, amb la nota «Té una absència» a
      **Sobre les absències** (mai el motiu); si ve igualment, torneu-lo a moure a **Assistents**.
-   - **Amb el tag NFC:** indiqueu la **durada** i deseu l'acta. El quiosc s'ofereix un cop ha començat la
-     reunió (vegeu «Fer la reunió i redactar l'acta», més avall): aleshores, al bloc **Assistència**, **Obre el quiosc** obre la
+   - **Amb el tag NFC:** indiqueu la **durada** i deseu l'acta. Quan comença la reunió (vegeu «Fer la
+     reunió i redactar l'acta», més avall), la seva assistència s'obre sola i la reunió surt a la pàgina de
+     reunions de l'ordinador de la porta. Al bloc **Assistència**, **Obre el quiosc** obre la
      pantalla on cada persona passa el seu tag; **Tanca l'assistència** acaba la recollida
      i omple les dues llistes: qui ha passat el tag hi ha assistit, la resta consta com a absent (qui té una absència, com a justificat amb la nota «Té una absència»). Si algú
      s'ha deixat el tag o no li ha funcionat, **Accions → Corregeix l'assistència** obre la sessió: si ja
@@ -69,6 +70,11 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
      Les llistes de l'acta s'actualitzen soles. Es pot fer fins que l'acta estigui aprovada.
 
      ![Requadre de l'assistència amb el tag NFC, amb el botó Obre el quiosc](../../assets/teachers/actes-04-nfc.png)
+
+     El quiosc accepta targetes des de l'inici de la reunió. Si la gent arriba abans, passa la targeta a la pàgina
+     de reunions de l'ordinador de l'entrada i tria **Ara mateix** o quants minuts abans de l'inici s'obre; alhora
+     quedes marcat com a present (vegeu «Pàgina de reunions» a
+     [Assistència a reunions amb la targeta NFC](../secretary/meeting-attendance.md)).
 
    Si a la reunió hi ve algú de fora de l'EMS (la família d'un alumne, un professor d'un altre institut...),
    activeu **Afegeix persones externes** i afegiu-lo a la taula que apareix: nom, cognoms, correu i, si cal, l'entitat o la relació.

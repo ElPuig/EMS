@@ -55,6 +55,8 @@ export class MeetingPresenceKiosk extends Component {
         // The meetings page, when the kiosk was opened from there: the way back to it.
         backUrl: { type: String, optional: true },
         status: String,
+        // When the kiosk opens ('16:45'), while it waits for it: empty once open.
+        opensAt: { type: String, optional: true },
         labels: Object,
         present_count: Number,
         pending_count: Number,
@@ -69,6 +71,7 @@ export class MeetingPresenceKiosk extends Component {
         this.state = useState({
             // 'open', or the reason the session takes no tags: 'not_open' / 'closed'.
             status: this.props.status,
+            opensAt: this.props.opensAt || "",
             presentCount: this.props.present_count,
             pendingCount: this.props.pending_count,
             // Who is still to come and who is in: names only, kept up to date by every answer of
@@ -177,6 +180,9 @@ export class MeetingPresenceKiosk extends Component {
         if (result.status) {
             this.state.status = result.status;
         }
+        if (result.opens_at !== undefined) {
+            this.state.opensAt = result.opens_at;
+        }
         if (result.present_count !== undefined) {
             this.state.presentCount = result.present_count;
             this.state.pendingCount = result.pending_count;
@@ -220,6 +226,9 @@ export class MeetingPresenceKiosk extends Component {
     }
 
     get closedLabel() {
+        if (this.state.status === "not_open" && this.state.opensAt) {
+            return this.labels.opens_at.replace("%(time)s", this.state.opensAt);
+        }
         return this.labels[this.state.status];
     }
 }

@@ -40,7 +40,7 @@ Per afegir algú a la llista, fes clic a **Afegir una línia** i tria'l. Per tre
 
 Per obrir el quiosc en un altre ordinador, copia l'**Enllaç del quiosc** (1) i enganxa'l al navegador: no cal iniciar sessió.
 
-El quiosc només accepta targetes entre les hores **Comença** i **Acaba** de la reunió. Abans mostra «L'assistència encara no ha començat» i després «L'assistència està tancada», sense que calgui recarregar la pantalla: s'activa i es tanca sola. Per allargar la reunió, augmenta la **Durada** o l'hora d'**Acaba**.
+El quiosc accepta targetes des de l'hora **Comença** fins a l'hora **Acaba** de la reunió. Per obrir-lo abans, omple **Minuts d'antelació del quiosc** (fins a 60), o deixa que ho triï qui porta la reunió a la pàgina de reunions (vegeu «Pàgina de reunions»). Fins que s'obre mostra l'hora a què s'obrirà, per exemple «L'assistència s'obre a les 16:45», i quan la reunió ha acabat, «L'assistència està tancada», sense que calgui recarregar la pantalla: s'activa i es tanca sola. Per allargar la reunió, augmenta la **Durada** o l'hora d'**Acaba**.
 
 Cada lectura mostra el nom de la persona amb un color:
 
@@ -50,7 +50,7 @@ Cada lectura mostra el nom de la persona amb un color:
 | Blau | Ja registrat | Ja havia passat la targeta. |
 | Taronja | Registrat, però no és a la llista de convocats | Registrada, però no estava convocada. |
 | Vermell | Targeta desconeguda | La targeta no correspon a cap empleat. |
-| Gris | L'assistència encara no ha començat / L'assistència està tancada | Fora de l'horari, no s'accepten targetes. |
+| Gris | L'assistència s'obre a les… / L'assistència està tancada | Fora de l'horari, no s'accepten targetes. |
 
 ![Pantalla del quiosc](../../assets/secretary/meeting-presence-kiosk-ok.png)
 
@@ -74,13 +74,25 @@ Mentre la reunió és oberta, el **Resum** del formulari i la llista **Persones*
 
 Els ordinadors amb lector NFC que serveixen per a diverses reunions poden tenir sempre oberta la pàgina de reunions, que no demana iniciar sessió: `https://ems.elpuig.xeill.net/ems/meetings` (a la vostra instal·lació, l'adreça d'EMS seguida de `/ems/meetings`). Deixa-la com a pàgina d'inici del navegador, a pantalla completa (**F11**).
 
-1. Passa la targeta pel lector. Apareixen les reunions que pots obrir avui.
-2. Fes clic a la reunió: s'obre el seu quiosc.
-3. Quan acabi, fes clic a **Reunions**, a dalt a la dreta del quiosc, per tornar a la pàgina de reunions.
+1. Passa la targeta pel lector. Apareixen les reunions que pots obrir avui. Si només en tens una, es tria directament.
+2. Fes clic a la reunió. Si l'assistència ja ha començat, s'obre el seu quiosc.
+3. Si encara no ha començat, la pàgina et pregunta quan ha de començar:
+   - **Ara mateix** (1): el quiosc accepta targetes des d'aquest moment.
+   - O quants **minuts abans de l'inici** (2) s'obre, d'1 a 60 (se n'ofereixen 15). La pàgina mostra l'hora a què s'obrirà (3); fes clic a **D'acord**.
+
+   S'obre el quiosc i, fins que arriba l'hora, diu quan començarà a acceptar targetes.
+4. Si ets a la llista de convocats, quedes marcat com a present en el moment de respondre, encara que el quiosc s'obri més tard.
+5. Quan acabi, fes clic a **Reunions**, a dalt a la dreta del quiosc, per tornar a la pàgina de reunions.
 
 ![Pàgina de reunions després de passar la targeta](../../assets/secretary/meeting-presence-hub.png)
 
-Surten les reunions en què s'ha fet clic a **Comença l'assistència** i que encara no han acabat, amb l'horari, la sala i si estan **En procés** o **Encara no ha començat**. Si ningú no tria cap reunió, la llista s'esborra al cap de 30 segons.
+![La pàgina de reunions pregunta quan s'obre el quiosc](../../assets/secretary/meeting-presence-hub-ask.png)
+
+![Quiosc esperant l'hora d'obrir-se](../../assets/secretary/meeting-presence-kiosk-waiting.png)
+
+Per canviar l'hora d'obertura, torna a passar la targeta abans que arribi: torna a sortir la pregunta amb els minuts que havies triat. Si ningú no tria res, el quiosc s'obre a l'hora **Comença** de la reunió.
+
+Surten les reunions amb l'assistència començada (**Comença l'assistència** a la reunió, o l'inici de la reunió a la seva acta) i que encara no han acabat, amb l'horari, la sala i si estan **En procés** o **Encara no ha començat**. Si ningú no tria cap reunió, la llista s'esborra al cap de 30 segons; la pregunta, al cap d'un minut sense resposta.
 
 Cada persona veu les reunions:
 

@@ -60,8 +60,9 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
      did not come to **Absentees**. Whoever has an absence or a leave request at the time of the meeting is
      already there, with the note "Has an absence" in **About the absences** (never the reason); if they
      come anyway, move them back to **Attendees**.
-   - **With the NFC tag:** set the **duration** and save the minute. The kiosk is offered once the meeting
-     has started (see "Holding the meeting and writing the minute" below): then, in the **Attendance** block, **Open the kiosk** opens the
+   - **With the NFC tag:** set the **duration** and save the minute. When the meeting starts (see "Holding
+     the meeting and writing the minute" below), its attendance opens by itself and the meeting shows on the
+     meetings page of the computer at the door. In the **Attendance** block, **Open the kiosk** opens the
      screen where each person passes their tag; **Close attendance** ends it and
      fills both lists: whoever passed the tag attended, everybody else is recorded as absent (whoever has an absence, as justified with the note "Has an
      absence"). If someone
@@ -70,6 +71,11 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
      again. The minute's lists update by themselves. It can be done until the minute is approved.
 
      ![Box of the attendance taken with the NFC tag, with the Open the kiosk button](../../assets/teachers/actes-04-nfc.png)
+
+     The kiosk takes tags from the start of the meeting. If people arrive earlier, pass your tag on the meetings
+     page of the computer at the door and choose **Right now** or how many minutes before the start it opens; you
+     are marked present at the same time (see "Meetings page" in
+     [Meeting attendance with the NFC tag](../secretary/meeting-attendance.md)).
 
    If somebody from outside EMS comes to the meeting (a student's family, a teacher from another school...),
    switch on **Add people from outside EMS** and add them to the table that appears: first name, surname, email and, if useful, their organisation

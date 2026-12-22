@@ -638,6 +638,8 @@ class EmsMinute(models.Model):
             self._ems_sync_leaves()
         if {'attendance_mode', 'start_datetime', 'duration', 'space_id'} & set(vals):
             self._ems_sync_presence()
+        elif 'state' in vals:
+            self._ems_sync_presence_state()
         if {'start_datetime', 'duration', 'space_id', 'modality'} & set(vals):
             self._ems_sync_space_reservation()
         if {'state', 'approver_employee_id', 'approver_role_id'} & set(vals):
@@ -1376,8 +1378,9 @@ class EmsMinute(models.Model):
 
     def _ems_sync_presence(self):
         """Keep the attendance session in step with the minute that asked for it: created when
-        the minute chooses the NFC tag, moved with the minute while nobody has opened it, and
-        dropped if the minute goes back to a list written by hand before it was ever used.
+        the minute chooses the NFC tag, moved with the minute until it is closed, opened and taken
+        back to draft with the meeting (_ems_sync_presence_state), and dropped if the minute goes
+        back to a list written by hand before anybody registered.
 
         With sudo throughout: sessions are managed by the head of studies and the secretariat,
         but any teacher writes minutes, and the session of a minute is that teacher's to run (they
@@ -1385,7 +1388,8 @@ class EmsMinute(models.Model):
         for minute in self:
             presence = minute.presence_id.sudo()
             if minute.attendance_mode != 'nfc' or minute.type_kind != 'meeting':
-                if presence and presence.state == 'draft':
+                if presence and (presence.state == 'draft' or presence._ems_nobody_registered()):
+                    presence.state = 'draft'
                     presence.unlink()
                 continue
             if not minute.start_datetime:
@@ -1406,8 +1410,20 @@ class EmsMinute(models.Model):
                     # the session justifies them again by itself (_ems_sync_leaves).
                     'line_ids': [(0, 0, {'employee_id': employee.id}) for employee in minute.attendee_ids | minute.on_leave_ids],
                 })
-            elif presence.state == 'draft':
+            elif presence.state != 'closed':
                 presence.write(minute._ems_presence_vals())
+        self._ems_sync_presence_state()
+
+    def _ems_sync_presence_state(self):
+        """The attendance session opens with the meeting (issue #1058): starting the meeting is
+        what makes it show on the meetings page, with no second click on the kiosk button. It goes
+        back to draft with the minute while nobody has registered yet."""
+        for minute in self.filtered('presence_id'):
+            presence = minute.presence_id.sudo()
+            if minute.state == 'meeting' and presence.state == 'draft':
+                presence.action_open()
+            elif minute.state == 'draft' and presence._ems_nobody_registered():
+                presence.state = 'draft'
 
     def _ems_sync_attendance(self):
         """Fill the minute's lists from what the session recorded: who passed the tag attended,
@@ -1498,7 +1514,8 @@ class EmsMinute(models.Model):
     def action_back_to_draft(self):
         """Back to draft takes back the sending for approval too: the minute is no longer what
         was sent."""
-        if any(minute.state == 'meeting' and minute.presence_id and minute.presence_id.sudo().state != 'draft' for minute in self):
+        if any(minute.state == 'meeting' and minute.presence_id and not minute.presence_id.sudo()._ems_nobody_registered()
+               and minute.presence_id.sudo().state != 'draft' for minute in self):
             raise UserError(_("Attendance has already been taken at the kiosk: the meeting can no longer go back to being prepared."))
         if any(minute.state == 'meeting' and minute.modality == 'email' for minute in self):
             raise UserError(_("The thread has already been opened to the participants: it can no longer go back to being prepared."))

@@ -2487,6 +2487,7 @@ msgstr "Pot cancel·lar-se"
 msgid "Can edit"
 msgstr "Pot editar"
 
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_google_deactivation_postpone_wizard_form
 #. module: ems
 #. odoo-javascript
@@ -2555,6 +2556,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
+#: code:addons/ems/models/meetings/presence.py:0
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -7968,9 +7970,11 @@ msgid "Number of messages with delivery error"
 msgstr "Quantitat de missatges amb error de lliurament"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.portal_authorizations_block model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
 #: model:ir.model.fields.selection,name:ems.selection__ems_enrollment_slot__state__ok
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout_saved_modal
+#: code:addons/ems/models/meetings/presence.py:0
 msgid "OK"
 msgstr "D'acord"
 
@@ -69039,3 +69043,116 @@ msgstr "els avaluadors"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 msgid "· Applications:"
 msgstr "· Sol·licituds:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "%(name)s set the kiosk to open at %(time)s."
+msgstr "%(name)s ha fixat l'obertura del quiosc a les %(time)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "Attendance opens at %(time)s"
+msgstr "L'assistència s'obre a les %(time)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "Attendance will open at %(time)s."
+msgstr "L'assistència s'obrirà a les %(time)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "Attendance will open right away."
+msgstr "L'assistència s'obrirà ara mateix."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "Choose between 1 and %(max)s minutes."
+msgstr "Trieu entre 1 i %(max)s minuts."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid ""
+"Do you want to start registering attendance right now, or some minutes "
+"before the official start of the meeting (at %(time)s)?"
+msgstr ""
+"Voleu començar a registrar l'assistència ara mateix o uns minuts abans de "
+"l'inici oficial de la reunió (a les %(time)s)?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_meeting_presence__kiosk_lead_minutes
+msgid ""
+"How many minutes before the start the kiosk takes tags. Whoever runs the "
+"meeting can also choose it from the meetings page when passing their tag."
+msgstr ""
+"Quants minuts abans de l'inici el quiosc accepta targetes. Qui porta la "
+"reunió també ho pot triar des de la pàgina de reunions en passar la seva "
+"targeta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__kiosk_opened_at
+msgid "Kiosk opened early at"
+msgstr "Obertura anticipada del quiosc"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__kiosk_opens_at
+msgid "Kiosk opens at"
+msgstr "Obertura del quiosc"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__kiosk_lead_minutes
+msgid "Kiosk opens minutes before"
+msgstr "Minuts d'antelació del quiosc"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "Right now"
+msgstr "Ara mateix"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_meeting_presence_kiosk_lead_minutes_range
+msgid "The kiosk can open at most an hour before the meeting starts."
+msgstr ""
+"El quiosc es pot obrir com a màxim una hora abans de l'inici de la reunió."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_meeting_presence__kiosk_opens_at
+msgid ""
+"When the kiosk starts taking tags: the start, minus the minutes chosen, or "
+"earlier if it was opened ahead of time."
+msgstr ""
+"Quan el quiosc comença a acceptar targetes: l'inici menys els minuts triats,"
+" o abans si es va obrir per avançat."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_meeting_presence__kiosk_opened_at
+msgid ""
+"When whoever runs the meeting opened the kiosk ahead of time from the "
+"meetings page."
+msgstr ""
+"Quan qui porta la reunió va obrir el quiosc per avançat des de la pàgina de "
+"reunions."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "You cannot open this meeting"
+msgstr "No podeu obrir aquesta reunió"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "minutes before the start"
+msgstr "minuts abans de l'inici"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/meetings/presence.py:0
+msgid "The kiosk is opened ahead of time from the meetings page."
+msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."

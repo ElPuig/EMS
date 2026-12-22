@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 
+from datetime import timedelta
+
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_role_user, mock_outgoing_email
+from .common import create_role_user, mock_outgoing_email, shift_ems_clock
 
 
 @tagged('post_install', '-at_install')
@@ -94,16 +97,42 @@ class TestMeetingPresenceTour(HttpCase):
         self.assertEqual(presence.present_count, 2)
         self.assertEqual(set(presence.line_ids.mapped('method')), {'nfc'})
 
-    def test_meeting_presence_hub_tour(self):
-        """Issue #526: the meetings page, anonymous and in production (reader only). An unknown tag,
-        then the convener's: the meeting is listed, opens its kiosk, and the kiosk leads back."""
+    def _hub_meeting(self, convener, name, start):
+        presence = self.env['ems.meeting.presence'].create({
+            'name': name, 'scope': 'manual', 'kiosk_lang': 'en_US', 'convener_id': convener.id, 'date': start,
+            'line_ids': [(0, 0, {'employee_id': convener.id})],
+        })
+        presence.action_open()
+        return presence
+
+    def _hub_setup(self):
+        """The meetings page, anonymous and in production (reader only), in English, at 10:00 in the
+        company's time so a meeting three hours later is still today's."""
         self.env['ir.config_parameter'].sudo().set_param('ems.environment_type', 'production')
         self.env.company.partner_id.lang = 'en_US'
+        shift_ems_clock(self)
+        return fields.Datetime.now()
+
+    def test_meeting_presence_hub_tour(self):
+        """Issues #526 and #1058: an unknown tag, then the convener's. The meeting going on opens its
+        kiosk at once; the later one asks when to open, and the convener is in both from then on."""
+        now = self._hub_setup()
         convener = self.env['hr.employee'].create({
             'name': 'Hub Tour Convener', 'employee_type': 'teacher', 'barcode': 'TESTHUBTOUR1',
         })
-        presence = self.env['ems.meeting.presence'].create({
-            'name': 'Hub tour meeting', 'scope': 'manual', 'kiosk_lang': 'en_US', 'convener_id': convener.id,
-        })
-        presence.action_open()
+        going_on = self._hub_meeting(convener, 'Hub tour meeting', now - timedelta(minutes=30))
+        later = self._hub_meeting(convener, 'Hub tour later meeting', now + timedelta(hours=3))
         self.start_tour("/ems/meetings", "ems_meeting_presence_hub")
+        self.assertEqual((later.kiosk_lead_minutes, later.kiosk_opened_at), (20, False))
+        self.assertEqual((going_on | later).line_ids.mapped('state'), ['present', 'present'])
+
+    def test_meeting_presence_hub_single_tour(self):
+        """Issue #1058: one meeting, so no list; out-of-range minutes refused; opened right now."""
+        now = self._hub_setup()
+        convener = self.env['hr.employee'].create({
+            'name': 'Hub Tour Single Convener', 'employee_type': 'teacher', 'barcode': 'TESTHUBTOUR2',
+        })
+        presence = self._hub_meeting(convener, 'Hub tour single meeting', now + timedelta(hours=3))
+        self.start_tour("/ems/meetings", "ems_meeting_presence_hub_single")
+        self.assertTrue(presence.kiosk_opened_at)
+        self.assertEqual((presence.kiosk_lead_minutes, presence.line_ids.state), (0, 'present'))

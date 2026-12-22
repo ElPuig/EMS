@@ -36,6 +36,9 @@
                                 <field name="date" readonly="state == 'closed'"/>
                                 <field name="duration" widget="float_time" readonly="state == 'closed'"/>
                                 <field name="date_end" readonly="state == 'closed'"/>
+                                <field name="kiosk_lead_minutes" readonly="state == 'closed'"/>
+                                <field name="kiosk_opened_at" invisible="not kiosk_opened_at"/>
+                                <field name="kiosk_opens_at" invisible="not kiosk_lead_minutes and not kiosk_opened_at"/>
                                 <field name="space_id" readonly="state == 'closed'" options="{'no_create': True}"/>
                                 <field name="course_id" readonly="state == 'closed'" options="{'no_create': True}"/>
                                 <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>

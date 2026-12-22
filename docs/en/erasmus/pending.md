@@ -58,6 +58,8 @@ Each section is only shown when there is something in it. Click its name to open
 
 ![Recent activity](../../assets/erasmus/inici-activitat-recent.png)
 
+When a call only waits for somebody else or for a date and the [evaluation committee](process-and-deadlines.md#the-evaluation-committee-and-its-minute)'s minute is still missing, its row reminds you of the minute. If the call has another step to do, the minute shows on its own, in **More things to do**.
+
 The tasks of a path belong to the whole team: if another member has it, you see it as yours too. The interviews to score and the mobility plans to rate, however, belong to each person:
 
 - Yours are a single row per call, with how many are left: **Score interviews: 5** or **Rate mobility plans: 7**. When only one is left, the row names the applicant.

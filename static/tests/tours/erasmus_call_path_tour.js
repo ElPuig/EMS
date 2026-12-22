@@ -126,8 +126,8 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "The address of whoever applied",
         },
         {
-            trigger: ".o_dialog .modal-footer .o_clipboard_button",
-            content: "And its copy button",
+            trigger: ".o_dialog .modal-body .o_clipboard_button",
+            content: "And Odoo's copy button (the test browser has no clipboard to write to)",
         },
         {
             trigger: ".o_dialog .modal-footer .btn-secondary[special='cancel'], .o_dialog .modal-footer button.btn-secondary:not(.o_clipboard_button)",

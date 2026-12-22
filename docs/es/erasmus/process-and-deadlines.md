@@ -38,14 +38,14 @@ Los pasos de una convocatoria están repartidos en varias pantallas (solicitudes
 
 - **Ahora toca:** el paso que toca ahora, por qué, hasta cuándo y **un botón** para hacerlo. Es la misma acción que hay en **Acciones**, con la misma confirmación: el camino solo te la pone a mano. Cuando el paso depende de otra persona (quien subsana, la comisión que valora, la secretaría que tiene que registrar un documento de identidad), dice de quién, y no hay botón.
 - **Los pasos, por bloques** (*Preparar*, *Abierta*, *Admisión*, *Baremación* o *Valoración*, *Resoluciones*, *Plazas*): los bloques acabados quedan plegados con una ✓, el actual queda abierto y los siguientes, en gris. Cada paso muestra cuántos registros tiene hechos (por ejemplo, *3 de 28*) y su plazo. Una leyenda bajo los bloques recuerda los colores: **rojo** quiere decir que va tarde y te toca a ti; **naranja**, que espera a otra persona (también lo dice si pasas el ratón por encima).
-- Mientras la convocatoria está abierta, **Ahora toca** dice *Esperar el cierre* con la fecha, en naranja: hasta entonces no hay nada que hacer. **Avisar a quien puede presentarse** es un paso *opcional*: sale en el camino, pero nunca pasa a ser el que toca; envíalo desde **Acciones** si quieres.
+- Mientras la convocatoria está abierta, **Ahora toca** te recuerda primero el acta de la [comisión evaluadora](#la-comisión-evaluadora-y-su-acta) y después dice *Esperar el cierre* con la fecha, en naranja: hasta entonces no hay nada más que hacer. **Avisar a quien puede presentarse** es un paso *opcional*: sale en el camino, pero nunca pasa a ser el que toca; envíalo desde **Acciones** si quieres.
 - Los pasos que no tocan en esta convocatoria no salen: no hay paso de subsanación si no hay nada que subsanar, ni sorteo sin empates, ni paso de plaza libre si no hay ninguna.
 - El **?** al lado de cada paso abre su explicación en este manual.
 - La pantalla **Convocatorias** tiene una tarjeta por convocatoria, con el paso que viene ahora, la fecha, de quién es el turno y la barra de los seis bloques: ves dónde está cada una sin abrirla. Las que no tienen ningún paso más por hacer están en **Terminadas**, plegadas. La vista de lista tiene una columna **Ahora toca**.
 
 ![Las convocatorias como tarjetas](../../assets/erasmus/convocatories-targetes.png)
 
-![Una convocatoria abierta: Ahora toca espera la fecha de cierre, en naranja; el aviso es opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
+![Una convocatoria abierta con el acta de la comisión enviada: todo espera, en naranja; el aviso es opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Por qué un paso y no otro:** el camino sigue el orden del proceso. Un paso posterior con el plazo pasado sale en rojo, pero no se queda el botón: el paso que va antes sigue siendo el que toca (por ejemplo, el plazo de reclamaciones no significa nada mientras no hay resolución provisional).
 
@@ -95,7 +95,7 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 
 ## Convocatoria de alumnado, paso a paso
 
-<a id="step-publish"></a><a id="step-announce"></a>Antes de que se abra, **publica** la convocatoria y, si quieres, **avisa a quien puede presentarse** (no hace falta para continuar).
+<a id="step-publish"></a><a id="step-announce"></a>Antes de que se abra, **publica** la convocatoria y, si quieres, **avisa a quien puede presentarse** (no hace falta para continuar). Una vez publicada, prepara el [acta de la comisión evaluadora](#la-comisión-evaluadora-y-su-acta).
 
 1. **Las solicitudes se cierran** solas al llegar la fecha de cierre. Las no enviadas quedan como *No presentada* y EMS guarda la nota media y las amonestaciones. <a id="step-average"></a>La media la puedes volver a calcular más adelante (por ejemplo, después de la 1.ª evaluación) con **Recalcular la media del expediente**, hasta la resolución provisional.
 2. **Revisa los documentos** de cada solicitud: ✓ *Válido* o ✗ *Hay que corregir*, con un comentario. El filtro *Por revisar* te muestra las pendientes. (Mientras la convocatoria está abierta, **Avisar al alumno de lo que debe corregir** dice al alumno qué tiene que cambiar, para que lo arregle antes del cierre.)
@@ -111,6 +111,30 @@ EMS rellena los plazos a partir de la fecha de cierre (a las 14:00 de un día le
 12. <a id="step-destinations"></a>**Destinos:** añádelos y abre la elección de destino: las personas seleccionadas que han aceptado eligen el suyo en el portal, por turnos.
 
 > **Consejo:** la barra de arriba de la convocatoria te dice en qué fase está (*Baremación*, *Resolución*, *Ofertas*, *Plazas asignadas*), y [el camino de la convocatoria](#el-camino-de-la-convocatoria-dónde-está-y-qué-toca-ahora) te dice qué paso toca ahora.
+
+---
+
+## La comisión evaluadora y su acta
+
+<a id="step-committee"></a>La **comisión evaluadora** son las personas que entrevistan al alumnado o, en una convocatoria de personal, las que valoran los planes de movilidad. Está en la pestaña **Comisión evaluadora** desde que publicas la convocatoria. Una convocatoria nueva o duplicada empieza con la comisión de la última, sin quien ya no está en el centro: revísala y añade o quita a quien haga falta.
+
+Justo después de publicar, el camino te recuerda que hace falta el **acta que nombra a la comisión**. Es una reunión por correo, sin encontrarse:
+
+![El paso de la comisión evaluadora, con el botón para preparar su acta](../../assets/erasmus/convocatoria-comissio-acta.png)
+
+1. Haz clic en **Preparar el acta**. EMS la crea rellenada: los miembros convocados, el plazo para responder (5 días lectivos) y los puntos a tratar (los miembros, los criterios y la rúbrica, el calendario y la abstención). No sale ninguna persona solicitante.
+2. Revísala, elige quién la aprueba y abre su hilo. **Es entonces cuando los miembros reciben el correo:** EMS nunca la envía solo.
+3. Cuando hayan respondido, acábala y envíala a aprobar.
+
+El paso dice en qué punto está el acta: *acta por preparar*, *acta en preparación*, *respuestas hasta el* (y la fecha), quién tiene que aprobarla y, una vez aprobada, ✓.
+
+- **No detiene la convocatoria:** es un recordatorio. El plazo es la fecha de cierre; si pasa, sale en rojo, pero puedes continuar.
+- **¿Ya tenéis el acta hecha?** Enlázala en el campo **Acta** de la pestaña. La misma acta puede nombrar a las comisiones de dos convocatorias.
+- **Si la comisión cambia:** un acta en preparación se actualiza sola. Si el hilo ya está abierto, no se toca, y el paso dice quién falta o sobra.
+- **Un miembro sin ficha de empleado o sin correo del trabajo** no recibe los correos del acta: EMS te dice quién es.
+- Solo puede prepararla el equipo Erasmus, y tiene que ser docente (quien no lo es no puede redactar actas).
+- Ser de la comisión no da acceso a la convocatoria: cada miembro solo ve sus entrevistas o sus planes.
+- Las convocatorias que ya estaban publicadas cuando se añadió este paso no reciben el recordatorio: sale como *opcional*.
 
 ---
 
@@ -143,9 +167,9 @@ La convocatoria del personal no tiene entrevistas: la comisión (la dirección y
 
 **Cuando llega la fecha de cierre:**
 
-1. **Las solicitudes se cierran** solas. Hasta entonces, no aparece la pestaña **Comisión** ni se pueden enviar los planes.
+1. **Las solicitudes se cierran** solas. Hasta entonces no se pueden enviar los planes.
 2. **Admitir** o **Excluir** cada solicitud (pidiendo la subsanación, si hace falta, como en el alumnado).
-3. Rellena la pestaña **Comisión** con las personas que valoran los planes.
+3. Revisa la pestaña **Comisión evaluadora**: tienen que estar todas las personas que valoran los planes.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Enviar los planes a la comisión** (Acciones). Es entonces cuando la dirección y las jefaturas reciben la tarea de valorar los planes, en **Erasmus+ → Mi participación → Planes por valorar**, con vencimiento el **Plazo de la comisión**. Si después admites más solicitudes, vuelve a hacer clic: solo crea las valoraciones que faltan.
 5. <a id="step-merits"></a>Pon el **Título** de cada mérito y marca **Méritos revisados** en cada solicitud y rellena las **Plazas por proyecto** (sin ellas no se puede preparar la resolución provisional).
 6. <a id="step-projects"></a>Cuando las plazas estén aceptadas, asigna a cada movilidad el proyecto que la paga.

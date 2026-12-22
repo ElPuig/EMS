@@ -31,4 +31,3 @@
 # Related with
 
 - Closes #1045
-- Closes #972

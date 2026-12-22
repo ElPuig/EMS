@@ -60,7 +60,7 @@
                                     help="Emails the call to every person who can apply to it."/>
                             <!-- Issue #1045: also once the call has gone on and its card is about another step. -->
                             <button name="action_prepare_committee_minute" type="object" string="Prepare the committee's minute"
-                                    invisible="state == 'draft' or committee_minute_id"
+                                    invisible="state == 'draft' or committee_minute_id or not can_write_minutes"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
                             <button name="action_close" type="object" string="Close applications"
@@ -615,7 +615,7 @@
                         <field name="reason" placeholder="E.g. the claims deadline was wrong"/>
                     </group>
                     <separator string="Information for applicants"/>
-                    <field name="description" widget="ems_html_codeview"/>
+                    <field name="description" widget="ems_html_codeview" class="d-block w-100"/>
                     <footer>
                         <button name="action_replace" type="object" string="Replace" class="btn-primary"/>
                         <button string="Cancel" special="cancel"/>
@@ -635,11 +635,11 @@
                     </div>
                     <p class="text-muted">Everybody who submitted an application, the excluded too: <field name="email_count" class="oe_inline"/> addresses. Neither the drafts nor the families are here.</p>
                     <field name="emails" readonly="1" class="border rounded p-2 bg-white d-block" invisible="not emails"/>
+                    <field name="emails" widget="CopyClipboardButton" class="mt-2" invisible="not emails"/>
                     <div class="alert alert-info mt-2" role="alert" invisible="not without_email">
                         Without an email address: <field name="without_email" class="oe_inline"/>
                     </div>
                     <footer>
-                        <field name="emails" widget="CopyClipboardButton" string="Copy the emails" invisible="not emails"/>
                         <button string="Close" special="cancel" class="btn-secondary"/>
                     </footer>
                 </form>

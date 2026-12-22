@@ -3,8 +3,6 @@
 email (issue #822) EMS prepares filled in, for the Erasmus team to review and open. EMS never sends
 it on its own. See docs/en/developers/erasmus/erasmus.md, "The evaluation committee"."""
 
-from markupsafe import Markup
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
@@ -27,6 +25,7 @@ class EmsErasmusCall(models.Model):
     committee_asked = fields.Boolean(string="Committee's minute asked for", readonly=True, copy=False)
     committee_difference = fields.Char(string="Committee and minute differ", compute='_compute_committee_difference',
                                        compute_sudo=True, groups=PATH_READERS)
+    can_write_minutes = fields.Boolean(string="Can write minutes", compute='_compute_can_write_minutes', groups=PATH_READERS)
 
     # --- who is in it -------------------------------------------------------------------------
 
@@ -92,6 +91,10 @@ class EmsErasmusCall(models.Model):
                           'absentee_ids': [(3, employee.id) for employee in removed]})
             minute.agenda_ids.filtered(lambda line: line.name == item).name = call._ems_committee_item()
 
+    @api.depends_context('uid')
+    def _compute_can_write_minutes(self):
+        self.can_write_minutes = self.env['ems.minute'].sudo(False).has_access('create')
+
     # --- its minute ---------------------------------------------------------------------------
 
     def write(self, vals):
@@ -150,11 +153,15 @@ class EmsErasmusCall(models.Model):
             raise UserError(_("The committee's minute comes after the call is published."))
         if not self.panel_ids:
             raise UserError(_("Add the members of the evaluation committee first."))
-        if not self.env['ems.minute'].has_access('create'):
-            raise UserError(_("You cannot write minutes in EMS: ask a teacher of the Erasmus+ team to prepare it."))
+        if not self.can_write_minutes:
+            raise UserError(self._ems_cannot_write_minutes())
         if not self._ems_committee_minute_type():
             raise UserError(_("No generic type of minute you can start has a section of the kind \"Any other business\", "
                               "which a meeting held by email needs. Ask the quality coordination to add it."))
+
+    @api.model
+    def _ems_cannot_write_minutes(self):
+        return _("You cannot write minutes in EMS: ask a teacher of the Erasmus+ team to prepare it.")
 
     def _ems_committee_minute_type(self):
         """The first generic type a meeting held by email can use (ems.minute._check_email_modality)."""
@@ -202,6 +209,8 @@ class EmsErasmusCall(models.Model):
                      "thread.") if self.panel_ids else \
                 _("Add its members in the Evaluation committee tab, then prepare the minute that names them.")
             action = self.panel_ids and 'action_prepare_committee_minute'
+            if action and not self.can_write_minutes:
+                text, action = self._ems_cannot_write_minutes(), False
         elif minute.state == 'draft':
             count_text = _("minute in preparation")
             text = _("Review the minute, choose who approves it and open its thread: the members get its email then.")

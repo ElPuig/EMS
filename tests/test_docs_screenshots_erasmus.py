@@ -170,6 +170,9 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
 
     def test_capture_interview_schedule(self):
         """Issue #966: the interview schedule, its list of applicants with the drag handle."""
+        self.call.panel_ids = [(5, 0, 0)] + [(0, 0, {'user_id': create_role_user(self, 'teacher', login, name=name).id})
+                                             for login, name in (('doc_shot_evaluator_1', 'Marta Mostra'),
+                                                                 ('doc_shot_evaluator_2', 'Pere Prova'))]
         self.call.state = 'closed'
         second = self.env['res.partner'].create({
             'name': 'Pau Exemple', 'contact_type': 'student', 'student_id': next_student_id(),

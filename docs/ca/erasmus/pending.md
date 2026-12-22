@@ -56,6 +56,8 @@ Cada secció només surt quan té alguna cosa. Fes clic al nom per obrir-la.
 
 ![Activitat recent](../../assets/erasmus/inici-activitat-recent.png)
 
+Quan una convocatòria només espera algú altre o una data i encara falta l'acta de la [comissió avaluadora](process-and-deadlines.md#la-comissió-avaluadora-i-la-seva-acta), la seva fila et recorda l'acta. Si la convocatòria té un altre pas per fer, l'acta surt a part, a **Coses més per fer**.
+
 Les tasques del camí són de tot l'equip: si la té un altre membre, també la veus com a teva. Les entrevistes per puntuar i els plans de mobilitat per valorar, en canvi, són de cada persona:
 
 - Els teus surten en una sola fila per convocatòria, amb els que queden: **Puntuar entrevistes: 5** o **Valorar plans de mobilitat: 7**. Quan només en queda un, la fila porta el nom de la persona candidata.

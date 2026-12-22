@@ -69006,11 +69006,6 @@ msgid "Copy the applicants' emails"
 msgstr "Copiar los correos de los solicitantes"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
-msgid "Copy the emails"
-msgstr "Copiar los correos"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__emails
 msgid "Emails"
 msgstr "Correos"
@@ -69055,3 +69050,8 @@ msgstr "Sin dirección de correo:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 msgid "addresses. Neither the drafts nor the families are here."
 msgstr "direcciones. No están los borradores ni las familias."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__can_write_minutes
+msgid "Can write minutes"
+msgstr "Puede redactar actas"

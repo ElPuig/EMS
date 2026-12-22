@@ -68968,11 +68968,6 @@ msgid "Copy the applicants' emails"
 msgstr "Copiar els correus dels sol·licitants"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
-msgid "Copy the emails"
-msgstr "Copiar els correus"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__emails
 msgid "Emails"
 msgstr "Correus"
@@ -69017,3 +69012,8 @@ msgstr "Sense adreça de correu:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 msgid "addresses. Neither the drafts nor the families are here."
 msgstr "adreces. No hi ha els esborranys ni les famílies."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__can_write_minutes
+msgid "Can write minutes"
+msgstr "Pot redactar actes"

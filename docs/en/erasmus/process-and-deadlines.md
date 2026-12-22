@@ -38,14 +38,14 @@ The steps of a call are spread over several screens (applications, ranking, reso
 
 - **Next step:** the step that comes now, why, until when, and **one button** to do it. It is the same action as in **Actions**, with the same confirmation: the path only puts it at hand. When the step depends on somebody else (the applicants correcting, the panel rating, the Secretary recording an identity document), it says who, and there is no button.
 - **The steps, in blocks** (*Prepare*, *Open*, *Admission*, *Scoring* or *Rating*, *Resolutions*, *Places*): the finished blocks are folded with a ✓, the current one is open and the next ones are greyed. Each step shows how many records it has done (for example *3 of 28*) and its deadline. A legend under the blocks recalls the colours: **red** means late, and it is up to you; **orange** means it waits for somebody else (hover over them to read it too).
-- While the call is open, **Next step** says *Wait for the closing* with the date, in orange: there is nothing to do until then. **Notifying who can apply** is an *optional* step: it is in the path, but it never becomes the next step; send it from **Actions** if you want.
+- While the call is open, **Next step** first reminds you of the [evaluation committee](#the-evaluation-committee-and-its-minute)'s minute and then says *Wait for the closing* with the date, in orange: there is nothing else to do until then. **Notifying who can apply** is an *optional* step: it is in the path, but it never becomes the next step; send it from **Actions** if you want.
 - The steps that don't apply to this call are not shown: there is no corrections step when nothing has to be corrected, no draw without ties, no free place step without a free place.
 - The **?** next to each step opens its explanation in this manual.
 - The **Calls** screen has one card per call, with the step that comes next, its date, whose turn it is and the bar of the six blocks: you see where each one is without opening it. The ones with no step left are under **Finished**, folded. The list view has a **Next step** column.
 
 ![The calls as cards](../../assets/erasmus/convocatories-targetes.png)
 
-![An open call: the next step waits for the closing date, in orange; the notice is optional](../../assets/erasmus/convocatoria-cami-oberta.png)
+![An open call with the committee's minute sent: everything waits, in orange; the notice is optional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Why one step and not another:** the path follows the order of the process. A later step whose deadline has passed shows in red, but it does not take the button: the step that comes first is still the one to do (for example, the claims deadline means nothing while the provisional resolution is not out).
 
@@ -95,7 +95,7 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 
 ## Students' call, step by step
 
-<a id="step-publish"></a><a id="step-announce"></a>Before it opens, **publish** the call and, if you want, **notify who can apply** (it is not needed to go on).
+<a id="step-publish"></a><a id="step-announce"></a>Before it opens, **publish** the call and, if you want, **notify who can apply** (it is not needed to go on). Once published, prepare the [evaluation committee's minute](#the-evaluation-committee-and-its-minute).
 
 1. **The applications close** on their own at the closing date. The ones never sent are set to *Not submitted* and EMS saves the average and the warnings. <a id="step-average"></a>You can compute the average again later (for example, after the 1st assessment) with **Recompute the record average**, until the provisional resolution.
 2. **Review the documents** of each application: ✓ *Valid* or ✗ *Needs changes*, with a comment. The *To review* filter shows the pending ones. (While the call is still open, **Tell the student what to correct** tells the student what to change, so they can fix it before closing.)
@@ -111,6 +111,30 @@ EMS fills in the deadlines from the closing date (at 14:00 on a school day), exc
 12. <a id="step-destinations"></a>**Destinations:** add them and open the destination choice: the selected who accepted choose theirs on the portal, by turns.
 
 > **Tip:** the bar at the top of the call tells you its phase (*Scoring*, *Resolution*, *Offers*, *Places assigned*), and [the call's path](#the-calls-path-where-it-is-and-what-comes-next) tells you which step comes now.
+
+---
+
+## The evaluation committee and its minute
+
+<a id="step-committee"></a>The **evaluation committee** is the people who interview the students or, in a staff call, the ones who rate the mobility plans. It is in the **Evaluation committee** tab from the moment you publish the call. A new or duplicated call starts with the latest one's committee, without whoever has left the centre: review it and add or remove whoever you need.
+
+Right after publishing, the path reminds you of the **minute that names the committee**. It is a meeting held by email, without getting together:
+
+![The evaluation committee's step, with the button to prepare its minute](../../assets/erasmus/convocatoria-comissio-acta.png)
+
+1. Click **Prepare the minute**. EMS creates it filled in: the members convened, the deadline to answer (5 school days) and the agenda (the members, the criteria and rubric, the calendar and the abstention). No applicant is named in it.
+2. Review it, choose who approves it and open its thread. **That is when the members get the email:** EMS never sends it on its own.
+3. Once they have answered, finish it and send it for approval.
+
+The step says where the minute is: *minute to prepare*, *minute in preparation*, *answers until* (and the date), who has to approve it and, once approved, ✓.
+
+- **It doesn't stop the call:** it is a reminder. Its deadline is the closing date; when it passes it turns red, but you can go on.
+- **Is the minute already written?** Link it in the tab's **Minute** field. The same minute can name the committees of two calls.
+- **If the committee changes:** a minute in preparation is updated on its own. If its thread is already open it isn't touched, and the step says who is missing or left over.
+- **A member without an employee record or a work email** doesn't get the minute's emails: EMS tells you who.
+- Only the Erasmus+ team can prepare it, and it has to be a teacher (nobody else can write minutes).
+- Being in the committee gives no access to the call: each member only sees their own interviews or plans.
+- Calls that were already published when this step was added don't get the reminder: it shows as *optional*.
 
 ---
 
@@ -143,9 +167,9 @@ The staff call has no interviews: the panel (the management and the department a
 
 **When the closing date arrives:**
 
-1. **The applications close** on their own. Until then, the **Panel** tab doesn't show and the plans can't be sent.
+1. **The applications close** on their own. Until then the plans can't be sent.
 2. **Admit** or **Exclude** each application (asking for corrections, if needed, as for students).
-3. Fill in the **Panel** tab with the people who rate the plans.
+3. Review the **Evaluation committee** tab: everybody who rates the plans has to be there.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Send the plans to the panel** (Actions). This is when the management and the chiefs get the task of rating the plans, in **Erasmus+ → My participation → Plans to rate**, due on the **Commission's rating deadline**. If you admit more applications later, click it again: it only creates the missing ratings.
 5. <a id="step-merits"></a>Give each merit its **Title** and tick **Merits reviewed** on each application and fill in the **Places per project** (without them, the provisional resolution can't be prepared).
 6. <a id="step-projects"></a>Once the places are accepted, assign each mobility the project that pays it.

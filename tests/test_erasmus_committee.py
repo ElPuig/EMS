@@ -147,6 +147,15 @@ class TestErasmusCommittee(TransactionCase):
                 savepoint.rollback()
             self.env.invalidate_all()
 
+    def test_who_writes_no_minutes_gets_no_button(self):
+        """A team member who is not a teacher: the step says whom to ask, and no button is offered."""
+        self.assertTrue(self.team_call.can_write_minutes)
+        self.team.write({'groups_id': [(3, self.env.ref('ems.group_teacher').id)]})
+        step = self._step()
+        self.assertFalse(self.team_call.can_write_minutes)
+        self.assertFalse(step['action'])
+        self.assertIn('ask a teacher', step['text'])
+
     def test_only_the_team_prepares_or_links_it(self):
         by_hand = self.env['ems.minute'].create({'type_id': self.minute_type.id, 'scope_choice': 'none'})
         for user in (self.hos_user, self.members[0], self.teacher_user):

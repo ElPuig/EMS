@@ -12,7 +12,7 @@ Crea y publica una convocatoria Erasmus+, revisa las solicitudes que el alumnado
 
 ## 1. Crear la convocatoria
 
-Ve a **Erasmus+ > Convocatorias > Convocatorias** y haz clic en **Nuevo**:
+Ve a **Erasmus+ > Convocatorias** y haz clic en **Nuevo**:
 
 > **Fechas y horas:** las listas y las fechas que no se pueden editar muestran solo el día. Un plazo que puedes editar conserva la hora, porque es la hora lo que decide cuándo acaba: *20/11/2026 23:59* cierra al final de ese día. También la conservan la fecha de una entrevista, el turno para elegir destino y el plazo para responder una oferta.
 
@@ -78,7 +78,7 @@ Pestaña **Información para los solicitantes**: el texto que se muestra en el p
 
 ## 2. Publicarla
 
-En **Acciones**, haz clic en **Publicar**. La convocatoria aparece en el portal de todo el alumnado que puede solicitarla. Mientras no se haya enviado ninguna solicitud, todavía puedes **Volver a borrador**.
+En el recuadro **Ahora toca** de la convocatoria, haz clic en **Publicar**. La convocatoria aparece en el portal de todo el alumnado que puede solicitarla. Mientras no se haya enviado ninguna solicitud, todavía puedes **Volver a borrador**.
 
 Una vez publicada, ya no cambian para quién es, el curso, quién puede solicitar, la puntuación mínima, el PDF, la información para los solicitantes, las modalidades ni los documentos que se piden. Sí puedes cambiar las plazas, el calendario, quién valida las actividades (personal) y todo lo que es de la movilidad. Si hay un error y todavía no se ha presentado nadie, usa **Volver a borrador**, corrígelo y vuelve a publicar.
 
@@ -97,7 +97,7 @@ Puedes enviarlo antes de que se abra la convocatoria; si lo vuelves a enviar (po
 
 ## 3. Revisar las solicitudes
 
-Ve a **Erasmus+ > Convocatorias > Solicitudes**, agrupadas por convocatoria, con la puntuación y la posición de cada solicitud cuando ya las hay (o al botón **Solicitudes** de la convocatoria, que las agrupa por modalidad y se abre con el filtro *Presentadas*: quítalo para ver también los borradores y las que no se han presentado). Filtros: *Presentadas*, *Por revisar*, *Subsanación requerida*, *Con documentos por subsanar*, *Admitida*, *Excluida*. **Por revisar** cuenta los archivos que esperan vuestra comprobación, y **Por subsanar**, los documentos marcados para corregir o que faltan (un borrador aún no enviado no cuenta en ninguno de los dos).
+Haz clic en el botón **Solicitudes** de la convocatoria: salen agrupadas por modalidad, con la puntuación y la posición de cada una cuando ya las hay, y con el filtro *Presentadas* (quítalo para ver también los borradores y las que no se han presentado). Filtros: *Presentadas*, *Por revisar*, *Subsanación requerida*, *Con documentos por subsanar*, *Admitida*, *Excluida*. **Por revisar** cuenta los archivos que esperan vuestra comprobación, y **Por subsanar**, los documentos marcados para corregir o que faltan (un borrador aún no enviado no cuenta en ninguno de los dos).
 
 Abre una solicitud. Arriba está lo que la decide: la **Puntuación total** y la **Posición** (cuando ya las hay); el botón **Ficha de personal** abre la ficha del docente en una solicitud de personal.
 

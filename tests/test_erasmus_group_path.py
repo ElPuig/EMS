@@ -183,14 +183,21 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         self.assertEqual(len(self._tasks(self.coordinator_user)), 1, "One row, never repeated.")
 
     def test_somebody_elses_step_is_one_row_in_pending(self):
-        """The team reads what waits for the students; a step of the staff is already its holder's task."""
+        """The team reads who the group waits for, the students or one of the staff, in its own row:
+        the holder's task is not a second one."""
         Pending = self.env['ems.erasmus.pending'].with_user(self.technician_user).with_context(lang='en_US')
-        self.env.cr.flush()
-        data = str(Pending._ems_waiting_steps(set()))
-        self.assertIn('Test SMX2 morning', data)
+
+        def rows():
+            self.env.cr.flush()
+            pending = Pending.get_pending()
+            groups = next(row for row in pending['rows'] if row['kind'] == 'groups')
+            self.assertFalse([item for item in pending['todo'] + pending['waiting']
+                              if (item['res_model'], item['res_id']) == (self.mobility._name, self.mobility.id)])
+            return [child['waiting_for'] for child in groups['children'] if child['res_id'] == self.mobility.id]
+
+        self.assertEqual(rows(), ['the students'])
         self._ranked()
-        self.env.cr.flush()
-        self.assertNotIn('Test SMX2 morning', str(Pending._ems_waiting_steps(set())))
+        self.assertEqual(rows(), ['the leader teacher'])
 
     def test_a_place_is_only_replaced_through_a_resolution(self):
         """Withdrawal, the leader's proposal and the coordinator's resolution: no list is edited."""

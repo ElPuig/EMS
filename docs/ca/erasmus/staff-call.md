@@ -14,7 +14,7 @@ La convocatòria del personal funciona com la de l'alumnat (vegeu [Convocatòrie
 
 ## 1. Obrir la convocatòria
 
-A **Erasmus+ > Convocatòries > Convocatòries**, crea la convocatòria, posa *Personal* a **Sol·licitants**, omple les dates, adjunta la convocatòria publicada i publica-la. Res més:
+A **Erasmus+ > Convocatòries**, crea la convocatòria, posa *Personal* a **Sol·licitants**, omple les dates, adjunta la convocatòria publicada i publica-la. Res més:
 
 - Els **documents** de l'article 8 s'afegeixen sols: només els certificats de llengües, opcionals (cap currículum; el document d'identitat es demana a qui hi va, amb els documents de la mobilitat). El **pla de mobilitat** no és un document: les persones sol·licitants l'escriuen al formulari (annex 1), i és l'única part de la sol·licitud que veu la comissió. Els pots canviar abans de publicar.
 - No hi ha **Puntuació mínima**: la convocatòria del personal no en té, així que l'EMS la posa a 0 i l'amaga.
@@ -43,7 +43,7 @@ Revisa els documents i admet o exclou com a la convocatòria de l'alumnat (les a
 
 Un cop tancades les sol·licituds (l'EMS les tanca sol en arribar la data de tancament), omple la pestanya **Comissió** de la convocatòria: les persones que valoren els plans de mobilitat (la direcció i els caps de departament i de seminari). Després fes clic a **Accions > Envia els plans a la comissió**. Cada membre rep una tasca per valorar tots els plans des d'**Erasmus+ > La meva participació > Plans per valorar**, que venç el **Termini de la comissió** (el botó te'l demana si és buit; si el canvies després, les tasques obertes el segueixen). Hi pots tornar a fer clic després d'admetre més sol·licituds: només crea les valoracions que falten. El botó només surt fins que es publica la resolució provisional, que fixa les puntuacions.
 
-**Erasmus+ > Convocatòries > Valoracions del pla de mobilitat** s'obre amb una fila per sol·licitant: quants han valorat i la mitjana del pla. Fes clic en una fila per veure la valoració de cada membre.
+El botó **Valoracions de plans** de la convocatòria s'obre amb una fila per sol·licitant: quants han valorat i la mitjana del pla. Fes clic en una fila per veure la valoració de cada membre.
 
 El botó **Valoracions de plans** de la convocatòria mostra com va la comissió: valoracions fetes sobre el total, per exemple *0 / 28* (una abstenció compta com a feta).
 

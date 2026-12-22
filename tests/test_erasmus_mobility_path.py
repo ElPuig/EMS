@@ -43,6 +43,17 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
         for css in ('o_ems_path_banner', 'o_ems_path_card', 'o_ems_path_record', 'o_ems_path_summary'):
             self.assertIn(css, arch)
 
+    def test_the_kanban_columns_follow_the_process(self):
+        """Issue #1047: from the destination to the closing, and no empty columns."""
+        first, second = self._accepted()
+        (first | second)._ems_set_state('preparing')
+        for phases in (('stay', 'preparing'), ('return', 'preparing'), ('done', 'stay')):
+            for mobility, phase in zip((first, second), phases):
+                mobility.sudo().phase = phase
+            groups = (first | second).with_user(self.erasmus_user).web_read_group(
+                [('id', 'in', (first | second).ids)], ['phase'], ['phase'])['groups']
+            self.assertEqual([group['phase'] for group in groups], list(phases[::-1]))
+
     def test_every_reader_opens_the_form(self):
         """The Secretary gets there from a payment or an expense, without the tabs they do not read."""
         first, _second = self._preparing()
@@ -224,7 +235,7 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
             lang='en_US').get_pending()
         rows = pending[section] + ([pending['now']] if section == 'todo' and pending['now'] else [])
         about = {(record._name, record.id)} | {('ems.erasmus.payment', payment.id) for payment in record.sudo().payment_ids}
-        return [row for row in rows if (row['res_model'], row['res_id']) in about]
+        return [row for row in rows if about & {(row['res_model'], res_id) for res_id in row.get('res_ids') or [row['res_id']]}]
 
     def test_a_cancelled_mobility_that_owes_gives_the_team_a_task(self):
         mobility = self._cancelled_owing()
@@ -287,12 +298,12 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
         mobility.action_request_prefinancing()
         self.env.cr.flush()
         self.assertEqual(self._fresh(mobility).step_key, 'transfer')
-        self.assertFalse(self._pending_rows(mobility, 'todo'))
-        self.assertEqual(len(self._pending_rows(mobility)), 1)
-        # Without the Secretary's task the step itself is the row.
-        mobility.payment_ids.sudo().activity_ids.unlink()
-        self.assertEqual([row['key'] for row in self._pending_rows(mobility)],
-                         [f'step-ems.erasmus.mobility-{mobility.id}-transfer'])
+        # Issue #1056: the call's row stands for it, with its block; neither the step nor the
+        # Secretary's task repeats it in the folded lists.
+        self.assertFalse(self._pending_rows(mobility, 'todo') + self._pending_rows(mobility))
+        pending = self.env['ems.erasmus.pending'].with_user(self.erasmus_user).with_context(lang='en_US').get_pending()
+        row = next(row for row in pending['rows'] + [pending['now']] if row and row.get('call_name') == self.call.name)
+        self.assertEqual({block['key']: block['count'] for block in row['blocks']}['departure'], 1)
 
     def test_return_steps_are_not_done_before_leaving(self):
         first, _second = self._preparing()
@@ -408,17 +419,16 @@ class TestErasmusStaffMobilityPath(ErasmusStaffMobilityCase):
         team.invalidate_recordset()
         self.assertEqual((team.step_key, team.step_state), ('direction', 'blocked'))
         self.assertIn('the Direction', team.step_text)
-        waiting = self.env['ems.erasmus.pending'].with_user(technician).with_context(
-            lang='en_US').get_pending()['waiting']
-        self.assertTrue([item for item in waiting if item['res_id'] == mobility.id and 'Direction' in item['waiting_for']])
+        self.assertEqual([row['waiting_for'] for row in self._rows(mobility, technician, 'waiting')], ['the Direction'])
         mobility.with_user(self.director_user).action_validate_proposal()
         team.invalidate_recordset()
         self.assertEqual(rail_states(team)['destination'], 'past')
 
     def _rows(self, mobility, user, section):
         pending = self.env['ems.erasmus.pending'].with_user(user).with_context(lang='en_US').get_pending()
-        rows = pending[section] + ([pending['now']] if section == 'todo' and pending['now'] else [])
-        return [row for row in rows if (row['res_model'], row['res_id']) == (mobility._name, mobility.id)]
+        rows = pending[section] + [row for row in [pending['now'] or {}] + pending['rows']
+                                   if row and (row.get('turn', 'mine') == 'waiting') == (section == 'waiting')]
+        return [row for row in rows if (row.get('res_model'), row.get('res_id')) == (mobility._name, mobility.id)]
 
     def test_the_direction_validation_is_not_the_teams_task(self):
         """One row waiting for the Direction, and none to do for the team."""

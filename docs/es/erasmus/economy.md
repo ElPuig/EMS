@@ -12,13 +12,17 @@ Para cada proyecto Erasmus+, EMS muestra qué subvención tiene, cuánto se ha r
 
 ## Los proyectos
 
-**Erasmus+ > Proyectos**, una entrada propia en la barra entre Movilidades y Gestión económica, muestra una fila por proyecto: *Concedido*, *Comprometido*, *Pagado*, *Disponible*, *Apoyo generado* y cuántos avisos tiene. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
+**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra una tarjeta por proyecto, con lo que viene ahora en su camino, el **apoyo que queda** y lo que hay **en cuenta**. Los cerrados están en **Terminadas**, plegados.
+
+![Los proyectos como tarjetas](../../assets/erasmus/projectes-targetes.png)
+
+La vista de **lista** tiene una fila por proyecto: si está *En marcha* o *Cerrado*, el **apoyo generado**, el **apoyo gastado**, el **apoyo que queda**, lo que hay **en cuenta** y cuántos avisos tiene, con los totales abajo. Sirve para comparar con el banco. Las demás cifras (subvención, comprometido, pagado, disponible...) están en el selector de columnas. La lista se abre con los proyectos en marcha y los cerrados que aún tienen apoyo por gastar; cuando a un proyecto cerrado se le acaba el apoyo, deja de salir. Puedes filtrar por tipo (KA121-VET, KA131-HED), según si se ha recibido el pago final, o los proyectos *Por encima de la subvención*, y agruparlos por año de convocatoria. La vista **tabla dinámica** compara convocatorias y tipos de proyecto: se abre con la subvención, lo comprometido y lo disponible (las demás cifras, en **Medidas**). Para ver proyectos antiguos archivados, usa el filtro **También los archivados**.
 
 Haz clic en un proyecto para abrirlo por su camino.
 
 ## El camino de un proyecto
 
-La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, los seis bloques del camino (Subvención, Pagos, Mejora, Saldo, Informes y Cierre); debajo, **Ahora toca**, con el paso actual, quién lo tiene y un solo botón; después, las cifras del presupuesto, y, plegado, el **Expediente**, con todas las pestañas. Las demás acciones están en **Acciones**.
+La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, los seis bloques del camino (Subvención, Pagos, Mejora, Saldo, Informes y Cierre); debajo, **Ahora toca**, con el paso actual, quién lo tiene y un solo botón; después, las tres tarjetas del dinero y, plegados, los **Movimientos**, el **Presupuesto**, **¿Cómo se calcula?** y el **Expediente**, con todas las pestañas. La etiqueta de arriba dice si el proyecto está *En marcha* o *Cerrado*. Las demás acciones están en **Acciones**.
 
 ![El camino de un proyecto](../../assets/erasmus/projecte-cami.png)
 
@@ -38,23 +42,59 @@ La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, lo
 | <a id="step-final_report"></a>**Añadir el informe final** | El equipo | Sale cuando todas las movilidades están cerradas, mientras se espera el saldo. |
 | <a id="step-close"></a>**Cerrar el proyecto** | El equipo | Cuando todo lo demás está hecho (consulta *Un proyecto cerrado*). |
 
-Los pasos del equipo salen en **Pendiente** como cualquier otra tarea, y los que esperan a otra persona, en **En espera**.
+Los pasos del equipo salen en **Inicio**, en **Cosas más por hacer**, y los que esperan a otra persona, en **En espera**.
+
+## Las tres tarjetas del dinero
+
+Cada tarjeta responde a una pregunta, y debajo de la cifra dice de dónde sale:
+
+- **Disponible para becas:** lo que aún se puede gastar en becas. Es la parte del centro menos las becas y los demás gastos comprometidos, y menos el apoyo organizativo previsto (o el gastado, si es más).
+- **Apoyo que queda:** el apoyo que han generado las movilidades acabadas menos el que se ha gastado. La barra muestra cuánto se ha gastado.
+- **En cuenta:** lo que debería haber en el banco. Es lo recibido del SEPIE menos lo pagado a los socios y menos lo que ha pagado Secretaría (becas, facturas y gastos). Un gasto apuntado no baja esta cifra hasta que se paga.
+
+Por ejemplo, un proyecto de 100.000 €, de los que 20.000 € son de un socio:
+
+| | Antes de la liquidación | Todo liquidado |
+|---|---|---|
+| Recibido del SEPIE | 80.000 € | 100.000 € |
+| Pagado al socio | 15.000 € | 20.000 € |
+| Becas pagadas (de 62.000 €) | 50.000 € | 62.000 € |
+| Apoyo generado / gastado | 12.000 € / 5.000 € | 18.000 € / 5.000 € |
+| **Disponible para becas** | 0 € | 0 € |
+| **Apoyo que queda** | 7.000 € | 13.000 € |
+| **En cuenta** | 10.000 € | 13.000 € |
+
+### Añadir un gasto
+
+Haz clic en **Añadir un gasto**, en la tarjeta del apoyo. Se abre un diálogo corto: el proyecto (con el apoyo que le queda), el concepto, el importe, la fecha y la factura; el proveedor y las notas están plegados. Es un gasto de apoyo organizativo. Si supera lo que queda, EMS avisa, pero lo puedes guardar. Secretaría recibe la tarea de pagarlo.
+
+Puedes elegir cualquier proyecto con apoyo, también uno cerrado: un gasto de este año se puede cargar a un proyecto de hace dos años, y solo baja el apoyo de aquel.
+
+![Añadir un gasto](../../assets/erasmus/projecte-despesa.png)
+
+### Los socios
+
+Si parte de la subvención es de otro centro, apúntalo en **Expediente > Economía > Socios**: la entidad, el importe que le corresponde y el convenio firmado. Entonces la ficha muestra la tarjeta **Socios**, con lo pagado y lo pendiente, y todas las cifras del centro se calculan sobre la **parte del centro** (subvención menos la parte de los socios).
+
+Para pagarle, haz clic en **Añadir un pago**, en la misma tarjeta, y escribe el importe y la fecha. Secretaría recibe la tarea y hace la transferencia con la referencia y el justificante, como siempre. Los pagos a los socios **no son gastos**: solo bajan lo que hay en cuenta. El proyecto no se puede cerrar mientras quede alguno por transferir.
+
+Si la subvención definitiva es menor que la concedida, al registrar el saldo EMS te avisa de que revises la parte del socio.
 
 ## Las seis cifras del presupuesto
 
-La ficha muestra siempre seis cifras, que cuadran:
+**Presupuesto**, plegado debajo de las tarjetas, tiene seis cifras, que cuadran:
 
-- **Concedido** = comprometido + disponible.
+- **Parte del centro** = comprometido + disponible. Sin socios, la parte del centro es todo lo **concedido**.
 - **Comprometido** = pagado + pendiente.
 - **Previsto** va aparte: son las becas de las movilidades aún no confirmadas, que no comprometen nada.
 
 Por ejemplo, con 42.000 € concedidos y 30.860 € comprometidos quedan 11.140 € disponibles; si se han pagado 16.120 €, quedan 14.740 € pendientes.
 
-**¿Cómo se calcula?**, plegado debajo, explica cada cifra y separa lo pendiente en lo que ya se ha **solicitado** a Secretaría y lo que **aún no se ha solicitado**. El dinero pasa siempre por los mismos estados: previsto, comprometido, solicitado y transferido, este último con la referencia del banco.
+**¿Cómo se calcula?**, también plegado, explica cada cifra y separa lo pendiente en lo que ya se ha **solicitado** a Secretaría y lo que **aún no se ha solicitado**. El dinero pasa siempre por los mismos estados: previsto, comprometido, solicitado y transferido, este último con la referencia del banco.
 
 ## La pestaña Economía de un proyecto
 
-Está en el **Expediente** del proyecto. Se lee de arriba abajo en el orden en que circula el dinero. El bloque **Subvención** tiene la subvención del centro (no la beca de un participante): concedida, vigente, recibida y por recibir, y la subvención definitiva cuando llega el pago final. El presupuesto está en las seis cifras de arriba.
+Está en el **Expediente** del proyecto. Se lee de arriba abajo en el orden en que circula el dinero. El bloque **Subvención** tiene la subvención del centro (no la beca de un participante): concedida, vigente, recibida y por recibir, y la subvención definitiva cuando llega el pago final. El presupuesto está arriba, en **Presupuesto**.
 
 1. **Subvención concedida** es el importe del convenio. Añade cada **modificación de la subvención** (fecha, descripción, importe; negativo si la reduce): la *subvención vigente* es la inicial más las modificaciones. Cuando se registra el saldo, la subvención vigente pasa a ser la definitiva.
 2. Añade cada **transferencia del SEPIE** (fecha, tipo, importe). Te dicen qué se ha *recibido* y qué queda *por recibir*. La transferencia de *Saldo* también rellena *Pago final recibido el*, que marca cuánto tiempo se conservan los documentos.
@@ -67,7 +107,7 @@ Está en el **Expediente** del proyecto. Se lee de arriba abajo en el orden en q
 - **Comprometido:** las becas de las movilidades confirmadas (de *Preparación* a *Cerrada*) más los otros gastos del proyecto.
 - **Pagado:** lo transferido a los participantes, más las facturas y los gastos pagados, menos lo que ha vuelto.
 - **Pendiente:** todo lo comprometido que todavía no se ha pagado. Es la suma de lo **Solicitado** (Secretaría ya tiene la tarea de transferirlo) y lo **Aún no solicitado**.
-- **Disponible:** subvención vigente menos comprometido. **No** es el dinero del banco: un proyecto puede tener subvención concedida que el SEPIE aún no ha transferido.
+- **Disponible:** parte del centro menos comprometido. **No** es el dinero del banco: un proyecto puede tener subvención concedida que el SEPIE aún no ha transferido.
 
 **Pagar no cuenta dos veces.** Una beca de 1.500 € cuenta como 1.500 € comprometidos desde que se confirma la movilidad. Cuando Secretaría paga el anticipo y luego el resto, los 1.500 € solo pasan de *pendiente* a *pagado*. Lo mismo ocurre con una factura pagada a cargo de la beca de un participante (vuelos, alojamiento): forma parte de su beca, no es un gasto más.
 
@@ -81,7 +121,7 @@ En la pestaña **Beca** de una movilidad, el *estado económico* (previsto, comp
 
 ## Servicios pagados por el centro
 
-**Gestión económica > Servicios pagados por el centro** recoge las facturas que el centro paga para alguien: vuelos, alojamiento, matrícula de cursos... Se descuentan de la beca de la persona para quien son, así que no son gastos del proyecto (un gasto que no es de nadie va en *Gastos del proyecto*). Las introducen tanto el equipo Erasmus como la Secretaría, según quién reciba la factura.
+La pestaña **Servicios pagados por el centro** del proyecto recoge las facturas que el centro paga para alguien: vuelos, alojamiento, matrícula de cursos... Se descuentan de la beca de la persona para quien son, así que no son gastos del proyecto (un gasto que no es de nadie va en *Gastos del proyecto*). Las introducen tanto el equipo Erasmus como la Secretaría, según quién reciba la factura.
 
 1. Haz clic en **Nuevo** y rellena el número de factura, el proveedor, el concepto, el importe y el proyecto.
 2. Responde **Para quién es**: *Participantes* (elígelos: el importe se reparte a partes iguales entre ellos y sale en su *Pagado directamente por el centro*) o *Una movilidad de grupo* (elígela: el importe se reparte entre sus participantes a través del dinero de bolsillo). Solo sale el campo de la respuesta. Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto.
@@ -94,9 +134,9 @@ En la lista, la columna **Proyecto** muestra el proyecto de la factura o, si es 
 
 ## Gastos del proyecto
 
-**Gestión económica > Gastos del proyecto** (o la pestaña **Gastos del proyecto** del proyecto, junto a *Servicios pagados por el centro*) recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
+La pestaña **Gastos del proyecto** de la ficha del proyecto, junto a *Servicios pagados por el centro*, recoge los gastos del proyecto que no forman parte de la beca de ningún participante: comidas de trabajo, merchandising, servicios de difusión, preparación lingüística...
 
-1. Haz clic en **Nuevo** y rellena el proyecto, el concepto, la categoría (*Apoyo organizativo* u *Otros gastos del proyecto*), la fecha y el importe. Opcionalmente, el proveedor, la movilidad a la que se refiere (solo el equipo Erasmus la puede elegir) y la factura o el justificante.
+1. Haz clic en **Nuevo** y rellena el proyecto, el concepto, la categoría (*Apoyo organizativo*, que ya sale elegida, u *Otros gastos del proyecto*), la fecha y el importe. Opcionalmente, el proveedor, la movilidad a la que se refiere (solo el equipo Erasmus la puede elegir) y la factura o el justificante.
 2. El gasto cuenta como comprometido desde que se guarda, y Secretaría recibe una tarea para pagarlo. Pagarlo no lo vuelve a descontar.
 3. Mientras no está pagado, puedes cambiarlo. Una vez pagado, sus cifras solo cambian con **Acciones > Corregir**: escribe las cifras nuevas y el motivo. El motivo queda en su historial y el proyecto avisa de que se cambió después del pago.
    - **Si el importe nuevo es superior al que se transfirió**, el gasto conserva el importe ya pagado y EMS crea un gasto nuevo por la diferencia, *por pagar*, con una tarea para la Secretaría. Ejemplo: se pagó una comida de trabajo de 75 €, pero el ticket real era de 80 €. La corriges a 80 €: el original queda en 75 € (pagado) y hay un gasto nuevo de 5 € por pagar. El historial del original lo dice.
@@ -121,26 +161,31 @@ En la pestaña Economía ves:
 
 - **Apoyo organizativo previsto:** para las movilidades planificadas (para un grupo que aún selecciona, sus plazas de alumnado).
 - **Apoyo organizativo generado:** para las movilidades realizadas, con los participantes reales. Los docentes acompañantes nunca cuentan.
-- **Gastos de apoyo organizativo:** los gastos de esa categoría, y la diferencia entre lo generado y lo gastado.
+- **Apoyo organizativo gastado:** los gastos de esa categoría.
+- **Apoyo organizativo que queda:** lo generado menos lo gastado.
 
-La diferencia es un indicador interno, no una certificación del SEPIE. El apoyo forma parte de la subvención concedida: nunca se le suma. Para una particularidad del convenio, introduce una **Corrección** con su motivo. Para un proyecto gestionado antes de EMS, puedes rellenar las **Cifras anteriores a EMS** agregadas (solo aparecen en los proyectos de convocatorias anteriores a 2026 o si ya tienen alguna cifra).
+Lo que queda es un indicador interno, no una certificación del SEPIE. El apoyo forma parte de la subvención concedida: nunca se le suma. Para una particularidad del convenio, introduce una **Corrección** con su motivo. Para un proyecto gestionado antes de EMS, puedes rellenar las **Cifras anteriores a EMS** agregadas (solo aparecen en los proyectos de convocatorias anteriores a 2026 o si ya tienen alguna cifra). El **Apoyo organizativo gastado antes de EMS** ya forma parte de lo comprometido y pagado antes: aquí solo baja el apoyo que queda. Lo **Pagado a los socios antes de EMS** se escribe aparte.
 
 
 ## Un proyecto cerrado
 
-**Cerrar el proyecto** es el último paso del camino. Un proyecto cerrado queda archivado y solo de lectura, listo para una auditoría: ni el proyecto, ni los gastos, ni las facturas, ni los pagos, ni las becas, ni los documentos de sus participantes se pueden cambiar. Solo se puede marcar que hay que conservar sus documentos más tiempo. Lo encontrarás con el filtro **También los archivados**.
+**Cerrar el proyecto** es el último paso del camino. No hace falta haber gastado el apoyo organizativo para cerrarlo. Un proyecto cerrado queda archivado y solo de lectura, listo para una auditoría: ni el proyecto, ni los gastos, ni las facturas, ni los pagos, ni las becas, ni los documentos de sus participantes se pueden cambiar. Solo se puede marcar que hay que conservar sus documentos más tiempo. La ficha tiene el mismo aspecto, con la etiqueta *Cerrado*.
+
+**La excepción es el apoyo organizativo que queda**, que se sigue gastando sin reabrir el proyecto: puedes añadirle gastos de apoyo, corregirlos y anularlos, y Secretaría los paga. Un gasto de un proyecto cerrado no se puede pasar a otra categoría ni borrar.
+
+Mientras le queda apoyo, el proyecto cerrado sale en la lista; después, lo encontrarás con el filtro **También los archivados**.
 
 Si hay que corregir algo, **Acciones > Reabrir el proyecto** y escribe el motivo, que queda en el historial.
 
-En **Acciones** están las descargas, también con el proyecto cerrado: la economía en Excel y el archivo del proyecto (ZIP). Los documentos confidenciales no salen nunca ni en uno ni en otro: solo en la exportación para una auditoría, que pide el motivo. Cada descarga queda registrada en la pestaña **Exportaciones**, con quién la ha hecho y cuándo.
+En **Acciones** están las descargas, también con el proyecto cerrado: la economía en Excel y el archivo del proyecto (ZIP). El ZIP lleva el expediente de cada participante y, en *03_Economia*, los documentos del proyecto, los convenios y justificantes de los socios, las facturas (también las de los participantes que aún no tienen proyecto) y los gastos con su justificante (el índice dice cuáles no tienen). Los documentos confidenciales no salen nunca ni en uno ni en otro: solo en la exportación para una auditoría, que pide el motivo. Cada descarga queda registrada en la pestaña **Exportaciones**, con quién la ha hecho y cuándo.
 
 ## Avisos
 
-Arriba de la ficha del proyecto, sobre las cifras, EMS avisa de lo que puede ser un error, sin bloquear nada: compromisos por encima de la subvención, gastos sin factura ni justificante, pagos solicitados por hacer (solo los que ya se han pedido a Secretaría y aún no se han transferido; por eso la cifra puede ser menor que *Pendiente*), gastos cambiados después del pago, gastos pagados por encima de su importe corregido que aún hay que regularizar, un gasto mayor que lo que queda en el proyecto, una movilidad pagada por encima de su beca, una movilidad cancelada con dinero pagado, y participantes sin información suficiente para calcular el apoyo organizativo (por ejemplo, sin tarifa para su año de convocatoria, o sin fechas). Si el proyecto todavía no tiene el importe de la subvención, el aviso dice solo que falta (*Subvención concedida*), en lugar de una cifra por encima de cero; y si faltan las tarifas de apoyo organizativo de su año, una sola línea dice dónde añadirlas (**Configuración > Tarifas de apoyo organizativo**).
+En la ficha del proyecto, debajo de las tarjetas, EMS avisa de lo que puede ser un error, sin bloquear nada: compromisos por encima de la parte del centro, gastos sin factura ni justificante, pagos solicitados por hacer (solo los que ya se han pedido a Secretaría y aún no se han transferido; por eso la cifra puede ser menor que *Pendiente*), gastos cambiados después del pago, gastos pagados por encima de su importe corregido que aún hay que regularizar, un gasto mayor que lo que queda en el proyecto, una movilidad pagada por encima de su beca, una movilidad cancelada con dinero pagado, y participantes sin información suficiente para calcular el apoyo organizativo (por ejemplo, sin tarifa para su año de convocatoria, o sin fechas). Si el proyecto todavía no tiene el importe de la subvención, el aviso dice solo que falta (*Subvención concedida*), en lugar de una cifra por encima de cero; y si faltan las tarifas de apoyo organizativo de su año, una sola línea dice dónde añadirlas (**Configuración > Tarifas de apoyo organizativo**).
 
 ## Excel
 
-**Acciones > Descargar la economía (Excel)** descarga la economía del proyecto: un resumen con las mismas cifras que la lista de proyectos, la beca de cada movilidad (previsto, comprometido y pagado por separado), los pagos y las facturas con sus justificantes, los gastos, el apoyo organizativo participante por participante, y las modificaciones de la subvención y las transferencias del SEPIE. Cada pago y cada gasto lleva su estado y la referencia de la transferencia, y cada gasto, lo que ha vuelto y lo que queda por regularizar.
+**Acciones > Descargar la economía (Excel)** descarga la economía del proyecto: un resumen con las mismas cifras que la lista de proyectos, la beca de cada movilidad (previsto, comprometido y pagado por separado), los pagos y las facturas con sus justificantes, los gastos, el apoyo organizativo participante por participante, los socios con sus pagos, y las modificaciones de la subvención y las transferencias del SEPIE. Cada pago y cada gasto lleva su estado y la referencia de la transferencia, y cada gasto, lo que ha vuelto y lo que queda por regularizar.
 
 ---
 

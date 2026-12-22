@@ -73,7 +73,7 @@ flowchart LR
 
 - **Whose step it is.** `_ems_path_roles()` says, for the reader, which roles they hold: whoever holds the step's role sees its button, everybody else "Waiting for: ...". With no user for the leader, the leader's steps are the team's. The team can still do a leader's step from *Actions*.
 - **`parallel` steps** can be done whatever the order (the leader answers the EU Survey while a document is missing, a teacher gives their bank account). When the process waits for somebody else, the card shows the reader's own first parallel step; the rail keeps showing where the process is, so no block is ticked early.
-- **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Pendent" adds to *En espera* only the steps that wait for nobody of the staff (students, families, dates).
+- **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Inici" shows each group on its own row, with whose turn it is.
 - **New group** (`ems.erasmus.group.new.wizard`): the lists' *New group* asks for the project, eligible groups, places, teachers, who pays (`travel_paid_by`, no default) and where the averages come from (`grade_source`). With `manual`, closing the enrolment reads no grade: every student is a `grade_incident` until the team writes the average, whose reason is prefilled with `grade_source_note`.
 - **The averages list** (`view_erasmus_group_registration_path_list`, opened from its step) uses the `ems_ranking_list` view class (`static/src/js/backend/ranking_list.js`): saving a row reads the other ones again in one request and refreshes them where they are, because one average moves everybody's position. Odoo alone only refreshes the row saved.
 - **Pending documents** (`documents_missing`, of the group and of each participant) count only the stage the path is checking (`_ems_path_stage()`): a document of the way back is not pending before leaving.
@@ -347,7 +347,7 @@ Group mobilities are part of the Erasmus+ document records ([records.md](records
 
 ## Coordinator overview
 
-*Erasmus+ > Mobilities > Group mobilities*: kanban by state and list, with the groups, leader, destination,
+*Erasmus+ > Mobilities > Group mobilities*: cards and list, with the groups, leader, destination,
 enrolled and selected students, documents missing and to review, a tie to resolve, the EU Survey
 state and the late tasks (Odoo activities). Each card opens the mobility's panel. The columns follow the order
 of the process (`_group_expand_state`), without the empty ones.
@@ -377,6 +377,13 @@ managed by EMS when the mobility's teachers change (`res.users._ems_sync_erasmus
 which shows *Erasmus+ > My participation > My group mobilities*. Record rules restrict them to their own mobilities;
 what each role may change is checked again in the models (`EmsErasmusGroupMobility._ems_role`,
 `write` overrides), never only by hiding buttons.
+
+An accompanying teacher reads no enrolment, but does read the group's figures and steps. Whatever
+computes them takes the enrolments from `_ems_all_registrations()`, never from
+`sudo().registration_ids`: `sudo()` shares the cache, and a form reads that field first with the
+teacher's own rules (it showed 0 selected students). The steps about the enrolments name no student to
+whoever cannot read the ranking (`_ems_can_read_ranking()`), and `next_reserve` has a compute of its
+own, per reader.
 
 | | Erasmus coordinator | Mobility technician (Erasmus team) | Leader teacher | Accompanying teacher | Head of Studies | Student (portal) |
 |---|---|---|---|---|---|---|

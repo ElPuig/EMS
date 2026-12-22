@@ -7,14 +7,14 @@
             <field name="name">ems.erasmus.claim.list</field>
             <field name="model">ems.erasmus.claim</field>
             <field name="arch" type="xml">
-                <list string="Claims" decoration-muted="state == 'resolved'">
+                <list class="o_ems_erasmus_list" string="Claims" decoration-muted="state == 'resolved'">
                     <field name="received_date"/>
                     <field name="partner_id"/>
                     <field name="call_id" optional="hide"/>
                     <field name="group_mobility_id" optional="hide"/>
                     <field name="kind"/>
-                    <field name="resolution_id" optional="show"/>
-                    <field name="resolved_date" optional="show"/>
+                    <field name="resolution_id" optional="hide"/>
+                    <field name="resolved_date" optional="hide"/>
                     <field name="outcome" optional="show" widget="badge" decoration-success="outcome == 'upheld'"
                            decoration-warning="outcome == 'partially_upheld'" decoration-danger="outcome == 'dismissed'"/>
                     <field name="state" widget="badge" decoration-warning="state == 'open'"

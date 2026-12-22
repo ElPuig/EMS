@@ -292,6 +292,17 @@ class EmsErasmusCall(models.Model):
             else:
                 call.phase = 'resolution' if 'provisional' in kinds else 'scoring'
 
+    @api.depends('phase', 'choice_open', 'destination_ids', 'modality_ids.places', 'offer_ids.state',
+                 'application_ids.state', 'mobility_ids.state', 'mobility_ids.project_id')
+    def _compute_card_group(self):
+        """Finished once its path has no step left: with every place answered there may still be a free one
+        to offer, a project to assign or the destination choice to open."""
+        self.card_group = 'active'
+        steps = self.sudo().filtered(lambda call: call.phase == 'finished')._ems_current_steps()
+        for call, (_steps, current) in steps.items():
+            if not current:
+                call.card_group = 'finished'
+
     @api.depends('resolution_ids.state', 'resolution_ids.kind')
     def _compute_has_final_resolution(self):
         for call in self:
@@ -322,7 +333,7 @@ class EmsErasmusCall(models.Model):
             call.places_without_project = call.audience == 'staff' and len(call.mobility_ids.filtered(
                 lambda mobility: mobility.state != 'cancelled' and not mobility.project_id))
 
-    @api.depends(*PROCESS_DATES)
+    @api.depends('audience', *PROCESS_DATES)
     def _compute_date_order_warning(self):
         """Note 2.4 of the 46.0 review: the dates set, in the order of the process (e.g. the claims
         deadline after the corrections one). A warning, not an error: a deadline is sometimes moved
@@ -333,10 +344,16 @@ class EmsErasmusCall(models.Model):
             wrong = [(next(earlier for earlier, before in dates[:index] if before > after), later)
                      for index, (later, after) in enumerate(dates)
                      if any(before > after for _name, before in dates[:index])]
+            label = call._ems_date_label
             call.date_order_warning = "; ".join(
-                _("%(later)s is before %(earlier)s", later=self._fields[later]._description_string(self.env),
-                  earlier=self._fields[earlier]._description_string(self.env).lower())
+                self.env._("%(later)s is before %(earlier)s", later=label(later), earlier=label(earlier).lower())
                 for earlier, later in wrong)
+
+    def _ems_date_label(self, name):
+        """A date as this call's form names it: in a staff call the interviews' one is the commission's."""
+        if name == 'interview_deadline' and self.audience == 'staff':
+            return _("Commission's rating deadline")
+        return self._fields[name]._description_string(self.env)
 
     @api.depends('state', 'date_open', 'date_close')
     def _compute_is_accepting(self):
@@ -1278,6 +1295,11 @@ class EmsErasmusCall(models.Model):
             values['rated'].add(application.id)
             values['ratings']['total'] += counted
             values['ratings']['done'] += counted * (state == 'submitted')
+        for application, state in self.env['ems.erasmus.interview'].sudo()._read_group(
+                [('application_id.call_id', 'in', ids), ('application_id.state', 'in', RANKED_STATES)],
+                ['application_id', 'state']):
+            data[application.call_id.id]['interviewing'].add(application.id)
+            data[application.call_id.id]['to_score'] |= state == 'draft'
         for application, in self.env['ems.erasmus.application.document'].sudo()._read_group(
                 [('application_id.call_id', 'in', ids), ('application_id.state', '=', 'submitted'),
                  ('stage', '=', 'application'), ('review_state', '=', 'needs_change')], ['application_id']):
@@ -1285,6 +1307,19 @@ class EmsErasmusCall(models.Model):
         for call, count in self._ems_identity_missing_by_call().items():
             data[call.id]['missing_id'] = count
         return data
+
+    def _ems_step_activities(self, key):
+        """Issue #1054: the panel's own tasks ask for "Panel ratings", and the evaluators' for the
+        interviews, unless a score left has none (e.g. reopened): then only the step says it is missing."""
+        activities = super()._ems_step_activities(key)
+        model = {'ratings': 'ems.erasmus.plan_rating', 'interviews': 'ems.erasmus.interview'}.get(key)
+        if model:
+            left = self.env[model].sudo().search([
+                ('application_id.call_id', '=', self.id), ('application_id.state', 'in', RANKED_STATES),
+                ('evaluator_id', '!=', False), ('state', '=', 'draft')])
+            if all(record.activity_ids for record in left):
+                activities |= left.activity_ids
+        return activities
 
     def _ems_steps_by_record(self):
         # The steps are counts and flags anyone who reads the call may see, but they read models
@@ -1296,7 +1331,8 @@ class EmsErasmusCall(models.Model):
     @api.model
     def _ems_step_data_empty(self):
         return {'states': Counter(), 'ranked': Counter(), 'published': set(), 'claims': Counter(),
-                'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter()}
+                'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter(),
+                'interviewing': set(), 'to_score': False}
 
     def _ems_call_steps(self, data):
         """The steps of this call, in the order of its process: a students' call's or a staff
@@ -1394,9 +1430,12 @@ class EmsErasmusCall(models.Model):
                 _("Some admitted applicants have no record average yet: recompute it once EMS has their grades (e.g. "
                   "after the 1st assessment), or enter it from their certificate."),
                 count=ranked_flags['average'], total=ranked, action='action_recompute_grade_average')
+            # Issue #1056: once every one is scheduled, only the evaluators' scores are missing.
+            scheduled = ranked and data['to_score'] and len(data['interviewing']) == ranked
             add('interviews', 'scoring', _("Interviews"), scored(ranked_flags['interviewed']),
+                _("Every interview is scheduled: the evaluators score theirs before the deadline.") if scheduled else
                 _("Schedule the interviews of the admitted applicants: each evaluator scores theirs before the "
-                  "deadline."),
+                  "deadline."), by=scheduled and _("the evaluators"),
                 count=ranked_flags['interviewed'], total=ranked, deadline=self.interview_deadline,
                 action='action_schedule_interviews')
             add('score', 'scoring', _("Complete scores"), scored(ranked_flags['complete']),

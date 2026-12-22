@@ -15,7 +15,7 @@ registry.category("web_tour.tours").add("ems_erasmus_open_choice", {
     url: "/odoo/action-ems.action_erasmus_call",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('Test Erasmus Call')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Call')",
             content: "Open the call",
             run: "click",
         },
@@ -60,7 +60,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_team", {
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Test Student')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Test Student')",
             content: "Open the mobility",
             run: "click",
         },
@@ -120,7 +120,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_director", {
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Staff 1')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
             content: "Open the staff mobility",
             run: "click",
         },

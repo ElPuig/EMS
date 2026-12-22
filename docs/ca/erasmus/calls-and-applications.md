@@ -12,7 +12,7 @@ Crea i publica una convocatòria Erasmus+, revisa les sol·licituds que l'alumna
 
 ## 1. Crear la convocatòria
 
-Ves a **Erasmus+ > Convocatòries > Convocatòries** i fes clic a **Nou**:
+Ves a **Erasmus+ > Convocatòries** i fes clic a **Nou**:
 
 > **Dates i hores:** les llistes i les dates que no es poden editar mostren només el dia. Un termini que pots editar conserva l'hora, perquè és l'hora el que decideix quan s'acaba: *20/11/2026 23:59* tanca al final d'aquell dia. També la conserven la data d'una entrevista, el torn per escollir destinació i el termini per respondre a una oferta.
 
@@ -78,7 +78,7 @@ Pestanya **Informació per als sol·licitants**: el text que es mostra al portal
 
 ## 2. Publicar-la
 
-A **Accions**, fes clic a **Publica**. La convocatòria apareix al portal de tot l'alumnat que pot sol·licitar-la. Mentre no s'hagi enviat cap sol·licitud, encara pots fer **Torna a esborrany**.
+Al requadre **Ara toca** de la convocatòria, fes clic a **Publica**. La convocatòria apareix al portal de tot l'alumnat que pot sol·licitar-la. Mentre no s'hagi enviat cap sol·licitud, encara pots fer **Torna a esborrany**.
 
 Un cop publicada, ja no canvien per a qui és, el curs, qui pot sol·licitar, la puntuació mínima, el PDF, la informació per als sol·licitants, les modalitats ni els documents que es demanen. Sí que pots canviar les places, el calendari, qui valida les activitats (personal) i tot el que és de la mobilitat. Si hi ha un error i encara no s'ha presentat ningú, fes **Torna a esborrany**, corregeix-lo i torna a publicar.
 
@@ -97,7 +97,7 @@ El pots enviar abans que s'obri la convocatòria; si el tornes a enviar (per exe
 
 ## 3. Revisar les sol·licituds
 
-Ves a **Erasmus+ > Convocatòries > Sol·licituds**, agrupades per convocatòria, amb la puntuació i la posició de cada sol·licitud quan ja n'hi ha (o al botó **Sol·licituds** de la convocatòria, que les agrupa per modalitat i s'obre amb el filtre *Presentades*: treu-lo per veure també els esborranys i les que no s'han presentat). Filtres: *Presentades*, *Per revisar*, *Esmena requerida*, *Amb documents per esmenar*, *Admesa*, *Exclosa*. **Per revisar** compta els fitxers que esperen la vostra comprovació, i **Per esmenar**, els documents marcats per corregir o que falten (un esborrany encara no enviat no compta en cap dels dos).
+Fes clic al botó **Sol·licituds** de la convocatòria: surten agrupades per modalitat, amb la puntuació i la posició de cadascuna quan ja n'hi ha, i amb el filtre *Presentades* (treu-lo per veure també els esborranys i les que no s'han presentat). Filtres: *Presentades*, *Per revisar*, *Esmena requerida*, *Amb documents per esmenar*, *Admesa*, *Exclosa*. **Per revisar** compta els fitxers que esperen la vostra comprovació, i **Per esmenar**, els documents marcats per corregir o que falten (un esborrany encara no enviat no compta en cap dels dos).
 
 Obre una sol·licitud. A dalt hi ha el que la decideix: la **Puntuació total** i la **Posició** (quan ja n'hi ha); el botó **Fitxa de personal** obre la fitxa del docent en una sol·licitud de personal.
 

@@ -87,6 +87,7 @@ class EmsErasmusPlanRating(models.Model):
     # Issue #697: the mobility plan (annex 1) as the applicant wrote it in the form, the only part of
     # the application the panel sees.
     # Both proposals, A (main) and B (backup), are rated together with one score.
+    rating_deadline = fields.Datetime(string="Rate before", related='application_id.call_id.interview_deadline')
     plan_proposal_a = fields.Text(string="Proposal A", related='application_id.proposal_a')
     plan_proposal_b = fields.Text(string="Proposal B (backup)", related='application_id.proposal_b')
     plan_attachment_ids = fields.Many2many(string="Files for the panel", comodel_name='ir.attachment',
@@ -136,6 +137,14 @@ class EmsErasmusPlanRating(models.Model):
 
     def _ems_activity_summary(self):
         return self.env['ems.base'].ems_elide(_("Rate the Erasmus+ mobility plan of %s", self.partner_id.name))
+
+    @api.model
+    def _ems_pending_title(self, count, person=False):
+        if not person:
+            return _("Rate mobility plans: %s", count)
+        if count == 1:
+            return _("Waiting for %s: 1 plan", person)
+        return _("Waiting for %(person)s: %(count)s plans", person=person, count=count)
 
     def action_submit_next(self):
         """Submit and open the next plan this member still has to rate (each one rates 10 to 30)."""

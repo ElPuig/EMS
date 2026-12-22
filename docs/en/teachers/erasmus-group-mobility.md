@@ -10,7 +10,7 @@ If you are the **leader teacher** or an **accompanying teacher** of an Erasmus+ 
 
 ## The group's path
 
-Opening the mobility shows its path in six blocks (**Enrolment**, **Selection**, **Record**, **Payment**, **Mobility stay** and **Return home**) and the **Your turn** card with the current step. When the step is yours, it has the **button** to do it and you get a task, which you also see in [Pending](erasmus-pending.md). If it is someone else's, the card says who it is waiting for. The tabs this manual mentions are inside **Record**, folded below the path.
+Opening the mobility shows its path in six blocks (**Enrolment**, **Selection**, **Record**, **Payment**, **Mobility stay** and **Return home**) and the **Your turn** card with the current step. When the step is yours, it has the **button** to do it and you get a task, which you also see in [Home](erasmus-pending.md). If it is someone else's, the card says who it is waiting for. The tabs this manual mentions are inside **Record**, folded below the path.
 
 ![A step of the leader teacher](../../assets/erasmus/mobilitat-grup-responsable.png)
 

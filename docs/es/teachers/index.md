@@ -34,7 +34,7 @@ Esta sección contiene los manuales para los **profesores**.
 | [Programaciones: consultar las ponderaciones de tus módulos](planning.md) | Consultar de dónde sale el reparto entre nota del centro y estancia, y la ponderación por resultado de aprendizaje, de los módulos que impartes |
 | [Notas públicas y notas privadas del alumno](student-notes.md) | Dónde todo el profesorado lee las notas públicas de un alumno, y quién puede leer y escribir las privadas de tutoría |
 | [El punto de presencia en la pantalla de Profesores](staff-presence.md) | Qué significa el punto verde, amarillo o gris junto al nombre de cada compañero, y en qué se basa |
-| [Pendiente: tus tareas Erasmus+](erasmus-pending.md) | La primera entrada de Erasmus+: la tarea que toca hacer ahora, las otras que tienes y cómo aplazar una |
+| [Inicio: tus tareas Erasmus+](erasmus-pending.md) | La primera entrada de Erasmus+: la tarea que toca hacer ahora, las otras que tienes y cómo aplazar una |
 | [Puntuar una entrevista Erasmus+](erasmus-interviews.md) | Cómo puntuar, con la rúbrica de la convocatoria, las entrevistas Erasmus+ que te asigna el equipo Erasmus |
 | [Solicitar una movilidad Erasmus+ de personal](erasmus-staff-call.md) | Cómo solicitar un job shadowing, un curso o una estancia de docencia, seguir la solicitud y preparar la movilidad |
 | [Valorar planes de movilidad Erasmus+](erasmus-plan-ratings.md) | Cómo valora la comisión de la convocatoria del personal los planes de movilidad con la rúbrica de la convocatoria |

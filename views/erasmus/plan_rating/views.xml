@@ -7,7 +7,7 @@
             <field name="name">ems.erasmus.plan_rating.list</field>
             <field name="model">ems.erasmus.plan_rating</field>
             <field name="arch" type="xml">
-                <list string="Mobility plan ratings" create="false" decoration-muted="rating_status != 'draft'">
+                <list class="o_ems_erasmus_list" string="Mobility plan ratings" create="false" decoration-muted="rating_status != 'draft'">
                     <field name="partner_id"/>
                     <field name="call_name" optional="show"/>
                     <!-- In "My plan ratings" the member is always oneself. -->
@@ -21,6 +21,33 @@
                     <field name="rating_status" widget="badge" decoration-info="rating_status == 'draft'"
                            decoration-success="rating_status == 'submitted'"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="view_erasmus_plan_rating_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.plan_rating.kanban</field>
+            <field name="model">ems.erasmus.plan_rating</field>
+            <field name="arch" type="xml">
+                <kanban string="Plans to rate" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                    <field name="rating_status"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Applicant"><i class="fa fa-user-o"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="partner_id" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="call_name"/></div>
+                                </div>
+                            </div>
+                            <div class="o_ems_card_steps">
+                                <div class="o_ems_card_next">
+                                    <div class="o_ems_card_title"><t t-if="record.rating_status.raw_value === 'draft'">Rate the mobility plan</t><field t-else="" name="rating_status"/></div>
+                                    <div class="o_ems_card_muted" invisible="not rating_deadline or rating_status != 'draft'">Until <field name="rating_deadline" widget="datetime" options="{'show_time': False}"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 
@@ -117,7 +144,7 @@
         <record id="action_erasmus_my_plan_ratings" model="ir.actions.act_window">
             <field name="name">Plans to rate</field>
             <field name="res_model">ems.erasmus.plan_rating</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('evaluator_id', '=', uid)]</field>
             <field name="context">{'search_default_to_score': 1, 'ems_my_ratings': 1}</field>
             <field name="search_view_id" ref="view_erasmus_plan_rating_search"/>

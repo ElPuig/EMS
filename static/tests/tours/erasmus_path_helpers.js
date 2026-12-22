@@ -21,3 +21,15 @@ export function pathBlock(block, state, content) {
         content,
     };
 }
+
+/**
+ * Quality, from its menu: the screen is a server action, and since the build 18.0.20261219 Odoo asks
+ * for confirmation when one is opened by its address (issue #1047).
+ */
+export function openQuality() {
+    return {
+        trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_erasmus_section_quality']",
+        content: "The quality entry",
+        run: "click",
+    };
+}

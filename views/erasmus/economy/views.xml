@@ -13,26 +13,65 @@
             <field name="model">ems.erasmus.project</field>
             <field name="priority">20</field>
             <field name="arch" type="xml">
-                <list string="Projects" decoration-muted="not active">
-                    <field name="code"/>
-                    <field name="name" optional="show"/>
-                    <field name="kind"/>
-                    <field name="call_year" string="Year" optional="show" options="{'enable_formatting': false}"/>
+                <!-- Issue #1048: what is asked of the list is the support left and the money in the account, to
+                     compare with the bank; the budget's figures are one click away in the column picker. -->
+                <list class="o_ems_erasmus_list" string="Projects" decoration-muted="not active and not closed_date">
+                    <!-- Its code, or its name when the agreement number gives none. -->
+                    <field name="display_name" string="Project"/>
+                    <field name="code" optional="hide"/>
+                    <field name="project_state" widget="badge" class="o_ems_project_state" decoration-success="project_state == 'running'"/>
+                    <field name="name" optional="hide"/>
+                    <field name="kind" optional="hide"/>
+                    <field name="call_year" string="Year" optional="hide" options="{'enable_formatting': false}"/>
                     <field name="active" column_invisible="1"/>
+                    <field name="closed_date" column_invisible="1"/>
                     <field name="currency_id" column_invisible="1"/>
-                    <field name="grant_current" string="Awarded grant" sum="Total"/>
+                    <field name="grant_current" string="Awarded grant" optional="hide" sum="Total"/>
+                    <field name="centre_amount" optional="hide" sum="Total"/>
                     <field name="received_amount" optional="hide" sum="Total"/>
                     <field name="forecast_amount" optional="hide" sum="Total"/>
-                    <field name="committed_amount" sum="Total"/>
-                    <field name="paid_amount" sum="Total"/>
+                    <field name="committed_amount" optional="hide" sum="Total"/>
+                    <field name="grants_paid_amount" optional="hide" sum="Total"/>
+                    <field name="paid_amount" optional="hide" sum="Total"/>
+                    <field name="partner_paid_amount" optional="hide" sum="Total"/>
                     <field name="pending_amount" optional="hide" sum="Total"/>
                     <field name="requested_amount" optional="hide" sum="Total"/>
-                    <field name="available_amount" sum="Total" decoration-danger="available_amount &lt; 0"/>
+                    <field name="available_amount" optional="hide" sum="Total" decoration-danger="available_amount &lt; 0"/>
+                    <field name="grants_available_amount" optional="hide" sum="Total" decoration-danger="grants_available_amount &lt; 0"/>
                     <field name="support_generated" string="Support generated" sum="Total"/>
-                    <field name="support_expense_amount" optional="hide" sum="Total"/>
+                    <field name="support_expense_amount" string="Support spent" sum="Total"/>
+                    <field name="support_balance" string="Support left" sum="Total" decoration-bf="1" width="140px"/>
+                    <field name="account_amount" sum="Total"/>
                     <field name="economy_warning_count" string="Warnings" decoration-warning="economy_warning_count"/>
                     <field name="step_label" optional="show" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                 </list>
+            </field>
+        </record>
+
+        <!-- Issue #1056: the same card as the calls', with the two figures the list opens on (issue #1048). -->
+        <record id="view_erasmus_economy_panel_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.project.economy.kanban</field>
+            <field name="model">ems.erasmus.project</field>
+            <field name="arch" type="xml">
+                <kanban string="Projects" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
+                    <field name="currency_id"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Project"><i class="fa fa-folder-open"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="display_name" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="kind"/><t t-if="record.date_start.raw_value"> · <span class="text-nowrap"><field name="date_start"/> - <field name="date_end"/></span></t></div>
+                                </div>
+                            </div>
+                            <div class="o_ems_card_figures" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                                <div class="o_ems_card_figure"><div class="o_ems_card_muted">Support left</div><field name="support_balance" class="fw-bold"/></div>
+                                <div class="o_ems_card_figure"><div class="o_ems_card_muted">In the account</div><field name="account_amount" class="fw-bold"/></div>
+                            </div>
+                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 
@@ -68,6 +107,8 @@
                     <separator/>
                     <filter name="overspent" string="Above the grant" domain="[('available_amount', '&lt;', 0)]"/>
                     <separator/>
+                    <!-- Issue #1048: a closed project shows while it has support to spend. -->
+                    <filter name="current" string="Under way or with support left" domain="['|', ('active', '=', True), '&amp;', ('closed_date', '!=', False), ('support_balance', '&gt;', 0)]"/>
                     <filter name="all" string="Archived too" domain="['|', ('active', '=', True), ('active', '=', False)]"/>
                     <group expand="0" string="Group By">
                         <filter name="group_call_year" string="Call year" context="{'group_by': 'call_year'}"/>
@@ -82,15 +123,17 @@
         <record id="action_erasmus_project" model="ir.actions.act_window">
             <field name="name">Projects</field>
             <field name="res_model">ems.erasmus.project</field>
-            <field name="view_mode">list,pivot,form</field>
+            <field name="view_mode">kanban,list,pivot,form</field>
+            <field name="context">{'search_default_current': 1}</field>
             <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_erasmus_economy_panel_kanban')}),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('view_erasmus_economy_panel_list')}),
                 (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_erasmus_economy_panel_pivot')}),
                 (0, 0, {'view_mode': 'form', 'view_id': ref('view_erasmus_project_form')})]"/>
             <field name="search_view_id" ref="view_erasmus_economy_panel_search"/>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">No Erasmus+ project yet</p>
-                <p>One row per project: its grant, what its mobilities and expenses commit, what has been paid, what is available and the organisational support generated. Open a project for its Economy tab.</p>
+                <p>One card per project: its organisational support left, the money there is in the account and what comes next. The list has the rest of the figures. Open a project for its Economy tab.</p>
             </field>
         </record>
 
@@ -130,14 +173,49 @@
                         </group>
                     </group>
                 </xpath>
-                <!-- Issue #1017: the six figures of the budget, which add up: granted = committed + available
-                     and committed = paid + pending. -->
+                <!-- Issue #1017: the six figures of the budget, which add up: the centre's part = committed + available
+                     and committed = paid + pending. Folded since issue #1048, under the three cards. -->
                 <div name="new_project" position="after">
+                    <!-- Issue #1048: what can still be spent and what there is in the bank, each with where it comes
+                         from. One yellow button at most: the step's, or the expense's when the step has none. -->
+                    <div class="o_ems_money_tiles" name="money" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <div class="o_ems_money_tile" name="grants_card">
+                            <h2>Available for grants</h2>
+                            <field name="grants_card_html" nolabel="1"/>
+                        </div>
+                        <div class="o_ems_money_tile" name="support_card">
+                            <h2>Support left</h2>
+                            <field name="support_card_html" nolabel="1"/>
+                            <div class="o_ems_money_add" groups="ems.group_erasmus,ems.group_secretary,ems.group_academic_admin">
+                                <button name="action_add_support_expense" type="object" string="Add an expense"
+                                        class="o_ems_path_primary" invisible="step_action"/>
+                                <button name="action_add_support_expense" type="object" string="Add an expense"
+                                        class="o_ems_path_secondary" invisible="not step_action"/>
+                            </div>
+                        </div>
+                        <div class="o_ems_money_tile" name="account_card">
+                            <h2>In the account</h2>
+                            <field name="account_card_html" nolabel="1"/>
+                        </div>
+                    </div>
+                    <div class="o_ems_money_tile o_ems_money_partners" name="partners_card" invisible="not id or not partners_html" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <h2>Partners</h2>
+                        <field name="partners_html" nolabel="1"/>
+                        <field name="partner_unrequested_amount" invisible="1"/>
+                        <div class="text-end" invisible="not can_manage_economy or partner_unrequested_amount &lt;= 0">
+                            <button name="action_add_partner_payment" type="object" string="Add a payment" class="btn-link o_ems_money_link"/>
+                        </div>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not id or not economy_warnings" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
                         <field name="economy_warnings" readonly="1"/>
                     </div>
-                    <div class="o_ems_path_fold o_ems_path_budget" name="figures" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
-                        <div class="o_ems_path_figures">
+                    <details class="o_ems_path_fold" name="movements" invisible="not id or not movements_html" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <summary>Movements</summary>
+                        <field name="movements_html" nolabel="1" class="d-block mt-2"/>
+                    </details>
+                    <details class="o_ems_path_fold o_ems_path_budget" name="figures" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <summary>Budget</summary>
+                        <div class="o_ems_path_figures mt-3">
                             <div><span>Granted</span><field name="grant_current"/></div>
                             <div><span>Committed</span><field name="committed_amount"/></div>
                             <div><span>Available</span><field name="available_amount" decoration-danger="available_amount &lt; 0"/></div>
@@ -145,32 +223,41 @@
                             <div><span>Paid</span><field name="paid_amount"/></div>
                             <div><span>Pending</span><field name="pending_amount"/></div>
                         </div>
-                        <details class="o_ems_path_how">
-                            <summary>How is it calculated?</summary>
-                            <ul class="text-muted mt-2">
-                                <li><strong>Granted</strong>: the grant awarded plus its amendments; the final grant once SEPIE recognises it.</li>
-                                <li><strong>Committed</strong>: the grants of the confirmed mobilities plus the other expenses.</li>
-                                <li><strong>Available</strong> = granted - committed. It is not the money received from SEPIE.</li>
-                                <li><strong>Forecast</strong>: the grants of the mobilities not confirmed yet. It commits nothing.</li>
-                                <li><strong>Paid</strong>: what the Secretary has transferred, minus what came back.</li>
-                                <li><strong>Pending</strong> = committed - paid: what is already requested plus what is not requested yet.</li>
-                            </ul>
-                            <group string="Budget" name="budget_detail">
-                                <group>
-                                    <field name="forecast_amount"/>
-                                    <field name="committed_amount"/>
-                                    <field name="other_expense_amount"/>
-                                    <field name="paid_amount"/>
-                                </group>
-                                <group>
-                                    <field name="pending_amount"/>
-                                    <field name="requested_amount"/>
-                                    <field name="unrequested_amount"/>
-                                    <field name="available_amount" class="fw-bold" decoration-danger="available_amount &lt; 0"/>
-                                </group>
+                    </details>
+                    <details class="o_ems_path_fold o_ems_path_how" name="how" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
+                        <summary>How is it calculated?</summary>
+                        <ul class="text-muted mt-2">
+                            <li><strong>Centre's part</strong> = grant - the partners' part. Without partners, the whole grant.</li>
+                            <li><strong>Available for grants</strong> = centre's part - grants and other expenses committed - the organisational support expected, or the support spent if it is more.</li>
+                            <li><strong>Support left</strong> = support generated - support spent. The completed mobilities generate it.</li>
+                            <li><strong>In the account</strong> = received from SEPIE - paid to the partners - paid (grants, invoices and expenses). An expense counts once the Secretary pays it.</li>
+                            <li>The payments to the partners are no expense: they are neither in <strong>Committed</strong> nor in <strong>Paid</strong>.</li>
+                            <li><strong>Granted</strong>: the grant awarded plus its amendments; the final grant once SEPIE recognises it.</li>
+                            <li><strong>Committed</strong>: the grants of the confirmed mobilities plus the other expenses.</li>
+                            <li><strong>Available</strong> = centre's part - committed. It is not the money received from SEPIE.</li>
+                            <li><strong>Forecast</strong>: the grants of the mobilities not confirmed yet. It commits nothing.</li>
+                            <li><strong>Paid</strong>: what the Secretary has transferred, minus what came back.</li>
+                            <li><strong>Pending</strong> = committed - paid: what is already requested plus what is not requested yet.</li>
+                        </ul>
+                        <group string="Budget" name="budget_detail">
+                            <group>
+                                <field name="partner_amount"/>
+                                <field name="centre_amount"/>
+                                <field name="grants_committed_amount"/>
+                                <field name="committed_amount"/>
+                                <field name="other_expense_amount"/>
+                                <field name="available_amount" class="fw-bold" decoration-danger="available_amount &lt; 0"/>
                             </group>
-                        </details>
-                    </div>
+                            <group>
+                                <field name="grants_paid_amount"/>
+                                <field name="paid_amount"/>
+                                <field name="pending_amount"/>
+                                <field name="requested_amount"/>
+                                <field name="unrequested_amount"/>
+                                <field name="partner_paid_amount"/>
+                            </group>
+                        </group>
+                    </details>
                 </div>
                 <page name="project" position="before">
                     <page string="Economy" name="economy"
@@ -211,6 +298,30 @@
                                 </field>
                             </group>
                         </group>
+                        <!-- Issue #1048: whose the grant is, and what each partner has been paid. -->
+                        <separator string="Partners"/>
+                        <field name="partner_share_ids" readonly="not can_manage_economy">
+                            <list editable="bottom">
+                                <field name="name" placeholder="e.g. the partner school"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="amount" sum="Total"/>
+                                <field name="paid_amount"/>
+                                <field name="pending_amount"/>
+                                <field name="date" optional="hide"/>
+                                <field name="attachment_ids" widget="ems_attachments"/>
+                            </list>
+                        </field>
+                        <field name="partner_payment_ids" readonly="1" invisible="not partner_payment_ids">
+                            <list>
+                                <field name="date"/>
+                                <field name="share_id"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="amount" sum="Total"/>
+                                <field name="state" widget="badge" decoration-warning="state == 'to_pay'" decoration-success="state == 'paid'"/>
+                                <field name="transfer_reference" optional="show"/>
+                                <button name="get_formview_action" type="object" title="Open the payment" icon="fa-folder-open-o"/>
+                            </list>
+                        </field>
                         <!-- Issue #784 (10.7): the economic documents are in the Documentation tab
                              (category 03 Finances), not repeated here. -->
                         <separator string="Organisational support"/>
@@ -232,13 +343,15 @@
                         </group>
                         <!-- Issue #784 (10.7): only for the projects EMS took over (before the 2026 call). -->
                         <group string="Figures from before EMS" name="legacy"
-                               invisible="not legacy_committed and not legacy_paid and not legacy_support_generated and call_year &gt;= 2026">
+                               invisible="not legacy_committed and not legacy_paid and not legacy_support_generated and not legacy_support_spent and not legacy_partner_paid and call_year &gt;= 2026">
                             <group>
                                 <field name="legacy_committed" readonly="not can_manage_economy"/>
                                 <field name="legacy_paid" readonly="not can_manage_economy"/>
+                                <field name="legacy_partner_paid" readonly="not can_manage_economy"/>
                             </group>
                             <group>
                                 <field name="legacy_support_generated" readonly="not can_manage_economy"/>
+                                <field name="legacy_support_spent" readonly="not can_manage_economy"/>
                             </group>
                         </group>
                     </page>
@@ -291,7 +404,7 @@
             <field name="name">ems.erasmus.expense.list</field>
             <field name="model">ems.erasmus.expense</field>
             <field name="arch" type="xml">
-                <list string="Project expenses" decoration-muted="state == 'cancelled'" duplicate="0">
+                <list class="o_ems_erasmus_list" string="Project expenses" decoration-muted="state == 'cancelled'" duplicate="0">
                     <header>
                         <button name="action_register_transfer" type="object" string="Register transfer"
                                 groups="ems.group_secretary,ems.group_academic_admin"/>
@@ -300,7 +413,7 @@
                     <field name="date"/>
                     <field name="project_id"/>
                     <field name="concept"/>
-                    <field name="category"/>
+                    <field name="category" optional="hide"/>
                     <!-- Issue #782 (11.5): one amount per row, the one that counts (it only differs from the
                          amount typed in once a paid expense is corrected, shown on the form). -->
                     <field name="supplier_id" optional="hide"/>
@@ -376,7 +489,10 @@
                         <div class="alert alert-info" role="alert" invisible="state == 'to_pay'">
                             Its figures change only through "Correct", which keeps the reason in its history.
                         </div>
-                        <div class="alert alert-warning" role="alert" invisible="not is_disproportionate">
+                        <div class="alert alert-warning" role="alert" invisible="not support_excess">
+                            This expense is <field name="support_excess" class="d-inline"/> above the organisational support left. You can save it anyway.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not is_disproportionate or support_excess">
                             This expense is more than what the project has left. Check its amount; if it was a mistake, cancel it saying why.
                         </div>
                         <div class="alert alert-warning" role="alert" invisible="not to_reconcile_amount">
@@ -387,12 +503,14 @@
                         </div>
                         <field name="can_manage" invisible="1"/>
                         <field name="is_disproportionate" invisible="1"/>
+                        <field name="project_closed" invisible="1"/>
                         <group>
                             <group>
-                                <field name="project_id" readonly="state != 'to_pay'" options="{'no_create': True}"/>
+                                <field name="project_id" readonly="state != 'to_pay'" options="{'no_create': True}"
+                                       context="{'show_support_left': category == 'organisational_support'}"/>
                                 <field name="concept" readonly="state != 'to_pay'"
                                        placeholder="e.g. Working meal with the host company"/>
-                                <field name="category" readonly="state != 'to_pay'"/>
+                                <field name="category" readonly="state != 'to_pay' or project_closed" force_save="1"/>
                                 <field name="date" readonly="state != 'to_pay'"/>
                                 <field name="currency_id" invisible="1"/>
                                 <field name="amount" readonly="state != 'to_pay'"/>
@@ -429,6 +547,108 @@
             </field>
         </record>
 
+        <!-- Issue #1048: "Add an expense", a project's only yellow button: what it is, how much and its invoice. -->
+        <record id="view_erasmus_expense_quick_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.expense.quick.form</field>
+            <field name="model">ems.erasmus.expense</field>
+            <field name="priority">30</field>
+            <field name="arch" type="xml">
+                <form string="Add an expense" class="o_ems_money_dialog">
+                    <p class="text-muted">Organisational support. The Secretary gets a task to pay it.</p>
+                    <field name="category" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <field name="project_id" options="{'no_create': True, 'no_open': True}" context="{'show_support_left': True}"/>
+                        <field name="concept" placeholder="e.g. Material for the fair"/>
+                        <field name="amount"/>
+                        <field name="date"/>
+                        <field name="attachment_ids" widget="ems_attachments"/>
+                    </group>
+                    <div class="alert alert-warning" role="status" invisible="not support_excess">
+                        This expense is <field name="support_excess" class="d-inline"/> above the organisational support left. You can save it anyway.
+                    </div>
+                    <details>
+                        <summary>Supplier and notes</summary>
+                        <group>
+                            <field name="supplier_id"/>
+                            <field name="notes"/>
+                        </group>
+                    </details>
+                    <footer>
+                        <button string="Save" special="save" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- A payment to a partner: the Secretary's task opens it; the team asks for it from the project. -->
+        <record id="view_erasmus_partner_payment_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.partner.payment.form</field>
+            <field name="model">ems.erasmus.partner.payment</field>
+            <field name="arch" type="xml">
+                <form string="Payment to a partner" duplicate="0">
+                    <header>
+                        <div name="ems_actions" string="Actions">
+                            <button name="action_register_transfer" type="object" string="Register transfer"
+                                    class="btn-primary" invisible="state != 'to_pay' or not id"
+                                    groups="ems.group_secretary,ems.group_academic_admin"/>
+                            <button name="action_mark_unpaid" type="object" string="Undo the transfer"
+                                    invisible="state != 'paid'" groups="ems.group_secretary,ems.group_academic_admin"/>
+                        </div>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title"><h1><field name="display_name" readonly="1"/></h1></div>
+                        <div class="alert alert-warning" role="status" invisible="not is_above_share">
+                            This payment is more than what is left of the partner's part. You can save it anyway.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="project_id"/>
+                                <field name="share_id" readonly="state != 'to_pay'" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="date" readonly="state != 'to_pay'"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="amount" readonly="state != 'to_pay'"/>
+                            </group>
+                            <group>
+                                <field name="paid_date" invisible="state != 'paid'"/>
+                                <field name="paid_by_id" invisible="state != 'paid'"/>
+                                <field name="transfer_reference" invisible="not transfer_reference"/>
+                                <field name="receipt_ids" widget="ems_attachments" invisible="not receipt_ids"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_partner_payment_quick_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.partner.payment.quick.form</field>
+            <field name="model">ems.erasmus.partner.payment</field>
+            <field name="priority">30</field>
+            <field name="arch" type="xml">
+                <form string="Add a payment" class="o_ems_money_dialog">
+                    <p class="text-muted">The Secretary gets a task to transfer it. It is no expense of the project.</p>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <field name="share_id" options="{'no_create': True, 'no_open': True}"
+                               domain="[('project_id', '=', context.get('payment_project_id'))]"/>
+                        <field name="amount"/>
+                        <field name="date"/>
+                    </group>
+                    <div class="alert alert-warning" role="status" invisible="not is_above_share">
+                        This payment is more than what is left of the partner's part. You can save it anyway.
+                    </div>
+                    <footer>
+                        <button string="Save" special="save" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
         <record id="action_erasmus_expense" model="ir.actions.act_window">
             <field name="name">Project expenses</field>
             <field name="res_model">ems.erasmus.expense</field>
@@ -450,7 +670,8 @@
                             <field name="expense_id" readonly="1"/>
                             <field name="project_id" options="{'no_create': True}"/>
                             <field name="concept"/>
-                            <field name="category"/>
+                            <field name="project_closed" invisible="1"/>
+                            <field name="category" readonly="project_closed" force_save="1"/>
                         </group>
                         <group>
                             <field name="date"/>
@@ -671,6 +892,14 @@
                             <field name="state" column_invisible="1"/>
                         </list>
                     </field>
+                    <field name="partner_payment_ids" readonly="1" invisible="not partner_payment_ids">
+                        <list>
+                            <field name="share_id"/>
+                            <field name="project_id"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
                 </field>
             </field>
         </record>
@@ -685,6 +914,14 @@
                         <list>
                             <field name="name"/>
                             <field name="concept"/>
+                            <field name="amount"/>
+                            <field name="paid_date"/>
+                        </list>
+                    </field>
+                    <field name="partner_payment_ids" readonly="1" invisible="not partner_payment_ids">
+                        <list>
+                            <field name="share_id"/>
+                            <field name="currency_id" column_invisible="1"/>
                             <field name="amount"/>
                             <field name="paid_date"/>
                         </list>

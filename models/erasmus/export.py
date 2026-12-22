@@ -230,14 +230,33 @@ class EmsErasmusExport(models.Model):
                     self.env['ems.erasmus.group.mobility'].sudo().with_context(active_test=False).search([
                         ('project_id', '=', project.id)]) - self._ems_project_group_mobilities(project)
                     - cancelled_groups]
-        invoice_files = self._ems_field_attachments(project.invoice_ids, 'document')
-        for invoice in project.invoice_ids:
+        # The participants' invoices too, with or without a project of their own (issue #1047).
+        invoices = project.with_context(active_test=False)._ems_invoices()
+        invoice_files = self._ems_field_attachments(invoices, 'document')
+        for invoice in invoices:
             document = invoice_files.get(invoice.id) or self.env['ir.attachment']
             folder = f"03_Economia/{safe_name(_('Invoices'))}/{safe_name(invoice.name)}"
             for entry in self._ems_files(folder, document | invoice.receipt_ids, versions=False,
                                          names={document.id: invoice.document_filename}):
                 entries.append({**entry, 'category': '03_Economia', 'document': invoice.name, 'status': _("Complete")})
+        for expense in project.expense_ids:
+            entries += self._ems_expense_entries(expense)
+        for share in project.partner_share_ids:
+            files = self._ems_files(f"03_Economia/{safe_name(_('Partners'))}/{safe_name(share.name)}",
+                                    share.attachment_ids | share.payment_ids.receipt_ids, versions=False)
+            entries += [{**entry, 'category': '03_Economia', 'document': share.name, 'status': _("Complete")}
+                        for entry in files] or [self._ems_pending('03_Economia', share.name, _("No file"))]
         return entries
+
+    def _ems_expense_entries(self, expense):
+        """An expense's invoice or receipt and its transfer receipts, or the index line that says it has
+        none; a cancelled one is kept and marked as such (issue #1047)."""
+        document = f"{expense.name} {expense.concept}"
+        files = self._ems_files(f"03_Economia/{safe_name(_('Expenses'))}/{safe_name(document)}",
+                                expense.attachment_ids | expense.receipt_ids, versions=False)
+        entries = [{**entry, 'category': '03_Economia', 'document': document, 'status': _("Complete")}
+                   for entry in files] or [self._ems_pending('03_Economia', document, _("No file"))]
+        return self._ems_cancelled(expense, entries) if expense.state == 'cancelled' else entries
 
     @api.model
     def _ems_project_mobilities(self, project):

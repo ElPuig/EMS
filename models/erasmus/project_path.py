@@ -41,11 +41,15 @@ class EmsErasmusProject(models.Model):
     def _compute_path_banner(self):
         kinds = dict(self._fields['kind']._description_selection(self.env))
         for project in self:
-            dates = project.date_start and project.date_end and "%s – %s" % (
-                format_date(self.env, project.date_start), format_date(self.env, project.date_end))
+            dates = project._ems_date_range(project.date_start, project.date_end)
             closed = project.closed_date and _("Closed on %s", format_date(self.env, project.closed_date))
             project.path_eyebrow = kinds.get(project.kind)
             project.path_subtitle = " · ".join(filter(None, [project.name, dates, closed]))
+
+    @api.depends('active', 'closed_date')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.closed_date or not record.active else 'active'
 
     @api.depends_context('uid', 'lang')
     def _compute_path_rows_html(self):
@@ -90,7 +94,7 @@ class EmsErasmusProject(models.Model):
     def _ems_transfers(self):
         """What the Secretary pays of the project: (its records, the ones requested and not paid)."""
         self.ensure_one()
-        records = [self.payment_ids, self._ems_invoices(), self.expense_ids]
+        records = [self.payment_ids, self._ems_invoices(), self.expense_ids, self.partner_payment_ids]
         return records, [group.filtered(lambda record: record.state == 'to_pay') for group in records]
 
     def _ems_typed_documents(self, document_type):
@@ -161,6 +165,11 @@ class EmsErasmusProject(models.Model):
         add('close', 'closure', _("Close the project"), bool(self.closed_date),
             _("Everything is done: closing archives the project, read-only and ready for an audit."),
             action='action_close')
+        if self.closed_date:
+            # Its support is still spent (issue #1048): an expense to transfer does not open its path again.
+            for step in steps:
+                if step['state'] == 'pending' and not step['optional']:
+                    step.update(state='done', count_text=None)
         return steps
 
     # --- the steps' buttons -------------------------------------------------------------------
@@ -278,8 +287,7 @@ class EmsErasmusProject(models.Model):
         if key == 'invoices':
             return project._ems_invoices().filtered(lambda invoice: invoice.state == 'to_review').activity_ids
         if key == 'transfers':
-            payments, invoices, expenses = project._ems_transfers()[1]
-            return payments.activity_ids | invoices.activity_ids | expenses.activity_ids
+            return self.env['mail.activity'].union(*(records.activity_ids for records in project._ems_transfers()[1]))
         return super()._ems_step_activities(key)
 
     def _ems_sync_path_tasks(self):
@@ -348,13 +356,41 @@ class EmsErasmusProjectDocument(models.Model):
 
 
 class EmsErasmusExpense(models.Model):
+    """Issue #1048: the support a project generated stays with the centre and is spent for years, so its
+    expenses are registered, paid, corrected and cancelled on a closed project too. None is deleted, nor
+    becomes another kind of expense."""
     _name = 'ems.erasmus.expense'
     _inherit = ['ems.erasmus.closed.guard', 'ems.erasmus.expense', 'ems.erasmus.step.source']
+
+    def _ems_guarded_projects(self):
+        return self.sudo().filtered(lambda expense: expense.category != 'organisational_support').project_id
+
+    def write(self, vals):
+        if vals.get('category', 'organisational_support') != 'organisational_support':
+            self.sudo().project_id._ems_check_not_closed()
+        return super().write(vals)
+
+    def unlink(self):
+        self.sudo().project_id._ems_check_not_closed()
+        return super().unlink()
 
 
 class EmsErasmusExpenseReconciliation(models.Model):
     _name = 'ems.erasmus.expense.reconciliation'
     _inherit = ['ems.erasmus.closed.guard', 'ems.erasmus.expense.reconciliation', 'ems.erasmus.step.source']
+
+    def _ems_guarded_projects(self):
+        return self.sudo().expense_id._ems_guarded_projects()
+
+
+class EmsErasmusPartnerShare(models.Model):
+    _name = 'ems.erasmus.partner.share'
+    _inherit = ['ems.erasmus.closed.guard', 'ems.erasmus.partner.share', 'ems.erasmus.step.source']
+
+
+class EmsErasmusPartnerPayment(models.Model):
+    _name = 'ems.erasmus.partner.payment'
+    _inherit = ['ems.erasmus.closed.guard', 'ems.erasmus.partner.payment', 'ems.erasmus.step.source']
 
 
 class EmsErasmusPayment(models.Model):
@@ -443,6 +479,7 @@ class EmsErasmusProjectBalanceWizard(models.TransientModel):
     balance = fields.Monetary(string="Balance", compute='_compute_balance',
                               help="The final grant minus what SEPIE has already transferred: below zero, the centre "
                                    "gives it back.")
+    review_partners = fields.Boolean(string="Review the partners' part", compute='_compute_review_partners')
     date = fields.Date(string="Date", required=True,
                        default=lambda self: self.env['ems.datetime_utils'].get_local_today(),
                        help="The documents are kept from this date on.")
@@ -451,6 +488,13 @@ class EmsErasmusProjectBalanceWizard(models.TransientModel):
     def _compute_balance(self):
         for wizard in self:
             wizard.balance = wizard.final_grant - wizard.received_amount
+
+    @api.depends('final_grant', 'project_id')
+    def _compute_review_partners(self):
+        """Issue #1048: SEPIE recognises less than it granted, and part of the grant is somebody else's."""
+        for wizard in self:
+            wizard.review_partners = bool(wizard.project_id.partner_share_ids) \
+                and wizard.currency_id.compare_amounts(wizard.final_grant, wizard.project_id.grant_current) < 0
 
     def action_confirm(self):
         self.ensure_one()

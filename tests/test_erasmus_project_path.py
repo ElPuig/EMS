@@ -373,7 +373,7 @@ class TestErasmusProjectPath(ErasmusProjectPathCase):
                 getattr(self.vet.with_user(self.secretary_user), action)()
 
     def test_a_closed_project_is_archived_and_read_only(self):
-        expense = self._expense(self.vet, 100)
+        expense = self._expense(self.vet, 100, category='other')
         self._pay(expense, self.secretary_user)
         first, _second = self._preparing()
         first.write({'project_id': self.vet.id, 'grant_amount': 500})
@@ -389,7 +389,7 @@ class TestErasmusProjectPath(ErasmusProjectPathCase):
         refused = [
             lambda: team.write({'budget': 1}), lambda: team.write({'active': True}), lambda: team.unlink(),
             lambda: team.with_context(ems_reopen=True).write({'closed_date': False}),
-            lambda: self._expense(self.vet, 5, user=self.erasmus_user), lambda: self._add_document('agreement'),
+            lambda: self._expense(self.vet, 5, user=self.erasmus_user, category='other'), lambda: self._add_document('agreement'),
             lambda: self.env['ems.erasmus.project.income'].with_user(self.erasmus_user).create(
                 {'project_id': self.vet.id, 'amount': 5}),
             lambda: self.vet.document_ids[0].with_user(self.erasmus_user).write({'name': 'Other'}),
@@ -397,7 +397,7 @@ class TestErasmusProjectPath(ErasmusProjectPathCase):
             lambda: self._wizard(expense.with_user(self.erasmus_user).action_correct(), self.erasmus_user, reason='x', amount=5),
             lambda: first.with_user(self.erasmus_user).write({'grant_amount': 9}),
             lambda: self._invoice(first, 5),
-            lambda: self._expense(self.hed, 5).write({'project_id': self.vet.id}),
+            lambda: self._expense(self.hed, 5, category='other').write({'project_id': self.vet.id}),
         ]
         for number, refuse in enumerate(refused):
             with self.subTest(number=number), self.assertRaises(UserError):
@@ -447,6 +447,12 @@ class TestErasmusProjectPath(ErasmusProjectPathCase):
 class TestErasmusProjectPathTour(HttpCase, ErasmusProjectPathCase):
     """Issue #1017 - the Erasmus team goes from the grant to the agreement, reviews an invoice and
     reconciles an expense; the Secretary only reads the path."""
+
+    def test_the_figures_fit_a_phone(self):
+        self.browser_size = '375x812'
+        self.vet.budget = 234567.89
+        self.start_tour(f'/odoo/action-ems.action_erasmus_project/{self.vet.id}', 'ems_erasmus_project_path_phone',
+                        login=self.erasmus_user.login)
 
     def test_team_and_secretary(self):
         self.vet.budget = 0

@@ -11,6 +11,11 @@ registry.category("web_tour.tours").add("ems_erasmus_default_data_call", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_renderer .o_data_row td[name='name']:contains('Test default data tour call')",
             content: "Open the call from the list",
             run: "click",

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Issue #1044: an indicator's evolution (static/src/js/backend/target_line_field.js). -->
+    <t t-name="ems.TargetLineField">
+        <t t-if="data.points.length">
+            <div class="o_ems_target_line_canvas">
+                <canvas t-ref="canvas" role="img" t-att-aria-label="description"/>
+            </div>
+            <div class="o_ems_target_line_legend"><i aria-hidden="true"/> <t t-esc="data.target_label"/></div>
+        </t>
+        <p t-else="" class="text-muted">No data yet.</p>
+    </t>
+
+</templates>

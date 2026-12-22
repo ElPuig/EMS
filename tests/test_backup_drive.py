@@ -4,7 +4,7 @@ import tempfile
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.ems.models.shared.google_workspace_mixin import HttpError
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
 from .common import create_role_user
@@ -14,7 +14,7 @@ FOLDER = 'https://drive.google.com/drive/folders/18CzLabbkkD6vkAOkhDAuu1jZiFCNC-
 
 @tagged('post_install', '-at_install')
 class TestBackupDrive(TransactionCase):
-    """Issue #962: deploy.sh uploads the pre-deploy backup to a Drive folder."""
+    """Issues #962 and #1050: the Drive side of the backups (upload, list, download, bin, test)."""
 
     def setUp(self):
         super().setUp()
@@ -28,10 +28,10 @@ class TestBackupDrive(TransactionCase):
         self.env.company.write({
             'google_ws_enabled': enabled, 'google_ws_dry_run': dry_run, 'backup_drive_folder_url': folder})
 
-    def _service(self, old_files=()):
+    def _service(self, listing=()):
         files = MagicMock()
         files.create.return_value.next_chunk.side_effect = [(MagicMock(), None), (None, {'id': 'NEW'})]
-        files.list.return_value.execute.return_value = {'files': list(old_files)}
+        files.list.return_value.execute.return_value = {'files': list(listing)}
         service = MagicMock()
         service.files.return_value = files
         patcher = patch.object(type(self.mixin), '_gw_get_drive_service', return_value=service)
@@ -42,37 +42,50 @@ class TestBackupDrive(TransactionCase):
     def test_backup_goes_to_the_folder_in_chunks(self):
         self._setup()
         files = self._service()
-        self.assertEqual(self.mixin._gw_upload_backup(self.path), 'NEW')
+        self.assertEqual(self.mixin._gw_backup_upload(self.path), 'NEW')
         body = files.create.call_args.kwargs['body']
         self.assertEqual(body['name'], os.path.basename(self.path))
         self.assertEqual(body['parents'], ['18CzLabbkkD6vkAOkhDAuu1jZiFCNC-0z'])
         self.assertTrue(files.create.call_args.kwargs['media_body'].resumable())
         self.assertEqual(files.create.return_value.next_chunk.call_count, 2)
 
-    def test_nothing_is_uploaded_when_not_configured(self):
+    def test_nothing_is_done_when_not_configured(self):
         for kwargs in ({'folder': False}, {'enabled': False}, {'dry_run': True}):
             self._setup(**kwargs)
             files = self._service()
-            self.assertFalse(self.mixin._gw_upload_backup(self.path))
+            with self.assertRaises(UserError):
+                self.mixin._gw_backup_upload(self.path)
             files.create.assert_not_called()
 
-    def test_only_old_backups_are_sent_to_the_bin(self):
+    def test_the_list_only_has_backups_named_like_one(self):
         self._setup()
-        files = self._service(old_files=[
-            {'id': 'OLD', 'name': 'ems_v18.0.0.50.0_2026-10-01_10-00-00.zip'},
-            {'id': 'OTHER', 'name': 'ems_notes.txt'}])
-        self.mixin._gw_upload_backup(self.path)
-        query = files.list.call_args.kwargs['q']
-        self.assertIn("createdTime <", query)
-        self.assertIn("trashed=false", query)
-        files.update.assert_called_once_with(fileId='OLD', body={'trashed': True}, supportsAllDrives=True)
+        self._service(listing=[
+            {'id': 'A', 'name': 'ems_v18.0.0.50.0_2026-10-01_10-00-00.zip.gpg', 'size': '42',
+             'createdTime': '2026-10-01T10:00:05.123Z'},
+            {'id': 'B', 'name': 'ems_notes.txt', 'size': '1', 'createdTime': '2026-10-01T10:00:05.123Z'}])
+        found = self.mixin._gw_backup_list()
+        self.assertEqual([(item['id'], item['size']) for item in found], [('A', 42)])
+        self.assertEqual(found[0]['created'].year, 2026)
 
-    def test_a_failed_cleanup_does_not_fail_the_upload(self):
+    def test_trash_sends_the_file_to_the_bin(self):
         self._setup()
         files = self._service()
-        files.list.return_value.execute.side_effect = HttpError(MagicMock(status=500), b'')
-        with self.assertLogs('odoo.addons.ems.models.shared.google_workspace_mixin', 'WARNING'):
-            self.assertEqual(self.mixin._gw_upload_backup(self.path), 'NEW')
+        self.mixin._gw_backup_trash('OLD')
+        files.update.assert_called_once_with(fileId='OLD', body={'trashed': True}, supportsAllDrives=True)
+
+    def test_the_test_uploads_finds_and_deletes_a_probe(self):
+        self._setup()
+        files = self._service()
+        self.assertTrue(self.mixin._gw_backup_test())
+        files.get.assert_called_once()
+        files.delete.assert_called_once_with(fileId='NEW', supportsAllDrives=True)
+
+    def test_the_test_says_why_drive_refused(self):
+        self._setup()
+        files = self._service()
+        files.create.return_value.next_chunk.side_effect = HttpError(MagicMock(status=403), b'no access')
+        with self.assertRaises(UserError):
+            self.mixin._gw_backup_test()
 
     def test_only_the_administrator_sees_the_backups_folder(self):
         self._setup()

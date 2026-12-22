@@ -103,6 +103,14 @@ class EmsErasmusInterview(models.Model):
         task is coming, not to do; without a date yet, it is coming with no date."""
         return {interview.id: interview.interview_date or False for interview in self}
 
+    @api.model
+    def _ems_pending_title(self, count, person=False):
+        if not person:
+            return _("Score interviews: %s", count)
+        if count == 1:
+            return _("Waiting for %s: 1 interview", person)
+        return _("Waiting for %(person)s: %(count)s interviews", person=person, count=count)
+
     def action_submit_next(self):
         """Submit and open the next interview this evaluator still has to score."""
         self.ensure_one()

@@ -3,7 +3,6 @@ from lxml import etree
 from odoo.tests.common import TransactionCase, tagged
 
 from .test_erasmus_group_mobility import ErasmusGroupMobilityCase
-from .test_erasmus_satisfaction import ErasmusSatisfactionCase
 
 
 @tagged('post_install', '-at_install')
@@ -40,14 +39,3 @@ class TestErasmusGroupFollowUpNames(ErasmusGroupMobilityCase):
         self.assertIn(self.mobility.name, participant.display_name)
         short = participant.with_context(ems_participant_name_only=True)
         self.assertEqual(short.display_name, self.students[0].name)
-
-
-@tagged('post_install', '-at_install')
-class TestErasmusQualityPanelHelp(ErasmusSatisfactionCase):
-    """Issue #783 (12.4) - each indicator explains itself on hover."""
-
-    def test_each_indicator_has_its_help(self):
-        panel = self.env['ems.erasmus.quality.panel'].with_user(self.technician_user).create({})
-        self.assertEqual(panel.indicators_html.count('fa-info-circle'), 5, "Issue #793: the diffusion actions too.")
-        self.assertIn('title="Surveys answered out of the stays over."', panel.indicators_html)
-

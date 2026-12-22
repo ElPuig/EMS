@@ -58,7 +58,7 @@ En obrir una mobilitat, a dalt hi ha la franja blava amb el participant, el lloc
 - **Ara toca** és l'únic pas que cal fer ara: diu què falta, qui ho ha de fer, la data límit i, si és cosa vostra, el **botó** per fer-ho. A sota només hi ha els camps que aquest pas necessita. Si el pas és d'una altra persona, la targeta diu a qui s'espera i no hi ha botó.
 - **Com funciona aquest pas** obre aquest manual al pas corresponent.
 - **Tots els passos**, **Expedient** (les pestanyes amb totes les dades) i **Resum de la mobilitat** estan plegats a sota: feu-hi clic per obrir-los.
-- Les altres accions són al desplegable **Accions**. Els passos que són vostres també surten a [Pendent](pending.md).
+- Les altres accions són al desplegable **Accions**. Els passos que són vostres també surten a [Inici](pending.md).
 
 | Pas | Qui el fa | Què cal fer |
 |---|---|---|
@@ -134,7 +134,7 @@ Un cop acabada l'estada (fase *Tornada*), feu clic a **Accions > Tanca la mobili
 
 Per cancel·lar una mobilitat (per exemple, no s'han lliurat a temps els documents de viatge), feu clic a **Accions > Cancel·la la mobilitat**: una finestra us demana el motiu. Un cop cancel·lada, el motiu surt a dalt de la fitxa. La sol·licitud queda com a renúncia i la plaça queda lliure. Es pot cancel·lar fins que s'acaba l'estada. El participant també pot renunciar des del portal, però només fins que comença l'estada.
 
-**Si el participant ha de retornar diners** (ha cobrat més del que li toca, o la mobilitat s'ha cancel·lat després de la bestreta), el camí mostra el pas **Devolució** amb el que deu. Cada vegada que arribi una part, **Registra una devolució** i escriviu-ne l'import: l'EMS descompta el que falta i ho deixa escrit a l'historial. Una mobilitat cancel·lada amb diners pendents continua a **Pendent** fins que es retornen.
+**Si el participant ha de retornar diners** (ha cobrat més del que li toca, o la mobilitat s'ha cancel·lat després de la bestreta), el camí mostra el pas **Devolució** amb el que deu. Cada vegada que arribi una part, **Registra una devolució** i escriviu-ne l'import: l'EMS descompta el que falta i ho deixa escrit a l'historial. Una mobilitat cancel·lada amb diners pendents continua a **Inici** fins que es retornen.
 
 > **Persones titulades:** un alumne que es titula i fa la mobilitat a l'estiu manté l'accés al portal després del canvi de curs, fins que la mobilitat es tanca o es cancel·la. Llavors l'EMS li treu l'accés, tal com hauria fet el canvi de curs.
 

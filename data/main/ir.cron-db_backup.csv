@@ -1,0 +1,4 @@
+"id","name","model_id/id","user_id/id","state","code","interval_number","interval_type"
+"ems.ir_cron_db_backup_outbox","EMS: Upload the backups waiting for Drive","ems.model_ems_db_backup","base.user_root","code","model._cron_retry_outbox()","1","hours"
+"ems.ir_cron_db_backup_rotate","EMS: Rotate the backups","ems.model_ems_db_backup","base.user_root","code","model._cron_rotate()","1","days"
+"ems.ir_cron_db_backup_test_drive","EMS: Test the Drive backups folder","ems.model_ems_db_backup","base.user_root","code","model._cron_test_drive()","1","days"

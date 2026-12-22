@@ -87,6 +87,20 @@ class TestErasmusEconomy(ErasmusEconomyMixin, ErasmusGrantCase):
             form.support_adjustment_reason = 'Agreement annex'
         self.assertEqual((self.project.grant_current, self.project.received_amount), (10300, 1000))
 
+    def test_the_grant_is_typed_with_stays_that_start_the_same_day(self):
+        """Issue #1047: the form's records have no real id while editing, and the support's lines of two
+        stays starting the same day (or with no dates) could not be sorted: the grant went back to 0."""
+        first, second = self._committed_mobility()
+        second.project_id = self.project
+        self._rates(self.project, (1, 1, 350), (2, 0, 200))
+        for start, end in ((date(2027, 6, 1), date(2027, 6, 30)), (False, False)):
+            (first | second).write({'date_start': start, 'date_end': end})
+            with self.subTest(start=start), Form(self.project.with_user(self.erasmus_user)) as form:
+                form.budget += 2000
+        self.assertEqual(self.project.grant_current, 14000)
+        (first | second).write({'date_start': date(2027, 6, 1), 'date_end': date(2027, 6, 30)})
+        self.assertEqual([line['forecast'] for line in self.project._ems_support_lines()], [350, 200])
+
     def test_files_uploaded_with_a_new_record_follow_its_access(self):
         """Review 2026-11-05 (B1): a file uploaded in a form before saving has no res_id, and Odoo
         only lets its uploader read it: the team and the Director could not open the expense nor

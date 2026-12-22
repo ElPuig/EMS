@@ -51,6 +51,10 @@ registry.category("web_tour.tours").add("ems_erasmus_file_viewer", {
             content: "Its viewer has neither Download nor Print",
         },
         {
+            trigger: ".o-FileViewer :iframe .pdfViewer .page",
+            content: "The file is on screen: opening it is noted when the browser asks for it",
+        },
+        {
             trigger: ".o-FileViewer",
             content: "Close the viewer",
             run: "press Escape",

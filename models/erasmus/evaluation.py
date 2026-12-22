@@ -138,7 +138,8 @@ class EmsErasmusEvaluation(models.AbstractModel):
         """The due date and text of the evaluator's task, in the evaluator's language."""
         self.ensure_one()
         evaluation = self.with_context(lang=self.evaluator_id.lang or self.env.lang)
-        return {'date_deadline': evaluation._ems_activity_date(), 'summary': evaluation._ems_activity_summary()}
+        return {'date_deadline': evaluation._ems_activity_date(), 'summary': evaluation._ems_activity_summary(),
+                'ems_undated': not evaluation._ems_activity_deadline()}
 
     def _ems_refresh_activities(self):
         """The open tasks of these evaluations follow a change of date or place. Only the ones EMS
@@ -159,6 +160,12 @@ class EmsErasmusEvaluation(models.AbstractModel):
         return self.application_id.call_id.interview_deadline
 
     def _ems_activity_summary(self):
+        raise NotImplementedError()
+
+    @api.model
+    def _ems_pending_title(self, count, person=False):
+        """"Pendent" (issue #1054): the name of the row with `count` evaluations left in a call, one's
+        own or, with `person`, those of whoever the team waits for."""
         raise NotImplementedError()
 
     def _ems_can_manage(self):

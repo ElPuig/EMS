@@ -68725,3 +68725,17 @@ msgstr "Enviada al alumno/a y la familia"
 #: code:addons/ems/models/attendance/attendance_issue.py:0
 msgid "Only the system records whether a notification was sent."
 msgstr "Solo el sistema registra si se ha enviado una notificación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "The task will reach %(count)s people"
+msgstr "La tarea llegará a %(count)s personas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "Everybody holding the post \"%(post)s\" gets the task \"Carry out the agreement\". If only some of them have to carry it out, leave the post empty and choose them in Responsible people."
+msgstr "Todas las personas que ocupan el cargo \"%(post)s\" reciben la tarea \"Llevar a cabo el acuerdo\". Si solo deben llevarlo a cabo algunas de ellas, deja el cargo vacío y elígelas en Personas responsables."

@@ -181,6 +181,22 @@ registry.category("web_tour.tours").add("ems_minute_write", {
             run: "edit Buy the materials for the workshop",
         },
         {
+            // Issue #1055: a post held by several people gives each of them the task.
+            trigger: ".o_field_widget[name='agreement_ids'] .o_ems_record_card_cell[data-name='responsible_role_id'] input",
+            content: "Choose a post held by several people",
+            run: "edit 0000 Tour Shared Post",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('0000 Tour Shared Post')",
+            content: "Pick the post",
+            run: "click",
+        },
+        {
+            trigger: ".modal:contains('0000 Tour Shared Post') .modal-footer .btn-primary",
+            content: "EMS warns that every holder of the post gets the task",
+            run: "click",
+        },
+        {
             trigger: ".o_field_widget[name='agreement_ids'] .o_ems_record_card_cell[data-name='is_closed_in_minute'] input[type='checkbox']",
             content: "A decision nobody has to carry out is done in the same meeting",
             run: "click",

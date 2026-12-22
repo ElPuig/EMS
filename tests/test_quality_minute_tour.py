@@ -29,6 +29,12 @@ class TestQualityMinuteTour(HttpCase):
         cls.department.manager_id = employee
 
     def test_write_a_minute_tour(self):
+        holders = self.env['hr.employee.public']
+        for key in ('one', 'two'):
+            user = create_role_user(self, 'teacher', f'minute.post.{key}@example.com', name=f'Post Tour {key.title()}')
+            holders |= self.env['hr.employee.public'].browse(create_role_employee(self, user).id)
+        self.env['ems.role'].create({'name': '0000 Tour Shared Post', 'employee_type': 'teacher', 'unipersonal': False,
+                                     'employee_ids': [(6, 0, holders.ids)]})
         self.start_tour("/odoo", "ems_minute_write", login="minute.tour@example.com")
         minute = self.env['ems.minute'].search([('department_id', '=', self.department.id)])
         self.assertEqual(minute.annex_attachment_ids.mapped('name'), ['Budget 2026.pdf'])

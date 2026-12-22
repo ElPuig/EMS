@@ -86,10 +86,8 @@ class TestErasmusCards(ErasmusCardsMixin, TransactionCase):
                 with self.subTest(role=role, action=xmlid):
                     self._open(user, xmlid)
 
-    def test_the_card_says_the_same_as_the_form(self):
-        call = self.call.with_user(self.technician).with_context(lang='en_US')
-        self.assertIn(call.step_label, str(call.steps_card_html))
-        self.assertEqual(str(call.steps_card_html).count("data-block="), 6)
+    def test_the_card_of_a_draft_call(self):
+        # A published call's card against its form and row: test_erasmus_inici.
         draft = self.draft.with_user(self.technician)
         self.assertIn('o_ems_card_title', str(draft.steps_card_html))
         self.assertNotIn("<div class='o_ems_card_muted'></div>", str(draft.steps_card_html))

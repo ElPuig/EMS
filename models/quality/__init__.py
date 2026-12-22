@@ -12,6 +12,7 @@ from . import action
 from . import followup
 from . import origin
 from . import issue
+from . import issue_import
 from . import minute_type
 from . import minute
 from . import minute_line

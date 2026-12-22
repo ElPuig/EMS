@@ -16,6 +16,14 @@
 - New field *Responsible workgroups* on agreements and actions (form, list, the minute's agreement cards and its PDF). The current members of the workgroup are responsible people: they read it, write its follow-up, get its task and follow it; whoever joins or leaves the workgroup later gains or loses the task of its open agreements.
 - The management team, "Equip directiu", seeded as a workgroup in `data/custom/ems.workgroup.csv`, for the historical import and for agreements of other scopes it answers for.
 
+## Importing the historical quality registries:
+
+- Wizard *Import the registries* on Quality > Records (quality coordination only): reads the .xlsx exports of 08.01 Riscos, 08.02 Oportunitats, observacions i planificació de canvis and 08.03 No Conformitats, lists every responsible as written (mapped on its own when it names a post or a workgroup, otherwise chosen by coordination) and imports every record with its evolution and actions.
+- Links kept as they are (hyperlinks included), controlled documents cited by code linked, origins mapped through the catalogue and their legacy spellings, course from the entry date, duplicate evolution entries kept once.
+- Quiet and idempotent: open actions give their task but nobody gets a notice; a record already imported is left untouched, so it can be run again. The summary lists what to check (ratings outside the scale, entries without a date, change plans citing another record).
+- Rehearsed on this dev database with the centre's three registries: 253 records (35 risks, 27 nonconformities, 163 improvements, 11 observations, 17 change plans), 16 responsibles to choose by hand, 3 entries to check.
+- Quality coordination may now read posts and workgroups (needed to choose a responsible when it holds no teaching role).
+
 # Changes
 
 ## Meetings > Agreements lists meeting agreements only:

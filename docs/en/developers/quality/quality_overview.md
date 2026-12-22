@@ -656,6 +656,44 @@ responsible people of a record's actions read the record and write its evolution
 of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
 the records are reached from their record, from *Quality > Actions and agreements* and from their task.
 
+### Importing the historical registries (`ems.quality.issue.import`)
+
+A transient wizard, for quality coordination only (ACL `group_quality_admin`), bound to the *Records* list
+(list only: it imports whole registries, nothing about the record a form would show). It reads the `.xlsx`
+exports of 08.01 Riscos, 08.02 Oportunitats, observacions i planificació de canvis and 08.03 No Conformitats,
+one or several at once, without changing them.
+
+```mermaid
+flowchart LR
+    U[Upload the xlsx] --> A[action_analyse]
+    A --> R[Review: one line per responsible as written]
+    R -->|every line confirmed| I[action_import]
+    I --> D[Summary: counts, skipped, change plans citing a record, what to check]
+```
+
+- **Reading.** One tab per process (`PE1` to `PS2`), the header row is the one whose first cell reads `ID`,
+  columns are found by their normalised header (several blocks share a header: *Data*, *Responsable*...), a
+  hidden helper column (`[OCULTAR]` + name) by its last line. The registry is told apart by a header only it has
+  (`Prob.`, `Tipus`, `Anàlisi de la causa`). Cells reading `N/A` or `-` are empty.
+- **Responsibles.** Every responsible as written is listed with how many actions it covers. When every part of
+  it (split on commas, *i*, *y* and line breaks) is a workgroup or a post by its name, with at most one post, it
+  is mapped and confirmed on its own; the rest wait for coordination to choose a post, workgroups or people, or
+  to confirm it empty. Nothing is imported until every line is confirmed. The text as written stays on the
+  action (`legacy_responsible`).
+- **Records.** Type from the registry (and 08.02's *Tipus*), dates, rating (outside the scale: imported unrated,
+  reported), origin through the catalogue or a known legacy spelling (`legacy_origin` keeps it as written),
+  process from the tab, course from the entry date (September to August), the *Documents i enllaços* cell as
+  HTML with its hyperlinks kept and the controlled document codes it cites linked.
+- **Evolution and actions.** The (*Data*, *Estat*, *Descripció*) triples after the efficacy criteria become
+  follow-up entries of the record, each once (the registries repeat some), sorted by date; an entry without a
+  date takes the previous one's (reported). The evolution is written before the actions, so an action of a
+  record already closed never gets a task. A nonconformity gets its repair and corrective action, the other
+  records one action (risk: preventive; improvement, observation: improvement; change plan: change).
+- **Quiet and idempotent.** Context `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`,
+  `mail_notrack`): the open actions give their task to their responsible people, but nobody gets a notice and
+  nothing is posted on the agreements. A record already imported (same `legacy_ref`: registry, tab and row id)
+  is left as it is, so the wizard can be run again after fixing a spreadsheet.
+
 ## Evaluation board minutes (issue #880)
 
 The minute of an evaluation board is a minute type with sections of its own, created when a group's grade sessions reach the board: see [Evaluation board minutes](evaluation_board_minute.md).

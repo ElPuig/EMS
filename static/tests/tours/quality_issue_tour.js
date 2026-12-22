@@ -117,3 +117,35 @@ registry.category("web_tour.tours").add("ems_quality_records", {
         },
     ],
 });
+
+// Quality coordination imports the registries: the review step of the wizard, already analysed
+// by the test (an upload cannot be scripted here). The one responsible EMS could not map is
+// confirmed as it is, then the import runs and shows its summary.
+registry.category("web_tour.tours").add("ems_quality_issue_import", {
+    steps: () => [
+        {
+            // A checkbox cell of an editable list toggles on the first click, row not yet in edition.
+            trigger: ".modal .o_field_widget[name='responsible_ids'] .o_data_row.text-warning td[name='confirmed']",
+            content: "Confirm the responsible left to review, empty on purpose",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_data_row td[name='confirmed'] input[type='checkbox']:checked",
+            content: "Confirmed",
+        },
+        {
+            trigger: ".modal-footer button[name='action_import']",
+            content: "Import",
+            run: "click",
+        },
+        {
+            trigger: ".modal:last .modal-footer .btn-primary",
+            content: "Yes, create the records",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='result'] span:not(:empty)",
+            content: "The summary of the import",
+        },
+    ],
+});

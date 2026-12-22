@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_import_form">
+            <field name="name">ems.quality.issue.import.form</field>
+            <field name="model">ems.quality.issue.import</field>
+            <field name="arch" type="xml">
+                <form>
+                    <field name="state" invisible="1"/>
+                    <div invisible="state != 'upload'">
+                        <p>Upload the .xlsx exports of the registries: 08.01 Riscos, 08.02 Oportunitats, observacions i planificació de canvis, 08.03 No Conformitats. The spreadsheets themselves are not changed.</p>
+                        <field name="file_ids" widget="many2many_binary"/>
+                    </div>
+                    <div invisible="state != 'review'">
+                        <p>
+                            <field name="record_count" class="oe_inline" readonly="1"/> records found. Check who each responsible, as the registries wrote it, is in EMS:
+                            a post, workgroups (such as the management team) or people. The obvious ones are already mapped and confirmed;
+                            confirm the rest, even if you leave them empty on purpose.
+                        </p>
+                        <field name="responsible_ids">
+                            <list editable="bottom" create="0" delete="0" decoration-warning="not confirmed">
+                                <field name="text"/>
+                                <field name="count"/>
+                                <field name="role_id" options="{'no_create': True}"/>
+                                <field name="workgroup_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="is_auto"/>
+                                <field name="confirmed"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div invisible="state != 'done'">
+                        <field name="result" readonly="1"/>
+                    </div>
+                    <footer>
+                        <button name="action_analyse" type="object" string="Read the registries" class="btn-primary" invisible="state != 'upload'"/>
+                        <button name="action_import" type="object" string="Import" class="btn-primary" invisible="state != 'review'"
+                                confirm="The records will be created now. Records already imported are left as they are. Continue?"/>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- From the Records list, for quality coordination only. List only on purpose: it imports
+             whole registries, it does nothing with the record a form would be showing. -->
+        <record model="ir.actions.act_window" id="action_quality_issue_import">
+            <field name="name">Import the registries</field>
+            <field name="res_model">ems.quality.issue.import</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(6, 0, [ref('ems.group_quality_admin')])]"/>
+        </record>
+    </data>
+</odoo>

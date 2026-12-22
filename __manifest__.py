@@ -123,6 +123,7 @@
             'views/quality/issue/form.xml',
             'views/quality/issue/search.xml',
             'views/quality/issue/menu.xml',
+            'views/quality/issue_import/form.xml',
             'views/quality/origin/views.xml',
             'views/minutes_agreements/proposal/views.xml',
 

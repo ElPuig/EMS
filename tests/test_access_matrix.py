@@ -246,7 +246,8 @@ ACCESS_MATRIX = {
     # Issue #635: the roles that may edit the academic history.
     'ems.title_import_wizard': {'teacher': '', 'head_of_studies': '', 'secretary': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.title_register_wizard': {'teacher': '', 'head_of_studies': '', 'secretary': 'rwcu', 'academic_admin': 'rwcu'},
-    'ems.workgroup': {'teacher': 'r', 'secretary': 'r'},
+    'ems.workgroup': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
+    'ems.role': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # The quality committee reads the documentary structure and works on the actions (issue #497);
     # minutes and actions also carry record rules, tested in test_quality_minute_rules.
     'ems.quality.process': {'teacher': '', 'quality': 'r'},
@@ -255,6 +256,9 @@ ACCESS_MATRIX = {
     'ems.quality.origin': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'quality_admin': 'rwcu'},
     'ems.quality.followup': {'teacher': 'rwc', 'quality': 'rwc'},
     'ems.quality.document.link.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
+    # Issue #889: importing the registries is quality coordination's job alone.
+    'ems.quality.issue.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
+    'ems.quality.issue.import.responsible': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # The minute's catalogue: read by whoever writes minutes, maintained by quality coordination and the Director.
     'ems.minute.section': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},
     'ems.minute.type': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},

@@ -46,10 +46,14 @@ class EmsQualityFollowup(models.Model):
             # Before anything is posted on its owner: the constraint alone runs too late for that.
             self._ems_check_owner(vals.get('action_id'), vals.get('issue_id'))
         followups = super().create(vals_list)
-        followups._ems_record_on_agreement()
+        # The import of the old registries brings years of evolution: nobody is told of it, and
+        # the record's own list already shows it (issue #889).
+        importing = self.env.context.get('ems_quality_import')
+        if not importing:
+            followups._ems_record_on_agreement()
         # What a minute writes (an agreement done in it, or reviewed) is told once it is approved,
         # with its final wording (ems.minute._ems_announce_agreements).
-        if not self.env.context.get('ems_quality_minute_entry'):
+        if not (importing or self.env.context.get('ems_quality_minute_entry')):
             followups._ems_queue_notices()
         followups._ems_actions()._ems_sync_tasks(announce=False)
         return followups

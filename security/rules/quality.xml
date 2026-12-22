@@ -127,10 +127,11 @@
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
-            <field name="domain_force">['|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
+            <field name="domain_force">['|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
                 ('responsible_scope_user_ids', '=', user.id),
                 ('responsible_role_id.employee_ids.user_id', '=', user.id),
                 ('involved_employee_ids.user_id', '=', user.id),
+                ('issue_id.create_uid', '=', user.id),
                 ('department_id.manager_id.tutor_scope_user_ids', '=', user.id),
                 ('department_id.seminar_chief_id.tutor_scope_user_ids', '=', user.id),
                 ('group_id.tutor_id.tutor_scope_user_ids', '=', user.id),
@@ -184,7 +185,9 @@
             <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
-            <field name="domain_force">[('action_id', 'any', ['|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
+            <field name="domain_force">['|', ('issue_id', 'any', ['|', ('create_uid', '=', user.id),
+                    ('action_ids', 'any', ['|', ('responsible_scope_user_ids', '=', user.id), ('responsible_role_id.employee_ids.user_id', '=', user.id)])]),
+                ('action_id', 'any', ['|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|',
                     ('responsible_scope_user_ids', '=', user.id),
                     ('responsible_role_id.employee_ids.user_id', '=', user.id),
                     ('involved_employee_ids.user_id', '=', user.id),
@@ -209,7 +212,8 @@
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="True"/>
-            <field name="domain_force">[('action_id', 'any', ['|', '|', '|', '|', '|', '|',
+            <field name="domain_force">['|', ('issue_id.action_ids', 'any', ['|', ('responsible_scope_user_ids', '=', user.id), ('responsible_role_id.employee_ids.user_id', '=', user.id)]),
+                ('action_id', 'any', ['|', '|', '|', '|', '|', '|',
                     ('responsible_scope_user_ids', '=', user.id),
                     ('responsible_role_id.employee_ids.user_id', '=', user.id),
                     ('department_id.manager_id.tutor_scope_user_ids', '=', user.id),
@@ -225,6 +229,71 @@
             <!-- (6, ...) so an upgrade also takes out the posts that used to be here. -->
             <field name="groups" eval="[(6, 0, [ref('ems.group_quality'), ref('ems.group_quality_admin'), ref('ems.group_academic_admin')])]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Quality records (issue #889). The staff reach the records they proposed and those whose
+             actions they answer for; they propose improvements and observations, Department and
+             Seminar Chiefs nonconformities too, and edit their own proposal while it is New. Quality
+             coordination, the committee, the Director and the administrator manage them all. -->
+        <record model="ir.rule" id="rule_quality_issue_staff_read">
+            <field name="name">Quality records: the staff sees its proposals and the records it answers for</field>
+            <field name="model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_teacher'), ref('ems.group_secretary')])]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">['|', ('create_uid', '=', user.id),
+                ('action_ids', 'any', ['|', ('responsible_scope_user_ids', '=', user.id), ('responsible_role_id.employee_ids.user_id', '=', user.id)])]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_quality_issue_staff_write">
+            <field name="name">Quality records: the author edits a proposal while it is New</field>
+            <field name="model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_teacher'), ref('ems.group_secretary')])]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('create_uid', '=', user.id), ('state', '=', 'new')]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_quality_issue_staff_create">
+            <field name="name">Quality records: the staff proposes improvements and observations</field>
+            <field name="model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_teacher'), ref('ems.group_secretary')])]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('type', 'in', ['om', 'obs'])]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_quality_issue_chief_create">
+            <field name="name">Quality records: Department and Seminar Chiefs open nonconformities</field>
+            <field name="model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_department_chief')])]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('type', '=', 'nc')]</field>
+        </record>
+
+        <record model="ir.rule" id="rule_quality_issue_oversight">
+            <field name="name">Quality records: quality coordination, the committee, the Director and the administrator manage them all</field>
+            <field name="model_id" ref="ems.model_ems_quality_issue"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_quality'), ref('ems.group_quality_admin'), ref('ems.group_director'), ref('ems.group_academic_admin')])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- The Director manages every quality record, so writes the evolution of any (only of the
+             records: agreements reach them through the chain of command). -->
+        <record model="ir.rule" id="rule_quality_followup_director_issue">
+            <field name="name">Follow-up: the Director writes the evolution of every quality record</field>
+            <field name="model_id" ref="ems.model_ems_quality_followup"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_director')])]"/>
+            <field name="domain_force">[('issue_id', '!=', False)]</field>
         </record>
 
         <record model="ir.rule" id="rule_quality_followup_oversight">

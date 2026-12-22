@@ -118,6 +118,13 @@
             # After views/quality/action/: its action uses view_quality_action_search.
             'views/minutes_agreements/agreement/menu.xml',
             'views/quality/process_map/menu.xml',
+            # Quality records and their proposals (issue #889).
+            'views/quality/issue/list.xml',
+            'views/quality/issue/form.xml',
+            'views/quality/issue/search.xml',
+            'views/quality/issue/menu.xml',
+            'views/quality/origin/views.xml',
+            'views/minutes_agreements/proposal/views.xml',
 
         # Before form.xml: the settings button references this action by XML ID.
         'views/settings/course.xml',
@@ -638,6 +645,7 @@
         'data/custom/quality/ems.quality.process.csv',
         'data/custom/quality/ems.quality.procedure.csv',
         'data/custom/quality/ems.quality.document.csv',
+        'data/custom/quality/ems.quality.origin.csv',
         'data/custom/quality/ems.minute.section.csv',
         'data/custom/quality/ems.minute.type.csv',
         'data/custom/quality/ems.minute.type.section.csv',
@@ -724,6 +732,7 @@
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',
+            'ems/static/tests/tours/quality_issue_tour.js',
             'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',
             'ems/static/tests/tours/minute_thread_tour.js',

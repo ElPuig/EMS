@@ -1,0 +1,129 @@
+# -*- coding: utf-8 -*-
+
+from datetime import date
+
+from odoo.exceptions import ValidationError
+from odoo.tests.common import TransactionCase
+from odoo.tools.safe_eval import safe_eval
+
+from .common import create_role_employee, create_role_user, mock_outgoing_email
+
+
+class TestQualityIssue(TransactionCase):
+    """Issue #889: risks, nonconformities, improvements, observations and change plans are one
+    model. Its evolution drives its state, as in the centre's registries; its actions are the plan
+    and take the record's state."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.course = cls.env['ems.course'].search([('is_current', '=', True)], limit=1)
+        cls.process = cls.env.ref('__import__.quality_process_pc2')
+        cls.responsible = create_role_user(cls, 'teacher', 'qissue.responsible@example.com', name='QIssue Responsible')
+        cls.responsible_employee = cls.env['hr.employee.public'].browse(create_role_employee(cls, cls.responsible).id)
+        cls.task_type = cls.env.ref('ems.mail_activity_quality_agreement')
+
+    def _issue(self, **vals):
+        return self.env['ems.quality.issue'].create({
+            'type': 'om', 'description': 'The practical syllabus is hard to find', 'course_id': self.course.id,
+            'process_id': self.process.id, **vals})
+
+    def _action(self, issue, **vals):
+        return self.env['ems.quality.action'].create({
+            'issue_id': issue.id, 'type': 'improvement', 'name': 'Publish it on the website', 'course_id': self.course.id,
+            'responsible_employee_ids': [(6, 0, self.responsible_employee.ids)], **vals})
+
+    def _entry(self, issue, state, day, **vals):
+        return self.env['ems.quality.followup'].create({
+            'issue_id': issue.id, 'state': state, 'date': day, 'description': f'{state} on {day}', **vals})
+
+    # --- Codes ----------------------------------------------------------------------------------
+
+    def test_codes_go_per_registry_and_course(self):
+        """Improvements, observations and change plans share one registry, and so one counter."""
+        short = self.course.short_code
+        om, obs, change = self._issue(), self._issue(type='obs'), self._issue(type='change')
+        nc, risk = self._issue(type='nc', impact=5), self._issue(type='risk', impact=2, probability=3)
+        for issue, prefix in ((om, 'OM'), (obs, 'OM'), (change, 'OM'), (nc, 'NC'), (risk, 'RISC')):
+            self.assertTrue(issue.code.startswith(f'{prefix}-{short}-'), issue.code)
+        self.assertEqual(len({om.code, obs.code, change.code}), 3)
+        self.assertEqual(int(obs.code[-3:]), int(om.code[-3:]) + 1)
+
+    # --- Rating ---------------------------------------------------------------------------------
+
+    def test_rating_follows_each_registry_scale(self):
+        cases = [
+            ({'type': 'risk', 'impact': 2, 'probability': 4}, 8, 'low'),
+            ({'type': 'risk', 'impact': 3, 'probability': 3}, 9, 'medium'),
+            ({'type': 'risk', 'impact': 5, 'probability': 3}, 15, 'medium'),
+            ({'type': 'risk', 'impact': 4, 'probability': 4}, 16, 'high'),
+            ({'type': 'om', 'impact': 5, 'opportunity': 5}, 25, 'low'),
+            ({'type': 'obs', 'impact': 5, 'opportunity': 6}, 30, 'medium'),
+            ({'type': 'change', 'impact': 7, 'opportunity': 10}, 70, 'high'),
+            ({'type': 'nc', 'impact': 4}, 4, 'low'),
+            ({'type': 'nc', 'impact': 5}, 5, 'medium'),
+            ({'type': 'nc', 'impact': 8}, 8, 'high'),
+        ]
+        for vals, total, rating in cases:
+            issue = self._issue(**vals)
+            self.assertEqual((issue.total, issue.rating), (total, rating), vals)
+        self.assertFalse(self._issue().rating, "not rated until analysed")
+
+    def test_factors_stay_within_each_scale(self):
+        for vals in ({'type': 'risk', 'impact': 6, 'probability': 1}, {'type': 'risk', 'impact': 0, 'probability': 1},
+                     {'type': 'om', 'impact': 11, 'opportunity': 1}, {'type': 'nc', 'impact': -1}):
+            with self.assertRaises(ValidationError, msg=vals):
+                self._issue(**vals)
+
+    # --- State, actions and evolution ---------------------------------------------------------
+
+    def test_state_is_new_until_analysed_then_follows_its_evolution(self):
+        issue = self._issue()
+        self.assertEqual(issue.state, 'new')
+        action = self._action(issue)
+        self.assertEqual((issue.state, action.state), ('analysed', 'analysed'))
+        self._entry(issue, 'review', date(2026, 3, 1))
+        self._entry(issue, 'in_progress', date(2026, 1, 15))
+        self.assertEqual((issue.state, action.state), ('review', 'review'), "the latest entry by date, whatever the order added")
+
+    def test_its_actions_keep_their_task_until_the_record_closes(self):
+        issue = self._issue(type='nc', impact=6)
+        repair = self._action(issue, type='repair')
+        corrective = self._action(issue, type='corrective')
+        tasks = (repair | corrective).activity_ids.filtered(lambda task: task.activity_type_id == self.task_type)
+        self.assertEqual(len(tasks), 2)
+        self._entry(issue, 'closed', date(2026, 5, 1))
+        self.assertEqual((repair.state, corrective.state), ('closed', 'closed'))
+        self.assertFalse((repair | corrective).activity_ids.filtered(lambda task: task.activity_type_id == self.task_type))
+
+    def test_a_follow_up_on_one_of_its_actions_is_the_record_s_evolution(self):
+        issue = self._issue()
+        action = self._action(issue)
+        entry = self.env['ems.quality.followup'].create({'action_id': action.id, 'description': 'Published.', 'state': 'review'})
+        self.assertEqual((entry.issue_id, entry.action_id), (issue, self.env['ems.quality.action']))
+        self.assertEqual(issue.state, 'review')
+        self.assertEqual(action.action_add_followup()['context'], {'default_issue_id': issue.id})
+
+    def test_an_entry_belongs_to_one_thing(self):
+        issue = self._issue()
+        agreement = self.env['ems.quality.action'].create({'name': 'An agreement', 'course_id': self.course.id})
+        with self.assertRaises(ValidationError):
+            self.env['ems.quality.followup'].create({'description': 'Of nothing'})
+        with self.assertRaises(ValidationError):
+            self.env['ems.quality.followup'].create({'description': 'Of both', 'issue_id': issue.id, 'action_id': agreement.id})
+
+    def test_a_change_plan_may_derive_from_another_record(self):
+        observation = self._issue(type='obs')
+        plan = self._issue(type='change', parent_id=observation.id)
+        self.assertEqual(observation.child_ids, plan)
+        self.assertFalse(self._issue(type='change').parent_id, "not required")
+
+    def test_the_staff_agreements_screen_only_lists_meeting_agreements(self):
+        issue = self._issue()
+        action = self._action(issue)
+        agreement = self.env['ems.quality.action'].create({'name': 'An agreement', 'course_id': self.course.id})
+        window = self.env.ref('ems.action_minute_agreement')
+        domain = safe_eval(window.domain or '[]')
+        found = self.env['ems.quality.action'].search(domain + [('id', 'in', (action | agreement).ids)])
+        self.assertEqual(found, agreement)

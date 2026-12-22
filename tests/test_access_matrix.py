@@ -252,6 +252,7 @@ ACCESS_MATRIX = {
     'ems.quality.process': {'teacher': '', 'quality': 'r'},
     'ems.quality.procedure': {'teacher': '', 'quality': 'r'},
     'ems.quality.document': {'teacher': 'r', 'quality': 'r'},
+    'ems.quality.origin': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'quality_admin': 'rwcu'},
     'ems.quality.followup': {'teacher': 'rwc', 'quality': 'rwc'},
     'ems.quality.document.link.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # The minute's catalogue: read by whoever writes minutes, maintained by quality coordination and the Director.

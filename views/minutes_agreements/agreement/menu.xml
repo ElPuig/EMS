@@ -9,6 +9,9 @@
             <field name="res_model">ems.quality.action</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="ems.view_quality_action_search"/>
+            <!-- Meeting agreements only: the actions of the quality records are reached from their
+                 record, from Quality and from their task (issue #889). -->
+            <field name="domain">[('type', '=', 'agreement')]</field>
             <field name="context">{'search_default_mine': 1, 'search_default_involved': 1, 'search_default_open': 1}</field>
         </record>
 

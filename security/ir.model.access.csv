@@ -493,6 +493,14 @@ ems.access_quality_followup_hos,ems.access_quality_followup_hos,ems.model_ems_qu
 ems.access_quality_followup_secretary,ems.access_quality_followup_secretary,ems.model_ems_quality_followup,ems.group_secretary,1,0,0,0
 ems.access_quality_followup_quality,ems.access_quality_followup_quality,ems.model_ems_quality_followup,ems.group_quality,1,1,1,0
 ems.access_quality_followup_admin,ems.access_quality_followup_admin,ems.model_ems_quality_followup,ems.group_quality_admin,1,1,1,1
+ems.access_quality_issue_teacher,ems.access_quality_issue_teacher,ems.model_ems_quality_issue,ems.group_teacher,1,1,1,0
+ems.access_quality_issue_secretary,ems.access_quality_issue_secretary,ems.model_ems_quality_issue,ems.group_secretary,1,1,1,0
+ems.access_quality_issue_quality,ems.access_quality_issue_quality,ems.model_ems_quality_issue,ems.group_quality,1,1,1,0
+ems.access_quality_issue_admin,ems.access_quality_issue_admin,ems.model_ems_quality_issue,ems.group_quality_admin,1,1,1,1
+ems.access_quality_origin_teacher,ems.access_quality_origin_teacher,ems.model_ems_quality_origin,ems.group_teacher,1,0,0,0
+ems.access_quality_origin_secretary,ems.access_quality_origin_secretary,ems.model_ems_quality_origin,ems.group_secretary,1,0,0,0
+ems.access_quality_origin_quality,ems.access_quality_origin_quality,ems.model_ems_quality_origin,ems.group_quality,1,0,0,0
+ems.access_quality_origin_admin,ems.access_quality_origin_admin,ems.model_ems_quality_origin,ems.group_quality_admin,1,1,1,1
 ems.access_quality_document_link_import_admin,ems.access_quality_document_link_import_admin,ems.model_ems_quality_document_link_import,ems.group_quality_admin,1,1,1,1
 ems.access_ems_contact_data_request_academic_admin,ems.access_ems_contact_data_request_academic_admin,ems.model_ems_contact_data_request,ems.group_academic_admin,1,1,1,1
 ems.access_ems_contact_data_request_secretary,ems.access_ems_contact_data_request_secretary,ems.model_ems_contact_data_request,ems.group_secretary,1,1,1,1

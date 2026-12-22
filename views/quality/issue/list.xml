@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_list">
+            <field name="name">ems.quality.issue.list</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="arch" type="xml">
+                <list class="o_ems_long_code_list" decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
+                    <field name="code"/>
+                    <field name="type"/>
+                    <field name="entry_date"/>
+                    <field name="process_id"/>
+                    <field name="description"/>
+                    <field name="origin_id" optional="show"/>
+                    <field name="rating"/>
+                    <field name="total" optional="hide"/>
+                    <field name="state"/>
+                    <field name="course_id" optional="hide"/>
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>

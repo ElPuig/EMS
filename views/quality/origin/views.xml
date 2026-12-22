@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_origin_list">
+            <field name="name">ems.quality.origin.list</field>
+            <field name="model">ems.quality.origin</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- The catalogue of where records are detected: quality coordination keeps it, archiving
+             rather than deleting, so no record is left pointing at nothing. -->
+        <record model="ir.actions.act_window" id="action_quality_origin">
+            <field name="name">Origins</field>
+            <field name="res_model">ems.quality.origin</field>
+            <field name="view_mode">list</field>
+            <field name="context">{'active_test': False}</field>
+        </record>
+
+        <menuitem name="Origins" sequence="90" id="menu_quality_origins" parent="menu_quality"
+                  action="action_quality_origin" groups="ems.group_quality_admin"/>
+    </data>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_search">
+            <field name="name">ems.quality.issue.search</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="description"/>
+                    <field name="code"/>
+                    <field name="process_id"/>
+                    <field name="origin_id"/>
+                    <!-- One facet per registry, in one group: together they read "this type or that one". -->
+                    <filter name="risk" string="Risks" domain="[('type', '=', 'risk')]"/>
+                    <filter name="nc" string="Nonconformities" domain="[('type', '=', 'nc')]"/>
+                    <filter name="om" string="Improvement opportunities" domain="[('type', '=', 'om')]"/>
+                    <filter name="obs" string="Observations" domain="[('type', '=', 'obs')]"/>
+                    <filter name="change" string="Change plans" domain="[('type', '=', 'change')]"/>
+                    <separator/>
+                    <filter name="open" string="Open" domain="[('state', '!=', 'closed')]"/>
+                    <filter name="to_analyse" string="To analyse" domain="[('state', '=', 'new')]"/>
+                    <separator/>
+                    <filter name="current_course" string="Current course" domain="[('course_id.is_current', '=', True)]"/>
+                    <separator/>
+                    <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                    <group expand="0" string="Group by">
+                        <filter name="group_by_type" string="Type" context="{'group_by': 'type'}"/>
+                        <filter name="group_by_process" string="Process" context="{'group_by': 'process_id'}"/>
+                        <filter name="group_by_state" string="State" context="{'group_by': 'state'}"/>
+                        <filter name="group_by_rating" string="Rating" context="{'group_by': 'rating'}"/>
+                        <filter name="group_by_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

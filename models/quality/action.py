@@ -96,6 +96,9 @@ class EmsQualityAction(models.Model):
         index=True,
         help="The minute this agreement was taken in. Later phases add the other origins.",
     )
+    # An action of a quality record's plan (issue #889): it has no follow-up of its own and takes
+    # the record's state, which the record's evolution drives.
+    issue_id = fields.Many2one(string="Quality record", comodel_name="ems.quality.issue", ondelete='cascade', index=True)
     # A decision nobody has to carry out is closed in the very meeting that takes it.
     is_closed_in_minute = fields.Boolean(
         string="Done", copy=False,
@@ -140,15 +143,18 @@ class EmsQualityAction(models.Model):
             action.scope_name = action._scope_label()
 
     @api.depends('followup_ids', 'followup_ids.state', 'followup_ids.date', 'responsible_role_id', 'responsible_employee_ids',
-                 'responsible_workgroup_ids', 'deadline_date', 'deadline_text')
+                 'responsible_workgroup_ids', 'deadline_date', 'deadline_text', 'issue_id.state')
     def _compute_state(self):
         """The rule the centre's own spreadsheets implement, kept deliberately.
 
         There is no editable state field: moving an action forward means adding a follow-up
-        entry, which is what keeps the reason on the record."""
+        entry, which is what keeps the reason on the record. An action of a quality record takes
+        the record's state: its evolution is the record's."""
         for action in self:
             latest = action._latest_followup()
-            if latest:
+            if action.issue_id:
+                action.state = action.issue_id.state
+            elif latest:
                 action.state = latest.state
             elif (action.responsible_role_id or action.responsible_employee_ids or action.responsible_workgroup_ids
                   or action.deadline_date or action.deadline_text):
@@ -252,6 +258,8 @@ class EmsQualityAction(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if any(vals.get('issue_id') for vals in vals_list):
+            self.env['ems.quality.issue']._ems_check_manager()
         for vals in vals_list:
             # An agreement taken in a minute belongs to that minute's scope and course. Taken from
             # the minute itself, not from the form's defaults: the web client only sends back the
@@ -262,6 +270,9 @@ class EmsQualityAction(models.Model):
                     'department_id': minute.department_id.id, 'workgroup_id': minute.workgroup_id.id,
                     'group_id': minute.group_id.id, 'is_centre': minute.is_centre, 'course_id': minute.course_id.id,
                 })
+            # An action of a quality record belongs to the centre: the record is numbered per centre too.
+            if vals.get('issue_id') and not any(vals.get(name) for name in ('department_id', 'workgroup_id', 'group_id', 'is_centre')):
+                vals['is_centre'] = True
             # Same default for an agreement created by code (an import, the minute's own lines):
             # only when nobody was named, neither a post nor a person.
             if (vals.get('type', 'agreement') == 'agreement' and vals.get('department_id')
@@ -278,6 +289,8 @@ class EmsQualityAction(models.Model):
         return actions
 
     def write(self, vals):
+        if 'issue_id' in vals or (self.issue_id and set(vals) - PROGRESS_FIELDS):
+            self.env['ems.quality.issue']._ems_check_manager()
         if not self.env.su and set(vals) - PROGRESS_FIELDS and self - self._ems_content_managed():
             raise AccessError(_("Only whoever manages this agreement may change what was agreed: its responsible people "
                                 "edit its description and report its progress in the follow-up."))
@@ -425,7 +438,8 @@ class EmsQualityAction(models.Model):
             'view_mode': 'form',
             'views': [(self.env.ref('ems.view_quality_followup_form').id, 'form')],
             'target': 'new',
-            'context': {'default_action_id': self.id},
+            # An action of a quality record reports on the record: its evolution is the record's.
+            'context': {'default_issue_id': self.issue_id.id} if self.issue_id else {'default_action_id': self.id},
         }
 
     def _latest_followup(self):

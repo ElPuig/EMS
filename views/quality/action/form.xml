@@ -38,7 +38,8 @@
                                 <field name="deadline_date" readonly="id and not can_manage_content"/>
                                 <field name="deadline_text" readonly="id and not can_manage_content" placeholder="By the final meeting of the year"/>
                                 <field name="course_id" readonly="id and not can_manage_content"/>
-                                <field name="minute_id" readonly="1"/>
+                                <field name="minute_id" readonly="1" invisible="issue_id"/>
+                                <field name="issue_id" readonly="1" invisible="not issue_id"/>
                                 <field name="is_late" invisible="1"/>
                                 <field name="can_edit" invisible="1"/>
                                 <field name="can_follow_up" invisible="1"/>
@@ -61,7 +62,8 @@
                                 <!-- Here only for whoever answers for it; the minute's writers edit it in the minute. -->
                                 <field name="description" placeholder="What has to be done, and why" readonly="id and not is_responsible"/>
                             </page>
-                            <page string="Follow-up" name="followup">
+                            <!-- An action of a quality record has no follow-up of its own: the record's evolution drives it. -->
+                            <page string="Follow-up" name="followup" invisible="issue_id">
                                 <field name="followup_ids" readonly="id and not can_manage_content">
                                     <list editable="bottom" default_order="date desc">
                                         <field name="date"/>
@@ -71,7 +73,7 @@
                                     </list>
                                 </field>
                             </page>
-                            <page string="Closure" name="closure">
+                            <page string="Closure" name="closure" invisible="issue_id">
                                 <group>
                                     <field name="completion_criteria" readonly="id and not can_manage_content" placeholder="When will it be finished"/>
                                     <field name="efficacy_criteria" readonly="id and not can_manage_content" placeholder="How will efficacy be measured"/>

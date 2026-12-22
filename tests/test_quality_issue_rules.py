@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+
+from odoo.exceptions import AccessError
+from odoo.tests.common import TransactionCase
+
+from .common import create_role_employee, create_role_user, mock_outgoing_email
+
+
+class TestQualityIssueRules(TransactionCase):
+    """Issue #889: any teacher proposes an improvement or an observation and follows their own
+    proposal; nonconformities start at Department Chief; the responsible people of a record's
+    actions write its evolution; quality coordination, the committee, the Director and the
+    administrator manage every record. Risks reach nobody else."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.course = cls.env['ems.course'].search([('is_current', '=', True)], limit=1)
+
+        def person(role, login):
+            user = create_role_user(cls, role, f'qirules.{login}@example.com', name=f'QIRules {login}')
+            return user, cls.env['hr.employee.public'].browse(create_role_employee(cls, user).id)
+
+        cls.teacher, _employee = person('teacher', 'teacher')
+        cls.other_teacher, _employee = person('teacher', 'other')
+        cls.responsible, cls.responsible_employee = person('teacher', 'responsible')
+        cls.chief, _employee = person('department_chief', 'chief')
+        cls.secretary = create_role_user(cls, 'secretary', 'qirules.secretary@example.com', name='QIRules Secretary')
+        create_role_employee(cls, cls.secretary, employee_type='asp')
+        cls.committee = create_role_user(cls, 'quality', 'qirules.committee@example.com', name='QIRules Committee')
+        cls.coordination = create_role_user(cls, 'quality_admin', 'qirules.coordination@example.com', name='QIRules Coordination')
+        cls.director, _employee = person('director', 'director')
+
+        cls.risk = cls.env['ems.quality.issue'].create({
+            'type': 'risk', 'description': 'Specialist teachers do not stay', 'course_id': cls.course.id,
+            'impact': 5, 'probability': 5})
+        cls.action = cls.env['ems.quality.action'].create({
+            'issue_id': cls.risk.id, 'type': 'preventive', 'name': 'Ask for the posts to be covered', 'course_id': cls.course.id,
+            'responsible_employee_ids': [(6, 0, cls.responsible_employee.ids)]})
+
+    def _propose(self, user, kind='om'):
+        return self.env['ems.quality.issue'].with_user(user).create({
+            'type': kind, 'description': f'Proposal by {user.name}', 'course_id': self.course.id})
+
+    def _reads(self, user, record):
+        return bool(record.with_user(user).search([('id', '=', record.id)]))
+
+    def test_a_teacher_proposes_and_follows_their_own_improvement(self):
+        proposal = self._propose(self.teacher)
+        self._propose(self.teacher, 'obs')
+        self.assertTrue(self._reads(self.teacher, proposal))
+        self.assertFalse(self._reads(self.other_teacher, proposal), "a proposal is its author's and quality's")
+        proposal.with_user(self.teacher).write({'description': 'Better worded'})
+
+    def test_once_analysed_the_proposal_is_read_only_for_its_author(self):
+        proposal = self._propose(self.teacher)
+        self.env['ems.quality.action'].with_user(self.coordination).create({
+            'issue_id': proposal.id, 'name': 'Do it', 'type': 'improvement', 'course_id': self.course.id})
+        self.assertEqual(proposal.state, 'analysed')
+        self.assertTrue(self._reads(self.teacher, proposal))
+        with self.assertRaises(AccessError):
+            proposal.with_user(self.teacher).write({'description': 'Changed after the analysis'})
+
+    def test_a_teacher_opens_neither_nonconformities_nor_risks(self):
+        for kind in ('nc', 'risk', 'change'):
+            with self.assertRaises(AccessError, msg=kind):
+                self._propose(self.teacher, kind)
+
+    def test_a_department_chief_opens_a_nonconformity(self):
+        nonconformity = self._propose(self.chief, 'nc')
+        self.assertTrue(self._reads(self.chief, nonconformity))
+
+    def test_the_secretariat_proposes_an_improvement(self):
+        self.assertTrue(self._reads(self.secretary, self._propose(self.secretary)))
+
+    def test_risks_reach_only_quality_and_the_people_answering_for_them(self):
+        for user in (self.teacher, self.chief, self.secretary):
+            self.assertFalse(self._reads(user, self.risk), user.name)
+
+    def test_the_responsible_people_of_its_actions_write_its_evolution(self):
+        self.assertTrue(self._reads(self.responsible, self.risk))
+        entry = self.env['ems.quality.followup'].with_user(self.responsible).create({
+            'issue_id': self.risk.id, 'state': 'in_progress', 'description': 'Asked the territorial services.'})
+        self.assertTrue(self._reads(self.responsible, entry))
+        self.assertFalse(self._reads(self.teacher, entry))
+        with self.assertRaises(AccessError):
+            self.risk.with_user(self.responsible).write({'impact': 1})
+
+    def test_quality_and_the_director_manage_every_record(self):
+        proposal = self._propose(self.teacher)
+        for user in (self.committee, self.coordination, self.director):
+            self.assertTrue(self._reads(user, proposal), user.name)
+            self.risk.with_user(user).write({'analysis': f'Checked by {user.name}'})
+            self.env['ems.quality.followup'].with_user(user).create({
+                'issue_id': self.risk.id, 'description': f'Reviewed by {user.name}'})

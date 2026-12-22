@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- "My proposals" (issue #889): any member of staff proposes an improvement or reports an
+             observation in three fields, and follows what quality does with it. Ratings, process and
+             internal coding stay out of sight; the proposal is theirs to edit while it is New. -->
+        <record model="ir.ui.view" id="view_quality_issue_proposal_list">
+            <field name="name">ems.quality.issue.proposal.list</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="priority">20</field>
+            <field name="arch" type="xml">
+                <list decoration-muted="state == 'closed'">
+                    <field name="code"/>
+                    <field name="type"/>
+                    <field name="entry_date"/>
+                    <field name="description"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_quality_issue_proposal_form">
+            <field name="name">ems.quality.issue.proposal.form</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="priority">20</field>
+            <field name="arch" type="xml">
+                <form js_class="ems_can_edit_form">
+                    <header>
+                        <field name="state" widget="statusbar" readonly="1" invisible="not id"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title" invisible="not id">
+                            <h2><field name="code" readonly="1"/></h2>
+                        </div>
+                        <group>
+                            <field name="proposal_type" widget="radio" required="1"/>
+                            <field name="entry_date" readonly="1" invisible="not id"/>
+                        </group>
+                        <field name="description" placeholder="What you have seen, and what could be done better"/>
+                        <field name="links" placeholder="Links to documents that help understand it (optional)"/>
+                        <!-- Once quality has analysed it: what will be done, and how it is going. -->
+                        <notebook invisible="state == 'new'">
+                            <page string="Actions" name="actions">
+                                <field name="action_ids" readonly="1">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="responsible_role_id"/>
+                                        <field name="responsible_workgroup_ids" widget="many2many_tags"/>
+                                        <field name="responsible_employee_ids" widget="many2many_tags"/>
+                                        <field name="deadline_date"/>
+                                        <field name="deadline_text"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Evolution" name="evolution">
+                                <field name="followup_ids" readonly="1">
+                                    <list default_order="date desc">
+                                        <field name="date"/>
+                                        <field name="state"/>
+                                        <field name="description"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                        <field name="type" invisible="1"/>
+                        <field name="can_edit" invisible="1"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="action_quality_issue_proposal">
+            <field name="name">My proposals</field>
+            <field name="res_model">ems.quality.issue</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('create_uid', '=', uid)]</field>
+            <field name="context">{'default_type': 'om'}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Propose an improvement</p>
+                <p>Anything that could work better, or something that went wrong: quality coordination analyses it and you follow here what is done.</p>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window.view" id="action_quality_issue_proposal_list">
+            <field name="sequence">1</field>
+            <field name="view_mode">list</field>
+            <field name="view_id" ref="view_quality_issue_proposal_list"/>
+            <field name="act_window_id" ref="action_quality_issue_proposal"/>
+        </record>
+
+        <record model="ir.actions.act_window.view" id="action_quality_issue_proposal_form">
+            <field name="sequence">2</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_quality_issue_proposal_form"/>
+            <field name="act_window_id" ref="action_quality_issue_proposal"/>
+        </record>
+
+        <menuitem name="My proposals" sequence="4" id="menu_quality_issue_proposals"
+                  parent="menu_minutes" action="action_quality_issue_proposal"/>
+    </data>
+</odoo>

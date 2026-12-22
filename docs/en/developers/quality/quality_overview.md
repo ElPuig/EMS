@@ -593,6 +593,69 @@ change to an employee's user is not followed until the workgroup changes again.
 
 ---
 
+## `ems.quality.issue` — system records (phase 3, issue #889)
+
+Risks, nonconformities, improvement opportunities, observations and change plans are **one model with a
+`type`**: the centre's four registries (`08.01` to `08.03`) are the same form with a different rating.
+Complaints (`08.04`) are phase 4 and a model of their own.
+
+```mermaid
+graph TD
+    ISSUE["ems.quality.issue<br/><i>risk / nc / om / obs / change</i>"] --> ACT["ems.quality.action<br/><i>the plan: repair, corrective, improvement…</i>"]
+    ISSUE --> FUP["ems.quality.followup<br/><i>the record's evolution</i>"]
+    ISSUE --> PROC["ems.quality.process"]
+    ISSUE --> ORIG["ems.quality.origin"]
+    ISSUE -. "documents and links" .-> DOC["ems.quality.document"]
+    ISSUE -. "documents and links" .-> MIN["ems.minute"]
+    ISSUE -. "derives from (optional)" .-> ISSUE
+```
+
+| Field | Notes |
+|---|---|
+| `code` | `NC-2026-27-007`, `OM-…` (improvements, observations and change plans share it), `RISC-…`; one `ir.sequence` per prefix and course |
+| `type` | `risk`, `nc`, `om`, `obs`, `change` |
+| `entry_date`, `course_id` | The course follows the entry date on import |
+| `process_id` | The registry tab it lived in; optional, since a teacher's proposal does not know it |
+| `description` | |
+| `impact`, `probability`, `opportunity` | See *Rating* |
+| `total`, `rating` | Computed, stored |
+| `origin_id` | `ems.quality.origin`, a catalogue seeded in Catalan in `data/custom/quality/` |
+| `indicators` | The indicators that triggered it, as text until phase 5 brings the indicator model |
+| `links` | *Documents and links*, HTML: imported verbatim, each title a hyperlink to its old URL |
+| `document_ids`, `minute_ids` | Direct links to EMS objects, for records created in EMS |
+| `proposal_date`, `analysis` | The date of the action proposal; the root cause (nonconformities) |
+| `completion_criteria`, `efficacy_criteria` | *Assessment of efficacy*, defined when the record is analysed |
+| `action_ids` | Its plan: `ems.quality.action` with `issue_id` |
+| `followup_ids` | Its evolution: `ems.quality.followup` with `issue_id` |
+| `state` | Computed, see below |
+| `parent_id` | Optional: a change plan may derive from an observation, improvement or nonconformity |
+| `legacy_ref`, `legacy_origin` | Where an imported record came from (file, tab, row id) and its origin as written |
+
+**State and actions.** The record's evolution drives it, exactly as in the registries: *New* while it has
+no action (not analysed yet), *Analysed* once it has actions and no evolution entry, then the state of its
+latest entry. Its actions are the plan worked out in the analysis (the repair and the corrective action of a
+nonconformity, the action of an improvement or a risk): they have their own responsible people, resources and
+deadline, but **no follow-up of their own**. An action with `issue_id` takes the record's state, so its
+responsible people keep their task while the record is open and lose it when it closes; *Add follow-up* on
+it writes an entry of the record (`ems.quality.followup.create()` moves an entry aimed at such an action to
+its record, server-side as well). A follow-up entry belongs to exactly one of an action or a record.
+
+**Rating**, as the registries compute it:
+
+| Type | Factors | Total | Low / Medium / High |
+|---|---|---|---|
+| Risk | impact 1-5 x probability 1-5 | product | up to 8 / up to 15 / above (scale revised on 30/11/2026) |
+| Improvement, observation, change plan | impact 0-10 x opportunity 0-10 | product | below 30 / below 70 / the rest |
+| Nonconformity | impact 0-10 | the impact | below 5 / below 8 / the rest |
+
+**Who does what.** Quality coordination, the committee, the Director and the administrator manage every
+record (*Quality > Records*). Any teacher opens an improvement or an observation, nonconformities start at
+Department Chief, from *Meetings > My proposals*: a short form (type, description, documents and links),
+editable by its author while it is *New*, then read-only for them with its state and actions shown. The
+responsible people of a record's actions read the record and write its evolution, like the responsible people
+of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
+the records are reached from their record, from *Quality > Actions and agreements* and from their task.
+
 ## Evaluation board minutes (issue #880)
 
 The minute of an evaluation board is a minute type with sections of its own, created when a group's grade sessions reach the board: see [Evaluation board minutes](evaluation_board_minute.md).

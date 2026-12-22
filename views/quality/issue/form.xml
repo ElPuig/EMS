@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_form">
+            <field name="name">ems.quality.issue.form</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="arch" type="xml">
+                <!-- Read-only for whoever may only read it (ems_can_edit_form, from can_edit): the
+                     responsible people of its actions read it and write its evolution. -->
+                <form js_class="ems_can_edit_form">
+                    <header>
+                        <!-- Readonly on purpose: the state comes from the evolution, so moving it
+                             forward means adding an entry and saying why. -->
+                        <field name="state" widget="statusbar" readonly="1"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h2><field name="code" readonly="1"/></h2>
+                            <field name="type" widget="radio" options="{'horizontal': true}"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="entry_date"/>
+                                <field name="course_id"/>
+                                <field name="process_id" options="{'no_create': True}"/>
+                                <field name="origin_id" options="{'no_create': True}"/>
+                                <field name="parent_id" options="{'no_create': True}"/>
+                                <field name="create_uid" string="Proposed by" readonly="1" invisible="not id"/>
+                            </group>
+                            <group string="Rating">
+                                <field name="impact"/>
+                                <field name="probability" invisible="type != 'risk'"/>
+                                <field name="opportunity" invisible="type not in ('om', 'obs', 'change')"/>
+                                <field name="total" invisible="type == 'nc'"/>
+                                <field name="rating"/>
+                            </group>
+                        </group>
+                        <field name="description" placeholder="What was detected"/>
+                        <notebook>
+                            <page string="Analysis and actions" name="actions">
+                                <group>
+                                    <field name="proposal_date"/>
+                                    <field name="analysis" invisible="type != 'nc'" placeholder="Why it happened"/>
+                                </group>
+                                <field name="action_ids" context="{'default_type': 'corrective' if type == 'nc' else 'change' if type == 'change' else 'preventive' if type == 'risk' else 'improvement', 'default_course_id': course_id}">
+                                    <list>
+                                        <field name="code"/>
+                                        <field name="type"/>
+                                        <field name="name"/>
+                                        <field name="responsible_role_id"/>
+                                        <field name="responsible_workgroup_ids" widget="many2many_tags"/>
+                                        <field name="responsible_employee_ids" widget="many2many_tags"/>
+                                        <field name="resources" optional="hide"/>
+                                        <field name="deadline_date"/>
+                                        <field name="deadline_text" optional="show"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Assessment of efficacy" name="efficacy">
+                                <group>
+                                    <field name="completion_criteria" placeholder="When will it be finished"/>
+                                    <field name="efficacy_criteria" placeholder="How will efficacy be measured"/>
+                                </group>
+                            </page>
+                            <page string="Evolution" name="evolution">
+                                <field name="followup_ids">
+                                    <list editable="bottom" default_order="date desc">
+                                        <field name="date"/>
+                                        <field name="state"/>
+                                        <field name="description"/>
+                                        <field name="author_employee_id"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Documents and links" name="documents">
+                                <group>
+                                    <field name="document_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                    <field name="minute_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                    <field name="indicators"/>
+                                </group>
+                                <field name="links" placeholder="Other documents: paste a link, or a title with its link"/>
+                            </page>
+                            <page string="Related records" name="related" invisible="not child_ids">
+                                <field name="child_ids" readonly="1">
+                                    <list>
+                                        <field name="code"/>
+                                        <field name="type"/>
+                                        <field name="description"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Import" name="import" invisible="not legacy_ref">
+                                <group>
+                                    <field name="legacy_ref"/>
+                                    <field name="legacy_origin"/>
+                                </group>
+                            </page>
+                        </notebook>
+                        <field name="can_edit" invisible="1"/>
+                        <field name="active" invisible="1"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

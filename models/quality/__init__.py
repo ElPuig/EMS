@@ -10,6 +10,8 @@ from . import document
 from . import document_link_import
 from . import action
 from . import followup
+from . import origin
+from . import issue
 from . import minute_type
 from . import minute
 from . import minute_line

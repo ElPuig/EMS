@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, ValidationError
+
+from .common import QUALITY_STATES
+
+
+# The registries' own prefixes: improvements, observations and change plans share one registry
+# (08.02), and so one counter.
+CODE_PREFIXES = {'risk': 'RISC', 'nc': 'NC', 'om': 'OM', 'obs': 'OM', 'change': 'OM'}
+
+# Who manages every quality record: analyses it, plans its actions and closes it.
+MANAGER_GROUPS = ('ems.group_quality', 'ems.group_director', 'ems.group_academic_admin')
+
+# The factors' range in each registry's scale (risks were revised to 1-5 on 30/11/2026).
+RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (0, 10)
+
+
+class EmsQualityIssue(models.Model):
+    _name = "ems.quality.issue"
+    _description = "Quality record: a risk, nonconformity, improvement opportunity, observation or change plan."
+    _inherit = ['ems.quality.can.edit', 'mail.thread', 'mail.activity.mixin']
+    _order = "entry_date desc, id desc"
+    _sql_constraints = [
+        ('unique_code', 'unique (code)', "Another record already uses this code."),
+    ]
+
+    code = fields.Char(string="Code", readonly=True, copy=False, index=True)
+    # One model for the four registries: the same form with a different rating (issue #889).
+    type = fields.Selection(
+        string="Type",
+        selection=[
+            ('risk', "Risk"),
+            ('nc', "Nonconformity"),
+            ('om', "Improvement opportunity"),
+            ('obs', "Observation"),
+            ('change', "Change plan"),
+        ],
+        required=True,
+        default='om',
+        tracking=True,
+    )
+    entry_date = fields.Date(string="Entry date", required=True, default=lambda self: self.env['ems.datetime_utils'].get_local_today())
+    course_id = fields.Many2one(
+        string="Course",
+        comodel_name="ems.course",
+        required=True,
+        default=lambda self: self.env['ems.course'].search([('is_current', '=', True)], limit=1),
+    )
+    process_id = fields.Many2one(string="Process", comodel_name="ems.quality.process", tracking=True,
+                                 help="The process it concerns. Quality coordination sets it on analysing a proposal.")
+    description = fields.Text(string="Description", required=True)
+    impact = fields.Integer(string="Impact on the system", tracking=True)
+    probability = fields.Integer(string="Probability", tracking=True)
+    opportunity = fields.Integer(string="Opportunity assessment", tracking=True)
+    total = fields.Integer(string="Total", compute="_compute_rating", store=True)
+    rating = fields.Selection(
+        string="Rating",
+        selection=[('low', "Low"), ('medium', "Medium"), ('high', "High")],
+        compute="_compute_rating",
+        store=True,
+    )
+    origin_id = fields.Many2one(string="Origin", comodel_name="ems.quality.origin")
+    # Until phase 5 brings the indicator model, as the registries write them (PE3_4, PC1.02...).
+    indicators = fields.Char(string="Indicators that trigger it")
+    links = fields.Html(string="Documents and links", help="Links to the documents behind it: the old registries' links are kept here as they were.")
+    document_ids = fields.Many2many(string="Controlled documents", comodel_name="ems.quality.document",
+                                    relation="ems_quality_issue_document_rel", column1="issue_id", column2="document_id")
+    minute_ids = fields.Many2many(string="Minutes and records", comodel_name="ems.minute",
+                                  relation="ems_quality_issue_minute_rel", column1="issue_id", column2="minute_id")
+    proposal_date = fields.Date(string="Date of the proposal", help="When the actions were proposed.")
+    analysis = fields.Text(string="Root cause analysis")
+    completion_criteria = fields.Text(string="When will it be finished")
+    efficacy_criteria = fields.Text(string="How will efficacy be measured")
+    # The plan worked out on analysing it: its actions have no follow-up of their own and take its state.
+    action_ids = fields.One2many(string="Actions", comodel_name="ems.quality.action", inverse_name="issue_id")
+    # Its evolution, which drives its state.
+    followup_ids = fields.One2many(string="Evolution", comodel_name="ems.quality.followup", inverse_name="issue_id")
+    state = fields.Selection(
+        string="State",
+        selection=QUALITY_STATES,
+        compute="_compute_state",
+        store=True,
+        tracking=True,
+        help="New until it has actions, then the state of its latest evolution entry.",
+    )
+    # Optional by design: a change plan may derive from an observation, an improvement or a nonconformity.
+    parent_id = fields.Many2one(string="Derives from", comodel_name="ems.quality.issue", index=True, ondelete='set null')
+    child_ids = fields.One2many(string="Records derived from it", comodel_name="ems.quality.issue", inverse_name="parent_id")
+    # The type as the short proposal form offers it: only those the user may open (issue #889).
+    proposal_type = fields.Selection(string="What is it", selection='_selection_proposal_type',
+                                     compute='_compute_proposal_type', inverse='_inverse_proposal_type')
+    legacy_ref = fields.Char(string="Imported from", readonly=True, copy=False, index=True,
+                             help="The registry, tab and row id it was imported from.")
+    legacy_origin = fields.Char(string="Origin as written", readonly=True, copy=False)
+    active = fields.Boolean(string="Active", default=True)
+
+    @api.model
+    def _ems_proposable_types(self):
+        """The types the current user may open: any member of staff an improvement or an
+        observation, a Department or Seminar Chief a nonconformity too; quality, every type."""
+        user = self.env.user
+        if self.env.su or any(user.has_group(group) for group in MANAGER_GROUPS):
+            return [key for key, _label in self._fields['type'].selection]
+        return ['om', 'obs', 'nc'] if user.has_group('ems.group_department_chief') else ['om', 'obs']
+
+    @api.model
+    def _selection_proposal_type(self):
+        labels = dict(self._fields['type']._description_selection(self.env))
+        return [(key, labels[key]) for key in self._ems_proposable_types()]
+
+    @api.depends('type')
+    def _compute_proposal_type(self):
+        for issue in self:
+            issue.proposal_type = issue.type
+
+    def _inverse_proposal_type(self):
+        for issue in self.filtered('proposal_type'):
+            issue.type = issue.proposal_type
+
+    @api.depends('type', 'impact', 'probability', 'opportunity')
+    def _compute_rating(self):
+        for issue in self:
+            issue.total, issue.rating = issue._ems_rating()
+
+    def _ems_rating(self):
+        """(total, band) as the record's registry computes them, with the upper bound of the low and
+        medium bands; no band until it is rated."""
+        self.ensure_one()
+        if self.type == 'nc':
+            total = self.impact
+            bands = (4, 7)
+        elif self.type == 'risk':
+            total = self.impact * self.probability
+            bands = (8, 15)
+        else:
+            total = self.impact * self.opportunity
+            bands = (29, 69)
+        if not total:
+            return total, False
+        return total, 'low' if total <= bands[0] else 'medium' if total <= bands[1] else 'high'
+
+    @api.depends('action_ids', 'followup_ids', 'followup_ids.state', 'followup_ids.date')
+    def _compute_state(self):
+        """The rule of the centre's registries: the state of the latest evolution entry, after
+        "New" (no action proposed yet) and "Analysed" (actions, no entry yet)."""
+        for issue in self:
+            latest = issue.followup_ids.sorted(key=lambda entry: (entry.date, entry.id))[-1:]
+            issue.state = latest.state if latest else 'analysed' if issue.action_ids else 'new'
+
+    @api.constrains('type', 'impact', 'probability', 'opportunity')
+    def _check_scale(self):
+        """Each registry's scale. Unrated (all 0) is allowed until the record is analysed, but a
+        rated risk uses 1-5 for both factors."""
+        for issue in self:
+            if issue.type == 'risk':
+                if not (issue.impact or issue.probability):
+                    continue
+                factors, (low, high) = {_("Impact on the system"): issue.impact, _("Probability"): issue.probability}, RISK_RANGE
+            else:
+                factors, (low, high) = {_("Impact on the system"): issue.impact}, OPPORTUNITY_RANGE
+                if issue.type != 'nc':
+                    factors[_("Opportunity assessment")] = issue.opportunity
+            for label, value in factors.items():
+                if not low <= value <= high:
+                    raise ValidationError(_("%(factor)s goes from %(low)s to %(high)s.", factor=label, low=low, high=high))
+
+    @api.model
+    def _ems_check_manager(self):
+        """The plan of a record (its actions) is quality's to decide: the record's own rules let its
+        author write it while New, but adding actions is analysing it."""
+        user = self.env.user
+        if not self.env.su and not any(user.has_group(group) for group in MANAGER_GROUPS):
+            raise AccessError(_("Only quality coordination, the quality committee and the Director plan the actions of a quality record."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        issues = super().create(vals_list)
+        for issue in issues.filtered(lambda issue: not issue.code):
+            issue.code = issue._ems_next_code()
+        return issues
+
+    def write(self, vals):
+        # The record rules let the author write their proposal while it is New: not into a type
+        # they could not have opened.
+        if vals.get('type') and vals['type'] not in self._ems_proposable_types():
+            raise AccessError(_("You may not turn this record into that type."))
+        return super().write(vals)
+
+    def _ems_next_code(self):
+        """NC-2026-27-007: one sequence per registry and course, created on demand. An
+        ir.sequence, not max+1: two records saved at once must not get the same number."""
+        self.ensure_one()
+        prefix = CODE_PREFIXES[self.type]
+        short_code = self.course_id.short_code or (self.course_id.name or '').replace(' ', '')
+        sequence_code = f"ems.quality.issue.{prefix}.{short_code}"
+        Sequence = self.env['ir.sequence'].sudo()
+        sequence = Sequence.search([('code', '=', sequence_code)], limit=1) or Sequence.create({
+            'name': f"Quality records {prefix} {short_code}",
+            'code': sequence_code,
+            'prefix': f"{prefix}-{short_code}-",
+            'padding': 3,
+            'implementation': 'no_gap',
+        })
+        return sequence.next_by_id()
+
+    @api.depends('code', 'description')
+    def _compute_display_name(self):
+        for issue in self:
+            summary = " ".join((issue.description or "").split())
+            summary = summary if len(summary) <= 80 else f"{summary[:79]}…"
+            issue.display_name = " ".join(part for part in (issue.code, summary) if part)

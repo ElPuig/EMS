@@ -216,6 +216,8 @@ corrections, moves none of the later deadlines; once set, it moves with the clos
 `date_order_warning` (non-stored) lists the dates out of the process order (`PROCESS_DATES`:
 open, close, corrections, then the three deadlines), each against the first earlier step that comes
 after it: it is also what tells the team when a corrections deadline ends after the interview one.
+Each date is named as the form names it (`_ems_date_label()`): in a staff call, the interviews'
+deadline is the commission's.
 The form shows it as a warning above the settings; saving is not refused, since a deadline is
 sometimes moved on purpose (e.g. the claims one brought forward once every claim is answered).
 
@@ -275,8 +277,8 @@ level (conduct warnings rule nobody out); staff, the internal users of the teach
   (`staff_backend.py`) opens it in the staff's own form for whoever can apply and doesn't manage
   the calls.
 
-Every notice and reminder sent is also recorded as a diffusion action (`quality.py`, channel
-"Email from EMS", which covers the daily summary too).
+The first notice of each call is also recorded as a diffusion action (`quality.py`, channel
+"Email from EMS", which covers the daily summary too); the reminder is not.
 
 ## Application states
 
@@ -501,7 +503,8 @@ untouched.
 
 The section is the one with a menu for the current screen. A screen without a menu of its own (a record
 opened from another one) keeps the section it was opened from; after reloading the page, the one of the
-first screen in the address.
+first screen in the address. A section whose menu runs a server action (*Quality*) opens a window action
+with another id, so that one names its section in its context (`ems_erasmus_section`, the menu's xmlid).
 
 ## Pendent (issue #1001)
 
@@ -527,8 +530,8 @@ flowchart LR
 | Block | Source | Who |
 |---|---|---|
 | *Ara toca* | One's own first task (`date_deadline`, then id) that can be done now; for a team member with none, the first team's task another member holds. Another role's overdue task never takes it | Everyone |
-| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records and, for the team, the team's tasks held by other members (any holder in `ems.group_erasmus`: the team's task is every member's to do); overdue dates in red | Everyone; the team's tasks for the team |
-| *En espera* | For the team (`_ems_can_manage`), what another person or role must do (no holder in the team), with who (Direction, Secretariat, Head of Studies, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
+| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records and, for the team, the team's tasks held by other members (any holder in `ems.group_erasmus`: the team's task is every member's to do, except a score, see below); overdue dates in red | Everyone; the team's tasks for the team |
+| *En espera* | For the team (`_ems_can_manage`), what another person or role must do (no holder in the team, or a score of any other evaluator), with who (Direction, Secretariat, Head of Studies, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
 | *Properament* | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only when *Per fer* is empty ("do not overwhelm") | Everyone |
 | *Revisió conjunta* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
 | *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>", from Odoo's `mail.message_activity_done` body, without whom it was assigned to), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
@@ -546,6 +549,21 @@ and a task the user holds is never shown again for the other copies. A row carri
 (`activity_ids`), so postponing or bringing back a team's task does it for the whole team, with one
 note in the history.
 
+**One row per evaluator and call for the scores** (issue #1054). The tasks EMS gives to score an
+interview or rate a plan (`automated`, on a model that inherits `ems.erasmus.evaluation`, held by its
+evaluator: `_ems_scores`) are personal. One's own are to do; anybody else's wait for the team, the ones
+of another member included. `_ems_group_scores` makes one row of those with the same model, call and
+evaluator (and the same postponement), at the place of the earliest: the title counts what is left
+(`_ems_pending_title` of each model: "Score interviews: 5" / "Waiting for Anna: 5 interviews"), `res_ids`
+are its records and `activity_ids` all its tasks, so postponing it postpones them all. The client opens
+the list with exactly those records, or the form when only one is left; the last one of one's own keeps
+its task's name, with the applicant. The grouping is done after sorting out what can be done now, so an
+interview that has not started stays in *Properament* (its row says from when the first one can be
+scored). The call's *Panel ratings* step has no row while every rating left has its task
+(`ems.erasmus.call._ems_step_activities`); one without a task (e.g. reopened) keeps it.
+
+**Scroll.** The content is inside `.o_content`, the only part of an action Odoo lets scroll on a computer.
+
 **Task names.** EMS names its Erasmus+ tasks "Erasmus+: <what>" (a path's step, "Erasmus+: <record>:
 <step>") so they stand out in the daily summary and "My activities". "Pending" shows them without that
 prefix, in the rows and in "Recent activity"'s lines ("Done: ...", and the notes "Ajorna" and "Recupera"
@@ -560,7 +578,8 @@ which the due date alone cannot: a postponed task is in *En espera* until its du
 its owner or the team (else `UserError`/`AccessError`); every other app's tasks keep both fields empty.
 
 **Cost.** One search of one's own tasks and, for the team, one of everyone's, both on the indexed
-`res_model`/`user_id` of `mail.activity`; one grouped query per model with `_ems_pending_available_from`;
+`res_model`/`user_id` of `mail.activity`; one grouped query per model with `_ems_pending_available_from`,
+and one read of the evaluations, their applications and calls (`_ems_scores`), however many tasks or evaluators;
 the steps of the published and closed calls (`_ems_step_data`, grouped queries per call set); one grouped
 query for the joint review; one bounded search (30) of messages. No loop searches.
 
@@ -647,7 +666,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 | *Mobilities* | Individual mobilities, Group mobilities | Team, Head of Studies / Director |
 | *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |
 | *Payments* | Grant payments, Services paid by the centre, Project expenses: every project's, the ones the Secretary pays | Secretary |
-| *Quality* | Indicators, Satisfaction surveys, Low scores, Diffusion actions | Team |
+| *Quality* | An entry of its own (`action_erasmus_quality_panel_open`, see [Quality](quality.md)): the surveys, the low scores and the diffusion actions open from its screen | Team |
 | *My participation* | Interviews to score, Plans to rate, My group mobilities, Staff calls, My applications, My mobilities | Teachers |
 | *Configuration* | Host entities, Organisational support rates, Earlier course indicators | Team |
 
@@ -1031,7 +1050,8 @@ Order, each one needing the previous one published (`PREVIOUS_KIND`): admission,
 definitive, then any number of rectifications. Admission, provisional and definitive are published
 once per call (`SINGLE_KINDS`).
 
-**Preparing** (`action_prepare`, checked again on publishing) needs the call closed, every
+**Preparing** (`action_prepare`, checked again on publishing) is the Erasmus team's, on the button
+and by RPC alike (`_ems_can_manage()`; the Direction and the Head of Studies only read the lists). It needs the call closed, every
 application admitted or excluded, and - except for the admission list - every admitted one with a
 complete score and no pending draw (*A missing value blocks*, never zero). It also needs every
 applicant's identity document (`document_id`, or `passport_id`). The lines copy, for the admission
@@ -1949,7 +1969,7 @@ flowchart LR
 - **Plan ratings**: `rating_status` (stored) shows an abstention as such.
 - **Direction**: `scores_hidden` (non-stored, `depends_context('uid')`) replaces the zeros of a staff
   application with an explanation while the panel rates (`_ems_panel_pending`, shared with
-  `_read_format`); **Mobilities > Pending validation** (`action_erasmus_mobility_to_validate`); the
+  `_read_format`); the *Pending validation* list (`action_erasmus_mobility_to_validate`, with no menu of its own since issue #1001); the
   place offers and claims are no longer in their menu.
 - **Sync of a mobility's documents** (`ems.erasmus.mobility._ems_sync_requirements`) reads as
   superuser: the Director validating a staff proposal does not see the confidential health card, and
@@ -2025,7 +2045,7 @@ flowchart LR
 - **Mobilities:** the list shows `record_progress` (non-stored, computed for the page only) and
   short headers (`Ready`, `Back`); the proposal's state and the rank are optional. The search view
   has *Students* / *Staff* filters on the stored `audience`. `view_erasmus_mobility_kanban` groups
-  the cards by `state` (no drag and drop: a phase changes through the form's actions).
+  the cards by `phase`, the columns in the process order (`_group_expand_phase()`; no drag and drop: a phase changes through the form's actions).
   *Pending validation* (`action_erasmus_mobility_to_validate`) has its own list,
   `view_erasmus_mobility_to_validate_list`: what was proposed (`proposal_*`), the same for the
   Direction and the Erasmus team.
@@ -2045,7 +2065,7 @@ flowchart LR
 - **Economy:** the comparison pivot opens with three measures (grant, committed, available); the
   expense lists show one amount, `counted_amount`, titled *Amount* (`amount` is optional, *Amount
   entered*). The economic panel and the project list both call `kind` *Kind*.
-- **Quality:** `ems.erasmus.satisfaction` has no pivot view: the quality panel's satisfaction
+- **Quality:** `ems.erasmus.satisfaction` has no pivot view: the quality screen's satisfaction
   breakdown gives the same means.
 - **Configuration:** *Host entities* has its own list and search view (no student-group search
   panel): name, country, city, OID and `res.partner.erasmus_mobility_count` (non-stored, one
@@ -2103,8 +2123,8 @@ flowchart LR
   document".
 - Help where a field was blank: placeholders on the call's `description` and the group's
   `programme`; a line over the project's documents, with `record_complete_count` as a native
-  `progressbar` (`max_value: record_count`); the quality panel's indicators explain themselves on
-  hover (`title` built in `_compute_panel`; the PDF keeps the full text). A group participant shows
+  `progressbar` (`max_value: record_count`); the quality screen explains its
+  figures under each one and in a folded block (the PDF keeps the full text). A group participant shows
   only its name inside its group (`ems_participant_name_only`, a `depends_context` on the display name,
   passed through the follow-up's `log_ids` context).
 - The portal's breadcrumb bar (`portal.portal_breadcrumbs`, inherited by `portal_erasmus_breadcrumbs`)

@@ -161,6 +161,12 @@ class EmsErasmusEvaluation(models.AbstractModel):
     def _ems_activity_summary(self):
         raise NotImplementedError()
 
+    @api.model
+    def _ems_pending_title(self, count, person=False):
+        """"Pendent" (issue #1054): the name of the row with `count` evaluations left in a call, one's
+        own or, with `person`, those of whoever the team waits for."""
+        raise NotImplementedError()
+
     def _ems_can_manage(self):
         return self.env['ems.erasmus.application']._ems_can_manage()
 

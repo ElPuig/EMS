@@ -322,7 +322,7 @@ class EmsErasmusCall(models.Model):
             call.places_without_project = call.audience == 'staff' and len(call.mobility_ids.filtered(
                 lambda mobility: mobility.state != 'cancelled' and not mobility.project_id))
 
-    @api.depends(*PROCESS_DATES)
+    @api.depends('audience', *PROCESS_DATES)
     def _compute_date_order_warning(self):
         """Note 2.4 of the 46.0 review: the dates set, in the order of the process (e.g. the claims
         deadline after the corrections one). A warning, not an error: a deadline is sometimes moved
@@ -333,10 +333,16 @@ class EmsErasmusCall(models.Model):
             wrong = [(next(earlier for earlier, before in dates[:index] if before > after), later)
                      for index, (later, after) in enumerate(dates)
                      if any(before > after for _name, before in dates[:index])]
+            label = call._ems_date_label
             call.date_order_warning = "; ".join(
-                _("%(later)s is before %(earlier)s", later=self._fields[later]._description_string(self.env),
-                  earlier=self._fields[earlier]._description_string(self.env).lower())
+                self.env._("%(later)s is before %(earlier)s", later=label(later), earlier=label(earlier).lower())
                 for earlier, later in wrong)
+
+    def _ems_date_label(self, name):
+        """A date as this call's form names it: in a staff call the interviews' one is the commission's."""
+        if name == 'interview_deadline' and self.audience == 'staff':
+            return _("Commission's rating deadline")
+        return self._fields[name]._description_string(self.env)
 
     @api.depends('state', 'date_open', 'date_close')
     def _compute_is_accepting(self):
@@ -1285,6 +1291,18 @@ class EmsErasmusCall(models.Model):
         for call, count in self._ems_identity_missing_by_call().items():
             data[call.id]['missing_id'] = count
         return data
+
+    def _ems_step_activities(self, key):
+        """Issue #1054: the panel's own tasks ask for "Panel ratings", unless a rating left has none
+        (e.g. reopened): then only the step says it is missing."""
+        activities = super()._ems_step_activities(key)
+        if key == 'ratings':
+            left = self.env['ems.erasmus.plan_rating'].sudo().search([
+                ('application_id.call_id', '=', self.id), ('application_id.state', 'in', RANKED_STATES),
+                ('evaluator_id', '!=', False), ('state', '=', 'draft')])
+            if all(rating.activity_ids for rating in left):
+                activities |= left.activity_ids
+        return activities
 
     def _ems_steps_by_record(self):
         # The steps are counts and flags anyone who reads the call may see, but they read models

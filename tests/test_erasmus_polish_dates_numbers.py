@@ -16,6 +16,12 @@ KEEP_TIME = {
     ('ems.erasmus.offer.wizard', 'deadline'),
 }
 
+# The screens where the same date does need its hour: until when a teacher can apply (issue #1047).
+KEEP_TIME_VIEWS = {
+    ('ems.erasmus.call.staff.form', 'date_close'),
+    ('ems.erasmus.call.staff.list', 'date_close'),
+}
+
 
 @tagged('post_install', '-at_install')
 class TestErasmusDatesNumbers(TransactionCase):
@@ -45,7 +51,7 @@ class TestErasmusDatesNumbers(TransactionCase):
             for model, name, node in self._datetime_nodes(etree.fromstring(view.arch_db), self.env[view.model]):
                 options = safe_eval(node.get('options') or '{}')
                 where = f"{view.name}: {model}.{name}"
-                if (model, name) in KEEP_TIME:
+                if (model, name) in KEEP_TIME or (view.name, name) in KEEP_TIME_VIEWS:
                     self.assertIs(options.get('show_time', True), True, f"{where} must keep its hour")
                     self.assertIs(options.get('show_seconds'), False, f"{where} shows the seconds")
                 else:

@@ -20,7 +20,7 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 | [La convocatoria del personal](staff-call.md) | La convocatoria para el personal de formación profesional: la comisión que valora los planes de movilidad, los criterios del personal, una sola clasificación para toda la convocatoria y las plazas |
 | [Preparar las movilidades](mobility-preparation.md) | El camino de cada movilidad paso a paso, los proyectos del centro, destinos elegidos por turnos, destinos propios, entidades de acogida, documentos con quién los firma y los plazos, la carta de compromiso firmada en EMS, la firma electrónica de los convenios, la lista de pasos, las devoluciones y el cierre de cada movilidad |
 | [Movilidades de grupo](group-mobilities.md) | Crear una movilidad de grupo y su camino paso a paso, la inscripción del alumnado desde el portal, la clasificación, la aprobación de la selección, las renuncias, los expedientes y el cierre |
-| [Calidad Erasmus+](quality.md) | Los indicadores de interés y de satisfacción, la encuesta de satisfacción de los participantes, las puntuaciones bajas y sus acciones de mejora |
+| [Calidad Erasmus+](quality.md) | Los indicadores de interés y de satisfacción, la encuesta de satisfacción de los participantes, las puntuaciones bajas y sus acciones de mejora, y las acciones de difusión |
 | [Gestión económica de los proyectos](economy.md) | El camino de cada proyecto hasta su cierre, sus cifras, la subvención de cada proyecto, las transferencias del SEPIE, los compromisos y los pagos, los servicios pagados por el centro, los gastos del proyecto, el apoyo organizativo y la exportación a Excel |
 
 ---
@@ -34,7 +34,7 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 | **Movilidades** | Movilidades individuales y Movilidades de grupo |
 | **Proyectos** | Los proyectos Erasmus+ del centro con las cifras económicas y la comparación por convocatoria |
 | **Pagos** | Solo para Secretaría: Pagos de becas, Servicios pagados por el centro y Gastos del proyecto |
-| **Calidad** | Indicadores, Encuestas de satisfacción, Puntuaciones bajas y Acciones de difusión |
+| **Calidad** | Una sola pantalla: los dos indicadores, su evolución, las encuestas, las acciones de difusión y el informe |
 | **Mi participación** | Lo que haces como participante: véase el párrafo siguiente |
 | **Configuración** | Entidades de acogida, Tarifas de apoyo organizativo e Indicadores de cursos anteriores |
 

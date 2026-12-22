@@ -6,14 +6,18 @@ from collections import Counter
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .public_page import NotPublicAddress, check_public_url, link_key, read_public_page
 from .records import safe_name
+from .workflow import check_workflow_create, check_workflow_write
 
-# The automatic diffusion actions: one per Erasmus+ email EMS sends to whoever can apply to a call.
-ANNOUNCEMENTS = ('ems.email_template_erasmus_call_open', 'ems.email_template_erasmus_call_reminder')
+# The one Erasmus+ email EMS sends that is a diffusion action: the notice that a call is open.
+OPENING_NOTICE = 'ems.email_template_erasmus_call_open'
 CHANNELS = [
     ('ems_email', "Email from EMS"), ('email', "Other email"), ('session', "Information session"),
     ('event', "Event"), ('web', "Website"), ('social', "Social media"), ('press', "Press"), ('other', "Other"),
 ]
+# What the network's target counts, besides each call's opening: what the centre publishes or organises.
+COUNTED_CHANNELS = ('session', 'event', 'web', 'social', 'press')
 # The Mobilitat FP network's Drive folders, one per objective of its annual report.
 NETWORK_FOLDERS = {'management': '1-gestio', 'documentation': '2-documentacio', 'mobilities': '3-mobilitats',
                    'diffusion': '4-difusio'}
@@ -34,6 +38,11 @@ class EmsErasmusQualityHistory(models.Model):
     ]
 
     course_name = fields.Char(string="Course", required=True, help="As EMS names the courses, e.g. 2022-2023.")
+    interest_criterion = fields.Selection(
+        string="Students counted", required=True, default='admitted',
+        selection=[('admitted', "The admitted ones"), ('applicants', "Everyone who applied")],
+        help="EMS counts everyone who applied, group mobilities included. The evolution is not joined "
+             "between courses counted differently.")
     student_applicants = fields.Integer(string="Student applicants")
     student_target = fields.Integer(string="Target students", help="Every student who could apply that course.")
     staff_applicants = fields.Integer(string="Staff applicants", help="Empty or 0: no data.")
@@ -62,143 +71,127 @@ class EmsErasmusQualityHistory(models.Model):
 
 
 class EmsErasmusDiffusion(models.Model):
-    """An Erasmus+ diffusion action (objective 4 of the Mobilitat FP network: at least 10 a year).
-    EMS records its own emails to whoever can apply to a call by itself; the team adds the rest by
-    hand (information sessions, ErasmusDays, the website, social media). The audience is always
-    generic ("Students of CFGS"), never a name."""
+    """An Erasmus+ diffusion action (objective 4 of the Mobilitat FP network: at least 10 a year): the
+    news the centre publishes, added by its link, and its sessions, events, social media and press.
+    EMS records by itself the notice of each call's opening. The audience is always generic
+    ("Students of CFGS"), never a name."""
     _name = 'ems.erasmus.diffusion'
     _description = 'Erasmus+ diffusion action'
     _inherit = ['ems.attachment_link_mixin']
     _order = 'date desc, id desc'
+    _sql_constraints = [
+        ('link_unique', 'unique(course_id, url_key)', "This link is already among the diffusion actions of the course."),
+    ]
 
     date = fields.Date(string="Date", required=True,
                        default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     name = fields.Char(string="Action", required=True)
+    url = fields.Char(string="Link", help="The address of the news or the post.")
+    url_key = fields.Char(string="Link compared", compute='_compute_url_key', store=True)
     channel = fields.Selection(string="Channel", selection=CHANNELS, required=True, default='session')
     audience = fields.Char(string="Audience", help="Generic, never names: e.g. students of CFGS, FP teachers.")
     recipient_count = fields.Integer(string="People reached")
     course_id = fields.Many2one(string="Course", comodel_name='ems.course', required=True, index=True,
                                 default=lambda self: self.env.company.current_course_id)
-    call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', ondelete='set null')
+    call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', ondelete='set null', index='btree_not_null')
     attachment_ids = fields.Many2many(string="Evidence", comodel_name='ir.attachment',
                                       help="A capture of the post, the poster, the sign-in sheet... without "
                                            "personal data.")
     is_automatic = fields.Boolean(string="Recorded by EMS", readonly=True)
+    is_opening = fields.Boolean(string="Notice of a call's opening", readonly=True, copy=False)
+    is_counted = fields.Boolean(
+        string="Counts for the target", compute='_compute_is_counted', store=True,
+        help="News, social media, sessions, events, press and the notice of each call's opening. Other emails, no.")
+
+    @api.depends('url')
+    def _compute_url_key(self):
+        for action in self:
+            action.url_key = action.url and link_key(action.url) or False
+
+    @api.depends('channel', 'is_opening')
+    def _compute_is_counted(self):
+        for action in self:
+            action.is_counted = action.is_opening or action.channel in COUNTED_CHANNELS
+
+    @api.constrains('url')
+    def _check_url(self):
+        for action in self.filtered('url'):
+            action._ems_check_link(action.url)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        check_workflow_create(self, vals_list, extra=())
+        for vals in vals_list:
+            if vals.get('url'):
+                vals['url'] = vals['url'].strip()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        check_workflow_write(self, vals, extra=())
+        if vals.get('url'):
+            vals = {**vals, 'url': vals['url'].strip()}
+        return super().write(vals)
+
+    @api.model
+    def _ems_not_public(self):
+        return UserError(_("Paste the whole link of a public page (https://...): internal addresses are not read."))
+
+    @api.model
+    def _ems_check_link(self, url):
+        try:
+            check_public_url(url)
+        except NotPublicAddress:
+            raise self._ems_not_public() from None
+
+    @api.model
+    def _ems_from_link(self, url, course):
+        """The values proposed for the page at `url`: its title and date when it can be read, the link
+        alone when it cannot. The caller checks who asks for it: EMS's server opens the page."""
+        self._ems_check_link(url)
+        if self.sudo().search_count([('course_id', '=', course.id), ('url_key', '=', link_key(url))], limit=1):
+            raise UserError(_("This link is already among the diffusion actions of the course."))
+        try:
+            page = read_public_page(url)
+        except NotPublicAddress:
+            raise self._ems_not_public() from None
+        date = page['date']
+        if date and date.tzinfo:
+            date = self.env['ems.datetime_utils'].utc_datetime_to_local(date)
+        return {'url': url, 'name': page['title'] or False, 'date': date and date.date(), 'channel': 'web',
+                'course_id': course.id}
+
+    def action_open(self):
+        """The action from the quality screen's list."""
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form'}
 
 
 class EmsErasmusCall(models.Model):
     _inherit = 'ems.erasmus.call'
 
     def _ems_announce(self, partners, xmlid):
-        """Every email EMS sends to whoever can apply is a diffusion action, recorded with a
-        generic audience in the centre's language."""
+        """The notice of the open call is a diffusion action, once per call however many times it is
+        sent, recorded with a generic audience in the centre's language. The reminder before it
+        closes is not (issue #1044)."""
         count = super()._ems_announce(partners, xmlid)
-        if count and xmlid in ANNOUNCEMENTS:
-            centre = self.with_context(lang=self.env.company.ems_lang or self.env.lang)
-            self.env['ems.erasmus.diffusion'].sudo().create(centre._ems_diffusion_values(xmlid, count))
+        if count and xmlid == OPENING_NOTICE:
+            Diffusion = self.env['ems.erasmus.diffusion'].sudo()
+            if not Diffusion.search_count([('call_id', '=', self.id), ('is_opening', '=', True)], limit=1):
+                centre = self.with_context(lang=self.env.company.ems_lang or self.env.lang)
+                Diffusion.create(centre._ems_diffusion_values(count))
         return count
 
-    def _ems_diffusion_values(self, xmlid, count):
+    def _ems_diffusion_values(self, count):
         """In the language of `self`'s context (the centre's)."""
         self.ensure_one()
-        label = (_("Notice of the open call") if xmlid == 'ems.email_template_erasmus_call_open'
-                 else _("Reminder before the call closes"))
         levels = ", ".join(self.modality_ids.level_ids.mapped('acronym'))
         return {
             'date': self.env['ems.datetime_utils'].get_local_today(), 'channel': 'ems_email',
-            'name': f"{label}: {self.name}",
+            'name': f"{_('Notice of the open call')}: {self.name}",
             'audience': _("FP teachers") if self.audience == 'staff' else _("Students of %s", levels),
             'recipient_count': count, 'course_id': (self.course_id or self.env.company.current_course_id).id,
-            'call_id': self.id, 'is_automatic': True,
+            'call_id': self.id, 'is_automatic': True, 'is_opening': True,
         }
-
-
-class EmsErasmusQualityPanel(models.TransientModel):
-    _inherit = 'ems.erasmus.quality.panel'
-
-    def _compute_display_name(self):
-        self.display_name = _("Quality indicators")
-
-    @api.model
-    def action_open_panel(self):
-        """The menu opens a panel already created, so that its title is its name and not "New"
-        (review 2026-11-05)."""
-        self._ems_check_access()
-        action = self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_quality_panel')
-        # Issue #793 (12.1): on the current course, what is looked at almost every time (and the
-        # Mobilitat FP evidence then visible); emptying it shows every course.
-        return dict(action, res_id=self.create({'course_id': self.env.company.current_course_id.id}).id)
-
-    def action_print_report(self):
-        self._ems_check_access()
-        self.ensure_one()
-        return self.env.ref('ems.action_report_erasmus_quality').report_action(self)
-
-    def action_network_export(self):
-        """The evidence of the Mobilitat FP network's report for the panel's course, as a ZIP."""
-        self._ems_check_access()
-        self.ensure_one()
-        if not self.course_id:
-            raise UserError(_("Choose the course first."))
-        export = self.env['ems.erasmus.export'].create({'scope': 'network', 'course_id': self.course_id.id})
-        return export.action_generate()
-
-    def _ems_report_values(self):
-        """What the PDF shows: the figures of the panel, the improvement actions of the surveys of
-        the selection, the filters, the criteria and the generation date. No name of any participant."""
-        self.ensure_one()
-        data = self._ems_data()
-        actions = data['surveys'].sudo().improvement_action_id
-        filters = [(self._fields[name].get_description(self.env)['string'], self[name].display_name)
-                   for name in ('course_id', 'call_id', 'project_id', 'study_id', 'host_partner_id') if self[name]]
-        if self.participant_type:
-            filters.append((_("Participant type"), dict(self._fields['participant_type']._description_selection(
-                self.env))[self.participant_type]))
-        state_labels = dict(self.env['ems.quality.action']._fields['state']._description_selection(self.env))
-        return {
-            'indicators': [self._ems_indicator_row(row) for row in data['indicators']],
-            'by_type': data['by_type'], 'by_host': data['by_host'], 'funnel': data['funnel'],
-            'evolution': data['evolution'], 'filters': filters, 'headers': self._ems_headers(),
-            'actions': [(action.code or '', action.name, state_labels.get(action.state, ''),
-                         action.deadline_date and str(action.deadline_date) or '') for action in actions],
-            'date': self.env['ems.datetime_utils'].get_local_datetime().strftime('%d/%m/%Y %H:%M'),
-        }
-
-    def _ems_data(self):
-        """Issue #793 (12.11): the diffusion actions of the course against the Mobilitat FP network's
-        target, one more row of the indicators. Only with a course: the target is per school year."""
-        data = super()._ems_data()
-        count = self.course_id and self.env['ems.erasmus.diffusion'].sudo().search_count(
-            [('course_id', '=', self.course_id.id)])
-        data['indicators'].append({
-            'name': _("Diffusion actions"), 'value': count if self.course_id else None, 'unit': '',
-            'target': DIFFUSION_TARGET, 'at_least': True, 'count': True, 'n': '-',
-            'help': _("Diffusion actions of the course (the call notices EMS sends, and those the team adds): the "
-                      "Mobilitat FP network asks for at least %s a year. Choose a course to see them.",
-                      DIFFUSION_TARGET)})
-        return data
-
-    def _ems_calls(self, course=True):
-        """A project narrows the calls to those with mobilities charged to it."""
-        calls = super()._ems_calls(course)
-        if self.project_id:
-            calls &= self.env['ems.erasmus.mobility'].sudo().search([('project_id', '=', self.project_id.id)]).call_id
-        return calls
-
-    def _ems_evolution(self, memo=None):
-        """EMS's own figures for every course it has data of, and the manual load for the earlier
-        ones (marked as such), oldest first."""
-        rows = super()._ems_evolution(memo)
-        known = {row[0] for row in rows}
-        for history in self.env['ems.erasmus.quality.history'].sudo().search([]):
-            if history.course_name in known:
-                continue
-            student = 100.0 * history.student_applicants / history.student_target if history.student_target else None
-            staff = 100.0 * history.staff_applicants / history.staff_target if history.staff_target else None
-            rows.append([_("%s (manual load)", history.course_name), self._ems_number(student, '%'),
-                         self._ems_number(staff, '%'), self._ems_number(history.satisfaction or None),
-                         history.satisfaction_count])
-        return sorted(rows, key=lambda row: str(row[0]))
 
 
 class EmsErasmusExport(models.Model):
@@ -302,14 +295,15 @@ class EmsErasmusExport(models.Model):
             [[total, complete, f"{100.0 * complete / total:.1f} %".replace('.', ',') if total else '-']]))
         # 3. Mobilities: the quality report of the course (interest, participants, satisfaction).
         entries.append(self._ems_quality_report_entry({'course_id': course.id}, mobilities_folder, mobilities_folder))
-        # 4. Diffusion: every action of the course, with its evidence.
-        actions = self.env['ems.erasmus.diffusion'].sudo().search([('course_id', '=', course.id)], order='date, id')
+        # 4. Diffusion: every action of the course that counts, with its link and its evidence.
+        actions = self.env['ems.erasmus.diffusion'].sudo().search(
+            [('course_id', '=', course.id), ('is_counted', '=', True)], order='date, id')
         channel_labels = dict(self.env['ems.erasmus.diffusion']._fields['channel']._description_selection(self.env))
         entries.append(self._ems_csv_entry(
             f"{diffusion}/{safe_name(_('Diffusion actions'))}.csv", diffusion, _("Diffusion actions"),
-            [_("Date"), _("Action"), _("Channel"), _("Audience"), _("People reached")],
+            [_("Date"), _("Action"), _("Channel"), _("Audience"), _("People reached"), _("Link")],
             [[action.date.strftime('%d/%m/%Y'), action.name, channel_labels.get(action.channel, ''), action.audience or '',
-              action.recipient_count or ''] for action in actions]))
+              action.recipient_count or '', action.url or ''] for action in actions]))
         for action in actions.filtered('attachment_ids'):
             folder = f"{diffusion}/{safe_name(f'{action.date} {action.name}')}"
             for entry in self._ems_files(folder, action.attachment_ids, versions=False):

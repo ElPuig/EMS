@@ -128,7 +128,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('TOUR-OTHER-LISTS')",
+            trigger: ".o_list_view .o_data_row td[name='display_name']:contains('TOUR-OTHER-LISTS')",
             content: "The project",
         },
         {
@@ -136,7 +136,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
             content: "No switch that archives it; the keeping date only when asked for",
         },
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('TOUR-OTHER-LISTS')",
+            trigger: ".o_list_view .o_data_row td[name='display_name']:contains('TOUR-OTHER-LISTS')",
             content: "Open it",
             run: "click",
         },
@@ -167,7 +167,7 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_panel", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('TOUR-OTHER-LISTS')",
+            trigger: ".o_list_view .o_data_row td[name='display_name']:contains('TOUR-OTHER-LISTS')",
             content: "The economic panel",
         },
         switchView("pivot"),

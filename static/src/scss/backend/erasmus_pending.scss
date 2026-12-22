@@ -6,13 +6,12 @@
 
 .o_ems_erasmus_pending {
     background: $ems-ep-background;
-    overflow: auto;
-    height: 100%;
-    padding: 32px 16px 48px;
 
     .o_ems_ep_wrap {
-        max-width: 900px;
+        width: 100%;  // Not the content's: with few tasks the page shrank (issue #1047).
+        max-width: 932px;  // 900 and the padding: here, so the scroll takes it in on a phone too.
         margin: 0 auto;
+        padding: 32px 16px 48px;
     }
 
     .o_ems_ep_hero {
@@ -199,7 +198,9 @@
     }
 
     @media (max-width: 767.98px) {
-        padding: 12px 10px 32px;
+        .o_ems_ep_wrap {
+            padding: 12px 10px 32px;
+        }
 
         .o_ems_ep_queues {
             grid-template-columns: 1fr;

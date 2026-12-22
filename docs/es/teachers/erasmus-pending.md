@@ -19,6 +19,8 @@
 - **En espera:** las tareas que has aplazado.
 - **Próximamente:** una tarea que todavía no se puede hacer, como una entrevista que no ha empezado, con **Disponible a partir del** y la fecha. Solo sale cuando no tienes nada más por hacer.
 
+Si tienes que puntuar varias entrevistas o valorar varios planes de movilidad de una convocatoria, salen en una sola fila con los que quedan, por ejemplo **Puntuar entrevistas: 5**. **Continuar** abre la lista con esos, y aplazar la fila los aplaza todos.
+
 Cuando no tienes nada pendiente, **Ahora toca** dice **Todo al día**.
 
 ## Aplazar una tarea

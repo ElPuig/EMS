@@ -20,7 +20,7 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 | [The staff call](staff-call.md) | The call for vocational training staff: the panel that rates the mobility plans, the staff criteria, one ranking for the whole call and the places |
 | [Preparing the mobilities](mobility-preparation.md) | Each mobility's path step by step, the centre's projects, destinations chosen by turns, own destinations, host entities, documents with their signers and deadlines, the commitment letter signed in EMS, the electronic signature of the agreements, the checklist, the refunds and closing each mobility |
 | [Group mobilities](group-mobilities.md) | Creating a group mobility and its path step by step, the students' enrolment from the portal, the ranking, approving the selection, withdrawals, the files and the closure |
-| [Erasmus+ quality](quality.md) | The interest and satisfaction indicators, the participants' satisfaction survey, the low scores and their improvement actions |
+| [Erasmus+ quality](quality.md) | The interest and satisfaction indicators, the participants' satisfaction survey, the low scores and their improvement actions, and the diffusion actions |
 | [Economic management of the projects](economy.md) | Each project's path up to its closure, its figures, each project's grant, SEPIE's transfers, commitments and payments, the services paid by the centre, the project's expenses, the organisational support and the Excel export |
 
 ---
@@ -34,7 +34,7 @@ This section contains the manuals for the **Erasmus+ team**: the Erasmus coordin
 | **Mobilities** | Individual mobilities and Group mobilities |
 | **Projects** | The centre's Erasmus+ projects with their economic figures and the comparison per call |
 | **Payments** | Only for the Secretary: Grant payments, Services paid by the centre and Project expenses |
-| **Quality** | Indicators, Satisfaction surveys, Low scores and Diffusion actions |
+| **Quality** | A single screen: the two indicators, their evolution, the surveys, the diffusion actions and the report |
 | **My participation** | What you do as a participant: see the next paragraph |
 | **Configuration** | Host entities, Organisational support rates and Earlier course indicators |
 

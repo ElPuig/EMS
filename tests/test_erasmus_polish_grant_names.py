@@ -89,7 +89,7 @@ class TestErasmusSubsidy(ErasmusMobilityCase):
         self.assertEqual([node.get('name') for node in group.xpath('.//field')],
                          ['budget', 'grant_current', 'received_amount', 'to_receive_amount', 'final_grant',
                           'final_payment_date'])
-        budget = arch.xpath("//group[@string='Budget']")[0]
+        budget = arch.xpath("//group[@string='Budget']/group")[0]
         names = [node.get('name') for node in budget.xpath('.//field')]
         self.assertEqual(names[names.index('committed_amount') + 1], 'other_expense_amount')
         self.assertEqual(names[-1], 'available_amount')

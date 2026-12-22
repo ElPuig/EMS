@@ -11,9 +11,9 @@ from .workflow import check_workflow_create
 # What the centre may pay directly out of a participant's grant (issue #697).
 CONCEPTS = [('travel', "Travel"), ('accommodation', "Accommodation"), ('course', "Course fees"), ('other', "Other")]
 PAYMENT_KINDS = [('prefinancing', "Prefinancing"), ('final', "Final payment"), ('single', "Single payment")]
-# The transfer wizards' field for each kind of record they pay (issue #762 added the expenses).
+# The transfer wizards' field for each kind of record they pay (issue #762 added the expenses, #1048 the partners).
 TRANSFER_FIELDS = {'ems.erasmus.payment': 'payment_ids', 'ems.erasmus.invoice': 'invoice_ids',
-                   'ems.erasmus.expense': 'expense_ids'}
+                   'ems.erasmus.expense': 'expense_ids', 'ems.erasmus.partner.payment': 'partner_payment_ids'}
 PAYERS = 'ems.group_erasmus,ems.group_secretary,ems.group_academic_admin'
 # Only the transfer wizard, action_mark_unpaid() and an invoice's action_review() write them.
 PAYMENT_STATE_FIELDS = {'state', 'paid_date', 'paid_by_id', 'receipt_ids', 'transfer_reference', 'reviewed_by_id',
@@ -180,7 +180,8 @@ class EmsErasmusInvoice(models.Model):
         if {'amount', 'mobility_ids'} & set(vals):
             self._ems_split()
         elif {'concept', 'description'} & set(vals):
-            for invoice in self:
+            # As superuser, as _ems_split: the Secretary edits invoices, never the shares (issue #1047).
+            for invoice in self.sudo():
                 invoice.provision_ids.write({'concept': invoice.concept, 'description': invoice._ems_share_description()})
         requested._ems_back_to_review()
         return result
@@ -194,7 +195,7 @@ class EmsErasmusInvoice(models.Model):
 
     def _ems_ask_review(self):
         """A task for the Erasmus team per invoice to review, whoever entered it."""
-        _ask_users(self, self.env['ems.erasmus.call']._ems_erasmus_team(), lambda invoice: _(
+        _ask_users(self, self.env['ems.erasmus.call']._ems_erasmus_team(), lambda invoice: invoice.env._(
             "Erasmus+: review the invoice %(number)s (%(amount)s)", number=invoice.name,
             amount=formatLang(invoice.env, invoice.amount, currency_obj=invoice.currency_id)))
 
@@ -397,7 +398,7 @@ def _mark_paid(records, paid_date, receipts=None, reason='', reference=''):
     records.sudo().write(vals)
     for record, (was_paid_on, was_paid_by, was_receipts, was_reference) in undone.items():
         record.message_post(
-            body=_("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s "
+            body=records.env._("Transfer undone by %(user)s: %(reason)s. It had been marked paid on %(date)s by %(payer)s "
                    "(reference %(reference)s); its receipts are attached here.", user=records.env.user.name,
                    reason=reason, date=format_date(records.env, was_paid_on), payer=was_paid_by.name,
                    reference=was_reference or '-'),

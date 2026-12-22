@@ -17,6 +17,8 @@
 - **En espera:** les tasques que has ajornat.
 - **Properament:** una tasca que encara no es pot fer, com una entrevista que no ha començat, amb **Disponible a partir del** i la data. Només surt quan no tens res més per fer.
 
+Si has de puntuar unes quantes entrevistes o valorar uns quants plans de mobilitat d'una convocatòria, surten en una sola fila amb els que queden, per exemple **Puntuar entrevistes: 5**. **Continua** obre la llista amb aquests, i ajornar la fila els ajorna tots.
+
 Quan no tens res pendent, **Ara toca** diu **Tot al dia**.
 
 ## Ajornar una tasca

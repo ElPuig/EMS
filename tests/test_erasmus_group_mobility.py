@@ -931,6 +931,34 @@ class TestErasmusGroupSecurity(ErasmusGroupMobilityCase):
         self.assertEqual(len(self.env['ems.erasmus.group.registration'].with_user(self.leader_user).search([])), 10)
         self.mobility.with_user(self.companion_user).read(['selected_count', 'next_reserve', 'registration_ids'])
 
+    def test_accompanying_teacher_reads_the_same_figures_as_the_leader(self):
+        """Issue #1047: the form reads the enrolments first, as the accompanying teacher (none), and the
+        figures and the path were worked out from that empty list."""
+        registrations = self._approved()
+        self.env['ems.erasmus.group.renounce.wizard'].with_user(self.technician_user).create({
+            'registration_id': registrations[0].id, 'reason': 'Cannot travel'}).action_confirm()
+        # As the form reads it (its lists and its figures in one call).
+        names = ('registration_count', 'selected_count', 'reserve_count')
+        spec = {'registration_ids': {'fields': {'partner_id': {}}}, 'steps_html': {}, 'next_reserve': {},
+                **{name: {} for name in names}}
+        reserve, figures = self.mobility.next_reserve, {}
+        self.assertTrue(reserve)
+        for user in (self.leader_user, self.companion_user):
+            self.env.flush_all()
+            self.env.invalidate_all()
+            values = self.mobility.with_user(user).web_read(spec)[0]
+            self.assertEqual(len(values['registration_ids']), 10 if user == self.leader_user else 0)
+            figures[user] = tuple(values[name] for name in names)
+            self.assertIn("data-step='substitute' data-state='", values['steps_html'], "A place is free, whoever reads the path.")
+            # Who is on the reserve list is the ranking's: an accompanying teacher never reads it.
+            group = self.mobility.with_user(user)
+            texts = ' '.join(str(step['text']) for step in group._ems_steps_by_record()[group])
+            self.assertEqual(reserve in texts, user == self.leader_user)
+            self.assertFalse(user == self.companion_user and reserve in values['steps_html'])
+            self.assertEqual(values['next_reserve'], reserve if user == self.leader_user else False)
+        self.assertEqual(figures[self.leader_user], (10, 7, 2))
+        self.assertEqual(figures[self.companion_user], figures[self.leader_user])
+
     def test_leader_never_reads_conduct_data(self):
         registrations = self._ranked()
         for field in ('strike_count', 'exclusion', 'fewer_opportunities', 'fewer_opportunities_check'):

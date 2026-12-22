@@ -24,6 +24,13 @@ Las tareas del camino de la convocatoria (por ejemplo, **Admitir o excluir las s
 
 Los pasos de las movilidades individuales y de grupo funcionan igual: los que son del equipo salen en **Ahora toca** o **Por hacer** (por ejemplo, **Confirma la entidad de acogida**), y los que esperan al participante, a la familia, una firma o una fecha, en **En espera**. **Continuar** abre la movilidad en su camino (consulta [Preparar las movilidades](mobility-preparation.md) y [Movilidades de grupo](group-mobilities.md)).
 
+Las entrevistas por puntuar y los planes de movilidad por valorar, en cambio, son de cada persona:
+
+- Los tuyos salen en una sola fila por convocatoria, con los que quedan: **Puntuar entrevistas: 5** o **Valorar planes de movilidad: 7**. Cuando solo queda uno, la fila lleva el nombre de la persona candidata.
+- Los de otra persona, aunque sea del equipo, salen en **En espera**, en una fila por persona y convocatoria con su nombre y la fecha: **Falta Anna Prova: 5 entrevistas**. Así sabes a quién pedírselo.
+
+Al abrir la fila sale la lista con esas entrevistas o esos planes (o la ficha, si solo queda uno). Aplazarla los aplaza todos.
+
 Solo salen las tareas de registros que puedes abrir. Los nombres de las tareas no llevan «Erasmus+:» delante, porque aquí todo es Erasmus+; en el resumen diario y en las actividades de Odoo sí lo llevan.
 
 ## Aplazar una tarea

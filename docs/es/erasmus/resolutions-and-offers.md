@@ -32,7 +32,7 @@ Cada una necesita la anterior publicada. Una resolución publicada no se puede m
 
 ## 3. Preparar y publicar una resolución
 
-1. Cuando el camino de la convocatoria llega a la lista (admitidos, provisional o definitiva), su botón te la abre **ya preparada**: EMS la crea si aún no existe y congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Una rectificación se crea desde **Erasmus+ > Convocatorias > Resoluciones**, eligiendo su **Tipo**.
+1. Cuando el camino de la convocatoria llega a la lista (admitidos, provisional o definitiva), su botón te la abre **ya preparada**: EMS la crea si aún no existe y congela la lista tal como están ahora las solicitudes. Si falta algo (una solicitud sin decidir, una puntuación incompleta, un documento de identidad), EMS te indica de quién se trata. Una rectificación se crea desde el botón **Resoluciones** de la convocatoria, eligiendo su **Tipo**.
 2. Si las solicitudes cambian antes de publicarla, vuelve a hacer clic en el botón del camino, o en **Acciones > Actualizar la lista** de la lista: mientras sea un borrador, puedes volver a prepararla tantas veces como haga falta. Si se te olvida, EMS se da cuenta al publicar: no publica nada, te dice cuántas líneas de la lista han cambiado y te pide que la actualices y la revises.
 3. En una rectificación, explica en **Notas para los solicitantes** qué corrige. Las notas se publican con la lista y se envían por correo a todas las personas que aparecen en ella: no escribas nunca el nombre de nadie.
 4. El coordinador o la coordinadora Erasmus revisa la lista y hace clic en **Acciones > Publicar**. EMS guarda quién la ha publicado y cuándo, y la lista publicada muestra esa fecha como fecha de aprobación.
@@ -50,7 +50,7 @@ En la resolución, las líneas aparecen de colores: verde, admitida o selecciona
 
 ## 4. Reclamaciones y recursos
 
-Las personas candidatas reclaman desde el portal, debajo de su resultado provisional, hasta el plazo de reclamaciones (el profesorado, desde su solicitud en EMS). Puede reclamar todo el que sale en la resolución provisional, también las personas excluidas: el correo y el cuadro *Qué tienes que hacer ahora* se lo dicen a cada una, con el plazo. Cuando se envía una reclamación, EMS registra la reclamación con los archivos y el momento en que llegó, y todo el equipo Erasmus recibe una tarea para responderla, que queda hecha cuando se resuelve. Una reclamación que llega por correo se registra a mano en **Erasmus+ > Convocatorias > Reclamaciones** (o en la pestaña **Resultados** de la solicitud):
+Las personas candidatas reclaman desde el portal, debajo de su resultado provisional, hasta el plazo de reclamaciones (el profesorado, desde su solicitud en EMS). Puede reclamar todo el que sale en la resolución provisional, también las personas excluidas: el correo y el cuadro *Qué tienes que hacer ahora* se lo dicen a cada una, con el plazo. Cuando se envía una reclamación, EMS registra la reclamación con los archivos y el momento en que llegó, y todo el equipo Erasmus recibe una tarea para responderla, que queda hecha cuando se resuelve. Una reclamación que llega por correo se registra a mano en el botón **Reclamaciones** de la convocatoria (o en la pestaña **Resultados** de la solicitud):
 
 1. **Solicitud**, **Contra** (la resolución), **Tipo** (reclamación o recurso de alzada ante el jefe de estudios), **Recibida el**, **Qué se reclama** y los archivos.
 2. Elige el **Resultado** (*Estimada*, *Estimada en parte* o *Desestimada*), escribe la **Respuesta** y haz clic en **Acciones > Resolver**. No se puede resolver sin las dos cosas.
@@ -63,7 +63,7 @@ Si se estima una reclamación, corrige los datos de la solicitud (por ejemplo, e
 
 ## 5. Ofertas de plaza
 
-**Erasmus+ > Convocatorias > Ofertas de plaza** muestra todas las ofertas y su respuesta: *Pendiente de respuesta*, *Plaza aceptada*, *Renuncia*, *Sin respuesta* o *Retirada*. En las pendientes, **Tiempo restante** dice cuántos días quedan para responder.
+El botón **Plazas aceptadas** de la convocatoria muestra todas las ofertas y su respuesta: *Pendiente de respuesta*, *Plaza aceptada*, *Renuncia*, *Sin respuesta* o *Retirada*. En las pendientes, **Tiempo restante** dice cuántos días quedan para responder.
 
 - El alumnado acepta o renuncia en el portal antes del plazo y recibe un correo que confirma su respuesta (con copia a la familia de un menor). Si no responde a tiempo, EMS marca la renuncia y le comunica por correo que el plazo ha terminado; el portal dice que no respondió a tiempo, no que renunció.
 - Cuando un alumno acepta, el tutor de su grupo recibe un aviso (no una tarea) de que hará una estancia Erasmus+.

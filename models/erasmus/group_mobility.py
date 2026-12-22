@@ -198,7 +198,7 @@ class EmsErasmusGroupMobility(models.Model):
         groups='ems.group_erasmus,ems.group_academic_admin',
         help="Enrolled students not excluded with as many conduct warnings this course as the number that sends the "
              "case to the coexistence team, or more.")
-    next_reserve = fields.Char(string="Next reserve", compute='_compute_counts',
+    next_reserve = fields.Char(string="Next reserve", compute='_compute_next_reserve',
                                help="With a place free, the best-ranked reserve without a substitution proposed.")
     user_role = fields.Selection(string="Your role", selection=[('team', "Erasmus team"), *ROLES[1:]],
                                  compute='_compute_user_role')
@@ -212,10 +212,9 @@ class EmsErasmusGroupMobility(models.Model):
     def _compute_counts(self):
         """Counted as the Erasmus team: an accompanying teacher sees the figures, never the
         enrolments themselves."""
-        for mobility in self:
-            role = mobility._ems_role()
-            mobility = mobility.sudo()
-            registrations = mobility.registration_ids.filtered(lambda registration: registration.state == 'enrolled')
+        for mobility in self.sudo():
+            registrations = mobility._ems_all_registrations().filtered(
+                lambda registration: registration.state == 'enrolled')
             # With the coordinator's exceptions: what the lists publish and the approval freezes.
             results = [registration._ems_list_result() for registration in registrations]
             mobility.registration_count = len(registrations)
@@ -226,7 +225,25 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.documents_missing = len(lines.filtered(
                 lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             mobility.documents_to_review = len(lines.filtered(lambda line: line.file_state == 'to_review'))
-            mobility.next_reserve = role in ('team', 'leader') and mobility._ems_next_reserve().partner_id.name
+
+    @api.depends('registration_ids.state', 'registration_ids.result', 'registration_ids.substitution_state',
+                 'registration_ids.rank', 'student_places', 'state')
+    @api.depends_context('uid')
+    def _compute_next_reserve(self):
+        """Apart from the figures, which everybody shares: a name only for the team and the leader."""
+        for mobility in self:
+            mobility.next_reserve = mobility._ems_role() in ('team', 'leader') and \
+                mobility._ems_next_reserve().partner_id.name
+
+    def _ems_all_registrations(self):
+        """The enrolments, as superuser, whoever reads the group. An accompanying teacher sees none (their
+        record rule), and a form reads them first: `sudo()` shares that cache, so for them they are
+        searched (issue #1047)."""
+        self.ensure_one()
+        mobility = self.sudo()
+        if self.env.user not in mobility.companion_ids.user_id or not mobility._origin:
+            return mobility.registration_ids
+        return mobility.registration_ids.search([('group_mobility_id', '=', mobility._origin.id)])
 
     @api.depends('date_start', 'date_end', 'date_start_planned', 'date_end_planned')
     def _compute_stay(self):
@@ -674,7 +691,7 @@ class EmsErasmusGroupMobility(models.Model):
         self.ensure_one()
         if self.state not in FILE_STATES:
             return self.env['ems.erasmus.group.registration']
-        registrations = self.sudo().registration_ids
+        registrations = self._ems_all_registrations()
         taken = registrations.filtered(lambda registration: registration.result == 'selected'
                                        or registration.substitution_state == 'proposed')
         if len(taken) >= self.student_places:

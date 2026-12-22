@@ -42,11 +42,12 @@ class TestErasmusMenu(ErasmusScoringCase):
         self.assertEqual(self._bar(self.erasmus_user), TEAM_BAR)
         self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_mobilities'),
                          ['Individual mobilities', 'Group mobilities'])
-        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_quality'),
-                         ['Indicators', 'Satisfaction surveys', 'Low scores', 'Diffusion actions'])
+        quality = self.env.ref('ems.menu_erasmus_section_quality')
+        self.assertEqual(quality.action, self.env.ref('ems.action_erasmus_quality_panel_open'), "One entry (issue #1044).")
+        self.assertFalse(quality.child_id)
         self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_config'),
                          ['Host entities', 'Organisational support rates', 'Earlier course indicators'])
-        self.assertLessEqual(len(self._leaves(self.erasmus_user)), 13)
+        self.assertLessEqual(len(self._leaves(self.erasmus_user)), 10)
 
     def test_pending_opens_the_pending_screen(self):
         pending = self.env.ref('ems.menu_erasmus_pending')

@@ -170,44 +170,38 @@ class TestErasmusQualityPanel(ErasmusSatisfactionCase):
     def _panel(self, **vals):
         return self.env['ems.erasmus.quality.panel'].with_user(self.technician_user).create(vals)
 
-    def test_stats_average_median_and_empty(self):
+    def _row(self, panel, table, name):
+        return next(row for row in panel._ems_breakdown()[table] if row[0] == name)
+
+    def test_numbers_are_rounded_as_people_do(self):
         Panel = self.env['ems.erasmus.quality.panel']
-        self.assertEqual(Panel._ems_stats([]), (None, None, 0))
-        self.assertEqual(Panel._ems_stats([10, 8, 6, 9]), (8.25, 8.5, 4))
-        self.assertEqual(Panel._ems_stats([7, 3, 10]), (20 / 3, 7, 3))
         self.assertEqual(Panel._ems_number(8.25), '8,3', "Half up, as people round.")
         self.assertEqual(Panel._ems_number(None), '-')
+        self.assertIsNone(Panel._ems_rate(3, 0))
 
-    def test_interest_percentage_adds_the_calls_up(self):
-        class Call:
-            def __init__(self, applicants, target):
-                self.counts = applicants, target
-
-            def _ems_interest(self):
-                return self.counts
-
-        Panel = self.env['ems.erasmus.quality.panel']
-        self.assertEqual(Panel._ems_interest([Call(3, 40)]), (7.5, 3, 40))
-        self.assertEqual(Panel._ems_interest([Call(3, 40), Call(2, 10)]), (10.0, 5, 50))
-        self.assertEqual(Panel._ems_interest([]), (None, 0, 0))
-
-    def test_panel_shows_satisfaction_response_rate_and_no_names(self):
+    def test_the_breakdown_shows_satisfaction_and_response_rate_and_no_names(self):
         first, second = self._open()
         first._ems_portal_answer(10)
         panel = self._panel(call_id=self.call.id)
-        data = panel._ems_data()
-        satisfaction = next(row for row in data['indicators'] if row['target'] == 8.5)
-        self.assertEqual((satisfaction['value'], satisfaction['median'], satisfaction['n']), (10, 10, 1))
-        rate = next(row for row in data['indicators'] if row['name'] == 'Survey response rate')
-        self.assertEqual((rate['value'], rate['n']), (50.0, '1 / 2'))
+        self.assertEqual(self._row(panel, 'selection', 'Satisfaction')[1:], ['10,0', 1])
+        self.assertEqual(self._row(panel, 'selection', 'Survey response rate')[1:], ['50,0 %', '1 / 2'])
         second._ems_portal_answer(5, what_failed='Too short')
-        self.assertEqual(self._panel(call_id=self.call.id)._ems_data()['indicators'][2]['value'], 7.5)
-        html = ''.join(str(panel[name]) for name in ('indicators_html', 'breakdown_html', 'funnel_html',
-                                                      'evolution_html'))
-        self.assertIn(self.call.name, html)
+        panel = self._panel(call_id=self.call.id)
+        self.assertEqual(self._row(panel, 'selection', 'Satisfaction')[1], '7,5')
+        self.assertEqual(panel._ems_breakdown()['by_type'], [['Students, other levels', '7,5', '7,5', 2]])
+        self.assertIn(self.call.name, panel.breakdown_html)
         for name in (self.student.name, self.second.name):
-            self.assertNotIn(name, html)
-        self.assertEqual(self._panel(participant_type='staff')._ems_data()['indicators'][2]['n'], 0)
+            self.assertNotIn(name, panel.breakdown_html + panel.evolution_html + panel.cards_html)
+        self.assertEqual(self._row(self._panel(participant_type='staff', call_id=self.call.id), 'selection',
+                                   'Satisfaction')[1:], ['-', 0])
+
+    def test_a_call_keeps_its_own_interest_for_its_filter(self):
+        """Its applicants and who could apply, frozen with its definitive list; never of the whole course."""
+        self._accepted()
+        row = self._row(self._panel(call_id=self.call.id), 'selection', f'Student interest: {self.call.name}')
+        self.assertEqual(row[2], f'{self.call.interest_applicant_count} / {self.call.interest_target_count}')
+        self.assertFalse([row for row in self._panel(course_id=self.call.course_id.id)._ems_breakdown()['selection']
+                          if row[0].startswith('Student interest')], "The course's figure is the card's.")
 
     def test_the_funnel_counts_each_renounced_or_cancelled_person_once(self):
         """Review 2026-11-05 (C2): cancelling a mobility also marks its application renounced, and the
@@ -236,24 +230,13 @@ class TestErasmusQualityEvidence(ErasmusSatisfactionCase):
             History.create({'course_name': '2019-2020', 'satisfaction': 11, 'source': 'Test'})
         History.create({'course_name': '2019-2020', 'student_applicants': 10, 'student_target': 200,
                         'satisfaction': 9.5, 'satisfaction_count': 12, 'source': 'Test sheet'})
-        rows = self.env['ems.erasmus.quality.panel'].with_user(self.technician_user).create({})._ems_evolution()
+        Panel = self.env['ems.erasmus.quality.panel'].with_user(self.technician_user)
+        rows = Panel._ems_evolution_rows(Panel._ems_course_figures())
         row = next(row for row in rows if '2019-2020' in row[0])
         self.assertEqual(row[1:], ['5,0 %', '-', '9,5', 12])
         self.assertIn('2019-2020', rows[0][0], "Oldest first.")
         with self.assertRaises(AccessError):
             History.with_user(self.technician_user).create({'course_name': '2018-2019', 'source': 'Test'})
-
-    def test_every_call_email_is_a_diffusion_action_with_a_generic_audience(self):
-        Diffusion = self.env['ems.erasmus.diffusion']
-        before = Diffusion.search_count([])
-        count = self.call._ems_announce(self.student | self.second, 'ems.email_template_erasmus_call_open')
-        action = Diffusion.search([], order='id desc', limit=1)
-        self.assertEqual(Diffusion.search_count([]), before + 1)
-        self.assertEqual((action.channel, action.recipient_count, action.call_id, action.is_automatic),
-                         ('ems_email', count, self.call, True))
-        self.assertNotIn(self.student.name, action.audience + action.name)
-        manual = Diffusion.with_user(self.technician_user).create({'name': 'ErasmusDays', 'channel': 'event'})
-        self.assertEqual(manual.course_id, self.env.company.current_course_id)
 
     def test_the_report_and_the_network_evidence_carry_no_names(self):
         first, second = self._open()

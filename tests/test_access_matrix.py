@@ -185,6 +185,11 @@ ACCESS_MATRIX = {
                                       'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.project.income': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
                                    'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #1048: the partners' part and payments, paid by the Secretary through the transfer wizard.
+    'ems.erasmus.partner.share': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.erasmus.partner.payment': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                    'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.support.rate': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.expense.correct.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',

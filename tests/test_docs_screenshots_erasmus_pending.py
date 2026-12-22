@@ -22,6 +22,7 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
     allow_end_on_form = True
 
     TECHNICIAN = 'doc_shot_pending_technician'
+    COORDINATOR = 'doc_shot_pending_coordinator'
     TEACHER = 'doc_shot_pending_teacher'
 
     @classmethod
@@ -34,6 +35,11 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
         # Only made-up records in the shots: the database's own tasks and history are left out (rolled back).
         cls.env['mail.activity'].search([('res_model', 'in', erasmus)]).unlink()
         cls.env['mail.message'].search([('model', 'in', erasmus)]).unlink()
+        # Nor the steps of its calls, mobilities and projects that wait for somebody.
+        cls.env.cr.execute("UPDATE ems_erasmus_call SET state = 'draft'")
+        for table in ('ems_erasmus_mobility', 'ems_erasmus_group_mobility'):
+            cls.env.cr.execute(f"UPDATE {table} SET state = 'cancelled'")
+        cls.env.invalidate_all()
         create_erasmus_fixtures(cls)
         cls.env['mail.activity'].search([('res_model', 'in', erasmus)]).unlink()
         cls.env['mail.message'].search([('model', 'in', erasmus)]).unlink()
@@ -52,12 +58,13 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
         application = cls.env['ems.erasmus.application']._ems_portal_get_or_create(cls.call, cls.student)
         upload(application, cls.cv)
         application.action_submit()
-        second = cls.call.copy({'name': 'Mobilitats de grup 2026-2027'})
+        # Its own dates: a copy moves the call's to the next year.
+        dates = {'date_open': now - timedelta(days=1), 'date_close': now + timedelta(days=12)}
+        second = cls.call.copy({'name': 'Mobilitats de grup 2026-2027', **dates})
         second.action_publish()
         cls.call.date_close = second.date_close = now - timedelta(minutes=5)
         # A call still open: it waits for its closing date.
-        third = cls.call.copy({'name': 'Mobilitats del personal 2026-2027'})
-        third.write({'date_open': now - timedelta(days=1), 'date_close': now + timedelta(days=12)})
+        third = cls.call.copy({'name': 'Mobilitats del personal 2026-2027', **dates})
         third.action_publish()
         fixtures = cls.call | second | third
         cls.env['ems.erasmus.call']._cron_call_path()
@@ -88,11 +95,21 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
         interviewed.interview_date = now - timedelta(minutes=30)
         cls.env['ems.erasmus.interview'].with_context(lang='ca_ES').create(
             {'application_id': interviewed.id, 'evaluator_id': cls.teacher.id})
+        # The interviews another member of the team has to score: one row with that person's name (issue #1054).
+        cls.coordinator = create_role_user(cls, 'erasmus', cls.COORDINATOR, lang='ca_ES', tz='Europe/Madrid',
+                                           name='Anna Prova', email='anna@example.com')
+        for name in ('Aina', 'Biel', 'Carla', 'Dídac', 'Emma'):
+            interviewed = cls.env['ems.erasmus.application']._ems_portal_get_or_create(interview_call, other.create({
+                'name': f'{name} Exemple', 'contact_type': 'student', 'student_id': next_student_id(),
+                'main_group_id': cls.group.id, 'birth_date': '2000-01-01'}))
+            interviewed.interview_date = now - timedelta(minutes=30)
+            cls.env['ems.erasmus.interview'].with_context(lang='ca_ES').create(
+                {'application_id': interviewed.id, 'evaluator_id': cls.coordinator.id})
         cls.call.with_user(cls.technician).message_post(body="Bases revisades amb la Direcció")
 
     def test_capture_team(self):
         self._capture('/odoo/erasmus-pending', '.o_ems_ep_wrap', 'pendent-equip.png', login=self.TECHNICIAN,
-                      wait_for='.o_ems_ep_waiting .o_ems_ep_row')
+                      padding=0, wait_for='.o_ems_ep_waiting .o_ems_ep_row')
 
     def test_capture_recent_activity(self):
         self._capture('/odoo/erasmus-pending', '.o_ems_ep_recent', 'pendent-activitat-recent.png',
@@ -107,4 +124,4 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
 
     def test_capture_teacher(self):
         self._capture('/odoo/erasmus-pending', '.o_ems_ep_wrap', 'pendent-professorat.png', login=self.TEACHER,
-                      wait_for='.o_ems_ep_now_title', viewport_width=420)
+                      wait_for='.o_ems_ep_now_title', viewport_width=420, padding=0)

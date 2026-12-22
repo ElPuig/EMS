@@ -152,6 +152,7 @@ class EmsErasmusMobility(models.Model):
     # destination to the closing; the stay and the return come from the dates, refreshed daily by
     # _cron_update_phase (stored, so the lists and the kanban can group by it).
     phase = fields.Selection(string="Phase", compute='_compute_phase', store=True, index=True,
+                             group_expand='_group_expand_phase',
                              selection=[('choosing', "Defining"), ('preparing', "Preparation"),
                                         ('stay', "Mobility stay"), ('return', "Return home"), ('done', "Closed"),
                                         ('cancelled', "Cancelled")])
@@ -398,6 +399,12 @@ class EmsErasmusMobility(models.Model):
             elif phase == 'preparing' and mobility.date_start and mobility.date_start <= today:
                 phase = 'stay'
             mobility.phase = phase
+
+    @api.model
+    def _group_expand_phase(self, phases, domain):
+        """Issue #1047: the kanban's columns in the order of the process, only those with mobilities, as the
+        group mobilities' (_group_expand_state)."""
+        return [phase for phase, _label in self._fields['phase'].selection if phase in phases]
 
     @api.depends('date_end', 'state')
     def _compute_stay_over(self):

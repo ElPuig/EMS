@@ -33,6 +33,10 @@ registry.category("web_tour.tours").add("ems_erasmus_grant_team", {
             run: "edit Erasmus Test Student",
         },
         {
+            trigger: ".o-autocomplete--dropdown-menu:has(li:contains('Erasmus Test Student')):not(:has(li:contains('Erasmus Second')))",
+            content: "Only who has the name typed (issue #1047)",
+        },
+        {
             trigger: ".o-autocomplete--dropdown-item:contains('Erasmus Test Student')",
             content: "Pick the first student",
             run: "click",

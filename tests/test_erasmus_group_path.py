@@ -190,10 +190,9 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         def rows():
             self.env.cr.flush()
             pending = Pending.get_pending()
-            groups = next(row for row in pending['rows'] if row['kind'] == 'groups')
             self.assertFalse([item for item in pending['todo'] + pending['waiting']
                               if (item['res_model'], item['res_id']) == (self.mobility._name, self.mobility.id)])
-            return [child['waiting_for'] for child in groups['children'] if child['res_id'] == self.mobility.id]
+            return [child['waiting_for'] for child in pending['groups'] if child['res_id'] == self.mobility.id]
 
         self.assertEqual(rows(), ['the students'])
         self._ranked()

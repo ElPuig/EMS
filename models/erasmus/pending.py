@@ -1,24 +1,16 @@
 # -*- coding: utf-8 -*-
 
-import textwrap
-
-import lxml.html
 from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import html2plaintext
 from odoo.tools.misc import format_date
-
-# How many entries of the recent activity the team reads (the V13 prototype's "Activitat recent").
-RECENT_LIMIT = 30
-# The longest line of it, cut at a word.
-RECENT_LENGTH = 160
 
 
 class EmsErasmusPending(models.AbstractModel):
     """Issue #1001 - "Inici" ("Pendent" until #1056), the first entry of Erasmus+: what each person has
-    to do now and, for the team, how each process is going.
+    to do now and, for the team, how each process is going (issue #1065: a card per call under way,
+    then the group mobilities and the other tasks, each folded in one line).
 
     It keeps no data of its own (an abstract model, no table): get_pending() builds it when the
     screen opens, from the Erasmus+ records' tasks (native mail.activity, which every process
@@ -60,10 +52,10 @@ class EmsErasmusPending(models.AbstractModel):
         own = self._ems_readable(Activity.search([('user_id', '=', self.env.uid), ('res_model', 'in', erasmus)],
                                                  order='date_deadline, id'))
         processes = self._ems_processes(erasmus, today) if is_team else {
-            'rows': [], 'todo': [], 'waiting': [], 'shown': Activity, 'paths': {}}
+            'cards': [], 'groups': [], 'todo': [], 'waiting': [], 'shown': Activity, 'paths': {}}
         own -= processes['shown']
         available_from = self._ems_available_from(own)
-        todo, team_todo, waiting, upcoming = [], [], [], []
+        todo, waiting, upcoming = [], [], []
         for activity in own:
             item = self._ems_activity_item(activity, today)
             start = available_from.get(activity.id, True)
@@ -83,23 +75,33 @@ class EmsErasmusPending(models.AbstractModel):
             for item in todo + waiting + upcoming:
                 item['activity_ids'] = item['activity_ids'] + [
                     copy for activity_id in item['activity_ids'] for copy in copies.get(activity_id, [])]
-            shown = {activity_id for item in todo + team_todo + waiting + others_waiting + upcoming
+            todo += team_todo
+            shown = {activity_id for item in todo + waiting + others_waiting + upcoming
                      for activity_id in item['activity_ids']}
             waiting += others_waiting + processes['waiting'] + self._ems_waiting_steps(shown, today)
             waiting.sort(key=self._ems_urgency)
-            self._ems_set_steps(todo + team_todo + waiting + upcoming, processes['paths'])
-        now_item, rows, rest, total = self._ems_first(processes['rows'], todo, team_todo)
+            self._ems_set_steps(todo + waiting + upcoming, processes['paths'])
+        # Issue #1065: the team has a card per call, each with its own button; whoever is not in the
+        # team has no card, so the most urgent of their tasks is the first thing.
+        now_item = False
+        mine = [row for row in processes['cards'] + processes['groups'] if row['turn'] in ('mine', 'late')]
+        total = len(mine) + len(todo)
+        if is_team:
+            todo.sort(key=self._ems_urgency)
+        elif todo:
+            now_item = min(todo, key=lambda item: item['date'] or '9999')
+            todo = sorted((item for item in todo if item is not now_item), key=self._ems_urgency)
         return {
             'is_team': is_team,
             'now': now_item,
-            'rows': rows,
-            'todo': rest,
+            'cards': processes['cards'],
+            'groups': processes['groups'],
+            'todo': todo,
             'total': total,
             'waiting': waiting,
             # "Do not overwhelm": what comes only to whoever has nothing to do now.
-            'upcoming': upcoming if not now_item else [],
+            'upcoming': upcoming if not total else [],
             'joint_review': self._ems_joint_review() if is_team else [],
-            'recent': self._ems_recent(erasmus) if is_team else [],
         }
 
     @api.model
@@ -107,37 +109,25 @@ class EmsErasmusPending(models.AbstractModel):
         """By date, what has none after everything that has one."""
         return item['date'] or '9999', item['key']
 
-    @api.model
-    def _ems_first(self, rows, todo, team_todo):
-        """(the most urgent thing that is the reader's, the other rows, the other tasks, how many are
-        theirs). A row, or a group of the folded one, goes before a task of the same day; what only
-        another member holds goes after everything of one's own."""
-        flat = [child for row in rows for child in (row['children'] if row['kind'] == 'groups' else [row])]
-        mine = [row for row in flat if row['turn'] in ('mine', 'late')]
-        total = len(mine) + len(todo) + len(team_todo)
-        first = min(mine + todo, key=lambda item: item['date'] or '9999', default=None) or next(iter(team_todo), False)
-        rows = [row for row in rows if row is not first]
-        for row in [row for row in rows if row['kind'] == 'groups']:
-            children = [child for child in row['children'] if child is not first]
-            rows[rows.index(row):] = [self._ems_groups_row(children)] if children else []
-        rest = sorted((item for item in todo + team_todo if item is not first), key=self._ems_urgency)
-        return first, rows, rest, total
-
     # --- the processes under way (issue #1056) --------------------------------------------------
 
     @api.model
     def _ems_processes(self, erasmus, today):
-        """One row per process under way, for the team: each call until its places are given, then its
-        individual mobilities until they end, and the group mobilities in one folded row. Each path is
-        read once. {'rows', 'todo' and 'waiting': the steps of mobilities no row shows, one per call and
-        step, 'shown': the tasks all of these stand for, 'paths': {record: its steps} of what was read}."""
+        """What is under way, for the team: a card per call, students first, until its places are given
+        and then until its individual mobilities end, and a row per group mobility. Each path is read
+        once. {'cards', 'groups', 'todo' and 'waiting': the steps of mobilities no card shows, one per
+        call and step, 'shown': the tasks all of these stand for, 'paths': {record: its steps} of what
+        was read}."""
         # Imported here: this module loads before the mobility's (models/erasmus/__init__.py).
         from .mobility import OPEN_STATES
         tasks = {}
         for task in self.env['mail.activity'].search([('user_id', '!=', False), ('res_model', 'in', erasmus)]):
             tasks[task.res_model, task.res_id] = tasks.get((task.res_model, task.res_id), task.browse()) | task
         everyone = self.env['mail.activity'].union(*tasks.values())
-        result = {'rows': [], 'todo': [], 'waiting': [], 'shown': self.env['mail.activity'], 'paths': {}}
+        result = {'cards': [], 'groups': [], 'todo': [], 'waiting': [], 'shown': self.env['mail.activity'], 'paths': {}}
+
+        # Who still has to score, per call and step, from the tasks read with them.
+        scorers = {}
 
         def of_step(record, step):
             """The tasks that ask for this step: its own, and the ones EMS already gives for it. A
@@ -147,7 +137,9 @@ class EmsErasmusPending(models.AbstractModel):
             own = tasks.get((record._name, record.id), everyone.browse()).filtered(
                 lambda task: task.ems_step_key == step['key'])
             others = record._ems_step_activities(step['key']) & everyone
-            return own | others.filtered(lambda task: not hasattr(self.env[task.res_model], '_ems_pending_title'))
+            scores = others.filtered(lambda task: hasattr(self.env[task.res_model], '_ems_pending_title'))
+            scorers[record] = len(scores.filtered('automated').user_id)
+            return own | (others - scores)
 
         mobilities = self.env['ems.erasmus.mobility'].search([('state', 'in', OPEN_STATES)])
         calls = self.env['ems.erasmus.call'].search([('phase', '!=', 'finished')]) | mobilities.call_id
@@ -157,9 +149,12 @@ class EmsErasmusPending(models.AbstractModel):
             step_tasks = of_step(mobility, current)
             result['shown'] |= step_tasks
             by_call.setdefault(mobility.call_id, []).append((mobility, steps, current, step_tasks))
-        for call, (steps, current) in calls.sorted(
-                lambda call: (call.audience != 'staff', call.date_close or call.create_date, call.id)
-                )._ems_current_steps().items():
+        calls = calls.sorted(lambda call: (call.audience != 'student', call.date_close or call.create_date, call.id))
+        # One read of each for every card: how many applied, and the places (_ems_places).
+        calls.mapped('application_count')
+        calls.sudo().mapped('project_place_ids.places')
+        calls.mapped('modality_ids.places')
+        for call, (steps, current) in calls._ems_current_steps().items():
             result['paths'][call] = steps
             finished = call.phase == 'finished'
             # The hourly sync closes the task of a step already done: it is not a second thing to do.
@@ -168,11 +163,16 @@ class EmsErasmusPending(models.AbstractModel):
             result['shown'] |= stale | step_tasks
             row = self._ems_path_row(call, steps, current, step_tasks, today, kind=call.audience,
                                      name=_("Staff") if call.audience == 'staff' else _("Students"),
-                                     detail=call.course_id.name and _("Course %s", call.course_id.name) or call.name)
+                                     detail=self._ems_call_context(call))
             stages = self._ems_mobility_stages(call, by_call.get(call, []), today)
             if finished:
-                row = self._ems_mobilities_row(call, row, by_call[call], stages)
-            result['rows'].append(row)
+                row = self._ems_mobilities_row(row, len(by_call[call]), stages)
+            elif row['turn'] == 'waiting' and current and scorers.get(call):
+                row['words'] = self._ems_scorers_words(current['key'], scorers[call], row['words'])
+            count = call.application_count
+            row.update(application_count=count,
+                       applications_text=self._ems_applications_text(count, call._ems_places()))
+            result['cards'].append(row)
             for step in steps:
                 # A reminder is no part of the row, but still something to do or to wait for (issue #1045).
                 if step.get('reminder') and step is not current and step['state'] in ('todo', 'late', 'blocked'):
@@ -188,27 +188,51 @@ class EmsErasmusPending(models.AbstractModel):
                     elif item['postponed_until'] or not finished:
                         result['waiting'].append(item)
             row.pop('stage', None)
-        # Two calls of the same audience and course: the call's own name tells them apart.
-        names = [(row['name'], row['context']) for row in result['rows']]
-        for row in result['rows']:
-            if names.count((row['name'], row['context'])) > 1:
+        # Two calls of the same audience: the call's own name tells them apart.
+        audiences = [row['kind'] for row in result['cards']]
+        for row in result['cards']:
+            if audiences.count(row['kind']) > 1:
                 row['context'] = row['call_name']
-        groups = []
         for group, (steps, current) in self.env['ems.erasmus.group.mobility'].search(
                 [('state', 'not in', ('done', 'cancelled'))])._ems_current_steps().items():
             result['paths'][group] = steps
             step_tasks = of_step(group, current)
             result['shown'] |= step_tasks
-            groups.append(self._ems_path_row(group, steps, current, step_tasks, today, kind='group', name=group.name,
-                                             detail=_("%s places", group.student_places) if group.student_places else ''))
-        if groups:
-            result['rows'].append(self._ems_groups_row(sorted(
-                groups, key=lambda row: (row['turn'] == 'waiting', self._ems_urgency(row)))))
+            result['groups'].append(self._ems_path_row(
+                group, steps, current, step_tasks, today, kind='group', name=group.name,
+                detail=_("%s places", group.student_places) if group.student_places else ''))
+        result['groups'].sort(key=lambda row: (row['turn'] == 'waiting', self._ems_urgency(row)))
         return result
 
     @api.model
+    def _ems_call_context(self, call):
+        """A card's second line: the kind of call and its course."""
+        course = call.course_id.name
+        if not course:
+            return call.name
+        return _("Mobilities %s", course) if call.audience == 'staff' else _("Internships %s", course)
+
+    @api.model
+    def _ems_applications_text(self, count, places):
+        """What follows a card's big number: "applications for 16 places"."""
+        if not places:
+            return _("application") if count == 1 else _("applications")
+        if places == 1:
+            return _("application for 1 place") if count == 1 else _("applications for 1 place")
+        return _("application for %s places", places) if count == 1 else _("applications for %s places", places)
+
+    @api.model
+    def _ems_scorers_words(self, step_key, count, words):
+        """Whose turn a step of scores is, with how many are left to score."""
+        if step_key == 'interviews':
+            return _("Waiting for 1 evaluator") if count == 1 else _("Waiting for %s evaluators", count)
+        if step_key == 'ratings':
+            return _("Waiting for 1 panel member") if count == 1 else _("Waiting for %s panel members", count)
+        return words
+
+    @api.model
     def _ems_path_row(self, record, steps, current, step_tasks, today, kind, name, detail=''):
-        """A process's row: what comes next, with its count and its real date, whose turn it is and its
+        """A process: what comes next, with its count and its real date, whose turn it is and its
         blocks. The same keys as a task's, so the screen opens and postpones both alike."""
         turn, words = record._ems_step_turn(current)
         row = {
@@ -217,10 +241,10 @@ class EmsErasmusPending(models.AbstractModel):
             'res_model': record._name, 'res_id': record.id, 'view_id': False,
             'date': self._ems_step_day(current), 'late': record._ems_step_is_late(current),
             'turn': turn, 'words': words, 'waiting_for': turn == 'waiting' and current['by'],
-            'blocks': [{'key': key, 'label': label, 'count': 0, 'state': turn if state == 'now' else state}
+            'blocks': [{'key': key, 'label': label, 'state': turn if state == 'now' else state}
                        for key, label, state in record._ems_block_states(steps, next(
                            (step for step in steps if step.get('process')), current))],
-            'activity_id': step_tasks[:1].id, 'activity_ids': step_tasks.ids, 'children': [],
+            'activity_id': step_tasks[:1].id, 'activity_ids': step_tasks.ids,
             'postponed_until': False, 'postpone_reason': False}
         postponed = step_tasks.filtered(lambda task: self._ems_is_postponed(task, today))[:1]
         if postponed and turn in ('mine', 'late'):
@@ -259,63 +283,23 @@ class EmsErasmusPending(models.AbstractModel):
                 'late': any(row['late'] for row in rows),
                 'res_ids': [row['res_id'] for row in rows],
                 'activity_ids': [activity_id for row in rows for activity_id in row['activity_ids']],
-                'waiting_for': first['waiting_for'], 'member_blocks': [row['blocks'] for row in rows]})
+                'waiting_for': first['waiting_for']})
         return sorted(stages, key=lambda item: (item['turn'] == 'waiting', self._ems_urgency(item)))
 
     @api.model
-    def _ems_mobilities_row(self, call, row, paths, stages):
-        """A finished call's row: how many of its individual mobilities are in each block and the most
-        urgent of their steps, or the call's own while one is still the team's (e.g. opening the
-        destination choice)."""
-        total = len(paths)
-        blocks = self._ems_count_blocks([blocks for item in stages for blocks in item['member_blocks']]) \
-            or [{**block, 'state': 'past'} for block in row['blocks']]
-        base = {**row, 'context': _("1 mobility") if total == 1 else _("%s mobilities", total), 'blocks': blocks}
-        if row['turn'] in ('mine', 'late') or not stages:
-            return base
-        stage = stages[0]
-        keep = ('key', 'kind', 'name', 'context', 'call_name', 'blocks', 'children', 'subtitle')
-        return {**base, **{key: value for key, value in stage.items() if key not in keep and key != 'member_blocks'},
-                'stage': stage}
-
-    @api.model
-    def _ems_count_blocks(self, paths):
-        """The blocks of several paths in one bar: how many are in each, coloured by whose turn it is
-        there (the reader's before the others')."""
-        if not paths:
-            return []
-        result, reached = [], False
-        for index, block in enumerate(paths[0]):
-            states = [path[index]['state'] for path in paths if path[index]['state'] in ('mine', 'late', 'waiting')]
-            reached = reached or bool(states)
-            result.append({**block, 'count': len(states), 'state': next(
-                (state for state in ('late', 'mine', 'waiting') if state in states), 'next' if reached else 'past')})
-        return result
-
-    @api.model
-    def _ems_groups_row(self, children):
-        """The group mobilities in one folded row: what a late one or the reader's says without
-        unfolding it."""
-        count = len(children)
-        late = [child for child in children if child['late']]
-        mine = [child for child in children if child['turn'] in ('mine', 'late')]
-        first = (late or mine or [{'date': False}])[0]
-        if late:
-            title = _("1 group is late") if len(late) == 1 else _("%s groups are late", len(late))
-        elif mine:
-            title = _("1 group is your turn") if len(mine) == 1 else _("%s groups are your turn", len(mine))
-        else:
-            title = _("Nothing is your turn")
-        return {
-            'key': 'process-groups', 'kind': 'groups', 'name': _("Groups"), 'title': title,
-            'context': _("1 under way") if count == 1 else _("%s under way", count),
-            'detail': _("%(group)s: %(step)s", group=first['name'], step=first['title']) if late or mine
-            else ", ".join(child['name'] for child in children),
-            'date': first['date'], 'late': bool(late), 'turn': 'mine' if mine else 'waiting',
-            'words': _("Waiting") if not mine else _("1 your turn") if len(mine) == 1 else _("%s your turn", len(mine)),
-            'waiting_for': False,
-            'blocks': self._ems_count_blocks([child['blocks'] for child in children]), 'children': children,
-            'activity_id': False, 'activity_ids': [], 'postponed_until': False, 'postpone_reason': False}
+    def _ems_mobilities_row(self, row, total, stages):
+        """A finished call's card: how many individual mobilities it has and the most urgent of their
+        steps, or the call's own while one is still the team's (e.g. opening the destination choice).
+        Its bar is at the last block, the places, with the turn of what it says."""
+        mobilities = _("1 mobility") if total == 1 else _("%s mobilities", total)
+        row = {**row, 'context': _("%(call)s · %(mobilities)s", call=row['context'], mobilities=mobilities)}
+        if row['turn'] not in ('mine', 'late') and stages:
+            keep = ('key', 'kind', 'name', 'context', 'call_name', 'blocks', 'subtitle')
+            row = {**row, **{key: value for key, value in stages[0].items() if key not in keep}, 'stage': stages[0]}
+        if row['turn'] != 'done':
+            row['blocks'] = [{**block, 'state': 'past'} for block in row['blocks'][:-1]] \
+                + [{**row['blocks'][-1], 'state': row['turn']}]
+        return row
 
     @api.model
     def _ems_activity_item(self, activity, today):
@@ -471,6 +455,7 @@ class EmsErasmusPending(models.AbstractModel):
             [('user_id', 'not in', (False, self.env.uid)), ('res_model', 'in', erasmus), ('id', 'not in', shown.ids)],
             order='date_deadline, id'))
         scores = self._ems_scores(others)
+        others.user_id.mapped('name')  # One read for every row that names who holds it.
         groups, copies, waiting_scores = {}, {}, []
         for activity in others:
             key = self._ems_task_key(activity)
@@ -571,38 +556,6 @@ class EmsErasmusPending(models.AbstractModel):
         return len(mobilities)
 
     @api.model
-    def _ems_recent(self, erasmus):
-        """The latest messages of the Erasmus+ records the user reads, newest first, one readable
-        line each: what was done, on which record, who and when. A team's task marked done for
-        every member is one line. A task closed by OdooBot is left out: it is the call's path
-        syncing its tasks (call._cron_call_path, a step that changed or ended), not work somebody
-        finished."""
-        lines, seen = [], set()
-        odoobot = self.env.ref('base.partner_root')
-        for message in self.env['mail.message'].search(
-                [('model', 'in', erasmus), ('message_type', 'in', ('comment', 'notification')), ('body', '!=', False),
-                 '|', ('mail_activity_type_id', '=', False), ('author_id', '!=', odoobot.id)],
-                order='id desc', limit=RECENT_LIMIT * 3):
-            what = self._ems_recent_text(message)
-            date = fields.Datetime.to_string(message.date)
-            author = message.author_id.name or ''
-            key = (message.model, message.res_id, what, author, date[:16])
-            if not what or key in seen:
-                continue
-            seen.add(key)
-            lines.append({'id': message.id, 'date': date, 'author': author, 'body': what,
-                          'subtitle': message.record_name or '', 'res_model': message.model, 'res_id': message.res_id})
-            if len(lines) == RECENT_LIMIT:
-                break
-        # A message posted without its record's name (e.g. from the portal): read it, one call per model.
-        names = {(model, record.id): record.display_name for model, records in self._ems_records_by_model(
-            (line['res_model'], line['res_id']) for line in lines if not line['subtitle']).items()
-                 for record in records.exists()}
-        for line in lines:
-            line['subtitle'] = line['subtitle'] or names.get((line['res_model'], line['res_id']), '')
-        return lines
-
-    @api.model
     def _ems_task_title(self, task, record_name):
         """A task's name as "Pendent" shows it. EMS names Erasmus+ tasks "Erasmus+: <what>" (a path's
         "Erasmus+: <record>: <step>", steps._ems_sync_step_tasks) so they stand out among other
@@ -615,20 +568,6 @@ class EmsErasmusPending(models.AbstractModel):
                 task = task[len(prefix):]
                 return task[:1].upper() + task[1:]
         return task
-
-    @api.model
-    def _ems_recent_text(self, message):
-        """What the message says, on one line and cut at a word. A task marked done (Odoo's
-        mail.message_activity_done) says "Done: <task>", without whom it was assigned to, and the
-        task named as in the rows (_ems_task_title)."""
-        if message.mail_activity_type_id:
-            summary = next(iter(lxml.html.fromstring(message.body).xpath(
-                '(//p)[1]/span[preceding-sibling::span[1][normalize-space()=":"]]')), None)
-            task = summary is not None and summary.text_content().strip() or message.mail_activity_type_id.name
-            text = _("Done: %s", self._ems_task_title(task, message.record_name))
-        else:
-            text = html2plaintext(message.body).lstrip(' :')
-        return textwrap.shorten(' '.join(text.split()), width=RECENT_LENGTH, placeholder='…')
 
 
 class MailActivityMixin(models.AbstractModel):
@@ -667,8 +606,8 @@ class MailActivity(models.Model):
 
     @api.model
     def _ems_task_name(self, activity):
-        """The task as "Pendent" names it (no "Erasmus+:"), for the notes its buttons leave: they show
-        in "Activitat recent" next to the rows."""
+        """The task as "Inici" names it (no "Erasmus+:"), for the notes its buttons leave in the
+        record's history."""
         return self.env['ems.erasmus.pending']._ems_task_title(
             activity.summary or activity.activity_type_id.name, activity.res_name)
 

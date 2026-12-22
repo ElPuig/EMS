@@ -30,6 +30,12 @@ class ErasmusPendingMixin:
     def _pending(self, user):
         return self.env['ems.erasmus.pending'].with_user(user).with_context(lang='en_US').get_pending()
 
+    @staticmethod
+    def _first(pending):
+        """The most urgent task: the first thing for whoever is not in the team, else the first of the
+        team's other tasks (issue #1065: its calls have their own cards)."""
+        return pending['now'] or (pending['todo'][0] if pending['todo'] else False)
+
     def _without_the_databases_own(self):
         """Only what the test makes: the database's own calls and mobilities (e.g. cases somebody is
         trying by hand) have their row and give the team its tasks. All of it is rolled back. The
@@ -64,38 +70,34 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         overdue = self._task(self.call, self.erasmus_user, days=-2, summary='Overdue')
         today = self._task(self.call, self.erasmus_user, days=0, summary='Today')
         pending = self._pending(self.erasmus_user)
-        self.assertEqual(pending['now']['activity_id'], overdue.id)
-        self.assertEqual(pending['now']['title'], 'Overdue')
-        self.assertEqual(pending['now']['res_model'], 'ems.erasmus.call')
-        self.assertEqual(pending['now']['res_id'], self.call.id)
-        self.assertEqual(self._ids(pending['todo']), [today.id, later.id], "Ara toca is not repeated in the lists.")
+        self.assertEqual(self._first(pending)['activity_id'], overdue.id)
+        self.assertEqual(self._first(pending)['title'], 'Overdue')
+        self.assertEqual(self._first(pending)['res_model'], 'ems.erasmus.call')
+        self.assertEqual(self._first(pending)['res_id'], self.call.id)
+        self.assertFalse(pending['now'], "The team's first thing is on its cards, not apart from the list.")
+        self.assertEqual(self._ids(pending['todo']), [overdue.id, today.id, later.id], "The most urgent first.")
         self.assertNotIn(overdue.id, self._ids(pending['waiting']))
 
     def test_a_path_task_is_named_after_its_step(self):
         """The call's path names its tasks "Erasmus+: <call>: <step>" for the daily summary: the
         row already says the call."""
         prefixed = self._task(self.call, self.erasmus_user, summary=f'Erasmus+: {self.call.display_name}: Publish the call')
-        self.assertEqual(self._pending(self.erasmus_user)['now'], {**self._pending(self.erasmus_user)['now'],
+        self.assertEqual(self._first(self._pending(self.erasmus_user)), {**self._first(self._pending(self.erasmus_user)),
                          'activity_id': prefixed.id, 'title': 'Publish the call', 'subtitle': self.call.display_name})
 
     def test_the_erasmus_prefix_is_left_out_only_in_pending(self):
         """Every other Erasmus+ task is named "Erasmus+: <what>" for the daily summary and "My
-        activities": "Pendent" shows only "<What>", capitalised, in its rows and in the lines of
-        "Activitat recent" (the task done, the notes of "Ajorna" and "Recupera"), and the task keeps its name."""
+        activities": "Inici" shows only "<What>", capitalised, in its rows and in the notes of
+        "Ajorna" and "Recupera", and the task keeps its name."""
         task = self._task(self.call, self.erasmus_user, summary='Erasmus+: review the corrections of Anna')
-        row = next(item for item in self._pending(self.erasmus_user)['todo'] + [self._pending(self.erasmus_user)['now']]
-                   if item['activity_id'] == task.id)
+        row = next(item for item in self._pending(self.erasmus_user)['todo'] if item['activity_id'] == task.id)
         self.assertEqual(row['title'], 'Review the corrections of Anna')
-        # The notes "Ajorna" and "Recupera" leave show in "Activitat recent": the same name.
         task.with_user(self.erasmus_user).action_ems_postpone(self._today() + timedelta(days=3), 'Waiting for Anna')
         task.with_user(self.erasmus_user).action_ems_recover()
-        notes = [item['body'] for item in self._pending(self.erasmus_user)['recent'] if item['body'].startswith('Task ')]
-        self.assertTrue(notes[1].startswith('Task "Review the corrections of Anna" postponed until '), notes)
-        self.assertEqual(notes[0], 'Task "Review the corrections of Anna" brought back.')
+        notes = [body for body in self.call.message_ids.sorted('id').mapped('body') if 'Task ' in body]
+        self.assertIn('Task "Review the corrections of Anna" postponed until ', str(notes[0]).replace('&#34;', '"'))
+        self.assertIn('Task "Review the corrections of Anna" brought back.', str(notes[1]).replace('&#34;', '"'))
         self.assertEqual(task.summary, 'Erasmus+: review the corrections of Anna')
-        task.with_user(self.erasmus_user).action_feedback()
-        self.assertIn('Done: Review the corrections of Anna',
-                      [item['body'] for item in self._pending(self.erasmus_user)['recent']])
 
     def test_late_dates_are_marked(self):
         self._task(self.call, self.erasmus_user, days=-5, summary='First')
@@ -112,7 +114,7 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         theirs = self._task(self.call, self.secretary_user, days=-10, summary='Transfer the advance')
         mine = self._task(self.call, self.erasmus_user, days=2, summary='Mine')
         pending = self._pending(self.erasmus_user)
-        self.assertEqual(pending['now']['activity_id'], mine.id)
+        self.assertEqual(self._first(pending)['activity_id'], mine.id)
         waiting = {item['activity_id']: item for item in pending['waiting']}
         self.assertEqual(waiting[theirs.id]['waiting_for'], 'Secretariat')
         self.assertNotIn(theirs.id, self._ids(pending['todo']))
@@ -205,25 +207,25 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         """The screen shows five and "Mostra'n més": the server sends the whole queue."""
         tasks = [self._task(self.call, self.erasmus_user, days=day, summary=f'Task {day}') for day in range(8)]
         pending = self._pending(self.erasmus_user)
-        self.assertEqual(len(pending['todo']), 7)
-        self.assertEqual(set(self._ids(pending['todo'])) | {pending['now']['activity_id']}, {task.id for task in tasks})
+        self.assertEqual(len(pending['todo']), 8)
+        self.assertEqual(set(self._ids(pending['todo'])), {task.id for task in tasks})
 
     def test_independent_obligations_keep_their_own_row(self):
         insurance = self._task(self.call, self.erasmus_user, days=-1, summary='Insurance incident')
         document = self._task(self.call, self.erasmus_user, days=0, summary='Validate the document')
         insurance.action_feedback(feedback='Solved')
         pending = self._pending(self.erasmus_user)
-        self.assertEqual(pending['now']['activity_id'], document.id)
-        self.assertEqual(pending['now']['title'], 'Validate the document')
+        self.assertEqual(self._first(pending)['activity_id'], document.id)
+        self.assertEqual(self._first(pending)['title'], 'Validate the document')
 
     def test_call_steps_waiting_for_others(self):
         """The call's path (#1000): the call's row says who it waits for, for the team; whoever is not
         in it has no process rows (#1056)."""
         self.call.write({'state': 'published', 'date_close': self.call._ems_now() + timedelta(days=5)})
-        row, = self._pending(self.erasmus_user)['rows']
+        row, = self._pending(self.erasmus_user)['cards']
         self.assertEqual((row['res_model'], row['res_id'], row['turn'], row['waiting_for']),
                          ('ems.erasmus.call', self.call.id, 'waiting', 'the closing date'))
-        self.assertEqual(self._pending(self.hos_user)['rows'], [])
+        self.assertEqual(self._pending(self.hos_user)['cards'], [])
 
     def test_pending_keeps_no_data_of_its_own(self):
         """Computed when the screen opens, from the tasks and the steps: no table of copied tasks."""
@@ -265,7 +267,7 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         task.with_user(self.erasmus_user).action_ems_postpone(str(self._today() + timedelta(days=2)), 'Waiting')
         shift_ems_clock(self, hour=10.0)
         task.date_deadline = self._today()  # the day it was postponed to has come
-        self.assertEqual(self._pending(self.erasmus_user)['now']['activity_id'], task.id)
+        self.assertEqual(self._first(self._pending(self.erasmus_user))['activity_id'], task.id)
 
     def test_recover_brings_it_back_now(self):
         task = self._task(self.call, self.erasmus_user, summary='Organise the housing')
@@ -273,7 +275,7 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         task.with_user(self.erasmus_user).action_ems_recover()
         self.assertEqual(task.date_deadline, self._today())
         self.assertFalse(task.ems_postponed_reason or task.ems_postponed_until)
-        self.assertEqual(self._pending(self.erasmus_user)['now']['activity_id'], task.id)
+        self.assertEqual(self._first(self._pending(self.erasmus_user))['activity_id'], task.id)
 
     def test_postpone_needs_a_future_date_and_a_reason(self):
         task = self._task(self.call, self.erasmus_user)
@@ -330,48 +332,9 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual((pending['now']['res_model'], pending['now']['res_id']), ('ems.erasmus.interview', interview.id))
         self.assertEqual(pending['upcoming'], [])
 
-    # Only for the team: recent activity
-    def test_recent_activity_leaves_out_the_path_sync(self):
-        """A step's task closed by the call's path (the hourly sync, as OdooBot: the step changed
-        or ended) is not work somebody finished; one marked done by a person is."""
-        activity_type = self.env.ref('ems.mail_activity_erasmus_call_step')
-        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
-        self.env['ems.erasmus.call']._cron_call_path()
-        synced = self.call.activity_ids.filtered(lambda task: task.activity_type_id == activity_type)
-        self.assertTrue(synced, "Closed: admitting the applications is the team's to take.")
-        self.call.name = 'Renamed call'  # the step's task name changes: the sync closes the old ones
-        self.env['ems.erasmus.call']._cron_call_path()
-        self.assertFalse(synced.exists())
-        mine = self._task(self.call, self.erasmus_user, summary='Check the bases')
-        mine.with_user(self.erasmus_user).action_feedback()
-        done = [item['body'] for item in self._pending(self.erasmus_user)['recent']
-                if item['res_id'] == self.call.id and item['body'].startswith('Done: ')]
-        self.assertEqual(done, ['Done: Check the bases'])
-
-    def test_recent_activity_reads_as_a_line(self):
-        """What was done, on which record, who and when: a team's task marked done is one line
-        "Done: <step>", without the raw history text."""
-        technician = create_role_user(self, 'erasmus', 'test_pending_technician')
-        self._team_task(self.erasmus_user | technician, f'Erasmus+: {self.call.display_name}: Admission list'
-                        ).with_user(self.erasmus_user).action_feedback()
-        self.call.message_post(body=Markup('<p>: ' + 'word ' * 60 + '</p>'))
-        recent = self._pending(self.erasmus_user)['recent']
-        done = [item for item in recent if item['body'] == 'Done: Admission list' and item['res_id'] == self.call.id]
-        self.assertEqual(len(done), 1)
-        self.assertEqual((done[0]['subtitle'], done[0]['author']), (self.call.display_name, self.erasmus_user.name))
-        long_line = next(item['body'] for item in recent if item['body'].startswith('word'))
-        self.assertTrue(long_line.endswith('word…'))
-        self.assertLessEqual(len(long_line), 160)
-
-
-    def test_recent_activity_only_for_the_team(self):
-        self.call.message_post(body='Bases checked by the coordinator')
-        recent = self._pending(self.erasmus_user)['recent']
-        self.assertTrue(any('Bases checked by the coordinator' in item['body'] for item in recent))
-        self.assertLessEqual(len(recent), 30)
-        self.assertEqual(self._pending(self.secretary_user)['recent'], [])
+    def test_joint_review_only_for_the_team(self):
         self.assertEqual(self._pending(self.teacher_user)['joint_review'], [])
-
+        self.assertNotIn('recent', self._pending(self.erasmus_user), "The history is in each record (#1065).")
 
 @tagged('post_install', '-at_install')
 class TestErasmusPendingJointReview(ErasmusPendingMixin, ErasmusMobilityCase):
@@ -616,7 +579,7 @@ class TestErasmusPendingPanel(ErasmusPendingMixin, ErasmusStaffCase):
         """(titles of the plan rows, what the call's own row says and who it waits for) for the
         coordinator."""
         pending = self._pending(self.erasmus_user)
-        row = next(row for row in pending['rows'] if row['res_id'] == self.staff_call.id)
+        row = next(row for row in pending['cards'] if row['res_id'] == self.staff_call.id)
         return (sorted(item['title'] for item in pending['waiting'] if item['res_model'] == self.ratings._name),
                 (row['title'], row['waiting_for']))
 

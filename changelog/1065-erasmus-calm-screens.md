@@ -2,6 +2,9 @@
 ## Erasmus+ colours without yellow:
 - Erasmus+ screens use one blue palette, with no yellow: the reader's turn and the main button are filled blue, somebody else's turn is outlined, done steps are light blue.
 - The mobility, project and group forms, "Inici" and the cards share the same card, path bar, "what comes now" block and folded line.
+## Erasmus+ "Home" with a card per call:
+- The Erasmus+ team sees a large card per call under way (students first, then staff): applications over places, the path's bar, the current step and one button. Group mobilities and the other tasks are folded in one line each.
+- The "Recent activity" list is gone from "Home"; each record keeps its history.
 
 # Fixes:
 ## Erasmus+ "Home" opens what it names:

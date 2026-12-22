@@ -123,9 +123,32 @@ class TestErasmusCards(ErasmusCardsMixin, TransactionCase):
 @tagged('post_install', '-at_install')
 class TestErasmusIniciTour(ErasmusCardsMixin, HttpCase):
 
+    def _only_these_calls(self, calls):
+        """Only the tour's calls under way, whatever the database has (rolled back)."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_call SET phase = 'finished' WHERE id NOT IN %s",
+                            (tuple(calls.ids) or (0,),))
+        self.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled', phase = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET state = 'cancelled' WHERE id != %s",
+                            (self.mobility.id,))
+        self.env.invalidate_all()
+
     def test_inici_tour(self):
         self.call.name = 'Inici tour call'
+        staff = self.env['ems.erasmus.call'].create({
+            'name': 'Inici tour staff call', 'audience': 'staff',
+            'staff_level_ids': [(6, 0, self.env.ref('ems.level_cfgm').ids)],
+            'validator_ids': [(6, 0, self.technician.ids)],
+            'date_open': fields.Datetime.now() - timedelta(days=1),
+            'date_close': fields.Datetime.now() + timedelta(days=10)})
+        staff.action_publish()
+        staff.sudo().committee_asked = False  # the minute's reminder is the team's turn
+        self._only_these_calls(self.call | staff)
         self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_inici', login=self.technician.login)
+
+    def test_inici_with_no_call_tour(self):
+        self._only_these_calls(self.env['ems.erasmus.call'])
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_inici_empty', login=self.technician.login)
 
     def test_cards_tour(self):
         self.mobility.copy({'name': 'Cards old group'})._ems_set_state('cancelled')

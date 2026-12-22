@@ -564,10 +564,11 @@ includes under its own classes, as SCSS mixins: `ems-ep-card`, `ems-ep-icon-box`
 line: title, `.o_ems_fold_summary` and "+"), `ems-ep-button` and `ems-ep-button-outlined`. A filled button is the
 reader's turn; an outlined one, somebody else's. The student portal keeps its own styles (#1066).
 
-## Inici (issues #1001 and #1056)
+## Inici (issues #1001, #1056 and #1065)
 
 The first entry of the app (menu *Home*, "Inici" in Catalan): what each person has to do now. For the Erasmus+
-team it is a panel with one row per process under way; everybody else reads their own tasks. It keeps no data of
+team it is a large card per call under way (students first, then staff) and, folded in one line each, the group
+mobilities and the other tasks; everybody else reads their own tasks. It keeps no data of
 its own: `ems.erasmus.pending` is an abstract model (no table) whose `get_pending()` builds the screen when it
 opens, read as the user so the record rules decide what they see; the client action `ems.erasmus_pending`
 (`static/src/js/backend/erasmus_pending.js`) only paints it. The only thing the browser remembers is whether the
@@ -579,24 +580,31 @@ flowchart LR
     S[The paths, ems.erasmus.steps.mixin] --> P
     D[ems.erasmus.application.document] --> P
     M[mail.message] --> P
-    P --> N[now: the most urgent thing, with the only main button]
-    P --> R[rows: team only, one per process, with its six blocks]
+    P --> C[cards: team only, one per call under way, with its own button]
+    P --> G[groups: team only, one row per group mobility]
+    P --> N[now: whoever is not in the team, the most urgent task]
     P --> T[todo: the rest of one's own tasks]
     P --> W[waiting: what somebody else must do and has no row, postponed]
     P --> U[upcoming: own tasks not available yet, only when nothing else is one's own]
-    P --> J[joint_review and recent: team only]
+    P --> J[joint_review: team only]
 ```
 
 | Block | Source | Who |
 |---|---|---|
-| Summary | `total`: everything that is the reader's, the folded tasks included | Everyone |
-| First row (`now`) | The most urgent thing (`_ems_first`, `_ems_urgency`): late first, then by date, **undated after dated**. A process or a loose task (a row without blocks). Its button, *Carry on*, is the only main one | Everyone |
-| Process rows (`rows`) | Fixed order: staff, students, groups (`_ems_processes`). A call under way is a row with its path's blocks; once its path is done, a row with its individual mobilities, a count per block, until they end (`_ems_mobilities_row`); the group mobilities, one row (`_ems_groups_row`) that unfolds into one per group, the reader's turns first and then the waiting ones. The most urgent group leaves the fold when it is the first thing; a late one is named in the folded row | Team |
-| *More things to do* (`todo`) | One's own open tasks that no row shows and, for the team, the ones other members hold | Everyone (folded for the team) |
-| *Waiting* (`waiting`) | What another person or role must do and no row says (projects' blocked steps, somebody's scores, issue #1054), and the postponed tasks | Team; own postponed for everyone |
+| Summary | `total`: everything that is the reader's (cards, groups and tasks). The team reads it only when it is zero ("Nothing is your turn now") | Everyone |
+| First row (`now`) | The most urgent own task (by date, **undated after dated**), with the only main button, *Carry on*. Not for the team: each card has its own | Not the team |
+| Call cards (`cards`) | A call until its places are given and, after that, while its individual mobilities are under way (`_ems_processes`, `_ems_mobilities_row`): students first, then staff, two per row on a computer. Each shows the call ("Students"/"Staff", the kind and course as second line, the call's own name when two of one audience are under way), how many applied over how many places (`application_count`, `call._ems_places()`), the path's six blocks as a bar, the current one's name and "Step n of 6", and the current step with whose turn it is (when it waits for scores, how many evaluators or panel members are left). *Carry on*, filled, on the reader's turn; *Open it*, outlined, otherwise. A date shows under the step, red once late. The "..." menu postpones the step's task | Team |
+| *Group mobilities* (`groups`) | Folded (`<details>`, the browser remembers it: `localStorage`, `ems.erasmus_inici.groups_open`); its line says how many are under way, how many need the reader and how many are late. A row per group, the reader's turns first, each with its path's blocks and an outlined *Open it* | Team |
+| *Other tasks* | Folded, with how many are pending (tasks and documents to review): the team's `todo`, `joint_review`, `upcoming` and `waiting`, under small headings | Team |
+| *To do* (`todo`) | One's own open tasks no card or group shows and, for the team, the ones other members hold | Everyone |
+| *Waiting* (`waiting`) | What another person or role must do and no card says (projects' blocked steps, somebody's scores, issue #1054), and the postponed tasks | Team; own postponed for everyone |
 | *Coming up* (`upcoming`) | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only with nothing else to do | Everyone |
-| *Joint review* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
-| *Recent activity* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>"), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
+| *Joint review* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). This is its only entry, so it stays on this screen. Group mobilities: #1016 | Team |
+
+The "Recent activity" list that "Inici" had is gone (issue #1065): every record keeps its history in its chatter.
+
+**Why a client action and not a kanban.** A card here needs what no single record has (the current step, the
+tasks behind it, whose turn it is), the folded lines mix several models, and the screen already was one.
 
 **A row's task.** The paths write on their tasks which step they are for (`mail.activity.ems_step_key`) and whether
 the step has no deadline (`ems_undated`: Odoo requires a due date, so without it "no date" would read "today"). A
@@ -642,8 +650,8 @@ scored). The call's *Panel ratings* step has no row while every rating left has 
 
 **Task names.** EMS names its Erasmus+ tasks "Erasmus+: <what>" (a path's step, "Erasmus+: <record>:
 <step>") so they stand out in the daily summary and "My activities". "Inici" shows them without that
-prefix, in the rows and in "Recent activity"'s lines ("Done: ...", and the notes "Ajorna" and "Recupera"
-leave, `mail.activity._ems_task_name`) (`_ems_task_title`, capitalised), since
+prefix (`_ems_task_title`, capitalised), in the rows and in the notes "Ajorna" and "Recupera" leave
+(`mail.activity._ems_task_name`), since
 everything there is Erasmus+ and the row names the record; the stored name is not changed.
 
 **Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the
@@ -659,6 +667,8 @@ search of one's own tasks and, for the team, one of everyone's, both on the inde
 and one read of the evaluations, their applications and calls (`_ems_scores`), however many tasks or evaluators;
 the steps of the published and closed calls (`_ems_step_data`, grouped queries per call set); one grouped
 query for the joint review; one bounded search (30) of messages. No loop searches.
+
+Since issue #1065, with a test fixture of two calls (34 and 7 applications) and three groups, the team's `get_pending()` takes 78 queries and 0.07 s cold (92 queries and 0.09 s before, mostly the removed recent activity).
 
 **A task that asks for a step is that step (issue #1065).** A task can ask for a step before the path's order reaches it (e.g. validating an answered EU Survey while something of the record is still missing). For the team, "Inici" matches each task to an open step of its record's path (`_ems_set_steps`: the task's `ems_step_key`, else `_ems_step_activities`; open = nobody else's and pending, `_ems_step_is_open`), titles the row with the step's name and gives it a `step_key`. "Continua" passes it as the context key `ems_step_key`, and the path's card (`steps._compute_steps`) shows that step as "Your turn" while it can be taken; the rail and the list of every step stay as they are, and once it is done the card goes back to the first pending step. The context only chooses which step is shown: every button keeps its own server-side check.
 

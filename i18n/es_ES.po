@@ -5470,7 +5470,6 @@ msgstr "Grupo:"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_scope_mixin__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__group_ids
-#: code:addons/ems/models/erasmus/pending.py:0
 msgid "Groups"
 msgstr "Grupos"
 
@@ -30961,7 +30960,9 @@ msgid "Notice text"
 msgstr "Texto del aviso"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.daily_summary_task_groups
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Other tasks"
 msgstr "Otras tareas"
 
@@ -39049,6 +39050,7 @@ msgid "Group learning agreement"
 msgstr "Acuerdo de aprendizaje del grupo"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.actions.act_window,name:ems.action_erasmus_group_mobility
 #: model:ir.ui.menu,name:ems.menu_erasmus_group_mobilities
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
@@ -39060,6 +39062,7 @@ msgstr "Acuerdo de aprendizaje del grupo"
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_form_erasmus_host
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Group mobilities"
 msgstr "Movilidades de grupo"
 
@@ -49817,7 +49820,6 @@ msgstr "Informe"
 #. module: ems
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_form
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Show"
 msgstr "Mostrar"
 
@@ -62744,11 +62746,13 @@ msgid "The selected accept or renounce their place until the acceptance deadline
 msgstr "Las personas seleccionadas aceptan o renuncian a la plaza hasta el plazo de aceptación. Una oferta sin respuesta queda sola como Sin respuesta."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__blocked
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__step_state__blocked
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__blocked
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__blocked
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__blocked
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Waiting for others"
 msgstr "Esperando a otras personas"
 
@@ -63834,12 +63838,6 @@ msgstr "Aviso inmediato a la familia"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "All up to date"
-msgstr "Todo al día"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Bring back"
 msgstr "Recuperar"
 
@@ -63884,24 +63882,6 @@ msgstr "Revisión conjunta"
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "More actions"
 msgstr "Más acciones"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "No task of your own pending"
-msgstr "Ninguna tarea propia pendiente"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Nothing else to do."
-msgstr "No hay nada más por hacer."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Nothing waiting for anyone."
-msgstr "No hay nada en espera."
 
 #. module: ems
 #. odoo-python
@@ -63951,12 +63931,6 @@ msgstr "Aplazada hasta el"
 #: model:ir.model.fields,field_description:ems.field_mail_activity__ems_postponed_reason
 msgid "Reason for postponing"
 msgstr "Motivo del aplazamiento"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Recent activity"
-msgstr "Actividad reciente"
 
 #. module: ems
 #. odoo-javascript
@@ -64136,14 +64110,12 @@ msgstr "Hasta el"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-#: code:addons/ems/models/erasmus/pending.py:0
 msgid "Waiting"
 msgstr "En espera"
 
 #. module: ems
 #. odoo-javascript
 #. odoo-python
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
@@ -64155,12 +64127,6 @@ msgstr "Te toca"
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 msgid "Carry on"
 msgstr "Continuar"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "Done: %s"
-msgstr "Hecho: %s"
 
 #. module: ems
 #. odoo-python
@@ -64210,10 +64176,12 @@ msgstr "%s ya no está pendiente de revisión."
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: code:addons/ems/models/erasmus/project_path.py:0
 #: code:addons/ems/models/erasmus/project_money.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "%s pending"
 msgstr "%s pendientes"
 
@@ -68827,12 +68795,6 @@ msgstr "Erasmus+: nivel del alumno al solicitarlo"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
-msgid "%(group)s: %(step)s"
-msgstr "%(group)s: %(step)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
 msgid "%(step)s · %(count)s mobilities"
 msgstr "%(step)s · %(count)s movilidades"
 
@@ -68847,18 +68809,6 @@ msgstr "%(step)s · %(name)s"
 #: code:addons/ems/models/erasmus/steps.py:0
 msgid "%(step)s: %(count)s"
 msgstr "%(step)s: %(count)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "%s groups are late"
-msgstr "%s grupos van tarde"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "%s groups are your turn"
-msgstr "En %s grupos te toca a ti"
 
 #. module: ems
 #. odoo-python
@@ -68881,62 +68831,14 @@ msgstr "Te tocan %s cosas. Empieza por esta."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/pending.py:0
-msgid "%s under way"
-msgstr "%s en marcha"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "1 your turn"
-msgstr "1 te toca"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "%s your turn"
-msgstr "%s te tocan"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "1 group is late"
-msgstr "1 grupo va tarde"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "1 group is your turn"
-msgstr "En 1 grupo te toca a ti"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
 msgid "1 mobility"
 msgstr "1 movilidad"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "1 more thing to do"
-msgstr "1 cosa más por hacer"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "1 under way"
-msgstr "1 en marcha"
 
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "All up to date. Nothing is your turn now."
 msgstr "Todo al día. Ahora no te toca nada."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "Course %s"
-msgstr "Curso %s"
 
 #. module: ems
 #: model_terms:ir.actions.act_window,help:ems.action_erasmus_group_mobility
@@ -68975,12 +68877,6 @@ msgid "Finished"
 msgstr "Terminadas"
 
 #. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Fold back"
-msgstr "Plegar"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 msgid "It does not take applications now"
 msgstr "Ahora no admite solicitudes"
@@ -68998,12 +68894,6 @@ msgstr "Vencía el %s"
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 msgid "Late: your turn"
 msgstr "Tarde: te toca"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/pending.py:0
-msgid "Nothing is your turn"
-msgstr "No te toca nada"
 
 #. module: ems
 #: model_terms:ir.actions.act_window,help:ems.action_erasmus_project
@@ -69067,12 +68957,6 @@ msgid "Waiting for %s"
 msgstr "Esperando a %s"
 
 #. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "Waiting for others ·"
-msgstr "En espera ·"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call__steps_card_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__steps_card_html
 #: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__steps_card_html
@@ -69099,12 +68983,6 @@ msgstr "Sin plazo"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 msgid "You have an application in this call"
 msgstr "Tienes una solicitud"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
-msgid "more things to do"
-msgstr "cosas más por hacer"
 
 #. module: ems
 #. odoo-python
@@ -69636,3 +69514,153 @@ msgstr "El quiosco se abre por adelantado desde la página de reuniones."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Mobilities %s"
+msgstr "Movilidades %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Internships %s"
+msgstr "Prácticas %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "application"
+msgstr "solicitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "applications"
+msgstr "solicitudes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "application for 1 place"
+msgstr "solicitud para 1 plaza"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "applications for 1 place"
+msgstr "solicitudes para 1 plaza"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "application for %s places"
+msgstr "solicitud para %s plazas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "applications for %s places"
+msgstr "solicitudes para %s plazas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Waiting for 1 evaluator"
+msgstr "Esperando a 1 evaluador"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Waiting for %s evaluators"
+msgstr "Esperando a %s evaluadores"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Waiting for 1 panel member"
+msgstr "Esperando a 1 miembro de la comisión"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "Waiting for %s panel members"
+msgstr "Esperando a %s miembros de la comisión"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/pending.py:0
+msgid "%(call)s · %(mobilities)s"
+msgstr "%(call)s · %(mobilities)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "Step %(step)s of %(total)s"
+msgstr "Paso %(step)s de %(total)s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "%s under way."
+msgstr "%s en marcha."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "None needs anything from you."
+msgstr "Ninguna necesita nada tuyo."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "1 needs something from you."
+msgstr "1 necesita algo tuyo."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "%s need something from you."
+msgstr "%s necesitan algo tuyo."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "1 is late."
+msgstr "1 va con retraso."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "%s are late."
+msgstr "%s van con retraso."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "1 pending"
+msgstr "1 pendiente"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "Nothing pending. %s waiting for others."
+msgstr "Nada pendiente. %s esperando a otras personas."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+msgid "Nothing pending"
+msgstr "Nada pendiente"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "There is no call under way."
+msgstr "No hay ninguna convocatoria en marcha."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+msgid "See the calls"
+msgstr "Ver las convocatorias"

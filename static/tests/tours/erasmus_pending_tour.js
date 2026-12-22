@@ -78,19 +78,14 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_teacher", {
     ],
 });
 
-// The Erasmus+ team (the mobility technician, its least-privileged role): a team's task another
-// member holds is "Per fer", once; "En espera" only lists another role's; five rows and "Mostra'n
-// més"; "Activitat recent" folded at the bottom.
+// The Erasmus+ team (the mobility technician, its least-privileged role): the tasks no card shows are
+// folded in one line; a team's task another member holds is to do, once; "Waiting for others" only lists
+// another role's; five rows and "See more".
 registry.category("web_tour.tours").add("ems_erasmus_pending_team", {
     steps: () => [
         {
-            trigger: ".o_ems_ep_waiting > summary",
-            content: "Unfold it",
-            run: "click",
-        },
-        {
-            trigger: ".o_ems_ep_todo > summary",
-            content: "Unfold it",
+            trigger: ".o_ems_ep_others > summary .o_ems_fold_summary",
+            content: "The line says how many there are; unfold it",
             run: "click",
         },
         {
@@ -118,15 +113,6 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_team", {
             trigger: ".o_ems_ep_todo .o_ems_ep_row:contains('Tour own task 7')",
             content: "The whole queue",
         },
-        {
-            trigger: ".o_ems_ep_recent summary",
-            content: "Unfold the recent activity",
-            run: "click",
-        },
-        {
-            trigger: ".o_ems_ep_recent[open] .o_ems_ep_recent_what:contains('Tour bases checked')",
-            content: "One readable line",
-        },
     ],
 });
 
@@ -135,8 +121,8 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_team", {
 registry.category("web_tour.tours").add("ems_erasmus_pending_scroll", {
     steps: () => [
         {
-            trigger: ".o_ems_ep_todo > summary",
-            content: "Unfold it",
+            trigger: ".o_ems_ep_others > summary",
+            content: "Unfold the other tasks",
             run: "click",
         },
         {
@@ -202,8 +188,8 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_scores", {
 registry.category("web_tour.tours").add("ems_erasmus_pending_scores_team", {
     steps: () => [
         {
-            trigger: ".o_ems_ep_waiting > summary",
-            content: "Unfold it",
+            trigger: ".o_ems_ep_others > summary",
+            content: "Unfold the other tasks",
             run: "click",
         },
         {
@@ -226,33 +212,48 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_scores_team", {
     ],
 });
 
-// Issue #1056: the team's panel. One row per process, only the first with a button; the groups in one row
-// that unfolds and stays so on the next visit.
+// Issues #1056 and #1065: the team's Inici. A card per call, students first, with one button each, filled
+// only on the reader's; the group mobilities folded in one line, which stays unfolded on the next visit.
 registry.category("web_tour.tours").add("ems_erasmus_inici", {
     steps: () => [
         {
-            trigger: ".o_ems_erasmus_pending:has(.o_ems_ep_continue)",
-            content: "One main button, the first row's",
+            trigger: ".o_ems_ep_calls .o_ems_ep_call[data-kind='staff']",
+            content: "Students first, then staff; one button per card, filled on one's own turn only",
             run() {
-                const buttons = this.anchor.querySelectorAll(".o_ems_ep_continue");
-                const first = this.anchor.querySelector(".o_ems_ep_process");
-                if (buttons.length !== 1 || !first.contains(buttons[0])) {
-                    throw new Error(`${buttons.length} main buttons`);
+                const cards = [...this.anchor.parentElement.querySelectorAll(".o_ems_ep_call")];
+                const kinds = cards.map((card) => card.dataset.kind).join();
+                if (kinds !== "student,staff") {
+                    throw new Error(`Cards: ${kinds}`);
+                }
+                for (const card of cards) {
+                    const mine = ["mine", "late"].includes(card.dataset.turn);
+                    const filled = card.querySelectorAll(".o_ems_ep_primary").length;
+                    const outlined = card.querySelectorAll(".o_ems_ep_secondary").length;
+                    if (filled !== (mine ? 1 : 0) || outlined !== (mine ? 0 : 1)) {
+                        throw new Error(`${card.dataset.kind}, turn ${card.dataset.turn}: ${filled} filled, ${outlined} outlined`);
+                    }
+                }
+                if (!["mine", "late"].includes(cards[0].dataset.turn) || cards[1].dataset.turn !== "waiting") {
+                    throw new Error(`The draft call is the reader's turn, the open one waits: ${cards.map((card) => card.textContent)}`);
+                }
+                const [first, second] = cards.map((card) => card.getBoundingClientRect());
+                if (window.innerWidth > 767 && first.top !== second.top) {
+                    throw new Error("Two per row");
                 }
             },
         },
         {
-            trigger: ".o_ems_ep_process:contains('Inici tour call') .o_ems_ep_blocks li[data-block]",
-            content: "The call's row has its blocks",
+            trigger: ".o_ems_ep_call[data-kind='student'] .o_ems_ep_segments li[data-block]",
+            content: "The card has its path as a bar",
         },
         {
-            trigger: ".o_ems_erasmus_pending:not(:has(.o_ems_ep_children)) .o_ems_ep_unfold[aria-expanded='false']",
-            content: "The groups are folded; unfold them",
+            trigger: ".o_ems_ep_groups:not([open]) > summary .o_ems_fold_summary:contains('1')",
+            content: "The groups are folded in one line; unfold them",
             run: "click",
         },
         {
-            trigger: ".o_ems_ep_children .o_ems_ep_process:contains('Test SMX2 morning')",
-            content: "Each group has its row",
+            trigger: ".o_ems_ep_groups[open] .o_ems_ep_process:contains('Test SMX2 morning') .o_ems_ep_open_row",
+            content: "Each group has its row, with an outlined button",
         },
         {
             trigger: ".o_main_navbar",
@@ -263,17 +264,32 @@ registry.category("web_tour.tours").add("ems_erasmus_inici", {
             },
         },
         {
-            trigger: "body:not([data-before-reload]) .o_ems_ep_children .o_ems_ep_process:contains('Test SMX2 morning')",
+            trigger: "body:not([data-before-reload]) .o_ems_ep_groups[open] .o_ems_ep_process:contains('Test SMX2 morning')",
             content: "Still unfolded",
         },
         {
-            trigger: ".o_ems_ep_continue",
+            trigger: ".o_ems_ep_call[data-kind='student'] .o_ems_ep_continue",
             content: "Carry on",
             run: "click",
         },
         {
             trigger: ".o_form_view",
             content: "opens its form",
+        },
+    ],
+});
+
+// Issue #1065: with no call under way, Inici says so and leads to the calls.
+registry.category("web_tour.tours").add("ems_erasmus_inici_empty", {
+    steps: () => [
+        {
+            trigger: ".o_ems_erasmus_pending:not(:has(.o_ems_ep_call)) .o_ems_ep_nocall .o_ems_ep_to_calls",
+            content: "No call under way; to the calls",
+            run: "click",
+        },
+        {
+            trigger: ".o_kanban_view.o_ems_erasmus_cards, .o_ems_erasmus_cards .o_kanban_renderer",
+            content: "The calls",
         },
     ],
 });
@@ -328,7 +344,12 @@ registry.category("web_tour.tours").add("ems_erasmus_cards_empty", {
 registry.category("web_tour.tours").add("ems_erasmus_pending_step", {
     steps: () => [
         {
-            trigger: ".o_ems_ep_now:contains('Erasmus Test Student') .o_ems_ep_continue",
+            trigger: ".o_ems_ep_others > summary",
+            content: "Unfold the other tasks",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_ep_todo .o_ems_ep_row:contains('Validate the EU Survey') .o_ems_ep_row_title",
             content: "The EU Survey to validate, its task's row",
             run: "click",
         },

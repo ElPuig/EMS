@@ -129,24 +129,17 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
 
     def test_capture_team(self):
         self._capture('/odoo/erasmus-pending', '.o_ems_ep_wrap', 'inici-equip.png', login=self.TECHNICIAN,
-                      padding=0, wait_for='.o_ems_ep_waiting')
+                      padding=0, wait_for='.o_ems_ep_call')
 
     def test_capture_groups(self):
-        self._capture('/odoo/erasmus-pending', '#ems-clip', 'inici-grups.png', login=self.TECHNICIAN,
-                      wait_for='.o_ems_ep_unfold',
-                      run=["document.querySelector('.o_ems_ep_unfold').click()",
-                           self._union_clip_js(['[data-key="process-groups"]', '.o_ems_ep_children'])],
-                      wait_after=['.o_ems_ep_children .o_ems_ep_process', '#ems-clip'])
-
-    def test_capture_recent_activity(self):
-        self._capture('/odoo/erasmus-pending', '.o_ems_ep_recent', 'inici-activitat-recent.png',
-                      login=self.TECHNICIAN, wait_for='.o_ems_ep_recent summary',
-                      click=['.o_ems_ep_recent summary'], wait_after=['.o_ems_ep_recent[open] .o_ems_ep_recent_line'])
+        self._capture('/odoo/erasmus-pending', '.o_ems_ep_groups', 'inici-grups.png', login=self.TECHNICIAN,
+                      wait_for='.o_ems_ep_groups > summary', click=['.o_ems_ep_groups > summary'],
+                      wait_after=['.o_ems_ep_groups[open] .o_ems_ep_process'])
 
     def test_capture_postpone(self):
         self._capture('/odoo/erasmus-pending', '.modal-content', 'inici-ajorna.png', login=self.TECHNICIAN, padding=0,
-                      wait_for='.o_ems_ep_now .o_ems_ep_dots',
-                      click=['.o_ems_ep_now .o_ems_ep_dots', '.o_ems_ep_postpone'],
+                      wait_for='.o_ems_ep_call .o_ems_ep_dots',
+                      click=['.o_ems_ep_call .o_ems_ep_dots', '.o_ems_ep_postpone'],
                       wait_after=['.o_ems_ep_postpone', '.modal textarea#o_ems_ep_reason'])
 
     def test_capture_teacher(self):

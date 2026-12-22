@@ -67,7 +67,10 @@ reben res de tot això.
 3. Indiqueu el **tipus**. Per un acord de reunió, deixeu-hi *Acord*.
 4. Indiqueu el **càrrec responsable** i, si cal, les **persones responsables**. Es poden posar les dues
    coses: el registre del centre sovint diu "Equip directiu i caps de departament" o "una persona més
-   voluntaris", i això no s'ha de perdre.
+   voluntaris", i això no s'ha de perdre. Tothom qui ocupa el càrrec rep la tasca de dur-lo a terme, de
+   manera que un càrrec que tenen diverses persones (com *Tutor*) els arriba a totes, de tot el centre:
+   quan en trieu un, EMS us diu quantes persones són. Si només l'han de dur a terme algunes, deixeu el
+   càrrec buit i trieu-les a **Persones responsables**.
 5. Indiqueu l'**àmbit**: departament, grup de treball, grup, o *De centre* per als acords de claustre.
    L'àmbit és el que numera el codi.
 6. El **termini**: poseu-hi una data si la teniu. Si l'acord deia "quan es faci la reunió final de curs",

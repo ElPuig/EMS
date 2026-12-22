@@ -68,7 +68,10 @@ la cadena de mando no reciben nada de esto.
 3. Indicad el **tipo**. Para un acuerdo de reunión, dejad *Acuerdo*.
 4. Indicad el **cargo responsable** y, si hace falta, las **personas responsables**. Se pueden poner las
    dos cosas: el registro del centro a menudo dice "Equipo directivo y jefes de departamento" o "una
-   persona más voluntarios", y eso no debe perderse.
+   persona más voluntarios", y eso no debe perderse. Todas las personas que ocupan el cargo reciben la
+   tarea de llevarlo a cabo, así que un cargo que tienen varias personas (como *Tutor*) les llega a
+   todas, de todo el centro: cuando elegís uno, EMS os dice cuántas personas son. Si solo deben llevarlo
+   a cabo algunas, dejad el cargo vacío y elegidlas en **Personas responsables**.
 5. Indicad el **ámbito**: departamento, grupo de trabajo, grupo, o *De centro* para los acuerdos de
    claustro. El ámbito es lo que numera el código.
 6. El **plazo**: poned una fecha si la tenéis. Si el acuerdo decía "cuando se haga la reunión final de

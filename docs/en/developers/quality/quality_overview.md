@@ -603,6 +603,11 @@ task (`mail.activity`, scheduled quietly with `mail_activity_quick_update`) or a
 (`ems.info_notice`). Only the people who answer for an agreement in person are told:
 `ems.quality.action._ems_responsible_users()`, its responsible people plus the holders of its responsible
 post. Never the people involved, nor the chain of command, who oversee agreements from their screen.
+Since a post such as Tutor reaches its holders across the whole centre, not only the scope's own one,
+choosing a post held by more than one active internal user (`_ems_task_users`, the same filter the tasks
+use) shows a warning dialog with the count (`_onchange_responsible_role_id`, issue #1055), in the
+agreement's form and in the minute's agreement cards alike. It only warns: a post held by many is
+sometimes exactly what was agreed.
 
 ```mermaid
 flowchart TD

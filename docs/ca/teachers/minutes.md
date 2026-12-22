@@ -148,7 +148,10 @@ mesura que avança la reunió.
   estava previst.
 - **Precs i preguntes:** un altre quadre de text.
 - **Acords:** cada acord nou és una fitxa, amb el contingut a tota l'amplada i, a la capçalera, la data
-  límit i els responsables (per defecte, el cap de departament i el de seminari). Un acord que només és
+  límit i els responsables (per defecte, el cap de departament i el de seminari). Si trieu un càrrec
+  responsable que tenen diverses persones (com *Tutor*), totes reben la tasca, de tot el centre, i EMS us
+  diu quantes són: per donar-la només al tutor del grup, trieu aquesta persona a les persones
+  responsables i deixeu el càrrec buit. Un acord que només és
   una decisió, que ningú no ha de dur a terme, es pot tancar allà mateix: marqueu **Fet** i ja no es porta
   a la reunió següent.
 

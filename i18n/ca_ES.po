@@ -67462,3 +67462,17 @@ msgstr "La llista no està al dia: si es preparés ara, no seria la mateixa (lí
 #: code:addons/ems/models/erasmus/resolution.py:0
 msgid "Set a future claims deadline on the call before publishing the provisional resolution."
 msgstr "Posa un termini de reclamacions futur a la convocatòria abans de publicar la resolució provisional."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "The task will reach %(count)s people"
+msgstr "La tasca arribarà a %(count)s persones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#, python-format
+msgid "Everybody holding the post \"%(post)s\" gets the task \"Carry out the agreement\". If only some of them have to carry it out, leave the post empty and choose them in Responsible people."
+msgstr "Tothom qui ocupa el càrrec \"%(post)s\" rep la tasca \"Dur a terme l'acord\". Si només l'han de dur a terme algunes d'aquestes persones, deixa el càrrec buit i tria-les a Persones responsables."

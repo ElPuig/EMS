@@ -149,7 +149,10 @@ rellenándolos a medida que avanza la reunión.
   no estaba previsto.
 - **Ruegos y preguntas:** otro cuadro de texto.
 - **Acuerdos:** cada acuerdo nuevo es una ficha, con el contenido a todo el ancho y, en la cabecera, la
-  fecha límite y los responsables (por defecto, el jefe de departamento y el de seminario). Un acuerdo que
+  fecha límite y los responsables (por defecto, el jefe de departamento y el de seminario). Si elegís un
+  cargo responsable que tienen varias personas (como *Tutor*), todas reciben la tarea, de todo el centro,
+  y EMS os dice cuántas son: para dársela solo al tutor del grupo, elegid a esa persona en las personas
+  responsables y dejad el cargo vacío. Un acuerdo que
   solo es una decisión, que nadie tiene que llevar a cabo, se puede cerrar ahí mismo: marcad **Hecho** y ya
   no se lleva a la reunión siguiente.
 

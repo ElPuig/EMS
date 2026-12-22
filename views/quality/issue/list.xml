@@ -6,6 +6,12 @@
             <field name="model">ems.quality.issue</field>
             <field name="arch" type="xml">
                 <list class="o_ems_long_code_list" decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
+                    <!-- Always shown: an action bound to the list only appears once rows are selected, and
+                         importing has nothing to do with a selection. -->
+                    <header>
+                        <button name="%(ems.action_quality_issue_import)d" type="action" string="Import records"
+                                display="always" groups="ems.group_quality_admin" class="btn-secondary o_ems_quality_import"/>
+                    </header>
                     <field name="code"/>
                     <field name="type"/>
                     <field name="entry_date"/>

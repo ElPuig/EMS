@@ -18,7 +18,7 @@
 
 ## Importing quality records from a template:
 
-- Wizard *Import records* on Quality > Records (quality coordination only), like the grade spreadsheet: it gives out an EMS template (Records, Actions and Evolution sheets, drop-down lists of types, processes, origins, posts and states, plus the workgroups and controlled documents), checks the filled file listing every error with its sheet and row before anything is written, and then imports records with their actions and evolution.
+- Wizard *Import records*, a button in the header of Quality > Records (quality coordination only), like the grade spreadsheet: it gives out an EMS template (Records, Actions and Evolution sheets, drop-down lists of types, processes, origins, posts and states, plus the workgroups and controlled documents), checks the filled file listing every error with its sheet and row before anything is written, and then imports records with their actions and evolution.
 - Quiet and idempotent: open actions give their task but nobody gets a notice; a record whose reference is already in EMS is left untouched, so a file can be uploaded again.
 - EMS knows no centre's own format: bringing in existing registries is a migration of each centre, which fills the template. Rehearsed on this dev database with the centre's three registries converted by a script outside the module: 253 records, 280 actions and 558 evolution entries, checked in 0.5 s and imported in 2.5 s.
 - Quality coordination may now read posts and workgroups (needed to choose a responsible when it holds no teaching role).

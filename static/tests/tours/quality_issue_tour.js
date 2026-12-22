@@ -55,6 +55,21 @@ registry.category("web_tour.tours").add("ems_quality_records", {
     url: "/odoo/action-ems.action_quality_issue",
     steps: () => [
         {
+            // In the list's header with no row selected: importing has nothing to do with a selection.
+            trigger: ".o_list_view .o_ems_quality_import",
+            content: "Import records",
+            run: "click",
+        },
+        {
+            trigger: ".modal button[name='action_download_template']",
+            content: "The import starts by offering the template",
+        },
+        {
+            trigger: ".modal .modal-footer button.btn-secondary[special='cancel'], .modal .btn-close",
+            content: "Close it",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row td.o_data_cell:contains('Tour proposal to analyse')",
             content: "Open the proposal waiting to be analysed",
             run: "click",

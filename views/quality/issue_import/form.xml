@@ -32,15 +32,12 @@
             </field>
         </record>
 
-        <!-- From the Records list, for quality coordination only. List only on purpose: it imports
-             records from a template, it does nothing with the record a form would be showing. -->
+        <!-- Opened from the Records list's header, for quality coordination only. -->
         <record model="ir.actions.act_window" id="action_quality_issue_import">
             <field name="name">Import records</field>
             <field name="res_model">ems.quality.issue.import</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
-            <field name="binding_model_id" ref="ems.model_ems_quality_issue"/>
-            <field name="binding_view_types">list</field>
             <field name="groups_id" eval="[(6, 0, [ref('ems.group_quality_admin')])]"/>
         </record>
     </data>

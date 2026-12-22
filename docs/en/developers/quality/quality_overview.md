@@ -658,8 +658,8 @@ the records are reached from their record, from *Quality > Actions and agreement
 
 ### Importing records from a template (`ems.quality.issue.import`)
 
-A transient wizard, for quality coordination only (ACL `group_quality_admin`), bound to the *Records* list
-(list only: it imports records from a file, nothing about the record a form would show). It follows the grade
+A transient wizard, for quality coordination only (ACL `group_quality_admin`), opened from a button in the *Records* list's header
+(always shown, `display="always"`: an action bound to the list only appears once rows are selected, and importing has nothing to do with a selection). It follows the grade
 spreadsheet (#961): EMS gives out its own template and reads back only that. **EMS knows no centre's format**:
 bringing in a centre's existing registries is a migration of that centre, which fills the template by hand or
 with a script of its own (the Institut Puig Castellar's lives outside the module).

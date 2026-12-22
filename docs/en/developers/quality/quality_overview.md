@@ -629,7 +629,7 @@ graph TD
 | `followup_ids` | Its evolution: `ems.quality.followup` with `issue_id` |
 | `state` | Computed, see below |
 | `parent_id` | Optional: a change plan may derive from an observation, improvement or nonconformity |
-| `legacy_ref`, `legacy_origin` | Where an imported record came from (file, tab, row id) and its origin as written |
+| `legacy_ref` | The reference an imported record had in the template (the import skips it if it is already there) |
 
 **State and actions.** The record's evolution drives it, exactly as in the registries: *New* while it has
 no action (not analysed yet), *Analysed* once it has actions and no evolution entry, then the state of its
@@ -656,43 +656,49 @@ responsible people of a record's actions read the record and write its evolution
 of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
 the records are reached from their record, from *Quality > Actions and agreements* and from their task.
 
-### Importing the historical registries (`ems.quality.issue.import`)
+### Importing records from a template (`ems.quality.issue.import`)
 
 A transient wizard, for quality coordination only (ACL `group_quality_admin`), bound to the *Records* list
-(list only: it imports whole registries, nothing about the record a form would show). It reads the `.xlsx`
-exports of 08.01 Riscos, 08.02 Oportunitats, observacions i planificació de canvis and 08.03 No Conformitats,
-one or several at once, without changing them.
+(list only: it imports records from a file, nothing about the record a form would show). It follows the grade
+spreadsheet (#961): EMS gives out its own template and reads back only that. **EMS knows no centre's format**:
+bringing in a centre's existing registries is a migration of that centre, which fills the template by hand or
+with a script of its own (the Institut Puig Castellar's lives outside the module).
 
 ```mermaid
 flowchart LR
-    U[Upload the xlsx] --> A[action_analyse]
-    A --> R[Review: one line per responsible as written]
-    R -->|every line confirmed| I[action_import]
-    I --> D[Summary: counts, skipped, change plans citing a record, what to check]
+    T[Download the template] --> F[Fill it in]
+    F --> U[Upload]
+    U --> C[action_check: summary + every error, nothing written]
+    C -->|errors| U
+    C -->|no errors| I[action_import: read again, create]
 ```
 
-- **Reading.** One tab per process (`PE1` to `PS2`), the header row is the one whose first cell reads `ID`,
-  columns are found by their normalised header (several blocks share a header: *Data*, *Responsable*...), a
-  hidden helper column (`[OCULTAR]` + name) by its last line. The registry is told apart by a header only it has
-  (`Prob.`, `Tipus`, `Anàlisi de la causa`). Cells reading `N/A` or `-` are empty.
-- **Responsibles.** Every responsible as written is listed with how many actions it covers. When every part of
-  it (split on commas, *i*, *y* and line breaks) is a workgroup or a post by its name, with at most one post, it
-  is mapped and confirmed on its own; the rest wait for coordination to choose a post, workgroups or people, or
-  to confirm it empty. Nothing is imported until every line is confirmed. The text as written stays on the
-  action (`legacy_responsible`).
-- **Records.** Type from the registry (and 08.02's *Tipus*), dates, rating (outside the scale: imported unrated,
-  reported), origin through the catalogue or a known legacy spelling (`legacy_origin` keeps it as written),
-  process from the tab, course from the entry date (September to August), the *Documents i enllaços* cell as
-  HTML with its hyperlinks kept and the controlled document codes it cites linked.
-- **Evolution and actions.** The (*Data*, *Estat*, *Descripció*) triples after the efficacy criteria become
-  follow-up entries of the record, each once (the registries repeat some), sorted by date; an entry without a
-  date takes the previous one's (reported). The evolution is written before the actions, so an action of a
-  record already closed never gets a task. A nonconformity gets its repair and corrective action, the other
-  records one action (risk: preventive; improvement, observation: improvement; change plan: change).
-- **Quiet and idempotent.** Context `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`,
-  `mail_notrack`): the open actions give their task to their responsible people, but nobody gets a notice and
-  nothing is posted on the agreements. A record already imported (same `legacy_ref`: registry, tab and row id)
-  is left as it is, so the wizard can be run again after fixing a spreadsheet.
+- **The template** (`xlsxwriter`, kept in the transient record and downloaded through `/web/content`):
+  *Instructions*, *Records* (one row per record), *Actions* and *Evolution* (one row each, linked by the
+  record's reference) and *Lists*. Every sheet's hidden first row holds the column keys (`records.ref`,
+  `actions.role`...), and EMS reads the sheets and columns by them, so a translated or renamed header or sheet
+  changes nothing. Type, process, origin, action type, responsible post and state are drop-downs fed by *Lists*,
+  which also lists the workgroups and the controlled documents; each list keeps its values in a hidden column
+  and its key in the hidden first row, for a script that fills the template.
+- **Reading.** A drop-down cell matches its label in the user's language or in English (a process also by its
+  code, a post by its other spellings: *Director/a*, *Directora*); workgroups and people are several separated by
+  semicolons, people by name or work email (a name two people share is an error that asks for the email);
+  controlled documents by code. The *Documents and links* cell becomes HTML with its hyperlink kept and bare
+  addresses made clickable. *Derives from* is another reference of the file or the code or reference of a record
+  already in EMS.
+- **Checking.** Every error, with its sheet and row, before anything is written: a reference missing or repeated,
+  no description or type, a value EMS does not know, a rating outside its type's scale (`_check_scale`), an
+  action or entry whose reference is not in *Records*, an entry without date or state, a date or number that is
+  not one. With any error, nothing can be imported.
+- **Importing.** The file is read and checked again, then each record is created with its course from the entry
+  date (September to August), its evolution first (sorted by date, then file order: an action of a record
+  already closed never gets a task), then its actions; *Derives from* is linked at the end. Context
+  `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`, `mail_notrack`): the open actions give
+  their task to their responsible people, but nobody gets a notice and nothing is posted on the agreements. A
+  record whose reference is already in EMS (`legacy_ref`) is left as it is, so a file can be uploaded again.
+- **Cost.** One pass over the rows with every lookup (lists, posts, people) loaded once; one search for the
+  references already imported, one per record for its documents. Measured on this dev box with the centre's
+  three registries (253 records, 280 actions, 558 entries): check 0.5 s, import 2.5 s.
 
 ## Evaluation board minutes (issue #880)
 

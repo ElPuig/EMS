@@ -93,7 +93,6 @@
                             <page string="Import" name="import" invisible="not legacy_ref">
                                 <group>
                                     <field name="legacy_ref"/>
-                                    <field name="legacy_origin"/>
                                 </group>
                             </page>
                         </notebook>

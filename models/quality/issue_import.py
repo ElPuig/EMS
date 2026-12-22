@@ -6,46 +6,32 @@ import re
 import unicodedata
 from datetime import date, datetime
 
+import xlsxwriter
 from markupsafe import Markup, escape
+from xlsxwriter.utility import xl_col_to_name
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
-from .common import QUALITY_STATE_CLOSED
-
-# Each registry, told apart by a header only it has, with the prefix its records are cited by.
-REGISTRIES = {
-    'risk': {'marker': 'prob', 'prefix': '08.01'},
-    'om': {'marker': 'tipus', 'prefix': '08.02'},
-    'nc': {'marker': 'analisi de la causa', 'prefix': '08.03'},
-}
-PROCESS_TABS = ('PE1', 'PE2', 'PE3', 'PC1', 'PC2', 'PC3', 'PS1', 'PS2')
-
-# The improvements registry's "Tipus" column, and its legacy spellings.
-OM_TYPES = {'om': 'om', 'obs': 'obs', 'observacio': 'obs', 'pc': 'change', 'pcanvi': 'change'}
-
-# The registries' states, by the start of their label ("Tancat (finalitzat)"...).
-STATE_PREFIXES = (('nou', 'new'), ('analitzat', 'analysed'), ('en proces', 'in_progress'), ('revisio', 'review'),
-                  ('tancat', QUALITY_STATE_CLOSED))
-
-# The origins the registries wrote outside their own list, and the catalogue entry they mean.
-ORIGIN_ALIASES = {
-    'observacio': 'observation', 'observacio personal': 'observation',
-    'comunicacio oral': 'communication', 'comunicacio (oral, email, etc.)': 'communication',
-    'bustia de quexies/suggermients': 'mailbox', 'bustia de queixes/suggeriments': 'mailbox',
-    'auditoria': 'audit', 'enquestes de satisfaccio': 'survey', 'rxd': 'review', 'equips de millora': 'improvement_team',
-    'reunio': 'meeting', 'dafo (proces)': 'swot_process', 'dafo (pdd)': 'swot_plan', 'altres': 'other',
-}
-
-# The action each registry's plan becomes, by record type.
-ACTION_TYPES = {'risk': 'preventive', 'om': 'improvement', 'obs': 'improvement', 'change': 'change'}
-
-DOCUMENT_CODE = re.compile(r"\b(P[ECS]\d+(?:\.\d{2}){1,2})\b")
+# The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
+# reads the columns by them, so a translated or renamed header or sheet changes nothing.
+RECORD_COLUMNS = ('ref', 'type', 'entry_date', 'process', 'description', 'origin', 'impact', 'probability', 'opportunity',
+                  'indicators', 'links', 'documents', 'proposal_date', 'analysis', 'completion', 'efficacy', 'parent')
+ACTION_COLUMNS = ('ref', 'type', 'name', 'role', 'workgroups', 'people', 'resources', 'deadline')
+EVOLUTION_COLUMNS = ('ref', 'date', 'state', 'description')
+SHEETS = {'records': RECORD_COLUMNS, 'actions': ACTION_COLUMNS, 'evolution': EVOLUTION_COLUMNS}
+# Columns offered as a drop-down, and the list each one takes its values from.
+DROPDOWNS = {('records', 'type'): 'type', ('records', 'process'): 'process', ('records', 'origin'): 'origin',
+             ('actions', 'type'): 'action_type', ('actions', 'role'): 'role', ('evolution', 'state'): 'state'}
+DATE_COLUMNS = {'entry_date', 'proposal_date', 'deadline', 'date'}
+WIDE_COLUMNS = {'description', 'name', 'links', 'analysis'}
+MEDIUM_COLUMNS = {'workgroups', 'people', 'role', 'origin', 'process', 'indicators', 'completion', 'efficacy'}
+# The action types a record's plan may use: an agreement belongs to a minute.
+RECORD_ACTION_TYPES = ('immediate', 'repair', 'corrective', 'preventive', 'improvement', 'change')
+FIRST_ROW = 3  # 1: hidden keys, 2: headers
+TEMPLATE_ROWS = 1000  # rows offered with drop-down lists
 URL = re.compile(r"(https?://[^\s<>\"']+)")
-# A change plan that starts by citing another record ("Relacionada amb #2", "OM 14"): proposed, never linked.
-# What the registries write in a cell that has nothing to say: read as empty.
-PLACEHOLDERS = {'n/a', 'na', '-', '--'}
-CITATION = re.compile(r"(#\s*\d+|\b(?:OM|NC|Obs|PC)\s*\d+)", re.IGNORECASE)
+SEPARATOR = re.compile(r"\s*;\s*")
 
 
 def normalize(text):
@@ -61,236 +47,428 @@ def name_forms(text):
 
 
 class EmsQualityIssueImport(models.TransientModel):
+    """Issue #889: quality records (risks, nonconformities, improvements, observations, change plans),
+    with their actions and evolution, from a template EMS gives out. "Download the template" builds an
+    .xlsx with a sheet per kind of row and drop-down lists of what EMS holds (types, processes, origins,
+    posts, states); "Check" reads the filled file and lists what it would create and every error, without
+    writing anything; "Import" creates it all, quietly and only once per reference.
+
+    Bringing in a centre's own registries is a migration of that centre: it fills this template, by hand
+    or with a script of its own, so EMS knows no centre's format. The file is kept in the transient
+    record (attachment=False) and downloaded through /web/content, as the grade spreadsheet does."""
     _name = "ems.quality.issue.import"
-    _description = "Import the quality registries (risks, improvements, nonconformities) from their spreadsheets."
+    _description = "Import quality records from the EMS template."
 
-    file_ids = fields.Many2many(string="Registries", comodel_name="ir.attachment",
-                                relation="ems_quality_issue_import_attachment_rel", column1="wizard_id", column2="attachment_id",
-                                help="The .xlsx exports of 08.01 Riscos, 08.02 Oportunitats... and 08.03 No Conformitats, one or several.")
-    state = fields.Selection(string="Step", selection=[('upload', "Upload"), ('review', "Review"), ('done', "Done")],
+    state = fields.Selection(string="Step", selection=[('upload', "Upload"), ('check', "Check"), ('done', "Done")],
                              default='upload', required=True)
-    responsible_ids = fields.One2many(string="Responsible as written", comodel_name="ems.quality.issue.import.responsible",
-                                      inverse_name="wizard_id")
-    to_review_count = fields.Integer(string="To review", compute="_compute_to_review_count")
-    record_count = fields.Integer(string="Records found", readonly=True)
-    result = fields.Text(string="Result", readonly=True)
-
-    @api.depends('responsible_ids.confirmed')
-    def _compute_to_review_count(self):
-        for wizard in self:
-            wizard.to_review_count = len(wizard.responsible_ids.filtered(lambda line: not line.confirmed))
+    file = fields.Binary(string="File", attachment=False)
+    file_name = fields.Char(string="File name")
+    template_file = fields.Binary(string="Template", attachment=False, readonly=True)
+    template_name = fields.Char(string="Template name", readonly=True)
+    summary = fields.Text(string="Summary", readonly=True)
+    issues_html = fields.Html(string="Errors", readonly=True)
+    has_errors = fields.Boolean(string="Has errors", readonly=True)
 
     # --- Steps ----------------------------------------------------------------------------------
 
-    def action_analyse(self):
-        """Read the files and list every responsible as written, mapped when the equivalence is
-        obvious (one post, or a workgroup, by its name) and to review when it is not."""
+    def action_download_template(self):
         self.ensure_one()
-        records = self._ems_read_files()
-        counts = {}
-        for record in records:
-            for action in record['actions']:
-                if action['responsible']:
-                    counts[action['responsible']] = counts.get(action['responsible'], 0) + 1
-        lines = [(5, 0, 0)]
-        for text, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
-            role, workgroups = self._ems_auto_map(text)
-            auto = role is not None or bool(workgroups)
-            lines.append((0, 0, {'text': text, 'count': count, 'role_id': role.id if role else False,
-                                 'workgroup_ids': [(6, 0, workgroups.ids)], 'confirmed': auto, 'is_auto': auto}))
-        self.write({'responsible_ids': lines, 'record_count': len(records), 'state': 'review'})
+        self.write({'template_file': base64.b64encode(self._ems_build_template()),
+                    'template_name': f"{_('Quality records')}.xlsx"})
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f"/web/content/?model={self._name}&id={self.id}&field=template_file&filename_field=template_name&download=true",
+            'target': 'download',
+        }
+
+    def action_check(self):
+        """Read the file and say what it would create, or what stops it, without writing anything."""
+        self.ensure_one()
+        data = self._ems_read_file()
+        if data['errors']:
+            summary = _("The file has %s error(s): correct them in the spreadsheet and upload it again. Nothing has been imported.",
+                        len(data['errors']))
+        else:
+            new = [record for record in data['records'] if not record['done']]
+            summary = _("%(records)s record(s), %(actions)s action(s) and %(entries)s evolution entry(ies) will be created.",
+                        records=len(new), actions=sum(len(record['actions']) for record in new),
+                        entries=sum(len(record['entries']) for record in new))
+            skipped = len(data['records']) - len(new)
+            if skipped:
+                summary += " " + _("%s record(s) were already imported and will be left as they are.", skipped)
+        self.write({'state': 'check', 'summary': summary, 'has_errors': bool(data['errors']),
+                    'issues_html': self.env['ems.base'].build_html_list(data['errors'])})
+        return self._ems_reopen()
+
+    def action_back(self):
+        self.ensure_one()
+        self.write({'state': 'upload', 'summary': False, 'issues_html': False, 'has_errors': False})
         return self._ems_reopen()
 
     def action_import(self):
-        """Create the records, their actions and their evolution. Idempotent: a record already
-        imported (same registry, tab and row id) is skipped. Quiet: the open actions give their
-        task to their responsible people, but nobody gets a notice for it."""
+        """Create what the file holds, read again. Quiet: the open actions give their task to their
+        responsible people, but nobody gets a notice and nothing is posted on the agreements."""
         self.ensure_one()
-        if self.to_review_count:
-            raise UserError(_("Confirm every responsible to review first: %s left.", self.to_review_count))
-        mapping = {line.text: line for line in self.responsible_ids}
+        data = self._ems_read_file()
+        if data['errors']:
+            raise UserError(_("The file has errors: check it again."))
         Issue = self.env['ems.quality.issue'].with_context(
             ems_quality_import=True, tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
-        already = set(Issue.with_context(active_test=False).search([('legacy_ref', '!=', False)]).mapped('legacy_ref'))
-        created, skipped, warnings, citations = {}, 0, [], []
-        for record in self._ems_read_files():
-            if record['legacy_ref'] in already:
-                skipped += 1
-                continue
-            issue = self._ems_create_record(Issue, record, mapping, warnings)
-            created[issue.type] = created.get(issue.type, 0) + 1
-            if issue.type == 'change' and CITATION.search(record['description'][:120]):
-                citations.append(f"{issue.code} ({record['legacy_ref']})")
-        self.write({'state': 'done', 'result': self._ems_summary(created, skipped, warnings, citations)})
+        created = {}
+        for record in data['records']:
+            if not record['done']:
+                created[record['ref']] = self._ems_create_record(Issue, record)
+        for record in data['records']:
+            if record['ref'] in created and record['parent']:
+                parent = created.get(record['parent']) or self._ems_existing(record['parent'])
+                created[record['ref']].write({'parent_id': parent.id})
+        counts = {}
+        for issue in created.values():
+            counts[issue.type] = counts.get(issue.type, 0) + 1
+        labels = dict(self.env['ems.quality.issue']._fields['type']._description_selection(self.env))
+        lines = [_("%s record(s) imported.", len(created))] + [f"- {labels[key]}: {count}" for key, count in sorted(counts.items())]
+        skipped = len(data['records']) - len(created)
+        if skipped:
+            lines.append(_("%s record(s) were already imported and were left as they are.", skipped))
+        self.write({'state': 'done', 'summary': "\n".join(lines), 'issues_html': False})
         return self._ems_reopen()
 
     def _ems_reopen(self):
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form', 'target': 'new'}
 
-    # --- Mapping --------------------------------------------------------------------------------
+    # --- What the template offers ---------------------------------------------------------------
 
-    @api.model
-    def _ems_auto_map(self, text):
-        """(post, workgroups) when every part of `text` ("Equip directiu, Cap d'Estudis") is a
-        workgroup or a post by its name and there is at most one post; (None, nothing) otherwise."""
-        workgroups = self.env['ems.workgroup']
-        role = None
-        roles = self.env['ems.role'].search([])
-        all_workgroups = self.env['ems.workgroup'].search([])
-        for part in re.split(r"\s*(?:,|\n|\bi\b|\by\b)\s*", str(text)):
-            if not part.strip():
-                continue
-            workgroup = all_workgroups.filtered(lambda group, part=part: normalize(group.name) == normalize(part))
-            matches = roles.filtered(lambda post, part=part: name_forms(post.name) & name_forms(part))
-            if len(workgroup) == 1:
-                workgroups |= workgroup
-            elif len(matches) == 1 and role is None:
-                role = matches
-            else:
-                return None, self.env['ems.workgroup']
-        return role, workgroups
+    def _ems_headers(self):
+        return {
+            'records': {
+                'ref': _("Reference"), 'type': _("Type"), 'entry_date': _("Entry date"), 'process': _("Process"),
+                'description': _("Description"), 'origin': _("Origin"), 'impact': _("Impact on the system"),
+                'probability': _("Probability"), 'opportunity': _("Opportunity assessment"), 'indicators': _("Indicators"),
+                'links': _("Documents and links"), 'documents': _("Controlled documents"), 'proposal_date': _("Proposal date"),
+                'analysis': _("Cause analysis"), 'completion': _("When will it be finished"),
+                'efficacy': _("How will efficacy be measured"), 'parent': _("Derives from"),
+            },
+            'actions': {
+                'ref': _("Record reference"), 'type': _("Action type"), 'name': _("Action"), 'role': _("Responsible post"),
+                'workgroups': _("Responsible workgroups"), 'people': _("Responsible people"), 'resources': _("Resources"),
+                'deadline': _("Deadline"),
+            },
+            'evolution': {'ref': _("Record reference"), 'date': _("Date"), 'state': _("State"), 'description': _("Description")},
+        }
 
-    # --- Reading the spreadsheets ---------------------------------------------------------------
+    def _ems_choices(self):
+        """{list: [(value, label)]}: what each drop-down offers, labels in the context's language."""
+        Issue, Action = self.env['ems.quality.issue'], self.env['ems.quality.action']
+        action_types = dict(Action._fields['type']._description_selection(self.env))
+        return {
+            'type': Issue._fields['type']._description_selection(self.env),
+            'process': [(process.id, f"{process.code} - {process.name}")
+                        for process in self.env['ems.quality.process'].search([]).sorted('code')],
+            'origin': [(origin.id, origin.name) for origin in self.env['ems.quality.origin'].search([])],
+            'action_type': [(key, action_types[key]) for key in RECORD_ACTION_TYPES],
+            'state': self.env['ems.quality.followup']._fields['state']._description_selection(self.env),
+            'role': [(role.id, role.name) for role in self.env['ems.role'].search([]).sorted('name')],
+            'workgroup': [(group.id, group.name) for group in self.env['ems.workgroup'].search([]).sorted('name')],
+            # No drop-down (a record may cite several): the codes to write in "Controlled documents".
+            'document': [(document.id, f"{document.code} - {document.name}")
+                         for document in self.env['ems.quality.document'].search([('code', '!=', False)]).sorted('code')],
+        }
 
-    def _ems_read_files(self):
+    def _ems_instructions(self):
+        return [
+            _("Quality records: one row per record in the Records sheet; its actions in Actions and its evolution in "
+              "Evolution, one row each, linked by the record's reference."),
+            _("Reference: any text that identifies the record, unique in the file (for example its registry, tab and row). "
+              "A record already imported with the same reference is left as it is, so the file can be uploaded again."),
+            _("Type, process, origin, action type, responsible post and state: choose them from the drop-down lists, "
+              "which are also in the Lists sheet."),
+            _("Rating: impact and probability from 1 to 5 for risks; impact and opportunity from 0 to 10 for improvements, "
+              "observations and change plans; impact from 0 to 10 for nonconformities. Leave them empty if it was not rated."),
+            _("Responsible workgroups and people: several separated by semicolons; workgroups by their name, as in the "
+              "Lists sheet, and people by their name or work email, as in EMS."),
+            _("Controlled documents: their codes separated by semicolons. Documents and links: free text, its links are kept."),
+            _("Derives from: the reference of another record in this file or the code of a record already in EMS."),
+            _("Evolution: each entry with its date and state; the latest one sets the record's state. Without evolution, a "
+              "record with actions is Analysed and one without them is New."),
+            _("Dates as dates or as dd/mm/yyyy. Do not delete the hidden first row of each sheet: EMS reads the columns by it."),
+        ]
+
+    def _ems_build_template(self):
+        headers, choices = self._ems_headers(), self._ems_choices()
+        titles = {'records': _("Records"), 'actions': _("Actions"), 'evolution': _("Evolution")}
+        list_titles = {'type': _("Type"), 'process': _("Process"), 'origin': _("Origin"), 'action_type': _("Action type"),
+                       'state': _("State"), 'role': _("Responsible post"), 'workgroup': _("Responsible workgroups"),
+                       'document': _("Controlled documents")}
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        header = workbook.add_format({'bold': True, 'bg_color': '#F1EDEE', 'border': 1, 'valign': 'top', 'text_wrap': True})
+        day = workbook.add_format({'num_format': 'dd/mm/yyyy'})
+        instructions = workbook.add_worksheet(_("Instructions"))
+        instructions.set_column(0, 0, 120, workbook.add_format({'text_wrap': True, 'valign': 'top'}))
+        for row, line in enumerate(self._ems_instructions()):
+            instructions.write(row, 0, line)
+        sheets = {key: workbook.add_worksheet(titles[key]) for key in SHEETS}
+        lists = workbook.add_worksheet(_("Lists"))
+        sheet_ref = lists.get_name().replace("'", "''")
+        # Each list: its values in a hidden column, beside the labels the drop-downs offer, and its key
+        # in the hidden first row, for whoever fills the template with a script.
+        ranges = {}
+        for index, (key, options) in enumerate(choices.items()):
+            column = index * 2
+            lists.write(0, column, key)
+            lists.write(0, column + 1, key)
+            lists.write(1, column + 1, list_titles[key], header)
+            for row, (value, label) in enumerate(options, 2):
+                lists.write(row, column, value)
+                lists.write(row, column + 1, label)
+            lists.set_column(column, column, None, None, {'hidden': True})
+            lists.set_column(column + 1, column + 1, 40)
+            letter = xl_col_to_name(column + 1)
+            ranges[key] = f"='{sheet_ref}'!${letter}$3:${letter}${max(len(options), 1) + 2}"
+        lists.set_row(0, None, None, {'hidden': True})
+        for sheet_key, columns in SHEETS.items():
+            sheet = sheets[sheet_key]
+            for column, key in enumerate(columns):
+                sheet.write(0, column, f"{sheet_key}.{key}")
+                sheet.write(1, column, headers[sheet_key][key], header)
+                width = 60 if key in WIDE_COLUMNS else 30 if key in MEDIUM_COLUMNS else 16
+                sheet.set_column(column, column, width, day if key in DATE_COLUMNS else None)
+                if (sheet_key, key) in DROPDOWNS:
+                    sheet.data_validation(FIRST_ROW - 1, column, FIRST_ROW + TEMPLATE_ROWS - 2, column,
+                                          {'validate': 'list', 'source': ranges[DROPDOWNS[sheet_key, key]]})
+            sheet.set_row(0, None, None, {'hidden': True})
+            sheet.freeze_panes(2, 1)
+        workbook.close()
+        return output.getvalue()
+
+    # --- Reading the file -----------------------------------------------------------------------
+
+    def _ems_read_file(self):
+        """{'records': [...], 'errors': [...]}: every record with its actions and evolution, resolved
+        to EMS values, and every error found, each with its sheet and row."""
         self.ensure_one()
-        if not self.file_ids:
-            raise UserError(_("Upload at least one registry."))
-        records = []
-        for attachment in self.file_ids:
-            records += self._ems_read_registry(base64.b64decode(attachment.datas), attachment.name)
-        return records
-
-    @api.model
-    def _ems_read_registry(self, content, filename):
-        """Every record of one registry file: one tab per process, one row per record."""
+        if not self.file:
+            raise UserError(_("Upload the filled template first."))
         import openpyxl  # pylint: disable=import-outside-toplevel
         try:
-            workbook = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
+            workbook = openpyxl.load_workbook(io.BytesIO(base64.b64decode(self.file)), data_only=True)
         except Exception as error:
-            raise UserError(_("%(file)s could not be read as a spreadsheet: %(error)s", file=filename, error=error)) from error
-        records, kind = [], None
-        for tab in PROCESS_TABS:
-            if tab not in workbook.sheetnames:
-                continue
-            sheet = workbook[tab]
-            header_row = next((row for row in range(1, 12) if normalize(sheet.cell(row=row, column=1).value) == 'id'), None)
-            if not header_row:
-                continue
-            columns = self._ems_columns(sheet, header_row)
-            kind = kind or next((key for key, registry in REGISTRIES.items() if registry['marker'] in columns), None)
+            raise UserError(_("The file could not be read as a spreadsheet: %s", error)) from error
+        rows = {key: [] for key in SHEETS}
+        found = False
+        for sheet in workbook.worksheets:
+            keys = [str(cell.value or '') for cell in sheet[1]]
+            kind = next((key for key in SHEETS if keys and keys[0] == f"{key}.ref"), None)
             if not kind:
-                raise UserError(_("%s is not one of the quality registries (risks, improvements or nonconformities).", filename))
-            for row in range(header_row + 1, sheet.max_row + 1):
-                record = self._ems_read_row(sheet, row, header_row, columns, kind, tab)
-                if record:
-                    records.append(record)
-        if kind is None:
-            raise UserError(_("%s has none of the process tabs (PE1 to PS2) of a quality registry.", filename))
-        return records
+                continue
+            found = True
+            columns = {key.split('.', 1)[1]: index + 1 for index, key in enumerate(keys) if key.startswith(f"{kind}.")}
+            for row in range(FIRST_ROW, sheet.max_row + 1):
+                cells = {key: sheet.cell(row=row, column=column) for key, column in columns.items()}
+                if any(cell.value not in (None, '') for cell in cells.values()):
+                    rows[kind].append((f"{sheet.title} {row}", cells))
+        if not found:
+            raise UserError(_("The file is not the EMS template for quality records."))
+        if not rows['records']:
+            raise UserError(_("The Records sheet is empty."))
+        return self._ems_resolve(rows)
+
+    def _ems_resolve(self, rows):
+        errors, records = [], {}
+        lookup = self._ems_lookups()
+        headers = self._ems_headers()
+        refs = [self._ems_text(cells.get('ref')) for _where, cells in rows['records']]
+        already = set(self.env['ems.quality.issue'].with_context(active_test=False).search(
+            [('legacy_ref', 'in', refs)]).mapped('legacy_ref'))
+
+        def pick(where, cells, sheet, key, table, required=None):
+            """The EMS value a drop-down cell names; an error if it names nothing EMS knows, or
+            `required` (the error) when it is empty."""
+            text = self._ems_text(cells.get(key))
+            if not text:
+                if required:
+                    errors.append(required)
+                return False
+            value = lookup[table].get(normalize(text))
+            if not value:
+                errors.append(_("%(where)s: %(label)s \"%(value)s\" is not one EMS knows.",
+                                where=where, label=headers[sheet][key], value=text))
+            return value or False
+
+        for where, cells in rows['records']:
+            ref = self._ems_text(cells.get('ref'))
+            if not ref:
+                errors.append(_("%s: the record has no reference.", where))
+                continue
+            if ref in records:
+                errors.append(_("%(where)s: the reference %(ref)s is repeated.", where=where, ref=ref))
+                continue
+            description = self._ems_text(cells.get('description'))
+            if not description:
+                errors.append(_("%s: the record has no description.", where))
+            vals = {
+                'type': pick(where, cells, 'records', 'type', 'type', _("%s: the record has no type.", where)),
+                'description': description,
+                'entry_date': self._ems_date(where, cells.get('entry_date'), errors),
+                'process_id': pick(where, cells, 'records', 'process', 'process'),
+                'origin_id': pick(where, cells, 'records', 'origin', 'origin'),
+                'impact': self._ems_int(where, cells.get('impact'), errors),
+                'probability': self._ems_int(where, cells.get('probability'), errors),
+                'opportunity': self._ems_int(where, cells.get('opportunity'), errors),
+                'indicators': self._ems_text(cells.get('indicators')) or False,
+                'links': self._ems_links(cells.get('links')) or False,
+                'proposal_date': self._ems_date(where, cells.get('proposal_date'), errors),
+                'analysis': self._ems_text(cells.get('analysis')) or False,
+                'completion_criteria': self._ems_text(cells.get('completion')) or False,
+                'efficacy_criteria': self._ems_text(cells.get('efficacy')) or False,
+                'legacy_ref': ref,
+            }
+            codes = {code for code in SEPARATOR.split(self._ems_text(cells.get('documents'))) if code}
+            documents = self.env['ems.quality.document'].search([('code', 'in', list(codes))]) if codes else self.env['ems.quality.document']
+            for code in sorted(codes - set(documents.mapped('code'))):
+                errors.append(_("%(where)s: there is no controlled document with code %(code)s.", where=where, code=code))
+            vals['document_ids'] = [(6, 0, documents.ids)]
+            if vals['type']:
+                try:
+                    self.env['ems.quality.issue'].new(
+                        {key: vals[key] for key in ('type', 'impact', 'probability', 'opportunity')})._check_scale()
+                except ValidationError as error:
+                    errors.append(f"{where}: {error.args[0]}")
+            records[ref] = {'ref': ref, 'done': ref in already, 'parent': self._ems_text(cells.get('parent')),
+                            'vals': vals, 'actions': [], 'entries': []}
+
+        for where, cells in rows['actions']:
+            record = self._ems_owner(where, cells, records, errors)
+            name = self._ems_text(cells.get('name'))
+            if not name:
+                errors.append(_("%s: the action has no description.", where))
+            vals = {
+                'type': pick(where, cells, 'actions', 'type', 'action_type', _("%s: the action has no type.", where)),
+                'name': name,
+                'responsible_role_id': pick(where, cells, 'actions', 'role', 'role'),
+                'responsible_workgroup_ids': [(6, 0, self._ems_many(where, cells, 'workgroups', lookup['workgroup'], headers, errors))],
+                'responsible_employee_ids': [(6, 0, self._ems_many(where, cells, 'people', lookup['person'], headers, errors))],
+                'resources': self._ems_text(cells.get('resources')) or False,
+                'deadline_date': self._ems_date(where, cells.get('deadline'), errors),
+            }
+            if record:
+                record['actions'].append(vals)
+
+        for index, (where, cells) in enumerate(rows['evolution']):
+            record = self._ems_owner(where, cells, records, errors)
+            entry_date = self._ems_date(where, cells.get('date'), errors)
+            if not entry_date and not self._ems_text(cells.get('date')):
+                errors.append(_("%s: the evolution entry has no date.", where))
+            state = pick(where, cells, 'evolution', 'state', 'state', _("%s: the evolution entry has no state.", where))
+            if record:
+                record['entries'].append((entry_date or date.min, index, {
+                    'date': entry_date, 'state': state, 'description': self._ems_text(cells.get('description')) or False}))
+
+        for record in records.values():
+            if record['parent'] and record['parent'] not in records and not self._ems_existing(record['parent']):
+                errors.append(_("%(ref)s derives from %(parent)s, which is neither in the file nor in EMS.",
+                                ref=record['ref'], parent=record['parent']))
+        return {'records': list(records.values()), 'errors': errors}
+
+    def _ems_lookups(self):
+        """{list: {normalized label or value: value}}. Labels in the user's language and in English
+        both match, a process also by its code, a post by its other spellings and a person by name or
+        work email (False for a name two people share)."""
+        choices, english = self._ems_choices(), self.with_context(lang='en_US')._ems_choices()
+        lookup = {}
+        for key, options in choices.items():
+            table = {}
+            for value, label in options + english[key]:
+                table.setdefault(normalize(label), value)
+                if isinstance(value, str):
+                    table.setdefault(normalize(value), value)
+            lookup[key] = table
+        for process in self.env['ems.quality.process'].search([]):
+            lookup['process'].setdefault(normalize(process.code), process.id)
+        for value, label in choices['role']:
+            for form in name_forms(label):
+                lookup['role'].setdefault(form, value)
+        people = {}
+        for employee in self.env['hr.employee.public'].search([]):
+            for key in {normalize(employee.name), normalize(employee.work_email)} - {''}:
+                people[key] = False if people.get(key, employee.id) != employee.id else employee.id
+        lookup['person'] = people
+        return lookup
 
     @api.model
-    def _ems_columns(self, sheet, header_row):
-        """{header: [column, ...]}, in order: several blocks share a header (Data, Responsable...)."""
-        columns = {}
-        for cell in sheet[header_row]:
-            if cell.value not in (None, ''):
-                # Hidden helper columns read "[OCULTAR]\n<name>": their name is the last line.
-                label = str(cell.value)
-                label = label.split('\n')[-1] if '[OCULTAR]' in label.upper() else label
-                columns.setdefault(normalize(label), []).append(cell.column)
-        return columns
-
-    @api.model
-    def _ems_read_row(self, sheet, row, header_row, columns, kind, tab):
-        def column(name, index=0):
-            found = columns.get(name, [])
-            return found[index] if len(found) > index else None
-
-        def value(name, index=0):
-            col = column(name, index)
-            return sheet.cell(row=row, column=col).value if col else None
-
-        def text(name, index=0):
-            raw = str(value(name, index) or '').strip()
-            return '' if normalize(raw) in PLACEHOLDERS else raw
-
-        description = text('descripcio')
-        if not description:
+    def _ems_owner(self, where, cells, records, errors):
+        ref = self._ems_text(cells.get('ref'))
+        if ref not in records:
+            errors.append(_("%(where)s: there is no record with reference \"%(ref)s\" in the Records sheet.", where=where, ref=ref))
             return None
-        record_id = value('id')
-        record_id = int(record_id) if isinstance(record_id, (int, float)) else row - header_row
-        record = {
-            'legacy_ref': f"{REGISTRIES[kind]['prefix']} {tab} #{record_id}",
-            'tab': tab,
-            'type': kind if kind != 'om' else OM_TYPES.get(normalize(text('tipus')), 'om'),
-            'raw_type': text('tipus'),
-            'entry_date': self._ems_date(value('entrada')),
-            'description': description,
-            'impact': self._ems_int(value('impacte sobre el sistema')),
-            'probability': self._ems_int(value('prob')),
-            'opportunity': self._ems_int(value('avaluacio oportunitat')),
-            'origin': text('origen'),
-            'indicators': text('indicadors que provoquen la nc'),
-            'links': self._ems_links(sheet.cell(row=row, column=column('documents i enllacos'))) if column('documents i enllacos') else '',
-            'link_text': text('documents i enllacos'),
-            'proposal_date': self._ems_date(value('data')),
-            'analysis': text('analisi de la causa'),
-            'completion': text('quan estara finalitzada'),
-            'efficacy': text("com es mesurara l'eficacia"),
-            'actions': [],
-            'entries': [],
-        }
-        if kind == 'nc':
-            blocks = (('repair', 0), ('corrective', 1))
-        else:
-            blocks = ((ACTION_TYPES[record['type']], 0),)
-        for action_type, index in blocks:
-            action = {'type': action_type, 'name': text('accio a emprendre', index),
-                      'responsible': text('responsable', index), 'resources': text('recursos', index)}
-            if action['name'] or action['responsible']:
-                record['actions'].append(action)
-        # The evolution: (Data, Estat, Descripció) triples after the efficacy criteria.
-        efficacy = column("com es mesurara l'eficacia")
-        seen = set()
-        for col in [col for col in columns.get('data', []) if efficacy and col > efficacy]:
-            entry = (self._ems_date(sheet.cell(row=row, column=col).value),
-                     str(sheet.cell(row=row, column=col + 1).value or '').strip(),
-                     str(sheet.cell(row=row, column=col + 2).value or '').strip())
-            # The registries hold the same entry twice in places: kept once.
-            if any(entry) and entry not in seen:
-                seen.add(entry)
-                record['entries'].append(entry)
-        return record
+        return records[ref]
 
     @api.model
-    def _ems_date(self, raw):
-        if isinstance(raw, datetime):
-            return raw.date()
-        if isinstance(raw, date):
-            return raw
-        match = re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})", str(raw or ''))
+    def _ems_existing(self, ref):
+        return self.env['ems.quality.issue'].search(['|', ('legacy_ref', '=', ref), ('code', '=', ref)], limit=1)
+
+    @api.model
+    def _ems_many(self, where, cells, key, table, headers, errors):
+        """The ids of the names, separated by semicolons, of a workgroups or people cell."""
+        ids = []
+        for name in SEPARATOR.split(self._ems_text(cells.get(key))):
+            if not name:
+                continue
+            value = table.get(normalize(name))
+            if value:
+                ids.append(value)
+            elif value is False:
+                errors.append(_("%(where)s: several people are called \"%(value)s\": write their work email.", where=where, value=name))
+            else:
+                errors.append(_("%(where)s: %(label)s \"%(value)s\" is not one EMS knows.",
+                                where=where, label=headers['actions'][key], value=name))
+        return ids
+
+    @api.model
+    def _ems_text(self, cell):
+        value = cell.value if cell is not None else None
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
+        return str(value).strip() if value not in (None, '') else ''
+
+    @api.model
+    def _ems_date(self, where, cell, errors):
+        value = cell.value if cell is not None else None
+        if value in (None, ''):
+            return False
+        if isinstance(value, datetime):
+            return value.date()
+        if isinstance(value, date):
+            return value
+        match = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", str(value))
         if match:
             day, month, year = map(int, match.groups())
             try:
                 return date(year, month, day)
             except ValueError:
-                return None
-        return None
+                pass
+        errors.append(_("%(where)s: \"%(value)s\" is not a date.", where=where, value=value))
+        return False
 
     @api.model
-    def _ems_int(self, raw):
-        try:
-            return int(float(raw)) if raw not in (None, '') else 0
-        except (TypeError, ValueError):
+    def _ems_int(self, where, cell, errors):
+        value = cell.value if cell is not None else None
+        if value in (None, ''):
             return 0
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            number = 0.5
+        if not number.is_integer():
+            errors.append(_("%(where)s: \"%(value)s\" is not a whole number.", where=where, value=value))
+            return 0
+        return int(number)
 
     @api.model
     def _ems_links(self, cell):
-        """The cell as it reads, each title a hyperlink to its old address, and bare addresses in
-        its text made clickable: the links are kept exactly as they were."""
-        label = str(cell.value or '').strip()
-        if not label or normalize(label) in PLACEHOLDERS:
+        """The cell as it reads, a hyperlink on it kept and bare addresses in its text made clickable."""
+        label = self._ems_text(cell)
+        if not label:
             return ''
         if cell.hyperlink and cell.hyperlink.target:
             html = Markup('<a href="%s" target="_blank">%s</a>') % (cell.hyperlink.target, label)
@@ -301,106 +479,23 @@ class EmsQualityIssueImport(models.TransientModel):
 
     # --- Creating -------------------------------------------------------------------------------
 
-    def _ems_create_record(self, Issue, record, mapping, warnings):
-        ref = record['legacy_ref']
-        rating = {name: record[name] for name in ('impact', 'probability', 'opportunity')}
-        try:
-            Issue.new({'type': record['type'], **rating})._check_scale()
-        except Exception:  # pylint: disable=broad-except - reported, and imported unrated
-            warnings.append(_("%(ref)s: its rating is outside the registry's scale and was left out.", ref=ref))
-            rating = {name: 0 for name in rating}
-        if record['raw_type'] and normalize(record['raw_type']) not in OM_TYPES:
-            warnings.append(_("%(ref)s: unknown type \"%(type)s\", imported as an improvement.", ref=ref, type=record['raw_type']))
-        origin = self._ems_origin(record['origin'])
-        if record['origin'] and not origin:
-            warnings.append(_("%(ref)s: origin \"%(origin)s\" is not in the catalogue.", ref=ref, origin=record['origin']))
-        day = record['entry_date'] or record['proposal_date']
-        process = self.env['ems.quality.process'].search([('code', '=', record['tab'])], limit=1)
-        documents = self.env['ems.quality.document'].search(
-            [('code', 'in', DOCUMENT_CODE.findall(record['link_text']))]) if record['link_text'] else self.env['ems.quality.document']
-        issue = Issue.create({
-            'type': record['type'], 'description': record['description'], **rating,
-            'entry_date': day or self.env['ems.datetime_utils'].get_local_today(),
-            'course_id': self._ems_course(day).id,
-            'process_id': process.id, 'origin_id': origin.id, 'legacy_origin': record['origin'] or False,
-            'indicators': record['indicators'] or False, 'links': record['links'] or False,
-            'document_ids': [(6, 0, documents.ids)],
-            'proposal_date': record['proposal_date'], 'analysis': record['analysis'] or False,
-            'completion_criteria': record['completion'] or False, 'efficacy_criteria': record['efficacy'] or False,
-            'legacy_ref': ref,
-        })
-        # The evolution before the actions: an action of a record already closed then never gets a task.
-        previous = day
-        for entry_date, state_text, description in sorted(record['entries'], key=lambda entry: entry[0] or date.max):
-            state = next((key for prefix, key in STATE_PREFIXES if normalize(state_text).startswith(prefix)), None)
-            if not state:
-                warnings.append(_("%(ref)s: an evolution entry without a known state was imported as in progress.", ref=ref))
-                state = 'in_progress'
-            if not entry_date:
-                warnings.append(_("%(ref)s: an evolution entry without a date took the previous one's.", ref=ref))
-            previous = entry_date or previous or issue.entry_date
-            self.env['ems.quality.followup'].with_context(Issue.env.context).create({
-                'issue_id': issue.id, 'date': previous, 'state': state,
-                'description': description or state_text, 'author_employee_id': False})
-        centre = self.env['res.company']._ems_centre_env()
+    def _ems_create_record(self, Issue, record):
+        vals = dict(record['vals'])
+        vals['entry_date'] = vals['entry_date'] or vals['proposal_date'] or self.env['ems.datetime_utils'].get_local_today()
+        vals['course_id'] = self._ems_course(vals['entry_date']).id
+        issue = Issue.create(vals)
+        # The evolution before the actions: an action of a record already closed never gets a task.
+        Followup = self.env['ems.quality.followup'].with_context(Issue.env.context)
+        for entry in sorted(record['entries'], key=lambda entry: entry[:2]):
+            Followup.create({**entry[2], 'issue_id': issue.id, 'author_employee_id': False})
+        Action = self.env['ems.quality.action'].with_context(Issue.env.context)
         for action in record['actions']:
-            line = mapping.get(action['responsible'])
-            self.env['ems.quality.action'].with_context(Issue.env.context).create({
-                'issue_id': issue.id, 'type': action['type'], 'course_id': issue.course_id.id,
-                'name': action['name'] or centre._("Action without a description in the registry"),
-                'resources': action['resources'] or False,
-                'responsible_role_id': line.role_id.id if line else False,
-                'responsible_workgroup_ids': [(6, 0, line.workgroup_ids.ids)] if line else [],
-                'responsible_employee_ids': [(6, 0, line.employee_ids.ids)] if line else [],
-                'legacy_responsible': action['responsible'] or False,
-            })
+            Action.create({**action, 'issue_id': issue.id, 'course_id': issue.course_id.id})
         return issue
 
     @api.model
-    def _ems_origin(self, text):
-        key = ORIGIN_ALIASES.get(normalize(text))
-        if key:
-            return self.env.ref(f'__import__.quality_origin_{key}', raise_if_not_found=False) or self.env['ems.quality.origin']
-        return self.env['ems.quality.origin'].search([]).filtered(lambda origin: normalize(origin.name) == normalize(text))[:1]
-
-    @api.model
     def _ems_course(self, day):
-        """The course a date falls in (September to August); the current one without a date."""
+        """The course a date falls in (September to August); the current one if there is none."""
         Course = self.env['ems.course']
-        if day:
-            start = day.year if day.month >= 9 else day.year - 1
-            course = Course.search([('start', '=', start)], limit=1)
-            if course:
-                return course
-        return Course.search([('is_current', '=', True)], limit=1)
-
-    @api.model
-    def _ems_summary(self, created, skipped, warnings, citations):
-        labels = dict(self.env['ems.quality.issue']._fields['type']._description_selection(self.env))
-        lines = [_("%s records imported.", sum(created.values()))]
-        lines += [f"- {labels[key]}: {count}" for key, count in sorted(created.items())]
-        if skipped:
-            lines.append(_("%s records were already imported and were left as they are.", skipped))
-        if citations:
-            lines.append(_("Change plans that cite another record, to link by hand if they derive from it: %s", ", ".join(citations)))
-        if warnings:
-            lines.append(_("To check:"))
-            lines += [f"- {warning}" for warning in warnings]
-        return "\n".join(lines)
-
-
-class EmsQualityIssueImportResponsible(models.TransientModel):
-    _name = "ems.quality.issue.import.responsible"
-    _description = "A responsible as the quality registries wrote it, and who it is in EMS."
-    _order = "confirmed, count desc, id"
-
-    wizard_id = fields.Many2one(comodel_name="ems.quality.issue.import", required=True, ondelete='cascade')
-    text = fields.Char(string="As written", readonly=True)
-    count = fields.Integer(string="Actions", readonly=True)
-    role_id = fields.Many2one(string="Responsible post", comodel_name="ems.role")
-    workgroup_ids = fields.Many2many(string="Responsible workgroups", comodel_name="ems.workgroup",
-                                     relation="ems_quality_issue_import_responsible_workgroup_rel", column1="line_id", column2="workgroup_id")
-    employee_ids = fields.Many2many(string="Responsible people", comodel_name="hr.employee.public",
-                                    relation="ems_quality_issue_import_responsible_employee_rel", column1="line_id", column2="employee_id")
-    is_auto = fields.Boolean(string="Mapped on its own", readonly=True)
-    confirmed = fields.Boolean(string="Confirmed", help="Tick it once the post, workgroups or people are right, even if left empty on purpose.")
+        start = day.year if day.month >= 9 else day.year - 1
+        return Course.search([('start', '=', start)], limit=1) or Course.search([('is_current', '=', True)], limit=1)

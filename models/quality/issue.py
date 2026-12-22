@@ -91,9 +91,8 @@ class EmsQualityIssue(models.Model):
     # The type as the short proposal form offers it: only those the user may open (issue #889).
     proposal_type = fields.Selection(string="What is it", selection='_selection_proposal_type',
                                      compute='_compute_proposal_type', inverse='_inverse_proposal_type')
-    legacy_ref = fields.Char(string="Imported from", readonly=True, copy=False, index=True,
-                             help="The registry, tab and row id it was imported from.")
-    legacy_origin = fields.Char(string="Origin as written", readonly=True, copy=False)
+    legacy_ref = fields.Char(string="Import reference", readonly=True, copy=False, index=True,
+                             help="The reference the record had in the template it was imported from.")
     active = fields.Boolean(string="Active", default=True)
 
     @api.model

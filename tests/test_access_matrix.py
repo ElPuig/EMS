@@ -258,7 +258,6 @@ ACCESS_MATRIX = {
     'ems.quality.document.link.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # Issue #889: importing the registries is quality coordination's job alone.
     'ems.quality.issue.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
-    'ems.quality.issue.import.responsible': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # The minute's catalogue: read by whoever writes minutes, maintained by quality coordination and the Director.
     'ems.minute.section': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},
     'ems.minute.type': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},

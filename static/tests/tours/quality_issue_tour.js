@@ -118,20 +118,18 @@ registry.category("web_tour.tours").add("ems_quality_records", {
     ],
 });
 
-// Quality coordination imports the registries: the review step of the wizard, already analysed
-// by the test (an upload cannot be scripted here). The one responsible EMS could not map is
-// confirmed as it is, then the import runs and shows its summary.
+// Quality coordination imports records from the EMS template, already filled and uploaded by the
+// test (a file input cannot be scripted here): it checks the file, then imports it.
 registry.category("web_tour.tours").add("ems_quality_issue_import", {
     steps: () => [
         {
-            // A checkbox cell of an editable list toggles on the first click, row not yet in edition.
-            trigger: ".modal .o_field_widget[name='responsible_ids'] .o_data_row.text-warning td[name='confirmed']",
-            content: "Confirm the responsible left to review, empty on purpose",
+            trigger: ".modal-footer button[name='action_check']",
+            content: "Check the file",
             run: "click",
         },
         {
-            trigger: ".modal .o_data_row td[name='confirmed'] input[type='checkbox']:checked",
-            content: "Confirmed",
+            trigger: ".modal .o_field_widget[name='summary'] span:not(:empty)",
+            content: "What it would create",
         },
         {
             trigger: ".modal-footer button[name='action_import']",
@@ -144,7 +142,7 @@ registry.category("web_tour.tours").add("ems_quality_issue_import", {
             run: "click",
         },
         {
-            trigger: ".modal .o_field_widget[name='result'] span:not(:empty)",
+            trigger: ".modal:not(:has(button[name='action_import'])) .o_field_widget[name='summary'] span:not(:empty)",
             content: "The summary of the import",
         },
     ],

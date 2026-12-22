@@ -87,8 +87,6 @@ class EmsQualityAction(models.Model):
     # date is what the overdue filter uses, the text is what the minute actually said.
     deadline_text = fields.Char(string="Deadline (as agreed)", help="When the deadline was agreed as a description rather than a date.")
     resources = fields.Char(string="Resources")
-    legacy_responsible = fields.Char(string="Responsible as written", readonly=True, copy=False,
-                                     help="Who the old registry named as responsible, as it wrote it.")
     completion_criteria = fields.Text(string="When will it be finished")
     efficacy_criteria = fields.Text(string="How will efficacy be measured")
     minute_id = fields.Many2one(

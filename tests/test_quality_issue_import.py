@@ -11,46 +11,35 @@ from odoo.tests.common import TransactionCase
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
 
-EVOLUTION = ['Data', 'Estat', 'Descripció', 'Data', 'Estat', 'Descripció']
-PLAN = ['Data', 'Acció a emprendre', 'Responsable', 'Recursos']
-CLOSING = ['Quan estarà finalitzada', "Com es mesurarà l'eficàcia"]
-OM_HEADERS = ['ID', 'Entrada', 'Descripció', 'Tipus', 'Origen', 'Avaluació oportunitat', 'Impacte sobre el sistema',
-              'Documents i enllaços'] + PLAN + CLOSING + EVOLUTION
-NC_HEADERS = ['ID', 'Entrada', 'Descripció', 'Origen', 'Impacte sobre el sistema', 'Indicadors que\nprovoquen la NC',
-              'Documents i enllaços', 'Anàlisi de la causa'] + PLAN + PLAN[1:] + CLOSING + EVOLUTION
-RISK_HEADERS = ['ID', 'Entrada', 'Descripció', 'Impacte sobre el sistema', 'Prob.', 'Origen',
-                'Documents i enllaços'] + PLAN + CLOSING + EVOLUTION
-
 POST = 'Responsable de proves Zeta'
 GROUP = 'Grup de proves Zeta'
-UNKNOWN = 'Algú desconegut Zeta'
+MEMBER_EMAIL = 'qimport.member@example.com'
 
 
-def registry_attachment(attachments, name, tabs):
-    """An attachment holding a workbook: {tab: (headers, rows)}, a title row above the headers
-    as in the registries, (value, address) for a cell with a hyperlink."""
-    workbook = openpyxl.Workbook()
-    workbook.remove(workbook.active)
-    for tab, (headers, rows) in tabs.items():
-        sheet = workbook.create_sheet(tab)
-        sheet.cell(row=1, column=1, value='Registre de proves')
-        for column, header in enumerate(headers, 1):
-            sheet.cell(row=2, column=column, value=header)
+def filled_template(wizard, records, actions=(), evolution=()):
+    """The template `wizard` gives out, filled as a user would: rows of {column key: value} per
+    sheet, (value, address) for a cell with a hyperlink. Returned base64, ready to upload."""
+    wizard.action_download_template()
+    workbook = openpyxl.load_workbook(io.BytesIO(base64.b64decode(wizard.template_file)))
+    sheets = {str(sheet.cell(row=1, column=1).value).split('.')[0]: sheet for sheet in workbook.worksheets}
+    for kind, rows in (('records', records), ('actions', actions), ('evolution', evolution)):
+        sheet = sheets[kind]
+        columns = {str(cell.value).split('.', 1)[1]: cell.column for cell in sheet[1] if cell.value}
         for row, values in enumerate(rows, 3):
-            for column, cell_value in enumerate(values, 1):
-                if isinstance(cell_value, tuple):
-                    sheet.cell(row=row, column=column, value=cell_value[0]).hyperlink = cell_value[1]
+            for key, value in values.items():
+                if isinstance(value, tuple):
+                    sheet.cell(row=row, column=columns[key], value=value[0]).hyperlink = value[1]
                 else:
-                    sheet.cell(row=row, column=column, value=cell_value)
+                    sheet.cell(row=row, column=columns[key], value=value)
     buffer = io.BytesIO()
     workbook.save(buffer)
-    return attachments.create({'name': name, 'datas': base64.b64encode(buffer.getvalue())})
+    return base64.b64encode(buffer.getvalue())
 
 
 class TestQualityIssueImport(TransactionCase):
-    """Issue #889: the historical registries (08.01 Riscos, 08.02 Oportunitats..., 08.03 No
-    Conformitats) are imported from their .xlsx exports, once, by quality coordination. Synthetic
-    workbooks with the registries' own headers, fictitious content."""
+    """Issue #889: quality records, with their actions and evolution, are imported from a template EMS
+    gives out (as the grade spreadsheet does), checked before anything is written. A centre's own
+    registries are a migration of that centre, which fills this template: EMS knows no centre's format."""
 
     @classmethod
     def setUpClass(cls):
@@ -58,146 +47,154 @@ class TestQualityIssueImport(TransactionCase):
         mock_outgoing_email(cls)
         cls.coordination = create_role_user(cls, 'quality_admin', 'qimport.coordination@example.com', name='QImport Coordination')
         create_role_employee(cls, cls.coordination, employee_type='asp')
-        cls.member = create_role_user(cls, 'teacher', 'qimport.member@example.com', name='QImport Member')
-        member = cls.env['hr.employee.public'].browse(create_role_employee(cls, cls.member).id)
+        cls.member = create_role_user(cls, 'teacher', MEMBER_EMAIL, name='QImport Member')
+        member = cls.env['hr.employee.public'].browse(create_role_employee(cls, cls.member, work_email=MEMBER_EMAIL).id)
         cls.post = cls.env['ems.role'].create({'name': POST})
         cls.group = cls.env['ems.workgroup'].create({'name': GROUP, 'employee_ids': [(6, 0, member.ids)]})
         cls.document = cls.env['ems.quality.document'].create({'name': 'Procediment de proves', 'code': 'PS9.01'})
+        cls.process = cls.env.ref('__import__.quality_process_pc2')
+        cls.origin = cls.env.ref('__import__.quality_origin_observation')
 
-    # --- Helpers --------------------------------------------------------------------------------
+    def _wizard(self):
+        return self.env['ems.quality.issue.import'].with_user(self.coordination).create({})
 
-    def _file(self, name, tabs):
-        return registry_attachment(self.env['ir.attachment'].with_user(self.coordination), name, tabs)
-
-    def _registries(self):
-        improvements = self._file('08.02 proves.xlsx', {'PC2': (OM_HEADERS, [
-            [1, datetime(2025, 10, 15), 'Zeta: la programació no es troba', 'Obs', 'Observació', 5, 3,
-             ('Acta de proves', 'https://example.com/acta'), '20/10/2025', 'Publicar-la al web', GROUP, '',
-             '', '', '01/11/2025', 'En procés', 'Comencem', '01/11/2025', 'En procés', 'Comencem'],
-            [2, '03/11/2025', 'Zeta: el calendari arriba tard', 'OM', 'Reunió', 4, 2, 'N/A',
-             '', 'Avançar-lo', f'{GROUP}, {POST}', '', '', '', '05/11/2025', 'Analitzat', 'Ho mirem',
-             None, 'Tancat (finalitzat)', 'Fet'],
-            [3, '10/11/2025', 'Zeta: relacionada amb #1, canviar la plantilla', 'PC', 'Altres', 0, 0,
-             'Veure PS9.01', '', 'Canviar la plantilla', UNKNOWN],
-        ])})
-        nonconformities = self._file('08.03 proves.xlsx', {'PC2': (NC_HEADERS, [
-            [4, '01/12/2025', 'Zeta: un expedient sense signar', 'Auditoria', 5, 'Signatures', '',
-             'Falta de control', '02/12/2025', 'Signar-lo', POST, '', 'Revisar-los tots', GROUP, '',
-             'Quan estiguin tots signats', 'Mostreig', '03/12/2025', 'En procés', 'Signat el primer'],
-        ])})
-        risks = self._file('08.01 proves.xlsx', {'PE1': (RISK_HEADERS, [
-            [7, '01/10/2025', 'Zeta: risc mal valorat', 3, 9, 'Altres', '', '', 'Vigilar-lo', GROUP],
-        ])})
-        return improvements | nonconformities | risks
-
-    def _wizard(self, files=None):
-        wizard = self.env['ems.quality.issue.import'].with_user(self.coordination).create(
-            {'file_ids': [(6, 0, (files or self._registries()).ids)]})
-        wizard.action_analyse()
+    def _upload(self, records, actions=(), evolution=()):
+        wizard = self._wizard()
+        wizard.file = filled_template(wizard, records, actions, evolution)
+        wizard.action_check()
         return wizard
 
-    def _imported(self, wizard):
-        wizard.responsible_ids.write({'confirmed': True})
+    def _imported(self, records, actions=(), evolution=()):
+        wizard = self._upload(records, actions, evolution)
+        self.assertFalse(wizard.has_errors, wizard.issues_html)
         wizard.action_import()
-        return self.env['ems.quality.issue'].search([('description', '=like', 'Zeta:%')])
+        return self.env['ems.quality.issue'].search([('legacy_ref', 'in', [record['ref'] for record in records])])
 
-    def _record(self, records, ref):
+    def _by_ref(self, records, ref):
         return records.filtered(lambda record: record.legacy_ref == ref)
 
-    # --- Reading and mapping --------------------------------------------------------------------
+    def _sample(self):
+        """An observation with a hyperlink, a change plan deriving from it, a nonconformity with its two
+        actions, and their evolution (the observation's entries out of order)."""
+        records = [
+            {'ref': 'Z-OM-1', 'type': 'Observation', 'entry_date': datetime(2025, 10, 15), 'process': self.process.code,
+             'description': 'Zeta: the syllabus is hard to find', 'origin': self.origin.name, 'impact': 5, 'opportunity': 3,
+             'links': ('Acta de proves', 'https://example.com/acta'), 'proposal_date': '20/10/2025'},
+            {'ref': 'Z-PC-1', 'type': 'Change plan', 'entry_date': '10/11/2025', 'description': 'Zeta: change the template',
+             'documents': 'PS9.01', 'parent': 'Z-OM-1'},
+            {'ref': 'Z-NC-1', 'type': 'Nonconformity', 'entry_date': '01/12/2025', 'description': 'Zeta: an unsigned record',
+             'impact': 5, 'indicators': 'Signatures', 'analysis': 'No control'},
+        ]
+        actions = [
+            {'ref': 'Z-OM-1', 'type': 'Improvement action', 'name': 'Publish it', 'workgroups': GROUP},
+            {'ref': 'Z-PC-1', 'type': 'Change plan', 'name': 'Change it', 'role': POST},
+            {'ref': 'Z-NC-1', 'type': 'Repair action', 'name': 'Sign it', 'role': POST, 'deadline': '15/12/2025'},
+            {'ref': 'Z-NC-1', 'type': 'Corrective action', 'name': 'Check them all', 'people': MEMBER_EMAIL, 'resources': 'Time'},
+        ]
+        evolution = [
+            {'ref': 'Z-OM-1', 'date': '01/12/2025', 'state': 'In progress (implementation)', 'description': 'Second'},
+            {'ref': 'Z-OM-1', 'date': '05/11/2025', 'state': 'Analysed (planning)', 'description': 'First'},
+            {'ref': 'Z-NC-1', 'date': '20/12/2025', 'state': 'Closed', 'description': 'All signed'},
+        ]
+        return records, actions, evolution
 
-    def test_analysing_reads_every_registry_and_maps_the_obvious_responsibles(self):
-        wizard = self._wizard()
-        self.assertEqual(wizard.record_count, 5)
-        lines = {line.text: line for line in wizard.responsible_ids}
-        self.assertEqual(lines[GROUP].count, 3)
-        self.assertEqual((lines[POST].role_id, lines[POST].confirmed), (self.post, True))
-        self.assertEqual(lines[GROUP].workgroup_ids, self.group)
-        both = lines[f'{GROUP}, {POST}']
-        self.assertEqual((both.role_id, both.workgroup_ids, both.confirmed), (self.post, self.group, True))
-        self.assertFalse(lines[UNKNOWN].confirmed, "Nobody in EMS by that name: coordination decides.")
-        self.assertEqual(wizard.to_review_count, 1)
+    # --- The template ---------------------------------------------------------------------------
 
-    def test_nothing_is_imported_until_every_responsible_is_confirmed(self):
+    def test_the_template_offers_what_ems_holds(self):
         wizard = self._wizard()
+        wizard.action_download_template()
+        workbook = openpyxl.load_workbook(io.BytesIO(base64.b64decode(wizard.template_file)))
+        keys = [sheet.cell(row=1, column=1).value for sheet in workbook.worksheets]
+        self.assertEqual(sorted(key for key in keys if key and key.endswith('.ref')), ['actions.ref', 'evolution.ref', 'records.ref'])
+        offered = {str(cell.value) for row in workbook.worksheets[-1].iter_rows() for cell in row if cell.value}
+        self.assertTrue({POST, GROUP, 'Risk', 'Repair action', 'Closed', self.origin.name} <= offered)
+        self.assertNotIn('Agreement', offered, "An agreement belongs to a minute, not to a record.")
+        records = workbook.worksheets[keys.index('records.ref')]
+        self.assertTrue(records.row_dimensions[1].hidden, "The keys EMS reads the columns by.")
+        self.assertTrue(records.data_validations.dataValidation, "Type, process and origin are drop-downs.")
+
+    # --- Checking -------------------------------------------------------------------------------
+
+    def test_checking_writes_nothing_and_says_what_it_would_create(self):
+        wizard = self._upload(*self._sample())
+        self.assertFalse(wizard.has_errors)
+        self.assertIn('3', wizard.summary)
+        self.assertIn('4', wizard.summary)
+        self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
+
+    def test_every_error_is_reported_and_nothing_is_imported(self):
+        records = [
+            {'ref': 'Z-1', 'type': 'Risk', 'description': 'Zeta: rated outside the scale', 'impact': 3, 'probability': 9},
+            {'ref': 'Z-1', 'type': 'Risk', 'description': 'Zeta: repeated reference'},
+            {'ref': 'Z-2', 'type': 'Something else', 'description': 'Zeta: unknown type', 'documents': 'PX0.00',
+             'parent': 'Z-404', 'entry_date': 'tomorrow'},
+            {'ref': 'Z-3', 'type': 'Observation'},
+        ]
+        actions = [{'ref': 'Z-404', 'type': 'Repair action', 'name': 'Orphan'},
+                   {'ref': 'Z-2', 'type': 'Agreement', 'name': 'Wrong type', 'role': 'Nobody Zeta', 'workgroups': 'No group Zeta',
+                    'people': 'nobody@example.com'}]
+        evolution = [{'ref': 'Z-2', 'state': 'Closed'}]
+        wizard = self._upload(records, actions, evolution)
+        self.assertTrue(wizard.has_errors)
+        errors = wizard.issues_html
+        for expected in ('Probability', 'Z-1', 'Something else', 'PX0.00', 'Z-404', 'tomorrow', 'Agreement', 'Nobody Zeta',
+                         'No group Zeta', 'nobody@example.com'):
+            self.assertIn(expected, errors)
+        self.assertEqual(errors.count('<li>'), 13, errors)
         with self.assertRaises(UserError):
             wizard.action_import()
-        self.assertFalse(self.env['ems.quality.issue'].search([('description', '=like', 'Zeta:%')]))
+        self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
 
-    def test_a_file_that_is_not_a_registry_is_refused(self):
-        other = self._file('altres.xlsx', {'PC2': (['ID', 'Nom'], [[1, 'Zeta']])})
+    def test_a_file_that_is_not_the_template_is_refused(self):
+        workbook = openpyxl.Workbook()
+        workbook.active.append(['ID', 'Descripció'])
+        workbook.active.append([1, 'Zeta'])
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        wizard = self._wizard()
+        wizard.file = base64.b64encode(buffer.getvalue())
         with self.assertRaises(UserError):
-            self._wizard(other)
-        no_tabs = self._file('sense pestanyes.xlsx', {'Full1': (OM_HEADERS, [])})
-        with self.assertRaises(UserError):
-            self._wizard(no_tabs)
+            wizard.action_check()
 
     # --- Importing ------------------------------------------------------------------------------
 
-    def test_records_keep_the_registry_content(self):
-        records = self._imported(self._wizard())
-        self.assertEqual(len(records), 5)
-        observation = self._record(records, '08.02 PC2 #1')
-        self.assertEqual(observation.type, 'obs')
-        self.assertEqual(observation.process_id, self.env.ref('__import__.quality_process_pc2'))
+    def test_records_keep_what_the_template_says(self):
+        records = self._imported(*self._sample())
+        observation, change, nonconformity = (self._by_ref(records, ref) for ref in ('Z-OM-1', 'Z-PC-1', 'Z-NC-1'))
+        self.assertEqual((observation.type, observation.process_id, observation.origin_id), ('obs', self.process, self.origin))
+        self.assertEqual((observation.entry_date, observation.proposal_date), (date(2025, 10, 15), date(2025, 10, 20)))
         self.assertEqual(observation.course_id.start, 2025, "October 2025 falls in 2025-2026.")
-        self.assertEqual(observation.origin_id, self.env.ref('__import__.quality_origin_observation'))
-        self.assertEqual(observation.entry_date, date(2025, 10, 15))
-        self.assertEqual(observation.proposal_date, date(2025, 10, 20))
         self.assertIn('href="https://example.com/acta"', observation.links)
-        self.assertIn('Acta de proves', observation.links)
         self.assertTrue(observation.code.startswith('OM-'))
-        self.assertFalse(self._record(records, '08.02 PC2 #2').links, "N/A says there is nothing to link.")
-        change = self._record(records, '08.02 PC2 #3')
-        self.assertEqual((change.type, change.document_ids), ('change', self.document))
-        self.assertEqual(self._record(records, '08.01 PE1 #7').type, 'risk')
-
-    def test_the_evolution_sets_the_state_once_per_entry(self):
-        records = self._imported(self._wizard())
-        observation = self._record(records, '08.02 PC2 #1')
-        self.assertEqual(len(observation.followup_ids), 1, "The registry wrote that entry twice.")
-        self.assertEqual(observation.state, 'in_progress')
-        closed = self._record(records, '08.02 PC2 #2')
-        self.assertEqual(closed.state, 'closed')
-        self.assertEqual(sorted(closed.followup_ids.mapped('date')), [date(2025, 11, 5)] * 2,
-                         "An entry without a date takes the previous one's.")
-        self.assertEqual(self._record(records, '08.02 PC2 #3').state, 'analysed', "A plan but no evolution yet.")
-
-    def test_a_nonconformity_gets_its_repair_and_its_corrective_action(self):
-        records = self._imported(self._wizard())
-        nonconformity = self._record(records, '08.03 PC2 #4')
-        self.assertEqual(nonconformity.impact, 5)
-        self.assertEqual(nonconformity.analysis, 'Falta de control')
+        self.assertEqual((change.document_ids, change.parent_id), (self.document, observation))
         repair, corrective = nonconformity.action_ids.sorted('id')
-        self.assertEqual((repair.type, repair.name, repair.responsible_role_id), ('repair', 'Signar-lo', self.post))
-        self.assertEqual((corrective.type, corrective.responsible_workgroup_ids), ('corrective', self.group))
-        self.assertEqual(set(nonconformity.action_ids.mapped('state')), {'in_progress'}, "The actions take the record's state.")
-        self.assertEqual(repair.legacy_responsible, POST)
+        self.assertEqual((repair.type, repair.responsible_role_id, repair.deadline_date), ('repair', self.post, date(2025, 12, 15)))
+        self.assertEqual((corrective.type, corrective.responsible_employee_ids.user_id), ('corrective', self.member))
+        self.assertEqual(observation.action_ids.responsible_workgroup_ids, self.group)
 
-    def test_the_summary_reports_what_needs_a_look(self):
-        wizard = self._wizard()
-        records = self._imported(wizard)
-        risk = self._record(records, '08.01 PE1 #7')
-        self.assertEqual((risk.probability, risk.rating), (0, False), "Outside the 1-5 scale: imported unrated.")
-        self.assertIn('08.01 PE1 #7', wizard.result)
-        self.assertIn(self._record(records, '08.02 PC2 #3').code, wizard.result, "A change plan citing #1 is listed.")
-        self.assertIn('08.02 PC2 #2', wizard.result, "The entry without a date is reported.")
+    def test_the_latest_evolution_entry_sets_the_state(self):
+        records = self._imported(*self._sample())
+        observation = self._by_ref(records, 'Z-OM-1')
+        self.assertEqual(observation.state, 'in_progress', "The entry of 1 December, written first in the file.")
+        self.assertEqual(observation.action_ids.state, 'in_progress', "Its actions take the record's state.")
+        self.assertEqual(self._by_ref(records, 'Z-NC-1').state, 'closed')
+        self.assertEqual(self._by_ref(records, 'Z-PC-1').state, 'analysed', "A plan and no evolution yet.")
 
     def test_importing_again_leaves_the_imported_records_as_they_are(self):
-        files = self._registries()
-        records = self._imported(self._wizard(files))
+        sample = self._sample()
+        records = self._imported(*sample)
         records[0].description = 'Zeta: edited after the import'
-        again = self._wizard(files)
-        self.assertEqual(len(self._imported(again)), 5)
+        again = self._upload(*sample)
+        self.assertFalse(again.has_errors)
+        again.action_import()
+        self.assertEqual(self.env['ems.quality.issue'].search_count([('legacy_ref', 'like', 'Z-')]), 3)
         self.assertEqual(records[0].description, 'Zeta: edited after the import')
-        self.assertIn('5', again.result.splitlines()[1])
 
     def test_open_actions_get_their_task_but_nobody_gets_a_notice(self):
         notices = self.env['ems.info_notice'].sudo().search_count([])
-        records = self._imported(self._wizard())
+        records = self._imported(*self._sample())
         tasks = self.env['mail.activity'].search([
             ('res_model', '=', 'ems.quality.action'), ('res_id', 'in', records.action_ids.ids), ('user_id', '=', self.member.id)])
-        open_actions = records.filtered(lambda record: record.state != 'closed').action_ids.filtered('responsible_workgroup_ids')
-        self.assertEqual(set(tasks.mapped('res_id')), set(open_actions.ids))
-        self.assertNotIn(self._record(records, '08.02 PC2 #2').action_ids.id, tasks.mapped('res_id'), "Closed: no task.")
+        self.assertEqual(tasks.mapped('res_id'), self._by_ref(records, 'Z-OM-1').action_ids.ids,
+                         "The open observation's action; the closed nonconformity's corrective action gets none.")
         self.assertEqual(self.env['ems.info_notice'].sudo().search_count([]), notices)

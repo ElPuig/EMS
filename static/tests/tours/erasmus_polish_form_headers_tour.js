@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -21,28 +22,22 @@ function openTab(name) {
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_call", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_mobilities'] .o_stat_value:contains('2')",
             content: "The mobilities button counts them",
         },
         {
-            // Odoo puts the buttons that do not fit in its own "More" dropdown.
-            trigger: ".o-form-buttonbox .o_button_more",
-            content: "The rest of the buttons",
-            run: "click",
-        },
-        {
-            trigger: ".o-dropdown--menu button[name='action_view_ranking'] .o_stat_value",
+            trigger: ".o_form_view .o_ems_call_links button[name='action_view_ranking'] .o_stat_value",
             content: "The ranking, with its number, after the definitive resolution too",
         },
         {
-            trigger: ".o-dropdown--menu button[name='action_view_resolutions'] .o_stat_value",
+            trigger: ".o_form_view .o_ems_call_links button[name='action_view_resolutions'] .o_stat_value",
             content: "The resolutions, counted",
         },
     ],
 });
 
-// 3.4, issue #1003: what decides the application on top; the documents with the admission.
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", {
     test: true,
     steps: () => [

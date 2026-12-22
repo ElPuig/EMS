@@ -419,3 +419,179 @@
     font-weight: 700;
     cursor: pointer;
 }
+
+// Issue #1065: a call's form, on the same shared pieces as the mobility's.
+.o_ems_call_form {
+    // "Actions" on the title's line, at its right.
+    .o_form_statusbar {
+        position: relative;
+        z-index: 2;
+        height: 0;
+        min-height: 0;
+        max-width: 1064px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+
+        .o_statusbar_buttons {
+            position: absolute;
+            right: 20px;
+            top: 36px;
+        }
+
+        .o_statusbar_buttons > .dropdown-toggle,
+        .o_statusbar_buttons > .btn {
+            @include ems-ep-button-outlined;
+            border-color: $ems-ep-step-done;
+            border-radius: 12px;
+        }
+    }
+
+    .o_form_sheet_bg .o_form_sheet {
+        max-width: 1064px;
+        padding: 24px 20px;
+    }
+
+    @include ems-ep-call-parts;
+
+    .o_ems_call_head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-right: 180px;
+        margin-bottom: 28px;
+
+        h1 {
+            margin: 0;
+            color: $ems-ep-ink;
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+    }
+
+    // The six phases by their names; the current one in bold, a skipped one with its mark.
+    .o_ems_rail .o_ems_rail_past .o_ems_rail_mark,
+    .o_ems_rail .o_ems_rail_now .o_ems_rail_mark,
+    .o_ems_rail .o_ems_rail_next .o_ems_rail_mark {
+        display: none;
+    }
+
+    .o_ems_call_next_step {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        border-radius: $ems-ep-radius;
+        padding: 28px 34px;
+        margin-bottom: 20px;
+
+        .o_ems_call_now_words {
+            flex: 1 1 24rem;
+            min-width: 0;
+        }
+
+        .o_ems_path_now_buttons {
+            margin: 0;
+        }
+    }
+
+    .o_ems_call_all_steps {
+        flex: 1 1 100%;
+
+        > summary {
+            width: fit-content;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .o_ems_call_path {
+            background: #fff;
+            color: $ems-ep-ink;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 10px;
+        }
+    }
+
+    .o_ems_path_fold {
+        padding: 0;
+    }
+
+    .o_ems_fold_title {
+        flex: 0 0 40%;
+    }
+
+    .o_ems_fold_summary .o_field_widget {
+        display: inline;
+        margin: 0;
+    }
+
+    .o_ems_call_links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 16px;
+
+        .o_ems_call_link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid $ems-ep-line;
+            border-radius: 12px;
+            color: $ems-ep-ink;
+            padding: 8px 16px;
+            text-align: left;
+
+            > .o_button_icon {
+                color: $ems-ep-blue;
+                font-size: 1.2rem;
+            }
+
+            .o_field_widget {
+                margin: 0;
+            }
+
+            .o_stat_info {
+                display: flex;
+                gap: 6px;
+
+                .o_stat_value {
+                    order: -1;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+
+    .o_ems_call_config > .oe_title {
+        margin-top: 8px;
+    }
+
+    // The history: the chatter after its line, shown only while that line is open.
+    .o_ems_call_history:not([open]) ~ .o-mail-ChatterContainer {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_form_statusbar {
+            height: auto;
+
+            .o_statusbar_buttons {
+                position: static;
+            }
+        }
+
+        .o_ems_call_head {
+            padding-right: 0;
+        }
+
+        .o_ems_fold_title {
+            flex-basis: auto;
+        }
+    }
+}

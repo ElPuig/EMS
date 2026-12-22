@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction, checkActions } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #979 - corrections that reach the applicant, as the Mobility technician. Records seeded by
@@ -85,6 +86,7 @@ registry.category("web_tour.tours").add("ems_erasmus_corrections_call", {
             content: "Open the call",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view details.o_ems_erasmus_call_deadlines > summary",
             content: "Unfold the deadlines",

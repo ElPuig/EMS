@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #683 - Erasmus+ calls and applications. Every tour runs against records seeded by
@@ -179,6 +180,7 @@ registry.category("web_tour.tours").add("ems_erasmus_calls", {
             content: "The call is listed",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_field_widget[name='modality_ids'] .o_data_row",
             content: "Its modalities are shown",
@@ -241,6 +243,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_announce", {
             content: "Send the notice",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='announce_count']:contains('2')",
             content: "The call shows how many people got it",

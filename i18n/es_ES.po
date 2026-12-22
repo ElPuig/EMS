@@ -2941,6 +2941,7 @@ msgstr "Ajustes de configuración"
 #: model:ir.ui.menu,name:ems.menu_minutes_config
 #: model:ir.ui.menu,name:ems.menu_erasmus_section_config
 #: model_terms:ir.ui.view,arch_db:ems.level_view_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Configuration"
 msgstr "Configuración"
 
@@ -64113,6 +64114,7 @@ msgstr "Tarea «%s» recuperada."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Until"
 msgstr "Hasta el"
 
@@ -64364,6 +64366,7 @@ msgstr "Erasmus+ revisar los documentos de una movilidad"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Every step"
 msgstr "Todos los pasos"
 
@@ -69730,3 +69733,79 @@ msgstr "Solicitudes para las plazas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_path_html
 msgid "Path on the card"
 msgstr "Camino en la tarjeta"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Call history"
+msgstr "Historial"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Messages, notes and changes"
+msgstr "Mensajes, notas y cambios"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Open until %s"
+msgstr "Abierta hasta el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Opens on %s"
+msgstr "Se abre el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Closed on %(date)s"
+msgstr "Cerrada el %(date)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Draft, not published yet"
+msgstr "Borrador, aún sin publicar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "%s received"
+msgstr "%s recibidas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "%s received for 1 place"
+msgstr "%s recibidas para 1 plaza"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "%(count)s received for %(places)s places"
+msgstr "%(count)s recibidas para %(places)s plazas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__card_context
+msgid "Kind of call and course"
+msgstr "Tipo de convocatoria y curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__applications_summary
+msgid "Applications received"
+msgstr "Solicitudes recibidas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__config_summary
+msgid "Dates of the call"
+msgstr "Fechas de la convocatoria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__step_title
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_steps_mixin__step_title
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__step_title
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__step_title
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__step_title
+msgid "Next step with its count"
+msgstr "Siguiente paso con el recuento"

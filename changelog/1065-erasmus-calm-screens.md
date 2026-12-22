@@ -8,6 +8,10 @@
 ## Erasmus+ "Calls" by course:
 - The calls of the course under way are large cards as "Home"'s (applications over places, path, step); earlier courses are one line each.
 
+## Erasmus+ call form:
+- A call shows its name, one bar with the six phases, what comes now with one button, and "Applications", "Configuration" and "Call history" folded. A draft opens with its configuration unfolded.
+- The main buttons of the Erasmus+ screens are the programme's blue.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #685 - Erasmus+ resolutions, place offers and claims. Every tour runs against records
@@ -45,6 +46,7 @@ registry.category("web_tour.tours").add("ems_erasmus_offer_place", {
             content: "Open the call",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook a[name='resolutions']",
             content: "Open the resolutions tab",

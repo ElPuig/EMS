@@ -51,6 +51,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                                                    "the cards.")
     step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
     step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
+    step_title = fields.Char(string="Next step with its count", compute='_compute_steps', groups=PATH_READERS)
     step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps', groups=PATH_READERS)
     step_text = fields.Char(string="What to do now", compute='_compute_steps', groups=PATH_READERS)
     step_deadline = fields.Datetime(string="Step deadline", compute='_compute_steps', groups=PATH_READERS)
@@ -79,6 +80,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             record.update({
                 'step_key': current and current['key'],
                 'step_label': current and current['label'] or _("Every step is done"),
+                'step_title': record._ems_step_title(current),
                 'step_state': current and current['state'],
                 'step_text': current and record._ems_step_text(current),
                 'step_deadline': current and current['deadline'],

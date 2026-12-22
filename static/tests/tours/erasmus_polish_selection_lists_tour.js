@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #781 - the lists used to value applications. Records seeded by
 // tests/test_erasmus_polish_selection_lists_tour.py.
@@ -9,6 +10,7 @@ const CALL = "Test Erasmus Call";
 
 function openPreparationDocuments() {
     return [
+        openFold(CONFIG, "The call's configuration"),
         {
             trigger: ".o_notebook a.nav-link[name='preparation_documents']",
             content: "Its documents",
@@ -132,6 +134,7 @@ registry.category("web_tour.tours").add("ems_erasmus_list_ranking_menu", {
 registry.category("web_tour.tours").add("ems_erasmus_list_ranking_call", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_ranking']",
             content: "Open the call's ranking",

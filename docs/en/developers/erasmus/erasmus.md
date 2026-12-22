@@ -66,8 +66,8 @@ accepted only while it is published **and** the company's local time is between 
 `date_close` (`is_accepting`, computed with `ems.datetime_utils`, never the browser's clock).
 Closing turns every application still in draft into *Not submitted*.
 
-**Phase (issue #785).** `state` only says whether applications are taken; the form's status bar
-and the call list show `phase`, a stored compute on `state`, the published resolutions and the
+**Phase (issue #785).** `state` only says whether applications are taken; the call list and the cards
+show `phase`, a stored compute on `state`, the published resolutions and the
 offers' state: *Draft* and *Published* as the state; once closed, *Scoring* until the provisional
 resolution is published (the admission list is still part of it), *Resolution* until the
 definitive, then *Offers* while an offer waits for an answer and *Places assigned* (key `finished`)
@@ -87,18 +87,47 @@ applications* stays in Actions, to close earlier by hand.
 Whoever coordinates opens the call and sees where it is and what comes next, as the applicants
 already do on the portal (`_ems_portal_progress`). The form shows, above everything else:
 
+- **The six phases in one bar** (`steps_rail_html`, as the mobility's; no status bar: whoever doesn't
+  read the path sees the phase as text under the title).
+
 - **Ara toca / Next step:** the current step, why, its deadline and **one button** (the native
   button of that step's action, visible only while that step is the current one and only to the
   Erasmus team; the Head of Studies reads the path without buttons).
   The path's fields (and the view block) are limited to the Erasmus team, the academic administration the
   Head of Studies (the Director too) and the Secretary's office (`PATH_READERS`), so another reader of the call can't read its counts by RPC either.
   The hourly job that closes the calls writes their history and the team's tasks in the centre language.
-- **The steps**, grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
+- **The steps** (folded under "Every step" in the blue block), grouped in blocks (`<details>`: done blocks folded with ✓, the current one open,
   the next ones greyed): each with its count ("3 of 28"), its deadline (red when overdue or waiting
   for somebody else, saying whom) and a "?" link to its section of the user manual
   (an anchor `step-<key>` in the three languages, in the manual of `_ems_steps_manual_page`: the call's,
   the individual mobility's or the group mobility's; `TestErasmusStepManuals` checks they exist).
 - The call list has a **Next step** column.
+
+### The call's form (issue #1065)
+
+Head (icon, `card_name`, `card_context`: kind of call and course, or the call's name when two calls of
+one audience share a course; "Actions" on the same line), the bar, the blue block (`step_title`, `step_text`,
+deadline, the step's button) and three folded lines:
+
+| Line | Summary | Holds |
+|------|---------|-------|
+| Applications (not on a new call) | `applications_summary` (path readers only) | the former stat buttons |
+| Configuration | `config_summary`: "Open until ...", "Closed on ..." | name, settings, calendar and every tab |
+| Call history | fixed text | the chatter |
+
+The warnings (date order, ties, identity documents, offers, projects) stay outside the folds.
+
+**The chatter's fold.** Odoo moves a `<chatter/>` out of the sheet unless it is its direct child, so it cannot
+be inside a `<details>`: the line is a `<details>` with a summary only, and SCSS hides the chatter after it
+while it is closed.
+
+**`erasmus_folds.js` (why not native).** A view cannot set `open` on a `<details>` from the record's values, and
+Odoo has no folding block. The small `FormRenderer` patch, only on `.o_ems_erasmus_path` forms, opens (1) the
+folds around a field the save refuses (`.o_field_invalid`), and (2) once per record, the fold holding
+`.o_ems_fold_open` (a draft or new call's configuration).
+
+**Primary button.** While the top bar is Erasmus+'s, `.btn-primary` is the programme's blue
+(`erasmus_navbar.scss`), dialogs included.
 
 ```mermaid
 flowchart LR

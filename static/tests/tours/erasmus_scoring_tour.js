@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #684 - Erasmus+ scoring and interviews. Every tour runs against records seeded by
@@ -199,7 +200,19 @@ registry.category("web_tour.tours").add("ems_erasmus_recompute_average", {
         ...clickAction("action_recompute_grade_average", "Recompute the record average"),
         {
             trigger: ".modal-footer .btn-primary",
+            content: "Mark the form as it is before the reload",
+            run() {
+                document.querySelector(".o_form_view").dataset.emsBefore = "1";
+            },
+        },
+        {
+            trigger: ".modal-footer .btn-primary",
             content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view:not([data-ems-before]) details.o_ems_call_history > summary",
+            content: "The form has reloaded: its history",
             run: "click",
         },
         {
@@ -213,6 +226,7 @@ registry.category("web_tour.tours").add("ems_erasmus_recompute_average", {
 registry.category("web_tour.tours").add("ems_erasmus_application_study_shift", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
             content: "Open the call's applications",

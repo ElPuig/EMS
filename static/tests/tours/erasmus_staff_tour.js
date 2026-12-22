@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { inputFiles } from "@web/../tests/utils";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -421,6 +422,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
             content: "The staff call is listed",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook a[name='panel']",
             content: "Open the panel tab",
@@ -431,6 +433,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
             content: "The panel is listed",
         },
         ...clickAction("action_send_to_panel", "Send the plans to the panel"),
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_ranking']",
             content: "Open the ranking",
@@ -469,6 +472,7 @@ registry.category("web_tour.tours").add("ems_erasmus_plan_ratings", {
 registry.category("web_tour.tours").add("ems_erasmus_staff_application_columns", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
             content: "Open the call's applications",

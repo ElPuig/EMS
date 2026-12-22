@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -19,6 +20,7 @@ registry.category("web_tour.tours").add("ems_erasmus_open_choice", {
             content: "Open the call",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook a[name='preparation_documents']",
             content: "Open the mobility documents tab",

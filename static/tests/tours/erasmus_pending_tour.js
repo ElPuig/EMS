@@ -306,7 +306,7 @@ const openCard = (name, bar = ".o_ems_bar span") => [
         run: "click",
     },
     {
-        trigger: ".o_form_view .o_ems_path_banner, .o_form_view .o_ems_call_path",
+        trigger: ".o_form_view .o_ems_path_banner, .o_form_view .o_ems_call_next_step",
         content: "The form, with the whole path",
     },
 ];

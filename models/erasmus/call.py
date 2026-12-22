@@ -4,12 +4,14 @@ import json
 from collections import Counter
 from datetime import datetime, time, timedelta
 
+from babel.dates import format_skeleton
 from markupsafe import Markup
 from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import formatLang
+from odoo.tools.misc import get_lang
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.sql import column_exists
 
@@ -197,6 +199,10 @@ class EmsErasmusCall(models.Model):
     card_type = fields.Char(string="Kind of call", compute='_compute_card')
     card_state = fields.Char(string="Where the call is", compute='_compute_card')
     applications_text = fields.Char(string="Applications for the places", compute='_compute_card')
+    card_context = fields.Char(string="Kind of call and course", compute='_compute_card')
+    applications_summary = fields.Char(string="Applications received", compute='_compute_card',
+                                       groups=PATH_READERS)
+    config_summary = fields.Char(string="Dates of the call", compute='_compute_config_summary')
     card_path_html = fields.Html(string="Path on the card", compute='_compute_card_path', sanitize=False,
                                  groups=PATH_READERS)
     mobility_count = fields.Integer(string="Number of mobilities", compute='_compute_step_counts')
@@ -264,8 +270,39 @@ class EmsErasmusCall(models.Model):
             call.card_type = call.name if not course or same.get((course, call.audience), 0) > 1 \
                 else call._ems_type_name()
             call.card_state = _("Call finished") if call.card_group == 'finished' else phases.get(call.phase)
-            call.applications_text = False if past else call._ems_applications_text(
-                call.application_count, call._ems_places())
+            places = call._ems_places()
+            call.applications_text = False if past else call._ems_applications_text(call.application_count, places)
+            call.card_context = call.name if same.get((course, call.audience), 0) > 1 else call._ems_call_context()
+            call.applications_summary = call._ems_received_text(call.application_count, places)
+
+    @api.model
+    def _ems_received_text(self, count, places):
+        """The form's "Applications" line: "34 received for 16 places"."""
+        if not places:
+            return _("%s received", count)
+        if places == 1:
+            return _("%s received for 1 place", count)
+        return _("%(count)s received for %(places)s places", count=count, places=places)
+
+    @api.depends('state', 'date_open', 'date_close')
+    @api.depends_context('lang')
+    def _compute_config_summary(self):
+        """The form's "Configuration" line: where the call's dates are, in words."""
+        now = self._ems_now()
+        for call in self:
+            if call.state == 'draft':
+                call.config_summary = _("Draft, not published yet")
+            elif call.state == 'closed':
+                call.config_summary = _("Closed on %(date)s", date=call._ems_day_and_month(call.date_close))
+            elif call.date_open and call.date_open > now:
+                call.config_summary = _("Opens on %s", call._ems_day_and_month(call.date_open))
+            else:
+                call.config_summary = _("Open until %s", call._ems_day_and_month(call.date_close))
+
+    def _ems_day_and_month(self, value):
+        """"13 November", in the reader's language and the centre's day."""
+        return value and format_skeleton('MMMMd', self._ems_local_date(value),
+                                         locale=get_lang(self.env).code)
 
     @api.depends('card_past', 'phase')
     @api.depends_context('uid', 'lang')

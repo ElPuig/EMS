@@ -32,3 +32,19 @@
         font: 16px FontAwesome;
     }
 }
+
+// Issue #1065: the main button of an Erasmus+ screen (and of its dialogs) in the programme's blue,
+// instead of Odoo's purple. Only while the top bar is Erasmus+'s.
+body:has(> .o_navbar.o_ems_erasmus_bar) .btn-primary {
+    background-color: $ems-ep-blue;
+    border-color: $ems-ep-blue;
+    color: #fff;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: $ems-ep-blue-dark;
+        border-color: $ems-ep-blue-dark;
+        color: #fff;
+    }
+}

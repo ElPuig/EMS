@@ -68714,3 +68714,14 @@ msgstr "Iniciar copia"
 #: code:addons/ems/models/settings/db_backup.py:0
 msgid "There is not enough free space on this server to take a backup (%(needed)s MB needed, %(free)s MB free)."
 msgstr "No hay espacio libre suficiente en el servidor para hacer una copia (hacen falta %(needed)s MB, hay %(free)s MB libres)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__family_notified
+msgid "Sent to the student and family"
+msgstr "Enviada al alumno/a y la familia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_issue.py:0
+msgid "Only the system records whether a notification was sent."
+msgstr "Solo el sistema registra si se ha enviado una notificación."

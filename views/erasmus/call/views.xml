@@ -382,25 +382,6 @@
                                 <field name="description" widget="ems_html_codeview" readonly="state != 'draft'"
                                        placeholder="Shown on the portal before applying: who can apply, destinations, dates and what to prepare..."/>
                             </page>
-                            <!-- Issue #1045: who interviews the students or rates the staff's plans, and the minute
-                                 that names them. Not the Secretary's: they read the call, not its committee. -->
-                            <page string="Evaluation committee" name="panel" invisible="state == 'draft'"
-                                  groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies">
-                                <div class="alert alert-warning" role="alert" invisible="not committee_difference">
-                                    <field name="committee_difference"/>
-                                </div>
-                                <group>
-                                    <field name="committee_minute_id" string="Minute" options="{'no_create': True}"
-                                           placeholder="Link the one already written"/>
-                                </group>
-                                <field name="panel_ids">
-                                    <list editable="bottom">
-                                        <field name="sequence" widget="handle"/>
-                                        <field name="user_id" options="{'no_create': True}"/>
-                                        <field name="post"/>
-                                    </list>
-                                </field>
-                            </page>
                             <page string="Resolutions" name="resolutions" invisible="state != 'closed'">
                                 <field name="resolution_ids" context="{'default_call_id': id}">
                                     <!-- A published resolution is never deleted: no bin here (a draft one, from its own form). -->
@@ -446,6 +427,25 @@
                                         </list>
                                     </field>
                                 </group>
+                            </page>
+                            <!-- Issue #1045: who interviews the students or rates the staff's plans, and the minute
+                                 that names them. Not the Secretary's: they read the call, not its committee. -->
+                            <page string="Evaluation committee" name="panel" invisible="state == 'draft'"
+                                  groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies">
+                                <div class="alert alert-warning" role="alert" invisible="not committee_difference">
+                                    <field name="committee_difference"/>
+                                </div>
+                                <group>
+                                    <field name="committee_minute_id" string="Minute" options="{'no_create': True}"
+                                           placeholder="Link the one already written"/>
+                                </group>
+                                <field name="panel_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="user_id" options="{'no_create': True}"/>
+                                        <field name="post"/>
+                                    </list>
+                                </field>
                             </page>
                             <!-- Issue #687: mobility preparation. -->
                             <page string="Destinations" name="destinations" invisible="audience != 'student' or not has_final_resolution">

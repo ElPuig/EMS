@@ -43,7 +43,7 @@ Les pestanyes de la convocatòria són només les de la fase en què és:
 | Fase | Pestanyes |
 |---|---|
 | Fins a la resolució definitiva | Modalitats, Documents i Informació per als sol·licitants (al personal, Places per projecte i Informació); un cop tancada, també Resolucions. Des que es publica, també Comissió avaluadora |
-| Després de la resolució definitiva | Resolucions (amb les places, que encara es poden canviar) i les de la mobilitat: Destinacions, Documents de la mobilitat, Carta de compromís, Llista de passos i Autoavaluació setmanal |
+| Després de la resolució definitiva | Resolucions (amb les places, que encara es poden canviar), Comissió avaluadora i les de la mobilitat: Destinacions, Documents de la mobilitat, Carta de compromís, Llista de passos i Autoavaluació setmanal |
 
 Una convocatòria nova ja porta el que cal a les pestanyes de la mobilitat. Els botons de dalt segueixen la fase de la convocatòria, la més recent primer: abans de la resolució definitiva, la classificació i les entrevistes (o les valoracions dels plans); després, les mobilitats i les ofertes de plaça; les reclamacions, a partir de la resolució provisional. Un empat per sortejar s'avisa a dalt de tot de la convocatòria.
 

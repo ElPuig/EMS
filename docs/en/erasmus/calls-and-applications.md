@@ -43,7 +43,7 @@ The call's tabs are only those of its phase:
 | Phase | Tabs |
 |---|---|
 | Until the definitive resolution | Modalities, Documents and Information for applicants (for staff, Places per project and Information); once closed, also Resolutions. From publishing on, also Evaluation committee |
-| After the definitive resolution | Resolutions (with the places, which can still change) and the mobility ones: Destinations, Mobility documents, Commitment letter, Checklist and Weekly self-assessment |
+| After the definitive resolution | Resolutions (with the places, which can still change), Evaluation committee and the mobility ones: Destinations, Mobility documents, Commitment letter, Checklist and Weekly self-assessment |
 
 A new call already brings what the mobility tabs need. The buttons at the top follow the call's phase, the latest first: before the definitive resolution, the ranking and the interviews (or plan ratings); then the mobilities and place offers; the claims, from the provisional resolution. A tie to draw is warned at the top of the call.
 

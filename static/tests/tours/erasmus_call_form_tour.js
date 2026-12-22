@@ -90,7 +90,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_draft", {
 registry.category("web_tour.tours").add("ems_erasmus_call_form_published", {
     test: true,
     steps: () => [
-        checkTabs(["modalities", "documents", "description"]),
+        checkTabs(["modalities", "documents", "description", "panel"]),
         ...settingsFolded,
         {
             trigger: ".o_form_view .o_field_widget[name='modality_ids']:not(:has(.o_field_x2many_list_row_add)) .o_data_row td[name='places']",
@@ -129,14 +129,15 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_published", {
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_closed", {
     test: true,
-    steps: () => [checkTabs(["modalities", "documents", "description", "resolutions"]), ...settingsFolded],
+    steps: () => [checkTabs(["modalities", "documents", "description", "resolutions", "panel"]), ...settingsFolded],
 });
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_resolved", {
     test: true,
     steps: () => [
         checkTabs([
-            "resolutions", "destinations", "preparation_documents", "commitment_letter", "checklist", "self_assessment",
+            "resolutions",
+            "panel", "destinations", "preparation_documents", "commitment_letter", "checklist", "self_assessment",
         ]),
         {
             trigger: ".o_form_view .o_field_widget[name='modality_ids']:not(:has(.o_field_x2many_list_row_add)) .o_data_row td[name='places']",
@@ -162,13 +163,13 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_resolved", {
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_closed", {
     test: true,
-    steps: () => [checkTabs(["project_places", "description", "panel", "resolutions"])],
+    steps: () => [checkTabs(["project_places", "description", "resolutions", "panel"])],
 });
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_resolved", {
     test: true,
     steps: () => [
-        checkTabs(["resolutions", "preparation_documents", "checklist", "self_assessment"]),
+        checkTabs(["resolutions", "panel", "preparation_documents", "checklist", "self_assessment"]),
         {
             trigger: ".o_form_view .o_field_widget[name='project_place_ids'] .o_data_row td[name='places']",
             content: "The places per project, with the resolutions",

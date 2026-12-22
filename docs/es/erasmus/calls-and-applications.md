@@ -43,7 +43,7 @@ Las pestañas de la convocatoria son solo las de la fase en que está:
 | Fase | Pestañas |
 |---|---|
 | Hasta la resolución definitiva | Modalidades, Documentos e Información para los solicitantes (en el personal, Plazas por proyecto e Información); una vez cerrada, también Resoluciones. Desde que se publica, también Comisión evaluadora |
-| Después de la resolución definitiva | Resoluciones (con las plazas, que todavía se pueden cambiar) y las de la movilidad: Destinos, Documentos de la movilidad, Carta de compromiso, Lista de pasos y Autoevaluación semanal |
+| Después de la resolución definitiva | Resoluciones (con las plazas, que todavía se pueden cambiar), Comisión evaluadora y las de la movilidad: Destinos, Documentos de la movilidad, Carta de compromiso, Lista de pasos y Autoevaluación semanal |
 
 Una convocatoria nueva ya trae lo necesario en las pestañas de la movilidad. Los botones de arriba siguen la fase de la convocatoria, la más reciente primero: antes de la resolución definitiva, la clasificación y las entrevistas (o las valoraciones de los planes); después, las movilidades y las ofertas de plaza; las reclamaciones, a partir de la resolución provisional. Un empate por sortear se avisa arriba del todo de la convocatoria.
 

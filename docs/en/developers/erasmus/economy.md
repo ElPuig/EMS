@@ -275,7 +275,7 @@ enough information for the organisational support.
   expenses), *Budget* (the **six figures** that add up: centre's part = committed + available, committed = paid +
   pending, forecast apart), "How is it calculated?" and the *Record* with the tabs. On a phone the cards
   stack. *Add an expense* (`action_add_support_expense`, the short form
-  `view_erasmus_expense_quick_form`) is yellow unless the current step has its own button. The form shows
+  `view_erasmus_expense_quick_form`) is the filled one unless the current step has its own button. The form shows
   the same on a closed project, with the tag *Closed* and no step. The cards' HTML is built in Python with
   `Markup` (`_compute_money_cards`), as the path's, since each line is a sentence that depends on the project
   (with or without partners, other expenses).

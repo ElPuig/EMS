@@ -1,7 +1,7 @@
 // "Inici" (issues #1001 and #1056): every section 900 px wide at most, one row per process and only one
-// button in #FFCC00, the first row's. The bars' colours: blue, done; yellow, the reader's turn; amber,
-// waiting for somebody else; grey, not reached; red, late.
-// The colours are in erasmus_colors.scss, shared with the mobility forms (issue #1002).
+// filled button, the first row's. The bars: light blue, done; blue, the reader's turn; outlined,
+// waiting for somebody else; pale, not reached; red, late.
+// The colours and shared pieces are in erasmus_colors.scss.
 
 .o_ems_erasmus_pending {
     background: $ems-ep-background;
@@ -33,15 +33,13 @@
     }
 
     .o_ems_ep_process {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 12px;
-        padding: 12px 16px;
+        @include ems-ep-card;
+        padding: 14px 20px;
         margin-bottom: 8px;
 
         &.o_ems_ep_now {
             border: 2px solid $ems-ep-blue;
-            padding: 16px;
+            padding: 19px;
             margin-bottom: 14px;
         }
     }
@@ -57,11 +55,7 @@
     }
 
     .o_ems_ep_icon {
-        color: $ems-ep-blue;
-        font-size: 1.4rem;
-        width: 28px;
-        flex: none;
-        text-align: center;
+        @include ems-ep-icon-box;
     }
 
     .o_ems_ep_process_who {
@@ -102,20 +96,25 @@
         font-size: 0.8rem;
 
         li {
-            border-top: 5px solid $ems-bar-next;
-            padding-top: 4px;
             overflow-wrap: anywhere;
+
+            &::before {
+                content: "";
+                display: block;
+                margin-bottom: 6px;
+                @include ems-ep-segment;
+            }
         }
 
-        .o_ems_ep_block_past { border-color: $ems-ep-blue; }
-        .o_ems_ep_block_mine { border-color: $ems-ep-yellow; color: $ems-ep-ink; font-weight: 600; }
-        .o_ems_ep_block_late { border-color: $ems-ep-late; color: $ems-ep-late; font-weight: 600; }
-        .o_ems_ep_block_waiting { border-color: $ems-bar-waiting; color: $ems-ep-waiting-ink; font-weight: 600; }
+        .o_ems_ep_block_past::before { @include ems-ep-segment-done; }
+        .o_ems_ep_block_mine { color: $ems-ep-blue; font-weight: 700; &::before { @include ems-ep-segment-current; } }
+        .o_ems_ep_block_late { color: $ems-ep-late; font-weight: 600; &::before { @include ems-ep-segment-late; } }
+        .o_ems_ep_block_waiting { color: $ems-ep-ink; font-weight: 600; &::before { @include ems-ep-segment-waiting; } }
         .o_ems_ep_block_skip { opacity: 0.5; }
     }
 
     .o_ems_ep_unfold {
-        color: $ems-ep-blue;
+        color: $ems-ep-link;
         font-weight: 600;
         padding: 4px;
         white-space: nowrap;
@@ -123,17 +122,8 @@
     }
 
     .o_ems_ep_primary {
+        @include ems-ep-button;
         white-space: nowrap;
-        background: $ems-ep-yellow;
-        color: $ems-ep-ink;
-        font-weight: 700;
-        border-radius: 10px;
-        padding: 10px 20px;
-
-        &:hover {
-            background: darken($ems-ep-yellow, 6%);
-            color: $ems-ep-ink;
-        }
     }
 
     .o_ems_ep_queues {
@@ -144,9 +134,7 @@
     }
 
     .o_ems_ep_card {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
+        @include ems-ep-card;
         padding: 18px 18px 10px;
 
         h2 {
@@ -164,7 +152,7 @@
         align-items: center;
         gap: 10px;
         padding: 10px 0;
-        border-bottom: 1px solid #e9eef7;
+        border-bottom: 1px solid $ems-ep-line;
     }
 
     .o_ems_ep_row_text {
@@ -200,15 +188,14 @@
     }
 
     .o_ems_ep_dots {
-        color: $ems-ep-blue;
+        color: $ems-ep-link;
         font-weight: 700;
         padding: 0 4px;
         text-decoration: none;
     }
 
-    .o_ems_ep_toggle,
-    .o_ems_ep_fold summary {
-        color: $ems-ep-blue;
+    .o_ems_ep_toggle {
+        color: $ems-ep-link;
         font-weight: 700;
         padding: 10px 0;
         text-decoration: none;
@@ -221,17 +208,10 @@
     }
 
     .o_ems_ep_fold {
-        margin-top: 24px;
-        border-bottom: 1px solid #dfe6f2;
-        padding-bottom: 8px;
+        @include ems-ep-fold($plus: false);
 
-        summary {
-            list-style: none;
-            cursor: pointer;
-
-            &::-webkit-details-marker {
-                display: none;
-            }
+        &:first-of-type {
+            margin-top: 24px;
         }
     }
 

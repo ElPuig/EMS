@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" preserveAspectRatio="xMaxYMax slice">
   <circle cx="350" cy="90" r="70" fill="#2a4fb0" opacity="0.6"/>
-  <circle cx="350" cy="90" r="52" fill="#FFCC00"/>
+  <circle cx="350" cy="90" r="52" fill="#9DB9EE"/>
   <path d="M140 200 L260 120 L320 150 L390 95 L480 140 L480 200 Z" fill="#4a78e0"/>
   <path d="M60 200 L210 150 L300 175 L400 130 L480 165 L480 200 Z" fill="#2c5bd0"/>
   <path d="M0 200 L180 180 L330 190 L480 175 L480 200 Z" fill="#163f9f"/>

@@ -1,7 +1,7 @@
 // Issue #1002: an individual (and group) mobility's form with the V13 prototype's look ("Bruna
 // Vidal", "Jan Costa Martí", "Lió · SMX2"): a blue banner, the path's blocks in a row, the "Ara
-// toca" card in the programme's blue with its one yellow button and the step's work open under it,
-// and the rest folded. The colours are in erasmus_colors.scss.
+// toca" card in the programme's blue with its one button (white on the blue) and the step's work open
+// under it, and the rest folded. The colours and shared pieces are in erasmus_colors.scss.
 .o_ems_erasmus_path {
     .o_form_sheet_bg {
         background: $ems-ep-background;
@@ -20,7 +20,7 @@
         overflow: hidden;
         background: $ems-ep-blue url("/ems/static/src/img/erasmus/banner_art.svg") no-repeat right bottom / auto 100%;
         color: #fff;
-        border-radius: 20px;
+        border-radius: $ems-ep-radius;
         padding: 28px 30px;
         margin-bottom: 16px;
 
@@ -42,39 +42,34 @@
         font-size: 1.05rem;
     }
 
+    // The blocks as a path bar: one segment each, with its number or tick and name under it.
     .o_ems_rail {
         display: flex;
-        justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         list-style: none;
-        margin: 0 0 16px;
-        padding: 14px 24px;
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
+        margin: 0 0 20px;
+        padding: 0;
 
         li {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            flex: 1 1 0;
+            min-width: 0;
             color: $ems-ep-muted;
-            font-weight: 600;
+            font-size: 0.9rem;
+
+            &::before {
+                content: "";
+                display: block;
+                margin-bottom: 8px;
+                @include ems-ep-segment;
+            }
         }
 
         .o_ems_rail_mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #eef2fa;
-            font-size: 0.85rem;
+            margin-right: 6px;
         }
 
-        .o_ems_rail_past .o_ems_rail_mark {
-            background: #e3f5ec;
-            color: #1e7a4c;
+        .o_ems_rail_past::before {
+            @include ems-ep-segment-done;
         }
 
         .o_ems_rail_skip {
@@ -83,25 +78,22 @@
 
         .o_ems_rail_now {
             color: $ems-ep-blue;
+            font-weight: 700;
 
-            .o_ems_rail_mark {
-                background: $ems-ep-blue;
-                color: #fff;
+            &::before {
+                @include ems-ep-segment-current;
             }
         }
     }
 
     .o_ems_path_card {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 20px;
+        @include ems-ep-card;
         overflow: hidden;
         margin-bottom: 16px;
     }
 
     .o_ems_path_now {
-        background: $ems-ep-blue;
-        color: #fff;
+        @include ems-ep-now;
         padding: 24px;
 
         .o_ems_path_now_eyebrow {
@@ -133,26 +125,12 @@
             color: $ems-ep-late-on-dark;
         }
 
-        .o_ems_path_waiting {
-            color: $ems-ep-yellow;
-        }
-
         .o_ems_path_now_buttons {
             margin-top: 16px;
         }
 
         .o_ems_path_primary {
-            background: $ems-ep-yellow;
-            border-color: $ems-ep-yellow;
-            color: $ems-ep-ink;
-            font-weight: 700;
-            border-radius: 10px;
-            padding: 10px 20px;
-
-            &:hover {
-                background: darken($ems-ep-yellow, 6%);
-                color: $ems-ep-ink;
-            }
+            @include ems-ep-button(#fff, $ems-ep-blue);
         }
     }
 
@@ -161,21 +139,24 @@
 
         .o_ems_path_documents {
             margin-bottom: 8px;
+
+            // No amber: what the team has to review is filled, anything else still open is outlined.
+            .badge.text-bg-warning {
+                background: #fff !important;
+                box-shadow: inset 0 0 0 1px $ems-ep-blue;
+                color: $ems-ep-blue !important;
+            }
+
+            li[data-state='to_review'] .badge.text-bg-warning {
+                background: $ems-ep-blue !important;
+                color: #fff !important;
+            }
         }
     }
 
     .o_ems_path_fold {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
-        padding: 14px 24px;
-        margin-bottom: 12px;
-
-        > summary {
-            color: $ems-ep-blue;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        @include ems-ep-fold;
+        padding: 0 4px;
     }
 
     // Issue #1017: the six figures of a project's budget, in two rows of three.
@@ -207,9 +188,7 @@
     .o_ems_money_tile {
         display: flex;
         flex-direction: column;
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 20px;
+        @include ems-ep-card;
         padding: 20px;
 
         h2 {
@@ -244,7 +223,7 @@
     .o_ems_money_meter {
         height: 10px;
         border-radius: 5px;
-        background: #dbe4f6;
+        background: $ems-ep-step-next;
         margin-top: 12px;
         overflow: hidden;
 
@@ -264,30 +243,12 @@
         }
     }
 
-    .o_ems_money_tile .o_ems_path_primary, .o_ems_money_tile .o_ems_path_secondary {
-        font-weight: 700;
-        border-radius: 10px;
-        padding: 10px 20px;
-    }
-
     .o_ems_money_tile .o_ems_path_primary {
-        background: $ems-ep-yellow;
-        border-color: $ems-ep-yellow;
-        color: $ems-ep-ink;
-
-        &:hover {
-            background: darken($ems-ep-yellow, 6%);
-        }
+        @include ems-ep-button;
     }
 
     .o_ems_money_tile .o_ems_path_secondary {
-        background: #fff;
-        border: 1px solid $ems-ep-blue;
-        color: $ems-ep-blue;
-
-        &:hover {
-            background: $ems-ep-background;
-        }
+        @include ems-ep-button-outlined;
     }
 
     .o_ems_money_partners {
@@ -310,7 +271,7 @@
     }
 
     .o_ems_money_link {
-        color: $ems-ep-blue;
+        color: $ems-ep-link;
         font-weight: 700;
         min-height: 44px;
         padding: 0;
@@ -340,7 +301,7 @@
         font-weight: 700;
         border-radius: 8px;
         padding: 3px 8px;
-        background: #eef2fa;
+        background: $ems-ep-surface;
         white-space: nowrap;
     }
 
@@ -350,8 +311,9 @@
     }
 
     .o_ems_money_to_pay {
-        background: #fff3c4;
-        color: #5b4700;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px $ems-ep-blue;
+        color: $ems-ep-blue;
     }
 
     .o_ems_project_tag {
@@ -441,7 +403,7 @@
 
 // Issue #1048: a project's state, on its form and on the list: the green of what is under way.
 .o_ems_project_state .badge {
-    background-color: #eef2fa !important;
+    background-color: $ems-ep-surface !important;
     color: $ems-ep-ink !important;
     border-radius: 8px !important;
     font-weight: 700;
@@ -453,7 +415,7 @@
 }
 
 .o_ems_money_dialog summary {
-    color: $ems-ep-blue;
+    color: $ems-ep-link;
     font-weight: 700;
     cursor: pointer;
 }

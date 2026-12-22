@@ -542,8 +542,8 @@ still written in that person's language. A text for the user never names an issu
 
 ## The top bar (issue #1002)
 
-Inside the Erasmus+ app the top bar is the programme's blue, with a yellow line under it and the section
-the user is in marked, as in the V13 prototype; every other app keeps Odoo's bar. Odoo offers no colour
+Inside the Erasmus+ app the top bar is the programme's blue, with the section the user is in underlined
+in white; every other app keeps Odoo's bar. Odoo offers no colour
 per app and doesn't mark the current section (its bar variables apply to the whole backend), so it is a
 small patch of its `NavBar` (`static/src/js/backend/erasmus_navbar.js`): it adds two classes to Odoo's own
 menus, `o_ems_erasmus_bar` while the current app is `ems.menu_erasmus` and `o_ems_section_active` on the
@@ -554,6 +554,15 @@ The section is the one with a menu for the current screen. A screen without a me
 opened from another one) keeps the section it was opened from; after reloading the page, the one of the
 first screen in the address. A section whose menu runs a server action (*Quality*) opens a window action
 with another id, so that one names its section in its context (`ems_erasmus_section`, the menu's xmlid).
+
+## Colours and shared pieces (issue #1065)
+
+`static/src/scss/backend/erasmus_colors.scss` holds the palette (blue `#003399`, links `#0D5BD7`, text `#14213D`,
+soft surface `#EDF5FF`, background `#F8FBFF`, lines `#DBE6F4`; no yellow) and the pieces every Erasmus+ screen
+includes under its own classes, as SCSS mixins: `ems-ep-card`, `ems-ep-icon-box`, `ems-ep-segment` and its states
+(the path's bar), `ems-ep-now` (the blue "what comes now" block, or its soft variant), `ems-ep-fold` (a folded
+line: title, `.o_ems_fold_summary` and "+"), `ems-ep-button` and `ems-ep-button-outlined`. A filled button is the
+reader's turn; an outlined one, somebody else's. The student portal keeps its own styles (#1066).
 
 ## Inici (issues #1001 and #1056)
 
@@ -600,8 +609,8 @@ ones with a deadline carry it: a score its evaluation's, a file's documents the 
 mobility's `eu_survey_deadline` (its open tasks follow it when it changes, unless postponed). A task due later is
 not in the daily summary until that day, like any activity.
 
-**The bar** (`_ems_block_states`, shared with the path's rail and the cards): blue done, yellow the reader's turn,
-amber waiting for somebody else, red late, grey not reached, always with the words too (`_ems_step_turn`).
+**The bar** (`_ems_block_states`, shared with the path's rail and the cards): light blue done, blue the reader's
+turn, outlined waiting for somebody else, red late, pale not reached, always with the words too (`_ems_step_turn`).
 
 **Only what the user can open.** Odoo shows one's own tasks whatever the record's rules, but
 *Continua* opens the record: tasks on records the user cannot read are left out (`_ems_readable`, one

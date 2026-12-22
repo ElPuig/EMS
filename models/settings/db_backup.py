@@ -149,6 +149,7 @@ class EmsDbBackup(models.Model):
     def _check_can_start(self):
         """Checked before the record exists, so a missing key or a destination that cannot work is
         told at once instead of ending as a failed job."""
+        self._check_administrator()
         company = self.env.company.sudo()
         if company.backup_encrypt and not company.backup_gpg_public_key:
             raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))

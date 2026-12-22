@@ -268,6 +268,8 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         with self.assertRaises(AccessError):
             self.env['ems.db_backup'].with_user(self.teacher).action_open()
         with self.assertRaises(AccessError):
+            self.env['ems.db_backup'].with_user(self.teacher)._check_can_start()
+        with self.assertRaises(AccessError):
             self.env['ems.db_backup'].with_user(self.teacher)._request_mode('drive')
 
     def test_what_the_screen_does_not_offer_is_refused_by_rpc_too(self):

@@ -278,9 +278,10 @@
 
                             <setting string="Service Account JSON" help="Paste here the full JSON key of the Google Cloud service account. It is stored encrypted and never shown again. The service account must have a custom admin role scoped to the managed OUs (students and staff)." id="google_ws_sa_json">
                                 <div class="d-flex flex-column gap-1">
-                                    <div invisible="not google_ws_sa_json_set">
-                                        <span class="text-success me-2">&#10003; <span>Configured</span></span>
-                                        <field name="google_ws_sa_json_email" readonly="1" class="fw-bold"/>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap" invisible="not google_ws_sa_json_set">
+                                        <i class="fa fa-check text-success" role="img" title="Configured"/>
+                                        <span class="text-success">Configured</span>
+                                        <field name="google_ws_sa_json_email" readonly="1" class="fw-bold w-auto" style="width:auto !important"/>
                                     </div>
                                     <div invisible="not google_ws_sa_json_set">
                                         <field name="google_ws_sa_json_change"/>

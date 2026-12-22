@@ -595,3 +595,41 @@
         }
     }
 }
+
+// Issue #1065: no yellow on an Erasmus+ form; a warning says its state in words.
+.o_ems_erasmus_path .alert-warning {
+    background-color: #fff;
+    border: 1px solid $ems-ep-line;
+    border-left: 4px solid $ems-ep-blue;
+    border-radius: 14px;
+    color: $ems-ep-ink;
+}
+
+// Issue #1065: the call's tabs as one card of the column's width (Odoo lets them stick out of the
+// sheet), without the empty rows that pad a short list.
+.o_ems_call_form .o_ems_call_config .o_notebook {
+    margin: 16px 0;
+    background: #fff;
+    border: 1px solid $ems-ep-line;
+    border-radius: 14px;
+    overflow: hidden;
+
+    .o_notebook_headers {
+        margin: 0;
+        padding: 8px 0 0;
+    }
+
+    .tab-content {
+        padding: 0 16px 8px;
+    }
+
+    .o_list_renderer {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .o_list_table tbody tr:not(.o_data_row):not(:has(a)) {
+        display: none;
+    }
+}

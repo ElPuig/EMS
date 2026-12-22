@@ -4,14 +4,12 @@ import json
 from collections import Counter
 from datetime import datetime, time, timedelta
 
-from babel.dates import format_skeleton
 from markupsafe import Markup
 from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import formatLang
-from odoo.tools.misc import get_lang
+from odoo.tools import format_date, formatLang
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.sql import column_exists
 
@@ -293,16 +291,16 @@ class EmsErasmusCall(models.Model):
             if call.state == 'draft':
                 call.config_summary = _("Draft, not published yet")
             elif call.state == 'closed':
-                call.config_summary = _("Closed on %(date)s", date=call._ems_day_and_month(call.date_close))
+                call.config_summary = _("Closed on %(date)s", date=call._ems_day(call.date_close))
             elif call.date_open and call.date_open > now:
-                call.config_summary = _("Opens on %s", call._ems_day_and_month(call.date_open))
+                call.config_summary = _("Opens on %s", call._ems_day(call.date_open))
             else:
-                call.config_summary = _("Open until %s", call._ems_day_and_month(call.date_close))
+                call.config_summary = _("Open until %s", call._ems_day(call.date_close))
 
-    def _ems_day_and_month(self, value):
-        """"13 November", in the reader's language and the centre's day."""
-        return value and format_skeleton('MMMMd', self._ems_local_date(value),
-                                         locale=get_lang(self.env).code)
+    def _ems_day(self, value):
+        """The centre's day, as the reader writes dates. In figures: a month's name would need Catalan's
+        "l'1" and "l'11" in every sentence."""
+        return value and format_date(self.env, self._ems_local_date(value))
 
     @api.depends('card_past', 'phase')
     @api.depends_context('uid', 'lang')

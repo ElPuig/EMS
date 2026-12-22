@@ -48,3 +48,29 @@ body:has(> .o_navbar.o_ems_erasmus_bar) .btn-primary {
         color: #fff;
     }
 }
+
+// And the rest of Odoo's purple on those screens: outlined buttons, links and tabs.
+body:has(> .o_navbar.o_ems_erasmus_bar) {
+    .btn-outline-primary {
+        border-color: $ems-ep-blue;
+        color: $ems-ep-blue;
+
+        &:hover,
+        &:focus,
+        &:active {
+            background-color: $ems-ep-surface;
+            border-color: $ems-ep-blue;
+            color: $ems-ep-blue;
+        }
+    }
+
+    .breadcrumb a,
+    .o_form_sheet summary.text-primary,
+    .o_notebook .nav-link:not(.active) {
+        color: $ems-ep-link !important;
+    }
+
+    .o_notebook .nav-link.active {
+        color: $ems-ep-blue;
+    }
+}

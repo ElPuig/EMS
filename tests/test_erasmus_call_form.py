@@ -110,7 +110,7 @@ class TestErasmusCallFormLines(TransactionCase):
         self.assertTrue(self._fresh().config_summary.startswith('Opens on '))
         self.call.date_close = utils.datetime_to_odoo(utils.time_float_to_utc_datetime(date(2030, 11, 13), 14.0))
         self.call.action_close()
-        self.assertEqual(self._fresh().config_summary, 'Closed on November 13')
+        self.assertEqual(self._fresh().config_summary, 'Closed on 11/13/2030')
         draft = self.call.copy().with_user(self.erasmus_user).with_context(lang='en_US')
         self.assertEqual(draft.config_summary, 'Draft, not published yet')
 

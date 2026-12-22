@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { rpc } from "@web/core/network/rpc";
 import { inputFiles } from "@web/../tests/utils";
 import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -562,3 +563,87 @@ previousMinuteTour("ems_minute_previous_unreadable",
     `${PREVIOUS_PAGE}:not(:has(button[name='action_open_previous_pdf']))`, "No button to a PDF they cannot open");
 previousMinuteTour("ems_minute_previous_readable",
     `${PREVIOUS_PAGE}:has(button[name='action_open_previous_pdf'])`, "The button for whoever can read it");
+
+// Issue #1059: while attendance is taken at the kiosk, the minute's lists follow the tags passed at
+// it without anybody touching the form: it reads them again every 15 s (minute_form.js), which is
+// more than a step's usual time limit. The scans go through the kiosk's own anonymous route, the
+// token and the tags set by the test (test_quality_minute_tour.py).
+const KIOSK_TOKEN = "ems-live-lists-tour";
+const LISTS_WAIT = 30000;
+const LIVE_EDITABLE = ".o_field_widget[name='agenda_ids'] .o_ems_text_block:nth-child(1) .o_ems_text_block_body .odoo-editor-editable";
+
+function passTag(barcode) {
+    return async () => {
+        const answer = await rpc(`/ems/presence/${KIOSK_TOKEN}/scan`, { barcode });
+        if (answer.status !== "ok") {
+            throw new Error(`The kiosk did not take the tag ${barcode}: ${answer.status}`);
+        }
+    };
+}
+
+registry.category("web_tour.tours").add("ems_minute_kiosk_lists_live", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='attendee_ids']:contains('Live Tour Colleague')",
+            content: "Before anybody passes their tag, the lists are the ones the minute was preloaded with",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "The writer has nothing to save",
+            run: passTag("TESTLIVETOUR1"),
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='absentee_ids']:contains('Live Tour Colleague')",
+            content: "The writer passed their tag: the colleague who has not is missing, without reloading the form",
+            timeout: LISTS_WAIT,
+        },
+        {
+            trigger: ".o_form_view .o_form_renderer.o_form_saved",
+            content: "Bringing the lists up to date leaves nothing for the writer to save",
+        },
+        {
+            trigger: LIVE_EDITABLE,
+            content: "The writer takes notes on the first item",
+            run: "editor Notes taken live",
+        },
+        {
+            trigger: LIVE_EDITABLE,
+            content: "The colleague arrives and passes their tag",
+            run: passTag("TESTLIVETOUR2"),
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='attendee_ids']:contains('Live Tour Colleague')",
+            content: "The colleague is among the attendees",
+            timeout: LISTS_WAIT,
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='absentee_ids']:not(:has(.o_tag))",
+            content: "Nobody is missing any more",
+        },
+        {
+            trigger: LIVE_EDITABLE,
+            content: "The cursor is still in the notes, so writing goes on there",
+            run() {
+                const active = document.activeElement;
+                if (!active || !active.closest || active.closest(".odoo-editor-editable") !== this.anchor) {
+                    throw new Error(`Bringing the lists up to date took the focus away (now on ${active && active.outerHTML.slice(0, 80)})`);
+                }
+                document.execCommand("insertText", false, " and more");
+            },
+        },
+        {
+            trigger: `${LIVE_EDITABLE}:contains('Notes taken live and more')`,
+            content: "What is typed lands right after the notes",
+        },
+        {
+            trigger: ".o_form_view .o_form_button_save",
+            content: "Save by hand",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
+        },
+    ],
+});

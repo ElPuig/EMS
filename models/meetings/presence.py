@@ -394,7 +394,7 @@ class EmsMeetingPresence(models.Model):
             presence.line_ids.filtered(lambda line: line.state == 'pending').write({'state': 'absent'})
             presence.state = 'closed'
         # A session taken for a minute hands its result over to it.
-        self.env['ems.minute'].sudo().search([('presence_id', 'in', self.ids)])._ems_sync_attendance()
+        self.sudo().minute_ids._ems_sync_attendance()
         return True
 
     def action_reopen(self):
@@ -699,13 +699,16 @@ class EmsMeetingPresence(models.Model):
         line.with_context(ems_presence_scan=True).write({
             'state': 'present', 'checkin_time': fields.Datetime.now(), 'method': 'nfc',
         })
+        # Every tag passed reaches the minute's lists at once, so whoever writes it sees the room
+        # fill up during the meeting (issue #1059), not only when the attendance is closed.
+        line._ems_sync_minutes()
 
     def _ems_add_unconvened_scan(self, employee):
         """Someone who was not convened passed the tag: they are there, so they are added, flagged.
         Two scans arriving together (a double tap) must not both try to create the line."""
         try:
             with self.env.cr.savepoint():
-                self.env['ems.meeting.presence.line'].with_context(ems_presence_scan=True).create({
+                line = self.env['ems.meeting.presence.line'].with_context(ems_presence_scan=True).create({
                     'presence_id': self.id,
                     'employee_id': employee.id,
                     'state': 'present',
@@ -715,4 +718,5 @@ class EmsMeetingPresence(models.Model):
                 })
         except psycopg2.IntegrityError:
             return 'already'
+        line._ems_sync_minutes()
         return 'not_convened'

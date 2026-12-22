@@ -64,8 +64,11 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
    - **Con el tag NFC:** indicad la **duración** y guardad el acta. Cuando empieza la reunión (véase «Hacer
      la reunión y redactar el acta», más abajo), su asistencia se abre sola y la reunión aparece en la página de
      reuniones del ordenador de la puerta. En el bloque **Asistencia**, **Abrir el quiosco**
-     abre la pantalla donde cada persona pasa su tag; **Cerrar la asistencia** termina la
-     recogida y rellena las dos listas: quien ha pasado el tag ha asistido, el resto consta como ausente (quien tiene una ausencia, como justificado con la nota «Tiene una ausencia»).
+     abre la pantalla donde cada persona pasa su tag. Mientras escribís el acta, las dos listas se van
+     rellenando solas con cada tag que se pasa, en unos segundos y sin guardar ni volver a cargar la página:
+     quien lo ha pasado ha asistido, el resto falta (quien tiene una ausencia, como justificado con la nota
+     «Tiene una ausencia»). **Cerrar la asistencia** termina la recogida: quien no ha pasado el tag consta
+     como ausente.
      Si alguien se ha dejado el tag o no le ha funcionado, **Acciones → Corregir la asistencia** abre la
      sesión: si ya está cerrada, **Reabrir**, marcadlo a mano (presente, o justificado con la nota) y
      volved a cerrarla. Las listas del acta se actualizan solas. Se puede hacer hasta que el acta esté aprobada.

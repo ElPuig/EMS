@@ -1427,7 +1427,10 @@ class EmsMinute(models.Model):
 
     def _ems_sync_attendance(self):
         """Fill the minute's lists from what the session recorded: who passed the tag attended,
-        everybody else convened did not, and a justified absence says so with its reason."""
+        everybody else convened did not, and a justified absence says so with its reason. Run on
+        every tag passed at the kiosk too (issue #1059), from its anonymous route: the note is
+        stored text, so it is written in the centre language, whoever triggers it (issue #746)."""
+        centre = self.env['res.company']._ems_centre_env()
         for minute in self.filtered(lambda item: item.attendance_mode == 'nfc' and item.presence_id and item.state != 'approved'):
             lines = minute.presence_id.sudo().line_ids
             present = lines.filtered(lambda line: line.state == 'present')
@@ -1436,7 +1439,7 @@ class EmsMinute(models.Model):
                 'attendee_ids': [(6, 0, present.employee_id.ids)],
                 'absentee_ids': [(6, 0, (lines - present).employee_id.ids)],
                 'absence_notes': "; ".join(
-                    f"{line.employee_id.name}: {line.notes}" if line.notes else _("%s (justified)", line.employee_id.name)
+                    f"{line.employee_id.name}: {line.notes}" if line.notes else centre._("%s (justified)", line.employee_id.name)
                     for line in justified) or False,
             })
 

@@ -63,8 +63,10 @@ veieu (la d'una reunió a la qual se us va convocar, la del vostre departament) 
    - **Amb el tag NFC:** indiqueu la **durada** i deseu l'acta. Quan comença la reunió (vegeu «Fer la
      reunió i redactar l'acta», més avall), la seva assistència s'obre sola i la reunió surt a la pàgina de
      reunions de l'ordinador de la porta. Al bloc **Assistència**, **Obre el quiosc** obre la
-     pantalla on cada persona passa el seu tag; **Tanca l'assistència** acaba la recollida
-     i omple les dues llistes: qui ha passat el tag hi ha assistit, la resta consta com a absent (qui té una absència, com a justificat amb la nota «Té una absència»). Si algú
+     pantalla on cada persona passa el seu tag. Mentre escriviu l'acta, les dues llistes es van omplint
+     soles amb cada tag que es passa, en uns segons i sense desar ni tornar a carregar la pàgina: qui l'ha
+     passat hi ha assistit, la resta hi manca (qui té una absència, com a justificat amb la nota «Té una
+     absència»). **Tanca l'assistència** acaba la recollida: qui no ha passat el tag consta com a absent. Si algú
      s'ha deixat el tag o no li ha funcionat, **Accions → Corregeix l'assistència** obre la sessió: si ja
      està tancada, **Reobrir**, marqueu-lo a mà (present, o justificat amb la nota) i torneu a tancar-la.
      Les llistes de l'acta s'actualitzen soles. Es pot fer fins que l'acta estigui aprovada.

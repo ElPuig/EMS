@@ -56,7 +56,7 @@
                         <field name="error" nolabel="1" colspan="2"/>
                     </group>
                     <p class="text-muted" invisible="state != 'draft'">
-                        The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive.
+                        The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive.
                     </p>
                 </sheet>
             </form>

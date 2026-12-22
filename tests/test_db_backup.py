@@ -175,6 +175,32 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         with self.assertRaises(UserError):
             self._backup().action_start()
 
+    def test_without_encryption_the_dump_is_kept_as_it_is(self):
+        self.env.company.write({'backup_encrypt': False, 'backup_gpg_public_key': False})
+        backup = self._taken()
+        self.assertEqual((backup.state, backup.storage), ('done', 'local'), backup.error)
+        self.assertFalse(backup.file_name.endswith('.gpg'))
+        with open(backup._file_path(), 'rb') as stream:
+            self.assertEqual(stream.read(), PLAIN)
+        self.assertEqual(os.listdir(self.backups_dir), [backup.file_name])
+
+    def test_encrypting_without_a_key_does_not_start_but_not_encrypting_does(self):
+        self.env.company.write({'backup_encrypt': True, 'backup_gpg_public_key': False})
+        with self.assertRaises(UserError):
+            self._backup().action_start()
+        self.env.company.backup_encrypt = False
+        self.assertEqual(self._taken().state, 'done')
+
+    def test_settings_cannot_be_saved_to_encrypt_without_a_key(self):
+        Settings = self.env['res.config.settings'].with_user(self.admin)
+        self.env.company.backup_gpg_public_key = False
+        with self.assertRaises(UserError):
+            Settings.create({'backup_encrypt': True}).execute()
+        Settings.create({'backup_encrypt': False}).execute()
+        self.assertFalse(self.env.company.backup_encrypt)
+        Settings.create({'backup_encrypt': True, 'backup_gpg_public_key': self.public_key}).execute()
+        self.assertTrue(self.env.company.backup_encrypt)
+
     def test_drive_mode_uploads_and_frees_the_disk(self):
         self._use_drive()
         backup = self._taken()
@@ -384,6 +410,17 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         record = self.env['ems.db_backup']._deploy_register(info)
         self.assertEqual((record.origin, record.state, record.storage), ('deploy', 'done', 'local'))
         self.assertFalse(record.user_id)
+
+    def test_deploy_backup_without_encryption_archives_the_plain_copy(self):
+        self.env.company.write({'backup_encrypt': False, 'backup_gpg_public_key': False})
+        plain = os.path.join(self.workdir, 'pre_deploy3.zip')
+        info = os.path.join(self.workdir, 'info3.json')
+        self.env['ems.db_backup']._deploy_backup(plain, info)
+        with open(info, encoding='utf-8') as stream:
+            data = json.load(stream)
+        self.assertFalse(data['file_name'].endswith('.gpg'))
+        with open(os.path.join(self.backups_dir, data['file_name']), 'rb') as stream:
+            self.assertEqual(stream.read(), PLAIN)
 
     def test_deploy_backup_without_key_still_gives_the_rollback_copy(self):
         self.env.company.backup_gpg_public_key = False

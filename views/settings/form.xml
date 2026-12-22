@@ -326,7 +326,11 @@
                                 </div>
                             </setting>
 
-                            <setting string="Backup encryption key" help="OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused." id="backup_gpg_public_key">
+                            <setting string="Encrypt the backups" help="Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason." id="backup_encrypt">
+                                <field name="backup_encrypt"/>
+                            </setting>
+
+                            <setting string="Backup encryption key" help="OpenPGP public key (the text between BEGIN PGP PUBLIC KEY BLOCK and END PGP PUBLIC KEY BLOCK) that every backup is encrypted to. The server keeps the public key only: it can encrypt a backup but never read it. Whoever holds the matching private key is the only one able to restore a backup. A private key is refused." id="backup_gpg_public_key" invisible="not backup_encrypt">
                                 <field name="backup_gpg_public_key" widget="text" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----"/>
                             </setting>
                         </block>

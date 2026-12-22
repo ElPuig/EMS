@@ -36,8 +36,9 @@ def backup_directory():
 
 
 class EmsDbBackup(models.Model):
-    """A database backup, always encrypted to the company's backup key (res.company.
-    backup_gpg_public_key). Where the finished backups live is one setting of the company
+    """A database backup, encrypted to the company's backup key (res.company.backup_gpg_public_key)
+    unless the administrator chose not to encrypt (res.company.backup_encrypt; the key is then
+    required to save the settings, so an encrypting installation always has one). Where the finished backups live is one setting of the company
     (backup_mode): on this server, or in the Drive folder; never both, so there is one place to
     list, download, rotate and delete from. Drive being down never loses a backup: it waits on the
     server ("outbox") until the upload works. A backup is taken from Settings by an administrator,
@@ -140,8 +141,8 @@ class EmsDbBackup(models.Model):
         for backup in self:
             if backup.state != 'draft':
                 raise UserError(_("This backup has already been started."))
-            if not company.backup_gpg_public_key:
-                raise UserError(_("Set the backup encryption key in Settings first: backups are never produced unencrypted."))
+            if company.backup_encrypt and not company.backup_gpg_public_key:
+                raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
             if company.backup_mode_target:
                 raise UserError(_("The backups are being moved to another place: wait until it ends."))
             backup.sudo().state = 'pending'  # the group was checked above
@@ -166,11 +167,11 @@ class EmsDbBackup(models.Model):
     def _produce(self):
         self._name_the_file()
         encrypted = self._file_path()
-        plain = encrypted[:-len('.gpg')]
+        plain = encrypted[:-len('.gpg')] if encrypted.endswith('.gpg') else encrypted
         try:
             self._dump_and_encrypt(plain, encrypted)
         finally:
-            if os.path.exists(plain):
+            if plain != encrypted and os.path.exists(plain):
                 os.remove(plain)
         values = {'file_size': os.path.getsize(encrypted), 'state': 'done', 'error': False}
         values.update(self._store(encrypted))
@@ -181,18 +182,21 @@ class EmsDbBackup(models.Model):
     def _name_the_file(self):
         version = self.env['ir.module.module'].sudo().search([('name', '=', 'ems')], limit=1).latest_version
         stamp = fields.Datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        self.write({'file_name': f"ems_v{version}_{stamp}.{self.backup_format}.gpg", 'version': version})
+        suffix = '.gpg' if self.env.company.sudo().backup_encrypt else ''
+        self.write({'file_name': f"ems_v{version}_{stamp}.{self.backup_format}{suffix}", 'version': version})
 
     def _dump_and_encrypt(self, plain, encrypted):
-        """The dump in `plain` (kept: the caller decides) and its encrypted copy in `encrypted`
-        (removed again if encrypting fails, so no half file stays on the server)."""
-        key = self.env.company.sudo().backup_gpg_public_key
-        if not key:
-            raise UserError(_("Set the backup encryption key in Settings first: backups are never produced unencrypted."))
-        with open(plain, 'wb') as stream:
-            dump_database(self.env.cr.dbname, stream, self.backup_format)
+        """The dump in `plain` (kept: the caller decides) and, when the backups are encrypted, its
+        encrypted copy in `encrypted` (removed again if encrypting fails, so no half file stays on
+        the server). Without encryption `plain` and `encrypted` are the same file."""
+        company = self.env.company.sudo()
+        if company.backup_encrypt and not company.backup_gpg_public_key:
+            raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
         try:
-            backup_crypto.encrypt_file(key, plain, encrypted)
+            with open(plain, 'wb') as stream:
+                dump_database(self.env.cr.dbname, stream, self.backup_format)
+            if company.backup_encrypt:
+                backup_crypto.encrypt_file(company.backup_gpg_public_key, plain, encrypted)
         except Exception:
             if os.path.exists(encrypted):
                 os.remove(encrypted)
@@ -230,13 +234,16 @@ class EmsDbBackup(models.Model):
         backup._name_the_file()
         encrypted = backup._file_path()
         info = {'file_name': backup.file_name, 'version': backup.version, 'backup_date': str(fields.Datetime.now())}
-        key = self.env.company.sudo().backup_gpg_public_key
+        company = self.env.company.sudo()
         with open(plain_zip, 'wb') as stream:
             dump_database(self.env.cr.dbname, stream, 'zip')
         try:
-            if not key:
-                raise UserError(_("Set the backup encryption key in Settings first: backups are never produced unencrypted."))
-            backup_crypto.encrypt_file(key, plain_zip, encrypted)
+            if not company.backup_encrypt:
+                shutil.copyfile(plain_zip, encrypted)
+            elif company.backup_gpg_public_key:
+                backup_crypto.encrypt_file(company.backup_gpg_public_key, plain_zip, encrypted)
+            else:
+                raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
             info['file_size'] = os.path.getsize(encrypted)
             info.update(backup._store(encrypted))
         except Exception as error:  # noqa: BLE001 - the rollback copy exists; this only costs the archive
@@ -295,7 +302,7 @@ class EmsDbBackup(models.Model):
         return {'type': 'ir.actions.act_url', 'url': f'/ems/db_backup/{self.id}/download', 'target': 'self'}
 
     def _download_chunks(self):
-        """The encrypted bytes, a chunk at a time, from wherever the backup is kept."""
+        """The stored bytes (encrypted unless the backup was taken without encryption), a chunk at a time, from wherever the backup is kept."""
         self.ensure_one()
         if self.storage == 'drive':
             return self.env['google.workspace.mixin']._gw_backup_stream(self.drive_file_id)

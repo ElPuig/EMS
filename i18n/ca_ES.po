@@ -67489,8 +67489,8 @@ msgstr "Aquesta còpia ja s'ha iniciat."
 #: code:addons/ems/models/settings/db_backup.py:0
 #. odoo-python
 #: code:addons/ems/models/settings/db_backup.py:0
-msgid "Set the backup encryption key in Settings first: backups are never produced unencrypted."
-msgstr "Configureu abans la clau de xifratge de les còpies a Configuració: les còpies mai es fan sense xifrar."
+msgid "Set the backup encryption key in Settings first, or choose not to encrypt the backups."
+msgstr "Configureu abans la clau de xifratge de les còpies a Configuració, o trieu no xifrar-les."
 
 #. module: ems
 #. odoo-python
@@ -67838,8 +67838,8 @@ msgstr "EMS: Prova la carpeta de còpies de Drive"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
-msgstr "La còpia sempre es xifra amb la clau definida a Configuració, de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
+msgid "The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
+msgstr "La còpia es xifra amb la clau definida a Configuració (llevat que Configuració digui de no xifrar), de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -67917,3 +67917,27 @@ msgstr "El JSON del compte de servei no és una clau de compte de servei de Goog
 #: code:addons/ems/models/settings/db_backup.py:0
 msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
 msgstr "Drive no ha acceptat la prova, de manera que les còpies es queden on són: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_encrypt
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Encrypt the backups"
+msgstr "Xifra les còpies"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_encrypt
+msgid "Backups hold all the centre's personal data. Without encryption, whoever can read the backup folder on this server or in Drive reads them all."
+msgstr "Les còpies contenen totes les dades personals del centre. Sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason."
+msgstr "Recomanat. Les còpies contenen totes les dades personals del centre: sense xifratge, qui pugui llegir la carpeta de còpies d'aquest servidor o de Drive les llegeix totes, igual que qui obtingui una còpia descarregada. Canvieu-ho només amb un bon motiu."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/settings.py:0
+msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
+msgstr "Configureu la clau de xifratge de les còpies, o desmarqueu «Xifra les còpies»: els ajustos no es poden desar sense una de les dues coses."

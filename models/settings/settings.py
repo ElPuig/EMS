@@ -6,6 +6,7 @@ import requests
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
@@ -117,6 +118,7 @@ class ems_settings(models.TransientModel):
    google_ws_sa_json_email = fields.Char(related="company_id.google_ws_sa_json_email")
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
    backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
+   backup_encrypt = fields.Boolean(related="company_id.backup_encrypt", readonly=False, groups='base.group_system')
    backup_gpg_public_key = fields.Text(related="company_id.backup_gpg_public_key", readonly=False, groups='base.group_system')
    # Not related: choosing another place starts moving the existing backups (ems.db_backup._request_mode),
    # the company's own backup_mode only changes once they all moved.
@@ -224,6 +226,8 @@ class ems_settings(models.TransientModel):
       return values
 
    def set_values(self):
+      if self.env.user.has_group('base.group_system') and self.backup_encrypt and not (self.backup_gpg_public_key or '').strip():
+         raise UserError(self.env._("Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."))
       super().set_values()
       if self.google_ws_sa_json and self.env.user.has_group('base.group_system'):
          self.env.company.sudo().google_ws_sa_json = self.env['res.company']._ems_check_sa_json(self.google_ws_sa_json)

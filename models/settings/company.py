@@ -265,6 +265,10 @@ class ems_company(models.Model):
     backup_outbox_max_mb = fields.Integer(
         string="Pending uploads: warn above (MB)", default=5120, groups='base.group_system',
         help="Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size.")
+    backup_encrypt = fields.Boolean(
+        string="Encrypt the backups", default=True, groups='base.group_system', copy=False,
+        help="Backups hold all the centre's personal data. Without encryption, whoever can read the "
+             "backup folder on this server or in Drive reads them all.")
     backup_gpg_public_key = fields.Text(
         string="Backup encryption key", groups='base.group_system', copy=False,
         help="OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup.")

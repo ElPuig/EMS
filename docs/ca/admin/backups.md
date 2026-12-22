@@ -6,7 +6,7 @@
 
 Els administradors fan, consulten, descarreguen i esborren còpies de tota la base de dades des del mateix EMS, sense accés al servidor:
 
-- la còpia **sempre es xifra** amb la clau pública del centre: només la pot obrir qui tingui la clau privada corresponent, ni tan sols l'EMS ni un administrador;
+- la còpia **es xifra per defecte** amb la clau pública del centre: només la pot obrir qui tingui la clau privada corresponent, ni tan sols l'EMS ni un administrador. El xifratge es pot desactivar (vegeu més avall), però llavors qui pugui llegir la carpeta de còpies, a Drive o al servidor, o obtingui una còpia descarregada, llegeix totes les dades personals del centre;
 - es guarda en **un sol lloc**, el que es tria a Configuració: **en aquest servidor** o **a Drive**;
 - la còpia que l'EMS fa abans de cada desplegament surt a la mateixa llista.
 
@@ -18,9 +18,10 @@ Els administradors fan, consulten, descarreguen i esborren còpies de tota la ba
 
 Navegueu a: **Configuració → Gestió EMS → Configuració de les còpies de seguretat**
 
-1. **Clau de xifratge de les còpies**: enganxeu-hi la clau **pública** (el text entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` i `-----END PGP PUBLIC KEY BLOCK-----`) i deseu. Una clau privada es rebutja: el servidor no ha de poder llegir mai les còpies que fa. No s'inicia cap còpia fins que hi ha aquesta clau.
-2. **On es guarden les còpies**: **En aquest servidor** (per defecte) o **A Drive**.
-3. **Rotació de les còpies**: vegeu més avall.
+1. **Xifra les còpies** (marcat per defecte, recomanat). Mentre està marcat, la **Clau de xifratge de les còpies** és obligatòria: no es poden desar els ajustos sense la clau, o sense desmarcar l'opció. Si la desmarqueu, les còpies es guarden tal qual, sense l'extensió `.gpg`.
+2. **Clau de xifratge de les còpies**: enganxeu-hi la clau **pública** (el text entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` i `-----END PGP PUBLIC KEY BLOCK-----`) i deseu. Una clau privada es rebutja: el servidor no ha de poder llegir mai les còpies que fa. No s'inicia cap còpia fins que hi ha aquesta clau.
+3. **On es guarden les còpies**: **En aquest servidor** (per defecte) o **A Drive**.
+4. **Rotació de les còpies**: vegeu més avall.
 
 ### Guardar-les a Drive
 
@@ -87,7 +88,7 @@ Per defecte la còpia es restaura en una base de dades **nova** anomenada `ems_r
 
 ## Bo de saber
 
-- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge o un trasllat de còpies en curs.
+- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge (o triar no xifrar) o un trasllat de còpies en curs.
 - Una còpia en curs no es pot esborrar.
 - La pàgina web antiga per gestionar bases de dades està desactivada per a tothom: aquesta pantalla la substitueix.
 

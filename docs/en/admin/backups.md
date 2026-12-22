@@ -6,7 +6,7 @@
 
 Administrators take, list, download and delete backups of the whole database from EMS itself, without access to the server:
 
-- the backup is **always encrypted** with the centre's public key: only whoever holds the matching private key can open it, not even EMS or an administrator;
+- the backup is **encrypted by default** with the centre's public key: only whoever holds the matching private key can open it, not even EMS or an administrator. Encryption can be turned off (see below), but then anyone who can read the backup folder, in Drive or on the server, or gets a downloaded copy, reads all the centre's personal data;
 - it is kept in **one place**, the one chosen in Settings: **on this server** or **in Drive**;
 - the backup EMS takes before every deploy appears in the same list.
 
@@ -18,9 +18,10 @@ Administrators take, list, download and delete backups of the whole database fro
 
 Navigate to: **Settings → EMS Management → Backups Settings**
 
-1. **Backup encryption key**: paste the **public** key (the text between `-----BEGIN PGP PUBLIC KEY BLOCK-----` and `-----END PGP PUBLIC KEY BLOCK-----`) and save. A private key is refused: the server must never be able to read the backups it makes. No backup starts until this key is set.
-2. **Where backups are kept**: **On this server** (the default) or **In Drive**.
-3. **Backup rotation**: see below.
+1. **Encrypt the backups** (ticked by default, recommended). While it is ticked, **Backup encryption key** is required: Settings cannot be saved without the key, or without unticking the option. If you untick it, backups are stored as they are, without the `.gpg` ending.
+2. **Backup encryption key**: paste the **public** key (the text between `-----BEGIN PGP PUBLIC KEY BLOCK-----` and `-----END PGP PUBLIC KEY BLOCK-----`) and save. A private key is refused: the server must never be able to read the backups it makes. No backup starts until this key is set.
+3. **Where backups are kept**: **On this server** (the default) or **In Drive**.
+4. **Backup rotation**: see below.
 
 ### Keeping them in Drive
 
@@ -87,7 +88,7 @@ By default the backup is restored into a **new** database called `ems_restored`,
 
 ## Good to know
 
-- If a backup does not start, the message tells what is missing: the encryption key or a move of backups in progress.
+- If a backup does not start, the message tells what is missing: the encryption key (or choosing not to encrypt) or a move of backups in progress.
 - A backup in progress cannot be deleted.
 - The old web page to manage databases is switched off for everyone: this screen replaces it.
 

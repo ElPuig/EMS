@@ -67526,8 +67526,8 @@ msgstr "Esta copia ya se ha iniciado."
 #: code:addons/ems/models/settings/db_backup.py:0
 #. odoo-python
 #: code:addons/ems/models/settings/db_backup.py:0
-msgid "Set the backup encryption key in Settings first: backups are never produced unencrypted."
-msgstr "Configurad antes la clave de cifrado de las copias en Ajustes: las copias nunca se hacen sin cifrar."
+msgid "Set the backup encryption key in Settings first, or choose not to encrypt the backups."
+msgstr "Configurad antes la clave de cifrado de las copias en Ajustes, o elegid no cifrarlas."
 
 #. module: ems
 #. odoo-python
@@ -67875,8 +67875,8 @@ msgstr "EMS: Prueba la carpeta de copias de Drive"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
-msgstr "La copia siempre se cifra con la clave definida en Ajustes, de modo que solo puede leerla quien tenga la clave privada correspondiente. Se guarda donde dice Ajustes: en este servidor o en Drive."
+msgid "The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
+msgstr "La copia se cifra con la clave definida en Ajustes (salvo que Ajustes diga que no se cifre), de modo que solo puede leerla quien tenga la clave privada correspondiente. Se guarda donde dice Ajustes: en este servidor o en Drive."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -67954,3 +67954,27 @@ msgstr "El JSON de la cuenta de servicio no es una clave de cuenta de servicio d
 #: code:addons/ems/models/settings/db_backup.py:0
 msgid "Drive did not accept the test, so the backups stay where they are: %(error)s"
 msgstr "Drive no ha aceptado la prueba, así que las copias se quedan donde están: %(error)s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__backup_encrypt
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Encrypt the backups"
+msgstr "Cifrar las copias"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_company__backup_encrypt
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_encrypt
+msgid "Backups hold all the centre's personal data. Without encryption, whoever can read the backup folder on this server or in Drive reads them all."
+msgstr "Las copias contienen todos los datos personales del centro. Sin cifrado, quien pueda leer la carpeta de copias de este servidor o de Drive las lee todas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Recommended. Backups hold all the centre's personal data: without encryption, whoever can read the backup folder on this server or in Drive reads them all, and so does anyone who gets a downloaded copy. Only change it for a good reason."
+msgstr "Recomendado. Las copias contienen todos los datos personales del centro: sin cifrado, quien pueda leer la carpeta de copias de este servidor o de Drive las lee todas, igual que quien obtenga una copia descargada. Cambiadlo solo con un buen motivo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/settings.py:0
+msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
+msgstr "Configurad la clave de cifrado de las copias, o desmarcad «Cifrar las copias»: los ajustes no se pueden guardar sin una de las dos cosas."

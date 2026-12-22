@@ -6,7 +6,7 @@
 
 Los administradores hacen, consultan, descargan y borran copias de toda la base de datos desde el propio EMS, sin acceso al servidor:
 
-- la copia **siempre se cifra** con la clave pública del centro: solo puede abrirla quien tenga la clave privada correspondiente, ni siquiera EMS ni un administrador;
+- la copia **se cifra por defecto** con la clave pública del centro: solo puede abrirla quien tenga la clave privada correspondiente, ni siquiera EMS ni un administrador. El cifrado se puede desactivar (ved más abajo), pero entonces quien pueda leer la carpeta de copias, en Drive o en el servidor, u obtenga una copia descargada, lee todos los datos personales del centro;
 - se guarda en **un solo sitio**, el que se elige en Ajustes: **en este servidor** o **en Drive**;
 - la copia que EMS hace antes de cada despliegue aparece en la misma lista.
 
@@ -18,9 +18,10 @@ Los administradores hacen, consultan, descargan y borran copias de toda la base 
 
 Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguridad**
 
-1. **Clave de cifrado de las copias**: pegad la clave **pública** (el texto entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` y `-----END PGP PUBLIC KEY BLOCK-----`) y guardad. Una clave privada se rechaza: el servidor no debe poder leer nunca las copias que hace. No se inicia ninguna copia hasta que existe esta clave.
-2. **Dónde se guardan las copias**: **En este servidor** (por defecto) o **En Drive**.
-3. **Rotación de las copias**: ved más abajo.
+1. **Cifrar las copias** (marcado por defecto, recomendado). Mientras está marcado, la **Clave de cifrado de las copias** es obligatoria: no se pueden guardar los ajustes sin la clave, o sin desmarcar la opción. Si la desmarcáis, las copias se guardan tal cual, sin la extensión `.gpg`.
+2. **Clave de cifrado de las copias**: pegad la clave **pública** (el texto entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` y `-----END PGP PUBLIC KEY BLOCK-----`) y guardad. Una clave privada se rechaza: el servidor no debe poder leer nunca las copias que hace. No se inicia ninguna copia hasta que existe esta clave.
+3. **Dónde se guardan las copias**: **En este servidor** (por defecto) o **En Drive**.
+4. **Rotación de las copias**: ved más abajo.
 
 ### Guardarlas en Drive
 
@@ -87,7 +88,7 @@ Por defecto la copia se restaura en una base de datos **nueva** llamada `ems_res
 
 ## Bueno saber
 
-- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado o un traslado de copias en curso.
+- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado (o elegir no cifrar) o un traslado de copias en curso.
 - Una copia en curso no se puede borrar.
 - La antigua página web para gestionar bases de datos está desactivada para todos: esta pantalla la sustituye.
 

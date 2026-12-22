@@ -10,6 +10,11 @@ registry.category("web_tour.tours").add("ems_erasmus_economy_tour", {
     url: "/odoo/action-ems.action_erasmus_project",
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row td[name='display_name']:contains('2019-HED')",
             content: "The project is on the panel",
         },

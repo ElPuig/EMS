@@ -30,6 +30,20 @@ class ErasmusPendingMixin:
     def _pending(self, user):
         return self.env['ems.erasmus.pending'].with_user(user).with_context(lang='en_US').get_pending()
 
+    def _without_the_databases_own(self):
+        """Only what the test makes: the database's own calls and mobilities (e.g. cases somebody is
+        trying by hand) have their row and give the team its tasks. All of it is rolled back."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled', phase = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET state = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_call SET phase = 'finished' WHERE id NOT IN %s", (
+            tuple(self._own_calls().ids) or (0,),))
+        self.env.invalidate_all()
+        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+
+    def _own_calls(self):
+        return self.call
+
     @staticmethod
     def _ids(items):
         return [item['activity_id'] for item in items]
@@ -41,8 +55,7 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
     def setUp(self):
         super().setUp()
         shift_ems_clock(self)
-        # Only this test's tasks: the database's own calls give the team theirs (rolled back).
-        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+        self._without_the_databases_own()
 
     def test_now_is_the_most_urgent_own_task_and_is_not_repeated(self):
         later = self._task(self.call, self.erasmus_user, days=3, summary='Later')
@@ -202,16 +215,13 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(pending['now']['title'], 'Validate the document')
 
     def test_call_steps_waiting_for_others(self):
-        """The call's path (#1000): a step that waits for somebody else is in "En espera", with
-        who, for the team; never in the lists of whoever is not in it."""
+        """The call's path (#1000): the call's row says who it waits for, for the team; whoever is not
+        in it has no process rows (#1056)."""
         self.call.write({'state': 'published', 'date_close': self.call._ems_now() + timedelta(days=5)})
-        waiting = self._pending(self.erasmus_user)['waiting']
-        steps = [item for item in waiting if item['key'].startswith('step-')]
-        self.assertTrue(steps, "Accepting applications waits for the applicants.")
-        self.assertEqual(steps[0]['res_model'], 'ems.erasmus.call')
-        self.assertEqual(steps[0]['res_id'], self.call.id)
-        self.assertTrue(steps[0]['waiting_for'])
-        self.assertFalse([item for item in self._pending(self.hos_user)['waiting'] if item['key'].startswith('step-')])
+        row, = self._pending(self.erasmus_user)['rows']
+        self.assertEqual((row['res_model'], row['res_id'], row['turn'], row['waiting_for']),
+                         ('ems.erasmus.call', self.call.id, 'waiting', 'the closing date'))
+        self.assertEqual(self._pending(self.hos_user)['rows'], [])
 
     def test_pending_keeps_no_data_of_its_own(self):
         """Computed when the screen opens, from the tasks and the steps: no table of copied tasks."""
@@ -459,7 +469,7 @@ class TestErasmusPendingScores(ErasmusPendingMixin, ErasmusScoringCase):
     def setUp(self):
         super().setUp()
         shift_ems_clock(self)
-        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+        self._without_the_databases_own()
         self.technicians = create_role_user(self, 'erasmus', 'test_pending_scorer_1', name='Anna Scorer') | \
             create_role_user(self, 'erasmus', 'test_pending_scorer_2', name='Berta Scorer')
 
@@ -582,8 +592,7 @@ class TestErasmusPendingScores(ErasmusPendingMixin, ErasmusScoringCase):
 
 @tagged('post_install', '-at_install')
 class TestErasmusPendingPanel(ErasmusPendingMixin, ErasmusStaffCase):
-    """Issue #1054: the panel's plans to rate, one row per member, and the call's own step ("Panel
-    ratings") only when somebody it waits for has no row."""
+    """Issue #1054: the panel's plans to rate, one row per member under the call's own (#1056)."""
 
     def setUp(self):
         super().setUp()
@@ -601,18 +610,17 @@ class TestErasmusPendingPanel(ErasmusPendingMixin, ErasmusStaffCase):
             ('id', 'not in', self.ratings.activity_ids.ids)]).unlink()
 
     def _of_the_call(self):
-        """(titles of the plan rows, whether the call's step has its row) for the coordinator."""
-        waiting = self._pending(self.erasmus_user)['waiting']
-        return (sorted(item['title'] for item in waiting if item['res_model'] == self.ratings._name),
-                any(item['key'] == f'step-ems.erasmus.call-{self.staff_call.id}-ratings' for item in waiting))
+        """(titles of the plan rows, what the call's own row says and who it waits for) for the
+        coordinator."""
+        pending = self._pending(self.erasmus_user)
+        row = next(row for row in pending['rows'] if row['res_id'] == self.staff_call.id)
+        return (sorted(item['title'] for item in pending['waiting'] if item['res_model'] == self.ratings._name),
+                (row['title'], row['waiting_for']))
 
-    def test_one_row_per_member_and_no_step(self):
+    def test_the_call_waits_for_the_panel_and_each_member_has_a_row(self):
         self.assertEqual(self._of_the_call(), (sorted(
-            f'Waiting for {user.name}: 2 plans' for user in (self.hos_user, self.panel_teacher)), False))
-
-    def test_the_step_shows_when_somebody_it_waits_for_has_no_row(self):
-        self.ratings.filtered(lambda rating: rating.evaluator_id == self.hos_user).activity_ids.unlink()
-        self.assertEqual(self._of_the_call(), ([f'Waiting for {self.panel_teacher.name}: 2 plans'], True))
+            f'Waiting for {user.name}: 2 plans' for user in (self.hos_user, self.panel_teacher)),
+            ('Panel ratings: 0 of 4', 'the panel')))
 
     def test_ones_own_plans(self):
         pending = self._pending(self.panel_teacher)

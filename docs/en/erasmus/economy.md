@@ -12,7 +12,11 @@ For each Erasmus+ project EMS shows how much grant it has, how much has been rec
 
 ## The projects
 
-**Erasmus+ > Projects**, its own entry in the bar after Mobilities, shows one row per project: whether it is *Under way* or *Closed*, the **support generated**, **spent** and **left**, what there is **in the account** and how many warnings it has, with the totals at the bottom. It is there to compare with the bank. The other figures (grant, committed, paid, available...) are in the column picker. The list opens with the projects under way and the closed ones that still have support to spend; once a closed project has spent it all, it no longer shows. You can filter by kind (KA121-VET, KA131-HED), by whether the final payment has been received, or the projects *Above the grant*, and group them by call year. The **pivot** view compares calls and kinds of project side by side: it opens with the grant, what is committed and what is available (the other figures, under **Measures**). To see older, archived projects, use the **Archived too** filter.
+**Erasmus+ > Projects**, its own entry in the bar after Mobilities, shows one card per project, with what comes next on its path, the **support left** and what there is **in the account**. The closed ones are under **Finished**, folded.
+
+![The projects as cards](../../assets/erasmus/projectes-targetes.png)
+
+The **list** view has one row per project: whether it is *Under way* or *Closed*, the **support generated**, **spent** and **left**, what there is **in the account** and how many warnings it has, with the totals at the bottom. It is there to compare with the bank. The other figures (grant, committed, paid, available...) are in the column picker. The list opens with the projects under way and the closed ones that still have support to spend; once a closed project has spent it all, it no longer shows. You can filter by kind (KA121-VET, KA131-HED), by whether the final payment has been received, or the projects *Above the grant*, and group them by call year. The **pivot** view compares calls and kinds of project side by side: it opens with the grant, what is committed and what is available (the other figures, under **Measures**). To see older, archived projects, use the **Archived too** filter.
 
 Click a project to open it on its path.
 
@@ -38,7 +42,7 @@ A project's form has the same shape as a mobility's: on top, the six blocks of t
 | <a id="step-final_report"></a>**Add the final report** | The team | Shows once every mobility is closed, while the balance is awaited. |
 | <a id="step-close"></a>**Close the project** | The team | When everything else is done (see *A closed project*). |
 
-The team's steps show in **Pending** like any other task, and the ones waiting for somebody else, in its waiting list.
+The team's steps show in **Home**, under **More things to do**, and the ones waiting for somebody else, under **Waiting**.
 
 ## The three cards of the money
 

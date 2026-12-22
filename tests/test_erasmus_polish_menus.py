@@ -8,11 +8,11 @@ class TestErasmusPolishMenus(ErasmusSatisfactionCase):
     """Issue #789 - the Erasmus+ menus."""
 
     def test_projects_open_on_the_economic_figures(self):
-        """10.1: list with the panel's amounts, the comparison by call, then the project."""
+        """10.1, #1056: cards, list with the panel's amounts, the comparison by call, then the project."""
         action = self.env.ref('ems.action_erasmus_project')
-        self.assertEqual(action.view_mode, 'list,kanban,pivot,form')
-        self.assertEqual(action.view_ids.sorted('sequence').view_id[:1],
-                         self.env.ref('ems.view_erasmus_economy_panel_list'))
+        self.assertEqual(action.view_mode, 'kanban,list,pivot,form')
+        self.assertEqual(action.view_ids.sorted('sequence').view_id[:2],
+                         self.env.ref('ems.view_erasmus_economy_panel_kanban') | self.env.ref('ems.view_erasmus_economy_panel_list'))
         for user in (self.technician_user, self.env.ref('base.user_admin')):
             self.assertIn(self.env.ref('ems.menu_erasmus_projects').id,
                           self.env['ir.ui.menu'].with_user(user)._visible_menu_ids())

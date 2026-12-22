@@ -6,7 +6,7 @@
             <field name="name">ems.erasmus.call.list</field>
             <field name="model">ems.erasmus.call</field>
             <field name="arch" type="xml">
-                <list string="Calls" decoration-muted="phase == 'finished'">
+                <list class="o_ems_erasmus_list" string="Calls" decoration-muted="phase == 'finished'">
                     <field name="name"/>
                     <field name="audience"/>
                     <field name="course_id" string="Course of the call" optional="show"/>
@@ -20,6 +20,29 @@
                            decoration-success="phase == 'published'"
                            decoration-warning="phase in ('scoring', 'resolution', 'offers')"/>
                 </list>
+            </field>
+        </record>
+
+        <!-- Issue #1056: the calls as cards, each with its path; the finished ones folded at the end. -->
+        <record id="view_erasmus_call_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.kanban</field>
+            <field name="model">ems.erasmus.call</field>
+            <field name="arch" type="xml">
+                <kanban string="Calls" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Students" invisible="audience == 'staff'"><i class="fa fa-graduation-cap"/></div>
+                                <div class="o_ems_card_icon" title="Staff" invisible="audience != 'staff'"><i class="fa fa-briefcase"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="name" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="audience"/><t t-if="record.course_id.raw_value"> · <field name="course_id"/></t> · Applications: <field name="application_count"/></div>
+                                </div>
+                            </div>
+                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 
@@ -509,7 +532,7 @@
         <record id="action_erasmus_call" model="ir.actions.act_window">
             <field name="name">Calls</field>
             <field name="res_model">ems.erasmus.call</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <!-- Issue #999: an empty list says why. -->
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">No calls</p>

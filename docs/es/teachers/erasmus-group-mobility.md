@@ -10,7 +10,7 @@ Si eres **docente responsable** o **docente acompañante** de una movilidad de g
 
 ## El camino del grupo
 
-Al abrir la movilidad ves su camino en seis bloques (**Inscripción**, **Selección**, **Expediente**, **Pago**, **Estancia** y **Regreso**) y la tarjeta **Ahora toca** con el paso de ahora. Cuando el paso es tuyo, está el **botón** para hacerlo y recibes una tarea, que también ves en [Pendiente](erasmus-pending.md). Si es de otra persona, la tarjeta dice a quién se espera. Las pestañas que se mencionan en este manual están dentro de **Expediente**, plegado debajo del camino.
+Al abrir la movilidad ves su camino en seis bloques (**Inscripción**, **Selección**, **Expediente**, **Pago**, **Estancia** y **Regreso**) y la tarjeta **Ahora toca** con el paso de ahora. Cuando el paso es tuyo, está el **botón** para hacerlo y recibes una tarea, que también ves en [Inicio](erasmus-pending.md). Si es de otra persona, la tarjeta dice a quién se espera. Las pestañas que se mencionan en este manual están dentro de **Expediente**, plegado debajo del camino.
 
 ![Un paso del docente responsable](../../assets/erasmus/mobilitat-grup-responsable.png)
 

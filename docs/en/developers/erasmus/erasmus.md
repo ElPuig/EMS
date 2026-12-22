@@ -506,35 +506,53 @@ opened from another one) keeps the section it was opened from; after reloading t
 first screen in the address. A section whose menu runs a server action (*Quality*) opens a window action
 with another id, so that one names its section in its context (`ems_erasmus_section`, the menu's xmlid).
 
-## Pendent (issue #1001)
+## Inici (issues #1001 and #1056)
 
-The first entry of the app: what each person has to do now, with the V13 prototype's look (one
-highlighted task, two groups, five rows each). It keeps no data of its own: `ems.erasmus.pending` is an
-abstract model (no table) whose `get_pending()` builds the screen when it opens, read as the user so the
-record rules decide what they see; the client action `ems.erasmus_pending`
-(`static/src/js/backend/erasmus_pending.js`) only paints it.
+The first entry of the app (menu *Home*, "Inici" in Catalan): what each person has to do now. For the Erasmus+
+team it is a panel with one row per process under way; everybody else reads their own tasks. It keeps no data of
+its own: `ems.erasmus.pending` is an abstract model (no table) whose `get_pending()` builds the screen when it
+opens, read as the user so the record rules decide what they see; the client action `ems.erasmus_pending`
+(`static/src/js/backend/erasmus_pending.js`) only paints it. The only thing the browser remembers is whether the
+groups were unfolded (`localStorage`, `ems.erasmus_inici.groups_open`).
 
 ```mermaid
 flowchart LR
     A[mail.activity on ems.erasmus.* records] --> P[ems.erasmus.pending.get_pending]
-    S[The call's path, ems.erasmus.steps.mixin] --> P
+    S[The paths, ems.erasmus.steps.mixin] --> P
     D[ems.erasmus.application.document] --> P
     M[mail.message] --> P
-    P --> N[Ara toca: the first own task that can be done]
-    P --> T[Per fer: the rest of one's own, and for the team the team's tasks another member holds]
-    P --> W[En espera: what another person or role must do, steps waiting for somebody, postponed]
-    P --> U[Properament: own tasks not available yet, only when Per fer is empty]
-    P --> J[Revisio conjunta and Activitat recent: team only]
+    P --> N[now: the most urgent thing, with the only main button]
+    P --> R[rows: team only, one per process, with its six blocks]
+    P --> T[todo: the rest of one's own tasks]
+    P --> W[waiting: what somebody else must do and has no row, postponed]
+    P --> U[upcoming: own tasks not available yet, only when nothing else is one's own]
+    P --> J[joint_review and recent: team only]
 ```
 
 | Block | Source | Who |
 |---|---|---|
-| *Ara toca* | One's own first task (`date_deadline`, then id) that can be done now; for a team member with none, the first team's task another member holds. Another role's overdue task never takes it | Everyone |
-| *Per fer* | The rest of one's own open tasks on `ems.erasmus.*` records and, for the team, the team's tasks held by other members (any holder in `ems.group_erasmus`: the team's task is every member's to do, except a score, see below); overdue dates in red | Everyone; the team's tasks for the team |
-| *En espera* | For the team (`_ems_can_manage`), what another person or role must do (no holder in the team, or a score of any other evaluator), with who (Direction, Secretariat, Head of Studies, Participant, else the person's name), and the calls whose current step is `blocked` (#1000, `_ems_current_steps()`). Everyone reads their own postponed tasks | Team; own postponed for everyone |
-| *Properament* | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only when *Per fer* is empty ("do not overwhelm") | Everyone |
-| *Revisió conjunta* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
-| *Activitat recent* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>", from Odoo's `mail.message_activity_done` body, without whom it was assigned to), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
+| Summary | `total`: everything that is the reader's, the folded tasks included | Everyone |
+| First row (`now`) | The most urgent thing (`_ems_first`, `_ems_urgency`): late first, then by date, **undated after dated**. A process or a loose task (a row without blocks). Its button, *Carry on*, is the only main one | Everyone |
+| Process rows (`rows`) | Fixed order: staff, students, groups (`_ems_processes`). A call under way is a row with its path's blocks; once its path is done, a row with its individual mobilities, a count per block, until they end (`_ems_mobilities_row`); the group mobilities, one row (`_ems_groups_row`) that unfolds into one per group, the reader's turns first and then the waiting ones. The most urgent group leaves the fold when it is the first thing; a late one is named in the folded row | Team |
+| *More things to do* (`todo`) | One's own open tasks that no row shows and, for the team, the ones other members hold | Everyone (folded for the team) |
+| *Waiting* (`waiting`) | What another person or role must do and no row says (projects' blocked steps, somebody's scores, issue #1054), and the postponed tasks | Team; own postponed for everyone |
+| *Coming up* (`upcoming`) | One's own tasks a model says cannot be done yet: `_ems_pending_available_from()` returns `{id: datetime or False}` (an interview, scored once it starts, #969). Only with nothing else to do | Everyone |
+| *Joint review* | The individual mobilities' documents in preparation, not confidential and not valid, by type (one grouped query); *Review* opens those mobilities, *Remind the batch* (`action_remind_documents`) sends each participant who must still hand it in the mobility's own email (`action_notify_documents`). Group mobilities: #1016 | Team |
+| *Recent activity* | The latest 30 messages of the Erasmus+ records the user reads, one readable line each (`_ems_recent_text`): what was done (a task marked done reads "Done: <task>"), then record, who and when; text cut at a word (160 characters); the same task done for every member is one line | Team |
+
+**A row's task.** The paths write on their tasks which step they are for (`mail.activity.ems_step_key`) and whether
+the step has no deadline (`ems_undated`: Odoo requires a due date, so without it "no date" would read "today"). A
+row takes the tasks of its record's current step, so the same thing is never shown twice. `_ems_sync_step_tasks`
+writes both and keeps a postponed task's date until its day.
+
+**Only real dates.** Any other task scheduled on an `ems.erasmus.*` record without a deadline is marked `ems_undated`
+too (`activity_schedule` in `pending.py`): validating a proposal, answering a claim, a transfer, a free place... The
+ones with a deadline carry it: a score its evaluation's, a file's documents the first one's, the EU Survey the
+mobility's `eu_survey_deadline` (its open tasks follow it when it changes, unless postponed). A task due later is
+not in the daily summary until that day, like any activity.
+
+**The bar** (`_ems_block_states`, shared with the path's rail and the cards): blue done, yellow the reader's turn,
+amber waiting for somebody else, red late, grey not reached, always with the words too (`_ems_step_turn`).
 
 **Only what the user can open.** Odoo shows one's own tasks whatever the record's rules, but
 *Continua* opens the record: tasks on records the user cannot read are left out (`_ems_readable`, one
@@ -558,14 +576,14 @@ evaluator (and the same postponement), at the place of the earliest: the title c
 are its records and `activity_ids` all its tasks, so postponing it postpones them all. The client opens
 the list with exactly those records, or the form when only one is left; the last one of one's own keeps
 its task's name, with the applicant. The grouping is done after sorting out what can be done now, so an
-interview that has not started stays in *Properament* (its row says from when the first one can be
+interview that has not started stays in *Coming up* (its row says from when the first one can be
 scored). The call's *Panel ratings* step has no row while every rating left has its task
 (`ems.erasmus.call._ems_step_activities`); one without a task (e.g. reopened) keeps it.
 
 **Scroll.** The content is inside `.o_content`, the only part of an action Odoo lets scroll on a computer.
 
 **Task names.** EMS names its Erasmus+ tasks "Erasmus+: <what>" (a path's step, "Erasmus+: <record>:
-<step>") so they stand out in the daily summary and "My activities". "Pending" shows them without that
+<step>") so they stand out in the daily summary and "My activities". "Inici" shows them without that
 prefix, in the rows and in "Recent activity"'s lines ("Done: ...", and the notes "Ajorna" and "Recupera"
 leave, `mail.activity._ems_task_name`) (`_ems_task_title`, capitalised), since
 everything there is Erasmus+ and the row names the record; the stored name is not changed.
@@ -573,15 +591,42 @@ everything there is Erasmus+ and the row names the record; the stored name is no
 **Postpone ("Ajorna")** is the native due-date change plus a note in the record's history with the
 reason (`mail.activity.action_ems_postpone(until, reason)`, a later day and a reason required). Two
 fields on `mail.activity`, `ems_postponed_until` and `ems_postponed_reason`, say it was postponed and why,
-which the due date alone cannot: a postponed task is in *En espera* until its due date and then back in
-*Per fer* on its own; *Bring back* (`action_ems_recover`) returns it to today. Only an Erasmus+ task, by
+which the due date alone cannot: a postponed task is in *Waiting* until its due date and then back among
+the things to do on its own; *Bring back* (`action_ems_recover`) returns it to today. Only an Erasmus+ task, by
 its owner or the team (else `UserError`/`AccessError`); every other app's tasks keep both fields empty.
 
-**Cost.** One search of one's own tasks and, for the team, one of everyone's, both on the indexed
+**Cost.** Measured on the dev database (7 calls, 12 mobilities, 15 groups, 5 projects): 0.34 s cold (218 queries), 0.09 s warm. One
+search of one's own tasks and, for the team, one of everyone's, both on the indexed
 `res_model`/`user_id` of `mail.activity`; one grouped query per model with `_ems_pending_available_from`,
 and one read of the evaluations, their applications and calls (`_ems_scores`), however many tasks or evaluators;
 the steps of the published and closed calls (`_ems_step_data`, grouped queries per call set); one grouped
 query for the joint review; one bounded search (30) of messages. No loop searches.
+
+## Cards and lists (issue #1056)
+
+Calls, projects, individual and group mobilities and the screens of *My participation* open as cards; the list is
+the second view, with its totals and batch actions. One shape (`.o_ems_erasmus_cards`,
+`static/src/scss/backend/erasmus_record_cards.scss`), two per row on a computer and one on a phone: icon, name, one
+line of context, what comes next with its date, the bar. The whole card opens the form (Odoo's own click and
+keyboard); there is no button on it. Cards of one row share their height, with the bar and the state at the bottom,
+and a date range never breaks in two lines (`_ems_date_range`).
+
+- **Native kanban, no widget.** The inside of the card is one computed field of the mixin, `steps_card_html`
+  (`_ems_render_card_steps`), with the same reader groups as the path (`PATH_READERS`, `GROUP_PATH_READERS`):
+  nobody reads a path they could not. Whoever cannot (a teacher's own application or mobility) gets what to do now
+  and its date (`staff_next_step`, `staff_next_deadline`) and no bar.
+- **Finished ones folded.** `card_group` (stored, `active`/`finished`) groups the cards. Odoo only folds a kanban
+  group by a field of a related record (`_fold_name`), never a selection's value, so the mixin's `web_read_group`
+  sets it for this field. Each model says when it is finished: a call, once its path has no step left (its phase
+  alone is not enough: a free place, a project to assign or the destination choice may be left); a mobility, done
+  or cancelled; a project, closed or archived.
+- **Projects** also show the support left and the money in the account, the same fields as the list and the form.
+- **Cost.** No query per card (`test_no_query_per_card`). Measured: 7 calls 50 ms, 12 mobilities 110 ms, 15 groups
+  180 ms, 5 projects 45 ms, cold.
+
+The long lists (applications, ranking, interviews, plan ratings, claims, offers, resolutions, payments, services,
+expenses, host entities) stay lists, with one style (`.o_ems_erasmus_list`: taller rows, the module's colours, the
+state as a label) and their secondary columns in Odoo's own column picker.
 
 ## Portal (`controllers/portal_erasmus.py`)
 
@@ -661,7 +706,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 
 | Section | Entries | Who |
 |---|---|---|
-| *Pending* | An entry of its own, the first (`action_erasmus_pending`, see [Pendent](#pendent-issue-1001)) | Everyone with the app |
+| *Home* | An entry of its own, the first (`action_erasmus_pending`, see [Inici](#inici-issues-1001-and-1056)) | Everyone with the app |
 | *Calls* | An entry of its own (`action_erasmus_call`): each call's applications, ranking, resolutions, claims and offers are its smart buttons | Team, Head of Studies / Director |
 | *Mobilities* | Individual mobilities, Group mobilities | Team, Head of Studies / Director |
 | *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |
@@ -676,7 +721,7 @@ without `noupdate`, so the upgrade deletes them; their actions stay, opened from
 
 Every teacher has the app (right below *Meetings*), at least for *My participation*: that is where
 staff apply to the staff call and follow their mobility, the Erasmus+ team included. Opening the app
-runs its first entry, *Pending*, for everyone. The personal entries of *My participation* other than
+runs its first entry, *Home*, for everyone. The personal entries of *My participation* other than
 the staff calls only show to whoever has something there. Each one has its own hidden group, managed by EMS (`res.users._ems_sync_erasmus_evaluator_group`,
 `_ems_sync_erasmus_group_teacher_group`), so nobody sees an entry with nothing in it: an interviewer
 is in `ems.group_erasmus_evaluator`, a panel member with plans to rate in `ems.group_erasmus_panel`.
@@ -1651,12 +1696,12 @@ flowchart LR
 - **Recovering a turn.** Clears `turn_missed`: the participant goes back to the queue in their rank order (`_ems_advance_choice`) and gets the turn now only if nobody else holds one, so two turns never run at once. The reason stays in the history.
 - **Review in series** (`ems.erasmus.mobility.review.wizard`): the documents handed in of the stage on the path, not waiting for a signature, in order; *Valid, next*, *Ask for a correction* (the comment is required, the participant reads it) and *Skip*. A new file from the participant puts the document back to review and only the newest counts (`_ems_add_files`).
 - **Tasks.** The Erasmus team has a task of type `mail_activity_erasmus_mobility_step` for each open mobility whose current step is theirs, and for a cancelled one while something is owed (`_ems_sync_step_tasks`). It follows the step at once: the mobility, its documents, signatures, payments, provisions, checklist and surveys inherit `ems.erasmus.step.source` (`step_sources.py`), whose create/write/unlink queue the mobility, and the tasks are synced once when the transaction ends (`cr.precommit`, as Odoo does with its tracking messages). `_cron_mobility_path` (hourly) is for what the dates change. The sync runs as the superuser, so `_ems_steps_by_record` never takes the Direction's step for the team's (`env.su` validates anything).
-- **One row per thing pending.** A step somebody already has a task for (`_ems_step_activities(key)`: the Direction's or the team's validation, the EU Survey's, the Secretary's transfer, a staff member's documents) gives no task of its own, nor a row in *En espera*: "Pendent" shows that task. Every other step that waits for somebody is a row of *En espera* (`_ems_waiting_steps`).
+- **One row per thing pending.** A step somebody already has a task for (`_ems_step_activities(key)`: the Direction's or the team's validation, the EU Survey's, the Secretary's transfer, a staff member's documents) gives no task of its own, and "Inici" shows that task on the mobility's row. A step that waits for somebody is said on that row too.
 - **Waiting for a signature.** A document handed in that lacks a signature has `todo_state` `to_sign` ("Pending signature"), not `to_review`: *Valid* is offered only once it can be given. Every list and the portal read it.
 - **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
 - **The Secretary** opens the same form from a payment or an expense: the `groups=` of *Record*, *Checklist* and *Self-assessment* leave out what they do not read, and the banner and the kind of project are computed as superuser.
 - **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
-- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Pendent" in `erasmus_colors.scss`.
+- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Inici" in `erasmus_colors.scss`.
 
 ### Destination choice (students, art. 15)
 

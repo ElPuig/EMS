@@ -135,8 +135,8 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
         self._capture(self.url, '.modal-content', 'mobilitat-devolucio.png', login=self.secretary_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])
 
-    def test_capture_new_group_and_kanban(self):
-        """The new group's dialog, and the kanban with made-up groups only."""
+    def test_capture_new_group_and_cards(self):
+        """The new group's dialog, and the cards of made-up groups only."""
         groups = self.mobility
         for name, state in (('SMX2 tarda', 'draft'), ('GA2 matí', 'selection'), ('CAI2 tarda', 'stay')):
             group = self.mobility.copy({'name': name})
@@ -147,7 +147,7 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
             'model_id': self.env['ir.model']._get_id('ems.erasmus.group.mobility')})
         button = '.o_control_panel button.btn-primary'
         action = '/odoo/action-ems.action_erasmus_group_mobility'
-        self._capture(action, '.o_kanban_renderer', 'mobilitat-grup-kanban.png', login=self.technician_user.login,
-                      wait_for='.o_kanban_record:not(.o_kanban_ghost)', max_height=420)
+        self._capture(action, '.o_kanban_renderer', 'mobilitats-grup-targetes.png', login=self.technician_user.login,
+                      wait_for='.o_kanban_record .o_ems_bar', max_height=520)
         self._capture(action, '.modal-content', 'mobilitat-grup-nou.png', login=self.technician_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])

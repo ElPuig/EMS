@@ -141,6 +141,6 @@ In the **Grant and expenses** tab you enter each participant's **grant** (studen
 
 The leader teacher sees this tab too (the invoices, the grants, the pocket money and whether it is paid), never the bank accounts.
 
-The list of **Group mobilities** shows, for each group, the step it is at (**Next step**), the leader teacher, the dates and the state; the other data is added from the column selector. The kanban view has one column per state, in the order of the process (from *Draft* to *Closed*), with the students enrolled and selected, the documents missing or to review and the ties. The pending documents are only those of the stage the group is at: the ones for the return do not count until then.
+The **Group mobilities** screen has one card per group, with the leader teacher, the dates, the step that comes next and whose turn it is, and the bar of the path's six blocks. The closed or cancelled groups are under **Finished**, folded. The list view also shows the state, and the other data is added from the column selector.
 
-![The group mobilities, one column per state](../../assets/erasmus/mobilitat-grup-kanban.png)
+![The group mobilities as cards](../../assets/erasmus/mobilitats-grup-targetes.png)

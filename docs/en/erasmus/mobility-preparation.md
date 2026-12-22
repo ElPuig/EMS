@@ -60,7 +60,7 @@ When you open a mobility, the blue banner at the top shows the participant, the 
 - **Your turn** is the only step to do now: it says what is missing, who has to do it, the deadline and, if it is yours, the **button** to do it. Below it are only the fields that step needs. If the step is someone else's, the card says who you are waiting for and has no button.
 - **How this step works** opens this manual at that step.
 - **Every step**, **Record** (the tabs with all the data) and **Summary of the mobility** are folded below: click to open them.
-- The other actions are in the **Actions** dropdown. The steps that are yours also show in [Pending](pending.md).
+- The other actions are in the **Actions** dropdown. The steps that are yours also show in [Home](pending.md).
 
 | Step | Who does it | What to do |
 |---|---|---|
@@ -136,7 +136,7 @@ Once the stay is over (the *Return home* phase), click **Actions > Close the mob
 
 To cancel a mobility (for example, the travel documents were not handed in on time), click **Actions > Cancel the mobility**: a dialog asks for the reason. Once cancelled, the reason shows at the top of the form. The application is marked as renounced and the place becomes free. It can be cancelled until the stay ends. The participant can also renounce on the portal, but only until the stay starts.
 
-**If the participant has to give money back** (they received more than their due, or the mobility was cancelled after the advance), the path shows the **Refund** step with what they owe. Each time part of it arrives, click **Record a refund** and write the amount: EMS works out what is left and keeps it in the history. A cancelled mobility with money owed stays in **Pending** until it is given back.
+**If the participant has to give money back** (they received more than their due, or the mobility was cancelled after the advance), the path shows the **Refund** step with what they owe. Each time part of it arrives, click **Record a refund** and write the amount: EMS works out what is left and keeps it in the history. A cancelled mobility with money owed stays in **Home** until it is given back.
 
 > **Graduates:** a student who graduates and does the mobility in the summer keeps access to the portal after the course transition, until the mobility is closed or cancelled. Then EMS removes the access, as the course transition would have done.
 

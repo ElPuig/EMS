@@ -41,7 +41,9 @@ The steps of a call are spread over several screens (applications, ranking, reso
 - While the call is open, **Next step** says *Wait for the closing* with the date, in orange: there is nothing to do until then. **Notifying who can apply** is an *optional* step: it is in the path, but it never becomes the next step; send it from **Actions** if you want.
 - The steps that don't apply to this call are not shown: there is no corrections step when nothing has to be corrected, no draw without ties, no free place step without a free place.
 - The **?** next to each step opens its explanation in this manual.
-- The list of calls has a **Next step** column, so you see where each one is without opening it.
+- The **Calls** screen has one card per call, with the step that comes next, its date, whose turn it is and the bar of the six blocks: you see where each one is without opening it. The ones with no step left are under **Finished**, folded. The list view has a **Next step** column.
+
+![The calls as cards](../../assets/erasmus/convocatories-targetes.png)
 
 ![An open call: the next step waits for the closing date, in orange; the notice is optional](../../assets/erasmus/convocatoria-cami-oberta.png)
 

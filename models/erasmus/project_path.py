@@ -41,11 +41,15 @@ class EmsErasmusProject(models.Model):
     def _compute_path_banner(self):
         kinds = dict(self._fields['kind']._description_selection(self.env))
         for project in self:
-            dates = project.date_start and project.date_end and "%s – %s" % (
-                format_date(self.env, project.date_start), format_date(self.env, project.date_end))
+            dates = project._ems_date_range(project.date_start, project.date_end)
             closed = project.closed_date and _("Closed on %s", format_date(self.env, project.closed_date))
             project.path_eyebrow = kinds.get(project.kind)
             project.path_subtitle = " · ".join(filter(None, [project.name, dates, closed]))
+
+    @api.depends('active', 'closed_date')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.closed_date or not record.active else 'active'
 
     @api.depends_context('uid', 'lang')
     def _compute_path_rows_html(self):

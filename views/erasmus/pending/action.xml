@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Issue #1001: "Pendent", what each person has to do now in Erasmus+. A client action: the
+    <!-- Issues #1001 and #1056: "Inici", what each person has to do now in Erasmus+. A client action: the
          screen (static/src/js/backend/erasmus_pending.js) paints what ems.erasmus.pending.get_pending
          computes when it opens; it keeps no data of its own. -->
     <record id="action_erasmus_pending" model="ir.actions.client">
-        <field name="name">Pending</field>
+        <field name="name">Home</field>
         <field name="tag">ems.erasmus_pending</field>
         <field name="path">erasmus-pending</field>
     </record>

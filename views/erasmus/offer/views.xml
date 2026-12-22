@@ -7,12 +7,12 @@
             <field name="name">ems.erasmus.offer.list</field>
             <field name="model">ems.erasmus.offer</field>
             <field name="arch" type="xml">
-                <list string="Place offers" create="false">
+                <list class="o_ems_erasmus_list" string="Place offers" create="false">
                     <field name="call_id" optional="hide"/>
                     <field name="modality_id"/>
                     <field name="rank"/>
                     <field name="partner_id"/>
-                    <field name="offer_date" options="{'show_time': False}"/>
+                    <field name="offer_date" optional="hide" options="{'show_time': False}"/>
                     <field name="deadline" options="{'show_seconds': False}"/>
                     <!-- Issue #784 (4.8): how long is left to answer, without counting days by hand. -->
                     <field name="deadline" widget="remaining_days" string="Time left" invisible="state != 'pending'" options="{'show_seconds': False}"/>

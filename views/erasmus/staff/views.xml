@@ -21,6 +21,37 @@
             </field>
         </record>
 
+        <record id="view_erasmus_call_staff_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.staff.kanban</field>
+            <field name="model">ems.erasmus.call</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <kanban string="Staff calls" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                    <field name="staff_application_id"/>
+                    <field name="is_accepting"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Staff"><i class="fa fa-briefcase"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="name" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="phase"/></div>
+                                </div>
+                            </div>
+                            <div class="o_ems_card_steps">
+                                <div class="o_ems_card_next">
+                                    <div class="o_ems_card_title"><t t-if="record.staff_application_id.raw_value">You have an application in this call</t>
+                                        <t t-elif="record.is_accepting.raw_value">Apply to the call</t>
+                                        <t t-else="">It does not take applications now</t></div>
+                                    <div class="o_ems_card_muted" invisible="not is_accepting or not date_close">Until <field name="date_close" widget="datetime" options="{'show_seconds': False}"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
         <record id="view_erasmus_call_staff_form" model="ir.ui.view">
             <field name="name">ems.erasmus.call.staff.form</field>
             <field name="model">ems.erasmus.call</field>
@@ -66,9 +97,10 @@
         <record id="action_erasmus_staff_calls" model="ir.actions.act_window">
             <field name="name">Staff calls</field>
             <field name="res_model">ems.erasmus.call</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('staff_mine', '=', True)]</field>
             <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_erasmus_call_staff_kanban')}),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('view_erasmus_call_staff_list')}),
                 (0, 0, {'view_mode': 'form', 'view_id': ref('view_erasmus_call_staff_form')})]"/>
             <field name="help" type="html">
@@ -91,6 +123,33 @@
                            decoration-danger="state in ('excluded', 'not_submitted')"/>
                     <field name="staff_next_step" string="What to do now"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="view_erasmus_application_staff_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.application.staff.kanban</field>
+            <field name="model">ems.erasmus.application</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <kanban string="My applications" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Application"><i class="fa fa-file-text-o"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="call_id" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="state"/></div>
+                                </div>
+                            </div>
+                            <div class="o_ems_card_steps">
+                                <div class="o_ems_card_next">
+                                    <div class="o_ems_card_title"><field name="staff_next_step"/></div>
+                                    <div class="o_ems_card_muted" invisible="not staff_next_deadline"><field name="staff_next_deadline"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 
@@ -244,9 +303,10 @@
         <record id="action_erasmus_my_applications" model="ir.actions.act_window">
             <field name="name">My applications</field>
             <field name="res_model">ems.erasmus.application</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('partner_id.user_ids', 'in', uid), ('audience', '=', 'staff')]</field>
             <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_erasmus_application_staff_kanban')}),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('view_erasmus_application_staff_list')}),
                 (0, 0, {'view_mode': 'form', 'view_id': ref('view_erasmus_application_staff_form')})]"/>
             <field name="help" type="html">
@@ -269,6 +329,33 @@
                     <field name="phase" widget="badge" decoration-success="phase == 'done'"
                            decoration-info="phase in ('preparing', 'stay', 'return')"/>
                 </list>
+            </field>
+        </record>
+
+        <record id="view_erasmus_mobility_staff_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.mobility.staff.kanban</field>
+            <field name="model">ems.erasmus.mobility</field>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <kanban string="My mobilities" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_ems_card_head">
+                                <div class="o_ems_card_icon" title="Mobility"><i class="fa fa-plane"/></div>
+                                <div class="o_ems_card_name">
+                                    <field name="call_id" class="o_ems_card_label"/>
+                                    <div class="o_ems_card_muted"><field name="phase"/> · <field name="path_subtitle"/></div>
+                                </div>
+                            </div>
+                            <div class="o_ems_card_steps">
+                                <div class="o_ems_card_next">
+                                    <div class="o_ems_card_title"><field name="staff_next_step"/></div>
+                                    <div class="o_ems_card_muted" invisible="not staff_next_deadline"><field name="staff_next_deadline"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
             </field>
         </record>
 
@@ -446,9 +533,10 @@
         <record id="action_erasmus_my_mobilities" model="ir.actions.act_window">
             <field name="name">My mobilities</field>
             <field name="res_model">ems.erasmus.mobility</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('partner_id.user_ids', 'in', uid), ('audience', '=', 'staff')]</field>
             <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_erasmus_mobility_staff_kanban')}),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('view_erasmus_mobility_staff_list')}),
                 (0, 0, {'view_mode': 'form', 'view_id': ref('view_erasmus_mobility_staff_form')})]"/>
             <field name="help" type="html">

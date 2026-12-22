@@ -10,7 +10,7 @@ Si ets **docent responsable** o **docent acompanyant** d'una mobilitat de grup E
 
 ## El camí del grup
 
-En obrir la mobilitat veus el seu camí en sis blocs (**Inscripció**, **Selecció**, **Expedient**, **Pagament**, **Estada** i **Tornada**) i la targeta **Ara toca** amb el pas d'ara. Quan el pas és teu, hi ha el **botó** per fer-lo i en reps una tasca, que també veus a [Pendent](erasmus-pending.md). Si és d'una altra persona, la targeta diu a qui s'espera. Les pestanyes que s'esmenten en aquest manual són dins d'**Expedient**, plegat sota el camí.
+En obrir la mobilitat veus el seu camí en sis blocs (**Inscripció**, **Selecció**, **Expedient**, **Pagament**, **Estada** i **Tornada**) i la targeta **Ara toca** amb el pas d'ara. Quan el pas és teu, hi ha el **botó** per fer-lo i en reps una tasca, que també veus a [Inici](erasmus-pending.md). Si és d'una altra persona, la targeta diu a qui s'espera. Les pestanyes que s'esmenten en aquest manual són dins d'**Expedient**, plegat sota el camí.
 
 ![Un pas del docent responsable](../../assets/erasmus/mobilitat-grup-responsable.png)
 

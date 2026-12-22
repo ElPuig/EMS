@@ -1,0 +1,386 @@
+import importlib.util
+from datetime import timedelta
+
+from lxml import etree
+
+from odoo import fields
+from odoo.tests.common import tagged
+from odoo.tools.misc import file_path
+
+from .common import create_role_user, next_student_id, shift_ems_clock
+from .test_erasmus_group_mobility import ErasmusGroupMobilityCase
+from .test_erasmus_mobility import ErasmusMobilityCase
+from .test_erasmus_pending import ErasmusPendingMixin
+from .test_erasmus_scoring import ErasmusScoringCase, score_interview
+
+
+class ErasmusIniciMixin(ErasmusPendingMixin):
+    """Issue #1056 - "Inici": one row per process under way for the Erasmus+ team."""
+
+    def _sync(self):
+        """The paths' tasks as the end of a transaction and the calls' hourly cron leave them, only of the
+        test's own records. Its projects' tasks go: they have no row."""
+        self.env.cr.flush()
+        for call in self._own_calls().filtered(lambda call: call.state == 'published' and call.date_close <= call._ems_now()):
+            call.action_close()
+        self._own_calls().invalidate_recordset()
+        self._own_calls().sudo()._ems_sync_step_tasks(self.env.ref('ems.mail_activity_erasmus_call_step'))
+        self.env['mail.activity'].search([('res_model', '=', 'ems.erasmus.project')]).unlink()
+        self.env.flush_all()
+        self.env.invalidate_all()
+
+    @staticmethod
+    def _shape(pending):
+        """(kind of the first thing, [kind of each other row])."""
+        return pending['now'] and pending['now'].get('kind', 'task'), [row['kind'] for row in pending['rows']]
+
+    @staticmethod
+    def _blocks(row):
+        return {block['key']: (block['state'], block['count']) for block in row['blocks']}
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusIniciCalls(ErasmusIniciMixin, ErasmusScoringCase):
+
+    def setUp(self):
+        super().setUp()
+        shift_ems_clock(self)
+        self.student.document_id = '92000099T'
+        self._without_the_databases_own()
+
+    def _closed_with(self, count):
+        """The call closed, `count` applications admitted and the admission list published."""
+        students = self.env['res.partner'].create([{
+            'name': f'Inici Student {index}', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': self.group.id, 'birth_date': '2000-01-01', 'document_id': f'9200000{index}T'}
+            for index in range(count)])
+        for student in students:
+            self._past_grade(student, self.subject_a, 8)
+        applications = self.env['ems.erasmus.application'].concat(*(self._admitted(student) for student in students))
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self.call.with_user(self.erasmus_user).action_close()
+        action = self.call.with_user(self.erasmus_user).action_ems_open_admission_list()
+        self.env['ems.erasmus.resolution'].browse(action['res_id']).with_user(self.erasmus_user).action_publish()
+        return applications
+
+    def test_a_step_of_the_team_is_the_first_thing_with_its_path(self):
+        self._admitted()
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self._sync()
+        pending = self._pending(self.erasmus_user)
+        self.assertEqual(self._shape(pending), ('student', []))
+        now = pending['now']
+        self.assertEqual((now['name'], now['turn'], now['res_id'], pending['total']), ('Students', 'mine', self.call.id, 1))
+        self.assertEqual({key: state for key, (state, _count) in self._blocks(now).items()},
+                         {'prepare': 'past', 'open': 'past', 'admission': 'mine', 'scoring': 'next',
+                          'resolutions': 'next', 'places': 'next'})
+        self.assertFalse(now['date'] or now['late'], "A step without a deadline shows no date.")
+        self.assertTrue(now['activity_ids'], "It can be postponed.")
+        self.assertEqual((pending['todo'], pending['waiting']), ([], []), "What a row shows is in no list.")
+
+    def test_a_dated_task_goes_before_a_step_without_a_date(self):
+        self._admitted()
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self._sync()
+        loose = self._task(self.call, self.erasmus_user, days=9, summary='Review the correction of Marina')
+        pending = self._pending(self.erasmus_user)
+        self.assertEqual(self._shape(pending), ('task', ['student']))
+        self.assertEqual((pending['now']['activity_id'], pending['total']), (loose.id, 2))
+        self.assertEqual(pending['rows'][0]['turn'], 'mine')
+
+    def test_nothing_to_do_says_who_each_process_waits_for(self):
+        pending = self._pending(self.erasmus_user)
+        self.assertEqual((self._shape(pending), pending['total']), ((False, ['student']), 0))
+        self.assertEqual(pending['rows'][0]['waiting_for'], 'the closing date')
+        self.assertEqual(self._blocks(pending['rows'][0])['open'][0], 'waiting')
+
+    def test_no_process_no_empty_row(self):
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_call SET phase = 'finished'")
+        self.env.invalidate_all()
+        pending = self._pending(self.erasmus_user)
+        self.assertEqual((pending['now'], pending['rows'], pending['total']), (False, [], 0))
+
+    def test_interviews_scheduled_wait_for_the_evaluators(self):
+        """All scheduled and two evaluators missing: it is not the coordinator's turn. With one
+        applicant still without an interview, it is."""
+        applications = self._closed_with(2)
+        applications[0].interview_date = self.call._ems_now() - timedelta(hours=1)
+        Interview = self.env['ems.erasmus.interview']
+        interviews = Interview.create([{'application_id': applications[0].id, 'evaluator_id': user.id}
+                                       for user in (self.evaluator_1, self.evaluator_2)])
+        self._sync()
+        self.assertEqual((self._pending(self.erasmus_user)['now'] or {}).get('title'), 'Interviews: 0 of 2')
+        applications[1].interview_date = self.call._ems_now() - timedelta(hours=1)
+        interviews |= Interview.create([{'application_id': applications[1].id, 'evaluator_id': user.id}
+                                        for user in (self.evaluator_1, self.evaluator_2)])
+        self._sync()
+        pending = self._pending(self.erasmus_user)
+        self.assertFalse(pending['now'])
+        self.assertEqual((pending['rows'][0]['title'], pending['rows'][0]['waiting_for']),
+                         ('Interviews: 0 of 2', 'the evaluators'))
+        self.assertEqual(sorted(item['title'] for item in pending['waiting']), sorted(
+            f'Waiting for {user.name}: 2 interviews' for user in (self.evaluator_1, self.evaluator_2)))
+        for interview in interviews:
+            score_interview(interview.with_user(interview.evaluator_id), 3, 3)
+        self._sync()
+        self.assertFalse('Interviews' in str(self._pending(self.erasmus_user)['now']['title']))
+
+    def test_a_late_wait_is_late_but_not_the_readers(self):
+        self.env.flush_all()
+        applications = self._closed_with(1)
+        applications.interview_date = self.call._ems_now() - timedelta(days=2)
+        self.env['ems.erasmus.interview'].create({'application_id': applications.id, 'evaluator_id': self.evaluator_1.id})
+        self.call.interview_deadline = self.call._ems_now() - timedelta(days=1)
+        self._sync()
+        row, = self._pending(self.erasmus_user)['rows']
+        self.assertEqual((row['turn'], row['late'], row['date']),
+                         ('waiting', True, str(self._today() - timedelta(days=1))))
+
+    def test_postponing_a_step_lasts_until_its_day(self):
+        """The hourly sync gave the step's date back to its task: the postponement lasted an hour."""
+        self._admitted()
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        technician = create_role_user(self, 'erasmus', 'test_inici_technician')
+        self._sync()
+        until = self._today() + timedelta(days=4)
+        now = self._pending(self.erasmus_user)['now']
+        self.env['mail.activity'].browse(now['activity_ids']).with_user(self.erasmus_user).action_ems_postpone(
+            str(until), 'Waiting for the grades')
+        self._sync()
+        for user in (self.erasmus_user, technician):
+            pending = self._pending(user)
+            self.assertFalse(pending['now'])
+            row, = pending['rows']
+            self.assertEqual((row['turn'], row['postponed_until'], row['postpone_reason']),
+                             ('waiting', str(until), 'Waiting for the grades'))
+        self.env['mail.activity'].browse(row['activity_ids']).with_user(self.erasmus_user).action_ems_recover()
+        self._sync()
+        self.assertEqual(self._pending(self.erasmus_user)['now']['res_id'], self.call.id)
+
+    def test_only_the_team_has_process_rows(self):
+        for user in (self.secretary_user, self.hos_user, self.evaluator_1):
+            task = self._task(self.call, user, summary='Own') if user != self.evaluator_1 else False
+            pending = self._pending(user)
+            self.assertEqual((pending['is_team'], pending['rows'], pending['total']), (False, [], int(bool(task))))
+
+    def test_two_calls_of_one_course_are_told_apart(self):
+        second = self.call.copy({'name': 'Second students call'})
+        second.course_id = self.call.course_id
+        rows = self._pending(self.erasmus_user)
+        contexts = [row['context'] for row in [rows['now']] + rows['rows'] if row]
+        self.assertEqual(set(contexts), {self.call.name, second.name})
+
+    def test_the_card_says_the_same_as_the_form_and_the_row(self):
+        self._admitted()
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self._sync()
+        now = self._pending(self.erasmus_user)['now']
+        call = self.call.with_user(self.erasmus_user).with_context(lang='en_US')
+        card = etree.fromstring(str(call.steps_card_html))
+        self.assertEqual(card.find(".//*[@class='o_ems_card_title']").text, now['title'])
+        self.assertIn(call.step_label, now['title'])
+        self.assertEqual([bar.get('class').rsplit('_', 1)[1] for bar in card.find(".//*[@class='o_ems_bar']")],
+                         [block['state'] for block in now['blocks']])
+        self.assertEqual(card.get('data-turn'), 'mine')
+        self.assertIn('Step 3 of 6 · Admission', ''.join(card.itertext()))
+        reader = etree.fromstring(str(self.call.with_user(self.hos_user).with_context(lang='en_US').steps_card_html))
+        self.assertEqual(reader.get('data-turn'), 'waiting', "Whoever only reads the path has no turn.")
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
+    """The call's row once the places are given: its individual mobilities, until they end."""
+
+    def setUp(self):
+        super().setUp()
+        self._without_the_databases_own()
+
+    def _call_row(self, pending):
+        return next(row for row in [pending['now']] + pending['rows'] if row and row.get('call_name') == self.call.name)
+
+    def test_the_call_goes_on_with_its_mobilities(self):
+        first, second = self._accepted()
+        self._sync()
+        row = self._call_row(self._pending(self.erasmus_user))
+        self.assertEqual((row['context'], row['turn'], row['res_model']), ('2 mobilities', 'mine', 'ems.erasmus.call'),
+                         "Opening the destination choice is still the team's.")
+        self.assertEqual(self._blocks(row)['destination'][1], 2)
+        self._destinations(2)
+        self.call.with_user(self.erasmus_user).action_open_destination_choice()
+        (first | second).write({'state': 'preparing', 'destination_id': self.call.destination_ids[:1].id})
+        host = self.env['res.partner'].create({'name': 'Test Inici Host', 'is_company': True, 'is_erasmus_host': True})
+        project = first.project_id or self.env['ems.erasmus.project'].create({'name': 'TEST-INICI', 'kind': 'ka121_vet'})
+        first.write({'host_partner_id': host.id, 'project_id': project.id, 'grant_amount': 1000,
+                     'date_start': self._today() + timedelta(days=60), 'date_end': self._today() + timedelta(days=90)})
+        self._sync()
+        pending = self._pending(self.erasmus_user)
+        row = self._call_row(pending)
+        counts = {key: count for key, (_state, count) in self._blocks(row).items() if count}
+        self.assertEqual(sum(counts.values()), 2, counts)
+        self.assertEqual(len(counts), 2, counts)
+        # The most urgent of their steps is the row's; the other one, if the team's, is in the list.
+        self.assertEqual((row['res_model'], len(row['res_ids'])), ('ems.erasmus.mobility', 1))
+        listed = [res_id for item in pending['todo'] for res_id in item.get('res_ids', [item['res_id']])]
+        self.assertNotIn(row['res_id'], listed)
+        self.assertEqual(pending['total'], 1 + len(pending['todo']))
+        (first | second).write({'cancel_reason': 'End'})
+        (first | second).with_user(self.erasmus_user).action_cancel()
+        self._sync()
+        pending = self._pending(self.erasmus_user)
+        self.assertFalse([row for row in pending['rows'] if row.get('call_name') == self.call.name])
+
+    def test_mobilities_at_the_same_step_are_one_thing(self):
+        first, second = self._accepted()
+        self._destinations(2)
+        self.call.with_user(self.erasmus_user).action_open_destination_choice()
+        (first | second).write({'state': 'preparing', 'destination_id': self.call.destination_ids[:1].id})
+        self._sync()
+        row = self._call_row(self._pending(self.erasmus_user))
+        self.assertEqual(set(row['res_ids']), {first.id, second.id})
+        self.assertIn('2 mobilities', row['title'])
+
+    # Only real dates: a task given without a deadline has none
+
+    def _claim(self, mobility):
+        return self.env['ems.erasmus.claim'].create({
+            'application_id': mobility.application_id.id, 'kind': 'appeal', 'description': 'Test'})
+
+    def _survey_answered(self, mobility):
+        mobility.sudo().write({'state': 'preparing', 'date_start': self._today() - timedelta(days=40),
+                               'date_end': self._today() - timedelta(days=10)})
+        mobility._ems_portal_eu_survey()
+        return mobility.activity_ids.filtered(
+            lambda task: task.activity_type_id == self.env.ref('mail.mail_activity_data_todo'))
+
+    def _day_passes(self, tasks):
+        """What was given yesterday, as the screen finds it today."""
+        for task in tasks:
+            task.date_deadline -= timedelta(days=1)
+
+    def test_a_task_without_a_deadline_shows_no_date(self):
+        """Odoo writes today's date on it: the day after, it said "It was due on" and went first."""
+        mobility, _second = self._accepted()
+        mobility._ems_ask_validation()
+        proposal = mobility.activity_ids.filtered(lambda task: 'proposal' in task.summary)
+        claim = self._claim(mobility).activity_ids
+        self._day_passes(proposal | claim)
+        for task in proposal[:1] | claim[:1]:
+            item = self.env['ems.erasmus.pending']._ems_activity_item(task, self._today())
+            self.assertEqual((item['date'], item['late']), (False, False), task.summary)
+
+    def test_a_score_without_a_deadline_shows_no_date_until_it_has_one(self):
+        self.call.interview_deadline = False
+        mobility, _second = self._accepted()
+        interview = self.env['ems.erasmus.interview'].create({
+            'application_id': mobility.application_id.id, 'evaluator_id': self.hos_user.id})
+        interview.application_id.interview_date = False
+        interview._ems_refresh_activities()
+        self.assertTrue(interview.activity_ids.ems_undated)
+        self.call.interview_deadline = fields.Datetime.now() + timedelta(days=5)
+        interview._ems_refresh_activities()
+        self.assertFalse(interview.activity_ids.ems_undated)
+
+    def test_the_eu_survey_is_validated_by_its_own_deadline(self):
+        mobility, _second = self._accepted()
+        tasks = self._survey_answered(mobility)
+        self.assertTrue(tasks)
+        self.assertEqual(set(tasks.mapped('date_deadline')), {mobility.eu_survey_deadline})
+        self.assertFalse(any(tasks.mapped('ems_undated')))
+        moved, postponed = self._today() + timedelta(days=50), self._today() + timedelta(days=3)
+        tasks[0].action_ems_postpone(str(postponed), 'Waiting')
+        mobility.eu_survey_deadline = moved
+        self.assertEqual((tasks[0].date_deadline, set(tasks[1:].mapped('date_deadline'))), (postponed, {moved}))
+        step = next(step for step in mobility.sudo()._ems_current_steps()[mobility][0] if step['key'] == 'eu_survey')
+        self.assertEqual(self.env['ems.erasmus.pending']._ems_step_day(step), str(moved), "The path says the same.")
+
+    def test_the_migration_corrects_the_tasks_already_given(self):
+        mobility, second = self._accepted()
+        survey = self._survey_answered(mobility)
+        claim = self._claim(second).activity_ids
+        by_hand = self._task(second, self.erasmus_user, days=2)
+        by_hand.automated = False
+        given = survey | claim
+        given.write({'date_deadline': self._today() - timedelta(days=2), 'ems_undated': False})
+        path = file_path('ems/migrations/18.0.0.58.4/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_58_4', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration._leave_only_real_dates(self.env)
+        self.assertEqual(set(survey.mapped('date_deadline')), {mobility.eu_survey_deadline})
+        self.assertFalse(any(survey.mapped('ems_undated')) or by_hand.ems_undated)
+        self.assertTrue(all(claim.mapped('ems_undated')))
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusIniciGroups(ErasmusIniciMixin, ErasmusGroupMobilityCase):
+
+    def _own_calls(self):
+        return self.env['ems.erasmus.call']
+
+    def setUp(self):
+        super().setUp()
+        mobility = self.mobility
+        self._without_the_databases_own()
+        mobility.sudo().state = 'enrolment'
+        self.others = self.env['ems.erasmus.group.mobility'].with_user(self.coordinator_user).create([{
+            'name': name, 'project_id': self.project.id, 'group_ids': [(6, 0, self.group_a.ids)],
+            'leader_id': self.leader.id, 'enrolment_open': fields.Datetime.now() - timedelta(days=1),
+            'enrolment_close': fields.Datetime.now() + timedelta(days=5),
+            'date_start': fields.Date.today() + timedelta(days=90),
+            'date_end': fields.Date.today() + timedelta(days=100)} for name in ('Test Lyon', 'Test Porto')])
+
+    def test_groups_in_one_folded_row(self):
+        self.others.with_user(self.coordinator_user).action_open_enrolment()
+        self._sync()
+        pending = self._pending(self.technician_user)
+        self.assertEqual(self._shape(pending), (False, ['groups']))
+        row = pending['rows'][0]
+        self.assertEqual((row['context'], row['title'], row['turn'], len(row['children'])),
+                         ('3 under way', 'Nothing is your turn', 'waiting', 3))
+        self.assertEqual(self._blocks(row)['enrolment'], ('waiting', 3))
+
+    def test_the_most_urgent_group_leaves_the_fold(self):
+        self._sync()
+        pending = self._pending(self.technician_user)
+        self.assertEqual(self._shape(pending), ('group', ['groups']))
+        self.assertIn(pending['now']['res_id'], self.others.ids)
+        row = pending['rows'][0]
+        self.assertEqual((row['context'], row['title'], row['words']), ('2 under way', '1 group is your turn', '1 your turn'))
+        self.assertNotIn(pending['now']['res_id'], [child['res_id'] for child in row['children']])
+        self.assertEqual((pending['total'], pending['todo']), (2, []))
+
+    def test_the_readers_groups_go_before_the_ones_that_wait(self):
+        """Whatever their dates: the first one waits for the students, with a deadline."""
+        self.others[0].with_user(self.coordinator_user).action_open_enrolment()
+        self.others[0].with_user(self.coordinator_user).copy({'name': 'Test Zadar'})
+        self._sync()
+        row = self._pending(self.technician_user)['rows'][0]
+        turns = [child['turn'] for child in row['children']]
+        self.assertEqual(set(turns), {'mine', 'waiting'})
+        self.assertEqual(turns, sorted(turns), "Mine first, then the ones that wait.")
+
+    def test_a_late_group_is_seen_without_unfolding(self):
+        self.others.with_user(self.coordinator_user).action_open_enrolment()
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET enrolment_close = %s WHERE id = %s", (
+            fields.Datetime.now() - timedelta(days=2), self.others[0].id))
+        self.env.invalidate_all()
+        row, = self._pending(self.technician_user)['rows']
+        self.assertEqual((row['late'], row['title']), (True, '1 group is late'))
+        self.assertIn(self.others[0].name, row['detail'])
+        self.assertTrue(row['date'])
+
+    def test_no_query_per_group(self):
+        def queries():
+            self._sync()
+            before = self.env.cr.sql_log_count
+            self._pending(self.technician_user)
+            return self.env.cr.sql_log_count - before
+
+        queries()  # warm
+        few = queries()
+        for index in range(6):
+            self.others[0].with_user(self.coordinator_user).copy({'name': f'Test copy {index}'})
+        queries()
+        self.assertLessEqual(queries(), few + 2)

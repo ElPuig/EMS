@@ -30,6 +30,11 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_mobilities", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: `.o_list_view .o_data_row:contains('${STUDENT}') td[name='record_progress']`,
             content: "Each mobility says how its record is going",
         },
@@ -39,12 +44,12 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_mobilities", {
         },
         switchView("kanban"),
         {
-            trigger: ".o_kanban_view .o_kanban_group .o_kanban_header",
-            content: "One column per phase",
+            trigger: ".o_kanban_view.o_ems_erasmus_cards .o_kanban_group .o_kanban_header",
+            content: "The ones under way in one group (issue #1056)",
         },
         {
-            trigger: `.o_kanban_view .o_kanban_record:contains('${STUDENT}') .fa-folder-open-o`,
-            content: "The card with the record's progress",
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STUDENT}') .o_ems_bar`,
+            content: "The card with its path",
         },
         {
             trigger: `.o_kanban_view .o_kanban_record:contains('${STUDENT}')`,
@@ -128,6 +133,11 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row td[name='display_name']:contains('TOUR-OTHER-LISTS')",
             content: "The project",
         },
@@ -166,6 +176,11 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_projects", {
 registry.category("web_tour.tours").add("ems_erasmus_other_lists_panel", {
     test: true,
     steps: () => [
+        {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
         {
             trigger: ".o_list_view .o_data_row td[name='display_name']:contains('TOUR-OTHER-LISTS')",
             content: "The economic panel",

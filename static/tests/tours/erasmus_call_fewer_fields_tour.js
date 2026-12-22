@@ -8,8 +8,8 @@ import { registry } from "@web/core/registry";
 function openCall(name) {
     return [
         {
-            trigger: `.o_list_view .o_data_row td[name='name']:contains('${name}')`,
-            content: "Open the call from the list",
+            trigger: `.o_kanban_view .o_kanban_record:contains('${name}')`,
+            content: "Open the call from its card",
             run: "click",
         },
         {

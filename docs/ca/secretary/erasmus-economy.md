@@ -43,7 +43,7 @@ Una despesa compta en el pressupost del projecte des que es registra: pagar-la n
 
 ## Pagar un soci
 
-Quan part de la subvenció és d'un altre centre, l'equip Erasmus us demana que li transferiu la seva part. Rebeu una tasca a **Erasmus+ > Pendent**: obriu-la i feu servir **Registra la transferència**, amb la data, la referència del banc i el justificant, igual que amb una despesa. No és una despesa del projecte: només abaixa el que hi ha al compte.
+Quan part de la subvenció és d'un altre centre, l'equip Erasmus us demana que li transferiu la seva part. Rebeu una tasca a **Erasmus+ > Inici**: obriu-la i feu servir **Registra la transferència**, amb la data, la referència del banc i el justificant, igual que amb una despesa. No és una despesa del projecte: només abaixa el que hi ha al compte.
 
 ## Diners de butxaca de les mobilitats de grup
 
@@ -57,7 +57,7 @@ Cada pagament mostra l'**IBAN** i el **titular** que ha indicat el participant (
 
 ## Registrar una devolució d'una mobilitat de grup
 
-Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha de retornar els diners. Rebeu una tasca (**Devolució**) a **Erasmus+ > Pendent**. Quan arribin els diners al compte del centre:
+Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha de retornar els diners. Rebeu una tasca (**Devolució**) a **Erasmus+ > Inici**. Quan arribin els diners al compte del centre:
 
 1. Feu clic a **Continua**: s'obre la mobilitat de grup, i el pas **Devolució** diu qui ha de retornar diners i quant.
 2. Feu clic a **Registra una devolució**, trieu qui la fa i escriviu-hi l'import.
@@ -67,7 +67,7 @@ Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha
 
 ## Consultar el pressupost d'un projecte
 
-**Erasmus+ > Projectes** mostra, per projecte i en total, el suport organitzatiu generat, gastat i que queda, i el que hi ha d'haver **al compte**, per comparar-ho amb el banc. Obriu un projecte per veure en quin pas està, què queda per a beques, què queda de suport i què hi ha al compte; les altres xifres són a **Pressupost**, plegat. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura, tret de les seves despeses de suport organitzatiu.
+**Erasmus+ > Projectes** mostra una targeta per projecte, amb el que ve ara, el suport que queda i el que hi ha al compte. La vista de **llista** mostra, per projecte i en total, el suport organitzatiu generat, gastat i que queda, i el que hi ha d'haver **al compte**, per comparar-ho amb el banc. Obriu un projecte per veure en quin pas està, què queda per a beques, què queda de suport i què hi ha al compte; les altres xifres són a **Pressupost**, plegat. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura, tret de les seves despeses de suport organitzatiu.
 
 ---
 

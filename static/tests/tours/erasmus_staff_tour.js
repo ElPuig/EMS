@@ -45,9 +45,9 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_staff_calls",
     steps: () => [
-        closesWithItsHour(`.o_list_view .o_data_row:has(td:contains('${STAFF_CALL}')) td[name='date_close']`),
+        closesWithItsHour(`.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}') [name='date_close']`),
         {
-            trigger: `.o_list_view .o_data_row td[name='name']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "The open staff call is listed",
             run: "click",
         },
@@ -169,7 +169,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             },
         },
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "It is listed under My applications",
         },
     ],
@@ -181,7 +181,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
     url: "/odoo/action-ems.action_erasmus_my_mobilities",
     steps: () => [
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "The mobility is listed",
             run: "click",
         },
@@ -251,7 +251,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             },
         },
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "Open the application",
             run: "click",
         },
@@ -311,7 +311,7 @@ registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
     url: "/odoo/action-ems.action_erasmus_my_plan_ratings",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Staff 1')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
             content: "The plan to rate is listed",
             run: "click",
         },
@@ -417,7 +417,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
     url: "/odoo/action-ems.action_erasmus_call",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('Test Erasmus Staff Call')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Staff Call')",
             content: "The staff call is listed",
             run: "click",
         },

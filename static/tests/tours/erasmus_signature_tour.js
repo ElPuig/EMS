@@ -8,7 +8,7 @@ registry.category("web_tour.tours").add("ems_erasmus_send_to_sign", {
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Test Student')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Test Student')",
             content: "Open the mobility",
             run: "click",
         },

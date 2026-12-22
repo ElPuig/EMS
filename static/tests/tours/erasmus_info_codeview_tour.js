@@ -57,8 +57,8 @@ registry.category("web_tour.tours").add("ems_erasmus_call_info_codeview", {
     url: "/odoo/action-ems.action_erasmus_call",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('Test Erasmus Call')",
-            content: "Open the call from the list",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Call')",
+            content: "Open the call from its card",
             run: "click",
         },
         {

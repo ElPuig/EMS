@@ -45,7 +45,7 @@ An expense counts against the project's budget from the moment it is registered:
 
 ## Paying a partner
 
-When part of the grant belongs to another centre, the Erasmus team asks you to transfer its part. You get a task in **Erasmus+ > Pending**: open it and use **Register transfer**, with the date, the bank's reference and the receipt, as for an expense. It is no expense of the project: it only lowers what there is in the account.
+When part of the grant belongs to another centre, the Erasmus team asks you to transfer its part. You get a task in **Erasmus+ > Home**: open it and use **Register transfer**, with the date, the bank's reference and the receipt, as for an expense. It is no expense of the project: it only lowers what there is in the account.
 
 ## Pocket money of group mobilities
 
@@ -59,7 +59,7 @@ Each payment shows the **IBAN** and the **holder** the participant gave (a stude
 
 ## Recording a refund of a group mobility
 
-If a participant withdraws after being paid, or the group is cancelled, they have to give the money back. You get a task (**Refund**) in **Erasmus+ > Pending**. When the money reaches the centre's account:
+If a participant withdraws after being paid, or the group is cancelled, they have to give the money back. You get a task (**Refund**) in **Erasmus+ > Home**. When the money reaches the centre's account:
 
 1. Click **Carry on**: the group mobility opens, and the **Refund** step says who has to give money back and how much.
 2. Click **Record a refund**, choose who gives it back and write the amount.
@@ -71,7 +71,7 @@ If a participant withdraws after being paid, or the group is cancelled, they hav
 
 ## Checking a project's budget
 
-**Erasmus+ > Projects** shows, per project and in total, the organisational support generated, spent and left, and what there should be **in the account**, to compare it with the bank. Open a project to see which step it is on, what is left for grants, what support is left and what there is in the account; the other figures are in **Budget**, folded. When the step is **The Secretary pays**, it lists what you have to transfer. The rest is in the **Record**, folded below, with the **Economy** tab. Use **Actions > Download the economy (Excel)** to download its economic report (summary, grants and payments, expenses, organisational support and SEPIE's transfers). The warnings and the Excel show each participant's name and grant, because you pay them. Every download is logged. A closed project is read-only, except for its organisational support expenses.
+**Erasmus+ > Projects** shows one card per project, with what comes next, the support left and what there is in the account. The **list** view shows, per project and in total, the organisational support generated, spent and left, and what there should be **in the account**, to compare it with the bank. Open a project to see which step it is on, what is left for grants, what support is left and what there is in the account; the other figures are in **Budget**, folded. When the step is **The Secretary pays**, it lists what you have to transfer. The rest is in the **Record**, folded below, with the **Economy** tab. Use **Actions > Download the economy (Excel)** to download its economic report (summary, grants and payments, expenses, organisational support and SEPIE's transfers). The warnings and the Excel show each participant's name and grant, because you pay them. Every download is logged. A closed project is read-only, except for its organisational support expenses.
 
 ---
 

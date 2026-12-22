@@ -4,7 +4,7 @@ from .common import create_role_user
 from .test_erasmus_scoring import ErasmusScoringCase
 
 # Issue #1001: the Erasmus+ bar, by role (English names, the source language).
-TEAM_BAR = ['Pending', 'Calls', 'Mobilities', 'Projects', 'Quality', 'Configuration']
+TEAM_BAR = ['Home', 'Calls', 'Mobilities', 'Projects', 'Quality', 'Configuration']
 REMOVED = ('menu_erasmus_calls', 'menu_erasmus_applications', 'menu_erasmus_ranking', 'menu_erasmus_resolutions',
            'menu_erasmus_claims', 'menu_erasmus_offers', 'menu_erasmus_mobilities_to_validate')
 
@@ -56,7 +56,12 @@ class TestErasmusMenu(ErasmusScoringCase):
         self.assertEqual(pending.action.tag, 'ems.erasmus_pending')
         for user in (self.erasmus_user, self.hos_user, self.director_user, self.secretary_user, self.teacher_user,
                      self.admin_user):
-            self.assertEqual(self._bar(user)[0], 'Pending', user.login)
+            self.assertEqual(self._bar(user)[0], 'Home', user.login)
+
+    def test_home_is_inici_in_the_menu_and_the_tab(self):
+        """Issue #1056: a translation left from its earlier name won over the new one."""
+        for record in (self.env.ref('ems.menu_erasmus_pending'), self.env.ref('ems.action_erasmus_pending')):
+            self.assertEqual([record.with_context(lang=lang).name for lang in ('ca_ES', 'es_ES')], ['Inici', 'Inicio'])
 
     def test_calls_open_the_list_of_calls(self):
         """Its applications, ranking, resolutions, claims and offers are the call's buttons."""
@@ -67,14 +72,14 @@ class TestErasmusMenu(ErasmusScoringCase):
 
     def test_head_of_studies_reaches_through_the_call(self):
         """They used Applications, Ranking and Resolutions from the menu: now from the call."""
-        self.assertEqual(self._bar(self.hos_user)[:3], ['Pending', 'Calls', 'Mobilities'])
+        self.assertEqual(self._bar(self.hos_user)[:3], ['Home', 'Calls', 'Mobilities'])
         self.assertFalse({'Quality', 'Configuration', 'Payments'} & set(self._bar(self.hos_user)))
         arch = self.env['ems.erasmus.call'].with_user(self.hos_user).get_views([(False, 'form')])['views']['form']['arch']
         for button in ('action_view_applications', 'action_view_ranking', 'action_view_resolutions'):
             self.assertIn(f'name="{button}"', arch, button)
 
     def test_payments_only_for_the_secretariat(self):
-        self.assertEqual(self._bar(self.secretary_user), ['Pending', 'Projects', 'Payments'])
+        self.assertEqual(self._bar(self.secretary_user), ['Home', 'Projects', 'Payments'])
         self.assertEqual(self._bar(self.secretary_user, 'ems.menu_erasmus_section_finances'),
                          ['Grant payments', 'Services paid by the centre', 'Project expenses'])
         for user in (self.erasmus_user, self.director_user, self.hos_user):
@@ -87,7 +92,7 @@ class TestErasmusMenu(ErasmusScoringCase):
         self.assertFalse({'Quality', 'Configuration', 'Payments'} & set(bar))
 
     def test_my_participation_only_for_the_teachers(self):
-        self.assertEqual(self._bar(self.teacher_user), ['Pending', 'My participation'])
+        self.assertEqual(self._bar(self.teacher_user), ['Home', 'My participation'])
         self.assertEqual(self._bar(self.teacher_user, 'ems.menu_erasmus_section_mine'),
                          ['Staff calls', 'My applications', 'My mobilities'])
         self.assertNotIn('My participation', self._bar(self.erasmus_user))

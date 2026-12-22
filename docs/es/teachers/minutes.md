@@ -61,15 +61,24 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
      ausencia o una solicitud de ausencia a la hora de la reunión ya está ahí, con la nota «Tiene una
      ausencia» en **Sobre las ausencias** (nunca el motivo); si viene igualmente, volvedlo a mover a
      **Asistentes**.
-   - **Con el tag NFC:** indicad la **duración** y guardad el acta. El quiosco se ofrece una vez ha empezado
-     la reunión (véase «Hacer la reunión y redactar el acta», más abajo): entonces, en el bloque **Asistencia**, **Abrir el quiosco**
-     abre la pantalla donde cada persona pasa su tag; **Cerrar la asistencia** termina la
-     recogida y rellena las dos listas: quien ha pasado el tag ha asistido, el resto consta como ausente (quien tiene una ausencia, como justificado con la nota «Tiene una ausencia»).
+   - **Con el tag NFC:** indicad la **duración** y guardad el acta. Cuando empieza la reunión (véase «Hacer
+     la reunión y redactar el acta», más abajo), su asistencia se abre sola y la reunión aparece en la página de
+     reuniones del ordenador de la puerta. En el bloque **Asistencia**, **Abrir el quiosco**
+     abre la pantalla donde cada persona pasa su tag. Mientras escribís el acta, las dos listas se van
+     rellenando solas con cada tag que se pasa, en unos segundos y sin guardar ni volver a cargar la página:
+     quien lo ha pasado ha asistido, el resto falta (quien tiene una ausencia, como justificado con la nota
+     «Tiene una ausencia»). **Cerrar la asistencia** termina la recogida: quien no ha pasado el tag consta
+     como ausente.
      Si alguien se ha dejado el tag o no le ha funcionado, **Acciones → Corregir la asistencia** abre la
      sesión: si ya está cerrada, **Reabrir**, marcadlo a mano (presente, o justificado con la nota) y
      volved a cerrarla. Las listas del acta se actualizan solas. Se puede hacer hasta que el acta esté aprobada.
 
      ![Recuadro de la asistencia con el tag NFC, con el botón Abrir el quiosco](../../assets/teachers/actes-04-nfc.png)
+
+     El quiosco acepta tarjetas desde el inicio de la reunión. Si la gente llega antes, pasa la tarjeta en la página
+     de reuniones del ordenador de la entrada y elige **Ahora mismo** o cuántos minutos antes del inicio se abre; a la
+     vez quedas marcado como presente (véase «Página de reuniones» en
+     [Asistencia a reuniones con la tarjeta NFC](../secretary/meeting-attendance.md)).
 
    Si a la reunión viene alguien de fuera de EMS (la familia de un alumno, un profesor de otro instituto...),
    activad **Añadir personas externas** y añadidlo en la tabla que aparece: nombre, apellidos, correo y, si hace falta, la entidad o la relación.
@@ -82,7 +91,8 @@ veáis (la de una reunión a la que se os convocó, la de vuestro departamento) 
    (1) La lista de asistentes, ya rellenada con el departamento. (2) Las personas externas a EMS, con la casilla para enviarles la convocatoria.
 6. En la pestaña **Puntos a tratar**, añadid los temas propios de la reunión. El **orden del día** no se
    escribe: se forma solo debajo, con la aprobación del acta anterior (si la hay), el seguimiento de los
-   acuerdos (si quedan abiertos), vuestros puntos y los ruegos y preguntas.
+   acuerdos (si quedan abiertos), vuestros puntos y los ruegos y preguntas. Para cambiar el orden de los puntos,
+   arrastradlos por el icono de la mano que tienen a la izquierda.
 
    ![Pestaña Puntos a tratar con dos puntos y, debajo, el orden del día que se forma con ellos](../../assets/teachers/actes-05-punts.png)
    En la pestaña **Contenido**, rellenad cada sección que el tipo de acta pide.
@@ -149,7 +159,10 @@ rellenándolos a medida que avanza la reunión.
   no estaba previsto.
 - **Ruegos y preguntas:** otro cuadro de texto.
 - **Acuerdos:** cada acuerdo nuevo es una ficha, con el contenido a todo el ancho y, en la cabecera, la
-  fecha límite y los responsables (por defecto, el jefe de departamento y el de seminario). Un acuerdo que
+  fecha límite y los responsables (por defecto, el jefe de departamento y el de seminario). Si elegís un
+  cargo responsable que tienen varias personas (como *Tutor*), todas reciben la tarea, de todo el centro,
+  y EMS os dice cuántas son: para dársela solo al tutor del grupo, elegid a esa persona en las personas
+  responsables y dejad el cargo vacío. Un acuerdo que
   solo es una decisión, que nadie tiene que llevar a cabo, se puede cerrar ahí mismo: marcad **Hecho** y ya
   no se lleva a la reunión siguiente.
 

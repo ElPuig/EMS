@@ -211,11 +211,6 @@ class EmsErasmusSatisfaction(models.Model):
                            'comment': (comment or '').strip() or False, 'answer_date': fields.Datetime.now()})
         self._ems_done()
 
-    def action_open(self):
-        """The survey from the quality screen's list."""
-        self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form'}
-
     def action_mark_not_answered(self):
         """The coordinator closes the survey without an answer, as an exception, with the reason."""
         if not (self.env.user.has_group('ems.group_erasmus_coordinator')
@@ -297,7 +292,7 @@ class EmsErasmusMobility(models.Model):
     def action_open_satisfaction(self):
         """The Erasmus team opens the survey (the coordinator, to close it without an answer)."""
         self.ensure_one()
-        return self.satisfaction_ids[:1].action_open()
+        return self.satisfaction_ids[:1].get_formview_action()
 
     def _ems_check_satisfaction(self):
         """Closing needs the satisfaction survey answered, or closed without an answer by the

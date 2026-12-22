@@ -70,8 +70,9 @@ class EmsMeetingPresenceLine(models.Model):
         return result
 
     def _ems_sync_minutes(self):
-        """A correction made by hand (a tag left at home, a broken one) reaches the lists of the
-        minute the session belongs to at once, without waiting for it to be closed again."""
+        """A tag passed at the kiosk (issue #1059) or a correction made by hand (a tag left at home,
+        a broken one) reaches the lists of the minute the session belongs to at once, without
+        waiting for it to be closed."""
         self.presence_id.sudo().minute_ids._ems_sync_attendance()
 
     @api.model

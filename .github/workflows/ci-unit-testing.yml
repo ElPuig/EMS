@@ -231,6 +231,9 @@ jobs:
       - name: Check the OCA addons_path helper
         run: sudo /opt/modules/ems/scripts/testing/test_oca_repos.sh
 
+      - name: Check the odoo.conf security helper
+        run: sudo /opt/modules/ems/scripts/testing/test_odoo_conf.sh
+
       - name: Update external dependencies
         run: sudo /opt/modules/ems/update.sh
 

@@ -160,11 +160,6 @@ class EmsErasmusDiffusion(models.Model):
         return {'url': url, 'name': page['title'] or False, 'date': date and date.date(), 'channel': 'web',
                 'course_id': course.id}
 
-    def action_open(self):
-        """The action from the quality screen's list."""
-        self.ensure_one()
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form'}
-
 
 class EmsErasmusCall(models.Model):
     _inherit = 'ems.erasmus.call'

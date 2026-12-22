@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 
 from googleapiclient.errors import HttpError
 from lxml import etree
+from pytz import UTC
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 from odoo.tools.safe_eval import safe_eval
 
-from .common import course_monday, create_absence, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email
+from .common import course_monday, create_absence, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email, shift_ems_clock
 
 
 class TestQualityMinute(TransactionCase):
@@ -410,15 +411,41 @@ class TestQualityMinute(TransactionCase):
         self.assertEqual(presence.line_ids.employee_id.ids, minute.attendee_ids.ids)
         self.assertIn(self.employee.id, presence.line_ids.employee_id.ids)
 
-    def test_the_session_follows_the_minute_until_it_is_opened(self):
+    def test_the_session_follows_the_minute_until_it_is_closed(self):
         minute = self._nfc_minute()
         presence = minute.presence_id.sudo()
         minute.write({'start_datetime': datetime(2027, 1, 15, 9, 0), 'duration': 2})
-        self.assertEqual(presence.date, datetime(2027, 1, 15, 9, 0))
-        self.assertEqual(presence.duration, 2)
+        self.assertEqual((presence.date, presence.duration), (datetime(2027, 1, 15, 9, 0), 2))
         minute.attendance_mode = 'manual'
         self.assertFalse(presence.exists(), "a session nobody opened goes away with the choice that created it")
         self.assertFalse(minute.presence_id)
+        # Issue #1058: once the meeting has started, the session is open and still follows the minute.
+        minute.attendance_mode = 'nfc'
+        minute.action_start_meeting()
+        presence = minute.presence_id.sudo()
+        self.assertEqual(presence.state, 'open')
+        minute.write({'start_datetime': datetime(2027, 1, 15, 10, 0), 'duration': 1})
+        self.assertEqual((presence.date, presence.duration), (datetime(2027, 1, 15, 10, 0), 1))
+        minute.attendance_mode = 'manual'
+        self.assertFalse(presence.exists(), "nobody had registered: nothing is lost")
+        minute.attendance_mode = 'nfc'
+        presence = minute.presence_id.sudo()
+        self.assertEqual(presence.state, 'open', "chosen during the meeting, it opens at once")
+        presence.line_ids[:1].state = 'present'
+        minute.attendance_mode = 'manual'
+        self.assertTrue(presence.exists(), "a session where somebody registered is kept")
+
+    def test_the_started_meeting_shows_on_the_meetings_page(self):
+        """Issue #1058: starting the meeting publishes its kiosk, so whoever runs it finds it on the
+        meetings page with their tag; nobody has to open the kiosk from the minute first."""
+        now = shift_ems_clock(self, hour=12.0)
+        start = (now + timedelta(hours=1)).astimezone(UTC).replace(tzinfo=None)
+        minute = self._nfc_minute(start_datetime=start)
+        presence_model = self.env['ems.meeting.presence']
+        presence = minute.presence_id.sudo()
+        self.assertNotIn(presence, presence_model._ems_meetings_run_by(self.employee))
+        minute.action_start_meeting()
+        self.assertIn(presence, presence_model._ems_meetings_run_by(self.employee))
 
     def test_attendance_with_the_tag_needs_a_start(self):
         with self.assertRaises(UserError):
@@ -436,11 +463,18 @@ class TestQualityMinute(TransactionCase):
             with self.assertRaises(UserError):
                 refused()
         self.assertEqual(presence.state, 'draft')
+        # Issue #1058: starting the meeting opens the session, so it shows on the meetings page.
         minute.action_start_meeting()
         self.assertFalse(presence.waits_for_meeting)
-        minute.action_back_to_draft()  # nothing taken yet: still possible
+        self.assertEqual(presence.state, 'open')
+        minute.action_back_to_draft()  # nothing taken yet: still possible, and the session waits again
+        self.assertEqual(presence.state, 'draft')
         minute.action_start_meeting()
         minute.action_open_attendance_kiosk()
+        self.assertEqual(presence.state, 'open')
+        minute.action_back_to_draft()  # the kiosk was opened, but nobody passed a tag
+        minute.action_start_meeting()
+        presence.line_ids[:1].state = 'present'
         with self.assertRaises(UserError):
             minute.action_back_to_draft()
         self.assertEqual(minute.state, 'meeting')
@@ -506,14 +540,66 @@ class TestQualityMinute(TransactionCase):
 
     def test_closing_the_session_from_its_own_screen_fills_the_minute_too(self):
         minute = self._nfc_minute()
-        minute.action_start_meeting()
+        minute.action_start_meeting()  # opens the session (issue #1058)
         presence = minute.presence_id.sudo()
-        presence.action_open()
         presence.line_ids.filtered(lambda line: line.employee_id.id == self.employee.id).state = 'present'
         presence.action_close()
         self.assertEqual(minute.attendee_ids.ids, [self.employee.id])
 
-    # -- absences (issue #776) ------------------------------------------------------------
+    def test_every_tag_passed_reaches_the_minute_at_once(self):
+        """Issue #1059: the lists of a meeting being held follow the kiosk tag by tag, convened or
+        not, not only when the attendance is closed or corrected by hand."""
+        colleague_user = create_role_user(self, 'teacher', 'minute.colleague@example.com', name='Minute Colleague')
+        colleague = create_role_employee(self, colleague_user, department_id=self.department.id)
+        stranger_user = create_role_user(self, 'teacher', 'minute.stranger@example.com', name='Minute Stranger')
+        stranger = create_role_employee(self, stranger_user)
+        self.employee.barcode, stranger.barcode = 'TESTLIVE001', 'TESTLIVE002'
+        minute = self._nfc_minute()
+        minute.action_start_meeting()
+        presence = minute.presence_id.sudo()
+        self.assertEqual(presence.state, 'open')
+        with patch.object(fields.Datetime, 'now', return_value=presence.date + timedelta(minutes=5)):
+            self.assertEqual(presence._ems_register_scan('TESTLIVE001')['status'], 'ok')
+            self.assertEqual(minute.attendee_ids.ids, [self.employee.id])
+            self.assertIn(colleague.id, minute.absentee_ids.ids, "whoever has not passed their tag yet is missing")
+            self.assertEqual(presence._ems_register_scan('TESTLIVE002')['status'], 'not_convened')
+            self.assertEqual(set(minute.attendee_ids.ids), {self.employee.id, stranger.id})
+        self.assertEqual(presence.state, 'open', "the session is still taking tags")
+
+    def test_marking_the_convener_present_from_the_meetings_page_reaches_the_minute(self):
+        """The meetings page marks whoever runs the meeting present with their tag (issue #1058):
+        that counts as a tag passed too."""
+        colleague_user = create_role_user(self, 'teacher', 'minute.colleague@example.com', name='Minute Colleague')
+        colleague = create_role_employee(self, colleague_user, department_id=self.department.id)
+        self.employee.barcode = 'TESTLIVE003'
+        self.department.manager_id = self.employee
+        minute = self._nfc_minute()
+        minute.action_start_meeting()
+        presence = minute.presence_id.sudo()
+        with patch.object(fields.Datetime, 'now', return_value=presence.date + timedelta(minutes=5)):
+            result = self.env['ems.meeting.presence'].sudo()._ems_hub_start('TESTLIVE003', presence.id)
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(minute.attendee_ids.ids, [self.employee.id])
+        self.assertIn(colleague.id, minute.absentee_ids.ids)
+
+    def test_a_tag_passed_writes_the_absence_notes_in_the_centre_language(self):
+        """The kiosk is an anonymous page that may be in any language; the minute's notes are
+        stored text, in the centre's (issue #746), whoever's tag brings them up to date."""
+        if not self.env['res.lang']._lang_get('ca_ES'):
+            self.skipTest("needs Catalan installed")
+        colleague_user = create_role_user(self, 'teacher', 'minute.colleague@example.com', name='Minute Colleague')
+        colleague = create_role_employee(self, colleague_user, department_id=self.department.id)
+        self.employee.barcode = 'TESTLIVE004'
+        minute = self._nfc_minute()
+        minute.action_start_meeting()
+        presence = minute.presence_id.sudo()
+        presence.line_ids.filtered(lambda line: line.employee_id.id == colleague.id).state = 'justified'
+        self.env.company.ems_lang = 'ca_ES'
+        with patch.object(fields.Datetime, 'now', return_value=presence.date + timedelta(minutes=5)):
+            presence.with_context(lang='en_US')._ems_register_scan('TESTLIVE004')
+        self.assertEqual(minute.absence_notes, f'{colleague.name} (justificada)')
+
+    # -- absences (issue #776)------------------------------------------------------------
 
     def _on_leave_colleague(self, day, **absence):
         user = create_role_user(self, 'teacher', 'minute.on.leave@example.com', name='Minute On Leave')
@@ -584,6 +670,24 @@ class TestQualityMinute(TransactionCase):
         self.assertEqual([title for title, _items in third._ems_agenda_entries()],
                          [section('previous'), section('agreement_followup'), section('agenda'), section('requests')])
         self.assertFalse(third.agenda_ids, "nothing is added to the items to discuss: they would show twice")
+
+    def test_open_agreements_reach_the_agenda_whatever_the_type(self):
+        """A type without the follow-up section (the staff meeting's) still announces it when there
+        are open agreements, right after approving the previous minute; and not when there are none."""
+        section = lambda name: self.env.ref(f'__import__.minute_section_{name}').name
+        self.type.section_ids.filtered(lambda line: line.section_id.kind == 'agreement_followup').unlink()
+        self._minute()
+        second = self._minute()
+        self.assertEqual([title for title, _items in second._ems_agenda_entries()],
+                         [section('previous'), section('agenda'), section('requests')])
+        self.env['ems.quality.action'].create({
+            'name': 'Open agreement', 'type': 'agreement', 'course_id': self.course.id,
+            'department_id': self.department.id, 'minute_id': second.id,
+        })
+        third = self._minute()
+        self.assertEqual([title for title, _items in third._ems_agenda_entries()],
+                         [section('previous'), section('agreement_followup'), section('agenda'), section('requests')])
+        self.assertIn(section('agreement_followup'), third.agenda_html)
 
     def test_an_agreement_takes_the_scope_of_its_minute(self):
         """As the form saves it: only what its card shows, with the minute it belongs to."""

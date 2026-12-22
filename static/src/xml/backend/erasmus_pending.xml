@@ -107,10 +107,7 @@
                 </t>
             </Dropdown>
         </div>
-        <button t-if="hasMore('todo')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('todo')">
-            <t t-if="state.expanded.todo">See less <i class="fa fa-minus ms-1"/></t>
-            <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
-        </button>
+        <t t-call="ems.ErasmusPendingMore"><t t-set="queue" t-value="'todo'"/></t>
     </t>
 
     <t t-name="ems.ErasmusPendingWaiting">
@@ -134,8 +131,12 @@
             <!-- Somebody's scores: the row already names who (issue #1054). -->
             <div t-else="" class="o_ems_ep_row_side" t-att-class="{'o_ems_ep_late': item.late}" t-esc="formatDay(item.date)"/>
         </div>
-        <button t-if="hasMore('waiting')" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle('waiting')">
-            <t t-if="state.expanded.waiting">See less <i class="fa fa-minus ms-1"/></t>
+        <t t-call="ems.ErasmusPendingMore"><t t-set="queue" t-value="'waiting'"/></t>
+    </t>
+
+    <t t-name="ems.ErasmusPendingMore">
+        <button t-if="hasMore(queue)" type="button" class="btn btn-link o_ems_ep_toggle" t-on-click="() => this.toggle(queue)">
+            <t t-if="state.expanded[queue]">See less <i class="fa fa-minus ms-1"/></t>
             <t t-else="">See more <i class="fa fa-plus ms-1"/></t>
         </button>
     </t>

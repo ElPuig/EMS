@@ -282,6 +282,7 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         self.assertFalse(interview.activity_ids.ems_undated)
 
     def test_the_eu_survey_is_validated_by_its_own_deadline(self):
+        create_role_user(self, 'erasmus', 'zz_inici_second_member')  # One postpones, the others' tasks move.
         mobility, _second = self._accepted()
         tasks = self._survey_answered(mobility)
         self.assertTrue(tasks)
@@ -302,8 +303,8 @@ class TestErasmusIniciMobilities(ErasmusIniciMixin, ErasmusMobilityCase):
         by_hand.automated = False
         given = survey | claim
         given.write({'date_deadline': self._today() - timedelta(days=2), 'ems_undated': False})
-        path = file_path('ems/migrations/18.0.0.58.4/post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_migration_58_4', path)
+        path = file_path('ems/migrations/18.0.0.59.0/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_59_0', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)
         migration._leave_only_real_dates(self.env)

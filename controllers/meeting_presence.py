@@ -22,9 +22,9 @@ class EmsMeetingPresenceController(http.Controller):
         """The meetings page (issue #526): a fixed address the computers with a reader keep open.
         It reads tags as a kiosk does, and each one gets the list of meetings its owner can open
         today, a link to each kiosk. No token: the tag is the credential, which is enough for
-        pages that only register attendance."""
-        presences = request.env['ems.meeting.presence'].sudo().with_context(
-            lang=request.env.company.sudo().partner_id.lang or 'en_US')
+        pages that only register attendance. Nobody is logged in, so it speaks the centre language
+        (issue #746), not the one of the company's own contact."""
+        presences = request.env['res.company'].sudo()._ems_centre_env()['ems.meeting.presence']
         return request.render('ems.meeting_presence_hub', {
             'props': json.dumps({
                 'labels': presences._ems_hub_labels(),
@@ -35,6 +35,14 @@ class EmsMeetingPresenceController(http.Controller):
     @http.route('/ems/meetings/scan', type='json', auth='public', methods=['POST'])
     def meetings_scan(self, barcode=None):
         return request.env['ems.meeting.presence'].sudo()._ems_hub_scan(barcode)
+
+    @http.route('/ems/meetings/start', type='json', auth='public', methods=['POST'])
+    def meetings_start(self, barcode=None, presence_id=None, mode=None, minutes=None):
+        """Whoever runs a meeting picked it on the meetings page (issue #1058): when its kiosk opens,
+        and their own attendance. The tag is checked again on the server, as on every scan."""
+        if not isinstance(presence_id, int):
+            return {'status': 'forbidden'}
+        return request.env['ems.meeting.presence'].sudo()._ems_hub_start(barcode, presence_id, mode=mode, minutes=minutes)
 
     @http.route('/ems/presence/<string:token>', type='http', auth='public', methods=['GET'])
     def kiosk(self, token, back=None):
@@ -52,6 +60,7 @@ class EmsMeetingPresenceController(http.Controller):
                 'token': presence.access_token,
                 'name': presence.name,
                 'status': presence._ems_kiosk_status(),
+                'opensAt': presence._ems_opens_label(),
                 'windowLabel': presence._ems_window_label(),
                 'showCodeBox': presence._ems_show_code_box(),
                 'backUrl': '/ems/meetings' if back else '',
@@ -67,7 +76,11 @@ class EmsMeetingPresenceController(http.Controller):
         presence = self._get_presence(token)
         if not presence:
             return {'status': 'invalid'}
-        return {'status': presence._ems_kiosk_status(), **presence._ems_kiosk_progress()}
+        return {
+            'status': presence._ems_kiosk_status(),
+            'opens_at': presence._ems_opens_label(),
+            **presence._ems_kiosk_progress(),
+        }
 
     @http.route('/ems/presence/<string:token>/scan', type='json', auth='public', methods=['POST'])
     def scan(self, token, barcode=None):

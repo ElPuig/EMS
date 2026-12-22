@@ -319,7 +319,7 @@
                                 <field name="amount" sum="Total"/>
                                 <field name="state" widget="badge" decoration-warning="state == 'to_pay'" decoration-success="state == 'paid'"/>
                                 <field name="transfer_reference" optional="show"/>
-                                <button name="action_open" type="object" title="Open the payment" icon="fa-folder-open-o"/>
+                                <button name="get_formview_action" type="object" title="Open the payment" icon="fa-folder-open-o"/>
                             </list>
                         </field>
                         <!-- Issue #784 (10.7): the economic documents are in the Documentation tab

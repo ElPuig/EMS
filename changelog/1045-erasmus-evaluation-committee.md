@@ -26,7 +26,7 @@
 ## Erasmus+ steps that remind (issue #1045):
 
 - `reminder` and `link` keys in the steps mixin: a pending reminder takes the path's card only while the current step waits for somebody else, and has its own row in "Home".
-- Migration `18.0.0.58.5`: drops the old translations of the renamed labels.
+- Migration `18.0.0.59.1`: drops the old translations of the renamed labels.
 
 # Related with
 

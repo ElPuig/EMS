@@ -68,20 +68,48 @@
         <div class="o_ems_presence_hub">
             <h1 class="o_ems_presence_hub_title" t-esc="labels.title"/>
 
-            <div t-if="state.status === 'ok'" class="o_ems_presence_hub_result">
+            <div t-if="state.asking" class="o_ems_presence_hub_ask">
+                <p class="o_ems_presence_hub_who"><strong t-esc="state.employeeName"/></p>
+                <div class="o_ems_presence_hub_ask_meeting">
+                    <span class="o_ems_presence_hub_name" t-esc="state.asking.name"/>
+                    <span class="o_ems_presence_hub_details">
+                        <span t-esc="state.asking.window"/>
+                        <span t-if="state.asking.room" t-esc="state.asking.room"/>
+                    </span>
+                </div>
+                <p class="o_ems_presence_hub_question" t-esc="askText"/>
+                <div class="o_ems_presence_hub_choices">
+                    <button type="button" class="btn btn-primary btn-lg o_ems_presence_hub_now" t-on-click="startNow"
+                            t-esc="labels.now"/>
+                    <form class="o_ems_presence_hub_lead" t-on-submit="confirmLead">
+                        <div class="o_ems_presence_hub_lead_row">
+                            <input type="number" class="form-control form-control-lg o_ems_presence_hub_minutes"
+                                   min="1" t-att-max="state.asking.max_lead_minutes" step="1"
+                                   t-model.number="state.minutes" t-on-input="onMinutesInput"/>
+                            <span t-esc="labels.minutes_before"/>
+                        </div>
+                        <p t-attf-class="o_ems_presence_hub_preview {{ minutesValid ? '' : 'text-danger' }}" t-esc="preview"/>
+                        <button type="submit" class="btn btn-primary btn-lg o_ems_presence_hub_confirm"
+                                t-att-disabled="!minutesValid" t-esc="labels.confirm"/>
+                    </form>
+                </div>
+                <button type="button" class="btn btn-link o_ems_presence_hub_cancel" t-on-click="cancel" t-esc="labels.cancel"/>
+            </div>
+            <div t-elif="state.status === 'ok'" class="o_ems_presence_hub_result">
                 <p class="o_ems_presence_hub_who">
                     <strong t-esc="state.employeeName"/> - <span t-esc="labels.choose"/>
                 </p>
                 <div class="o_ems_presence_hub_list">
-                    <a t-foreach="state.meetings" t-as="meeting" t-key="meeting.id" t-att-href="meeting.url"
-                       t-attf-class="o_ems_presence_hub_meeting o_ems_presence_hub_{{ meeting.status }}">
+                    <button type="button" t-foreach="state.meetings" t-as="meeting" t-key="meeting.id"
+                            t-on-click="() => this.choose(meeting)"
+                            t-attf-class="o_ems_presence_hub_meeting o_ems_presence_hub_{{ meeting.status }}">
                         <span class="o_ems_presence_hub_name" t-esc="meeting.name"/>
                         <span class="o_ems_presence_hub_details">
                             <span t-esc="meeting.window"/>
                             <span t-if="meeting.room" t-esc="meeting.room"/>
                         </span>
                         <span class="o_ems_presence_hub_status" t-esc="labels[meeting.status]"/>
-                    </a>
+                    </button>
                 </div>
             </div>
             <div t-elif="state.status" class="o_ems_presence_hub_message">

@@ -96,6 +96,7 @@ ACCESS_MATRIX = {
     'ems.certificate.value': {'teacher': 'rw', 'vet_coordinator': 'rw', 'secretary': 'rw', 'director': 'rw', 'academic_admin': 'rwcu'},
     'ems.certificate.document': {'teacher': 'rwcu', 'vet_coordinator': 'rwcu', 'secretary': 'rwcu', 'director': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.certificate.wizard': {'teacher': 'rwc', 'vet_coordinator': 'rwc', 'secretary': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.db_backup': {},
     'ems.course': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r', 'quality': 'r'},
     # Issue #726: who decides a proposal dismisses it; whether they may is checked on confirming
     # (ems.ex_officio_withdrawal._ems_check_can_decide_proposal).

@@ -20,6 +20,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Idioma del centre](centre-language.md) — L'idioma en què EMS escriu pel seu compte i que reben els usuaris nous.
 - [Carpeta de les actes a Drive](minutes-drive.md) — Guardar una còpia del PDF de cada acta en una carpeta d'una unitat compartida.
 - [Carpeta de còpies de seguretat a Drive](backup-drive.md) — Pujar la còpia de seguretat de cada desplegament a una carpeta d'una unitat compartida.
+- [Còpies de seguretat de la base de dades](backups.md) — Fer una còpia xifrada des de Configuració, a Drive, a una descàrrega o a totes dues.
 - [Compressió dels fitxers pujats](uploaded-files-compression.md) — Els PDF i les imatges es fan més lleugers automàticament després de pujar-los.
 - [Aparença dels correus de l'EMS](email-appearance.md) — Com són els correus que envia l'EMS i on se'n canvien els colors.
 - [Grups de treball](workgroups.md) — Agrupacions lliures d'empleats (equips de projecte, comissions).

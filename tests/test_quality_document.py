@@ -3,6 +3,8 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
+from .common import create_role_user
+
 
 class TestQualityDocument(TransactionCase):
 
@@ -78,3 +80,18 @@ class TestQualityDocument(TransactionCase):
         with self.assertRaises(UserError):
             Document.action_open_process_map()
 
+    def test_every_internal_user_opens_the_process_map(self):
+        """Issue #1062: the menu's server action asked for write access on the documents."""
+        self.env['ems.quality.document'].search([('is_process_map', '=', True)]).is_process_map = False
+        current = self._document(name='Process map', is_process_map=True)
+        teacher = create_role_user(self, 'teacher', 'zz_map_teacher')
+        action = self.env.ref('ems.action_quality_process_map_open').with_user(teacher).run()
+        self.assertEqual(action['res_id'], current.id)
+
+    def test_quality_administration_reads_the_posts_of_the_minute_types(self):
+        """Issue #1062: Meetings > Configuration > Minute types shows them."""
+        user = create_role_user(self, 'quality_admin', 'zz_minute_types_quality')
+        minute_types = self.env['ems.minute.type'].with_user(user).search([])
+        minute_types.mapped('approver_role_id.display_name')
+        minute_types.mapped('starter_role_ids.display_name')
+        self.assertTrue(self.env['ems.role'].with_user(user).has_access('read'))

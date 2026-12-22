@@ -1,0 +1,127 @@
+[Català](../../ca/quality/records.md) | [Castellano](records.md) | [English](../../en/quality/records.md)
+
+---
+
+# Registros: riesgos, no conformidades y mejoras
+
+**Calidad → Registros** recoge los registros del sistema de calidad: **riesgos**, **no conformidades**,
+**oportunidades de mejora**, **observaciones** y **planificación de cambios**. Todos comparten el mismo
+formulario: de un tipo a otro solo cambia cómo se valora.
+
+La coordinación de calidad, la comisión de calidad, la dirección y el administrador los ven y gestionan
+todos.
+
+---
+
+## Cómo se abre la pantalla
+
+Con el filtro **Abierta** aplicado (todos los registros que no están cerrados). Otros filtros útiles:
+
+- Por tipo: **Riesgos**, **No conformidades**, **Oportunidades de mejora**, **Observaciones**,
+  **Planificación de cambios**.
+- **Por analizar**: los registros todavía en estado *Nuevo*, como las propuestas que envía el profesorado
+  (ver [Mis propuestas](../teachers/quality-proposals.md)).
+- **Curso actual**, y agrupar por tipo, proceso, estado, valoración o curso.
+
+![Lista de registros con el filtro Abierta](../../assets/quality/registres-01-llistat.png)
+
+## Crear un registro
+
+1. **Nuevo**.
+2. Elegid el **tipo**.
+3. Rellenad la **fecha de entrada**, el **proceso** al que se refiere, su **origen** (dónde se ha
+   detectado: una auditoría, una queja, una encuesta...) y **qué se ha detectado**.
+4. Valoradlo en el bloque **Valoración** (ver más abajo).
+5. Si deriva de otro registro (por ejemplo, una planificación de cambios que nace de una observación),
+   elegidlo en **Deriva de**.
+6. Guardad. El **código** se asigna automáticamente: `NC-<curso>-<número>` para las no conformidades,
+   `RISC-<curso>-<número>` para los riesgos y `OM-<curso>-<número>` para las oportunidades de mejora, las
+   observaciones y la planificación de cambios.
+
+![Formulario de un registro: tipo, valoración y la pestaña de análisis y acciones](../../assets/quality/registres-02-formulari.png)
+
+## Valoración
+
+| Tipo | Qué rellenáis | Total | Baja / Media / Alta |
+|---|---|---|---|
+| Riesgo | Impacto sobre el sistema y probabilidad, del 1 al 5 | Impacto × probabilidad | hasta 8 / hasta 15 / más |
+| Oportunidad de mejora, observación, planificación de cambios | Impacto sobre el sistema y evaluación de la oportunidad, del 0 al 10 | Impacto × oportunidad | menos de 30 / menos de 70 / el resto |
+| No conformidad | Impacto sobre el sistema, del 0 al 10 | El impacto | menos de 5 / menos de 8 / el resto |
+
+Un valor fuera de su escala no se puede guardar.
+
+## Análisis y acciones
+
+En la pestaña **Análisis y acciones**:
+
+1. **Fecha de la propuesta**: cuándo se propusieron las acciones.
+2. En una no conformidad, **Análisis de la causa raíz**: por qué ha ocurrido.
+3. Añadid las **acciones** del plan, una por fila: su tipo (reparadora, correctiva, preventiva, de mejora o
+   planificación de cambios), qué hay que hacer, quién responde de ella y la fecha límite.
+
+Pueden responder de una acción un **cargo responsable**, uno o más **grupos de trabajo responsables** (como
+el *Equip directiu*: todos sus miembros, también quien se incorpore más adelante) y **personas
+responsables**, en cualquier combinación. Cada uno recibe la tarea de llevarla a cabo en su
+[resumen diario](../teachers/daily-summary.md) mientras el registro está abierto.
+
+En la pestaña **Valoración de la eficacia**, escribid cuándo se considerará terminado y cómo se medirá su
+eficacia.
+
+## El estado sale de la evolución
+
+El estado de un registro no se elige de un desplegable:
+
+| Situación | Estado |
+|---|---|
+| Todavía sin acciones | Nuevo (pendiente) |
+| Con acciones, sin ninguna entrada de evolución | Analizado (planificación) |
+| Con evolución | El estado de la última entrada |
+
+Para hacerlo avanzar, añadid una entrada en la pestaña **Evolución**: la fecha, el estado en que deja el
+registro y qué ha pasado. Sus acciones toman el estado del registro: cuando se cierra el registro, las
+tareas de las personas responsables se marcan como hechas.
+
+Las personas responsables de sus acciones también pueden leer el registro y añadirle entradas de
+evolución, desde la propia acción con **Acciones → Añadir seguimiento** (en **Calidad → Acciones y
+acuerdos**, o desde su tarea).
+
+## Documentos y enlaces
+
+En la pestaña **Documentos y enlaces**:
+
+- Los **documentos controlados** y las **actas** de EMS con las que tiene relación.
+- Los **indicadores que la provocan**.
+- **Documentos y enlaces**: otros documentos, pegando un enlace, o un título con su enlace.
+
+## Importar registros
+
+Para traer a EMS registros de otro sitio (por ejemplo, los registros llevados hasta ahora en hojas de
+cálculo), con sus acciones y su evolución:
+
+1. En **Calidad → Registros**, haced clic en **Importar registros**.
+2. **Descargad la plantilla** y rellenadla. Tiene una pestaña con instrucciones, una para los registros, una
+   para sus acciones y una para su evolución, enlazadas por la referencia del registro. El tipo, el
+   proceso, el origen, el tipo de acción, el cargo responsable y el estado se eligen de listas
+   desplegables, que llevan lo que tiene EMS en ese momento.
+3. Subid la plantilla rellenada en **Plantilla rellenada** y haced clic en **Comprobar**. EMS muestra
+   cuántos registros, acciones y entradas de evolución creará y, si los hay, todos los errores con su
+   pestaña y fila. Todavía no se escribe nada.
+4. Si hay errores, corregidlos en la hoja de cálculo, haced clic en **Subir otro archivo** y volved a
+   comprobarlo.
+5. Sin errores, haced clic en **Importar** y confirmad.
+
+![Importar registros: el resumen después de comprobar la plantilla](../../assets/quality/registres-03-importacio.png)
+
+Al importar:
+
+- Cada registro conserva sus textos, fechas, personas responsables y evolución tal como están en la
+  plantilla. El curso sale de la fecha de entrada.
+- Las personas responsables de las acciones todavía abiertas reciben su tarea, pero nadie recibe ningún
+  aviso.
+- Un registro cuya referencia ya se había importado se deja como está, de modo que el mismo archivo se
+  puede volver a subir después de añadirle filas.
+
+## Orígenes
+
+**Calidad → Orígenes** es la lista de los lugares donde se puede detectar un registro. La coordinación de
+calidad puede añadir nuevos o archivar los que ya no se usan.

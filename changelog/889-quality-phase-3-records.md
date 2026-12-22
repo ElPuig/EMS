@@ -5,11 +5,12 @@
 - New model `ems.quality.issue`, one model for the centre's four registries with a `type` (`risk`, `nc`, `om`, `obs`, `change`), under Quality > Records (list, form, facets per type, Open by default whatever the course).
 - Rating computed as each registry does: risks impact 1-5 x probability 1-5 (low up to 8, medium up to 15); improvements, observations and change plans impact 0-10 x opportunity 0-10 (low below 30, medium below 70); nonconformities by impact (low below 5, medium below 8). Scales enforced by a constraint.
 - Codes per registry and course: `RISC-2026-27-001`, `NC-…`, `OM-…` (improvements, observations and change plans share the 08.02 registry's counter).
+- A record's actions are numbered within it (`NC-2026-27-007/1`, `/2`…), never from the centre's agreements counter, which keeps no gaps (found taking the manual's screenshots: they were taking `ACORD-CEN-…` numbers).
 - State as in the registries: New until it has actions, Analysed once it has actions and no evolution entry, then the state of its latest evolution entry. The evolution belongs to the record (`ems.quality.followup.issue_id`); its actions (the repair and corrective action of a nonconformity, the action of an improvement or risk) are its plan, have no follow-up of their own and take the record's state, so their responsible people keep the "Carry out the agreement" task until the record closes. A follow-up aimed at such an action is written on the record, server-side too.
 - Origin catalogue `ems.quality.origin`, seeded in Catalan in `data/custom/quality/ems.quality.origin.csv` (12 origins, Proveïdors added), kept by quality coordination under Quality > Origins.
 - Documents and links: an HTML field (where the old registries' links will be imported as they are) plus direct links to controlled documents and to minutes.
 - Meetings > My proposals: any member of staff proposes an improvement or reports an observation in a short form (Department and Seminar Chiefs may also open a nonconformity), edits it while it is New and then follows its actions and evolution.
-- Access: quality coordination, the committee, the Director and the administrator manage every record; the staff read their own proposals and the records whose actions they answer for, whose responsible people write the evolution. Only quality managers plan a record's actions (checked server-side). Risks reach nobody else.
+- Access: quality coordination, the committee, the Director and the administrator manage every record; the staff read their own proposals and the records whose actions they answer for, whose responsible people write the evolution. Only quality managers plan a record's actions (checked server-side), the Director included through a rule of its own. Only they have the Quality > Records menu: the staff reach a record from their action, their task or My proposals. A record's actions hang off no scope (not even the centre's, which the whole staff reads), so risks and their actions reach nobody else.
 
 ## A workgroup can answer for an agreement or action:
 
@@ -19,6 +20,7 @@
 ## Importing quality records from a template:
 
 - Wizard *Import records*, a button in the header of Quality > Records (quality coordination only), like the grade spreadsheet: it gives out an EMS template (Records, Actions and Evolution sheets, drop-down lists of types, processes, origins, posts and states, plus the workgroups and controlled documents), checks the filled file listing every error with its sheet and row before anything is written, and then imports records with their actions and evolution.
+- A post is found by its other spellings word by word: *Director/a de departament* is also *Director de departament* and *Directora de departament*.
 - Quiet and idempotent: open actions give their task but nobody gets a notice; a record whose reference is already in EMS is left untouched, so a file can be uploaded again.
 - EMS knows no centre's own format: bringing in existing registries is a migration of each centre, which fills the template. Rehearsed on this dev database with the centre's three registries converted by a script outside the module: 253 records, 280 actions and 558 evolution entries, checked in 0.5 s and imported in 2.5 s.
 - Quality coordination may now read posts and workgroups (needed to choose a responsible when it holds no teaching role).
@@ -28,3 +30,9 @@
 ## Meetings > Agreements lists meeting agreements only:
 
 - The actions of the quality records are reached from their record, from Quality > Actions and agreements and from their task.
+
+# Internal changes
+
+## Shared spreadsheet cell helper:
+
+- `models/shared/spreadsheet.py`'s `cell_text()` reads a spreadsheet cell as text (a whole number without `.0`), now used by the quality import and by the three grade importers, which each had their own copy.

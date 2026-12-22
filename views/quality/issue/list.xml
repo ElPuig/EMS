@@ -5,7 +5,7 @@
             <field name="name">ems.quality.issue.list</field>
             <field name="model">ems.quality.issue</field>
             <field name="arch" type="xml">
-                <list class="o_ems_long_code_list" decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
+                <list decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
                     <!-- Always shown: an action bound to the list only appears once rows are selected, and
                          importing has nothing to do with a selection. -->
                     <header>

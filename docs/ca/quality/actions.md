@@ -20,6 +20,9 @@ les de cursos anteriors.
 Altres filtres útils: **Vençudes** (passades de termini i encara obertes), i per tipus: acords de
 reunió, accions de millora, o correctives i preventives.
 
+Aquesta pantalla també mostra les accions dels [registres de qualitat](records.md). **Reunions → Acords**
+només mostra els acords presos en reunions.
+
 ![Llista d'accions i acords amb les facetes Oberta i Curs actual](../../assets/quality/acords-01-llistat.png)
 
 ## Qui veu i qui modifica un acord
@@ -71,6 +74,8 @@ reben res de tot això.
    manera que un càrrec que tenen diverses persones (com *Tutor*) els arriba a totes, de tot el centre:
    quan en trieu un, EMS us diu quantes persones són. Si només l'han de dur a terme algunes, deixeu el
    càrrec buit i trieu-les a **Persones responsables**.
+   També podeu triar un o més **grups de treball responsables** (com ara l'*Equip directiu*): tots els
+   seus membres reben la tasca, també qui s'incorpori més endavant al grup de treball.
 5. Indiqueu l'**àmbit**: departament, grup de treball, grup, o *De centre* per als acords de claustre.
    L'àmbit és el que numera el codi.
 6. El **termini**: poseu-hi una data si la teniu. Si l'acord deia "quan es faci la reunió final de curs",
@@ -106,6 +111,16 @@ canviat, que és exactament el que us demanaran en una auditoria.
 ![Diàleg Afegeix seguiment amb la data, l'estat i què ha passat](../../assets/quality/acords-04-afegeix-seguiment.png)
 
 Una persona responsable afegeix el seguiment amb **Afegeix seguiment**, sense poder canviar el que es va acordar.
+
+## Accions d'un registre de qualitat
+
+Les accions d'un [registre de qualitat](records.md) (una no conformitat, una millora, un risc...) es creen
+des del registre, a la pestanya **Anàlisi i accions**. No tenen seguiment propi: segueixen el seu registre.
+
+- El seu estat és el del registre.
+- **Accions → Afegeix seguiment** en una d'elles afegeix una entrada a l'evolució del registre.
+- Les persones responsables mantenen la tasca mentre el registre està obert, i es marca com a feta quan es
+  tanca el registre.
 
 ## Tancar un acord
 

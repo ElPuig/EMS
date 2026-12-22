@@ -287,7 +287,7 @@ the minute, but does not make you an attendee.
 ## My agreements
 
 **Meetings → Agreements** opens on the **open** agreements where you are a **responsible person** (by your
-name or by the post you hold) or a **person involved**: the facets *Mine*, *Where I am involved* and *Open*.
+name, by the post you hold or by a workgroup you belong to) or a **person involved**: the facets *Mine*, *Where I am involved* and *Open*.
 You can remove *Mine* and *Where I am involved* separately to see only part of them, or *Open* to see
 the closed ones too.
 

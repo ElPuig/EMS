@@ -20,6 +20,9 @@ items, or earlier years.
 Other useful facets: **Overdue** (past their deadline and still open), and by type: meeting agreements,
 improvement actions, or corrective and preventive ones.
 
+This screen also shows the actions of the [quality records](records.md). **Meetings → Agreements** shows only
+the agreements taken in meetings.
+
 ![List of actions and agreements with the facets Open and Current course](../../assets/quality/acords-01-llistat.png)
 
 ## Who sees and who changes an agreement
@@ -70,6 +73,8 @@ the chain of command get none of this.
    by several people (such as *Tutor*) reaches them all, across the whole centre: when you choose one,
    EMS tells you how many people that is. If only some of them have to carry it out, leave the post
    empty and choose them in **Responsible people**.
+   You can also choose one or more **responsible workgroups** (such as *Equip directiu*): all their
+   members get the task, including whoever joins the workgroup later.
 5. Set the **scope**: department, workgroup, group, or *Centre-wide* for staff-meeting agreements. The
    scope is what the code is numbered against.
 6. The **deadline**: put a date if you have one. If the agreement said "by the final meeting of the
@@ -104,6 +109,16 @@ be written down, which is exactly what an audit asks for.
 ![Add follow-up dialog with the date, the state and what happened](../../assets/quality/acords-04-afegeix-seguiment.png)
 
 A responsible person adds the follow-up with **Add follow-up**, without being able to change what was agreed.
+
+## Actions of a quality record
+
+The actions of a [quality record](records.md) (a nonconformity, an improvement, a risk...) are created from the
+record, in its **Analysis and actions** tab. They have no follow-up of their own: they follow their record.
+
+- Their state is the record's state.
+- **Actions → Add follow-up** on one of them adds an entry to the record's evolution.
+- The responsible people keep their task while the record is open, and it is marked as done when the record
+  is closed.
 
 ## Closing an agreement
 

@@ -1,0 +1,124 @@
+[Català](../../ca/quality/records.md) | [Castellano](../../es/quality/records.md) | [English](records.md)
+
+---
+
+# Records: risks, nonconformities and improvements
+
+**Quality → Records** holds the records of the quality system: **risks**, **nonconformities**,
+**improvement opportunities**, **observations** and **change plans**. They all share one form: what changes
+from one type to another is how it is rated.
+
+Quality coordination, the quality committee, the Director and the administrator see and manage all of
+them.
+
+---
+
+## How the screen opens
+
+With the **Open** facet applied (every record that is not closed). Other useful facets:
+
+- By type: **Risks**, **Nonconformities**, **Improvement opportunities**, **Observations**, **Change
+  plans**.
+- **To analyse**: the records still *New*, such as the proposals teachers send (see
+  [My proposals](../teachers/quality-proposals.md)).
+- **Current course**, and grouping by type, process, state, rating or course.
+
+![List of records with the Open facet](../../assets/quality/registres-01-llistat.png)
+
+## Creating a record
+
+1. **New**.
+2. Choose the **type**.
+3. Fill in the **entry date**, the **process** it concerns, its **origin** (where it was detected: an
+   audit, a complaint, a survey...) and **what was detected**.
+4. Rate it in the **Rating** block (see below).
+5. If it derives from another record (for instance, a change plan born of an observation), choose it in
+   **Derives from**.
+6. Save. The **code** is issued automatically: `NC-<course>-<number>` for nonconformities,
+   `RISC-<course>-<number>` for risks and `OM-<course>-<number>` for improvement opportunities,
+   observations and change plans.
+
+![Form of a record: type, rating and the analysis and actions tab](../../assets/quality/registres-02-formulari.png)
+
+## Rating
+
+| Type | You fill in | Total | Low / Medium / High |
+|---|---|---|---|
+| Risk | Impact on the system and probability, from 1 to 5 | Impact × probability | up to 8 / up to 15 / above |
+| Improvement opportunity, observation, change plan | Impact on the system and opportunity assessment, from 0 to 10 | Impact × opportunity | below 30 / below 70 / the rest |
+| Nonconformity | Impact on the system, from 0 to 10 | The impact | below 5 / below 8 / the rest |
+
+A value outside its scale is refused when saving.
+
+## Analysis and actions
+
+In the **Analysis and actions** tab:
+
+1. **Date of the proposal**: when the actions were proposed.
+2. For a nonconformity, **Root cause analysis**: why it happened.
+3. Add the **actions** of the plan, one row each: its type (repair, corrective, preventive, improvement or
+   change plan), what is to be done, who answers for it and the deadline.
+
+Who answers for an action can be a **responsible post**, one or more **responsible workgroups** (such as the
+*Equip directiu* (management team): all its members, including whoever joins later) and **responsible people**, in any
+combination. Each of them gets the task of carrying it out in their
+[daily summary](../teachers/daily-summary.md) while the record is open.
+
+In the **Assessment of efficacy** tab, write when it will be considered finished and how its efficacy will be
+measured.
+
+## The state comes from the evolution
+
+A record's state is not picked from a dropdown:
+
+| Situation | State |
+|---|---|
+| No actions yet | New (pending) |
+| With actions, no evolution entry | Analysed (planning) |
+| With evolution | The state of the latest entry |
+
+To move it forward, add an entry in the **Evolution** tab: the date, the state it leaves the record in and
+what happened. Its actions take the record's state: when the record is closed, the responsible people's
+tasks are marked as done.
+
+The responsible people of its actions can read the record and add evolution entries too, from the action
+itself with **Actions → Add follow-up** (in **Quality → Actions and agreements**, or from their task).
+
+## Documents and links
+
+In the **Documents and links** tab:
+
+- **Controlled documents** and **minutes** of EMS it relates to.
+- **Indicators that trigger it**.
+- **Documents and links**: other documents, pasting a link, or a title with its link.
+
+## Importing records
+
+To bring records from elsewhere into EMS (for instance, the registries kept up to now in spreadsheets), with
+their actions and their evolution:
+
+1. In **Quality → Records**, click **Import records**.
+2. **Download the template** and fill it in. It has a sheet with instructions, one for the records, one for
+   their actions and one for their evolution, linked by the record's reference. The type, process, origin,
+   action type, responsible post and state are chosen from drop-down lists, which carry what EMS has at that
+   moment.
+3. Upload the filled template in **Filled template** and click **Check**. EMS shows how many records,
+   actions and evolution entries it will create and, if there is any, every error with its sheet and row.
+   Nothing is written yet.
+4. If there are errors, correct them in the spreadsheet, click **Upload another file** and check it again.
+5. With no errors, click **Import** and confirm.
+
+![Import records: the summary after checking the template](../../assets/quality/registres-03-importacio.png)
+
+When importing:
+
+- Each record keeps its texts, dates, responsible people and evolution as they are in the template. Its
+  course follows the entry date.
+- The responsible people of the actions still open get their task, but nobody gets a notice.
+- A record whose reference was already imported is left as it is, so the same file can be uploaded again
+  after adding rows to it.
+
+## Origins
+
+**Quality → Origins** is the list of places where a record can be detected. Quality coordination can add
+new ones or archive those no longer used.

@@ -1,0 +1,126 @@
+[Català](records.md) | [Castellano](../../es/quality/records.md) | [English](../../en/quality/records.md)
+
+---
+
+# Registres: riscos, no conformitats i millores
+
+**Qualitat → Registres** recull els registres del sistema de qualitat: **riscos**, **no conformitats**,
+**oportunitats de millora**, **observacions** i **planificació de canvis**. Tots comparteixen el mateix
+formulari: d'un tipus a un altre només canvia com es valora.
+
+La coordinació de qualitat, la comissió de qualitat, la direcció i l'administrador els veuen i gestionen
+tots.
+
+---
+
+## Com s'obre la pantalla
+
+Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altres filtres útils:
+
+- Per tipus: **Riscos**, **No conformitats**, **Oportunitats de millora**, **Observacions**,
+  **Planificació de canvis**.
+- **Per analitzar**: els registres encara en estat *Nou*, com ara les propostes que envia el professorat
+  (vegeu [Les meves propostes](../teachers/quality-proposals.md)).
+- **Curs actual**, i agrupar per tipus, procés, estat, valoració o curs.
+
+![Llista de registres amb el filtre Oberta](../../assets/quality/registres-01-llistat.png)
+
+## Crear un registre
+
+1. **Nou**.
+2. Trieu el **tipus**.
+3. Ompliu la **data d'entrada**, el **procés** al qual fa referència, l'**origen** (on s'ha detectat: una
+   auditoria, una queixa, una enquesta...) i **què s'ha detectat**.
+4. Valoreu-lo al bloc **Valoració** (vegeu més avall).
+5. Si deriva d'un altre registre (per exemple, una planificació de canvis que neix d'una observació),
+   trieu-lo a **Deriva de**.
+6. Deseu. El **codi** s'assigna automàticament: `NC-<curs>-<número>` per a les no conformitats,
+   `RISC-<curs>-<número>` per als riscos i `OM-<curs>-<número>` per a les oportunitats de millora, les
+   observacions i la planificació de canvis.
+
+![Formulari d'un registre: tipus, valoració i la pestanya d'anàlisi i accions](../../assets/quality/registres-02-formulari.png)
+
+## Valoració
+
+| Tipus | Què ompliu | Total | Baixa / Mitjana / Alta |
+|---|---|---|---|
+| Risc | Impacte sobre el sistema i probabilitat, de l'1 al 5 | Impacte × probabilitat | fins a 8 / fins a 15 / més |
+| Oportunitat de millora, observació, planificació de canvis | Impacte sobre el sistema i avaluació de l'oportunitat, del 0 al 10 | Impacte × oportunitat | menys de 30 / menys de 70 / la resta |
+| No conformitat | Impacte sobre el sistema, del 0 al 10 | L'impacte | menys de 5 / menys de 8 / la resta |
+
+Un valor fora de la seva escala no es pot desar.
+
+## Anàlisi i accions
+
+A la pestanya **Anàlisi i accions**:
+
+1. **Data de la proposta**: quan es van proposar les accions.
+2. En una no conformitat, **Anàlisi de la causa arrel**: per què ha passat.
+3. Afegiu les **accions** del pla, una per fila: el tipus (reparadora, correctiva, preventiva, de millora o
+   planificació de canvis), què s'ha de fer, qui en respon i la data límit.
+
+Poden respondre d'una acció un **càrrec responsable**, un o més **grups de treball responsables** (com ara
+l'*Equip directiu*: tots els seus membres, també qui s'hi incorpori més endavant) i **persones
+responsables**, en qualsevol combinació. Cadascun rep la tasca de dur-la a terme al seu
+[resum diari](../teachers/daily-summary.md) mentre el registre està obert.
+
+A la pestanya **Valoració de l'eficàcia**, escriviu quan es considerarà acabat i com se'n mesurarà
+l'eficàcia.
+
+## L'estat surt de l'evolució
+
+L'estat d'un registre no es tria d'un desplegable:
+
+| Situació | Estat |
+|---|---|
+| Encara sense accions | Nou (pendent) |
+| Amb accions, sense cap entrada d'evolució | Analitzat (planificació) |
+| Amb evolució | L'estat de la darrera entrada |
+
+Per fer-lo avançar, afegiu una entrada a la pestanya **Evolució**: la data, l'estat en què deixa el
+registre i què ha passat. Les seves accions prenen l'estat del registre: quan es tanca el registre, les
+tasques de les persones responsables es marquen com a fetes.
+
+Les persones responsables de les seves accions també poden llegir el registre i afegir-hi entrades
+d'evolució, des de la mateixa acció amb **Accions → Afegeix seguiment** (a **Qualitat → Accions i acords**, o
+des de la seva tasca).
+
+## Documents i enllaços
+
+A la pestanya **Documents i enllaços**:
+
+- Els **documents controlats** i les **actes** de l'EMS amb què té relació.
+- Els **indicadors que la provoquen**.
+- **Documents i enllaços**: altres documents, enganxant-hi un enllaç, o un títol amb el seu enllaç.
+
+## Importar registres
+
+Per portar a l'EMS registres d'un altre lloc (per exemple, els registres portats fins ara en fulls de
+càlcul), amb les seves accions i la seva evolució:
+
+1. A **Qualitat → Registres**, feu clic a **Importar registres**.
+2. **Descarregueu la plantilla** i ompliu-la. Té una pestanya amb instruccions, una per als registres, una
+   per a les seves accions i una per a la seva evolució, enllaçades per la referència del registre. El
+   tipus, el procés, l'origen, el tipus d'acció, el càrrec responsable i l'estat es trien de llistes
+   desplegables, que porten el que té l'EMS en aquell moment.
+3. Pugeu la plantilla omplerta a **Plantilla omplerta** i feu clic a **Comprovar**. L'EMS mostra quants
+   registres, accions i entrades d'evolució crearà i, si n'hi ha, tots els errors amb la seva pestanya i
+   fila. Encara no s'escriu res.
+4. Si hi ha errors, corregiu-los al full de càlcul, feu clic a **Pujar un altre fitxer** i torneu-lo a
+   comprovar.
+5. Sense errors, feu clic a **Importa** i confirmeu.
+
+![Importar registres: el resum després de comprovar la plantilla](../../assets/quality/registres-03-importacio.png)
+
+En importar:
+
+- Cada registre conserva els textos, les dates, les persones responsables i l'evolució tal com són a la
+  plantilla. El curs surt de la data d'entrada.
+- Les persones responsables de les accions encara obertes reben la seva tasca, però ningú no rep cap avís.
+- Un registre la referència del qual ja s'havia importat es deixa com està, de manera que el mateix fitxer
+  es pot tornar a pujar després d'afegir-hi files.
+
+## Orígens
+
+**Qualitat → Orígens** és la llista dels llocs on es pot detectar un registre. La coordinació de qualitat
+en pot afegir de nous o arxivar els que ja no es fan servir.

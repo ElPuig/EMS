@@ -296,6 +296,14 @@
             <field name="domain_force">[('issue_id', '!=', False)]</field>
         </record>
 
+        <!-- And plans its actions: those of a record hang off no scope, so no other rule reaches them. -->
+        <record model="ir.rule" id="rule_quality_action_director_issue">
+            <field name="name">Actions: the Director plans the actions of every quality record</field>
+            <field name="model_id" ref="ems.model_ems_quality_action"/>
+            <field name="groups" eval="[(6, 0, [ref('ems.group_director')])]"/>
+            <field name="domain_force">[('issue_id', '!=', False)]</field>
+        </record>
+
         <record model="ir.rule" id="rule_quality_followup_oversight">
             <field name="name">Follow-up: the quality committee, quality coordination and the administrator see it all</field>
             <field name="model_id" ref="ems.model_ems_quality_followup"/>

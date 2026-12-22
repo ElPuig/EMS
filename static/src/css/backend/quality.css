@@ -8,6 +8,11 @@
     width: 190px !important;
     max-width: 190px !important;
 }
+/* NC-2026-27-007/2 is shorter, and a record's actions list has more columns to fit. */
+.o_field_widget[name="action_ids"] th.o_column_sortable[data-name="code"] {
+    width: 150px !important;
+    max-width: 150px !important;
+}
 
 /* A minute written from top to bottom. Every part of the agenda is a framed block with a marked
    header, and inside it every item is a card of its own (header + what belongs to it), so the

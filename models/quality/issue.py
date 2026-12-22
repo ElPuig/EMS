@@ -3,15 +3,12 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-from .common import QUALITY_STATES
+from .common import MANAGER_GROUPS, QUALITY_STATES
 
 
 # The registries' own prefixes: improvements, observations and change plans share one registry
 # (08.02), and so one counter.
 CODE_PREFIXES = {'risk': 'RISC', 'nc': 'NC', 'om': 'OM', 'obs': 'OM', 'change': 'OM'}
-
-# Who manages every quality record: analyses it, plans its actions and closes it.
-MANAGER_GROUPS = ('ems.group_quality', 'ems.group_director', 'ems.group_academic_admin')
 
 # The factors' range in each registry's scale (risks were revised to 1-5 on 30/11/2026).
 RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (0, 10)
@@ -178,6 +175,7 @@ class EmsQualityIssue(models.Model):
         issues = super().create(vals_list)
         for issue in issues.filtered(lambda issue: not issue.code):
             issue.code = issue._ems_next_code()
+        issues.action_ids._ems_code_from_issue()
         return issues
 
     def write(self, vals):

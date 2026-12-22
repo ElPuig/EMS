@@ -4,7 +4,7 @@ from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError
 from odoo.tools.safe_eval import safe_eval
 
-from .common import QUALITY_STATE_CLOSED, QUALITY_STATES, scope_code
+from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, scope_code
 
 
 # What the responsible people may write on an agreement whose content they do not manage: the
@@ -270,9 +270,6 @@ class EmsQualityAction(models.Model):
                     'department_id': minute.department_id.id, 'workgroup_id': minute.workgroup_id.id,
                     'group_id': minute.group_id.id, 'is_centre': minute.is_centre, 'course_id': minute.course_id.id,
                 })
-            # An action of a quality record belongs to the centre: the record is numbered per centre too.
-            if vals.get('issue_id') and not any(vals.get(name) for name in ('department_id', 'workgroup_id', 'group_id', 'is_centre')):
-                vals['is_centre'] = True
             # Same default for an agreement created by code (an import, the minute's own lines):
             # only when nobody was named, neither a post nor a person.
             if (vals.get('type', 'agreement') == 'agreement' and vals.get('department_id')
@@ -280,9 +277,12 @@ class EmsQualityAction(models.Model):
                 chiefs = self._ems_department_chiefs(self.env['hr.department'].browse(vals['department_id']))
                 if chiefs:
                     vals['responsible_employee_ids'] = [(6, 0, chiefs.ids)]
-            if not vals.get('code'):
+            # An action of a quality record is numbered after its record (_ems_code_from_issue), so it
+            # leaves no gap in the centre's agreements.
+            if not vals.get('code') and not vals.get('issue_id'):
                 vals['code'] = self.new(vals)._next_code()
         actions = super().create(vals_list)
+        actions._ems_code_from_issue()
         actions._ems_subscribe_people()
         actions.filtered('is_closed_in_minute')._ems_sync_minute_closure()
         # Imported from a template (issue #889): the task, but no notice.
@@ -317,10 +317,12 @@ class EmsQualityAction(models.Model):
         if user.groups_id & oversight or not user.groups_id & content_rule.groups:
             # Overseers manage them all; a user in none of the rules' groups is not narrowed by them.
             return self
+        # Whoever manages the quality records plans their actions (rule_quality_action_director_issue).
+        planned = self.filtered('issue_id') if any(user.has_group(group) for group in MANAGER_GROUPS) else self.browse()
         domain = safe_eval(content_rule.domain_force, content_rule._eval_context())
         # Only saved agreements: one being created is checked by the create rule itself.
-        saved = self.filtered('id')
-        return self.sudo().search([('id', 'in', saved.ids)] + domain).with_env(self.env)
+        saved = (self - planned).filtered('id')
+        return planned | self.sudo().search([('id', 'in', saved.ids)] + domain).with_env(self.env)
 
     def _ems_subscribe_people(self):
         """The responsible people follow the agreement. Not the people involved (issue #753): the
@@ -491,6 +493,16 @@ class EmsQualityAction(models.Model):
                 'implementation': 'no_gap',
             })
         return sequence.next_by_id()
+
+    def _ems_code_from_issue(self):
+        """NC-2026-27-007/2: the actions of a quality record are numbered within their record, not
+        against the centre's agreements, whose counter must have no gaps. A record created with its
+        actions gets its code after them, so it numbers them itself (ems.quality.issue.create())."""
+        for action in self.filtered(lambda action: not action.code and action.issue_id.code).sorted('id'):
+            prefix = f"{action.issue_id.code}/"
+            numbers = [int(code[len(prefix):]) for code in action.issue_id.action_ids.mapped('code')
+                       if code and code.startswith(prefix) and code[len(prefix):].isdigit()]
+            action.code = f"{prefix}{max(numbers, default=0) + 1}"
 
     @api.depends('code', 'name')
     def _compute_display_name(self):

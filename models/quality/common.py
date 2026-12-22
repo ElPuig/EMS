@@ -18,6 +18,9 @@ QUALITY_STATES = [
 
 QUALITY_STATE_CLOSED = 'closed'
 
+# Who manages every quality record: analyses it, plans its actions and closes it (issue #889).
+MANAGER_GROUPS = ('ems.group_quality', 'ems.group_director', 'ems.group_academic_admin')
+
 
 def quality_state_selection():
     """Translatable copy of QUALITY_STATES, for use as a Selection field's own list."""

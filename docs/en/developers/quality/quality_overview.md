@@ -516,6 +516,7 @@ concurrent writes when two people approve records at the same time.
 |---|---|---|
 | Agreement or action | `ACORD-INF-2026-27-012` | per scope and course |
 | Records (phase 3) | `NC-2026-27-007` | per centre and course |
+| Action of a record | `NC-2026-27-007/2` | per record (`_ems_code_from_issue()`): the record's actions never take a number from the centre's agreements, so that counter keeps no gaps |
 
 The academic year segment comes from `ems.course.short_code`, a stored computed field (`2026-27`) that is
 the single source of that string. Note `ir.sequence.number_next_actual` is live application state and must
@@ -661,7 +662,11 @@ its record, server-side as well). A follow-up entry belongs to exactly one of an
 | Nonconformity | impact 0-10 | the impact | below 5 / below 8 / the rest |
 
 **Who does what.** Quality coordination, the committee, the Director and the administrator manage every
-record (*Quality > Records*). Any teacher opens an improvement or an observation, nonconformities start at
+record (`MANAGER_GROUPS` in `models/quality/common.py`) and are the only ones with the *Quality > Records*
+menu; the Director plans their actions through `rule_quality_action_director_issue` (the action oversight
+rule leaves the Director out, since agreements reach them through the chain of command). A record's actions
+hang off no scope, not even the centre's: the staff read every centre-wide agreement, so a scope would show
+the actions of a risk to the whole staff. Any teacher opens an improvement or an observation, nonconformities start at
 Department Chief, from *Meetings > My proposals*: a short form (type, description, documents and links),
 editable by its author while it is *New*, then read-only for them with its state and actions shown. The
 responsible people of a record's actions read the record and write its evolution, like the responsible people

@@ -76,8 +76,19 @@ class TestQualityIssueRules(TransactionCase):
         self.assertTrue(self._reads(self.secretary, self._propose(self.secretary)))
 
     def test_risks_reach_only_quality_and_the_people_answering_for_them(self):
+        """Their actions neither: a record's action hangs off no scope, not even the centre's, which
+        the whole staff reads."""
         for user in (self.teacher, self.chief, self.secretary):
             self.assertFalse(self._reads(user, self.risk), user.name)
+            self.assertFalse(self._reads(user, self.action), user.name)
+        self.assertTrue(self._reads(self.responsible, self.action))
+        self.assertFalse(self.action.is_centre)
+
+    def test_only_whoever_manages_the_records_has_their_menu(self):
+        menu = self.env.ref('ems.menu_quality_issues')
+        for user, sees in ((self.teacher, False), (self.chief, False), (self.secretary, False), (self.committee, True),
+                           (self.coordination, True), (self.director, True), (self.administrator, True)):
+            self.assertEqual(menu.id in self.env['ir.ui.menu'].with_user(user)._visible_menu_ids(), sees, user.name)
 
     def test_the_responsible_people_of_its_actions_write_its_evolution(self):
         self.assertTrue(self._reads(self.responsible, self.risk))
@@ -95,6 +106,7 @@ class TestQualityIssueRules(TransactionCase):
             self.risk.with_user(user).write({'analysis': f'Checked by {user.name}'})
             self.env['ems.quality.followup'].with_user(user).create({
                 'issue_id': self.risk.id, 'description': f'Reviewed by {user.name}'})
+            self.action.with_user(user).write({'name': f'Planned by {user.name}', 'deadline_text': 'June'})
 
     def test_what_the_form_does_not_offer_is_refused_by_rpc_too(self):
         """The short form offers a teacher only improvements and observations and no plan; the

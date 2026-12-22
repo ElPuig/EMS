@@ -293,7 +293,7 @@ personal queda escrita en el acta, pero no os cuenta como asistentes.
 ## Mis acuerdos
 
 **Reuniones → Acuerdos** abre con los acuerdos **abiertos** en los que sois **persona responsable** (por
-vuestro nombre o por el cargo que ocupáis) o **persona implicada**: las facetas *Las mías*, *Los que me
+vuestro nombre, por el cargo que ocupáis o por un grupo de trabajo del que formáis parte) o **persona implicada**: las facetas *Las mías*, *Los que me
 implican* y *Abierta*. Podéis quitar *Las mías* y *Los que me implican* por separado para ver solo una parte, o
 *Abierta* para ver también los cerrados.
 

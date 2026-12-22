@@ -14,4 +14,5 @@ running the quality management system (ISO 9001) inside EMS.
 - [Process map](process-map.md) — View the centre's process map and choose which document it is.
 - [Processes, procedures and documents](document-registry.md) — The structure of the quality documentation, each process, procedure and document shown from Drive.
 - [Actions and agreements](actions.md) — Meeting agreements and improvement actions: owners, deadlines and follow-up.
+- [Records](records.md) — Risks, nonconformities, improvement opportunities, observations and change plans: rating, actions, evolution and importing them from a template.
 - [Evaluation analyses](evaluation-analyses.md) — What teachers wrote about each subject in the evaluations of past courses.

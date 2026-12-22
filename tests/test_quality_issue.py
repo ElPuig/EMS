@@ -50,6 +50,19 @@ class TestQualityIssue(TransactionCase):
         self.assertEqual(len({om.code, obs.code, change.code}), 3)
         self.assertEqual(int(obs.code[-3:]), int(om.code[-3:]) + 1)
 
+    def test_actions_are_numbered_within_their_record(self):
+        """A record's actions take no number from the centre's agreements, whose counter must keep
+        no gaps: created with the record or added later, they count within it."""
+        Action = self.env['ems.quality.action']
+        before = Action.create({'name': 'A staff meeting agreement', 'is_centre': True, 'course_id': self.course.id})
+        nc = self._issue(type='nc', impact=5, action_ids=[
+            (0, 0, {'type': 'repair', 'name': 'Fix it', 'course_id': self.course.id}),
+            (0, 0, {'type': 'corrective', 'name': 'Stop it happening again', 'course_id': self.course.id})])
+        self.assertEqual(sorted(nc.action_ids.mapped('code')), [f'{nc.code}/1', f'{nc.code}/2'])
+        self.assertEqual(self._action(nc).code, f'{nc.code}/3')
+        after = Action.create({'name': 'Another staff meeting agreement', 'is_centre': True, 'course_id': self.course.id})
+        self.assertEqual(int(after.code[-3:]), int(before.code[-3:]) + 1)
+
     # --- Rating ---------------------------------------------------------------------------------
 
     def test_rating_follows_each_registry_scale(self):

@@ -288,8 +288,8 @@ queda escrita a l'acta, però no us compta com a assistents.
 
 ## Els meus acords
 
-**Reunions → Acords** obre amb els acords **oberts** on sou **persona responsable** (pel vostre nom o pel
-càrrec que ocupeu) o **persona implicada**: les facetes *Les meves*, *Els que m'impliquen* i *Oberta*. Podeu
+**Reunions → Acords** obre amb els acords **oberts** on sou **persona responsable** (pel vostre nom, pel
+càrrec que ocupeu o per un grup de treball del qual formeu part) o **persona implicada**: les facetes *Les meves*, *Els que m'impliquen* i *Oberta*. Podeu
 treure *Les meves* i *Els que m'impliquen* per separat per veure'n només una part, o *Oberta* per veure
 també els tancats.
 

@@ -36,6 +36,10 @@ URL = re.compile(r"(https?://[^\s<>\"']+)")
 SEPARATOR = re.compile(r"\s*;\s*")
 
 
+# A word followed by '/a', the feminine ending of a post's name.
+GENDER_SLASH = re.compile(r"(\w+) ?/ ?a\b")
+
+
 def normalize(text):
     """Lowercase, no accents, one space, typographic apostrophes as plain ones."""
     text = unicodedata.normalize('NFKD', str(text or '')).encode('ascii', 'ignore').decode()
@@ -43,9 +47,14 @@ def normalize(text):
 
 
 def name_forms(text):
-    """The spellings a post's name may take: 'Director/a' is also 'Director' and 'Directora'."""
-    base = normalize(text).replace('/ a', '').replace('/a', '')
-    return {base, f"{base}a"}
+    """The spellings a post's name may take: 'Director/a de departament' is also 'Director de departament'
+    and 'Directora de departament' (an '-o/a' word becomes '-a'). A name without '/a' may still be written
+    in the feminine: 'Director' is also 'Directora'."""
+    text = normalize(text)
+    if not GENDER_SLASH.search(text):
+        return {text, f"{text}a"}
+    feminine = GENDER_SLASH.sub(lambda match: f"{match[1].removesuffix('o')}a", text)
+    return {GENDER_SLASH.sub(r'\1', text), feminine}
 
 
 class EmsQualityIssueImport(models.TransientModel):

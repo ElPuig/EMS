@@ -28,7 +28,7 @@ Navegueu a: **Configuració → Gestió EMS → Configuració de les còpies de 
 ### Guardar-les a Drive
 
 1. Trieu **A Drive**: apareix l'ajust **Carpeta de còpies de seguretat a Drive** (cal tenir activada la integració de Google Workspace). Ompliu-lo (una carpeta d'una unitat compartida amb accés restringit, amb el compte de servei de la integració de Google Workspace com a **Gestor de contingut**; vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
-2. Deseu. L'EMS **prova primer la carpeta**: puja un fitxer minúscul, el troba i l'esborra. Si Drive no l'accepta, es mostra el motiu i no canvia res. La prova es repeteix també cada dia mentre es fa servir Drive: si Drive deixa d'acceptar fitxers (una credencial caducada, una carpeta moguda), els administradors ho saben pel resum diari.
+2. Deseu. L'EMS **prova primer la carpeta**: puja un fitxer minúscul, el troba i l'envia a la paperera. Si Drive no l'accepta, es mostra el motiu i no canvia res. La prova es repeteix també cada dia mentre es fa servir Drive: si Drive deixa d'acceptar fitxers (una credencial caducada, una carpeta moguda), els administradors ho saben pel resum diari.
 
 Canviar el lloc **mou totes les còpies existents** al lloc nou en segon pla: del servidor a Drive es pugen i després s'esborren del disc; de Drive al servidor es baixen (l'EMS comprova abans que hi ha espai) i després van a la paperera de Drive. El lloc només canvia quan totes s'han mogut; si una falla, el motiu es mostra a Configuració i tot queda on era. Si canvieu la carpeta de Drive, es prova de nou en desar.
 

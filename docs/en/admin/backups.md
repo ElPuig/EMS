@@ -28,7 +28,7 @@ Navigate to: **Settings → EMS Management → Backups Settings**
 ### Keeping them in Drive
 
 1. Choose **In Drive**: the **Backups folder in Drive** setting appears (it needs the Google Workspace integration enabled). Fill it in (a folder of a shared drive with restricted access, with the service account of the Google Workspace integration as **Content manager**; see [Backups folder in Drive](backup-drive.md)).
-2. Save. EMS first **tests the folder**: it uploads a tiny file, finds it and deletes it. If Drive does not accept it, the reason is shown and nothing changes. The test is also repeated every day while Drive is in use: if Drive stops accepting files (an expired credential, a folder moved) the administrators are told in their daily summary.
+2. Save. EMS first **tests the folder**: it uploads a tiny file, finds it and sends it to the bin. If Drive does not accept it, the reason is shown and nothing changes. The test is also repeated every day while Drive is in use: if Drive stops accepting files (an expired credential, a folder moved) the administrators are told in their daily summary.
 
 Changing the place **moves every existing backup** to the new one in the background: from the server to Drive they are uploaded and then removed from the disk; from Drive to the server they are downloaded (EMS first checks there is room) and then sent to Drive's bin. The place only changes when all of them moved; if one fails, the reason is shown in Settings and everything stays where it was. If you change the Drive folder, it is tested again when you save.
 

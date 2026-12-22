@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from odoo.addons.ems.models.settings import db_backup as db_backup_module
+from odoo.addons.ems.models.shared import google_workspace_mixin as mixin_module
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
@@ -496,10 +497,25 @@ class TestDbBackupDownload(BackupFixtureMixin, HttpCase):
         with open(backup._file_path(), 'rb') as stream:
             content = stream.read()
         backup.sudo().write({'storage': 'drive', 'drive_file_id': 'F1'})
+        self.env.company.write({
+            'google_ws_enabled': True, 'google_ws_dry_run': False,
+            'backup_drive_folder_url': 'https://drive.google.com/drive/folders/ABCDEFGHIJKL'})
         mixin = type(self.env['google.workspace.mixin'])
+
+        def downloader(buffer, _request, chunksize):
+            parts = [content[10:], content[:10]]
+
+            def next_chunk():
+                buffer.write(parts.pop())
+                return None, not parts
+            return MagicMock(next_chunk=next_chunk)
+
+        # Only Google is faked: EMS's own stream runs, as it has to after the request (issue #1067).
         self.authenticate('backup_http_admin', 'backup_http_admin')
-        with patch.object(mixin, '_gw_backup_stream', lambda _self, file_id: iter([content[:10], content[10:]])):
+        with patch.object(mixin, '_gw_get_drive_service', return_value=MagicMock()), \
+                patch.object(mixin_module, 'MediaIoBaseDownload', downloader):
             response = self.url_open(f'/ems/db_backup/{backup.id}/download')
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(self.decrypt_bytes(response.content), PLAIN)
 
     def test_a_backup_that_is_not_done_has_nothing_to_download(self):

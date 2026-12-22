@@ -6,6 +6,29 @@ import { registry } from "@web/core/registry";
 // form says what comes now with one button, and clicking it marks the step done. Keys and states,
 // never texts. Records seeded by tests/test_erasmus_call_path_tour.py.
 
+// Issue #1045 - the committee's minute, prepared from the step's own button and opened. Also run on a
+// phone, from the published call's form.
+const prepareTheMinute = [
+    {
+        trigger: ".o_form_view .o_ems_call_path details[data-block='open'][open] [data-step='committee'][data-state='now']",
+        content: "The committee's minute, reminded of while the call waits for its closing date",
+    },
+    {
+        trigger: ".o_form_view .o_ems_call_next_step button[name='action_prepare_committee_minute']",
+        content: "One button: prepare it",
+        run: "click",
+    },
+    {
+        trigger: ".o_form_view .o_field_widget[name='reply_deadline'] input, .o_form_view .o_field_widget[name='reply_deadline'] span",
+        content: "The minute, held by email, with its deadline to answer",
+    },
+];
+
+registry.category("web_tour.tours").add("ems_erasmus_call_committee_phone", {
+    test: true,
+    steps: () => prepareTheMinute,
+});
+
 registry.category("web_tour.tours").add("ems_erasmus_call_path", {
     test: true,
     steps: () => [
@@ -48,17 +71,27 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             trigger: ".o_form_view .o_ems_call_path details[data-block='prepare']:not([open]) [data-step='publish'][data-state='done']",
             content: "Done, and its block folded",
         },
+        ...prepareTheMinute,
+        {
+            trigger: ".o_control_panel .breadcrumb-item a:contains('Tour path call'), .o_control_panel .o_back_button:contains('Tour path call')",
+            content: "Back to the call",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_ems_call_path [data-step='committee'] a[href*='action_minute']",
+            content: "The step links the minute",
+        },
+        {
+            trigger: ".o_form_view .o_ems_call_next_step button[name='action_open_committee_minute']",
+            content: "And its button opens it: never a second minute",
+        },
         {
             trigger: ".o_form_view .o_ems_call_path [data-step='applications'][data-state='blocked']",
-            content: "Now the call waits for its closing date, orange",
+            content: "The call itself waits for its closing date, orange",
         },
         {
             trigger: ".o_form_view .o_ems_call_path [data-step='announce'][data-state='optional']",
             content: "The notice is an optional step, never the current one",
-        },
-        {
-            trigger: ".o_form_view .o_ems_call_next_step:not(:has(button.btn-primary))",
-            content: "No button while waiting",
         },
         {
             trigger: ".o_form_view .o_ems_call_path .o_ems_steps_legend",

@@ -158,7 +158,7 @@ class TestErasmusStaffCallEndToEnd(StaffCallJourney):
         self.certificate = call.document_ids
         self.assertEqual(self.certificate.mapped('requirement'), ['optional'])
         self.assertIn('Identity document', call.preparation_document_ids.mapped('name'))
-        call.with_user(self.technician).write({'panel_ids': [
+        call.with_user(self.technician).write({'panel_ids': [(5, 0, 0)] + [
             (0, 0, {'user_id': user.id, 'post': post}) for user, post in (
                 (self.director, 'Director'), (self.hos, 'Head of Studies of FP'),
                 (self.chief_a, 'Head of department'), (self.users['chief'], 'Head of department'))]})
@@ -374,7 +374,7 @@ class TestErasmusStaffCallEndToEnd(StaffCallJourney):
         """Art. 10: a panel member who is a candidate does not rate any plan; the plan score is the
         mean of the others."""
         call = self.call
-        call.with_user(self.technician).write({'panel_ids': [
+        call.with_user(self.technician).write({'panel_ids': [(5, 0, 0)] + [
             (0, 0, {'user_id': user.id}) for user in (self.hos, self.users['chief'])]})
         call.with_user(self.technician).action_publish()
         self.certificate = call.document_ids

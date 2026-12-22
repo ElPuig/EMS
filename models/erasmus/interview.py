@@ -159,7 +159,8 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
     place = fields.Char(string="Place", required=True)
     evaluator_ids = fields.Many2many(string="Evaluators", comodel_name='res.users',
                                      domain="[('share', '=', False)]",
-                                     help="Usually two: each one scores every interview of these slots.")
+                                     help="The call's evaluation committee: leave only those who do these slots, usually "
+                                          "two. Each one scores every interview of them.")
     send_call = fields.Boolean(string="Send the interview calls", default=True,
                                help="Emails each applicant the date and place (at least 24 hours ahead).")
     deadline_warning = fields.Text(string="Deadline warning", compute='_compute_deadline_warning')
@@ -168,6 +169,9 @@ class EmsErasmusInterviewSchedule(models.TransientModel):
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
         values.setdefault('call_id', self.env.context.get('active_id'))
+        if 'evaluator_ids' in fields_list and values['call_id'] and 'evaluator_ids' not in values:
+            committee = self.env['ems.erasmus.call'].browse(values['call_id']).panel_ids.user_id
+            values['evaluator_ids'] = [(6, 0, committee.ids)]
         return values
 
     @api.depends('call_id', 'modality_id')

@@ -7343,6 +7343,7 @@ msgstr "Beca ministeri"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__pdf_attachment_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__minute_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__minute_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Minute"
 msgstr "Acta"
 
@@ -34059,12 +34060,6 @@ msgid "Only the students' call has interviews."
 msgstr "Només la convocatòria de l'alumnat té entrevistes."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__panel_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-msgid "Panel"
-msgstr "Comissió"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__panel_member_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 msgid "Panel member"
@@ -34190,11 +34185,6 @@ msgstr "Convocatòria del personal: la reserva millor classificada sense cap ofe
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_document__panel_visible
 msgid "Staff call: the panel members see these files when they rate (the mobility plan), and nothing else of the application."
 msgstr "Convocatòria del personal: els membres de la comissió veuen aquests fitxers quan valoren (el pla de mobilitat), i res més de la sol·licitud."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_call__panel_ids
-msgid "Staff call: who rates the mobility plans (all of them rate every plan)."
-msgstr "Convocatòria del personal: qui valora els plans de mobilitat (tots valoren cada pla)."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__staff_activity__course
@@ -42381,11 +42371,6 @@ msgstr "No hi ha ningú per programar."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__todo
 msgid "To do"
 msgstr "Per fer"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__evaluator_ids
-msgid "Usually two: each one scores every interview of these slots."
-msgstr "Normalment dues: cadascuna puntua totes les entrevistes d'aquestes franges."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__ranking_result
@@ -60481,6 +60466,7 @@ msgstr "Els canvis es desen sols"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Open the minute"
 msgstr "Obre l'acta"
 
@@ -62434,12 +62420,6 @@ msgstr "Hi ha una plaça lliure a %s: ofereix-la a la següent persona de reserv
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Add the destinations, then open the destination choice."
 msgstr "Afegeix les destinacions i després obre l'elecció de destinació."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/call.py:0
-msgid "Add the panel members in the Panel tab, then send them the mobility plans."
-msgstr "Afegeix els membres de la comissió a la pestanya Comissió i després envia'ls els plans de mobilitat."
 
 #. module: ems
 #. odoo-python
@@ -68611,3 +68591,251 @@ msgstr "els avaluadors"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 msgid "· Applications:"
 msgstr "· Sol·licituds:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Abstention: whoever is a candidate, or has a conflict of interest with one, says so and does not evaluate them"
+msgstr "Abstenció: qui és candidat, o té un conflicte d'interès amb algun, ho diu i no l'avalua"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Add its members in the Evaluation committee tab, then prepare the minute that names them."
+msgstr "Afegeix-ne els membres a la pestanya Comissió avaluadora i després prepara l'acta que els nomena."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Add its members in the Evaluation committee tab, then send them the mobility plans."
+msgstr "Afegeix-ne els membres a la pestanya Comissió avaluadora i després envia'ls els plans de mobilitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Add the members of the evaluation committee first."
+msgstr "Primer afegeix els membres de la comissió avaluadora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar of the interviews"
+msgstr "Calendari de les entrevistes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar of the plan ratings"
+msgstr "Calendari de les valoracions dels plans"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar: the interviews are held and scored until %s"
+msgstr "Calendari: les entrevistes es fan i es puntuen fins al %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar: the mobility plans are rated until %s"
+msgstr "Calendari: els plans de mobilitat es valoren fins al %s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_difference
+msgid "Committee and minute differ"
+msgstr "La comissió i l'acta no coincideixen"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_minute_id
+msgid "Committee's minute"
+msgstr "Acta de la comissió"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_asked
+msgid "Committee's minute asked for"
+msgstr "Acta de la comissió demanada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."
+msgstr "Crea l'acta que nomena la comissió avaluadora, per correu i ja omplerta, i l'obre. No envia res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Criteria and rubric of this call"
+msgstr "Criteris i rúbrica d'aquesta convocatòria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__erasmus_call_ids
+msgid "Erasmus+ calls"
+msgstr "Convocatòries Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__panel_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Evaluation committee"
+msgstr "Comissió avaluadora"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Evaluation committee: %s"
+msgstr "Comissió avaluadora: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Finish the minute and send it for approval."
+msgstr "Acaba l'acta i envia-la a aprovar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "In the committee but not in the minute: %s."
+msgstr "A la comissió però no a l'acta: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "In the minute but not in the committee: %s."
+msgstr "A l'acta però no a la comissió: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "It is written by %s."
+msgstr "La redacta %s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Link the one already written"
+msgstr "Enllaça la que ja està feta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Members of the committee: %s"
+msgstr "Membres de la comissió: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "No generic type of minute you can start has a section of the kind \"Any other business\", which a meeting held by email needs. Ask the quality coordination to add it."
+msgstr "Cap tipus d'acta genèric que puguis començar té una secció de la mena \"Precs i preguntes\", que cal per a una reunió per correu. Demana a la coordinació de qualitat que l'hi afegeixi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Only the minute of a meeting can name the evaluation committee."
+msgstr "Només l'acta d'una reunió pot nomenar la comissió avaluadora."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Prepare the committee's minute"
+msgstr "Preparar l'acta de la comissió"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Prepare the minute"
+msgstr "Preparar l'acta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Prepare the minute that names the committee: EMS fills it in and sends nothing until you open its thread."
+msgstr "Prepara l'acta que nomena la comissió: EMS l'omple i no envia res fins que n'obres el fil."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Review the minute, choose who approves it and open its thread: the members get its email then."
+msgstr "Revisa l'acta, tria qui l'aprova i obre'n el fil: els membres en reben el correu llavors."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__evaluator_ids
+msgid "The call's evaluation committee: leave only those who do these slots, usually two. Each one scores every interview of them."
+msgstr "La comissió avaluadora de la convocatòria: deixa-hi només qui fa aquestes franges, normalment dues persones. Cadascuna en puntua totes les entrevistes."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__erasmus_call_ids
+msgid "The calls whose evaluation committee this minute names."
+msgstr "Les convocatòries la comissió avaluadora de les quals nomena aquesta acta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The committee's minute comes after the call is published."
+msgstr "L'acta de la comissió es fa un cop publicada la convocatòria."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The members answer the minute's thread."
+msgstr "Els membres responen al fil de l'acta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The minute is waiting for approval."
+msgstr "L'acta espera l'aprovació."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__committee_minute_id
+msgid "The minute that names the evaluation committee: \"Prepare the minute\" creates it, or link here the one already written. The same minute can name the committees of two calls."
+msgstr "L'acta que nomena la comissió avaluadora: \"Preparar l'acta\" la crea, o enllaça aquí la que ja està feta. La mateixa acta pot nomenar les comissions de dues convocatòries."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "They will not get the minute's emails, without an employee record or a work email: %s. The minute names them all the same."
+msgstr "No rebran els correus de l'acta, perquè no tenen fitxa d'empleat o correu de la feina: %s. L'acta els nomena igualment."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__panel_ids
+msgid "Who interviews the students, or rates the staff's mobility plans (all of them rate every plan). A new call starts with the latest call's."
+msgstr "Qui entrevista l'alumnat, o valora els plans de mobilitat del personal (tots valoren cada pla). Una convocatòria nova comença amb la de l'última."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "You cannot write minutes in EMS: ask a teacher of the Erasmus+ team to prepare it."
+msgstr "No pots redactar actes a EMS: demana a un docent de l'equip Erasmus+ que la prepari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "answers until %s"
+msgstr "respostes fins al %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute in preparation"
+msgstr "acta en preparació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute to prepare"
+msgstr "acta per preparar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute to send for approval"
+msgstr "acta per enviar a aprovar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "the committee and the minute differ"
+msgstr "la comissió i l'acta no coincideixen"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "whoever approves it"
+msgstr "qui l'aprova"

@@ -163,9 +163,10 @@ class EmsErasmusCall(models.Model):
                                      inverse_name='call_id')
     offer_ids = fields.One2many(string="Place offers", comodel_name='ems.erasmus.offer', inverse_name='call_id')
     claim_ids = fields.One2many(string="Claims", comodel_name='ems.erasmus.claim', inverse_name='call_id')
-    panel_ids = fields.One2many(string="Panel", comodel_name='ems.erasmus.call.panel', inverse_name='call_id',
-                                copy=True, help="Staff call: who rates the mobility plans (all of them rate "
-                                                "every plan).")
+    panel_ids = fields.One2many(string="Evaluation committee", comodel_name='ems.erasmus.call.panel',
+                                inverse_name='call_id', copy=True,
+                                help="Who interviews the students, or rates the staff's mobility plans (all of them "
+                                     "rate every plan). A new call starts with the latest call's.")
     free_places = fields.Integer(string="Free places", compute='_compute_offers',
                                  help="Staff call: places not accepted nor offered to someone still to answer.")
     next_reserve_id = fields.Many2one(string="Next reserve", comodel_name='ems.erasmus.application',
@@ -381,7 +382,8 @@ class EmsErasmusCall(models.Model):
         if not self._origin.id:
             # Each list is given as new records, not as commands: both document lists are lines of
             # the same model, and replacing one with commands brought back lines of the other.
-            for name, value in self._ems_audience_defaults(self.audience).items():
+            for name, value in {**self._ems_audience_defaults(self.audience),
+                                'panel_ids': self._ems_proposed_committee(self.audience)}.items():
                 field = self._fields[name]
                 if field.type == 'one2many':
                     Lines = self.env[field.comodel_name]
@@ -529,6 +531,8 @@ class EmsErasmusCall(models.Model):
             for name, value in self._ems_audience_defaults(audience).items():
                 if not vals.get(name):
                     vals[name] = value
+            if 'panel_ids' not in vals:
+                vals['panel_ids'] = self._ems_proposed_committee(audience)
         calls = super().create(vals_list)
         calls._ems_translate_defaults()
         return calls
@@ -553,6 +557,8 @@ class EmsErasmusCall(models.Model):
         for name, value in self._ems_audience_defaults(values.get('audience', 'student')).items():
             if name in fields_list:
                 values.setdefault(name, value)
+        if 'panel_ids' in fields_list and 'panel_ids' not in values:
+            values['panel_ids'] = self._ems_proposed_committee(values.get('audience', 'student'))
         return values
 
     @api.model
@@ -830,6 +836,9 @@ class EmsErasmusCall(models.Model):
         for call, vals in zip(self, vals_list):
             if 'name' not in default:
                 vals['name'] = _("%s (copy)", call.name)
+            if 'panel_ids' not in default:
+                vals['panel_ids'] = [command for command in vals.get('panel_ids', ())
+                                     if self._ems_is_at_centre(self.env['res.users'].browse(command[2]['user_id']))]
             if {'date_open', 'date_close'} & set(default):
                 continue
             delta = REUSE_SHIFT
@@ -1306,6 +1315,9 @@ class EmsErasmusCall(models.Model):
             data[application.call_id.id]['to_correct'] += 1
         for call, count in self._ems_identity_missing_by_call().items():
             data[call.id]['missing_id'] = count
+        readable = self.sudo().committee_minute_id.sudo(False)._filtered_access('read')
+        for call in self.sudo():
+            data[call._origin.id]['minute_readable'] = call.committee_minute_id.id in readable.ids
         return data
 
     def _ems_step_activities(self, key):
@@ -1332,7 +1344,7 @@ class EmsErasmusCall(models.Model):
     def _ems_step_data_empty(self):
         return {'states': Counter(), 'ranked': Counter(), 'published': set(), 'claims': Counter(),
                 'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter(),
-                'interviewing': set(), 'to_score': False}
+                'interviewing': set(), 'to_score': False, 'minute_readable': False}
 
     def _ems_call_steps(self, data):
         """The steps of this call, in the order of its process: a students' call's or a staff
@@ -1348,7 +1360,7 @@ class EmsErasmusCall(models.Model):
         steps = []
 
         def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
-                deadline=False, by=False, action=False, optional=False):
+                deadline=False, by=False, action=False, optional=False, reminder=False, link=False):
             if count_text is None and count is not None:
                 count_text = self.env._("%(count)s of %(total)s", count=count, total=total) if total is not None \
                     else str(count)
@@ -1356,7 +1368,7 @@ class EmsErasmusCall(models.Model):
                           'state': 'skip' if skip else 'done' if done else 'pending',
                           'count': count, 'total': total, 'count_text': count_text,
                           'deadline': deadline or False, 'by': by or False, 'action': action or False,
-                          'optional': optional})
+                          'optional': optional, 'parallel': reminder, 'reminder': reminder, 'link': link})
 
         def scored(value):
             """A scoring step is done once every admitted application has it, or the provisional
@@ -1366,6 +1378,8 @@ class EmsErasmusCall(models.Model):
         add('publish', 'prepare', _("Publish the call"), self.state != 'draft',
             _("Check the call's settings, documents and dates, then publish it: it shows on the portal from its "
               "opening date."), deadline=self.date_open, action='action_publish')
+        # Issue #1045: the minute that names the committee comes after the call (committee.py).
+        add(**self._ems_committee_step(data['minute_readable']))
         # Optional: never the current step, it is sent from Actions while the call is open.
         add('announce', 'open', _("Notify the people who can apply"), bool(self.announce_date),
             _("Send the notice of the open call to whoever can apply, from Actions. It is not needed to go on: skip "
@@ -1415,8 +1429,8 @@ class EmsErasmusCall(models.Model):
             sent = closed and ranked and rated == ranked
             add('panel', 'scoring', _("Send the plans to the panel"), has_provisional or sent,
                 _("Send the mobility plans of the admitted applications to the panel: each member gets a task to rate "
-                  "them.") if self.panel_ids else _("Add the panel members in the Panel tab, then send them the "
-                                                     "mobility plans."),
+                  "them.") if self.panel_ids else _("Add its members in the Evaluation committee tab, then "
+                                                     "send them the mobility plans."),
                 count=rated, total=ranked, action=self.panel_ids and 'action_send_to_panel')
             add('ratings', 'scoring', _("Panel ratings"),
                 has_provisional or (sent and ratings['done'] == ratings['total']),

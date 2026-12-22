@@ -37,7 +37,10 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     now), count, total and count_text, deadline (a stored UTC datetime or False), by (who else has
     to act, or False), optional (it is never the current step: the process goes on without it),
     action (the method of its button, or False), role (who of the staff does it, for a path shared by
-    several: `_ems_step_users`) and parallel (it can be done now, whatever the order says)."""
+    several: `_ems_step_users`), parallel (it can be done now, whatever the order says), reminder (issue
+    #1045: a parallel step the process never waits for: it is the current one only while the process
+    waits for somebody else, and it keeps its own task and its own row in "Inici" meanwhile) and link
+    ((url, text) of what it is about, or False)."""
     _name = 'ems.erasmus.steps.mixin'
     _description = 'Erasmus+ steps of a process'
     # The manual of the Erasmus+ team with an anchor per step (step-<key>).
@@ -128,7 +131,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         result = {}
         for record in self:
             steps = record._ems_resolve_steps(by_record.get(record, []))
-            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None)
+            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')
+                            and not step.get('reminder')), None)
             if current and current['state'] == 'blocked':
                 # Meanwhile, what the reader can already do (issue #1002: e.g. the leader teacher answers
                 # the EU Survey while the Erasmus team waits for a document).
@@ -145,7 +149,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         """The first pending step is the current one: 'blocked' when it waits for somebody else,
         'late' when its deadline has passed, 'now' otherwise. The later pending ones are 'todo', or
         'late' when their deadline has passed, but never take the button: the process's order does.
-        An optional pending step stays 'optional' and is never the current one."""
+        An optional pending step stays 'optional' and is never the current one; a reminder takes no
+        turn either: 'blocked', 'late' or 'todo' by itself."""
         now = self._ems_steps_now()
         resolved, current_found = [], False
         for step in steps:
@@ -153,6 +158,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             late = bool(step.get('deadline')) and step['deadline'] < now
             if state == 'pending' and step.get('optional'):
                 state = 'optional'
+            elif state == 'pending' and step.get('reminder'):
+                state = 'blocked' if step.get('by') else 'late' if late else 'todo'
             elif state == 'pending':
                 if not current_found:
                     current_found = True
@@ -202,7 +209,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             states = {step['state'] for step in shown}
             is_done = states == {'done'}
             is_current = bool(states & {'now', 'blocked'}) or (
-                not is_done and 'todo' not in states and 'late' in states)
+                not is_done and 'todo' not in states and 'late' in states) or any(
+                step.get('reminder') and step['state'] == 'todo' for step in shown)
             rows = []
             for step in shown:
                 state = step['state']
@@ -220,16 +228,17 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 help_link = Markup(" <a href='{url}' target='_blank' title='{title}' class='text-muted'>"
                                    "<i class='fa fa-question-circle'></i></a>").format(
                     url=self._ems_step_manual_url(step['key']), title=_("How this step works"))
+                link = Markup(" <a href='{}'>{}</a>").format(*step['link']) if step.get('link') else ''
                 optional = Markup(" <small class='text-muted fst-italic'>({})</small>").format(_("optional")) \
                     if state == 'optional' else ''
                 css = 'fw-bold' if state in ('now', 'blocked') or (state == 'late' and is_current) else \
                     'text-muted' if state in ('todo', 'optional') else ''
                 rows.append(Markup(
                     "<li class='{css} py-1' data-step='{key}' data-state='{state}'>"
-                    "<i class='fa fa-fw {icon}' title='{title}'></i> {label}{optional}{count}{deadline}{by}{help}</li>"
+                    "<i class='fa fa-fw {icon}' title='{title}'></i> {label}{optional}{count}{link}{deadline}{by}{help}</li>"
                 ).format(css=css, key=step['key'], state=state, icon=STEP_ICONS[state],
                          title=tooltips.get(state) or dict(STEP_STATES)[state], label=step['label'],
-                         optional=optional, count=count, deadline=deadline, by=by, help=help_link))
+                         optional=optional, count=count, link=link, deadline=deadline, by=by, help=help_link))
             mark = Markup("<i class='fa fa-check text-success'></i> ") if is_done else ''
             summary_css = 'text-muted' if not is_done and not is_current else ''
             blocks.append(Markup(

@@ -170,6 +170,14 @@ class EmsErasmusPending(models.AbstractModel):
             if finished:
                 row = self._ems_mobilities_row(call, row, by_call[call], stages)
             result['rows'].append(row)
+            for step in steps:
+                # A reminder is no part of the row, but still something to do or to wait for (issue #1045).
+                if step.get('reminder') and step is not current and step['state'] in ('todo', 'late', 'blocked'):
+                    item = {**self._ems_path_row(call, steps, step, of_step(call, step), today, kind='task',
+                                                 name=call.display_name),
+                            'key': f"step-{call._name}-{call.id}-{step['key']}", 'step_key': step['key']}
+                    mine = item['turn'] in ('mine', 'late') and not item['postponed_until']
+                    result['todo' if mine else 'waiting'].append(item)
             for item in stages:
                 if item is not row.get('stage'):
                     if item['turn'] in ('mine', 'late') and not item['postponed_until']:

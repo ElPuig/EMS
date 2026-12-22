@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
+import io
 import json
 import logging
 import os
 import re
 import secrets
 import string
+import tempfile
 import unicodedata
 
 from dateutil.relativedelta import relativedelta
@@ -14,7 +16,6 @@ from odoo.exceptions import UserError
 from odoo.tools import SQL, config
 
 from ..settings.mail_guard import DEV_SERVER_ROLE
-from . import backup_crypto
 
 _logger = logging.getLogger(__name__)
 
@@ -24,13 +25,14 @@ try:
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
     from googleapiclient.errors import HttpError
-    from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
+    from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload, MediaIoBaseUpload
     GOOGLE_LIBS_AVAILABLE = True
 except ImportError:
     service_account = None
     build = None
     HttpError = Exception
     MediaFileUpload = None
+    MediaIoBaseDownload = None
     MediaIoBaseUpload = None
     GOOGLE_LIBS_AVAILABLE = False
 
@@ -42,9 +44,8 @@ except ImportError:
 # A Drive folder link (https://drive.google.com/drive/folders/<id>?usp=...) or the bare id.
 DRIVE_FOLDER_ID = re.compile(r'(?:/folders/|^)([\w-]{10,})')
 
-# Deploy backups kept in Drive (issue #962): same age limit as the copies kept on the server.
+# Backups kept in Drive (issues #962, #1050).
 BACKUP_NAME = re.compile(r'^ems_v.+\.(zip|dump)(\.gpg)?$')
-BACKUP_RETENTION_DAYS = 30
 
 GW_SCOPES = ['https://www.googleapis.com/auth/admin.directory.user']
 # Drive, for filing PDFs in a shared drive the service account is a member of (issue #769).
@@ -113,70 +114,100 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         """Build the Drive API client from the same service account (issue #769)."""
         return build('drive', 'v3', credentials=self._gw_credentials(GW_DRIVE_SCOPES), cache_discovery=False)
 
+    # ------------------------------------------------------------------
+    # Database backups in the shared drive (issues #962, #1050). The catalogue, the modes and the
+    # rotation live in ems.db_backup; this is only the Drive side. Every method raises UserError
+    # when the integration or the folder is not usable, so a caller never mistakes "nothing done"
+    # for success.
+    # ------------------------------------------------------------------
     @api.model
-    def _gw_upload_backup(self, path, encrypted=False):
-        """Put a backup in the backups folder of the shared drive and trash the ones older than
-        BACKUP_RETENTION_DAYS (issue #962). Called by deploy.sh through 'odoo shell' and by the
-        backups screen (ems.db_backup).
-
-        Encrypted to the company's backup key before it leaves the server (`encrypted` says the
-        file already is). Without a key the file goes up as it is, with a warning: a deploy must
-        not lose its off-site copy because the key was never configured.
-        Streamed from the file in chunks (the zip has the whole filestore): never held in memory.
-        Returns the Drive file id, or False when nothing was uploaded (not configured, dry-run)."""
+    def _gw_backup_drive(self):
+        """The Drive client and the id of the backups folder, or a UserError saying what is missing."""
         company = self.env.company.sudo()
         match = company.google_ws_enabled and DRIVE_FOLDER_ID.search((company.backup_drive_folder_url or '').strip())
         if not match:
-            _logger.info("Backup not uploaded to Drive: the Google Workspace integration or the backups folder is not set up.")
-            return False
-        folder_id = match.group(1)
+            raise UserError(_("The Google Workspace integration or the backups folder in Drive is not set up."))
         if company.google_ws_dry_run:
-            _logger.info("[GW dry-run] upload backup %s to Drive folder %s", os.path.basename(path), folder_id)
-            return False
-        key = company.backup_gpg_public_key
-        if not encrypted and not key:
-            _logger.warning("Backup %s is uploaded to Drive WITHOUT encryption: no backup encryption key in Settings.", os.path.basename(path))
-        to_encrypt = not encrypted and key
-        upload_path = f"{path}.gpg" if to_encrypt else path
-        try:
-            if to_encrypt:
-                backup_crypto.encrypt_file(key, path, upload_path)
-            service = self._gw_get_drive_service()
-            media = MediaFileUpload(upload_path, mimetype='application/octet-stream', resumable=True)
-            request = service.files().create(
-                body={'name': os.path.basename(upload_path), 'parents': [folder_id]}, media_body=media,
-                fields='id', supportsAllDrives=True)
-            result = None
-            while result is None:
-                _status, result = request.next_chunk()
-        finally:
-            if to_encrypt and os.path.exists(upload_path):
-                os.remove(upload_path)
-        self._gw_trash_old_backups(service, folder_id)
+            raise UserError(_("Google Workspace is in dry-run mode: nothing is sent to Drive."))
+        return self._gw_get_drive_service(), match.group(1)
+
+    @api.model
+    def _gw_backup_upload(self, path, name=None):
+        """Upload a file to the backups folder, in resumable chunks (never held in memory), and
+        return the Drive file id."""
+        service, folder_id = self._gw_backup_drive()
+        media = MediaFileUpload(path, mimetype='application/octet-stream', resumable=True)
+        request = service.files().create(
+            body={'name': name or os.path.basename(path), 'parents': [folder_id]}, media_body=media,
+            fields='id', supportsAllDrives=True)
+        result = None
+        while result is None:
+            _status, result = request.next_chunk()
         return result['id']
 
     @api.model
-    def _gw_trash_old_backups(self, service, folder_id):
-        """Send to the bin the backups of the folder older than the retention. Only files named like
-        a deploy backup: anything else someone keeps in that folder is left alone. A failure here
-        never undoes the upload that just succeeded."""
-        cutoff = fields.Datetime.now() - relativedelta(days=BACKUP_RETENTION_DAYS)
-        query = (f"'{folder_id}' in parents and trashed=false and name contains 'ems_v' "
-                 f"and createdTime < '{cutoff.strftime('%Y-%m-%dT%H:%M:%S')}Z'")
-        page_token = None
-        try:
-            while True:
-                page = service.files().list(
-                    q=query, fields='nextPageToken, files(id, name)', pageToken=page_token, pageSize=100,
-                    corpora='allDrives', includeItemsFromAllDrives=True, supportsAllDrives=True).execute()
-                for old in page.get('files', []):
-                    if BACKUP_NAME.match(old['name']):
-                        service.files().update(fileId=old['id'], body={'trashed': True}, supportsAllDrives=True).execute()
-                page_token = page.get('nextPageToken')
-                if not page_token:
-                    return
-        except HttpError:
-            _logger.warning("Old backups could not be cleaned up in Drive folder %s.", folder_id, exc_info=True)
+    def _gw_backup_list(self):
+        """The backups in the folder (only files named like one), newest first, as dicts with
+        id, name, size (bytes) and created (naive UTC datetime)."""
+        service, folder_id = self._gw_backup_drive()
+        query = f"'{folder_id}' in parents and trashed=false and name contains 'ems_v'"
+        found, page_token = [], None
+        while True:
+            page = service.files().list(
+                q=query, fields='nextPageToken, files(id, name, size, createdTime)', pageToken=page_token,
+                pageSize=100, orderBy='createdTime desc', corpora='allDrives', includeItemsFromAllDrives=True,
+                supportsAllDrives=True).execute()
+            for item in page.get('files', []):
+                if BACKUP_NAME.match(item['name']):
+                    found.append({
+                        'id': item['id'], 'name': item['name'], 'size': int(item.get('size') or 0),
+                        'created': fields.Datetime.to_datetime(item['createdTime'][:19].replace('T', ' '))})
+            page_token = page.get('nextPageToken')
+            if not page_token:
+                return found
+
+    @api.model
+    def _gw_backup_stream(self, file_id, chunk_size=8 * 1024 * 1024):
+        """Generator over a Drive file's bytes, one chunk at a time (never the whole file in memory)."""
+        service, _folder_id = self._gw_backup_drive()
+        request = service.files().get_media(fileId=file_id, supportsAllDrives=True)
+        buffer = io.BytesIO()
+        downloader = MediaIoBaseDownload(buffer, request, chunksize=chunk_size)
+        done = False
+        while not done:
+            _status, done = downloader.next_chunk()
+            yield buffer.getvalue()
+            buffer.seek(0)
+            buffer.truncate()
+
+    @api.model
+    def _gw_backup_download(self, file_id, path):
+        """Write a Drive file to `path`, chunk by chunk."""
+        with open(path, 'wb') as stream:
+            for chunk in self._gw_backup_stream(file_id):
+                stream.write(chunk)
+
+    @api.model
+    def _gw_backup_trash(self, file_id):
+        """Send a file of the folder to Drive's bin (recoverable for 30 days)."""
+        service, _folder_id = self._gw_backup_drive()
+        service.files().update(fileId=file_id, body={'trashed': True}, supportsAllDrives=True).execute()
+
+    @api.model
+    def _gw_backup_test(self):
+        """Prove the whole path works: upload a tiny file, find it and delete it for good. Raises
+        UserError with the reason when something does not."""
+        service, _folder_id = self._gw_backup_drive()
+        with tempfile.NamedTemporaryFile(suffix='.txt') as probe:
+            probe.write(b'EMS backups folder test')
+            probe.flush()
+            try:
+                file_id = self._gw_backup_upload(probe.name, name='ems_test_backups_folder.txt')
+                service.files().get(fileId=file_id, fields='id', supportsAllDrives=True).execute()
+                service.files().delete(fileId=file_id, supportsAllDrives=True).execute()
+            except HttpError as error:
+                raise UserError(_("Google Drive refused the test: %(error)s", error=error)) from error
+        return True
 
     def _gw_credentials(self, scopes):
         if not GOOGLE_LIBS_AVAILABLE:

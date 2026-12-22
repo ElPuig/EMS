@@ -4,25 +4,33 @@
 
 # Copias de seguridad de la base de datos
 
-Los administradores hacen una copia de seguridad de toda la base de datos desde el propio EMS, sin acceso al servidor:
+Los administradores hacen, consultan, descargan y borran copias de toda la base de datos desde el propio EMS, sin acceso al servidor:
 
-- elegís el **formato**: un `.zip` con la base de datos y los ficheros (documentos, fotos, adjuntos), o un archivo `pg_dump` solo con la base de datos;
-- elegís **adónde va**: se sube a la carpeta de copias de Drive, se descarga en vuestro ordenador, o ambas cosas;
-- la copia siempre va **cifrada** con la clave pública del centro: solo puede abrirla quien tenga la clave privada correspondiente, ni siquiera EMS ni un administrador.
+- la copia **siempre se cifra** con la clave pública del centro: solo puede abrirla quien tenga la clave privada correspondiente, ni siquiera EMS ni un administrador;
+- se guarda en **un solo sitio**, el que se elige en Ajustes: **en este servidor** o **en Drive**;
+- la copia que EMS hace antes de cada despliegue aparece en la misma lista.
 
 **Rol necesario:** Administrador
 
-![Una copia hecha](../../assets/admin/db_backup_form.png)
-
 ---
 
-## Antes de la primera copia: la clave de cifrado
+## Configuración
 
-Navegad a: **Ajustes → Gestión EMS → Configuración de Google Workspace → Clave de cifrado de las copias**
+Navegad a: **Ajustes → Gestión EMS → Configuración de Google Workspace → Copias de seguridad**
 
-Pegad la clave **pública** (el texto entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` y `-----END PGP PUBLIC KEY BLOCK-----`) y guardad. Una clave privada se rechaza: el servidor no debe poder leer nunca las copias que hace. EMS no inicia ninguna copia mientras no esté esta clave.
+1. **Clave de cifrado de las copias**: pegad la clave **pública** (el texto entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` y `-----END PGP PUBLIC KEY BLOCK-----`) y guardad. Una clave privada se rechaza: el servidor no debe poder leer nunca las copias que hace. No se inicia ninguna copia hasta que existe esta clave.
+2. **Dónde se guardan las copias**: **En este servidor** (por defecto) o **En Drive**.
+3. **Rotación de las copias**: ved más abajo.
 
-La misma clave cifra la copia de cada despliegue que se sube a Drive (ved [Carpeta de copias de seguridad en Drive](backup-drive.md)).
+### Guardarlas en Drive
+
+1. Rellenad la **Carpeta de copias de seguridad en Drive** (una carpeta de una unidad compartida con acceso restringido, con la cuenta de servicio de la integración de Google Workspace como **Gestor de contenido**; ved [Carpeta de copias de seguridad en Drive](backup-drive.md)).
+2. Pulsad **Probar Drive**. EMS sube un fichero diminuto, lo encuentra y lo borra: si todo va bien, un mensaje verde lo dice. **Solo se puede elegir Drive después de que la prueba haya funcionado**, y la prueba se repite cada día: si Drive deja de aceptar ficheros (una credencial caducada, una carpeta movida), los administradores lo saben por el resumen diario.
+3. Elegid **En Drive** y guardad.
+
+Cambiar el sitio **mueve todas las copias existentes** al nuevo en segundo plano: del servidor a Drive se suben y después se borran del disco; de Drive al servidor se bajan (EMS comprueba antes que hay espacio) y después van a la papelera de Drive. El sitio solo cambia cuando todas se han movido; si una falla, el motivo se muestra en Ajustes y todo queda donde estaba. Si cambiáis la carpeta de Drive, repetid la prueba.
+
+Si Drive no responde cuando se hace una copia, la copia **espera en el servidor** (la lista muestra *Esperando Drive*) y se sube más tarde, cada hora. No se pierde nada. Tras varios intentos fallidos, o si las copias que esperan ocupan demasiado espacio, los administradores lo saben por el resumen diario.
 
 ---
 
@@ -34,30 +42,55 @@ Navegad a: **Ajustes → Copias de seguridad**
 2. Elegid el **formato**:
    - **Zip: base de datos y ficheros**: todo, para restaurar una copia completa de EMS. Es la más pesada.
    - **pg_dump: solo la base de datos**: más ligera y rápida; no tiene documentos ni fotos.
-3. Elegid **dónde**: **Subir a Drive** (hace falta la integración de Google Workspace y la carpeta de copias), **Descargarla aquí**, o ambas.
-4. En el menú **Acciones**, pulsad **Iniciar copia** y confirmad.
+3. En el menú **Acciones**, pulsad **Iniciar copia** y confirmad.
 
-La copia se hace en segundo plano y puede tardar varios minutos: podéis salir de la página y volver a la lista. El estado pasa de **En curso** a **Hecha**, o a **Fallida** con el motivo escrito en el formulario. Hacedla fuera del horario de clase siempre que podáis: carga el servidor.
-
----
-
-## Descargarla
-
-Cuando la copia está **Hecha** y habéis elegido descargarla, abridla y pulsad **Acciones → Descargar**.
-
-- El enlace funciona **una sola vez** y durante **24 horas**: tras la primera descarga, o pasado ese tiempo, el fichero se elimina del servidor.
-- El fichero acaba en `.gpg`: está cifrado. Quien tenga la clave privada lo abre con `gpg --decrypt <fichero>.gpg > <fichero>`.
-- Solo los administradores pueden descargarla.
-
-Si va a Drive, el fichero se sube a la carpeta de copias con el mismo nombre y se conserva 30 días.
+La copia se ejecuta en segundo plano y puede tardar varios minutos: podéis salir de la página y volver. El estado pasa de **En curso** a **Hecha**, o **Fallida** con el motivo escrito en el formulario. Hacedla fuera del horario de clase si podéis: carga el servidor.
 
 ---
 
-## Conviene saber
+## La lista
 
-- La lista guarda quién ha hecho cada copia y cuándo; eliminar una entrada elimina también su fichero del servidor.
-- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado, un destino o la configuración de Drive.
-- La antigua página web para gestionar bases de datos está desactivada para todo el mundo: esta pantalla la sustituye.
+Al abrir **Ajustes → Copias de seguridad** la lista se actualiza con Drive (cuando es allí donde se guardan). Cada línea muestra la fecha, el origen (**Ajustes**, **Despliegue** o **Encontrada en Drive**, para un fichero que alguien ha puesto en la carpeta), la versión de EMS, quién la pidió, el formato, el tamaño y dónde se guarda.
+
+- **Descargar**: abrid la copia y pulsad **Acciones → Descargar**. El fichero termina en `.gpg`: quien tenga la clave privada lo abre con `gpg --decrypt <fichero>.gpg > <fichero>`. Se puede descargar tantas veces como haga falta mientras exista.
+- **Borrar**: seleccionadla en la lista y borradla. Se elimina del servidor, o va a la papelera de Drive (recuperable durante 30 días).
+
+---
+
+## Rotación
+
+Para que las copias no se acumulen, en **Rotación de las copias** elegid:
+
+- **Conservarlo todo**: no se elimina nada.
+- **Por antigüedad**: se eliminan las copias más viejas que los días indicados.
+- **Por espacio ocupado**: cuando las copias juntas ocupan más de los megabytes indicados, se eliminan las más antiguas.
+
+En ambos casos **las últimas N copias no se eliminan nunca** (3 por defecto), de modo que un límite demasiado bajo no puede dejar el centro sin copia. La rotación se ejecuta una vez al día.
+
+---
+
+## Restaurar una copia cuando EMS no está disponible
+
+Si se pierde el servidor y no hay interfaz web, una copia se restaura desde la línea de comandos con `scripts/restore_backup.sh` (en la carpeta de EMS de cualquier máquina instalada con `install.sh`). Os hacen falta:
+
+- el **fichero de la copia**: descargadlo de la carpeta de Drive con el navegador (no hace falta EMS), o copiadlo de `ems_backups` en la carpeta de datos de Odoo si se guarda en el servidor;
+- la **clave privada** de las copias, importada en el llavero de gpg del usuario que ejecuta el script (`gpg --import private.asc`).
+
+```
+scripts/restore_backup.sh ems_v18.0.0.59.0_2026-12-22_09-00-00.zip.gpg --db ems_restored
+```
+
+Por defecto la copia se restaura en una base de datos **nueva** llamada `ems_restored`, aislada del servicio de Odoo: podéis consultarla con `sudo -u postgres psql -d ems_restored` sin que se ejecute ninguna tarea ni ningún correo. Para ponerla en producción, parad el servicio y ejecutad el script con `--db ems --replace`; después ejecutad `./upgrade.sh` para dejar la base de datos al día con el código instalado y arrancad el servicio.
+
+**Guardad aparte el `odoo.conf` del servidor, en un sitio seguro** (al menos el valor de `secret`): una copia no lo contiene, y sin él no se pueden descifrar las contraseñas de integraciones guardadas en la base de datos.
+
+---
+
+## Bueno saber
+
+- Si una copia no se inicia, el mensaje dice qué falta: la clave de cifrado, la prueba de Drive o un traslado de copias en curso.
+- Una copia en curso no se puede borrar.
+- La antigua página web para gestionar bases de datos está desactivada para todos: esta pantalla la sustituye.
 
 ---
 

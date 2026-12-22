@@ -4,7 +4,7 @@ import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Settings > Backups (ems.db_backup), run by an administrator on a company with no backup
-// encryption key: the list opens, a new backup is configured in its form (format and where it goes)
+// encryption key: the list opens, a new backup is configured in its form (its format)
 // and saved, and starting it is refused with the reason instead of queueing anything.
 registry.category("web_tour.tours").add("ems_db_backup", {
     test: true,
@@ -22,16 +22,6 @@ registry.category("web_tour.tours").add("ems_db_backup", {
         {
             trigger: ".o_form_view .o_field_widget[name='backup_format'] .o_radio_item:nth-child(2) input",
             content: "Choose the pg_dump format",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='to_drive'] input",
-            content: "Also upload it to Drive",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='to_download'] input",
-            content: "Do not keep a download",
             run: "click",
         },
         {

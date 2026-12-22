@@ -4,25 +4,33 @@
 
 # Còpies de seguretat de la base de dades
 
-Els administradors fan una còpia de seguretat de tota la base de dades des del mateix EMS, sense accés al servidor:
+Els administradors fan, consulten, descarreguen i esborren còpies de tota la base de dades des del mateix EMS, sense accés al servidor:
 
-- trieu el **format**: un `.zip` amb la base de dades i els fitxers (documents, fotos, adjunts), o un arxiu `pg_dump` només amb la base de dades;
-- trieu **on va**: la carpeta de còpies de Drive, una descàrrega al vostre ordinador, o totes dues coses;
-- la còpia sempre va **xifrada** amb la clau pública del centre: només la pot obrir qui tingui la clau privada corresponent, ni tan sols l'EMS ni un administrador.
+- la còpia **sempre es xifra** amb la clau pública del centre: només la pot obrir qui tingui la clau privada corresponent, ni tan sols l'EMS ni un administrador;
+- es guarda en **un sol lloc**, el que es tria a Configuració: **en aquest servidor** o **a Drive**;
+- la còpia que l'EMS fa abans de cada desplegament surt a la mateixa llista.
 
 **Rol necessari:** Administrador
 
-![Una còpia feta](../../assets/admin/db_backup_form.png)
-
 ---
 
-## Abans de la primera còpia: la clau de xifratge
+## Configuració
 
-Navegueu a: **Configuració → Gestió EMS → Configuració de Google Workspace → Clau de xifratge de les còpies**
+Navegueu a: **Configuració → Gestió EMS → Configuració de Google Workspace → Còpies de seguretat**
 
-Enganxeu-hi la clau **pública** (el text entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` i `-----END PGP PUBLIC KEY BLOCK-----`) i deseu. Una clau privada es rebutja: el servidor no ha de poder llegir mai les còpies que fa. L'EMS no inicia cap còpia mentre no hi hagi aquesta clau.
+1. **Clau de xifratge de les còpies**: enganxeu-hi la clau **pública** (el text entre `-----BEGIN PGP PUBLIC KEY BLOCK-----` i `-----END PGP PUBLIC KEY BLOCK-----`) i deseu. Una clau privada es rebutja: el servidor no ha de poder llegir mai les còpies que fa. No s'inicia cap còpia fins que hi ha aquesta clau.
+2. **On es guarden les còpies**: **En aquest servidor** (per defecte) o **A Drive**.
+3. **Rotació de les còpies**: vegeu més avall.
 
-La mateixa clau xifra la còpia de cada desplegament que es carrega a Drive (vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
+### Guardar-les a Drive
+
+1. Ompliu la **Carpeta de còpies de seguretat a Drive** (una carpeta d'una unitat compartida amb accés restringit, amb el compte de servei de la integració de Google Workspace com a **Gestor de contingut**; vegeu [Carpeta de còpies de seguretat a Drive](backup-drive.md)).
+2. Premeu **Prova Drive**. L'EMS puja un fitxer minúscul, el troba i l'esborra: si tot va bé, un missatge verd ho diu. **Només es pot triar Drive després que la prova hagi funcionat**, i la prova es repeteix cada dia: si Drive deixa d'acceptar fitxers (una credencial caducada, una carpeta moguda), els administradors ho saben pel resum diari.
+3. Trieu **A Drive** i deseu.
+
+Canviar el lloc **mou totes les còpies existents** al lloc nou en segon pla: del servidor a Drive es pugen i després s'esborren del disc; de Drive al servidor es baixen (l'EMS comprova abans que hi ha espai) i després van a la paperera de Drive. El lloc només canvia quan totes s'han mogut; si una falla, el motiu es mostra a Configuració i tot queda on era. Si canvieu la carpeta de Drive, torneu a fer la prova.
+
+Si Drive no respon quan es fa una còpia, la còpia **espera al servidor** (la llista mostra *Esperant Drive*) i es puja més tard, cada hora. No es perd res. Després de diversos intents fallits, o si les còpies que esperen ocupen massa espai, els administradors ho saben pel resum diari.
 
 ---
 
@@ -34,29 +42,54 @@ Navegueu a: **Configuració → Còpies de seguretat**
 2. Trieu el **format**:
    - **Zip: base de dades i fitxers**: tot, per restaurar una còpia completa de l'EMS. És la més pesada.
    - **pg_dump: només la base de dades**: més lleugera i ràpida; no té documents ni fotos.
-3. Trieu **on**: **Puja a Drive** (cal la integració de Google Workspace i la carpeta de còpies), **Descarrega-la aquí**, o totes dues.
-4. Al menú **Accions**, premeu **Inicia la còpia** i confirmeu.
+3. Al menú **Accions**, premeu **Inicia la còpia** i confirmeu.
 
-La còpia es fa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar a la llista. L'estat passa d'**En curs** a **Feta**, o a **Fallida** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe sempre que pugueu: carrega el servidor.
-
----
-
-## Descarregar-la
-
-Quan la còpia és **Feta** i heu triat descarregar-la, obriu-la i premeu **Accions → Descarrega**.
-
-- L'enllaç funciona **una sola vegada** i durant **24 hores**: després de la primera descàrrega, o passat aquest temps, el fitxer s'elimina del servidor.
-- El fitxer acaba en `.gpg`: està xifrat. Qui tingui la clau privada l'obre amb `gpg --decrypt <fitxer>.gpg > <fitxer>`.
-- Només els administradors la poden descarregar.
-
-Si va a Drive, el fitxer es puja a la carpeta de còpies amb el mateix nom i es conserva 30 dies.
+La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En curs** a **Feta**, o **Fallida** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
 
 ---
 
-## Convé saber
+## La llista
 
-- La llista desa qui ha fet cada còpia i quan; eliminar una entrada elimina també el seu fitxer del servidor.
-- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge, una destinació o la configuració de Drive.
+En obrir **Configuració → Còpies de seguretat** la llista s'actualitza amb Drive (quan és allà on es guarden). Cada línia mostra la data, l'origen (**Configuració**, **Desplegament** o **Trobada a Drive**, per a un fitxer que algú ha posat a la carpeta), la versió de l'EMS, qui l'ha demanada, el format, la mida i on es guarda.
+
+- **Descarregar**: obriu la còpia i premeu **Accions → Descarrega**. El fitxer acaba en `.gpg`: qui tingui la clau privada l'obre amb `gpg --decrypt <fitxer>.gpg > <fitxer>`. Es pot descarregar tantes vegades com calgui mentre existeixi.
+- **Esborrar**: seleccioneu-la a la llista i esborreu-la. Se suprimeix del servidor, o va a la paperera de Drive (recuperable durant 30 dies).
+
+---
+
+## Rotació
+
+Perquè les còpies no s'acumulin, a **Rotació de les còpies** trieu:
+
+- **Conserva-ho tot**: no se suprimeix res.
+- **Per antiguitat**: se suprimeixen les còpies més velles que els dies indicats.
+- **Per espai ocupat**: quan les còpies juntes ocupen més dels megabytes indicats, se suprimeixen les més antigues.
+
+En tots dos casos **les últimes N còpies no se suprimeixen mai** (3 per defecte), de manera que un límit massa baix no pot deixar el centre sense còpia. La rotació s'executa un cop al dia.
+
+---
+
+## Restaurar una còpia quan l'EMS no està disponible
+
+Si es perd el servidor i no hi ha interfície web, una còpia es restaura des de la línia d'ordres amb `scripts/restore_backup.sh` (a la carpeta de l'EMS de qualsevol màquina instal·lada amb `install.sh`). Us calen:
+
+- el **fitxer de la còpia**: descarregueu-lo de la carpeta de Drive amb el navegador (no cal l'EMS), o copieu-lo de `ems_backups` a la carpeta de dades d'Odoo si es guarda al servidor;
+- la **clau privada** de les còpies, importada al clauer de gpg de l'usuari que executa l'script (`gpg --import private.asc`).
+
+```
+scripts/restore_backup.sh ems_v18.0.0.59.0_2026-12-22_09-00-00.zip.gpg --db ems_restored
+```
+
+Per defecte la còpia es restaura en una base de dades **nova** anomenada `ems_restored`, aïllada del servei d'Odoo: la podeu consultar amb `sudo -u postgres psql -d ems_restored` sense que s'executi cap tasca ni cap correu. Per posar-la en producció, atureu el servei i executeu l'script amb `--db ems --replace`; després executeu `./upgrade.sh` per deixar la base de dades al dia amb el codi instal·lat i engegueu el servei.
+
+**Guardeu a part el fitxer `odoo.conf` del servidor, en un lloc segur** (almenys el valor de `secret`): una còpia no el conté, i sense ell no es poden desxifrar les contrasenyes d'integracions guardades a la base de dades.
+
+---
+
+## Bo de saber
+
+- Si una còpia no s'inicia, el missatge diu què falta: la clau de xifratge, la prova de Drive o un trasllat de còpies en curs.
+- Una còpia en curs no es pot esborrar.
 - La pàgina web antiga per gestionar bases de dades està desactivada per a tothom: aquesta pantalla la substitueix.
 
 ---

@@ -147,3 +147,5 @@ Zip
 pg_dump
 BEGIN
 END
+gpg
+dry-run

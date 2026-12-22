@@ -113,6 +113,20 @@ class ems_settings(models.TransientModel):
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
    backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
    backup_gpg_public_key = fields.Text(related="company_id.backup_gpg_public_key", readonly=False, groups='base.group_system')
+   # Not related: choosing another place starts moving the existing backups (ems.db_backup._request_mode),
+   # the company's own backup_mode only changes once they all moved.
+   backup_mode = fields.Selection(
+      [('local', "On this server"), ('drive', "In Drive")], string="Where backups are kept",
+      default='local', groups='base.group_system')
+   backup_mode_target = fields.Selection(related="company_id.backup_mode_target", groups='base.group_system')
+   backup_mode_error = fields.Text(related="company_id.backup_mode_error", groups='base.group_system')
+   backup_drive_tested = fields.Datetime(related="company_id.backup_drive_tested", groups='base.group_system')
+   backup_drive_error = fields.Text(related="company_id.backup_drive_error", groups='base.group_system')
+   backup_rotation = fields.Selection(related="company_id.backup_rotation", readonly=False, groups='base.group_system')
+   backup_retention_days = fields.Integer(related="company_id.backup_retention_days", readonly=False, groups='base.group_system')
+   backup_max_size_mb = fields.Integer(related="company_id.backup_max_size_mb", readonly=False, groups='base.group_system')
+   backup_keep_last = fields.Integer(related="company_id.backup_keep_last", readonly=False, groups='base.group_system')
+   backup_outbox_max_mb = fields.Integer(related="company_id.backup_outbox_max_mb", readonly=False, groups='base.group_system')
 
    # A default, not a compute: the settings form gets its values from onchange(), which never
    # computes a field with no dependencies. latest_version is the version the database was last
@@ -201,10 +215,14 @@ class ems_settings(models.TransientModel):
       values = super().get_values()
       values['convalidation_level_ids'] = [(6, 0, self.env['ems.level'].search(
          [('allows_convalidation', '=', True)]).ids)]
+      if self.env.user.has_group('base.group_system'):
+         values['backup_mode'] = self.env.company.sudo().backup_mode
       return values
 
    def set_values(self):
       super().set_values()
+      if self.env.user.has_group('base.group_system') and self.backup_mode != self.env.company.sudo().backup_mode:
+         self.env['ems.db_backup']._request_mode(self.backup_mode)
       Level = self.env['ems.level'].sudo()
       allowed = self.convalidation_level_ids.sudo()
       Level.search([('allows_convalidation', '=', True), ('id', 'not in', allowed.ids)]).allows_convalidation = False
@@ -212,6 +230,15 @@ class ems_settings(models.TransientModel):
       cron = self.env['res.company']._ems_sync_auto_checkout_cron()
       if cron:
          cron.nextcall = self.env['ems.datetime_utils'].next_occurrence_utc(self.auto_checkout_time)
+
+   def action_test_backup_drive(self):
+      """The "Test" button: proves the whole path to the backups folder (the settings are saved first)."""
+      self.env['ems.db_backup']._check_administrator()
+      ok, error = self.env['ems.db_backup']._test_drive()
+      return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+         'type': 'success' if ok else 'danger', 'sticky': not ok,
+         'message': self.env._("Drive accepted the test: backups can be kept there.") if ok else error,
+         'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}}}
 
    @api.model
    def _get_latest_ems_release(self, timeout):

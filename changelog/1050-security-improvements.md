@@ -2,14 +2,21 @@
 
 ## Encrypted database backups from Settings:
 
-- Administrators can take a database backup from Settings, choosing the format (zip or pg_dump) and whether it goes to Drive, to a one-time download, or both. Every backup is encrypted with a public key set in Settings, so the server cannot read it.
-- The backups uploaded to Drive after a deploy are encrypted with the same key when it is set.
+- Administrators take, list, download and delete database backups from Settings, choosing the format (zip or pg_dump). Every backup is encrypted with a public key set in Settings, so the server cannot read it.
+- Backups are kept in one place chosen in Settings: on the server or in Drive (changing it moves the existing ones). Drive can only be chosen after a connection test works, and a backup Drive does not accept waits on the server and is uploaded later, so none is lost. Administrators are told in their daily summary when Drive keeps failing.
+- Rotation by age or by space used, never removing the newest backups.
+- The backup taken before every deploy is made by the same system and appears in the same list; the only unencrypted copy is a temporary one used for the rollback.
+- A script restores a backup without the web interface.
 
 ## Production to development import:
 
 - A script restores a backup into a development machine, anonymises personal data and checks that no original sensitive value is left before swapping it in.
 
 # Changes
+
+## Deploy backup:
+
+- The deploy now updates the code first and then takes its backup through the same system as the Settings screen, so it is encrypted, kept as the rotation says and listed with the others; the unencrypted copy needed for a rollback is temporary and is removed when the deploy ends.
 
 ## Security hardening:
 

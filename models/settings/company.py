@@ -243,13 +243,43 @@ class ems_company(models.Model):
         help="Shared drive folder where every minute's PDF is kept up to date, one file per minute named after its code.")
     backup_drive_folder_url = fields.Char(
         string="Backups folder in Drive", groups='base.group_system',
-        help="Shared drive folder where every pre-deploy backup is uploaded; the ones older than 30 days are sent to the bin.")
+        help="Shared drive folder where the backups are kept when the backup mode is Drive.")
+    backup_mode = fields.Selection(
+        [('local', "On this server"), ('drive', "In Drive")], string="Where backups are kept",
+        default='local', required=True, groups='base.group_system', copy=False, readonly=True,
+        help="Changed only through the Settings screen, which moves the existing backups first.")
+    backup_mode_target = fields.Selection(
+        [('local', "On this server"), ('drive', "In Drive")], groups='base.group_system', copy=False, readonly=True,
+        help="Set while the existing backups are being moved to the other place.")
+    backup_mode_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
+    backup_drive_tested = fields.Datetime(
+        string="Drive last tested", groups='base.group_system', copy=False, readonly=True,
+        help="Last time the whole path to the backups folder worked. Emptied when the folder or the service account change.")
+    backup_drive_error = fields.Text(groups='base.group_system', copy=False, readonly=True)
+    backup_rotation = fields.Selection(
+        [('none', "Keep everything"), ('age', "By age"), ('space', "By space used")],
+        string="Backup rotation", default='age', required=True, groups='base.group_system')
+    backup_retention_days = fields.Integer(string="Keep backups for (days)", default=30, groups='base.group_system')
+    backup_max_size_mb = fields.Integer(string="Space for backups (MB)", default=10240, groups='base.group_system')
+    backup_keep_last = fields.Integer(
+        string="Always keep the last", default=3, groups='base.group_system',
+        help="The newest backups are never removed by the rotation, whatever the limit.")
+    backup_outbox_max_mb = fields.Integer(
+        string="Pending uploads: warn above (MB)", default=5120, groups='base.group_system',
+        help="Backups waiting for Drive to answer are kept on the server; an administrator is warned above this size.")
     backup_gpg_public_key = fields.Text(
         string="Backup encryption key", groups='base.group_system', copy=False,
         help="OpenPGP public key (armored text) every backup is encrypted to. Only whoever holds the matching private key can read a backup.")
     google_ws_sa_json           = fields.Text(compute='_compute_google_ws_sa_json',
                                               inverse='_inverse_google_ws_sa_json', store=False)
     google_ws_sa_json_encrypted = fields.Char(copy=False)
+
+    @api.constrains('backup_retention_days', 'backup_max_size_mb', 'backup_keep_last', 'backup_outbox_max_mb')
+    def _check_backup_limits(self):
+        for company in self.sudo():
+            if min(company.backup_retention_days, company.backup_max_size_mb,
+                   company.backup_keep_last, company.backup_outbox_max_mb) < 1:
+                raise ValidationError(_("The backup limits must be at least 1."))
 
     @api.constrains('backup_gpg_public_key')
     def _check_backup_gpg_public_key(self):
@@ -408,6 +438,8 @@ class ems_company(models.Model):
 
     def write(self, vals):
         old_directors = {company: company.director_id for company in self}
+        if {'backup_drive_folder_url', 'google_ws_sa_json', 'google_ws_enabled'} & set(vals):
+            vals = dict(vals, backup_drive_tested=False)  # the path changed: it has to be proven again
         res = super().write(vals)
         if 'ems_hos_all_attendances' in vals:
             self._sync_hos_all_attendances_rule()

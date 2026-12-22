@@ -4,13 +4,14 @@
         <field name="name">ems.db_backup.list</field>
         <field name="model">ems.db_backup</field>
         <field name="arch" type="xml">
-            <list create="1" edit="0" decoration-danger="state == 'failed'" decoration-muted="state == 'draft'">
-                <field name="create_date" string="Date"/>
-                <field name="user_id"/>
+            <list create="1" edit="0" delete="1" decoration-danger="state == 'failed'" decoration-muted="state == 'draft'">
+                <field name="backup_date"/>
+                <field name="origin"/>
+                <field name="version" optional="show"/>
+                <field name="user_id" optional="show"/>
                 <field name="backup_format"/>
-                <field name="to_drive"/>
-                <field name="to_download"/>
                 <field name="file_size" optional="show"/>
+                <field name="storage" widget="badge" decoration-warning="storage == 'outbox'"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'" decoration-info="state == 'pending'"/>
             </list>
         </field>
@@ -25,8 +26,7 @@
                     <div name="ems_actions" string="Actions">
                         <button name="action_start" type="object" string="Start backup" invisible="state != 'draft'"
                                 confirm="The backup is encrypted and can take several minutes. Start it now?"/>
-                        <button name="action_download" type="object" string="Download" invisible="not file_available"
-                                help="The encrypted file can be downloaded once, until the time shown."/>
+                        <button name="action_download" type="object" string="Download" invisible="state != 'done' or not storage"/>
                     </div>
                     <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
                 </header>
@@ -35,9 +35,9 @@
                         <group string="What">
                             <field name="backup_format" readonly="state != 'draft'" widget="radio"/>
                         </group>
-                        <group string="Where">
-                            <field name="to_drive" readonly="state != 'draft'"/>
-                            <field name="to_download" readonly="state != 'draft'"/>
+                        <group string="Where" invisible="state == 'draft'">
+                            <field name="storage"/>
+                            <field name="origin"/>
                         </group>
                     </group>
                     <group invisible="state == 'draft'">
@@ -47,19 +47,27 @@
                             <field name="file_size"/>
                         </group>
                         <group>
-                            <field name="download_expires" invisible="not file_available"/>
-                            <field name="drive_file_id" invisible="not drive_file_id"/>
+                            <field name="backup_date"/>
+                            <field name="version"/>
+                            <field name="upload_attempts" invisible="storage != 'outbox'"/>
                         </group>
                     </group>
                     <group invisible="not error">
                         <field name="error" nolabel="1" colspan="2"/>
                     </group>
                     <p class="text-muted" invisible="state != 'draft'">
-                        The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it.
+                        The backup is always encrypted with the key set in Settings, so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive.
                     </p>
                 </sheet>
             </form>
         </field>
+    </record>
+
+    <record id="action_ems_db_backup_open" model="ir.actions.server">
+        <field name="name">Backups</field>
+        <field name="model_id" ref="model_ems_db_backup"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
     </record>
 
     <record id="action_ems_db_backup" model="ir.actions.act_window">
@@ -69,5 +77,5 @@
     </record>
 
     <menuitem id="menu_ems_db_backup" name="Backups" parent="base.menu_administration"
-              action="action_ems_db_backup" sequence="95" groups="base.group_system"/>
+              action="action_ems_db_backup_open" sequence="95" groups="base.group_system"/>
 </odoo>

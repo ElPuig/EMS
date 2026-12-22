@@ -8,7 +8,7 @@
 -- scripts/dev/leak_scan.py, which looks for the original values everywhere in the copy and stops
 -- the import if any is left.
 --
--- Emails are replaced by <kind><id>@example.com: scripts devel.sh then redirects every one of them
+-- Emails are replaced by <kind><id>@example.com: devel.sh then redirects every one of them
 -- to the developer's own inbox, so nothing here sends to anyone.
 
 CREATE FUNCTION pg_temp.anon(tbl text, col text, expr text, cond text DEFAULT 'true') RETURNS void

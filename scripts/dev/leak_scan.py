@@ -114,7 +114,7 @@ def extract(db, out):
                     if len(variant) >= MIN_LENGTH and len(set(variant)) >= MIN_DISTINCT_CHARACTERS \
                             and '\t' not in variant and '\n' not in variant:
                         tokens.setdefault(variant, kind)
-        for table, column in CENTRE[:2]:
+        for table, column in CENTRE:
             if has_column(cursor, table, column):
                 cursor.execute(f'SELECT "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL')
                 for (value,) in cursor.fetchall():

@@ -7,7 +7,7 @@
             <field name="model">ems.erasmus.application</field>
             <field name="arch" type="xml">
                 <!-- Issue #999: a score still being built is muted, with what it lacks next to it. -->
-                <list string="Applications" create="false" expand="1" default_order="score_total desc, id desc"
+                <list class="o_ems_erasmus_list" string="Applications" create="false" expand="1" default_order="score_total desc, id desc"
                       decoration-muted="state in ('draft', 'not_submitted', 'not_selected', 'renounced') or (not score_complete and not (state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')))">
                     <field name="partner_id"/>
                     <!-- Opened from a call, the call column repeats itself (the issue-#682 review). -->
@@ -457,7 +457,7 @@
             <field name="priority">20</field>
             <field name="arch" type="xml">
                 <!-- From the call's button: the student criteria, per modality (the context groups it). -->
-                <list string="Ranking" create="false" expand="1" default_order="modality_id, rank, score_total desc" decoration-muted="not score_complete">
+                <list class="o_ems_erasmus_list" string="Ranking" create="false" expand="1" default_order="modality_id, rank, score_total desc" decoration-muted="not score_complete">
                     <field name="modality_id" optional="hide"/>
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
@@ -474,7 +474,7 @@
                     <field name="needs_draw" optional="hide"/>
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
                            decoration-warning="ranking_result == 'reserve'"/>
-                    <field name="state" string="Current status" widget="badge" optional="show"/>
+                    <field name="state" string="Current status" widget="badge" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -485,7 +485,7 @@
             <field name="model">ems.erasmus.application</field>
             <field name="priority">30</field>
             <field name="arch" type="xml">
-                <list string="Ranking" create="false" default_order="rank, score_total desc" decoration-muted="not score_complete">
+                <list class="o_ems_erasmus_list" string="Ranking" create="false" default_order="rank, score_total desc" decoration-muted="not score_complete">
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
                     <!-- Issue #810: short headers, so none is cut; the criterion's whole name on hover. -->
@@ -501,7 +501,7 @@
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
                            decoration-warning="ranking_result == 'reserve'"/>
                     <field name="modality_id" optional="hide"/>
-                    <field name="state" string="Current status" widget="badge" optional="show"/>
+                    <field name="state" string="Current status" widget="badge" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -514,7 +514,7 @@
             <field name="model">ems.erasmus.application</field>
             <field name="priority">40</field>
             <field name="arch" type="xml">
-                <list string="Ranking" create="false" expand="1" default_order="rank, score_total desc" decoration-muted="not score_complete">
+                <list class="o_ems_erasmus_list" string="Ranking" create="false" expand="1" default_order="rank, score_total desc" decoration-muted="not score_complete">
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>
                     <field name="modality_id" optional="show"/>
@@ -523,7 +523,7 @@
                     <field name="score_missing" invisible="score_complete" groups="ems.group_erasmus,ems.group_academic_admin"/>
                     <field name="ranking_result" widget="badge" decoration-success="ranking_result == 'selected'"
                            decoration-warning="ranking_result == 'reserve'"/>
-                    <field name="state" string="Current status" widget="badge" optional="show"/>
+                    <field name="state" string="Current status" widget="badge" optional="hide"/>
                 </list>
             </field>
         </record>

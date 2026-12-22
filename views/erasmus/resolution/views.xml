@@ -6,7 +6,7 @@
             <field name="name">ems.erasmus.resolution.list</field>
             <field name="model">ems.erasmus.resolution</field>
             <field name="arch" type="xml">
-                <list string="Resolutions">
+                <list class="o_ems_erasmus_list" string="Resolutions">
                     <field name="call_id"/>
                     <field name="group_mobility_id" optional="hide"/>
                     <field name="kind"/>

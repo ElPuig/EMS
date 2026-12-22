@@ -29,6 +29,7 @@ class TestLevel(TransactionCase):
     def test_convalidation_levels_are_set_from_the_settings(self):
         """Settings > Convalidations lists the levels whose flag is set, and saving it sets and
         clears each level's flag."""
+        self.env.company.backup_encrypt = False  # Settings cannot be saved without a key (#1050).
         Level = self.env['ems.level']
         allowed = Level.create({'acronym': 'TCVA', 'name': 'Allowed', 'allows_convalidation': True})
         other = Level.create({'acronym': 'TCVB', 'name': 'Not allowed yet'})

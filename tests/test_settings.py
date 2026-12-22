@@ -14,6 +14,10 @@ class TestSettings(TransactionCase):
     the fields it exposes) — the only behaviour unique to this model is set_values()
     activating the EMS auto-checkout cron, and the installed/latest EMS version it shows."""
 
+    def setUp(self):
+        super().setUp()
+        self.env.company.backup_encrypt = False  # Settings cannot be saved without a key (#1050).
+
     def _get_cron(self):
         return self.env.ref('hr_attendance.hr_attendance_check_out_cron', raise_if_not_found=False)
 

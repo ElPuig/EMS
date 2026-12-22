@@ -48,6 +48,10 @@ source "$MODULES_DIR/ems/scripts/oca_repos.sh"
 oca_clone_missing "$MODULES_DIR"
 oca_sync_addons_path /etc/odoo/odoo.conf "$MODULES_DIR"
 
+# Options every installation keeps the same (scripts/odoo_conf.sh).
+source "$MODULES_DIR/ems/scripts/odoo_conf.sh"
+odoo_conf_harden /etc/odoo/odoo.conf
+
 echo "# Updating apt package index..."
 sudo apt-get update -qq
 

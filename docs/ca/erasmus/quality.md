@@ -4,20 +4,20 @@
 
 # Qualitat Erasmus+
 
-El menú **Erasmus+ › Qualitat** recull els dos indicadors del sistema de qualitat Erasmus+ (ISO 9001)
-i de la memòria de la xarxa Mobilitat FP: l'**interès** i la **satisfacció**.
+El menú **Erasmus+ › Qualitat** obre una sola pantalla amb els dos indicadors del sistema de qualitat Erasmus+ (ISO 9001)
+i de la memòria de la xarxa Mobilitat FP: l'**interès de l'alumnat** i la **satisfacció**.
 
 ## Els indicadors
 
 | Indicador | Com es calcula | Objectiu |
 |-----------|----------------|----------|
-| Interès de l'alumnat | Alumnat que ha presentat sol·licitud a la convocatòria / tot l'alumnat que s'hi podia presentar (grau mitjà, grau superior i cursos d'especialització) | més del 5 % |
-| Interès del professorat | Professorat que ha presentat sol·licitud / tot el professorat dels cicles d'FP, més la directora i el cap d'estudis d'FP | - |
+| Interès de l'alumnat | Alumnat que ha demanat una beca, individual (sol·licitud presentada) o de grup (inscripció) / tot l'alumnat matriculat a grau mitjà, grau superior i el màster d'especialització | més del 5 % |
 | Satisfacció | Mitjana de les puntuacions dels participants, de l'1 al 10 | més de 8,5 |
-| Taxa de resposta | Enquestes respostes / estades acabades | - |
-| Accions de difusió | Accions de difusió del curs (només amb un curs triat) | com a mínim 10 |
 
-Mentre una convocatòria és oberta, el seu interès es compta en el moment d'obrir el panell. Quan se'n publica la resolució definitiva, la xifra es congela: qui entra al centre o en marxa després no la canvia. La satisfacció i la taxa de resposta sempre es compten en el moment (una enquesta resposta ja no canvia).
+- **Cada alumne compta una sola vegada**, encara que es presenti a dues convocatòries o a una convocatòria i a una mobilitat de grup.
+- Qui renuncia a la beca o es retira del grup també compta: l'havia demanada. Un participant afegit a mà, sense inscripció, no compta.
+- El total d'alumnat es guarda quan es publica la primera resolució definitiva del curs, d'una convocatòria o d'un grup: qui entra al centre o en marxa després no canvia la xifra.
+- Fins al curs 2025-2026 es comptaven els alumnes *admesos*. A partir del 2026-2027, tothom qui ho ha demanat, també a les mobilitats de grup.
 
 ## L'enquesta de satisfacció
 
@@ -33,19 +33,37 @@ teva experiència de mobilitat Erasmus+?»*, de l'1 al 10, amb un comentari opci
 Una mobilitat no es pot tancar fins que l'enquesta està resposta. Si un participant no respon de cap
 manera, la **coordinació** obre l'enquesta (des de la mobilitat, *Enquesta de satisfacció › Obrir*), escriu el motiu a l'apartat *Sense resposta* i després prem **Tancar sense resposta** (no demana confirmació; sense motiu, l'EMS el demana). La resta de l'equip pot obrir l'enquesta, però no tancar-la.
 
-## Pantalla d'indicadors
+## La pantalla de Qualitat
 
-**Erasmus+ › Qualitat › Indicadors** (el panell es titula *Indicadors de qualitat*) s'obre amb el curs actual; buida'l per veure tots els cursos. Mostra les xifres per als filtres que triïs (curs,
-convocatòria, projecte, tipus de participant, cicle, entitat d'acollida), en quatre pestanyes: els
-indicadors (columnes *Indicador*, *Valor*, *Objectiu*, *Compleix* en verd o vermell, i *Respostes*: quantes persones compta la xifra), la satisfacció per tipus de participant i per entitat d'acollida, el
-recorregut de cada convocatòria des de les sol·licituds fins a les mobilitats fetes, i l'evolució
-curs a curs. No mostra mai el nom de ningú. En passar el ratolí per la icona (i) de cada indicador, una línia explica com es calcula; l'informe en PDF ho explica sencer. Les xifres s'arrodoneixen cap amunt a partir de la meitat, a un decimal (81,25 % es mostra 81,3 %). Filtrades per projecte, les xifres d'interès són les de les convocatòries de les seves mobilitats, compartides amb qualsevol altre projecte de les mateixes convocatòries.
+![Pantalla de Qualitat](../../assets/erasmus/qualitat-pantalla.png)
+
+S'obre amb el curs actual. Per veure'n un altre, tria'l a dalt a la dreta.
+
+1. **Els dos indicadors:** la xifra, l'objectiu, si es compleix (**Compleix** o **No compleix**) i d'on surt la xifra. Si el curs encara no té dades, hi diu **Encara no hi ha dades**.
+2. **Evolució per curs:** un gràfic per indicador, amb l'objectiu en línia discontínua. La línia de l'interès es talla on canvia la manera de comptar, i una nota ho explica. **Veure les xifres en una taula** mostra les mateixes xifres escrites, i també l'interès del professorat.
+3. **Puntuacions baixes sense millora:** una línia que només surt si n'hi ha. **Revisa** les obre.
+4. **La resta, plegada:** les enquestes, la difusió, el desglossament i l'explicació del càlcul. Fes clic en un títol per obrir-lo.
+
+### Desglossament i filtres
+
+![Desglossament i filtres](../../assets/erasmus/qualitat-desglossament.png)
+
+Filtra per convocatòria, projecte, tipus de participant, cicle o entitat d'acollida. **Els filtres només canvien aquest bloc**: les xifres de dalt són sempre les de tot el curs. Hi trobes:
+
+- L'interès de cada convocatòria de professorat, i el de la convocatòria d'alumnat o el projecte que triïs. L'interès del professorat es compta sobre tot el professorat dels cicles d'FP, més la directora i el cap d'estudis d'FP.
+- La taxa de resposta: enquestes respostes / estades acabades.
+- La satisfacció per tipus de participant i per entitat d'acollida.
+- El recorregut de cada convocatòria, des de les sol·licituds fins a les mobilitats fetes.
+
+L'interès d'un projecte és el de les convocatòries de les seves mobilitats, compartides amb qualsevol altre projecte de les mateixes convocatòries. Les xifres s'arrodoneixen a un decimal, cap amunt a partir de la meitat (81,25 % es mostra 81,3 %).
 
 ## Respostes i accions de millora
 
-**Erasmus+ › Qualitat › Enquestes de satisfacció** llista les respostes. Tot l'equip Erasmus+ (la coordinació i el tècnic de mobilitat) veu la puntuació, els comentaris i qui ha respost, amb la seva mobilitat; ningú més. Les dues llistes fan servir capçaleres curtes (*Tipus*, *Acció*, *Seguiment*); el nom sencer surt en passar-hi el ratolí. El curs, l'entitat d'acollida i el comentari són al menú de columnes, a la dreta de les capçaleres, perquè hi càpiguen la convocatòria, el participant i el cicle.
+![Enquestes de satisfacció del curs](../../assets/erasmus/qualitat-enquestes.png)
 
-**Puntuacions baixes** llista totes les respostes de 6 o menys amb el que no ha funcionat. El panell de qualitat diu quantes n'hi ha a sota dels indicadors (*Puntuacions baixes: 2, 1 sense acció de millora*): feu-hi clic per obrir-les, primer les que no tenen acció. Obre'n una
+El bloc **Enquestes de satisfacció** llista les del curs, amb les puntuacions de 6 o menys en vermell. **Obre** mostra l'enquesta, i **Veure totes les enquestes** obre la llista sencera, amb els seus filtres. Tot l'equip Erasmus+ (la coordinació i el tècnic de mobilitat) veu la puntuació, els comentaris i qui ha respost; ningú més.
+
+Quan hi ha puntuacions de 6 o menys sense acció de millora, la pantalla ho diu sota l'evolució. Prem **Revisa**, obre'n una
 i tria **Accions › Crear una acció de millora**: EMS la crea a l'aplicació **Qualitat**, sense el nom
 del participant, i la segueixes allà com qualsevol altra acció. És l'evidència que demana
 l'auditoria ISO. Un membre de l'equip que no és docent no pot obrir les accions de Qualitat: l'EMS
@@ -53,16 +71,16 @@ li diu que s'ha creat, i la gestiona la comissió de qualitat. A l'enquesta, en 
 
 ## Informe de qualitat i evidències de Mobilitat FP
 
-Des d'**Indicadors**, el menú **Accions** ofereix:
+A la pantalla de Qualitat, el menú **Accions** ofereix:
 
-- **Imprimir l'informe de qualitat (PDF)**: les xifres per als filtres triats, les accions de
+- **Informe de qualitat (PDF)**: els dos indicadors del curs, l'evolució, el desglossament amb els filtres triats, les accions de
   millora, com es calcula cada xifra i la data. Sense noms, a punt per a l'auditoria ISO; cada títol es queda amb la seva taula, i el fitxer es diu *Erasmus+ quality report - <curs o convocatòria>*. També
   s'afegeix sol a l'exportació de cada projecte, a la carpeta *05 Informe final i auditoria*.
-- **Evidències Mobilitat FP (ZIP)**, un cop triat el curs: tot el que demana la memòria de la xarxa,
+- **Evidències Mobilitat FP (ZIP)**, del curs triat: tot el que demana la memòria de la xarxa,
   amb les mateixes carpetes que el seu Drive: *1-gestio* (les reunions de l'equip Erasmus+),
   *2-documentacio* (les convocatòries amb el calendari i les bases, els totals de cada llista
   publicada i el percentatge de participants amb la documentació completa), *3-mobilitats*
-  (l'informe de qualitat) i *4-difusio* (les accions de difusió amb les seves evidències). Puja-ho
+  (l'informe de qualitat) i *4-difusio* (les accions de difusió que compten, amb l'enllaç i les seves evidències). Puja-ho
   al Drive de la xarxa tal com està: no porta dades personals (les dates de la llista de difusió van en format dd/mm/aaaa). Només l'equip Erasmus+ i l'administració el poden exportar.
 
 Perquè hi surtin les reunions, tria una vegada el grup de treball de l'equip Erasmus+ a
@@ -70,11 +88,19 @@ Perquè hi surtin les reunions, tria una vegada el grup de treball de l'equip Er
 
 ## Accions de difusió
 
-**Erasmus+ › Qualitat › Accions de difusió** compta per a l'objectiu de la xarxa (com a mínim 10
-l'any). Cada avís de convocatòria oberta i cada recordatori que EMS envia per correu hi queda
-registrat sol. Afegeix la resta amb **Nou**: sessions informatives, ErasmusDays, el web, les xarxes
-socials. Escriu els destinataris de manera general («alumnat de CFGS»), mai noms, i adjunta-hi una
-captura o el cartell si en tens. Si no saps a quantes persones ha arribat, deixa aquesta xifra buida.
+![Accions de difusió del curs](../../assets/erasmus/qualitat-difusio.png)
+
+El bloc **Difusió** diu quantes accions porta el curs de les 10 l'any que demana la xarxa Mobilitat FP.
+
+**Per afegir una notícia:** enganxa'n l'enllaç i prem **Afegir**. EMS llegeix la pàgina i en proposa el títol i la data: comprova'ls abans de desar. Si no la pot llegir, escriu-los tu.
+
+![Afegir una notícia](../../assets/erasmus/qualitat-afegir-noticia.png)
+
+- L'enllaç ha de ser d'una pàgina pública. El mateix enllaç no es pot afegir dues vegades en un curs.
+- **Compten** les notícies, les xarxes socials, les sessions, els actes, la premsa i l'avís d'obertura de cada convocatòria, que EMS registra sol, una vegada per convocatòria.
+- **No compten** els recordatoris abans de tancar una convocatòria ni els altres correus.
+
+Per afegir una acció sense enllaç (una sessió, un acte), obre **Veure totes les accions** i prem **Nou**. Escriu els destinataris de manera general («alumnat de CFGS»), mai noms, i adjunta-hi una captura o el cartell si en tens. Si no saps a quantes persones ha arribat, deixa aquesta xifra buida.
 
 ## Indicadors de cursos anteriors
 
@@ -85,3 +111,5 @@ guardés, introduïts per la coordinació amb la seva font. Surten a l'evolució
 Les capçaleres són curtes (*Sol·l.*, *Dest.*); el nom sencer surt en passar-hi el ratolí. Les columnes de professorat (*Prof. sol·l.*, *Prof. dest.*) estan amagades d'entrada: mostra-les des del menú de columnes, a la dreta de les capçaleres. Queden buides quan no hi ha dada: una cel·la buida i un 0 volen dir el mateix, i el panell deixa aquests cursos en blanc.
 
 Fes clic en una línia per veure-la sencera, amb la font: la llista amaga la font perquè es llegeixi bé.
+
+El camp **Alumnat comptat** diu com es va comptar cada curs: *Els admesos* o *Tothom qui ho ha demanat*. L'evolució no uneix cursos comptats de manera diferent. Si aconsegueixes quants alumnes ho van demanar en un d'aquests cursos, canvia la xifra i tria *Tothom qui ho ha demanat*: la línia s'hi torna a unir.

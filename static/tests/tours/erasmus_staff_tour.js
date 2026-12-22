@@ -28,15 +28,30 @@ function listFits(field) {
     };
 }
 
+/** Issue #1047: the deadline to apply shows its hour, not only its day. */
+function closesWithItsHour(trigger) {
+    return {
+        trigger,
+        content: "Until what time one can apply",
+        run() {
+            if (!/\d{1,2}:\d{2}/.test(this.anchor.textContent)) {
+                throw new Error(`The closing date has no hour: ${this.anchor.textContent}`);
+            }
+        },
+    };
+}
+
 registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_staff_calls",
     steps: () => [
+        closesWithItsHour(`.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}') [name='date_close']`),
         {
-            trigger: `.o_list_view .o_data_row td[name='name']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "The open staff call is listed",
             run: "click",
         },
+        closesWithItsHour(".o_form_view .o_field_widget[name='date_close']"),
         ...clickAction("action_staff_apply", "Apply"),
         // Issue #802: nothing filled in yet, so the form's dialog opens straight away.
         {
@@ -154,7 +169,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             },
         },
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "It is listed under My applications",
         },
     ],
@@ -166,7 +181,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
     url: "/odoo/action-ems.action_erasmus_my_mobilities",
     steps: () => [
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "The mobility is listed",
             run: "click",
         },
@@ -236,7 +251,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             },
         },
         {
-            trigger: `.o_list_view .o_data_row td[name='call_id']:contains('${STAFF_CALL}')`,
+            trigger: `.o_kanban_view .o_kanban_record:contains('${STAFF_CALL}')`,
             content: "Open the application",
             run: "click",
         },
@@ -296,7 +311,7 @@ registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
     url: "/odoo/action-ems.action_erasmus_my_plan_ratings",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Staff 1')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
             content: "The plan to rate is listed",
             run: "click",
         },
@@ -402,7 +417,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
     url: "/odoo/action-ems.action_erasmus_call",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('Test Erasmus Staff Call')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Staff Call')",
             content: "The staff call is listed",
             run: "click",
         },

@@ -6,6 +6,7 @@ import requests
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
@@ -109,9 +110,29 @@ class ems_settings(models.TransientModel):
    google_ws_ou_asp = fields.Char(related="company_id.google_ws_ou_asp", readonly=False)
    google_ws_ou_staff_suspended = fields.Char(related="company_id.google_ws_ou_staff_suspended", readonly=False)
    google_ws_dry_run  = fields.Boolean(related="company_id.google_ws_dry_run", readonly=False)
-   google_ws_sa_json  = fields.Text(related="company_id.google_ws_sa_json", readonly=False)
+   # The stored key is never shown again: the field only receives a new one, and the screen says
+   # whether one is set and for which service account (client_email).
+   google_ws_sa_json  = fields.Text()
+   google_ws_sa_json_change = fields.Boolean(string="Replace the key")
+   google_ws_sa_json_set = fields.Boolean(related="company_id.google_ws_sa_json_set")
+   google_ws_sa_json_email = fields.Char(related="company_id.google_ws_sa_json_email")
    minute_drive_folder_url = fields.Char(related="company_id.minute_drive_folder_url", readonly=False)
    backup_drive_folder_url = fields.Char(related="company_id.backup_drive_folder_url", readonly=False, groups='base.group_system')
+   backup_encrypt = fields.Boolean(related="company_id.backup_encrypt", readonly=False, groups='base.group_system')
+   backup_gpg_public_key = fields.Text(related="company_id.backup_gpg_public_key", readonly=False, groups='base.group_system')
+   # Not related: choosing another place starts moving the existing backups (ems.db_backup._request_mode),
+   # the company's own backup_mode only changes once they all moved.
+   backup_mode = fields.Selection(
+      [('local', "On this server"), ('drive', "In Drive")], string="Where backups are kept",
+      default='local', groups='base.group_system')
+   backup_mode_target = fields.Selection(related="company_id.backup_mode_target", groups='base.group_system')
+   backup_mode_error = fields.Text(related="company_id.backup_mode_error", groups='base.group_system')
+   backup_drive_error = fields.Text(related="company_id.backup_drive_error", groups='base.group_system')
+   backup_rotation = fields.Selection(related="company_id.backup_rotation", readonly=False, groups='base.group_system')
+   backup_retention_days = fields.Integer(related="company_id.backup_retention_days", readonly=False, groups='base.group_system')
+   backup_max_size_mb = fields.Integer(related="company_id.backup_max_size_mb", readonly=False, groups='base.group_system')
+   backup_keep_last = fields.Integer(related="company_id.backup_keep_last", readonly=False, groups='base.group_system')
+   backup_outbox_max_mb = fields.Integer(related="company_id.backup_outbox_max_mb", readonly=False, groups='base.group_system')
 
    # A default, not a compute: the settings form gets its values from onchange(), which never
    # computes a field with no dependencies. latest_version is the version the database was last
@@ -200,10 +221,18 @@ class ems_settings(models.TransientModel):
       values = super().get_values()
       values['convalidation_level_ids'] = [(6, 0, self.env['ems.level'].search(
          [('allows_convalidation', '=', True)]).ids)]
+      if self.env.user.has_group('base.group_system'):
+         values['backup_mode'] = self.env.company.sudo().backup_mode
       return values
 
    def set_values(self):
+      if self.env.user.has_group('base.group_system') and self.backup_encrypt and not (self.backup_gpg_public_key or '').strip():
+         raise UserError(self.env._("Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."))
       super().set_values()
+      if self.google_ws_sa_json and self.env.user.has_group('base.group_system'):
+         self.env.company.sudo().google_ws_sa_json = self.env['res.company']._ems_check_sa_json(self.google_ws_sa_json)
+      if self.env.user.has_group('base.group_system') and self.backup_mode != self.env.company.sudo().backup_mode:
+         self.env['ems.db_backup']._request_mode(self.backup_mode)
       Level = self.env['ems.level'].sudo()
       allowed = self.convalidation_level_ids.sudo()
       Level.search([('allows_convalidation', '=', True), ('id', 'not in', allowed.ids)]).allows_convalidation = False

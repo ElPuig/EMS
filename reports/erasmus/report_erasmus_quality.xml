@@ -29,11 +29,12 @@
                         <div class="page">
                             <h3>Erasmus+ quality report</h3>
                             <p>
-                                <t t-foreach="values['filters']" t-as="item"><strong t-esc="item[0]"/>: <t t-esc="item[1]"/><br/></t>
-                                <t t-if="not values['filters']">Every course and call.<br/></t>
+                                <t t-if="values['course']"><strong>Course</strong>: <t t-esc="values['course']"/><br/></t>
+                                <t t-else="">Every course.<br/></t>
                                 Generated on <t t-esc="values['date']"/>.
                             </p>
 
+                            <t t-if="values['course']">
                             <div style="page-break-inside: avoid;">
                                 <h5>Indicators</h5>
                                 <t t-call="ems.report_erasmus_quality_table">
@@ -41,32 +42,25 @@
                                     <t t-set="rows" t-value="values['indicators']"/>
                                 </t>
                             </div>
-                            <div style="page-break-inside: avoid;">
-                                <h5>Satisfaction by participant type</h5>
-                                <t t-call="ems.report_erasmus_quality_table">
-                                    <t t-set="header" t-value="values['headers']['by_type']"/>
-                                    <t t-set="rows" t-value="values['by_type']"/>
-                                </t>
-                            </div>
-                            <div style="page-break-inside: avoid;">
-                                <h5>Satisfaction by host entity</h5>
-                                <t t-call="ems.report_erasmus_quality_table">
-                                    <t t-set="header" t-value="values['headers']['by_host']"/>
-                                    <t t-set="rows" t-value="values['by_host']"/>
-                                </t>
-                            </div>
-                            <div style="page-break-inside: avoid;">
-                                <h5>Calls</h5>
-                                <t t-call="ems.report_erasmus_quality_table">
-                                    <t t-set="header" t-value="values['headers']['funnel']"/>
-                                    <t t-set="rows" t-value="values['funnel']"/>
-                                </t>
-                            </div>
+                            </t>
                             <div style="page-break-inside: avoid;">
                                 <h5>Evolution by course</h5>
                                 <t t-call="ems.report_erasmus_quality_table">
                                     <t t-set="header" t-value="values['headers']['evolution']"/>
                                     <t t-set="rows" t-value="values['evolution']"/>
+                                </t>
+                                <p t-if="values['criterion_note']" class="small" t-esc="values['criterion_note']"/>
+                            </div>
+                            <h4>Breakdown</h4>
+                            <p>
+                                <t t-foreach="values['filters']" t-as="item"><strong t-esc="item[0]"/>: <t t-esc="item[1]"/><br/></t>
+                                <t t-if="not values['filters']">Every call, project and participant.</t>
+                            </p>
+                            <div t-foreach="values['breakdown']" t-as="part" style="page-break-inside: avoid;">
+                                <h5 t-esc="part[0]"/>
+                                <t t-call="ems.report_erasmus_quality_table">
+                                    <t t-set="header" t-value="values['headers'][part[1]]"/>
+                                    <t t-set="rows" t-value="part[2]"/>
                                 </t>
                             </div>
                             <div style="page-break-inside: avoid;">
@@ -79,8 +73,8 @@
 
                             <h5>How it is calculated</h5>
                             <ul class="small">
-                                <li>Student interest: students who applied to the call (submitted applications) out of every student who could apply (the call's levels: intermediate, higher and specialisation courses), frozen when the definitive resolution is published. Target: more than 5 %.</li>
-                                <li>Staff interest: teachers who applied out of the teachers of the FP levels plus the Direction that validates, frozen the same way.</li>
+                                <li>Student interest: the students who applied for a grant, individual (a submitted application) or of a group (an enrolment), out of every student enrolled in CFGM, CFGS or the specialisation master. Each student counts once, also with several applications, and who withdrew or renounced later still counts. The total of students is kept when the course's first definitive resolution is published. Target: more than 5 %.</li>
+                                <li>Interest of a call: its applicants out of whoever could apply to it, kept when its definitive resolution is published. Staff: the teachers of the FP levels plus the Direction that validates.</li>
                                 <li>Satisfaction: average of the participants' answers to "In general, how satisfied are you with your Erasmus+ mobility experience?", from 1 to 10. Target: more than 8.5. n: answers; median: the middle answer.</li>
                                 <li>Response rate: surveys answered out of the stays over.</li>
                                 <li>A course marked "manual load" comes from the coordination's own records before EMS kept these figures.</li>

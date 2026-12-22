@@ -41,7 +41,9 @@ Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licit
 - Mentre la convocatòria és oberta, **Ara toca** diu *Esperar el tancament* amb la data, en taronja: fins aleshores no hi ha res a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt al camí, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
 - Els passos que no toquen en aquesta convocatòria no surten: no hi ha pas d'esmena si no s'ha d'esmenar res, ni sorteig sense empats, ni pas de plaça lliure si no n'hi ha cap.
 - L'**?** del costat de cada pas obre la seva explicació en aquest manual.
-- La llista de convocatòries té una columna **Ara toca**, per veure on és cadascuna sense obrir-la.
+- La pantalla **Convocatòries** té una targeta per convocatòria, amb el pas que ve ara, la data, de qui és el torn i la barra dels sis blocs: veus on és cadascuna sense obrir-la. Les que no tenen cap pas més per fer són a **Acabades**, plegades. La vista de llista té una columna **Ara toca**.
+
+![Les convocatòries com a targetes](../../assets/erasmus/convocatories-targetes.png)
 
 ![Una convocatòria oberta: Ara toca espera la data de tancament, en taronja; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 

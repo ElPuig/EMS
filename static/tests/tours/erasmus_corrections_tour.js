@@ -81,7 +81,7 @@ registry.category("web_tour.tours").add("ems_erasmus_corrections_call", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('Test Erasmus Call')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Call')",
             content: "Open the call",
             run: "click",
         },

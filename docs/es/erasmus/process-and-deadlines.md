@@ -41,7 +41,9 @@ Los pasos de una convocatoria están repartidos en varias pantallas (solicitudes
 - Mientras la convocatoria está abierta, **Ahora toca** dice *Esperar el cierre* con la fecha, en naranja: hasta entonces no hay nada que hacer. **Avisar a quien puede presentarse** es un paso *opcional*: sale en el camino, pero nunca pasa a ser el que toca; envíalo desde **Acciones** si quieres.
 - Los pasos que no tocan en esta convocatoria no salen: no hay paso de subsanación si no hay nada que subsanar, ni sorteo sin empates, ni paso de plaza libre si no hay ninguna.
 - El **?** al lado de cada paso abre su explicación en este manual.
-- La lista de convocatorias tiene una columna **Ahora toca**, para ver dónde está cada una sin abrirla.
+- La pantalla **Convocatorias** tiene una tarjeta por convocatoria, con el paso que viene ahora, la fecha, de quién es el turno y la barra de los seis bloques: ves dónde está cada una sin abrirla. Las que no tienen ningún paso más por hacer están en **Terminadas**, plegadas. La vista de lista tiene una columna **Ahora toca**.
+
+![Las convocatorias como tarjetas](../../assets/erasmus/convocatories-targetes.png)
 
 ![Una convocatoria abierta: Ahora toca espera la fecha de cierre, en naranja; el aviso es opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 

@@ -42,11 +42,15 @@ class EmsErasmusMobility(models.Model):
                 if mobility.application_id.is_minor:
                     eyebrow = _("%s · Minor", eyebrow)
             place = " · ".join(filter(None, [mobility.city, mobility.country_id.name]))
-            dates = mobility.date_start and mobility.date_end and "%s – %s" % (
-                format_date(self.env, mobility.date_start), format_date(self.env, mobility.date_end))
+            dates = mobility._ems_date_range(mobility.date_start, mobility.date_end)
             mobility.path_eyebrow = eyebrow
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
+
+    @api.depends('state')
+    def _compute_card_group(self):
+        for record in self:
+            record.card_group = 'finished' if record.state in ('done', 'cancelled') else 'active'
 
     # --- the path -----------------------------------------------------------------------------
 
@@ -55,6 +59,12 @@ class EmsErasmusMobility(models.Model):
 
     def _ems_steps_can_act(self):
         return self._ems_can_manage()
+
+    def _ems_step_turn(self, step):
+        # The Direction validates a proposal without being in the team: `by` is off for whoever can.
+        if step and step['key'] == 'direction' and step['state'] != 'blocked':
+            return ('late' if step['state'] == 'late' else 'mine'), _("Your turn")
+        return super()._ems_step_turn(step)
 
     def _ems_step_blocks(self):
         # "Mobility stay" and "Return home": the plain "Stay" and "Return" are buttons elsewhere ("Queda't").
@@ -177,8 +187,8 @@ class EmsErasmusMobility(models.Model):
             _("The participant has answered the EU Survey: check it and validate it.")
             if self.eu_survey_state == 'done' else _("The participant answers the EU Survey (European Commission) "
                                                       "and says so on the portal."),
-            by=self.eu_survey_state == 'pending' and _("the participant"),
-            action='action_eu_survey_validate')
+            deadline=self._ems_end_of_day(self.eu_survey_deadline),
+            by=self.eu_survey_state == 'pending' and _("the participant"), action='action_eu_survey_validate')
         add('satisfaction', 'return', _("Satisfaction survey"),
             self.satisfaction_state in ('answered', 'not_answered'),
             _("The participant answers the centre's satisfaction survey, a different one from the EU Survey."),

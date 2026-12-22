@@ -60,16 +60,24 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
      did not come to **Absentees**. Whoever has an absence or a leave request at the time of the meeting is
      already there, with the note "Has an absence" in **About the absences** (never the reason); if they
      come anyway, move them back to **Attendees**.
-   - **With the NFC tag:** set the **duration** and save the minute. The kiosk is offered once the meeting
-     has started (see "Holding the meeting and writing the minute" below): then, in the **Attendance** block, **Open the kiosk** opens the
-     screen where each person passes their tag; **Close attendance** ends it and
-     fills both lists: whoever passed the tag attended, everybody else is recorded as absent (whoever has an absence, as justified with the note "Has an
-     absence"). If someone
+   - **With the NFC tag:** set the **duration** and save the minute. When the meeting starts (see "Holding
+     the meeting and writing the minute" below), its attendance opens by itself and the meeting shows on the
+     meetings page of the computer at the door. In the **Attendance** block, **Open the kiosk** opens the
+     screen where each person passes their tag. While you write the minute, both lists fill in by
+     themselves with every tag passed, within a few seconds and without saving or reloading the page:
+     whoever passed it attended, everybody else is missing (whoever has an absence, as justified with the
+     note "Has an absence"). **Close attendance** ends it: whoever has not passed their tag is recorded as
+     absent. If someone
      left their tag at home or it failed, **Actions → Correct the attendance** opens the session: if it
      is already closed, **Reopen** it, mark them by hand (present, or justified with a note) and close it
      again. The minute's lists update by themselves. It can be done until the minute is approved.
 
      ![Box of the attendance taken with the NFC tag, with the Open the kiosk button](../../assets/teachers/actes-04-nfc.png)
+
+     The kiosk takes tags from the start of the meeting. If people arrive earlier, pass your tag on the meetings
+     page of the computer at the door and choose **Right now** or how many minutes before the start it opens; you
+     are marked present at the same time (see "Meetings page" in
+     [Meeting attendance with the NFC tag](../secretary/meeting-attendance.md)).
 
    If somebody from outside EMS comes to the meeting (a student's family, a teacher from another school...),
    switch on **Add people from outside EMS** and add them to the table that appears: first name, surname, email and, if useful, their organisation
@@ -82,7 +90,8 @@ a meeting you were convened to, one of your department) opens **read-only**, wit
    (1) The list of attendees, already filled in from the department. (2) The people from outside EMS, with the box to send them the call.
 6. In the **Items to discuss** tab, add the meeting's own topics. The **agenda** is not typed in: it is
    put together below, with the approval of the previous minute (when there is one), the follow-up of the
-   agreements (when some are still open), your items and any other business.
+   agreements (when some are still open), your items and any other business. To change the order of the
+   items, drag them by the hand icon on their left.
 
    ![Items to discuss tab with two items and, below, the agenda put together from them](../../assets/teachers/actes-05-punts.png)
    In the **Content** tab, fill in each section the type asks for. The ones marked as
@@ -147,7 +156,10 @@ meeting goes on.
   underline, lists). Type `/` to insert a table. A long item scrolls inside its own box. **Add an item** adds one that was not planned.
 - **Any other business:** another text box.
 - **Agreements:** each new agreement is a card, with its content at full width and, in the header, the
-  deadline and who is responsible (by default, the department's chief and its seminar chief). An agreement
+  deadline and who is responsible (by default, the department's chief and its seminar chief). If you choose
+  a responsible post held by several people (such as *Tutor*), all of them get the task, across the whole
+  centre, and EMS tells you how many they are: to give it only to the tutor of the group, choose that
+  person in the responsible people and leave the post empty. An agreement
   that is simply a decision, which nobody has to carry out, can be closed right there: tick **Done** and it
   is not brought to the next meeting.
 

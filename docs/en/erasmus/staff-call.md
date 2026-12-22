@@ -14,7 +14,7 @@ The staff call works like the students' one (see [Calls and applications](calls-
 
 ## 1. Open the call
 
-In **Erasmus+ > Calls > Calls**, create the call, set **Applicants** to *Staff*, fill in the dates, attach the published call and publish it. That's all:
+In **Erasmus+ > Calls**, create the call, set **Applicants** to *Staff*, fill in the dates, attach the published call and publish it. That's all:
 
 - The **documents** of art. 8 are added on their own: only the optional language certificates (no CV; the identity document is asked of whoever goes, among the mobility's documents). The **mobility plan** is not a document: the applicants write it in the form (annex 1), and it is the only part of the application the panel sees. You can change them before publishing.
 - There is no **Minimum score**: the staff call has none, so EMS sets it to 0 and hides it.
@@ -43,7 +43,7 @@ Review the documents and admit or exclude as in the students' call (conduct warn
 
 Once the applications are closed (EMS closes them on its own at the closing date), fill in the **Panel** tab of the call: the people who rate the mobility plans (the management and the heads and seminar chiefs of the departments). Then click **Actions > Send plans to the panel**. Every member gets a task to rate every plan from **Erasmus+ > My participation > Plans to rate**, due on the **Commission's rating deadline** (the button asks for it if it is empty; if you change it later, the open tasks follow it). You can click it again after admitting more applications: it only creates the ratings still missing. The button is only there until the provisional resolution is published, which freezes the scores.
 
-**Erasmus+ > Calls > Mobility plan ratings** opens with one row per applicant: how many have rated and the plan's mean. Click a row to see each member's rating.
+The call's **Plan ratings** button opens with one row per applicant: how many have rated and the plan's mean. Click a row to see each member's rating.
 
 The call's **Plan ratings** button shows how far the panel is: ratings done out of the total, for example *0 / 28* (an abstention counts as done).
 

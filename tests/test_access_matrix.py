@@ -96,6 +96,7 @@ ACCESS_MATRIX = {
     'ems.certificate.value': {'teacher': 'rw', 'vet_coordinator': 'rw', 'secretary': 'rw', 'director': 'rw', 'academic_admin': 'rwcu'},
     'ems.certificate.document': {'teacher': 'rwcu', 'vet_coordinator': 'rwcu', 'secretary': 'rwcu', 'director': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.certificate.wizard': {'teacher': 'rwc', 'vet_coordinator': 'rwc', 'secretary': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.db_backup': {},
     'ems.course': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r', 'quality': 'r'},
     # Issue #726: who decides a proposal dismisses it; whether they may is checked on confirming
     # (ems.ex_officio_withdrawal._ems_check_can_decide_proposal).
@@ -185,6 +186,11 @@ ACCESS_MATRIX = {
                                       'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.project.income': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
                                    'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #1048: the partners' part and payments, paid by the Secretary through the transfer wizard.
+    'ems.erasmus.partner.share': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.erasmus.partner.payment': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
+                                    'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.support.rate': {'teacher': '', 'secretary': 'r', 'head_of_studies': '', 'director': 'r',
                                  'erasmus': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.erasmus.expense.correct.wizard': {'teacher': '', 'secretary': '', 'erasmus': 'rwcu',

@@ -59,7 +59,7 @@
                         </div>
                     </header>
                     <sheet>
-                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active or closed_date"/>
                         <field name="active" invisible="1"/>
                         <field name="currency_id" invisible="1"/>
                         <field name="closed_date" invisible="1"/>
@@ -67,9 +67,12 @@
                             <field name="path_eyebrow" class="o_ems_path_eyebrow" nolabel="1"/>
                             <h1><field name="display_name" nolabel="1"/></h1>
                             <field name="path_subtitle" class="o_ems_path_subtitle" nolabel="1"/>
-                        </div>
-                        <div class="alert alert-info" role="status" invisible="not closed_date">
-                            This project is closed: it is archived, read-only and ready for an audit. Its downloads are in Actions.
+                            <!-- Issue #1048: whether it is under way or closed, in words and not only by its colour. -->
+                            <div class="o_ems_project_tag" title="State">
+                                <i class="fa fa-lock" invisible="project_state != 'closed'"/>
+                                <field name="project_state" widget="badge" class="o_ems_project_state" nolabel="1"
+                                       decoration-success="project_state == 'running'"/>
+                            </div>
                         </div>
                         <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block" invisible="not id" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
@@ -315,7 +318,11 @@
                         <field name="received_amount"/>
                         <field name="balance" class="fw-bold" decoration-danger="balance &lt; 0"/>
                         <field name="date"/>
+                        <field name="review_partners" invisible="1"/>
                     </group>
+                    <div class="alert alert-warning" role="status" invisible="not review_partners">
+                        The final grant is lower than the one awarded: review the partners' part with them, in the Economy tab.
+                    </div>
                     <div class="alert alert-warning" role="status" invisible="balance &gt;= 0">
                         SEPIE had transferred more than the final grant: the centre gives the difference back.
                     </div>

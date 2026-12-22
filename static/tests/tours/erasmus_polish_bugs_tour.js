@@ -7,7 +7,7 @@ import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 // tests/test_erasmus_polish_bugs_tour.py; structural selectors only.
 
 const HOST = "Test Polish Host GmbH";
-const PROJECT = "2099-1-ES01-KA121-VET-000777777";
+const PROJECT = "2099-VET";
 
 // 13.3: the Erasmus team fills in a host entity's address, website and OID.
 registry.category("web_tour.tours").add("ems_erasmus_host_entity_details", {
@@ -66,10 +66,6 @@ registry.category("web_tour.tours").add("ems_erasmus_project_year", {
     url: "/odoo/action-ems.action_erasmus_project",
     steps: () => [
         {
-            trigger: `.o_list_view .o_data_row:contains('${PROJECT}') td[name='call_year']:contains('2099')`,
-            content: "The panel's list shows the year as is",
-        },
-        {
             trigger: ".o_control_panel .o_switch_view.o_pivot",
             content: "Switch to the comparison by call",
             run: "click",
@@ -84,7 +80,7 @@ registry.category("web_tour.tours").add("ems_erasmus_project_year", {
             run: "click",
         },
         {
-            trigger: `.o_list_view .o_data_row:contains('${PROJECT}') td[name='name']`,
+            trigger: `.o_list_view .o_data_row:contains('${PROJECT}') td[name='display_name']`,
             content: "Open the project",
             run: "click",
         },

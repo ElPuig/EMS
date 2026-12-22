@@ -81,7 +81,7 @@ If a student does not attend the interview, write the reason and click **Actions
 
 ## 4. The ranking
 
-Click **Ranking** on the call: the admitted applications, grouped by modality and in order, with the score of each criterion. **Erasmus+ > Calls > Ranking** shows every call grouped, with only what they all have: position, applicant, total, result and current status.
+Click **Ranking** on the call: the admitted applications, grouped by modality and in order, with the score of each criterion.
 
 ![The ranking of a call, grouped by modality](../../assets/erasmus/classificacio-convocatoria.png)
 

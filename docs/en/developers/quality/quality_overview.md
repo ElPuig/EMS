@@ -173,6 +173,18 @@ block by the type's sections, never by rows already there, since nothing else ad
 neither filled in nor approved). `action_approve` refuses a minute with a required section still empty
 (`ems.minute.section.value._ems_is_filled()`, per the table above).
 
+**The agenda** (`agenda_html`, sent with the call and the opening email of a thread) is never typed in:
+`_ems_agenda_entries()` builds it from the type's sections flagged `in_agenda`, in their order, and the
+section of kind `agenda` unfolds into the items to discuss (`agenda_ids`, ordered by `sequence`, dragged
+by their handle in the "Items to discuss" tab). Approving the previous minute appears only when there is
+one; following up the agreements only when `followed_agreement_ids` has any, and then always, even if
+the type leaves that section out (the staff meeting's does): it goes right after approving the previous
+minute, since the form's follow-up block shows by the data, not by the type.
+
+`agenda_ids` and `section_value_ids` appear twice in the form (a tab to prepare the meeting, a block to
+write it). The web client keeps the last occurrence's list order, so both lists carry
+`default_order="sequence, id"`: without it the handle in the tab shows but cannot move anything.
+
 Issue #907: an improvement team is registered in AGAI at the end of the course with its facilitator and
 its members (the collaborators) and their identification numbers, so the constitution (EM-CONST) and the
 closing (EM-FI) minutes both carry the `team_constitution` section and print the identification
@@ -603,6 +615,11 @@ task (`mail.activity`, scheduled quietly with `mail_activity_quick_update`) or a
 (`ems.info_notice`). Only the people who answer for an agreement in person are told:
 `ems.quality.action._ems_responsible_users()`, its responsible people plus the holders of its responsible
 post. Never the people involved, nor the chain of command, who oversee agreements from their screen.
+Since a post such as Tutor reaches its holders across the whole centre, not only the scope's own one,
+choosing a post held by more than one active internal user (`_ems_task_users`, the same filter the tasks
+use) shows a warning dialog with the count (`_onchange_responsible_role_id`, issue #1055), in the
+agreement's form and in the minute's agreement cards alike. It only warns: a post held by many is
+sometimes exactly what was agreed.
 
 ```mermaid
 flowchart TD

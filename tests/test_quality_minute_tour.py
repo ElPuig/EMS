@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 
+from datetime import timedelta
 from unittest.mock import patch
+
+from pytz import UTC
 
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
-from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email
+from .common import create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email, shift_ems_clock
 
 
 @tagged('post_install', '-at_install')
@@ -29,6 +32,12 @@ class TestQualityMinuteTour(HttpCase):
         cls.department.manager_id = employee
 
     def test_write_a_minute_tour(self):
+        holders = self.env['hr.employee.public']
+        for key in ('one', 'two'):
+            user = create_role_user(self, 'teacher', f'minute.post.{key}@example.com', name=f'Post Tour {key.title()}')
+            holders |= self.env['hr.employee.public'].browse(create_role_employee(self, user).id)
+        self.env['ems.role'].create({'name': '0000 Tour Shared Post', 'employee_type': 'teacher', 'unipersonal': False,
+                                     'employee_ids': [(6, 0, holders.ids)]})
         self.start_tour("/odoo", "ems_minute_write", login="minute.tour@example.com")
         minute = self.env['ems.minute'].search([('department_id', '=', self.department.id)])
         self.assertEqual(minute.annex_attachment_ids.mapped('name'), ['Budget 2026.pdf'])
@@ -87,6 +96,19 @@ class TestQualityMinuteTour(HttpCase):
         self.assertEqual(set(minute.absentee_ids.ids), {alpha.id, beta.id})
         self.assertEqual(minute.attendee_ids.ids, [writer.id])
 
+    def test_reorder_the_items_to_discuss_tour(self):
+        """The drag handle of the items to discuss really moves them (it showed but did nothing)."""
+        writer = self.env['hr.employee.public'].browse(self.user.employee_id.id)
+        minute = self.env['ems.minute'].create({
+            'type_id': self.env.ref('__import__.minute_type_dep').id,
+            'department_id': self.department.id,
+            'redactor_employee_id': writer.id,
+            'agenda_ids': [(0, 0, {'sequence': 10, 'name': 'Reorder Tour First'}),
+                           (0, 0, {'sequence': 20, 'name': 'Reorder Tour Second'})],
+        })
+        self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_reorder_items", login="minute.tour@example.com")
+        self.assertEqual(minute.agenda_ids.sorted('sequence').mapped('name'), ['Reorder Tour Second', 'Reorder Tour First'])
+
     def test_autosave_keeps_the_focus_tour(self):
         """Issue #755: the save the minute does by itself while it is being written must not take
         the cursor out of the text box, for an item already saved and for one just added."""
@@ -114,6 +136,36 @@ class TestQualityMinuteTour(HttpCase):
         self.assertEqual(minute.agenda_ids.mapped('name'), ['First item', 'Second item'])
         self.assertIn('First words and more', minute.agenda_ids[0].notes)
         self.assertIn('New words and more', minute.agenda_ids[1].notes)
+
+    def test_the_lists_follow_the_kiosk_tour(self):
+        """Issue #1059: during a meeting with attendance by tag, every tag passed at the kiosk reaches
+        the minute's lists and the open form shows it by itself, without anything to save and
+        without taking the cursor out of the notes being written."""
+        now = shift_ems_clock(self, hour=12.0)
+        writer_employee = self.user.employee_id
+        colleague = create_role_employee(
+            self, create_role_user(self, 'teacher', 'minute.live.colleague@example.com', name='Live Tour Colleague'),
+            department_id=self.department.id)
+        writer_employee.barcode, colleague.barcode = 'TESTLIVETOUR1', 'TESTLIVETOUR2'
+        writer = self.env['hr.employee.public'].browse(writer_employee.id)
+        minute = self.env['ems.minute'].create({
+            'type_id': self.env.ref('__import__.minute_type_dep').id,
+            'department_id': self.department.id,
+            'attendance_mode': 'nfc',
+            'start_datetime': (now - timedelta(minutes=5)).astimezone(UTC).replace(tzinfo=None),
+            'duration': 2.0,
+            'redactor_employee_id': writer.id,
+            'approver_employee_id': writer.id,
+            'agenda_ids': [(0, 0, {'name': 'First item'})],
+        })
+        minute.action_start_meeting()
+        presence = minute.presence_id.sudo()
+        self.assertEqual(presence._ems_kiosk_status(), 'open')
+        presence.access_token = 'ems-live-lists-tour'
+        self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_kiosk_lists_live", login="minute.tour@example.com")
+        self.assertEqual(set(minute.attendee_ids.ids), {writer.id, colleague.id})
+        self.assertFalse(minute.absentee_ids)
+        self.assertIn('Notes taken live and more', minute.agenda_ids.notes)
 
     def test_send_for_approval_with_the_draft_tour(self):
         """Issue #755: sending a minute for approval offers to send its draft to everybody convened;

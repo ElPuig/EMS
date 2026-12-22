@@ -36,7 +36,8 @@ class EmsErasmusEuSurvey(models.AbstractModel):
         """A task for the Erasmus team (a group mobility's is its path's step)."""
         team = self.env['ems.erasmus.call']._ems_erasmus_team()
         for record in self:
-            record._ems_schedule(team, self.env['ems.base'].ems_elide(_("Erasmus+: validate the EU Survey of %s", record._ems_eu_survey_name())))
+            record._ems_schedule(team, self.env['ems.base'].ems_elide(_("Erasmus+: validate the EU Survey of %s", record._ems_eu_survey_name())),
+                                 deadline=record.eu_survey_deadline)
 
     def _ems_eu_survey_validate(self):
         for record in self:
@@ -49,4 +50,4 @@ class EmsErasmusEuSurvey(models.AbstractModel):
         for record in self.sudo():
             for user in users:
                 record.with_context(mail_activity_quick_update=True).activity_schedule(activity_type_id=activity_type.id, user_id=user.id, summary=summary,
-                                         **(deadline and {'date_deadline': deadline} or {}))
+                                                                                         date_deadline=deadline)

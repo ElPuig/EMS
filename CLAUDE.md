@@ -1591,6 +1591,26 @@ session's own scratchpad directory tree (each level is `700`, owned by the sessi
 world-readable path under `/tmp/` first (`chmod 644`), point the script at that copy, and delete
 the temporary copy again once the send confirms `state=sent` in the shell's own output.
 
+## Guides and infographics uploaded to artifacts: a PDF download button that works (developer, 2026-12-22)
+
+Whenever a guide, manual page or infographic is uploaded to artifacts, the page **always** carries a
+button that downloads its PDF, and that download has to work for sure. *"No es la primera vez que pasa
+esto, y estoy cansado de dar vueltas y vueltas cada vez que te pido algo en artifacts."* A plain
+`<a href="/_blob/...">` was tried and the viewer said "Este enlace no se puede abrir aquí"; `<a download>`
+and script downloads are refused by the page's frame. **How to apply:**
+- Declare the capabilities `{assets: {}, downloads: true}` first (`declare_capabilities`), then upload the
+  PDF (`upload_asset`) and publish the page. The button does
+  `downloads.save({filename, data: await (await fetch('/_blob/<id>')).blob()})` after
+  `await claude.use("downloads")`, shows a message when the viewer declines or the save fails, and keeps a
+  secondary "open the PDF" link as a fallback only. If `use("downloads")` is `null`, hide the button.
+- Also tell the developer the PDF's path (Ctrl+O in VSCode): his client shows no card for files sent with
+  `SendUserFile`.
+- The PDF is well formatted: A4, header and footer bands full-bleed, the footer flush with the bottom of
+  the last page (spacer before `<footer>` found by binary search while the page count stays the same,
+  as `pdfs_5510.py` of the evaluation guides does), no block split across pages, and every page's edges
+  measured in pixels before saying it is done (see "Manuals, guides and videos show what EMS really does"
+  for the content rule).
+
 ## Slide decks and videos about EMS: house style (2026-10-08)
 
 Any slide deck or video about EMS for the centre's staff follows Institut Puig Castellar's house

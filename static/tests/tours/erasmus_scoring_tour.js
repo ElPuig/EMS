@@ -16,7 +16,7 @@ registry.category("web_tour.tours").add("ems_erasmus_my_evaluation", {
     url: "/odoo/action-ems.action_erasmus_my_interviews",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='partner_id']:contains('Erasmus Test Student')",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Test Student')",
             content: "The assigned interview is listed",
             run: "click",
         },

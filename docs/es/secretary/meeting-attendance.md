@@ -40,7 +40,7 @@ Para añadir a alguien a la lista, haz clic en **Añadir una línea** y elígelo
 
 Para abrir el quiosco en otro ordenador, copia el **Enlace del quiosco** (1) y pégalo en el navegador: no hace falta iniciar sesión.
 
-El quiosco solo acepta tarjetas entre las horas **Comienza** y **Finaliza** de la reunión. Antes muestra «La asistencia todavía no ha empezado» y después «La asistencia está cerrada», sin que haga falta recargar la pantalla: se activa y se cierra sola. Para alargar la reunión, aumenta la **Duración** o la hora de **Finaliza**.
+El quiosco acepta tarjetas desde la hora **Comienza** hasta la hora **Finaliza** de la reunión. Para abrirlo antes, rellena **Minutos de antelación del quiosco** (hasta 60), o deja que lo elija quien lleva la reunión en la página de reuniones (véase «Página de reuniones»). Hasta que se abre muestra la hora a la que se abrirá, por ejemplo «La asistencia se abre a las 16:45», y cuando la reunión ha terminado, «La asistencia está cerrada», sin que haga falta recargar la pantalla: se activa y se cierra sola. Para alargar la reunión, aumenta la **Duración** o la hora de **Finaliza**.
 
 Cada lectura muestra el nombre de la persona con un color:
 
@@ -50,7 +50,7 @@ Cada lectura muestra el nombre de la persona con un color:
 | Azul | Ya registrado | Ya había pasado la tarjeta. |
 | Naranja | Registrado, pero no está en la lista de convocados | Registrada, pero no estaba convocada. |
 | Rojo | Tarjeta desconocida | La tarjeta no corresponde a ningún empleado. |
-| Gris | La asistencia todavía no ha empezado / La asistencia está cerrada | Fuera del horario no se aceptan tarjetas. |
+| Gris | La asistencia se abre a las… / La asistencia está cerrada | Fuera del horario no se aceptan tarjetas. |
 
 ![Pantalla del quiosco](../../assets/secretary/meeting-presence-kiosk-ok.png)
 
@@ -74,13 +74,25 @@ Mientras la reunión está abierta, el **Resumen** del formulario y la lista **P
 
 Los ordenadores con lector NFC que sirven para varias reuniones pueden tener siempre abierta la página de reuniones, que no pide iniciar sesión: `https://ems.elpuig.xeill.net/ems/meetings` (en vuestra instalación, la dirección de EMS seguida de `/ems/meetings`). Déjala como página de inicio del navegador, a pantalla completa (**F11**).
 
-1. Pasa la tarjeta por el lector. Aparecen las reuniones que puedes abrir hoy.
-2. Haz clic en la reunión: se abre su quiosco.
-3. Cuando termine, haz clic en **Reuniones**, arriba a la derecha del quiosco, para volver a la página de reuniones.
+1. Pasa la tarjeta por el lector. Aparecen las reuniones que puedes abrir hoy. Si solo tienes una, se elige directamente.
+2. Haz clic en la reunión. Si la asistencia ya ha empezado, se abre su quiosco.
+3. Si aún no ha empezado, la página te pregunta cuándo debe empezar:
+   - **Ahora mismo** (1): el quiosco acepta tarjetas desde este momento.
+   - O cuántos **minutos antes del inicio** (2) se abre, de 1 a 60 (se ofrecen 15). La página muestra la hora a la que se abrirá (3); haz clic en **Aceptar**.
+
+   Se abre el quiosco y, hasta que llega la hora, dice cuándo empezará a aceptar tarjetas.
+4. Si estás en la lista de convocados, quedas marcado como presente en el momento de responder, aunque el quiosco se abra más tarde.
+5. Cuando termine, haz clic en **Reuniones**, arriba a la derecha del quiosco, para volver a la página de reuniones.
 
 ![Página de reuniones después de pasar la tarjeta](../../assets/secretary/meeting-presence-hub.png)
 
-Aparecen las reuniones en las que se ha hecho clic en **Iniciar la asistencia** y que aún no han terminado, con el horario, la sala y si están **En proceso** o **Aún no ha empezado**. Si nadie elige ninguna reunión, la lista se borra a los 30 segundos.
+![La página de reuniones pregunta cuándo se abre el quiosco](../../assets/secretary/meeting-presence-hub-ask.png)
+
+![Quiosco esperando la hora de abrirse](../../assets/secretary/meeting-presence-kiosk-waiting.png)
+
+Para cambiar la hora de apertura, vuelve a pasar la tarjeta antes de que llegue: vuelve a salir la pregunta con los minutos que habías elegido. Si nadie elige nada, el quiosco se abre a la hora **Comienza** de la reunión.
+
+Aparecen las reuniones con la asistencia iniciada (**Iniciar la asistencia** en la reunión, o el inicio de la reunión en su acta) y que aún no han terminado, con el horario, la sala y si están **En proceso** o **Aún no ha empezado**. Si nadie elige ninguna reunión, la lista se borra a los 30 segundos; la pregunta, al cabo de un minuto sin respuesta.
 
 Cada persona ve las reuniones:
 

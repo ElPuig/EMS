@@ -4,7 +4,7 @@ import html
 import json
 import re
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from odoo import fields
@@ -235,6 +235,57 @@ class TestMeetingPresence(MeetingPresenceFixtures, TransactionCase):
         self.assertEqual(session.with_context(tz='Europe/Madrid')._ems_window_label(), '17:00 - 19:00')
         overnight = self._session(scope='manual', date='2026-10-01 20:00:00', date_end='2026-10-02 06:30:00')
         self.assertEqual(overnight.with_context(tz='Europe/Madrid')._ems_window_label(), '01/10 22:00 - 02/10 08:30')
+
+    # -- opening before the start (issue #1058) -------------------------------------------
+
+    def test_the_kiosk_opens_the_chosen_minutes_before_the_start(self):
+        self.env.company.partner_id.tz = 'Europe/Madrid'
+        # 15:00 UTC is 17:00 in Madrid (CEST): with 15 minutes, the kiosk opens at 16:45.
+        session = self._session(scope='department', department_id=self.department.id,
+                                date='2026-10-01 15:00:00', kiosk_lead_minutes=15)
+        with self._at('2026-10-01 14:00:00'):
+            self.assertEqual(session._ems_opens_label(), '', "a draft opens when someone starts it")
+        session.action_open()
+        with self._at('2026-10-01 14:44:59'):
+            self.assertEqual(session._ems_kiosk_status(), 'not_open')
+            self.assertEqual(session._ems_opens_label(), '16:45')
+            self.assertEqual(session._ems_register_scan('TESTPRES001'),
+                             {'status': 'not_open', 'opens_at': '16:45', **session._ems_kiosk_progress()})
+        with self._at('2026-10-01 14:45:00'):
+            self.assertEqual(session._ems_kiosk_status(), 'open')
+            self.assertEqual(session._ems_opens_label(), '')
+            self.assertEqual(session._ems_register_scan('TESTPRES001')['status'], 'ok')
+        self.assertEqual(self._line(session, self.teacher).checkin_time, datetime(2026, 10, 1, 14, 45, 0))
+
+    def test_the_minutes_move_with_the_meeting_and_opening_right_away_does_not(self):
+        session = self._session(scope='manual', date='2026-10-01 15:00:00', kiosk_lead_minutes=10)
+        self.assertEqual(session.kiosk_opens_at, datetime(2026, 10, 1, 14, 50, 0))
+        session.sudo().kiosk_opened_at = '2026-10-01 12:00:00'
+        self.assertEqual(session.kiosk_opens_at, datetime(2026, 10, 1, 12, 0, 0))
+        session.date = '2026-10-01 15:00:00'
+        self.assertEqual(session.kiosk_opened_at, datetime(2026, 10, 1, 12, 0, 0), "the same time changes nothing")
+        session.date = '2026-10-02 15:00:00'
+        self.assertFalse(session.kiosk_opened_at)
+        self.assertEqual(session.kiosk_opens_at, datetime(2026, 10, 2, 14, 50, 0))
+
+    def test_opening_right_away_is_only_written_by_the_meetings_page(self):
+        secretary = create_role_user(self, 'secretary', 'test_presence_early_secretary')
+        create_role_employee(self, secretary, employee_type='asp')
+        session = self._session(scope='manual', date='2026-10-01 15:00:00')
+        with self.assertRaises(UserError):
+            session.with_user(secretary).write({'kiosk_opened_at': '2026-10-01 12:00:00'})
+        session.with_user(secretary).kiosk_lead_minutes = 30
+        session.sudo().kiosk_opened_at = '2026-10-01 12:00:00'
+        session.with_user(secretary).date = '2026-10-02 15:00:00'
+        self.assertFalse(session.kiosk_opened_at, "moving the meeting clears it, whoever moves it")
+        self.assertEqual(session.kiosk_lead_minutes, 30)
+
+    def test_the_kiosk_opens_at_most_an_hour_early(self):
+        with self.assertRaises(Exception), self.env.cr.savepoint():
+            self._session(scope='manual', kiosk_lead_minutes=61)
+        with self.assertRaises(Exception), self.env.cr.savepoint():
+            self._session(scope='manual', kiosk_lead_minutes=-1)
+        self.assertEqual(self._session(scope='manual', kiosk_lead_minutes=60).kiosk_lead_minutes, 60)
 
     # -- who is in and who is missing ----------------------------------------------------
 
@@ -714,6 +765,89 @@ class TestMeetingPresenceHub(MeetingPresenceFixtures, TransactionCase):
         self.assertEqual(self.env['ems.meeting.presence']._ems_hub_scan('NOSUCHTAG'), {'status': 'unknown'})
         self.assertEqual(self.env['ems.meeting.presence']._ems_hub_scan(''), {'status': 'unknown'})
 
+    # -- when the kiosk opens, chosen on the meetings page (issue #1058) ------------------
+
+    def _later_meeting(self, **vals):
+        """Open, starting at 17:00 in Madrid (15:00 UTC), with the convener and a teacher convened.
+        The chatter note is written in the centre language: English here."""
+        self.env.company.partner_id.tz = 'Europe/Madrid'
+        self.env.company.ems_lang = 'en_US'
+        return self._meeting(date='2026-10-01 15:00:00', line_ids=[
+            (0, 0, {'employee_id': self.convener.id}), (0, 0, {'employee_id': self.teacher.id}),
+        ], **vals)
+
+    def test_the_page_gives_what_it_needs_to_ask_when_to_open(self):
+        session = self._later_meeting()
+        with self._at('2026-10-01 12:30:00'):
+            meeting = self.env['ems.meeting.presence']._ems_hub_scan('TESTHUB001')['meetings'][0]
+            self.assertEqual((meeting['status'], meeting['start'], meeting['start_minute'], meeting['minutes_to_start']),
+                             ('not_open', '17:00', 17 * 60, 150))
+            self.assertEqual((meeting['lead_minutes'], meeting['max_lead_minutes']), (15, 60), "15 by default")
+            session.kiosk_lead_minutes = 20
+            meeting = self.env['ems.meeting.presence']._ems_hub_scan('TESTHUB001')['meetings'][0]
+        self.assertEqual(meeting['lead_minutes'], 20, "what was chosen before, so it can be changed")
+
+    def test_opening_right_away_also_marks_the_convener_present(self):
+        session = self._later_meeting()
+        with self._at('2026-10-01 12:30:00'):
+            result = self.env['ems.meeting.presence']._ems_hub_start('TESTHUB001', session.id, mode='now')
+            self.assertEqual(result, {'status': 'ok', 'url': f'/ems/presence/{session.access_token}?back=1'})
+            self.assertEqual(session._ems_kiosk_status(), 'open')
+        self.assertEqual(session.kiosk_opened_at, datetime(2026, 10, 1, 12, 30, 0))
+        line = self._line(session, self.convener)
+        self.assertEqual((line.state, line.method, line.checkin_time), ('present', 'nfc', datetime(2026, 10, 1, 12, 30, 0)))
+        self.assertEqual(self._line(session, self.teacher).state, 'pending')
+        self.assertTrue(any('Hub Convener set the kiosk to open at 14:30.' in message.body for message in session.message_ids))
+
+    def test_minutes_before_the_start_mark_the_convener_present_at_once(self):
+        session = self._later_meeting()
+        with self._at('2026-10-01 12:30:00'):
+            self.assertEqual(self.env['ems.meeting.presence']._ems_hub_start('TESTHUB001', session.id, mode='lead', minutes=20)['status'], 'ok')
+            self.assertEqual(session._ems_kiosk_status(), 'not_open', "it opens at 16:40, not now")
+        self.assertEqual((session.kiosk_lead_minutes, session.kiosk_opened_at), (20, False))
+        self.assertEqual(self._line(session, self.convener).state, 'present')
+        with self._at('2026-10-01 12:45:00'):
+            # Passing the tag again before it opens: the choice can be changed.
+            self.env['ems.meeting.presence']._ems_hub_start('TESTHUB001', session.id, mode='lead', minutes=5)
+        self.assertEqual(session.kiosk_lead_minutes, 5)
+        self.assertEqual(self._line(session, self.convener).checkin_time, datetime(2026, 10, 1, 12, 30, 0), "already in")
+
+    def test_a_number_of_minutes_out_of_range_changes_nothing(self):
+        session = self._later_meeting()
+        start = self.env['ems.meeting.presence']._ems_hub_start
+        with self._at('2026-10-01 12:30:00'):
+            for minutes in (0, 61, '15', 15.5, True, None):
+                self.assertEqual(start('TESTHUB001', session.id, mode='lead', minutes=minutes), {'status': 'invalid_minutes'}, minutes)
+        self.assertEqual(session.kiosk_lead_minutes, 0)
+        self.assertEqual(self._line(session, self.convener).state, 'pending')
+
+    def test_once_open_nothing_changes_and_the_convener_goes_in(self):
+        session = self._later_meeting()
+        with self._at('2026-10-01 15:10:00'):
+            for mode, minutes in (('lead', 30), ('now', None), (None, None)):
+                self.assertEqual(self.env['ems.meeting.presence']._ems_hub_start('TESTHUB001', session.id, mode=mode, minutes=minutes)['status'], 'ok')
+        self.assertEqual((session.kiosk_lead_minutes, session.kiosk_opened_at), (0, False))
+        self.assertEqual(self._line(session, self.convener).state, 'present')
+
+    def test_whoever_runs_it_without_being_convened_is_not_added(self):
+        session = self._later_meeting()
+        with self._at('2026-10-01 12:30:00'):
+            self.env['ems.meeting.presence']._ems_hub_start('TESTHUB002', session.id, mode='now')
+        self.assertTrue(session.kiosk_opened_at)
+        self.assertFalse(self._line(session, self.department_chief.employee_id))
+
+    def test_only_whoever_runs_the_meeting_can_open_it(self):
+        session = self._later_meeting()
+        other = self._meeting(name='Someone else', date='2026-10-01 15:00:00', convener_id=self.teacher.id)
+        start = self.env['ems.meeting.presence']._ems_hub_start
+        with self._at('2026-10-01 12:30:00'):
+            self.assertEqual(start('TESTHUB004', session.id, mode='now'), {'status': 'forbidden'}, "another branch")
+            self.assertEqual(start('TESTPRES001', session.id, mode='now'), {'status': 'forbidden'}, "a teacher convened")
+            self.assertEqual(start('TESTHUB001', other.id, mode='now'), {'status': 'forbidden'}, "someone else's meeting")
+            self.assertEqual(start('NOSUCHTAG', session.id, mode='now'), {'status': 'unknown'})
+        self.assertFalse(any((session | other).mapped('kiosk_opened_at')))
+        self.assertEqual(self._line(session, self.teacher).state, 'pending')
+
 
 @tagged('post_install', '-at_install')
 class TestMeetingPresenceController(MeetingPresenceFixtures, HttpCase):
@@ -798,6 +932,16 @@ class TestMeetingPresenceController(MeetingPresenceFixtures, HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('ems.meeting_presence_hub', response.text)
 
+    def test_meetings_page_speaks_the_centre_language(self):
+        """Nobody is logged in on the meetings page, so it speaks the centre language (ems_lang,
+        issue #746), not the one of the company's own contact, which can be any other."""
+        self.authenticate(None, None)
+        self.env.company.ems_lang = 'ca_ES'
+        self.env.company.partner_id.lang = 'en_US'
+        response = self.url_open('/ems/meetings')
+        props = json.loads(html.unescape(re.search(r'props="([^"]*)"', response.text).group(1)))
+        self.assertEqual(props['labels']['prompt'], "Passeu la targeta per veure les reunions que podeu obrir")
+
     def test_meetings_scan_route_lists_what_the_tag_can_open(self):
         self.presence.manager_ids = [(6, 0, [self.asp.id])]
         self.authenticate(None, None)
@@ -806,6 +950,26 @@ class TestMeetingPresenceController(MeetingPresenceFixtures, HttpCase):
         self.assertEqual([item['url'] for item in result['meetings']],
                          [f'/ems/presence/{self.presence.access_token}?back=1'])
         self.assertEqual(self.make_jsonrpc_request('/ems/meetings/scan', {'barcode': 'TESTPRES001'})['status'], 'none')
+
+    def test_meetings_start_route_checks_the_tag_again(self):
+        self.presence.manager_ids = [(6, 0, [self.asp.id])]
+        self.authenticate(None, None)
+        route = '/ems/meetings/start'
+        self.assertEqual(self.make_jsonrpc_request(route, {'barcode': 'TESTPRES003', 'presence_id': self.presence.id})['status'], 'ok')
+        self.assertEqual(self.make_jsonrpc_request(route, {'barcode': 'TESTPRES001', 'presence_id': self.presence.id}),
+                         {'status': 'forbidden'})
+        self.assertEqual(self.make_jsonrpc_request(route, {'barcode': 'TESTPRES003', 'presence_id': str(self.presence.id)}),
+                         {'status': 'forbidden'})
+        self.assertEqual(self._line(self.presence, self.teacher).state, 'pending')
+
+    def test_kiosk_page_and_status_say_when_it_opens(self):
+        self.presence.write({'date': fields.Datetime.now() + timedelta(hours=1), 'kiosk_lead_minutes': 15})
+        self.authenticate(None, None)
+        opens_at = self.presence._ems_opens_label()
+        self.assertTrue(opens_at)
+        self.assertEqual((self._kiosk_props()['status'], self._kiosk_props()['opensAt']), ('not_open', opens_at))
+        result = self.make_jsonrpc_request(f'/ems/presence/{self.presence.access_token}/status')
+        self.assertEqual((result['status'], result['opens_at']), ('not_open', opens_at))
 
     def test_the_kiosk_leads_back_only_when_opened_from_the_meetings_page(self):
         self.authenticate(None, None)

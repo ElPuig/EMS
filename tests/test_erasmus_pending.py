@@ -10,7 +10,8 @@ from odoo.tools.sql import table_exists
 from .common import create_role_user, next_student_id, shift_ems_clock
 from .test_erasmus import PDF
 from .test_erasmus_mobility import ErasmusMobilityCase, ErasmusStaffMobilityCase
-from .test_erasmus_scoring import ErasmusScoringCase
+from .test_erasmus_scoring import ErasmusScoringCase, score_interview
+from .test_erasmus_staff import ErasmusStaffCase
 
 
 class ErasmusPendingMixin:
@@ -29,6 +30,20 @@ class ErasmusPendingMixin:
     def _pending(self, user):
         return self.env['ems.erasmus.pending'].with_user(user).with_context(lang='en_US').get_pending()
 
+    def _without_the_databases_own(self):
+        """Only what the test makes: the database's own calls and mobilities (e.g. cases somebody is
+        trying by hand) have their row and give the team its tasks. All of it is rolled back."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled', phase = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET state = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_call SET phase = 'finished' WHERE id NOT IN %s", (
+            tuple(self._own_calls().ids) or (0,),))
+        self.env.invalidate_all()
+        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+
+    def _own_calls(self):
+        return self.call
+
     @staticmethod
     def _ids(items):
         return [item['activity_id'] for item in items]
@@ -40,8 +55,7 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
     def setUp(self):
         super().setUp()
         shift_ems_clock(self)
-        # Only this test's tasks: the database's own calls give the team theirs (rolled back).
-        self.env['mail.activity'].search([('res_model', 'in', self.env['ems.erasmus.pending']._ems_models())]).unlink()
+        self._without_the_databases_own()
 
     def test_now_is_the_most_urgent_own_task_and_is_not_repeated(self):
         later = self._task(self.call, self.erasmus_user, days=3, summary='Later')
@@ -201,16 +215,13 @@ class TestErasmusPending(ErasmusPendingMixin, ErasmusScoringCase):
         self.assertEqual(pending['now']['title'], 'Validate the document')
 
     def test_call_steps_waiting_for_others(self):
-        """The call's path (#1000): a step that waits for somebody else is in "En espera", with
-        who, for the team; never in the lists of whoever is not in it."""
+        """The call's path (#1000): the call's row says who it waits for, for the team; whoever is not
+        in it has no process rows (#1056)."""
         self.call.write({'state': 'published', 'date_close': self.call._ems_now() + timedelta(days=5)})
-        waiting = self._pending(self.erasmus_user)['waiting']
-        steps = [item for item in waiting if item['key'].startswith('step-')]
-        self.assertTrue(steps, "Accepting applications waits for the applicants.")
-        self.assertEqual(steps[0]['res_model'], 'ems.erasmus.call')
-        self.assertEqual(steps[0]['res_id'], self.call.id)
-        self.assertTrue(steps[0]['waiting_for'])
-        self.assertFalse([item for item in self._pending(self.hos_user)['waiting'] if item['key'].startswith('step-')])
+        row, = self._pending(self.erasmus_user)['rows']
+        self.assertEqual((row['res_model'], row['res_id'], row['turn'], row['waiting_for']),
+                         ('ems.erasmus.call', self.call.id, 'waiting', 'the closing date'))
+        self.assertEqual(self._pending(self.hos_user)['rows'], [])
 
     def test_pending_keeps_no_data_of_its_own(self):
         """Computed when the screen opens, from the tasks and the steps: no table of copied tasks."""
@@ -448,3 +459,169 @@ class TestErasmusPendingForms(ErasmusPendingMixin, ErasmusStaffMobilityCase):
     def test_the_team_continues_in_its_own_forms(self):
         task = self._task(self.staff_call, self.erasmus_user, summary='Check the places')
         self.assertFalse(self._item(self.erasmus_user, task)['view_id'])
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusPendingScores(ErasmusPendingMixin, ErasmusScoringCase):
+    """Issue #1054: a score belongs to its evaluator, in one row per call and person instead of one
+    per interview."""
+
+    def setUp(self):
+        super().setUp()
+        shift_ems_clock(self)
+        self._without_the_databases_own()
+        self.technicians = create_role_user(self, 'erasmus', 'test_pending_scorer_1', name='Anna Scorer') | \
+            create_role_user(self, 'erasmus', 'test_pending_scorer_2', name='Berta Scorer')
+
+    def _interviews(self, evaluators, count, call=None, hours=-1):
+        """`count` applicants of `call`, interviewed by each of `evaluators`, `hours` from now."""
+        call = call or self.call
+        applications = self.env['ems.erasmus.application']
+        for partner in self.env['res.partner'].create([{
+                'name': f'Interviewed {index}', 'contact_type': 'student', 'student_id': next_student_id(),
+                'main_group_id': self.group.id, 'birth_date': '2000-01-01'} for index in range(count)]):
+            applications |= applications._ems_portal_get_or_create(call, partner)
+        applications.interview_date = call._ems_now() + timedelta(hours=hours)
+        return self.env['ems.erasmus.interview'].create([
+            {'application_id': application.id, 'evaluator_id': user.id}
+            for application in applications for user in evaluators])
+
+    def _rows(self, user):
+        """Every row of the user's screen: ([own and the team's], [waiting])."""
+        pending = self._pending(user)
+        return [item for item in [pending['now']] + pending['todo'] if item], pending['waiting']
+
+    def test_the_scores_of_other_members_wait_one_row_per_person(self):
+        interviews = self._interviews(self.technicians, 9)
+        todo, waiting = self._rows(self.erasmus_user)
+        self.assertEqual(todo, [], "A score is its evaluator's, never the rest of the team's.")
+        rows = [item for item in waiting if item['res_model'] == interviews._name]
+        self.assertEqual([item['title'] for item in rows],
+                         ['Waiting for Anna Scorer: 9 interviews', 'Waiting for Berta Scorer: 9 interviews'])
+        for item, user in zip(rows, self.technicians.sorted('name')):
+            own = interviews.filtered(lambda interview: interview.evaluator_id == user)
+            self.assertEqual(set(item['res_ids']), set(own.ids))
+            self.assertEqual(set(item['activity_ids']), set(own.activity_ids.ids))
+            self.assertEqual((item['subtitle'], item['date']), (self.call.display_name, str(self._today())))
+
+    def test_an_outside_evaluator_waits_by_name_too(self):
+        self._interviews(self.evaluator_1, 1)
+        _todo, waiting = self._rows(self.erasmus_user)
+        self.assertEqual([item['title'] for item in waiting if item['res_model'] == 'ems.erasmus.interview'],
+                         [f'Waiting for {self.evaluator_1.name}: 1 interview'])
+
+    def test_ones_own_scores_are_one_row_with_what_is_left(self):
+        interviews = self._interviews(self.evaluator_1, 5)
+        todo, waiting = self._rows(self.evaluator_1)
+        self.assertEqual(([item['title'] for item in todo], waiting), (['Score interviews: 5'], []))
+        self.assertEqual(set(todo[0]['res_ids']), set(interviews.ids))
+        score_interview(interviews[0].with_user(self.evaluator_1), 3, 3)
+        todo, _waiting = self._rows(self.evaluator_1)
+        self.assertEqual([item['title'] for item in todo], ['Score interviews: 4'])
+        self.assertEqual(set(todo[0]['res_ids']), set(interviews[1:].ids))
+
+    def test_the_last_one_left_keeps_its_own_name(self):
+        interview = self._interviews(self.evaluator_1, 1)
+        todo, _waiting = self._rows(self.evaluator_1)
+        self.assertEqual([(item['res_id'], item['title']) for item in todo], [(interview.id, interview.activity_ids.summary)])
+
+    def test_two_calls_are_two_rows(self):
+        second = self.call.copy({'name': 'Second scored call'})
+        second.write({'date_open': self.call._ems_now() - timedelta(days=1),
+                      'date_close': self.call._ems_now() + timedelta(days=5)})
+        second.action_publish()
+        self._interviews(self.evaluator_1, 2)
+        self._interviews(self.evaluator_1, 3, call=second)
+        todo, _waiting = self._rows(self.evaluator_1)
+        self.assertEqual({(item['subtitle'], item['title']) for item in todo},
+                         {(self.call.display_name, 'Score interviews: 2'), (second.display_name, 'Score interviews: 3')})
+
+    def test_an_interview_not_started_is_not_to_do_for_being_grouped(self):
+        coming = self._interviews(self.evaluator_1, 3, hours=48)
+        pending = self._pending(self.evaluator_1)
+        self.assertFalse(pending['now'] or pending['todo'])
+        self.assertEqual([item['title'] for item in pending['upcoming']], ['Score interviews: 3'])
+        self.assertEqual(pending['upcoming'][0]['available_from'], fields.Datetime.to_string(coming[0].interview_date))
+        started = self._interviews(self.evaluator_1, 2)
+        pending = self._pending(self.evaluator_1)
+        self.assertEqual(pending['now']['title'], 'Score interviews: 2')
+        self.assertEqual(set(pending['now']['res_ids']), set(started.ids))
+        # For the team, all of them wait for the evaluator.
+        _todo, waiting = self._rows(self.erasmus_user)
+        self.assertIn(f'Waiting for {self.evaluator_1.name}: 5 interviews', [item['title'] for item in waiting])
+
+    def test_only_the_scores_are_grouped(self):
+        """A path's step another member holds is still the team's to do, and a task added by hand on
+        an interview is not a score."""
+        interviews = self._interviews(self.technicians[0], 2)
+        step = self._task(self.call, self.technicians[0], summary='Admission list')
+        by_hand = self._task(interviews[0], self.technicians[0], summary='Book the room')
+        by_hand.automated = False
+        todo, _waiting = self._rows(self.erasmus_user)
+        self.assertEqual(set(self._ids(todo)), {step.id, by_hand.id})
+
+    def test_postponing_a_grouped_row_moves_all_its_tasks(self):
+        tasks = self._interviews(self.evaluator_1, 3).activity_ids
+        todo, _waiting = self._rows(self.evaluator_1)
+        until = self._today() + timedelta(days=2)
+        self.env['mail.activity'].browse(todo[0]['activity_ids']).with_user(self.evaluator_1).action_ems_postpone(
+            str(until), 'Room taken')
+        todo, waiting = self._rows(self.evaluator_1)
+        self.assertEqual((todo, [(item['title'], item['postponed_until'], item['postpone_reason']) for item in waiting]),
+                         ([], [('Score interviews: 3', str(until), 'Room taken')]))
+        self.assertEqual(set(waiting[0]['activity_ids']), set(tasks.ids))
+        self.env['mail.activity'].browse(waiting[0]['activity_ids']).with_user(self.evaluator_1).action_ems_recover()
+        todo, waiting = self._rows(self.evaluator_1)
+        self.assertEqual(([item['title'] for item in todo], waiting), (['Score interviews: 3'], []))
+
+    def test_no_query_per_task_or_person(self):
+        def queries():
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            self._pending(self.erasmus_user)
+            return self.env.cr.sql_log_count - before
+
+        self._interviews(self.technicians[0], 2)
+        queries()  # warm: the user's groups and the views' ids are cached
+        few = queries()
+        self._interviews(self.technicians | self.evaluator_1 | self.evaluator_2, 8)
+        queries()
+        self.assertLessEqual(queries(), few)
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusPendingPanel(ErasmusPendingMixin, ErasmusStaffCase):
+    """Issue #1054: the panel's plans to rate, one row per member under the call's own (#1056)."""
+
+    def setUp(self):
+        super().setUp()
+        shift_ems_clock(self)
+        self.staff_call.panel_ids.filtered(lambda member: member.user_id == self.staff_users[2]).unlink()
+        for index in (0, 1):
+            self._admitted(index)
+        self.staff_call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self.staff_call.action_close()
+        self._publish('admission')
+        self.staff_call.with_user(self.erasmus_user).action_send_to_panel()
+        self.ratings = self.staff_call.application_ids.plan_rating_ids
+        self.env['mail.activity'].search([
+            ('res_model', 'in', self.env['ems.erasmus.pending']._ems_models()),
+            ('id', 'not in', self.ratings.activity_ids.ids)]).unlink()
+
+    def _of_the_call(self):
+        """(titles of the plan rows, what the call's own row says and who it waits for) for the
+        coordinator."""
+        pending = self._pending(self.erasmus_user)
+        row = next(row for row in pending['rows'] if row['res_id'] == self.staff_call.id)
+        return (sorted(item['title'] for item in pending['waiting'] if item['res_model'] == self.ratings._name),
+                (row['title'], row['waiting_for']))
+
+    def test_the_call_waits_for_the_panel_and_each_member_has_a_row(self):
+        self.assertEqual(self._of_the_call(), (sorted(
+            f'Waiting for {user.name}: 2 plans' for user in (self.hos_user, self.panel_teacher)),
+            ('Panel ratings: 0 of 4', 'the panel')))
+
+    def test_ones_own_plans(self):
+        pending = self._pending(self.panel_teacher)
+        self.assertEqual((pending['now']['title'], pending['todo']), ('Rate mobility plans: 2', []))

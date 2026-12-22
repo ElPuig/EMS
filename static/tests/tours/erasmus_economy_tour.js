@@ -10,12 +10,17 @@ registry.category("web_tour.tours").add("ems_erasmus_economy_tour", {
     url: "/odoo/action-ems.action_erasmus_project",
     steps: () => [
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('2019-1-ES01-KA131-HED-000000762')",
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row td[name='display_name']:contains('2019-HED')",
             content: "The project is on the panel",
         },
         {
-            trigger: ".o_list_view .o_data_row:has(td[name='name']:contains('KA131-HED-000000762')) td[name='available_amount']:contains('4,925')",
-            content: "Its available budget is the grant minus the registered expense",
+            trigger: ".o_list_view .o_data_row:has(td[name='display_name']:contains('2019-HED')) td[name='support_expense_amount']:contains('75')",
+            content: "The registered expense is the support spent",
         },
         {
             trigger: ".o_switch_view.o_pivot",
@@ -32,13 +37,18 @@ registry.category("web_tour.tours").add("ems_erasmus_economy_tour", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row td[name='name']:contains('KA131-HED-000000762')",
+            trigger: ".o_list_view .o_data_row td[name='display_name']:contains('2019-HED')",
             content: "Open the project",
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_ems_path_budget > summary",
+            content: "The six figures of the budget are folded",
+            run: "click",
+        },
+        {
             trigger: ".o_form_view .o_ems_path_figures .o_field_widget[name='available_amount']:contains('4,925')",
-            content: "The six figures of the budget are in sight",
+            content: "The available budget is the grant minus the registered expense",
         },
         openRecord(),
         {

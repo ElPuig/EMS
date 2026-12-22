@@ -50,8 +50,12 @@ patch(NavBar.prototype, {
     emsCurrentSection() {
         const find = (action) =>
             action && this.currentAppSections.find((section) => opens(section, action))?.id;
+        const current = this.actionService.currentController?.action;
+        // A menu on a server action (Quality) opens a screen with another id, which names its section.
+        const named = current?.context?.ems_erasmus_section;
         return (
-            find(this.actionService.currentController?.action.id) ||
+            find(current?.id) ||
+            (named && this.currentAppSections.find((section) => section.xmlid === named)?.id) ||
             this.emsSectionId ||
             find(router.current.actionStack?.[0]?.action) ||
             false

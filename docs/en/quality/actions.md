@@ -66,7 +66,10 @@ the chain of command get none of this.
 3. Set the **type**. For a meeting agreement, leave *Agreement*.
 4. Set the **responsible post** and, if needed, the **responsible people**. Both can be filled in: the
    centre's records often say "management team and department heads" or "one person plus volunteers", and
-   that should not be lost.
+   that should not be lost. Everybody who holds the post gets the task of carrying it out, so a post held
+   by several people (such as *Tutor*) reaches them all, across the whole centre: when you choose one,
+   EMS tells you how many people that is. If only some of them have to carry it out, leave the post
+   empty and choose them in **Responsible people**.
 5. Set the **scope**: department, workgroup, group, or *Centre-wide* for staff-meeting agreements. The
    scope is what the code is numbered against.
 6. The **deadline**: put a date if you have one. If the agreement said "by the final meeting of the

@@ -36,11 +36,41 @@ WORK_DIR=$(mktemp -d)
 chown odoo:odoo "$WORK_DIR"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
+# The backup taken before the upgrade is EMS's own (issue #1050): ems.db_backup._deploy_backup writes
+# the dump, an unencrypted copy in WORK_DIR (the rollback below, deleted when this script ends) and
+# the encrypted copy kept like any other backup (on this server or in Drive, as Settings says).
+# Run after update.sh, so it is the new code that takes it, against the not yet upgraded database.
+# The first release carrying it still has the old code and schema running in production: there the
+# method is missing or fails, and the copy falls back to the plain pg_dump + filestore it always was.
 backup_database() {
     echo ">> Backing up database before deployment..."
     mkdir -p "$BACKUP_DIR"
 
     VERSION=$(sudo -u odoo psql -d ems -t -c "SELECT latest_version FROM ir_module_module WHERE name='ems';" | tr -d ' \n')
+    BACKUP_INFO="$WORK_DIR/backup_info.json"
+    # 'odoo shell' exits 0 on a Python error, hence the explicit sys.exit and the size check below.
+    if sudo -u odoo odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY && [ -s "$WORK_DIR/pre_deploy.zip" ]
+import logging
+import sys
+try:
+    env['ems.db_backup']._deploy_backup('$WORK_DIR/pre_deploy.zip', '$BACKUP_INFO')
+except Exception:
+    logging.getLogger('deploy').exception("EMS backup failed")
+    sys.exit(1)
+PY
+    then
+        python3 -m zipfile -e "$WORK_DIR/pre_deploy.zip" "$WORK_DIR"
+        rm -f "$WORK_DIR/pre_deploy.zip"
+        echo ">> Backup taken by EMS (dump and files); the rollback copy is temporary."
+    else
+        echo ">> WARNING: EMS could not take the backup (expected on the first release carrying this): using the plain copy." >&2
+        rm -f "$WORK_DIR/pre_deploy.zip" "$BACKUP_INFO"
+        legacy_backup_database
+    fi
+}
+
+# What the deploy did before EMS took its own backups: pg_dump + filestore, zipped in BACKUP_DIR.
+legacy_backup_database() {
     TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)
     BACKUP_FILE="$BACKUP_DIR/ems_v${VERSION}_${TIMESTAMP}.zip"
 
@@ -56,25 +86,22 @@ backup_database() {
     find "$BACKUP_DIR" -name "ems_*.zip" -mtime +$BACKUP_RETENTION_DAYS -delete
 }
 
-# Uploads the backup taken above to the backups folder of the shared drive (issue #962). Run after
-# the upgrade, never before: until update.sh pulls the new code the running one may predate the
-# upload method. A failure only warns: the local copy exists and a deploy that worked must not
-# end red because Drive was unreachable. Not configured or dry-run: the method itself skips.
-upload_backup_to_drive() {
-    echo ">> Uploading the backup to Drive..."
-    if ! EMS_BACKUP_FILE="$BACKUP_FILE" odoo shell -c /etc/odoo/odoo.conf -d ems --no-http <<'PY'
+# After the upgrade the backup taken above appears in the backups list. A failure only warns: the
+# backup itself exists, and a deploy that worked must not end red because of its record.
+register_backup() {
+    [ -f "$BACKUP_INFO" ] || return 0
+    if ! sudo -u odoo odoo shell -c /etc/odoo/odoo.conf -d ems --no-http >/dev/null <<PY
 import logging
-import os
 import sys
 try:
-    file_id = env['google.workspace.mixin']._gw_upload_backup(os.environ['EMS_BACKUP_FILE'])
-    print(f"BACKUP_DRIVE_FILE={file_id}")
+    env['ems.db_backup']._deploy_register('$BACKUP_INFO')
+    env.cr.commit()
 except Exception:
-    logging.getLogger('deploy').exception("Backup upload to Drive failed")
+    logging.getLogger('deploy').exception("Registering the deploy backup failed")
     sys.exit(1)
 PY
     then
-        echo ">> WARNING: the backup could not be uploaded to Drive - the local copy $BACKUP_FILE is intact." >&2
+        echo ">> WARNING: the deploy backup could not be added to the backups list." >&2
     fi
 }
 
@@ -132,8 +159,8 @@ echo ">> New EMS release detected: starting deployment for $1"
 # left checked out - don't rely on remembering to do this by hand.
 git checkout main
 
-backup_database
 ./update.sh
+backup_database
 
 if ! ./upgrade.sh; then
     restore_backup
@@ -145,6 +172,6 @@ fi
 # initial answer was ever wrong.
 sudo -u odoo psql -d ems -c "INSERT INTO ir_config_parameter (key, value) VALUES ('ems.environment_type', 'production') ON CONFLICT (key) DO UPDATE SET value = 'production';"
 
-upload_backup_to_drive
+register_backup
 
 echo ">> Deployment completed for $1"

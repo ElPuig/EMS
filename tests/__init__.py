@@ -142,6 +142,10 @@ from . import test_employee_google_workspace
 from . import test_employee_google_groups
 from . import test_google_group
 from . import test_backup_drive
+from . import test_backup_dump
+from . import test_db_backup
+from . import test_db_backup_tour
+from . import test_anonymize_production
 from . import test_google_group_tour
 from . import test_employee_google_workspace_tour
 from . import test_employee_google_password_reset_tour
@@ -350,6 +354,7 @@ from . import test_erasmus_call_steps
 from . import test_erasmus_call_path_tour
 from . import test_erasmus_pending_tour
 from . import test_docs_screenshots_erasmus_pending
+from . import test_docs_screenshots_erasmus_quality
 from . import test_docs_screenshots_erasmus_paths
 from . import test_erasmus_staff
 from . import test_erasmus_mobility
@@ -390,6 +395,7 @@ from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour
 from . import test_erasmus_economy
 from . import test_erasmus_project_path
+from . import test_erasmus_project_money
 from . import test_erasmus_pocket_money
 from . import test_student_walkout
 from . import test_school_hours
@@ -436,7 +442,8 @@ from . import test_erasmus_polish_menus
 from . import test_erasmus_polish_grant_names
 from . import test_erasmus_polish_economy_services
 from . import test_erasmus_polish_actions_tour
-from . import test_erasmus_polish_quality_dashboard
+from . import test_erasmus_quality
+from . import test_erasmus_quality_tour
 from . import test_portal_shared_email, test_student_family_email, test_portal_email_change
 from . import test_file_compression
 from . import test_in_use_guard
@@ -454,6 +461,8 @@ from . import test_student_phone_check_tour
 from . import test_docs_screenshots_phone
 from . import test_erasmus_menu
 from . import test_erasmus_pending
+from . import test_erasmus_inici
+from . import test_erasmus_cards
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student

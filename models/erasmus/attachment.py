@@ -33,7 +33,7 @@ class IrAttachment(models.Model):
         kept = self.env['ems.erasmus.application.document'].sudo().search([
             '|', ('attachment_ids', 'in', self.ids), ('prepared_attachment_ids', 'in', self.ids),
         ])._ems_kept_attachments()
-        for model in ('ems.erasmus.payment', 'ems.erasmus.invoice'):
+        for model in ('ems.erasmus.payment', 'ems.erasmus.invoice', 'ems.erasmus.partner.payment'):
             kept |= self.env[model].sudo().with_context(active_test=False).search([
                 ('receipt_ids', 'in', self.ids), ('state', '=', 'paid')]).receipt_ids
         if kept := self.filtered(lambda attachment: attachment.id in kept.ids):

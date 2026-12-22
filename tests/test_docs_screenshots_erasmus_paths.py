@@ -72,7 +72,10 @@ class TestDocsScreenshotsErasmusProjectPath(DocsScreenshotMixin, HttpCase, Erasm
         (first | second)._ems_set_state('preparing')
         project = self.env['ems.erasmus.project'].create({
             'name': '2026-1-ES01-KA121-VET-000000000', 'kind': 'ka121_vet', 'budget': 42000,
-            'date_start': '2026-09-01', 'date_end': '2027-11-30'})
+            'date_start': '2026-09-01', 'date_end': '2027-11-30', 'support_adjustment': 2100,
+            'support_adjustment_reason': 'Mostra'})
+        self.env['ems.erasmus.project.income'].create({'project_id': project.id, 'amount': 33600})
+        self.env['ems.erasmus.partner.share'].create({'project_id': project.id, 'name': 'Institut Soci', 'amount': 12000})
         self.env['ems.erasmus.project.document'].create({
             'project_id': project.id, 'name': 'Conveni', 'document_type': 'agreement',
             'attachment_ids': [(0, 0, {'name': 'conveni.pdf', 'raw': PDF})]})
@@ -83,6 +86,9 @@ class TestDocsScreenshotsErasmusProjectPath(DocsScreenshotMixin, HttpCase, Erasm
         url = f'/odoo/action-ems.action_erasmus_project/{project.id}'
         self._capture(url, '.o_form_sheet', 'projecte-cami.png', login=self.erasmus_user.login,
                       wait_for='.o_ems_path_card button[name=action_review_invoices]')
+        add = '.o_ems_money_tiles button[name=action_add_support_expense]'
+        self._capture(url, '.modal-content', 'projecte-despesa.png', login=self.erasmus_user.login, wait_for=add,
+                      click=[add], wait_after=['.modal-content footer button'])
         invoice.action_review()
         button = '.o_form_statusbar .o_ems_actions_toggle, .o_statusbar_buttons button[name=action_register_transfer]'
         self._capture(f'/odoo/action-ems.action_erasmus_invoice/{invoice.id}', '.modal-content',
@@ -129,8 +135,8 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
         self._capture(self.url, '.modal-content', 'mobilitat-devolucio.png', login=self.secretary_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])
 
-    def test_capture_new_group_and_kanban(self):
-        """The new group's dialog, and the kanban with made-up groups only."""
+    def test_capture_new_group_and_cards(self):
+        """The new group's dialog, and the cards of made-up groups only."""
         groups = self.mobility
         for name, state in (('SMX2 tarda', 'draft'), ('GA2 matí', 'selection'), ('CAI2 tarda', 'stay')):
             group = self.mobility.copy({'name': name})
@@ -141,7 +147,7 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
             'model_id': self.env['ir.model']._get_id('ems.erasmus.group.mobility')})
         button = '.o_control_panel button.btn-primary'
         action = '/odoo/action-ems.action_erasmus_group_mobility'
-        self._capture(action, '.o_kanban_renderer', 'mobilitat-grup-kanban.png', login=self.technician_user.login,
-                      wait_for='.o_kanban_record:not(.o_kanban_ghost)', max_height=420)
+        self._capture(action, '.o_kanban_renderer', 'mobilitats-grup-targetes.png', login=self.technician_user.login,
+                      wait_for='.o_kanban_record .o_ems_bar', max_height=520)
         self._capture(action, '.modal-content', 'mobilitat-grup-nou.png', login=self.technician_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])

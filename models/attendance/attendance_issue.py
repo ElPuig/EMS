@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
+from odoo.exceptions import AccessError
 from odoo.tools import format_duration
 
 
@@ -209,6 +210,9 @@ class EmsAttendanceIssueStatus(models.Model):
     # once (res.users._ems_send_daily_summary), so each issue records itself whether it has
     # already been reported.
     tutor_notified = fields.Boolean(string="Reported to the tutor", default=False, copy=False, readonly=True)
+    # Issue #1053: queue_job deletes a finished job after 30 days (notification_id is then empty),
+    # so whether the student and family were already told is recorded here, for good.
+    family_notified = fields.Boolean(string="Sent to the student and family", default=False, copy=False, readonly=True)
     notification_status = fields.Selection(string="Notification status", related="notification_id.state")
     exception = fields.Text(string="Exception", related="notification_id.exc_info")
 
@@ -250,10 +254,18 @@ class EmsAttendanceIssueStatus(models.Model):
             what = issue_status.attendance_status_id.name or dict(self._fields['issue_kind'].selection)[issue_status.issue_kind]
             issue_status.display_name = "%s | %s (%s)" % (issue_status.attendance_session_id.display_name, issue_status.attendance_issue_student_id.student_id.display_name, what)
 
-    @api.depends('notification_status')
+    @api.depends('family_notified', 'notification_status')
     def _compute_pending(self):
         for issue_status in self:
-            issue_status.pending = issue_status.notification_status is False or issue_status.notification_status in ["pending", "enqueued"]
+            issue_status.pending = not issue_status.family_notified and (
+                issue_status.notification_status is False or issue_status.notification_status in ["pending", "enqueued"])
+
+    def write(self, vals):
+        # Issue #1053: whether the student and family were told is the server's to record
+        # (send_notification): cleared by hand, the next edit of the day would send it again.
+        if 'family_notified' in vals and not self.env.su:
+            raise AccessError(_("Only the system records whether a notification was sent."))
+        return super().write(vals)
 
     def unlink(self):
         # NOTE: button_cancel source: https://github.com/OCA/queue/blob/18.0/queue_job/models/queue_job.py
@@ -312,6 +324,7 @@ class EmsAttendanceIssueStatus(models.Model):
             tmpl = template.with_context(lang=lang).sudo() if lang else template.sudo()
             tmpl.send_mail(self.id, force_send=True, email_values={'email_to': to})
 
+        self.sudo().family_notified = True
         return True
 
     def open_notification_form(self):

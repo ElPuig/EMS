@@ -13,6 +13,8 @@ from . import (evaluation, call, application, interview, plan_rating, partner, r
 from . import group_mobility
 # economy after group_mobility: it adds the economic figures to both kinds of mobility (issue #762).
 from . import economy
+# The partners and the money cards (issue #1048), on the economy's figures.
+from . import project_money
 # pocket_money after economy: the group participants' pocket money payments (issue #764).
 from . import pocket_money
 # document_review after group_mobility: it extends the documents of both kinds of mobility.
@@ -21,7 +23,8 @@ from . import attachment, binary
 # electronic_signature after document_review: it signs the documents' signature lines through sign_oca.
 from . import electronic_signature
 from . import history, ir_actions_server, ir_http
-from . import satisfaction, quality
+# quality_panel last: it shows the figures of the three before it (issue #1044).
+from . import satisfaction, student_interest, quality, quality_panel
 # The backend screens of staff calls, after every model they extend.
 from . import staff_backend, staff_wizards
 from . import mobility_wizards

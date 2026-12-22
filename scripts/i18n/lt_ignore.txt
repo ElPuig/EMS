@@ -142,3 +142,10 @@ Mayús
 TIS
 OU
 %(ou)s)%(dry)s
+GnuPG
+Zip
+pg_dump
+BEGIN
+END
+gpg
+dry-run

@@ -170,6 +170,11 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
     test: true,
     steps: () => [
         {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list, the second view (issue #1056)",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view:not(:has(th[data-name='is_accepting']))",
             content: "No 'accepts applications' column",
         },

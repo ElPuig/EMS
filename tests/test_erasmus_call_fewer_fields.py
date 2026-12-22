@@ -134,6 +134,14 @@ class TestErasmusCallFewerFields(TransactionCase):
         call.claims_deadline = False
         self.assertFalse(call.date_order_warning, "An empty deadline is not compared.")
 
+    def test_the_dates_warning_names_the_commissions_deadline_of_a_staff_call(self):
+        """Issue #1047: a staff call has no interviews, and its form calls that date otherwise."""
+        call = self._call(self._utc(datetime(2026, 11, 20).date(), 23.0), audience='staff')
+        call.subsanation_deadline = self._utc(datetime(2026, 12, 7).date(), 14.0)
+        self.assertEqual(call.date_order_warning, "Commission's rating deadline is before corrections deadline")
+        call.write({'subsanation_deadline': False, 'claims_deadline': self._utc(datetime(2026, 12, 1).date(), 14.0)})
+        self.assertEqual(call.date_order_warning, "Claims deadline is before commission's rating deadline")
+
     # --- modalities: the project from the levels ----------------------------------------------
 
     def test_a_students_modality_takes_its_project_from_its_levels(self):

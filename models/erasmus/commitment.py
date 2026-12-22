@@ -71,7 +71,7 @@ class EmsErasmusCommitment(models.AbstractModel):
 
         def signed(date, user):
             day = utils.utc_datetime_to_local(date.replace(tzinfo=UTC)).strftime('%d/%m/%Y')
-            return _("Signed on %(date)s by %(name)s", date=day, name=user.name)
+            return self.env._("Signed on %(date)s by %(name)s", date=day, name=user.name)
 
         for record in self:
             record.commitment_status = (

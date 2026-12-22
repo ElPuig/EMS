@@ -9,3 +9,24 @@ $ems-ep-muted: #5b6577;
 $ems-ep-background: #F3F7FD;
 $ems-ep-line: #e1e8f5;
 $ems-ep-late-on-dark: #ffd6d6;
+// What is done or under way (issue #1048).
+$ems-ep-done: #e3f5ec;
+$ems-ep-done-ink: #176640;
+// Issue #1056: the thin bar of "Inici" and the cards, and whose turn it is.
+$ems-ep-late: #b3261e;
+$ems-bar-next: #dde5f3;
+$ems-bar-waiting: #e09b1a;
+$ems-ep-waiting-ink: #704800;
+
+.o_ems_turn {
+    display: inline-block;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &.o_ems_turn_mine { background: #fff4c2; color: #5c4700; }
+    &.o_ems_turn_late { background: #fbe4e2; color: $ems-ep-late; }
+    &.o_ems_turn_waiting { background: #fdf0d5; color: $ems-ep-waiting-ink; }
+    &.o_ems_turn_done { background: $ems-ep-done; color: $ems-ep-done-ink; }
+}

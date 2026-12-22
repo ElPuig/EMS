@@ -24,8 +24,8 @@ registry.category("web_tour.tours").add("ems_db_backup", {
             run: "click",
         },
         {
-            trigger: ".o_form_button_save",
-            content: "Save: creating a backup is taking it",
+            trigger: ".o_form_statusbar button.btn-primary",
+            content: "Start backup (saving the new one): creating a backup is taking it",
             run: "click",
         },
         {

@@ -24,6 +24,8 @@
             <form>
                 <header>
                     <div name="ems_actions" string="Actions">
+                        <!-- Saving a new backup is what takes it (there is no draft): the button is the same thing, bigger. -->
+                        <button string="Start backup" special="save" class="btn-primary" invisible="id"/>
                         <button name="action_download" type="object" string="Download" invisible="state != 'done' or not storage"/>
                     </div>
                     <field name="state" widget="statusbar" statusbar_visible="pending,done"/>

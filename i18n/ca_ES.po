@@ -67927,3 +67927,8 @@ msgstr "Configureu la clau de xifratge de les còpies, o desmarqueu «Xifra les 
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size_mb
 msgid "Size (MB)"
 msgstr "Mida (MB)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
+msgid "Start backup"
+msgstr "Inicia la còpia"

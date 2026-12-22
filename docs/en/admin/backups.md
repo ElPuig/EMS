@@ -42,7 +42,7 @@ Navigate to: **Settings → Backups**
 2. Choose the **format**:
    - **Zip: database and files**: everything, to restore a complete copy of EMS. It is the heaviest.
    - **pg_dump: database only**: lighter and faster; it has no documents or photos.
-3. In the **Actions** menu, click **Start backup** and confirm.
+3. Save: the backup starts at once (there is no draft).
 
 The backup runs in the background and can take several minutes: you can leave the page and come back. Its state goes from **In progress** to **Done**, or **Failed** with the reason written on the form. Do it outside class hours when you can: it loads the server.
 

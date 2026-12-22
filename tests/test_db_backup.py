@@ -110,7 +110,9 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         cls.admin = create_role_user(cls, 'teacher', 'backup_admin',
                                      groups_id=[(4, cls.env.ref('base.group_system').id)])
         cls.teacher = create_role_user(cls, 'teacher', 'backup_teacher')
-        cls.env.company.backup_gpg_public_key = cls.public_key
+        cls.env.company.write({"backup_encrypt": True, "backup_mode": 'local', "backup_mode_target": False,
+                               "backup_gpg_public_key": cls.public_key})
+        cls.env['ems.db_backup'].sudo().search([])._forget()  # this box's own backups are not the fixture
 
     def setUp(self):
         super().setUp()
@@ -134,7 +136,6 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     def _taken(self, **values):
         backup = self._backup(**values)
-        backup.action_start()
         backup._run()
         return backup
 
@@ -160,7 +161,6 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     def test_pg_dump_format_is_asked_to_the_dump(self):
         backup = self._backup(backup_format='dump')
-        backup.action_start()
         with patch.object(db_backup_module, 'dump_database', side_effect=_fake_dump) as dump:
             backup._run()
         self.assertEqual(dump.call_args.args[2], 'dump')
@@ -170,10 +170,19 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         with self.assertRaises(Exception):
             self.env.company.backup_gpg_public_key = self.private_key
 
+    def test_the_size_is_shown_in_megabytes(self):
+        self.assertEqual(self._done(0, 3 * 1024 * 1024).file_size_mb, 3.0)
+
+    def test_creating_a_backup_queues_it_at_once(self):
+        backup = self._backup()
+        self.assertEqual(backup.state, 'pending')
+        jobs = self.env['queue.job'].sudo().search([('model_name', '=', 'ems.db_backup'), ('method_name', '=', '_run')])
+        self.assertTrue(any(backup.id in job.records.ids for job in jobs))
+
     def test_it_never_starts_without_a_key(self):
         self.env.company.backup_gpg_public_key = False
         with self.assertRaises(UserError):
-            self._backup().action_start()
+            self._backup()
 
     def test_without_encryption_the_dump_is_kept_as_it_is(self):
         self.env.company.write({'backup_encrypt': False, 'backup_gpg_public_key': False})
@@ -187,7 +196,7 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
     def test_encrypting_without_a_key_does_not_start_but_not_encrypting_does(self):
         self.env.company.write({'backup_encrypt': True, 'backup_gpg_public_key': False})
         with self.assertRaises(UserError):
-            self._backup().action_start()
+            self._backup()
         self.env.company.backup_encrypt = False
         self.assertEqual(self._taken().state, 'done')
 
@@ -235,7 +244,6 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
 
     def test_a_failure_is_shown_and_leaves_no_file(self):
         backup = self._backup()
-        backup.action_start()
         with patch.object(db_backup_module, 'dump_database', side_effect=RuntimeError("disk full")):
             backup._run()
         self.assertEqual(backup.state, 'failed')
@@ -248,7 +256,7 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         with self.assertRaises(AccessError):
             self.env['ems.db_backup'].with_user(self.teacher).create({})
         backup = self._backup()
-        for method in ('action_start', 'action_download', 'unlink'):
+        for method in ('action_download', 'unlink'):
             with self.assertRaises(AccessError):
                 getattr(backup.with_user(self.teacher), method)()
         with self.assertRaises(AccessError):
@@ -262,7 +270,6 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
             backup.write({'state': 'done'})
         with self.assertRaises(UserError):
             self._backup(state='done', file_name='../../etc/passwd')
-        backup.action_start()
         with self.assertRaises(UserError):
             backup.write({'backup_format': 'dump'})
         with self.assertRaises(UserError):
@@ -393,7 +400,7 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         self.assertEqual(self.env.company.backup_mode, 'local', "it changes when the move ends, not before")
         self.assertEqual(self.env.company.backup_mode_target, 'drive')
         with self.assertRaises(UserError):
-            self._backup().action_start()  # nothing starts while backups are being moved
+            self._backup()  # nothing starts while backups are being moved
 
     # ---- deploy.sh -----------------------------------------------------------------------------------
 
@@ -445,12 +452,11 @@ class TestDbBackupDownload(BackupFixtureMixin, HttpCase):
         cls.admin = create_role_user(cls, 'teacher', 'backup_http_admin',
                                      groups_id=[(4, cls.env.ref('base.group_system').id)])
         cls.teacher = create_role_user(cls, 'teacher', 'backup_http_teacher')
-        cls.env.company.backup_gpg_public_key = cls.public_key
+        cls.env.company.write({"backup_encrypt": True, "backup_gpg_public_key": cls.public_key})
 
     def _ready_backup(self):
         with patch.object(db_backup_module, 'dump_database', side_effect=_fake_dump):
             backup = self.env['ems.db_backup'].with_user(self.admin).create({})
-            backup.action_start()
             backup._run()
         return backup
 
@@ -481,9 +487,9 @@ class TestDbBackupDownload(BackupFixtureMixin, HttpCase):
         self.assertEqual(self.decrypt_bytes(response.content), PLAIN)
 
     def test_a_backup_that_is_not_done_has_nothing_to_download(self):
-        draft = self.env['ems.db_backup'].with_user(self.admin).create({})
+        pending = self.env['ems.db_backup'].with_user(self.admin).create({})  # still in progress
         self.authenticate('backup_http_admin', 'backup_http_admin')
-        self.assertEqual(self.url_open(f'/ems/db_backup/{draft.id}/download').status_code, 404)
+        self.assertEqual(self.url_open(f'/ems/db_backup/{pending.id}/download').status_code, 404)
 
     def test_the_unencrypted_deploy_backup_cannot_be_asked_over_rpc(self):
         self.authenticate('backup_http_admin', 'backup_http_admin')

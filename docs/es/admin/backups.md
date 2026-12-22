@@ -42,7 +42,7 @@ Navegad a: **Ajustes → Copias de seguridad**
 2. Elegid el **formato**:
    - **Zip: base de datos y ficheros**: todo, para restaurar una copia completa de EMS. Es la más pesada.
    - **pg_dump: solo la base de datos**: más ligera y rápida; no tiene documentos ni fotos.
-3. En el menú **Acciones**, pulsad **Iniciar copia** y confirmad.
+3. Guardad: la copia se inicia al instante (no hay borrador).
 
 La copia se ejecuta en segundo plano y puede tardar varios minutos: podéis salir de la página y volver. El estado pasa de **En curso** a **Hecha**, o **Fallida** con el motivo escrito en el formulario. Hacedla fuera del horario de clase si podéis: carga el servidor.
 

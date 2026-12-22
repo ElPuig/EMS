@@ -55,8 +55,8 @@ class EmsDbBackup(models.Model):
         [('zip', "Zip: database and files"), ('dump', "pg_dump: database only")],
         string="Format", default='zip', required=True)
     state = fields.Selection(
-        [('draft', "Draft"), ('pending', "In progress"), ('done', "Done"), ('failed', "Failed")],
-        default='draft', readonly=True, copy=False)
+        [('pending', "In progress"), ('done', "Done"), ('failed', "Failed")],
+        default='pending', readonly=True, copy=False)
     origin = fields.Selection(
         [('manual', "Settings"), ('deploy', "Deploy"), ('drive', "Found in Drive")],
         default='manual', readonly=True, copy=False)
@@ -67,6 +67,7 @@ class EmsDbBackup(models.Model):
     file_name = fields.Char(readonly=True, copy=False)
     # A float because a backup can pass the 2 GB an integer column holds.
     file_size = fields.Float(string="Size (bytes)", digits=(20, 0), readonly=True, copy=False)
+    file_size_mb = fields.Float(string="Size (MB)", digits=(12, 1), compute='_compute_file_size_mb')
     storage = fields.Selection(
         [('local', "On this server"), ('outbox', "Waiting for Drive"), ('drive', "In Drive")],
         string="Kept", readonly=True, copy=False)
@@ -85,6 +86,11 @@ class EmsDbBackup(models.Model):
         for backup in self:
             backup.display_name = backup.file_name or _("New backup")
 
+    @api.depends('file_size')
+    def _compute_file_size_mb(self):
+        for backup in self:
+            backup.file_size_mb = backup.file_size / (1024 * 1024)
+
     def _file_path(self):
         """Path of the encrypted file on this server: built from the stored name's last component
         only, so no value written to the record can point outside the backups folder."""
@@ -96,13 +102,18 @@ class EmsDbBackup(models.Model):
         self._check_administrator()
         if not self.env.su and any(set(vals) - USER_FIELDS for vals in vals_list):
             raise UserError(_("Only the format is chosen; the rest is filled in by the backup itself."))
-        return super().create(vals_list)
+        if self.env.su:  # the deploy's and Drive's own records: already finished, nothing to start
+            return super().create(vals_list)
+        self._check_can_start()
+        backups = super().create(vals_list)
+        for backup in backups:  # creating a backup is taking it: there is no draft
+            backup.with_delay(description=f"Database backup #{backup.id}")._run()
+        return backups
 
     def write(self, vals):
         if not self.env.su:
             self._check_administrator()
-            if set(vals) - USER_FIELDS or any(backup.state != 'draft' for backup in self):
-                raise UserError(_("A backup cannot be edited once it has started."))
+            raise UserError(_("A backup cannot be edited."))
         return super().write(vals)
 
     def unlink(self):
@@ -133,21 +144,15 @@ class EmsDbBackup(models.Model):
 
     # ---- starting a backup ----------------------------------------------------------------------
 
-    def action_start(self):
-        """Queues the backup. Checked here, before anything is queued, so a missing key or a
-        destination that cannot work is told at once instead of ending as a failed job."""
-        self._check_administrator()
+    @api.model
+    def _check_can_start(self):
+        """Checked before the record exists, so a missing key or a destination that cannot work is
+        told at once instead of ending as a failed job."""
         company = self.env.company.sudo()
-        for backup in self:
-            if backup.state != 'draft':
-                raise UserError(_("This backup has already been started."))
-            if company.backup_encrypt and not company.backup_gpg_public_key:
-                raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
-            if company.backup_mode_target:
-                raise UserError(_("The backups are being moved to another place: wait until it ends."))
-            backup.sudo().state = 'pending'  # the group was checked above
-            backup.with_delay(description=f"Database backup #{backup.id}")._run()
-        return True
+        if company.backup_encrypt and not company.backup_gpg_public_key:
+            raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
+        if company.backup_mode_target:
+            raise UserError(_("The backups are being moved to another place: wait until it ends."))
 
     def _run(self):
         """The job: dump, encrypt, keep it where the company says. A failure is stored on the

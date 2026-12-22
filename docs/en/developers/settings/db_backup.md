@@ -4,13 +4,13 @@ Administrators take, list, download and delete backups of the database from **Se
 
 ## Model
 
-`ems.db_backup` is the catalogue: format, state (`draft` / `pending` / `done` / `failed`), origin (`manual`, `deploy`, `drive`), date, EMS version, size, where it is kept (`storage`: `local`, `outbox`, `drive`), the Drive file id and the last error.
+`ems.db_backup` is the catalogue: format, state (`pending` / `done` / `failed`), origin (`manual`, `deploy`, `drive`), date, EMS version, size, where it is kept (`storage`: `local`, `outbox`, `drive`), the Drive file id and the last error.
 
 Where finished backups live is one company setting (`res.company.backup_mode`): **local** (the `ems_backups` folder in Odoo's data dir, mode 0700) or **drive** (the backups folder of the shared drive). One place, never both, so list, download, rotation and delete always look at the same files and nothing has to be kept in sync. In drive mode the list is brought up to date from Drive when the menu opens (`action_open` → `_sync_drive`): files Drive has and the catalogue lacks (a deploy's, one put there by hand) are added, records whose file is gone are dropped.
 
 ```mermaid
 flowchart TD
-    A[Administrator: Start backup / deploy.sh] --> B[dump_db zip or pg_dump]
+    A[Administrator: save a new backup / deploy.sh] --> B[dump_db zip or pg_dump]
     B --> C[gpg encrypt to company public key, in ems_backups]
     C -->|mode local| K[(kept on the server)]
     C -->|mode drive| U{upload}
@@ -36,10 +36,10 @@ The only unencrypted copy of the database is that temporary one. It is produced 
 
 | Role | Read | Create | Write | Delete | Start / download / change place |
 |------|------|--------|-------|--------|---------------------------------|
-| Administrator (`base.group_system`) | yes | yes | only `backup_format`, only while draft | yes (not while in progress) | yes |
+| Administrator (`base.group_system`) | yes | yes | only `backup_format`, only when creating (creating a backup queues it: there is no draft) | yes (not while in progress) | yes |
 | Everybody else | no | no | no | no | no |
 
-Every entry point checks the group itself (`_check_administrator`), whatever the view shows: create/write/unlink guards, `action_start`, `action_download`, `action_open`, `_request_mode`, the controller. The file path is derived from `os.path.basename(file_name)` inside the 0700 folder. A permission audit with one user per EMS role (menu, ACL, RPC create/search) found only `settings_admin` and `base.group_system` able to reach it.
+Every entry point checks the group itself (`_check_administrator`), whatever the view shows: create/write/unlink guards, `_check_can_start` (before the record is created), `action_download`, `action_open`, `_request_mode`, the controller. The file path is derived from `os.path.basename(file_name)` inside the 0700 folder. A permission audit with one user per EMS role (menu, ACL, RPC create/search) found only `settings_admin` and `base.group_system` able to reach it.
 
 ## "Odoo way"
 

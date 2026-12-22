@@ -4250,7 +4250,6 @@ msgid "Downloading surveys"
 msgstr "Descarregant enquestes"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__state__draft model:ir.model.fields.selection,name:ems.selection__ems_notice__state__draft model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__draft model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__state__draft model:ir.model.fields.selection,name:ems.selection__ems_signed_record__state__draft
@@ -67473,16 +67472,8 @@ msgstr "Només els administradors poden gestionar les còpies de seguretat de la
 #: code:addons/ems/models/settings/db_backup.py:0
 #. odoo-python
 #: code:addons/ems/models/settings/db_backup.py:0
-msgid "A backup cannot be edited once it has started."
-msgstr "Una còpia no es pot editar un cop iniciada."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-#. odoo-python
-#: code:addons/ems/models/settings/db_backup.py:0
-msgid "This backup has already been started."
-msgstr "Aquesta còpia ja s'ha iniciat."
+msgid "A backup cannot be edited."
+msgstr "Una còpia no es pot editar."
 
 #. module: ems
 #. odoo-python
@@ -67557,16 +67548,6 @@ msgstr "Còpia de seguretat de la base de dades"
 #: model:ir.actions.server,name:ems.action_ems_db_backup_open
 msgid "Backups"
 msgstr "Còpies de seguretat"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "Start backup"
-msgstr "Inicia la còpia"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup can take several minutes. Start it now?"
-msgstr "La còpia pot trigar uns quants minuts. La voleu iniciar ara?"
 
 #. module: ems
 #. odoo-python
@@ -67838,8 +67819,8 @@ msgstr "EMS: Prova la carpeta de còpies de Drive"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
-msgid "The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
-msgstr "La còpia es xifra amb la clau definida a Configuració (llevat que Configuració digui de no xifrar), de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
+msgid "The backup starts as soon as you save and can take several minutes: it appears in the list when it ends. The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive."
+msgstr "La còpia s'inicia en desar i pot trigar uns quants minuts: apareix a la llista quan acaba. La còpia es xifra amb la clau definida a Configuració (llevat que Configuració digui de no xifrar), de manera que només la pot llegir qui tingui la clau privada corresponent. Es guarda on diu Configuració: en aquest servidor o a Drive."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -67941,3 +67922,8 @@ msgstr "Recomanat. Les còpies contenen totes les dades personals del centre: se
 #: code:addons/ems/models/settings/settings.py:0
 msgid "Set the backup encryption key, or untick \"Encrypt the backups\": the settings cannot be saved without one of the two."
 msgstr "Configureu la clau de xifratge de les còpies, o desmarqueu «Xifra les còpies»: els ajustos no es poden desar sense una de les dues coses."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__file_size_mb
+msgid "Size (MB)"
+msgstr "Mida (MB)"

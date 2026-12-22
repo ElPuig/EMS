@@ -4,13 +4,13 @@
         <field name="name">ems.db_backup.list</field>
         <field name="model">ems.db_backup</field>
         <field name="arch" type="xml">
-            <list create="1" edit="0" delete="1" decoration-danger="state == 'failed'" decoration-muted="state == 'draft'">
+            <list create="1" edit="0" delete="1" decoration-danger="state == 'failed'">
                 <field name="backup_date"/>
                 <field name="origin"/>
                 <field name="version" optional="show"/>
                 <field name="user_id" optional="show"/>
                 <field name="backup_format"/>
-                <field name="file_size" optional="show"/>
+                <field name="file_size_mb" optional="show"/>
                 <field name="storage" widget="badge" decoration-warning="storage == 'outbox'"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'" decoration-info="state == 'pending'"/>
             </list>
@@ -24,27 +24,25 @@
             <form>
                 <header>
                     <div name="ems_actions" string="Actions">
-                        <button name="action_start" type="object" string="Start backup" invisible="state != 'draft'"
-                                confirm="The backup can take several minutes. Start it now?"/>
                         <button name="action_download" type="object" string="Download" invisible="state != 'done' or not storage"/>
                     </div>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done"/>
                 </header>
                 <sheet>
                     <group>
                         <group string="What">
-                            <field name="backup_format" readonly="state != 'draft'" widget="radio"/>
+                            <field name="backup_format" readonly="id" widget="radio"/>
                         </group>
-                        <group string="Where" invisible="state == 'draft'">
+                        <group string="Where" invisible="not id">
                             <field name="storage"/>
                             <field name="origin"/>
                         </group>
                     </group>
-                    <group invisible="state == 'draft'">
+                    <group invisible="not id">
                         <group>
                             <field name="user_id"/>
                             <field name="file_name"/>
-                            <field name="file_size"/>
+                            <field name="file_size_mb"/>
                         </group>
                         <group>
                             <field name="backup_date"/>
@@ -55,8 +53,8 @@
                     <group invisible="not error">
                         <field name="error" nolabel="1" colspan="2"/>
                     </group>
-                    <p class="text-muted" invisible="state != 'draft'">
-                        The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive.
+                    <p class="text-muted" invisible="id">
+                        The backup starts as soon as you save and can take several minutes: it appears in the list when it ends. The backup is encrypted with the key set in Settings (unless Settings says not to encrypt), so only whoever holds the matching private key can read it. It is kept where Settings says: on this server or in Drive.
                     </p>
                 </sheet>
             </form>

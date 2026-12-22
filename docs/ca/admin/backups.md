@@ -42,7 +42,7 @@ Navegueu a: **Configuració → Còpies de seguretat**
 2. Trieu el **format**:
    - **Zip: base de dades i fitxers**: tot, per restaurar una còpia completa de l'EMS. És la més pesada.
    - **pg_dump: només la base de dades**: més lleugera i ràpida; no té documents ni fotos.
-3. Al menú **Accions**, premeu **Inicia la còpia** i confirmeu.
+3. Deseu: la còpia s'inicia a l'instant (no hi ha esborrany).
 
 La còpia s'executa en segon pla i pot trigar uns quants minuts: podeu sortir de la pàgina i tornar-hi. L'estat passa d'**En curs** a **Feta**, o **Fallida** amb el motiu escrit al formulari. Feu-la fora de l'horari de classe si podeu: carrega el servidor.
 

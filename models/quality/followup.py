@@ -46,7 +46,7 @@ class EmsQualityFollowup(models.Model):
             # Before anything is posted on its owner: the constraint alone runs too late for that.
             self._ems_check_owner(vals.get('action_id'), vals.get('issue_id'))
         followups = super().create(vals_list)
-        # The import of the old registries brings years of evolution: nobody is told of it, and
+        # An import from a template brings years of evolution: nobody is told of it, and
         # the record's own list already shows it (issue #889).
         importing = self.env.context.get('ems_quality_import')
         if not importing:

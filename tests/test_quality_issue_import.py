@@ -145,6 +145,16 @@ class TestQualityIssueImport(TransactionCase):
             wizard.action_import()
         self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
 
+    def test_posts_people_and_processes_are_found_as_people_write_them(self):
+        """A post by its other spellings, a process by its code alone, a person by name."""
+        director = self.env['ems.role'].create({'name': 'Director/a de proves Zeta'})
+        records_ok = self._imported([{'ref': 'Z-1', 'type': 'Risk', 'description': 'Zeta: spellings', 'process': 'pc2'}], [
+            {'ref': 'Z-1', 'type': 'Preventive action', 'name': 'Watch it', 'role': 'Directora de proves Zeta',
+             'people': '0000 QImport Member'}])
+        action = records_ok.action_ids
+        self.assertEqual((records_ok.process_id, action.responsible_role_id), (self.process, director))
+        self.assertEqual(action.responsible_employee_ids.user_id, self.member)
+
     def test_a_file_that_is_not_the_template_is_refused(self):
         workbook = openpyxl.Workbook()
         workbook.active.append(['ID', 'Descripció'])

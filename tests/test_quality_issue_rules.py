@@ -31,6 +31,7 @@ class TestQualityIssueRules(TransactionCase):
         cls.committee = create_role_user(cls, 'quality', 'qirules.committee@example.com', name='QIRules Committee')
         cls.coordination = create_role_user(cls, 'quality_admin', 'qirules.coordination@example.com', name='QIRules Coordination')
         cls.director, _employee = person('director', 'director')
+        cls.administrator = create_role_user(cls, 'academic_admin', 'qirules.admin@example.com', name='QIRules Administrator')
 
         cls.risk = cls.env['ems.quality.issue'].create({
             'type': 'risk', 'description': 'Specialist teachers do not stay', 'course_id': cls.course.id,
@@ -89,8 +90,22 @@ class TestQualityIssueRules(TransactionCase):
 
     def test_quality_and_the_director_manage_every_record(self):
         proposal = self._propose(self.teacher)
-        for user in (self.committee, self.coordination, self.director):
+        for user in (self.committee, self.coordination, self.director, self.administrator):
             self.assertTrue(self._reads(user, proposal), user.name)
             self.risk.with_user(user).write({'analysis': f'Checked by {user.name}'})
             self.env['ems.quality.followup'].with_user(user).create({
                 'issue_id': self.risk.id, 'description': f'Reviewed by {user.name}'})
+
+    def test_what_the_form_does_not_offer_is_refused_by_rpc_too(self):
+        """The short form offers a teacher only improvements and observations and no plan; the
+        record's responsible people only its progress. A direct write does not get round it."""
+        proposal = self._propose(self.teacher)
+        with self.assertRaises(AccessError):
+            proposal.with_user(self.teacher).write({'type': 'risk'})
+        with self.assertRaises(AccessError):
+            self.env['ems.quality.action'].with_user(self.teacher).create({
+                'issue_id': proposal.id, 'name': 'My own plan', 'type': 'improvement', 'course_id': self.course.id})
+        with self.assertRaises(AccessError):
+            self.action.with_user(self.responsible).write({'name': 'Something easier'})
+        self.assertEqual(proposal.type, 'om')
+        self.assertFalse(proposal.action_ids)

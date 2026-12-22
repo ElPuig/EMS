@@ -75,8 +75,8 @@ class EmsQualityAction(models.Model):
         help="They read the agreement and its follow-up and are told of its progress, but do not manage it.",
     )
     # The responsible people (named, or members of a responsible workgroup) and everybody above them
-    # in the chain of command (their Department
-    # or Seminar Chief, Head or Deputy Head of Studies, the Director): what the record rules match.
+    # in the chain of command (their Department or Seminar Chief, Head or Deputy Head of Studies, the
+    # Director): what the record rules match.
     # compute_sudo: Odoo checks record rules in memory (filtered_domain), which computes this very
     # field; computed as the user, its own read of the record would hit that check half-computed.
     responsible_scope_user_ids = fields.Many2many(
@@ -285,7 +285,7 @@ class EmsQualityAction(models.Model):
         actions = super().create(vals_list)
         actions._ems_subscribe_people()
         actions.filtered('is_closed_in_minute')._ems_sync_minute_closure()
-        # Imported from the old registries: the task, but no notice (issue #889).
+        # Imported from a template (issue #889): the task, but no notice.
         actions._ems_sync_tasks(announce=not self.env.context.get('ems_quality_import'))
         return actions
 

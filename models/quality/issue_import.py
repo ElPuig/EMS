@@ -13,6 +13,8 @@ from xlsxwriter.utility import xl_col_to_name
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from ..shared.spreadsheet import cell_text
+
 # The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
 # reads the columns by them, so a translated or renamed header or sheet changes nothing.
 RECORD_COLUMNS = ('ref', 'type', 'entry_date', 'process', 'description', 'origin', 'impact', 'probability', 'opportunity',
@@ -373,7 +375,7 @@ class EmsQualityIssueImport(models.TransientModel):
     def _ems_lookups(self):
         """{list: {normalized label or value: value}}. Labels in the user's language and in English
         both match, a process also by its code, a post by its other spellings and a person by name or
-        work email (False for a name two people share)."""
+        work email."""
         choices, english = self._ems_choices(), self.with_context(lang='en_US')._ems_choices()
         lookup = {}
         for key, options in choices.items():
@@ -388,11 +390,9 @@ class EmsQualityIssueImport(models.TransientModel):
         for value, label in choices['role']:
             for form in name_forms(label):
                 lookup['role'].setdefault(form, value)
-        people = {}
-        for employee in self.env['hr.employee.public'].search([]):
-            for key in {normalize(employee.name), normalize(employee.work_email)} - {''}:
-                people[key] = False if people.get(key, employee.id) != employee.id else employee.id
-        lookup['person'] = people
+        # By name or work email. No two people share a name: their working calendar is named after them.
+        lookup['person'] = {key: employee.id for employee in self.env['hr.employee.public'].search([])
+                            for key in {normalize(employee.name), normalize(employee.work_email)} - {''}}
         return lookup
 
     @api.model
@@ -417,8 +417,6 @@ class EmsQualityIssueImport(models.TransientModel):
             value = table.get(normalize(name))
             if value:
                 ids.append(value)
-            elif value is False:
-                errors.append(_("%(where)s: several people are called \"%(value)s\": write their work email.", where=where, value=name))
             else:
                 errors.append(_("%(where)s: %(label)s \"%(value)s\" is not one EMS knows.",
                                 where=where, label=headers['actions'][key], value=name))
@@ -426,10 +424,7 @@ class EmsQualityIssueImport(models.TransientModel):
 
     @api.model
     def _ems_text(self, cell):
-        value = cell.value if cell is not None else None
-        if isinstance(value, float) and value.is_integer():
-            value = int(value)
-        return str(value).strip() if value not in (None, '') else ''
+        return cell_text(cell.value if cell is not None else None)
 
     @api.model
     def _ems_date(self, where, cell, errors):

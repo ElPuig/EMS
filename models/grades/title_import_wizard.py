@@ -9,18 +9,12 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+from ..shared.spreadsheet import cell_text
 from .year_record import TITLE_EFFECTS
 
 
 def _normalize_header(value):
     return str(value or '').strip().lower().replace('’', "'").replace('‘', "'")
-
-
-def _cell_text(value):
-    """A cell as text: an xlsx number such as 4665445099.0 back to '4665445099'."""
-    if isinstance(value, float) and value.is_integer():
-        value = int(value)
-    return str(value if value is not None else '').strip()
 
 
 def _title_notification(summary, titles):
@@ -112,7 +106,7 @@ class EmsTitleImportWizard(models.TransientModel):
             except ImportError:
                 raise UserError(_("openpyxl is required to import xlsx files."))
             workbook = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
-            return [[[_cell_text(cell) for cell in row] for row in sheet.iter_rows(values_only=True)]
+            return [[[cell_text(cell) for cell in row] for row in sheet.iter_rows(values_only=True)]
                     for sheet in workbook.worksheets]
         try:
             text = raw.decode('utf-8-sig')
@@ -125,7 +119,7 @@ class EmsTitleImportWizard(models.TransientModel):
         except csv.Error:
             # A one-column file has no delimiter to detect.
             delimiter = ';'
-        return [[[_cell_text(cell) for cell in row]
+        return [[[cell_text(cell) for cell in row]
                  for row in csv.reader(io.StringIO(text), delimiter=delimiter)]]
 
     def _find_columns(self, rows):

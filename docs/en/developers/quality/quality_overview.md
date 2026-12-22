@@ -682,7 +682,7 @@ flowchart LR
   and its key in the hidden first row, for a script that fills the template.
 - **Reading.** A drop-down cell matches its label in the user's language or in English (a process also by its
   code, a post by its other spellings: *Director/a*, *Directora*); workgroups and people are several separated by
-  semicolons, people by name or work email (a name two people share is an error that asks for the email);
+  semicolons, people by name or work email (no two people share a name: their calendar is named after them);
   controlled documents by code. The *Documents and links* cell becomes HTML with its hyperlink kept and bare
   addresses made clickable. *Derives from* is another reference of the file or the code or reference of a record
   already in EMS.
@@ -696,6 +696,11 @@ flowchart LR
   `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`, `mail_notrack`): the open actions give
   their task to their responsible people, but nobody gets a notice and nothing is posted on the agreements. A
   record whose reference is already in EMS (`legacy_ref`) is left as it is, so a file can be uploaded again.
+- **Why not Odoo's own import** (*Favorites → Import records*, `base_import`): it maps one model per
+  sheet by field labels, so it cannot take a record with its actions and evolution in one go, resolve a post
+  by its other spellings or a person by work email, refuse the whole file at the first error with every error
+  listed, skip what was already imported by its reference, or create quietly (`create()` would send the
+  agreement notices and post every entry on its record). The template is the grade spreadsheet's pattern.
 - **Cost.** One pass over the rows with every lookup (lists, posts, people) loaded once; one search for the
   references already imported, one per record for its documents. Measured on this dev box with the centre's
   three registries (253 records, 280 actions, 558 entries): check 0.5 s, import 2.5 s.

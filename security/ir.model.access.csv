@@ -53,6 +53,7 @@ ems.access_ems_level_system,ems.access_ems_level_system,ems.model_ems_level,base
 ems.access_ems_role_admin,ems.access_ems_role_admin,ems.model_ems_role,ems.group_academic_admin,1,1,1,1
 ems.access_ems_role_teacher,ems.access_ems_role_teacher,ems.model_ems_role,ems.group_teacher,1,0,0,0
 ems.access_ems_role_secretary,ems.access_ems_role_secretary,ems.model_ems_role,ems.group_secretary,1,0,0,0
+ems.access_ems_role_quality_admin,ems.access_ems_role_quality_admin,ems.model_ems_role,ems.group_quality_admin,1,0,0,0
 
 ems.access_ems_group_department_chief,ems.access_ems_group_department_chief,ems.model_ems_group,ems.group_department_chief,1,1,1,1
 ems.access_ems_group_teacher,ems.access_ems_group_teacher,ems.model_ems_group,ems.group_teacher,1,0,0,0

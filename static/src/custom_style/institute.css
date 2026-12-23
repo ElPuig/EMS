@@ -1298,3 +1298,23 @@ body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-ph
 body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-status-btn, body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-phone-btn { width: 30px !important; height: 30px !important; }
 body.o_web_client .o_action_manager .ems-av-table .ems-av-td-student .ems-av-name, body.o_web_client .o_action_manager .ems-av-table .ems-av-td-student .ems-av-name * { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
 }
+
+
+/* ==========================================================================
+   EMS · FICHA DE SESIÓN (HISTORIAL): fotos pequeñas y estados en una fila
+   ========================================================================== */
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="image_1920"] { width: 64px !important; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_data_cell[name="image_1920"] { width: 64px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_data_cell[name="image_1920"] img { width: 44px !important; height: 44px !important; min-width: 0 !important; border-radius: 50%; object-fit: cover; }
+/* Las seis (o más) opciones como etiquetas; la marcada, en granate. Si no caben, pasan a otra línea. */
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="status_id"] { width: 640px !important; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_horizontal { flex-wrap: wrap; gap: 4px; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_item { margin: 0 !important; padding: 0 !important; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_input { display: none; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_form_label { display: inline-block; margin: 0; padding: 2px 10px; border: 1px solid #ddd6d8; border-radius: 999px; font-size: 12px; color: #6f676a; opacity: 1 !important; white-space: nowrap; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_input:checked + .o_form_label { background: #970A2C; border-color: #970A2C; color: #fff; font-weight: 600; }
+/* En el móvil la tabla se desplaza en horizontal: se ensancha la columna para no apilar un estado por línea. */
+@media (max-width: 760px) {
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="status_id"] { width: 270px !important; min-width: 270px !important; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="student_id"] { min-width: 140px !important; }
+}

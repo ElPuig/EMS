@@ -10,6 +10,7 @@ from odoo.addons.ems.models.shared.google_workspace_mixin import (
     GW_DEACTIVATION_DELAY_DAYS,
     HttpError,
 )
+from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
@@ -41,6 +42,72 @@ class TestEmployeeGoogleWorkspace(TransactionCase):
         base = {'name': 'Ada Lovelace King', 'employee_type': 'teacher'}
         base.update(vals)
         return self.env['hr.employee'].create(base)
+
+    # --- what the screen shows read only (issue #1025) -------------------
+    def test_what_the_form_shows_read_only_rpc_refuses_too(self):
+        teacher = self._new_teacher(work_email='ada.guard@elpuig.xeill.net')
+        teacher.write({'active': False})
+        scheduled = teacher.google_ws_deactivation_date
+        self.assertTrue(scheduled)
+        for role in ('head_of_studies', 'director', 'secretary', 'tac', 'academic_admin'):
+            as_user = teacher.with_user(create_role_user(self, role, f'test_gw_emp_guard_{role}'))
+            for values in ({'google_ws_deactivation_date': False},
+                           {'google_ws_deactivation_date': scheduled + relativedelta(days=1)},
+                           {'google_ws_suspended': True},
+                           {'google_ws_state': 'none'},
+                           {'google_ws_missing_notice_sent': True},
+                           {'google_ws_groups_managed': True},
+                           {'google_ws_group_ids': [(5, 0, 0)]},
+                           {'google_ws_removed_group_ids': [(5, 0, 0)]},
+                           {'google_ws_taught_department_ids': [(5, 0, 0)]},
+                           {'google_credentials_pdf': base64.b64encode(b'%PDF forged')},
+                           {'google_credentials_filename': 'forged.pdf'}):
+                self.env.invalidate_all()
+                with self.subTest(role=role, values=values), self.assertRaises(AccessError):
+                    as_user.write(values)
+        self.assertEqual(teacher.google_ws_deactivation_date, scheduled)
+
+    def test_new_employee_cannot_be_given_the_read_only_values(self):
+        admin = create_role_user(self, 'academic_admin', 'test_gw_emp_guard_create')
+        Employee = self.env['hr.employee'].with_user(admin)
+        date = fields.Date.today()
+        for Model, values in ((Employee, {'google_ws_deactivation_date': date}),
+                              (Employee, {'google_ws_suspended': True}),
+                              (Employee.with_context(default_google_ws_deactivation_date=date), {})):
+            with self.subTest(values=values, context=Model.env.context), self.assertRaises(AccessError):
+                Model.create(dict(values, name='Forged Person', employee_type='teacher'))
+        employee = Employee.create({'name': 'Plain Person', 'employee_type': 'teacher'})
+        self.assertFalse(employee.sudo().google_ws_deactivation_date)
+
+    def test_the_editable_google_fields_and_the_cancel_button_still_work(self):
+        teacher = self._new_teacher(work_email='ada.edit@elpuig.xeill.net')
+        teacher.write({'active': False})
+        admin = create_role_user(self, 'academic_admin', 'test_gw_emp_guard_edit')
+        as_admin = teacher.with_user(admin)
+        as_admin.write({'google_ws_login': 'ada', 'google_ws_manual_email': True,
+                        'google_ws_deactivation_date': fields.Date.to_string(teacher.google_ws_deactivation_date)})
+        as_admin.action_cancel_scheduled_deactivation()
+        self.assertFalse(teacher.google_ws_deactivation_date)
+
+    def test_only_who_manages_the_accounts_may_act_on_them_by_rpc(self):
+        # The buttons' groups only hide them: each public method re-checks the caller.
+        teacher = self._new_teacher(private_email='ada@example.com', work_email='ada.act@elpuig.xeill.net')
+        actions = ('action_create_google_account', 'action_create_ems_user', 'action_relink_google_signin',
+                   'action_suspend_google_account', 'action_reactivate_google_account',
+                   'action_sync_google_account_name', 'action_cancel_scheduled_deactivation')
+        for role in ('teacher', 'head_of_studies', 'secretary', 'tac'):
+            user = create_role_user(self, role, f'test_gw_emp_act_{role}')
+            for action in actions:
+                if user.has_group('hr.group_hr_user'):
+                    continue
+                self.env.invalidate_all()
+                with self.subTest(role=role, action=action), self.assertRaises(AccessError):
+                    getattr(teacher.with_user(user), action)()
+        self.assertFalse(teacher.google_ws_suspended)
+        admin = create_role_user(self, 'academic_admin', 'test_gw_emp_act_admin')
+        admin.email = 'gw.admin@example.com'  # signs the chatter note
+        teacher.with_user(admin).action_suspend_google_account()
+        self.assertTrue(teacher.google_ws_suspended)
 
     # --- readiness -----------------------------------------------------
     def test_missing_fields_requires_personal_email(self):
@@ -500,20 +567,20 @@ class TestEmployeeGoogleWorkspace(TransactionCase):
     def test_unlink_suspends_google_account(self):
         teacher = self._new_teacher(
             private_email='ada@example.com', work_email='ada@elpuig.xeill.net')
-        with patch.object(type(teacher), 'action_suspend_google_account', autospec=True) as suspend:
+        with patch.object(type(teacher), '_gw_suspend_account', autospec=True) as suspend:
             teacher.unlink()
         suspend.assert_called_once_with(teacher)
 
     def test_unlink_without_account_does_not_call_suspend(self):
         teacher = self._new_teacher(private_email='ada@example.com')
-        with patch.object(type(teacher), 'action_suspend_google_account', autospec=True) as suspend:
+        with patch.object(type(teacher), '_gw_suspend_account', autospec=True) as suspend:
             teacher.unlink()
         suspend.assert_not_called()
 
     # --- rename (issue #542) -------------------------------------------
     def _rename_calls(self, teacher, vals):
         """Write `vals` with the queue run synchronously; return the rename job's mock."""
-        with patch.object(type(teacher), 'action_sync_google_account_name', autospec=True) as sync:
+        with patch.object(type(teacher), '_gw_rename_account', autospec=True) as sync:
             teacher.with_context(queue_job__no_delay=True).write(vals)
         return sync
 
@@ -756,7 +823,7 @@ class TestEmployeeGoogleWorkspaceLifecycle(TransactionCase):
     def test_cron_suspends_only_when_the_date_has_arrived(self):
         teacher = self._new_teacher()
         teacher.write({'active': False})
-        with patch.object(type(teacher), 'action_suspend_google_account') as suspend:
+        with patch.object(type(teacher), '_gw_suspend_account') as suspend:
             self.env['hr.employee'].with_context(
             queue_job__no_delay=True)._gw_cron_process_lifecycle()
         suspend.assert_not_called()
@@ -782,7 +849,7 @@ class TestEmployeeGoogleWorkspaceLifecycle(TransactionCase):
         teacher.google_ws_deactivation_date = self._today()
         self.env['hr.employee'].with_context(
             queue_job__no_delay=True)._gw_cron_process_lifecycle()
-        with patch.object(type(teacher), 'action_suspend_google_account') as suspend:
+        with patch.object(type(teacher), '_gw_suspend_account') as suspend:
             self.env['hr.employee'].with_context(
             queue_job__no_delay=True)._gw_cron_process_lifecycle()
         suspend.assert_not_called()
@@ -792,7 +859,7 @@ class TestEmployeeGoogleWorkspaceLifecycle(TransactionCase):
     def test_unlink_still_suspends_immediately(self):
         teacher = self._new_teacher()
         with patch.object(
-                type(teacher), 'action_suspend_google_account', autospec=True) as suspend:
+                type(teacher), '_gw_suspend_account', autospec=True) as suspend:
             teacher.unlink()
         suspend.assert_called_once()
 

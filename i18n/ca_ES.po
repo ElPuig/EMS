@@ -69191,3 +69191,15 @@ msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer les trasllada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "You are not allowed to manage the Google accounts of the staff."
+msgstr "No teniu permís per gestionar els comptes de Google del personal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "The state of an employee's Google account is only changed by EMS itself."
+msgstr "L'estat del compte de Google d'un empleat només el canvia l'EMS."

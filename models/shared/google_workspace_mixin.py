@@ -343,7 +343,8 @@ class GoogleWorkspaceMixin(models.AbstractModel):
         """Whether the current user may act on the staff's Google accounts and groups: the
         buttons' groups only hide them, so each action re-checks it."""
         user = self.env.user
-        return user.has_group('ems.group_academic_admin') or user.has_group('hr.group_hr_user')
+        return (self.env['ems.base'].get_user_is_top_admin()
+                or user.has_group('hr.group_hr_user'))
 
     @api.model
     def _gw_domain(self):

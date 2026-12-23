@@ -2,6 +2,7 @@
 
 import { onWillStart, onWillUpdateProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { kanbanView } from "@web/views/kanban/kanban_view";
@@ -19,7 +20,7 @@ export class EmsErasmusApplicationsHeader extends EmsErasmusBoardHeader {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.busy = false;
+        this.dialog = useService("dialog");
         onWillStart(() => this.load());
         onWillUpdateProps(() => this.load());
     }
@@ -78,17 +79,20 @@ export class EmsErasmusApplicationsHeader extends EmsErasmusBoardHeader {
         }
     }
 
-    async admit() {
-        if (this.busy) {
-            return;
-        }
-        this.busy = true;
-        try {
-            const result = await this.orm.call("ems.erasmus.application", "ems_admit_ready", [this.props.callId]);
-            await this.action.doAction(result);
-        } finally {
-            this.busy = false;
-        }
+    admit() {
+        const count = this.board.ready.length;
+        this.dialog.add(ConfirmationDialog, {
+            title: this.admitLabel,
+            body: count === 1
+                ? _t("The application that is ready will be admitted. Continue?")
+                : _t("The %s applications that are ready will be admitted. Continue?", count),
+            confirmLabel: _t("Admit"),
+            confirm: async () => {
+                const result = await this.orm.call("ems.erasmus.application", "ems_admit_ready", [this.props.callId]);
+                await this.action.doAction(result);
+            },
+            cancel: () => {},
+        });
     }
 }
 

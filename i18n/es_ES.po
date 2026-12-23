@@ -31727,9 +31727,11 @@ msgid "Admission"
 msgstr "Admisión"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.actions.server,name:ems.action_erasmus_application_admit_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__now_action__admit
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
 msgid "Admit"
 msgstr "Admitir"
 
@@ -69913,6 +69915,18 @@ msgstr "Admitir la que está lista"
 #: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
 msgid "Admit the %s ready ones"
 msgstr "Admitir las %s listas"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "The application that is ready will be admitted. Continue?"
+msgstr "Se admitirá la solicitud que está lista. ¿Quieres continuar?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
+msgid "The %s applications that are ready will be admitted. Continue?"
+msgstr "Se admitirán las %s solicitudes que están listas. ¿Quieres continuar?"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__review_group

@@ -250,7 +250,7 @@ The call opens on the first non-empty of To review, Ready, Waiting (`search_defa
 | Other readers of the call's applications | yes | no (`AccessError` by RPC) |
 
 `ems_admit_ready(call_id)` finds the ready set again on the server and runs the list's
-`action_admit_bulk` on it: same checks, task handling and messages (neither asks for confirmation).
+`action_admit_bulk` on it: same checks, task handling and messages. The button asks for confirmation first; the list's action does not.
 
 The `ems_erasmus_applications` js_class (`static/src/js/backend/erasmus_applications.js`) exists
 because Odoo has no tabs with counts over a view: it adds the title, the pills and the button above

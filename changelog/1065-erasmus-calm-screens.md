@@ -13,7 +13,7 @@
 - The main buttons of the Erasmus+ screens are the programme's blue.
 
 ## Applications of a call in tabs:
-- A call's applications open one per line in "To review", "Waiting for the student", "Ready" and "All", with one button that admits the ready ones. The full list with its batch actions is one click away.
+- A call's applications open one per line in "To review", "Waiting for the student", "Ready" and "All", with one button that admits the ready ones after asking. The full list with its batch actions is one click away.
 
 ## An Erasmus+ application says what comes now:
 - The application's form shows the applicant, one sentence with what comes now (with its button when there is one), and the documents with "Valid" and "Return it" on each line. Details, conduct, interview, scoring, results and history are folded.

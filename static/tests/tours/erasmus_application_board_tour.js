@@ -55,6 +55,22 @@ registry.category("web_tour.tours").add("ems_erasmus_application_board", {
             run: "click",
         },
         {
+            trigger: ".modal:contains('will be admitted') .modal-footer .btn-secondary",
+            content: "It asks first, and cancelling admits nobody",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_app_tabs button[data-tab='ready']:contains('1')",
+        },
+        {
+            trigger: ".o_ems_app_admit:contains('Admit the ready one')",
+            run: "click",
+        },
+        {
+            trigger: ".modal:contains('will be admitted') .modal-footer .btn-primary:contains('Admit')",
+            run: "click",
+        },
+        {
             trigger: ".o_ems_app_header:not(:has(.o_ems_app_admit)) button[data-tab='ready']:contains('0')",
         },
     ],

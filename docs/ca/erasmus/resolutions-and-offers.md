@@ -32,28 +32,32 @@ Cadascuna necessita l'anterior publicada. Una resolució publicada no es pot mod
 
 ## 3. Preparar i publicar una resolució
 
-1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des del botó **Resolucions** de la convocatòria, triant-ne el **Tipus**.
+Una resolució té a dalt les tres llistes de la convocatòria, amb on és cadascuna, un bloc blau amb el que ve ara i el seu botó, i les persones en línies plegades.
+
+![Una resolució: les tres llistes, el bloc blau i les línies plegades](../../assets/erasmus/resolucio-passos.png)
+
+1. Quan el camí de la convocatòria arriba a la llista (admesos, provisional o definitiva), el seu botó te l'obre **ja preparada**: l'EMS la crea si encara no existeix i congela la llista tal com estan ara les sol·licituds. Si falta alguna cosa (una sol·licitud sense decidir, una puntuació incompleta, un document d'identitat), l'EMS t'indica de qui es tracta. Una rectificació es crea des del botó **Resolucions** (línia **Sol·licituds** de la convocatòria): fes clic a **Nou**, tria'n el **Tipus** i fes clic a **Prepara la llista**.
 2. Si les sol·licituds canvien abans de publicar-la, torna a fer clic al botó del camí, o a **Accions > Actualitza la llista** de la llista: mentre sigui un esborrany, la pots tornar a preparar tantes vegades com calgui. Si te n'oblides, l'EMS se n'adona quan publiques: no publica res, et diu quantes línies de la llista han canviat i et demana que l'actualitzis i la revisis.
 3. En una rectificació, explica a **Notes per als sol·licitants** què corregeix. Les notes es publiquen amb la llista i s'envien per correu a totes les persones que hi surten: no hi escriguis mai el nom de ningú.
-4. El coordinador o la coordinadora Erasmus revisa la llista i fa clic a **Accions > Publica**. EMS desa qui l'ha publicada i quan, i la llista publicada mostra aquesta data com a data d'aprovació.
+4. El coordinador o la coordinadora Erasmus revisa la llista i fa clic a **Publica** al bloc blau. EMS desa qui l'ha publicada i quan, i la llista publicada mostra aquesta data com a data d'aprovació.
 
 Quan es publica:
 
 - Cada sol·licitant que hi surt rep el resultat per correu i el veu al portal, amb el detall de la puntuació.
-- La llista es publica al portal sense noms. Per penjar-la al web del centre, fes clic a **Accions > Imprimeix la llista publicada** a la resolució per obtenir-ne el PDF (des de la llista de resolucions, **Imprimeix > Llista publicada**).
+- La llista es publica al portal sense noms. Per penjar-la al web del centre, fes clic a **Imprimeix la llista publicada** a la resolució per obtenir-ne el PDF (des de la llista de resolucions, **Imprimeix > Llista publicada**).
 - Amb la resolució **provisional**, es bloquegen totes les entrevistes de la convocatòria: només l'equip Erasmus en pot reobrir una, amb una nota de rectificació.
 - Amb la resolució **definitiva** (o una rectificació), cada sol·licitud rep el resultat. L'alumnat seleccionat rep una oferta de plaça amb el termini d'acceptació: el correu del resultat ja li demana que l'accepti al portal, i la família d'un menor en rep una còpia. El correu i el portal també diuen que contra la llista es pot presentar recurs d'alçada davant el cap d'estudis en el termini d'un mes. El correu d'una persona en reserva li diu el seu número a la llista de reserva de la seva modalitat. A la convocatòria, el botó **Places acceptades** mostra quantes places s'han acceptat del total, i un avís diu quantes ofertes esperen resposta: quan no en queda cap, pots obrir l'elecció de destinació.
 
 > **Qui queda seleccionat:** les sol·licituds elegibles (com a mínim la puntuació mínima) dins de les places de la seva modalitat. La resta de les elegibles queden en reserva, per ordre. Per sota de la puntuació mínima: no seleccionades.
 
-A la resolució, les línies surten de colors: verd, admesa o seleccionada; taronja, reserva; vermell, exclosa; negre, no seleccionada. Una línia exclosa no té posició ni puntuació, i la columna **Motiu d'exclusió** diu per què (només per a l'equip Erasmus: la llista publicada i el PDF no el mostren mai; cada persona llegeix el seu motiu al correu del resultat i al portal). Al portal, cada persona veu la seva fila destacada a la llista publicada (mai al PDF).
+A la resolució, les persones són en línies plegades, cadascuna amb el seu nombre: **Seleccionats** (a la llista d'admesos, **Admesos**), **Reserves**, **No seleccionats** (només si n'hi ha) i **Exclosos**. Una persona exclosa no té posició ni puntuació, i la columna **Motiu d'exclusió** diu per què (només per a l'equip Erasmus: la llista publicada i el PDF no el mostren mai; cada persona llegeix el seu motiu al correu del resultat i al portal). Al portal, cada persona veu la seva fila destacada a la llista publicada (mai al PDF).
 
 ## 4. Reclamacions i recursos
 
-Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions (el professorat, des de la seva sol·licitud a l'EMS). Pot reclamar tothom qui surt a la resolució provisional, també les persones excloses: el correu i el quadre *Què has de fer ara* ho diuen a cadascú, amb el termini. Quan s'envia una reclamació, l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà al botó **Reclamacions** de la convocatòria (o a la pestanya **Resultats** de la sol·licitud):
+Les persones candidates reclamen des del portal, a sota del seu resultat provisional, fins al termini de reclamacions (el professorat, des de la seva sol·licitud a l'EMS). Pot reclamar tothom qui surt a la resolució provisional, també les persones excloses: el correu i el quadre *Què has de fer ara* ho diuen a cadascú, amb el termini. Quan s'envia una reclamació, l'EMS registra la reclamació amb els fitxers i el moment en què va arribar, i tot l'equip Erasmus rep una tasca per respondre-la, que queda feta quan es resol. Una reclamació que arriba per correu es registra a mà al botó **Reclamacions** de la convocatòria (o a la línia **Resultats** de la sol·licitud):
 
 1. **Sol·licitud**, **Contra** (la resolució), **Tipus** (reclamació o recurs d'alçada davant el cap d'estudis), **Rebuda el**, **Què es reclama** i els fitxers.
-2. Tria el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*), escriu la **Resposta** i fes clic a **Accions > Resoldre**. No es pot resoldre sense totes dues coses.
+2. Tria el **Resultat** (*Estimada*, *Estimada en part* o *Desestimada*), escriu la **Resposta** i fes clic a **Resoldre**. No es pot resoldre sense totes dues coses.
 
 La persona rep un correu quan es registra la reclamació (el justificant que ha arribat dins del termini) i un altre amb el resultat i la resposta, que també veu al portal, a **Les meves reclamacions**.
 
@@ -67,7 +71,7 @@ El botó **Places acceptades** de la convocatòria mostra totes les ofertes i la
 
 - L'alumnat accepta o renuncia al portal abans del termini i rep un correu que confirma la resposta (amb còpia a la família d'un menor). Si no respon a temps, EMS hi marca la renúncia i li comunica per correu que el termini s'ha acabat; el portal diu que no va respondre a temps, no que hi va renunciar.
 - Quan un alumne accepta, el tutor del seu grup rep un avís (no una tasca) que farà una estada Erasmus+.
-- Quan queda una plaça lliure i hi ha reserves, tot l'equip Erasmus rep una tasca a la convocatòria (*Erasmus+: plaça lliure a ...*). Es marca com a feta quan s'ofereix la plaça. **EMS no l'ofereix mai pel seu compte**. A la convocatòria, la pestanya **Resolucions** mostra les places lliures de cada modalitat i la **Següent reserva**. Fes clic a **Accions > Ofereix una plaça lliure**: comprova la persona proposada i el termini de **Resposta abans de** (ve amb el mateix temps que van tenir les ofertes de la resolució definitiva, o tres dies; canvia'l si cal) i fes clic a **Ofereix la plaça**. La persona rep un correu.
+- Quan queda una plaça lliure i hi ha reserves, tot l'equip Erasmus rep una tasca a la convocatòria (*Erasmus+: plaça lliure a ...*). Es marca com a feta quan s'ofereix la plaça. **EMS no l'ofereix mai pel seu compte**. A la convocatòria, dins de **Configuració**, la pestanya **Resolucions** mostra les places lliures de cada modalitat i la **Següent reserva**. Fes clic a **Accions > Ofereix una plaça lliure**: comprova la persona proposada i el termini de **Resposta abans de** (ve amb el mateix temps que van tenir les ofertes de la resolució definitiva, o tres dies; canvia'l si cal) i fes clic a **Ofereix la plaça**. La persona rep un correu.
 - Per retirar una oferta pendent (per exemple, feta per error), fes-hi clic a **Retira**. La data de la resposta és una columna opcional, i el color és a l'etiqueta d'estat, no a la fila.
 
 Una rectificació no desfà mai una oferta ja acceptada o renunciada: a aquestes persones se'ls diu que mantenen la plaça acceptada (o que hi havien renunciat). Si algú amb una oferta encara pendent deixa d'estar seleccionat amb la rectificació, EMS retira aquesta oferta i la plaça passa a qui selecciona la rectificació.

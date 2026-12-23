@@ -62,7 +62,7 @@ class TestDocsScreenshotsErasmusScores(DocsScreenshotMixin, HttpCase):
                 interview.write({field: '3' for field in interview._ems_criteria})
                 interview.action_submit()
         self._shot('action_erasmus_my_plan_ratings', '2f-plans.png')
-        self._shot('action_erasmus_my_interviews', '2f-entrevistes.png')
+        self._shot('action_erasmus_my_interviews', 'entrevistes-llista.png')
 
     def test_capture_plan_rating(self):
         first, second = self._applications(self.staff_call, ['Queralt Mostra', 'Roger Exemple'])

@@ -4,66 +4,59 @@
 
 # Home: what to do now and how each process is going
 
-**Home** is the first entry of the **Erasmus+** app: it is the first thing you see when you open the app. It says which is the most urgent thing that is your turn and how each process is going, without opening the calls and the mobilities one by one.
+**Home** is the first entry of the **Erasmus+** app: it is the first thing you see when you open the app. It says how each call under way is going and what is your turn, without opening the calls and the mobilities one by one.
 
 **Who:** the Erasmus+ team (coordination and the mobility technician). Teachers, the Secretary and the management also have **Home**, but they only see their own tasks there: see [Home for teachers, the Secretary and the management](../teachers/erasmus-pending.md).
-
-> Up to version 18.0.0.58.0 this screen was called **Pending** and was a list of tasks.
 
 ---
 
 ## The screen
 
-![The Erasmus+ team's Home](../../assets/erasmus/inici-equip.png)
+![The Erasmus+ team's Home: one card per call](../../assets/erasmus/inici-equip.png)
 
 *The screenshots are in Catalan, the centre's working language.*
 
-- **The sentence at the top** says how many things are your turn, the folded ones included. With none, it says **All up to date. Nothing is your turn now.**
-- **The first row** is the most urgent thing that is your turn. **Carry on**, the only main button of the screen, opens the record where it is done. You can postpone it from the **•••** menu.
-- **The other rows** are the processes under way, always in the same order: staff, students and groups. Each row says what comes next, until when and, on the right, **Your turn** or who it waits for (for example, **Waiting for the evaluators**). Click the name to open the form.
+- **One large card per call under way**, the students' first and then the staff's. It has the type and the course, how many applications there are for how many places, the bar of the phases, the current phase and the step (for example, **Step 4 of 6**). Below, whose turn it is (**Your turn** or who it waits for, for example **Waiting for the evaluators**), what comes next and until when. **Carry on**, when it is your turn, or **Open it** take you to the record where it is done. The name opens the form too.
+- The card's **•••** menu lets you postpone its tasks.
+- When there is no call under way, it says **There is no call under way.** and the link **See the calls**.
+- At the top, only when nothing is your turn, it says **All up to date. Nothing is your turn now.**
 
-**The bar** is the six blocks of the path, with their names below:
+**The bar** is the six phases of the call (hover to see their names):
 
 | Colour | Meaning |
 |---|---|
-| Blue | Done |
-| Yellow | Your turn |
-| Orange | Waiting for somebody else or for a date |
+| Light blue | Done |
+| Solid blue | Your turn |
+| Outlined | Waiting for somebody else or for a date |
 | Red | Your turn, and late |
-| Grey | Not reached yet |
+| Light grey | Not reached yet |
 
-**Only real dates are shown.** A step or a task without a deadline shows none and goes after the ones that have one. Once the deadline has passed, the row says **It was due on** and the date, in red.
+**Only real dates are shown.** A step or a task without a deadline shows none and goes after the ones that have one. Once the deadline has passed, the card says **It was due on** and the date.
 
 ## After the call
 
-Once the places are given, the call's row goes on until its individual mobilities end. The bar then shows the mobilities' blocks, with how many are at each one (for example, **Record · 5**), and the most urgent step. If several mobilities are at the same step they show together, and **Carry on** opens their list. See [Preparing the mobilities](mobility-preparation.md).
+Once the places are given, the call's card goes on until its individual mobilities end. It then says how many mobilities it has and the most urgent step (for example, **Record · 5 mobilities**). The other steps show under **Other tasks**. See [Preparing the mobilities](mobility-preparation.md).
 
 ## The groups
 
-![The groups, unfolded: the ones that are your turn first](../../assets/erasmus/inici-grups.png)
+![The Group mobilities line unfolded](../../assets/erasmus/inici-grups.png)
 
-All the [group mobilities](group-mobilities.md) under way are a single row, **Groups**, folded, with how many groups are at each block. **Show** unfolds it and **Fold back** folds it again: the browser remembers how you left it. Inside, the groups that are your turn go first, then the ones that wait for somebody.
-
-- If a group is the most urgent thing, it leaves **Groups** and goes to the first row.
-- If a group is late, the row says so with its name and date, even folded.
+All the [group mobilities](group-mobilities.md) under way are in the folded line **Group mobilities**, which says how many there are and how many need something from you (for example, **3 under way. 1 needs something from you.**). Click it to unfold it: the browser remembers how you left it. Inside, each group has its places, what comes next, until when, whose turn it is, **Open it** and the bar of its blocks.
 
 ## What is folded at the end
 
-Each section is only shown when there is something in it. Click its name to open it.
+The folded line **Other tasks** says how many you have pending. Inside, each part is only shown when there is something in it:
 
-- **More things to do:** the tasks no row shows, such as reviewing one person's corrections or a project's step. Five rows are shown; **See more** shows the rest. The **•••** menu opens one or postpones it.
-- **Waiting:** what another person or role must do and no row shows, with who on the right, and the postponed tasks.
+- **The tasks no card shows**, such as reviewing one person's corrections or a project's step. Five rows are shown; **See more** shows the rest. The **•••** menu opens one or postpones it.
 - **Joint review:** the documents of the individual mobilities in preparation that are not valid yet, grouped by type of document. **Review** opens the mobilities with one of that type, and **Remind the batch** sends, after asking for confirmation, an email to each participant who still has to hand it in or correct it. Confidential documents are not listed.
-- **Recent activity:** the latest 30 entries of the Erasmus+ records' history. Each line says what was done and, below it, the record, who and when. A task finished by a person reads **Done:** and the task's name; the ones EMS closes on its own as a path moves on are left out.
+- **Waiting for others:** what another person or role must do and no card shows, with who on the right, and the postponed tasks.
 
-![Recent activity](../../assets/erasmus/inici-activitat-recent.png)
-
-When a call only waits for somebody else or for a date and the [evaluation committee](process-and-deadlines.md#the-evaluation-committee-and-its-minute)'s minute is still missing, its row reminds you of the minute. If the call has another step to do, the minute shows on its own, in **More things to do**.
+When a call only waits for somebody else or for a date and the [evaluation committee](process-and-deadlines.md#the-evaluation-committee-and-its-minute)'s minute is still missing, its card reminds you of the minute. If the call has another step to do, the minute shows on its own, under **Other tasks**.
 
 The tasks of a path belong to the whole team: if another member has it, you see it as yours too. The interviews to score and the mobility plans to rate, however, belong to each person:
 
 - Yours are a single row per call, with how many are left: **Score interviews: 5** or **Rate mobility plans: 7**. When only one is left, the row names the applicant.
-- Somebody else's, even another team member's, are under **Waiting**, in one row per person and call: **Waiting for Anna Prova: 5 interviews**. That way you know whom to ask.
+- Somebody else's, even another team member's, are under **Waiting for others**, in one row per person and call: **Waiting for Anna Prova: 5 interviews**. That way you know whom to ask.
 
 Only tasks on records you can open are listed. Task names have no "Erasmus+:" in front, since everything here is Erasmus+; the daily summary and Odoo's activities keep it.
 
@@ -71,17 +64,17 @@ Only tasks on records you can open are listed. Task names have no "Erasmus+:" in
 
 When something can only be done later (for example, you are waiting for a company's answer), postpone it: **•••** > **Postpone**.
 
-![Postponing a task](../../assets/erasmus/inici-ajorna.png)
+![The window to postpone a task](../../assets/erasmus/inici-ajorna.png)
 
 1. Under **Until**, pick a day after today.
 2. Under **Why**, explain why it is postponed. It is required.
 3. Click **Postpone**.
 
-A postponed process stays in its row, with **Postponed until**, the date and the reason; any other task moves to **Waiting**. A note with the date and the reason is left in the record's history. On the chosen day it comes back on its own. To get it back earlier, **•••** > **Bring back**. Postponing a team task postpones it for the whole team.
+A postponed call stays in its card, with the date and the reason; any other task moves to **Waiting for others**, with **Postponed until** and the date. A note with the date and the reason is left in the record's history. On the chosen day it comes back on its own. To get it back earlier, **•••** > **Bring back**. Postponing a team task postpones it for the whole team.
 
 ## Coming up
 
-A task that cannot be done yet (for example, scoring an interview that has not started) is shown under **Coming up**, with **Available from** and the date, or **Date to be set**. **Coming up** is only shown when you have nothing to do.
+A task that cannot be done yet (for example, scoring an interview that has not started) is shown under **Coming up** (inside **Other tasks**), with **Available from** and the date, or **Date to be set**. **Coming up** is only shown when you have nothing to do.
 
 ---
 

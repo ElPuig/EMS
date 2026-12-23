@@ -14,6 +14,9 @@ PLAN = {
     'proposal_b': "Un curs d'anglès a l'Accademia Esempio de Bolonya (Itàlia), del 5 al 9 de juliol. Vull poder fer una "
                   "part del meu mòdul en anglès."}
 FORM = '.o_ems_staff_%s_form'
+# The user's initial gets a random colour, orange among them: none in the manuals.
+GREY_AVATAR = ("document.head.insertAdjacentHTML('beforeend', '<style>.o_user_menu img {filter: grayscale(1)}"
+               "</style>');")
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -33,14 +36,14 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
     def _shot(self, path, screen, name, **kwargs):
         # Opened by its address the screen belongs to no app: say which, for the bar's colour.
         menu = self.env.ref('ems.menu_erasmus').id
-        run = f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu}); {kwargs.pop('run', '')}"
+        run = f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu}); {GREY_AVATAR} {kwargs.pop('run', '')}"
         self._capture(f'/odoo/action-ems.{path}', '.o_web_client', name, login=self.staff_users[0].login,
                       viewport_width=1440, padding=0, wait_for=f'{FORM % screen} .o_ems_call_head', run=run,
                       wait_after=kwargs.pop('wait_after', '.o_ems_erasmus_bar'),
                       **{'max_height': 1000, **kwargs})
 
     def test_capture_call(self):
-        self._shot(f'action_erasmus_staff_calls/{self.staff_call.id}', 'call', '3a-convocatoria.png')
+        self._shot(f'action_erasmus_staff_calls/{self.staff_call.id}', 'call', 'convocatoria-personal-docent.png')
 
     def _shot_follow(self, application, name, fold=None):
         run = f"document.querySelector('details.o_ems_fold_{fold}').open = true;" if fold else ''
@@ -61,7 +64,7 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
         application.write(PLAN)
         # Every shot logs in as the first teacher of the list: here, the one with the place offered.
         self.staff_users = [application.partner_id.user_ids]
-        self._shot_follow(application, '3c-seguiment-placa.png')
+        self._shot_follow(application, 'sollicitud-personal-placa.png')
         self._shot_follow(application, '3c-seguiment-placa-resultat.png', fold='result')
         self._shot_follow(application, '3c-seguiment-que-ve-despres.png', fold='after')
         application.offer_ids.action_accept()
@@ -78,7 +81,7 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
                    run="document.querySelector('details.o_ems_fold_activity').open = true;")
         mobility.with_user(self.director_user).action_validate_proposal()
         mobility.write({'project_id': self.staff_vet_project.id, 'grant_amount': 1200})
-        self._shot(path, 'follow', '4c-meva-mobilitat.png', max_height=1300)
+        self._shot(path, 'follow', 'la-meva-mobilitat.png', max_height=1300)
         self._shot(path, 'follow', '4c-meva-mobilitat-beca.png', max_height=1500,
                    run="document.querySelectorAll('details.o_ems_path_fold').forEach((fold) => (fold.open = "
                        "fold.matches('.o_ems_fold_grant, .o_ems_fold_steps')));")
@@ -98,7 +101,7 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
                           wait_after='.o_ems_erasmus_bar')
         self._send_proposal(mobility, proposal_host='Escola Profissional Exemplo', proposal_contact='Persona Exemple',
                             proposal_notes='Veure com organitzen la formació dual.')
-        shot('4f-direccio.png')
+        shot('validacio-direccio.png')
         mobility.with_user(self.director_user).action_validate_proposal()
         self._send_proposal(mobility, proposal_date_start='2027-06-21', proposal_date_end='2027-06-25')
         shot('4f-direccio-canvi.png')
@@ -117,17 +120,17 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
         self._capture(f'/odoo/m-ems.erasmus.staff.application.wizard/{form.id}', '.o_web_client', name,
                       login=self.staff_users[0].login, viewport_width=1440, padding=0, max_height=1100,
                       wait_for='.o_ems_staff_application_form .o_ems_staff_guide',
-                      run=f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu});",
+                      run=f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu}); {GREY_AVATAR}",
                       wait_after='.o_ems_erasmus_bar', **kwargs)
 
     def test_capture_form_steps(self):
         self._capture_form('plan', '3b-formulari-1-pla-buit.png', self._application())
         application = self._application(**PLAN)
-        self._capture_form('plan', '3b-formulari-1-pla.png', application)
+        self._capture_form('plan', 'sollicitud-personal-formulari.png', application)
         self._capture_form('about', '3b-formulari-2-sobre-tu.png', application)
         self._capture_form('review', '3b-formulari-3-falta.png', application)
         application._ems_portal_save(
             {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01',
              'declared_language_level': 'c1', 'centre_projects': 'Equip de millora (el coordino)'},
             {self.id_document.id: [('document.pdf', PDF)], self.staff_certificate.id: [('certificat-c1.pdf', PDF)]})
-        self._capture_form('review', '3b-formulari-3-revisa.png', application)
+        self._capture_form('review', 'sollicitud-personal-revisa.png', application)

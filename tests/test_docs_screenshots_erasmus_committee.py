@@ -20,7 +20,7 @@ from .test_erasmus import PDF, create_erasmus_fixtures
 from .test_erasmus_committee import create_committee
 
 ACTIONS = '.o_form_statusbar .o_ems_actions_toggle'
-CARD = '.o_ems_call_next_step button.btn-primary'
+CARD = '.o_ems_call_next_step button.o_ems_path_primary'
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')

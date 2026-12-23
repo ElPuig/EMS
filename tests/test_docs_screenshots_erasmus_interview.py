@@ -31,6 +31,7 @@ class TestDocsScreenshotsErasmusInterview(DocsScreenshotMixin, HttpCase):
         create_portal_erasmus_fixtures(cls)
         cls.student.name = 'Laia Exemple Soler'
         cls.call.name = 'Alumnat (exemple)'
+        cls.call.modality_ids.name = 'Grau mitjà'
         cls.evaluator = create_role_user(cls, 'teacher', 'doc_shot_erasmus_evaluator', lang='ca_ES',
                                          name='Avaluadora Exemple')
         application = cls.env['ems.erasmus.application']._ems_portal_get_or_create(cls.call, cls.student)

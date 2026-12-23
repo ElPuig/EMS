@@ -75,7 +75,7 @@ class TestDocsScreenshotsErasmusMobilities(ErasmusShotMixin, HttpCase, ErasmusMo
                 date_end=date(2027, 3, 26) if march else date(2027, 7, 9))
         line = first.document_ids.filtered(lambda line: line.handled_by == 'participant' and line.is_required)[:1]
         first._ems_portal_upload({line.call_document_id.id: [('document.pdf', PDF)]})
-        self._shot('action_erasmus_mobility', '4a-mobilitats.png', '.o_ems_mob_row', self.erasmus_user.login)
+        self._shot('action_erasmus_mobility', 'mobilitats-pantalla.png', '.o_ems_mob_row', self.erasmus_user.login)
         create_group_mobility_fixtures(self)
         self.mobility.write({'name': 'Grup d\'SMX2', 'city': 'Berlín', 'country_id': self.env.ref('base.de').id})
         self._shot('action_erasmus_mobility', '4a-mobilitats-grups.png', '.o_ems_mob_row', self.erasmus_user.login,
@@ -142,5 +142,6 @@ class TestDocsScreenshotsErasmusConfiguration(ErasmusShotMixin, HttpCase, Erasmu
         self.hosts[1].city = 'Dublín'
         self.rates.note = False
         self._shot('action_erasmus_configuration', '4e-configuracio.png', '.o_ems_mob_row', self.coordinator.login)
-        self._shot('action_erasmus_configuration', '4e-configuracio-desplegada.png', '.o_ems_mob_row', self.coordinator.login,
+        self._shot('action_erasmus_configuration', 'configuracio-pantalla.png', '.o_ems_mob_row', self.coordinator.login,
+                   max_height=1300,
                    run="document.querySelectorAll('.o_ems_mob_fold').forEach((fold) => (fold.open = true));")

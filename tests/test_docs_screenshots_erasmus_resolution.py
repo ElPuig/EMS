@@ -56,7 +56,7 @@ class TestDocsScreenshotsErasmusResolution(DocsScreenshotMixin, HttpCase):
     def test_capture_resolution(self):
         self._resolution('admission', [], state='published', publish_date=fields.Datetime.now())
         provisional = self._resolution('provisional', ['selected'] * 5 + ['reserve'] * 4 + ['excluded'])
-        self._shot(provisional, '2e-resolucio.png')
+        self._shot(provisional, 'resolucio-passos.png')
         unfold = "document.querySelector('.o_ems_fold_%s').open = true"
         self._shot(provisional, '2e-resolucio-seleccionats.png', run=unfold % 'selected',
                    wait_after=".o_field_widget[name='selected_line_ids'] .o_data_row")

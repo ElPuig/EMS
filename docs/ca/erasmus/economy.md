@@ -12,7 +12,7 @@ Per a cada projecte Erasmus+, l'EMS mostra quina subvenció té, quant s'ha rebu
 
 ## Els projectes
 
-**Erasmus+ > Projectes**, una entrada pròpia a la barra després de Mobilitats, mostra una targeta per projecte, amb el que ve ara al seu camí, el **suport que queda** i el que hi ha **al compte**. Els tancats són a **Acabades**, plegats.
+**Erasmus+ > Projectes**, una entrada pròpia a la barra després de Mobilitats, mostra a dalt el **suport organitzatiu per gastar** de tots els projectes, també dels tancats, amb el botó **Afegeix una despesa** (pregunta de quin projecte és). A sota hi ha una targeta per projecte en marxa, amb el disponible per a beques, el **suport que queda**, el que hi ha **al compte** i el que ve ara, amb el seu botó (**Continua** si et toca, **Obre** si no). Els tancats són una línia cadascun a **Projectes tancats**. Amb **Projecte nou** en creeu un. Els imports només els veu qui consulta l'economia.
 
 ![Els projectes com a targetes](../../assets/erasmus/projectes-targetes.png)
 
@@ -40,7 +40,7 @@ La fitxa d'un projecte té la mateixa forma que la d'una mobilitat: a dalt, els 
 | <a id="step-final_report"></a>**Afegeix l'informe final** | L'equip | Surt quan totes les mobilitats són tancades, mentre s'espera el saldo. |
 | <a id="step-close"></a>**Tanca el projecte** | L'equip | Quan tota la resta és feta (vegeu *Un projecte tancat*). |
 
-Els passos de l'equip surten a **Inici**, a **Coses més per fer**, i els que esperen una altra persona, a **En espera**.
+Els passos de l'equip surten a **Inici**, a **Altres tasques**, i els que esperen una altra persona, a **Esperant altres persones**.
 
 ## Les tres targetes dels diners
 
@@ -64,7 +64,7 @@ Per exemple, un projecte de 100.000 €, dels quals 20.000 € són d'un soci:
 
 ### Afegir una despesa
 
-Feu clic a **Afegeix una despesa**, a la targeta del suport. S'obre un diàleg curt: el projecte (amb el suport que li queda), el concepte, l'import, la data i la factura; el proveïdor i les notes són plegats. És una despesa de suport organitzatiu. Si supera el que queda, l'EMS avisa, però la podeu desar. La Secretaria rep la tasca de pagar-la.
+Feu clic a **Afegeix una despesa**, a dalt de **Projectes** o a la targeta del suport d'un projecte. S'obre un diàleg curt: el projecte (amb el suport que li queda), el concepte, l'import, la data i la factura; el proveïdor i les notes són plegats. És una despesa de suport organitzatiu. Si supera el que queda, l'EMS avisa, però la podeu desar. La Secretaria rep la tasca de pagar-la.
 
 Podeu triar qualsevol projecte amb suport, també un de tancat: una despesa d'aquest any es pot carregar a un projecte de fa dos anys, i només n'abaixa el suport d'aquell.
 
@@ -111,11 +111,11 @@ Per exemple, amb 42.000 € concedits i 30.860 € compromesos en queden 11.140 
 
 ## Cada mobilitat
 
-A la pestanya **Beca** d'una mobilitat, l'*estat econòmic* (previst, compromès, parcialment pagat, pagat, cancel·lat) surt com una etiqueta a dalt, i dos blocs es llegeixen d'esquerra a dreta amb els mateixos noms que el portal del participant: **Beca** (la beca, el que està **Pagat directament pel centre**, com els vols o l'allotjament, i el que queda **A transferir**) i **Pagaments a la persona** (el que s'ha **Transferit**, el que està **Pendent de transferir** i el percentatge que es paga **Abans de marxar**). A sota, els serveis que el centre ha pagat per a la persona i els pagaments. El que la mobilitat compromet del pressupost es compta al projecte. *Suport organitzatiu com a* (diners per al centre, no per a la persona) queda plegat al final: obriu-lo només per corregir a mà el tipus de mobilitat. Si canvieu la beca, el compromís canvia en la diferència. Si passeu la mobilitat a un altre projecte, les xifres hi van amb ella.
+A la pestanya **Beca** (a l'**Expedient**) d'una mobilitat, l'*estat econòmic* (previst, compromès, parcialment pagat, pagat, cancel·lat) surt com una etiqueta a dalt, i dos blocs es llegeixen d'esquerra a dreta amb els mateixos noms que el portal del participant: **Beca** (la beca, el que està **Pagat directament pel centre**, com els vols o l'allotjament, i el que queda **A transferir**) i **Pagaments a la persona** (el que s'ha **Transferit**, el que està **Pendent de transferir** i el percentatge que es paga **Abans de marxar**). A sota, els serveis que el centre ha pagat per a la persona i els pagaments. El que la mobilitat compromet del pressupost es compta al projecte. *Suport organitzatiu com a* (diners per al centre, no per a la persona) queda plegat al final: obriu-lo només per corregir a mà el tipus de mobilitat. Si canvieu la beca, el compromís canvia en la diferència. Si passeu la mobilitat a un altre projecte, les xifres hi van amb ella.
 
 **Una mobilitat cancel·lada** només manté compromès el que ja s'ha pagat. El que el participant ha de retornar surt al pas **Devolució** de la mobilitat: quan arribin els diners, feu clic a **Registra una devolució**. Mentrestant, el projecte mostra un avís.
 
-**Mobilitats de grup:** cada participant, alumne o docent acompanyant, té la seva beca, tal com la calcula el Beneficiary Module. Introduïu-les a la pestanya **Beca i despeses**, a *Beques dels participants* (un cop aprovada la selecció). Les xifres del grup les sumen, cadascuna una sola vegada: la beca del grup que hi ha a sobre de la llista és el total (un participant que s'ha donat de baixa no compta mai). El que se n'ha gastat és les factures col·lectives del grup més els diners de butxaca de cada participant (la seva beca menys la part que li toca de les factures), que se sol·liciten al grup i paga la Secretaria: res no es compta dues vegades. Vegeu *Beques i diners de butxaca* a [Mobilitats de grup](group-mobilities.md).
+**Mobilitats de grup:** cada participant, alumne o docent acompanyant, té la seva beca, tal com la calcula el Beneficiary Module. Introduïu-les al bloc plegat **Diners** de la mobilitat de grup, a *Beques dels participants* (un cop aprovada la selecció). Les xifres del grup les sumen, cadascuna una sola vegada: la beca del grup que hi ha a sobre de la llista és el total (un participant que s'ha donat de baixa no compta mai). El que se n'ha gastat és les factures col·lectives del grup més els diners de butxaca de cada participant (la seva beca menys la part que li toca de les factures), que se sol·liciten al grup i paga la Secretaria: res no es compta dues vegades. Vegeu *Beques i diners de butxaca* a [Mobilitats de grup](group-mobilities.md).
 
 ## Serveis pagats pel centre
 
@@ -123,7 +123,7 @@ La pestanya **Serveis pagats pel centre** del projecte recull les factures que e
 
 1. Feu clic a **Nou** i ompliu el número de factura, el proveïdor, el concepte, l'import i el projecte.
 2. Responeu **Per a qui és**: *Participants* (trieu-los: l'import es reparteix a parts iguals entre ells i surt al seu *Pagat directament pel centre*) o *Una mobilitat de grup* (trieu-la: l'import es reparteix entre els seus participants a través dels diners de butxaca). Només surt el camp de la resposta. Mentre no hi ha ningú triat, un avís suggereix registrar-la com a despesa del projecte.
-3. **Reviseu-la.** Una factura nova queda *Per revisar* i l'equip Erasmus en rep una tasca, l'hagi entrada qui l'hagi entrada. Comproveu-ne l'import i per a qui és, i feu clic a **Accions > Revisa i sol·licita el pagament**: passa a *Pagament sol·licitat*. Revisar-la **no la paga**. Si després canvien l'import, el proveïdor, el projecte o per a qui és, torna a *Per revisar*.
+3. **Reviseu-la.** Una factura nova queda *Per revisar* i l'equip Erasmus en rep una tasca, l'hagi entrada qui l'hagi entrada. Comproveu-ne l'import i per a qui és, i feu clic a **Revisa i sol·licita el pagament**: passa a *Pagament sol·licitat*. Revisar-la **no la paga**. Si després canvien l'import, el proveïdor, el projecte o per a qui és, torna a *Per revisar*.
 4. La Secretaria la paga com un pagament de beca, amb la referència de la transferència. El seu historial, a la part de baix de la fitxa, guarda cada canvi, per exemple una transferència desfeta amb el motiu; els pagaments de beques també mostren el seu.
 
 La pestanya **Serveis pagats pel centre** del projecte llista totes les factures que toquen el projecte: les seves, les dels seus participants i les de les seves mobilitats de grup, les mateixes que compten les seves xifres. **Els cèntims.** Quan l'import no es pot repartir exactament, el cèntim que sobra va sempre a la mobilitat que es va crear primer: 100,01 € entre dues persones són 50,01 € i 50,00 €, cada part al projecte de cadascuna. Una factura per a participants de dos projectes surt a tots dos, amb *Diversos* a la columna *Projecte* (al selector de columnes); deixeu-ne buit el projecte.
@@ -136,16 +136,18 @@ La pestanya **Despeses del projecte** del projecte, al costat de *Serveis pagats
 
 1. Feu clic a **Nou** i ompliu el projecte, el concepte, la categoria (*Suport organitzatiu*, que ja surt triada, o *Altres despeses del projecte*), la data i l'import. Opcionalment, el proveïdor, la mobilitat a què es refereix (només l'equip Erasmus la pot triar) i la factura o el justificant.
 2. La despesa compta com a compromesa des que es desa, i la Secretaria rep una tasca per pagar-la. Pagar-la no la torna a descomptar.
-3. Mentre no està pagada, la podeu canviar. Un cop pagada, les xifres només canvien amb **Accions > Corregeix**: escriviu les xifres noves i el motiu. El motiu queda a l'historial i el projecte avisa que s'ha canviat després del pagament.
+3. Mentre no està pagada, la podeu canviar. Un cop pagada, les xifres només canvien amb **Corregeix**: escriviu les xifres noves i el motiu. El motiu queda a l'historial i el projecte avisa que s'ha canviat després del pagament.
    - **Si l'import nou és superior al que es va transferir**, la despesa conserva l'import ja pagat i l'EMS crea una despesa nova per la diferència, *per pagar*, amb una tasca per a la Secretaria. Exemple: es va pagar un dinar de treball de 75 €, però el tiquet real era de 80 €. El corregiu a 80 €: l'original queda en 75 € (pagada) i hi ha una despesa nova de 5 € per pagar. L'historial de l'original ho diu.
-   - **Si l'import nou és inferior al que es va transferir**, la despesa passa a l'import nou, però el projecte continua comptant el que es va transferir de debò i avisa que cal regularitzar la diferència. El pagament no es toca: amb **Accions > Regularitza la diferència** dieu si els diners tornen (**Devolució**) o si s'accepten com a cost (**Ajust**), amb l'import, la data i una referència o explicació. Exemple: s'havien pagat 220 € i la factura corregida és de 180 €. Si el proveïdor retorna els 40 €, el projecte passa a comptar-ne 180; si s'accepten com a ajust, en continua comptant 220. Es pot fer en parts, i la diferència surt al camí del projecte fins que és 0.
+   - **Si l'import nou és inferior al que es va transferir**, la despesa passa a l'import nou, però el projecte continua comptant el que es va transferir de debò i avisa que cal regularitzar la diferència. El pagament no es toca: amb **Regularitza la diferència** dieu si els diners tornen (**Devolució**) o si s'accepten com a cost (**Ajust**), amb l'import, la data i una referència o explicació. Exemple: s'havien pagat 220 € i la factura corregida és de 180 €. Si el proveïdor retorna els 40 €, el projecte passa a comptar-ne 180; si s'accepten com a ajust, en continua comptant 220. Es pot fer en parts, i la diferència surt al camí del projecte fins que és 0.
    Les llistes de despeses mostren un sol import per fila, **Import**: el que compta (una despesa anul·lada compta 0; una de corregida, el que es va transferir de debò). L'import introduït és a la despesa, o a la columna *Import introduït* del selector de columnes.
 4. **Un import desproporcionat.** Si una despesa és més gran que el que queda disponible al projecte (per exemple, 99.999 €), l'EMS avisa mentre l'escriviu i al projecte, però no la bloqueja.
-5. Una despesa que no es pagarà: **Accions > Anul·la la despesa** i escriviu-ne el motiu, que queda a la despesa i al seu historial (deixa de comptar). **Restaura** la torna a activar.
+5. Una despesa que no es pagarà: **Anul·la la despesa** i escriviu-ne el motiu, que queda a la despesa i al seu historial (deixa de comptar). **Restaura** la torna a activar.
 
 ## Suport organitzatiu
 
-El suport organitzatiu són diners per gestionar les mobilitats, separats de les beques dels participants. L'EMS el calcula per participant amb les **tarifes de l'any de la convocatòria del projecte**, no les de l'any actual. Les tarifes de KA121-VET 2025 i 2026 i de KA131-HED 2026 ja són a **Erasmus+ > Configuració > Tarifes de suport organitzatiu**, agrupades per any, començant per l'any més recent; quan arribi una convocatòria nova, afegiu-hi les del seu any.
+El suport organitzatiu són diners per gestionar les mobilitats, separats de les beques dels participants. L'EMS el calcula per participant amb les **tarifes de l'any de la convocatòria del projecte**, no les de l'any actual. Les tarifes de KA121-VET 2025 i 2026 i de KA131-HED 2026 ja hi són. A **Erasmus+ > Configuració**, la línia **Tarifes de suport organitzatiu** mostra les de l'últim any de convocatòria; **Veure i canviar les tarifes de tots els anys** obre la llista, agrupada per any, començant pel més recent. Quan arribi una convocatòria nova, afegiu-hi les del seu any.
+
+![La pantalla Configuració](../../assets/erasmus/configuracio-pantalla.png)
 
 **La regla dels 100 participants (les columnes «Des del participant / Fins al participant»):** algunes tarifes baixen a partir del participant 100. A KA121-VET es compten els participants del mateix tipus d'activitat: unes pràctiques curtes d'alumnat o un job shadowing són 350 € fins al participant 100 i 200 € a partir del 101. A KA131-HED es compta tothom del projecte, alumnat i personal plegats: 400 € per als 100 primers i 230 € a partir del 101. L'EMS els compta per data d'inici i omple qui compta (la columna oculta **Compta els participants de**) a partir de l'acció; no cal que feu res.
 

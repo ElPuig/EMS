@@ -198,7 +198,7 @@
     <template id="portal_erasmus_group" name="Erasmus+ group mobility">
         <t t-call="portal.portal_layout">
             <t t-set="action" t-value="'/my/erasmus/group/%s/' % mobility.id"/>
-            <div class="container mt-4 o_ems_portal_erasmus_group">
+            <div class="container mt-4 o_ems_portal_erasmus o_ems_portal_erasmus_group">
                 <h3 class="mb-3"><t t-esc="mobility.name"/></h3>
                 <div t-if="error" class="alert alert-danger o_ems_erasmus_error">
                     <i class="fa fa-exclamation-triangle me-1"/>

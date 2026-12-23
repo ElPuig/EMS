@@ -1,0 +1,1052 @@
+// Issue #1066: the look of the portal's Erasmus+ pages (/my/erasmus and below). Everything here is under
+// .o_ems_portal_erasmus, which only those pages have: the rest of the portal keeps its own. Colours,
+// radius and mixins: shared/erasmus_palette.scss. The pieces and their templates:
+// views/portal/portal_erasmus_ui.xml and docs/en/developers/erasmus/erasmus.md, "The portal's look".
+
+// The portal colours its buttons with !important (css/frontend/ems.css), so these need it too.
+@mixin ems-ep-portal-button($background, $color, $border: $background, $hover: mix($background, #000, 92%)) {
+    background-color: $background !important;
+    border-color: $border !important;
+    border-radius: 10px !important;
+    color: $color !important;
+    font-weight: 700;
+    padding: 10px 20px;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: $hover !important;
+        color: $color !important;
+    }
+}
+
+.o_ems_portal_erasmus {
+    max-width: 1000px;
+    color: $ems-ep-ink;
+
+    a:not(.btn):not(.nav-link) {
+        color: $ems-ep-link;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+        outline: 3px solid $ems-ep-link;
+        outline-offset: 2px;
+    }
+
+    .o_ems_ep_muted {
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_svg {
+        width: 24px;
+        height: 24px;
+        flex: none;
+    }
+
+    // --- title ----------------------------------------------------------------------------------
+
+    .o_ems_ep_title {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-bottom: 14px;
+
+        h1 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+    }
+
+    // --- what the portal writes in burgundy or yellow, in the programme's blue ---------------------
+
+    .btn-primary { @include ems-ep-portal-button($ems-ep-blue, #fff); }
+    .btn-secondary,
+    .btn-outline-secondary,
+    .btn-outline-primary { @include ems-ep-portal-button(#fff, $ems-ep-blue, $ems-ep-blue, $ems-ep-surface); }
+
+    .btn-sm {
+        padding: 5px 12px;
+        font-size: 0.875rem;
+    }
+
+    .btn:disabled {
+        background-color: $ems-ep-step-next !important;
+        border-color: $ems-ep-step-next !important;
+        color: $ems-ep-muted !important;
+        opacity: 1;
+    }
+
+    .bg-ems-primary {
+        background: $ems-ep-blue !important;
+    }
+
+    .card {
+        border-color: $ems-ep-line;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: $ems-ep-shadow !important;
+    }
+
+    .text-bg-warning,
+    .alert-warning,
+    .alert-info {
+        background: $ems-ep-surface !important;
+        border-color: $ems-ep-line;
+        color: $ems-ep-blue !important;
+    }
+
+    .border-success,
+    .border-primary {
+        border-color: $ems-ep-blue !important;
+    }
+
+    .form-check-input:checked {
+        background-color: $ems-ep-blue;
+        border-color: $ems-ep-blue;
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    .form-check-input:focus {
+        border-color: $ems-ep-link;
+        box-shadow: 0 0 0 3px rgba($ems-ep-link, 0.25);
+    }
+
+    // --- the hero and its path ------------------------------------------------------------------
+
+    .o_ems_ep_hero {
+        margin-bottom: 30px;
+        border: 1px solid $ems-ep-line;
+        border-radius: $ems-ep-radius;
+        box-shadow: $ems-ep-shadow;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .o_ems_ep_pic {
+        position: relative;
+        display: flex;
+        min-height: 250px;
+        background: #0a3fa6;
+        color: #fff;
+    }
+
+    .o_ems_ep_art {
+        position: absolute;
+        inset: 0;
+
+        img,
+        svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        img {
+            object-fit: cover;
+            object-position: right bottom;
+        }
+
+        // The darker side the text is written on.
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(#002672, 0.82), rgba(#002672, 0) 56%);
+        }
+
+        // ...under the plane.
+        svg {
+            z-index: 1;
+        }
+    }
+
+    .o_ems_ep_hero_text {
+        position: relative;
+        z-index: 2;
+        max-width: 66%;
+        padding: 30px 34px;
+        overflow-wrap: anywhere;
+
+        p {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        a:not(.btn) {
+            color: #fff;
+        }
+
+        // On the blue the filled button is white.
+        .btn {
+            @include ems-ep-portal-button(#fff, $ems-ep-blue);
+        }
+    }
+
+    .o_ems_ep_kicker {
+        margin: 0;
+    }
+
+    .o_ems_ep_hero_title {
+        color: #fff;
+        font-size: 2.6rem;
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+    }
+
+    .o_ems_ep_deadline {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+
+        .o_ems_ep_svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .o_ems_erasmus_steps_position {
+        display: none;
+    }
+
+    .o_ems_erasmus_steps {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        margin: 0;
+        padding: 18px 14px 16px;
+        list-style: none;
+        text-align: center;
+        font-size: 0.875rem;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_erasmus_step {
+        position: relative;
+
+        // The line from the step before.
+        & + .o_ems_erasmus_step::before {
+            content: "";
+            position: absolute;
+            top: 17px;
+            right: 50%;
+            width: 100%;
+            border-top: 2.5px dotted $ems-ep-step-done;
+        }
+    }
+
+    .o_ems_ep_dot {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin: 7px auto;
+        border: 2px solid $ems-ep-step-done;
+        border-radius: 50%;
+        background: #fff;
+
+        .o_ems_ep_svg {
+            width: 13px;
+            height: 13px;
+            stroke-width: 3;
+        }
+    }
+
+    .o_ems_erasmus_step_done,
+    .o_ems_erasmus_step_current,
+    .o_ems_erasmus_step_failed {
+        & + .o_ems_erasmus_step_done::before,
+        &.o_ems_erasmus_step::before {
+            border-top-style: solid;
+            border-top-color: $ems-ep-blue;
+        }
+    }
+
+    .o_ems_erasmus_step_done .o_ems_ep_dot {
+        background: $ems-ep-blue;
+        border-color: $ems-ep-blue;
+        color: #fff;
+    }
+
+    .o_ems_erasmus_step_current {
+        color: $ems-ep-blue;
+        font-weight: 700;
+
+        .o_ems_ep_dot {
+            width: 36px;
+            height: 36px;
+            margin-top: 0;
+            margin-bottom: 0;
+            border: 3px solid #fff;
+            background: $ems-ep-link;
+            box-shadow: 0 0 0 2px $ems-ep-link;
+            color: #fff;
+
+            .o_ems_ep_svg {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    }
+
+    // Somebody else's turn: the marker outlined.
+    .o_ems_ep_waiting .o_ems_erasmus_step_current .o_ems_ep_dot {
+        background: #fff;
+        color: $ems-ep-link;
+    }
+
+    .o_ems_erasmus_step_failed {
+        color: $ems-ep-late;
+        font-weight: 700;
+
+        .o_ems_ep_dot {
+            background: $ems-ep-late;
+            border-color: $ems-ep-late;
+            color: #fff;
+        }
+    }
+
+    // --- sections and cards ---------------------------------------------------------------------
+
+    .o_ems_ep_section {
+        margin: 30px 0 14px;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .o_ems_ep_card {
+        @include ems-ep-card;
+        margin-bottom: 20px;
+        padding: 24px 28px;
+    }
+
+    .o_ems_ep_card,
+    .o_ems_ep_box {
+        overflow-wrap: anywhere;
+    }
+
+    .o_ems_ep_head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 18px;
+
+        h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        p {
+            margin: 2px 0 0;
+            color: $ems-ep-muted;
+        }
+    }
+
+    .o_ems_ep_head_text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_ems_ep_icon {
+        @include ems-ep-icon-box;
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+
+        .o_ems_ep_svg {
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    .o_ems_ep_state {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+        font-weight: 700;
+
+        &.o_ems_ep_state_done { color: $ems-ep-done-ink; }
+        &.o_ems_ep_state_change { color: $ems-ep-late; }
+    }
+
+    // Tinted boxes of advice, two per row.
+    .o_ems_ep_advices {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_ems_ep_advice {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        border-radius: 16px;
+        background: $ems-ep-surface;
+
+        > .o_ems_ep_svg {
+            color: $ems-ep-link;
+        }
+
+        strong {
+            display: block;
+        }
+
+        span span {
+            color: $ems-ep-muted;
+            font-size: 0.95rem;
+        }
+    }
+
+    .o_ems_ep_studying {
+        margin-top: 14px;
+        border-radius: 16px;
+        background: $ems-ep-surface;
+
+        .o_ems_ep_advice {
+            background: none;
+        }
+    }
+
+    .o_ems_ep_cycle {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin: 0 16px;
+        padding: 14px 20px;
+        border: 2px dashed $ems-ep-step-done;
+        border-radius: 16px;
+        background: #fff;
+
+        small {
+            display: block;
+            color: $ems-ep-muted;
+        }
+
+        strong {
+            color: $ems-ep-blue;
+            font-size: 1.2rem;
+        }
+    }
+
+    .o_ems_ep_studying:has(.o_ems_ep_cycle) {
+        padding-bottom: 16px;
+    }
+
+    .o_ems_ep_acronym {
+        flex: none;
+        color: $ems-ep-muted;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .o_ems_erasmus_document p {
+        margin: 12px 0 0;
+    }
+
+    .o_ems_erasmus_document .o_ems_ep_head p {
+        margin-top: 2px;
+    }
+
+    .o_ems_erasmus_files {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .o_ems_ep_svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .o_ems_erasmus_needs_change {
+        color: $ems-ep-late;
+        font-weight: 600;
+    }
+
+    // --- handing a file in ----------------------------------------------------------------------
+
+    .o_ems_ep_permission {
+        container-type: inline-size;
+        margin-top: 14px;
+        padding: 18px 20px;
+        border: 2px solid $ems-ep-blue;
+        border-radius: 18px;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .o_ems_ep_permission_title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: $ems-ep-blue;
+        font-size: 1.15rem;
+    }
+
+    .o_ems_ep_permission_steps {
+        counter-reset: ep-step;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 14px 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            counter-increment: ep-step;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: $ems-ep-surface;
+            line-height: 1.35;
+
+            &::before {
+                content: counter(ep-step);
+                display: grid;
+                place-items: center;
+                width: 28px;
+                height: 28px;
+                margin-bottom: 8px;
+                border-radius: 50%;
+                background: $ems-ep-blue;
+                color: #fff;
+                font-weight: 700;
+            }
+
+            strong,
+            span {
+                display: block;
+            }
+        }
+    }
+
+    .o_ems_ep_drive {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px 18px;
+        border: 1px solid $ems-ep-line;
+        border-radius: 14px;
+        box-shadow: $ems-ep-shadow;
+
+        small {
+            display: block;
+            color: $ems-ep-muted;
+        }
+
+        > :last-child {
+            margin-left: auto;
+        }
+    }
+
+    .o_ems_ep_drive_value {
+        display: inline-block;
+        padding: 5px 12px;
+        border: 2px solid $ems-ep-blue;
+        border-radius: 9px;
+        color: $ems-ep-blue;
+        font-weight: 700;
+
+        i {
+            font-style: normal;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .o_ems_ep_permission {
+            padding: 14px;
+        }
+
+        .o_ems_ep_permission_steps {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .o_ems_ep_actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 14px;
+        margin-top: 20px;
+    }
+
+    .o_ems_ep_chosen:empty {
+        display: none;
+    }
+
+    // Without script the native file field shows as itself.
+    .o_ems_ep_file > .btn {
+        display: none;
+    }
+
+    // With it, the field lies invisible over a button: a click or the keyboard reach the field.
+    .o_ems_ep_js .o_ems_ep_file {
+        position: relative;
+        display: inline-block;
+
+        > .btn {
+            display: inline-block;
+        }
+
+        > input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        > input::file-selector-button {
+            cursor: pointer;
+        }
+
+        &:focus-within > .btn {
+            outline: 3px solid $ems-ep-link;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_ems_ep_link {
+        max-width: 100%;
+
+        > summary {
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+
+        &[open] {
+            flex-basis: 100%;
+
+            input {
+                margin-top: 10px;
+            }
+        }
+    }
+
+    // --- choices ---------------------------------------------------------------------------------
+
+    .o_ems_ep_levels {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .o_ems_ep_yesno {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .o_ems_ep_choice {
+        position: relative;
+        margin: 0;
+        border: 2px solid $ems-ep-line;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+
+        &:has(input:checked) {
+            border-color: $ems-ep-blue;
+            background: $ems-ep-surface;
+            color: $ems-ep-blue;
+        }
+
+        &:has(input:disabled) {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        &:has(input:focus-visible) {
+            outline: 3px solid $ems-ep-link;
+            outline-offset: 2px;
+        }
+    }
+
+    // A level: the whole box is the radio button, which stays for the keyboard and screen readers.
+    .o_ems_ep_levels .o_ems_ep_choice {
+        padding: 12px 4px;
+        text-align: center;
+        line-height: 1.3;
+
+        input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        strong,
+        small {
+            display: block;
+        }
+
+        small {
+            color: $ems-ep-muted;
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+    }
+
+    .o_ems_ep_yesno .o_ems_ep_choice {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 20px;
+
+        input {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            border: 2px solid $ems-ep-step-done;
+            border-radius: 50%;
+            background: #fff;
+
+            &:checked {
+                border: 7px solid $ems-ep-blue;
+            }
+        }
+    }
+
+    .o_ems_ep_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0 0 18px;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding: 6px 13px;
+            border-radius: 99px;
+            background: $ems-ep-surface;
+            font-size: 0.875rem;
+        }
+    }
+
+    // A tinted block under a choice (the file a "yes" or a level asks for).
+    .o_ems_ep_box {
+        margin-top: 18px;
+        padding: 18px 20px;
+        border-radius: 16px;
+        background: $ems-ep-surface;
+
+        .o_ems_ep_actions {
+            margin-top: 14px;
+            padding-left: 40px;
+        }
+
+        .o_ems_erasmus_files,
+        .o_ems_ep_more,
+        > p {
+            padding-left: 40px;
+        }
+    }
+
+    .o_ems_ep_box_head {
+        display: flex;
+        gap: 16px;
+
+        > .o_ems_ep_svg {
+            margin-top: 8px;
+            color: $ems-ep-blue;
+        }
+
+        p {
+            margin: 2px 0 0;
+        }
+
+        .o_ems_ep_private {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: $ems-ep-muted;
+            font-size: 0.9rem;
+
+            .o_ems_ep_svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+    }
+
+    // The language certificate only once a level is chosen, the evidence of fewer opportunities only
+    // once "Yes" is (both without a script).
+    .o_ems_erasmus_language:has(input[name="declared_language_level"][value="none"]:checked) .o_ems_erasmus_language_documents,
+    .o_ems_erasmus_fewer:has(#fewer_opportunities:not(:checked)) .o_ems_erasmus_fewer_documents {
+        display: none;
+    }
+
+    .o_ems_erasmus_language_documents > p {
+        margin: 14px 0 0;
+    }
+
+    // --- folded lines ----------------------------------------------------------------------------
+
+    // A small "+ link" inside a card.
+    .o_ems_ep_more {
+        margin-top: 16px;
+
+        > summary {
+            list-style: none;
+            color: $ems-ep-link;
+            font-weight: 600;
+            cursor: pointer;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &::before {
+                content: "+ ";
+            }
+        }
+
+        &[open] > summary::before {
+            content: "\2212  ";
+        }
+
+        p {
+            margin: 10px 0 0;
+        }
+    }
+
+    // A whole folded block as a line.
+    .o_ems_ep_fold {
+        @include ems-ep-fold;
+
+        > summary > .o_ems_ep_svg {
+            color: $ems-ep-link;
+        }
+
+        > summary .o_ems_fold_summary {
+            margin-left: auto;
+        }
+
+        > summary .o_ems_fold_summary::after {
+            content: "";
+        }
+
+        > summary:has(.o_ems_fold_summary)::after {
+            margin-left: 0;
+        }
+    }
+
+    // While the application can be changed the form is simply the page; once closed it folds.
+    .o_ems_erasmus_form_details[data-ems-editable] > summary {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    // --- sending ---------------------------------------------------------------------------------
+
+    .o_ems_ep_send {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 26px 0 48px;
+
+        .btn {
+            padding: 13px 24px;
+        }
+    }
+
+    .o_ems_ep_missing {
+        margin: 0;
+        color: $ems-ep-muted;
+    }
+
+    // --- phone -----------------------------------------------------------------------------------
+
+    @media (max-width: 767.98px) {
+        .o_ems_ep_pic {
+            display: block;
+            min-height: 0;
+        }
+
+        // The drawing on top, then the text.
+        .o_ems_ep_art {
+            position: relative;
+            height: 155px;
+
+            &::after {
+                display: none;
+            }
+        }
+
+        .o_ems_ep_hero_text {
+            max-width: none;
+            padding: 20px;
+
+            p {
+                font-size: 1rem;
+            }
+        }
+
+        .o_ems_ep_hero_title {
+            font-size: 2.1rem;
+        }
+
+        // "Step 1 of 8" and a short bar.
+        .o_ems_erasmus_steps_position {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0;
+            padding: 14px 18px 8px;
+            color: $ems-ep-muted;
+
+            strong {
+                color: $ems-ep-blue;
+                font-size: 1.1rem;
+            }
+        }
+
+        .o_ems_erasmus_steps {
+            display: flex;
+            gap: 4px;
+            padding: 0 18px 16px;
+        }
+
+        .o_ems_erasmus_step {
+            flex: 1;
+            @include ems-ep-segment;
+
+            > * {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+            }
+
+            & + .o_ems_erasmus_step::before {
+                display: none;
+            }
+        }
+
+        .o_ems_erasmus_step_done { @include ems-ep-segment-done; }
+        .o_ems_erasmus_step_current { @include ems-ep-segment-current; }
+        .o_ems_ep_waiting .o_ems_erasmus_step_current { @include ems-ep-segment-waiting; }
+        .o_ems_erasmus_step_failed { @include ems-ep-segment-late; }
+
+        .o_ems_ep_card {
+            padding: 18px;
+        }
+
+        .o_ems_ep_section {
+            font-size: 1.35rem;
+        }
+
+        .o_ems_ep_head {
+            gap: 14px;
+
+            h3 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .o_ems_ep_icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+        }
+
+        .o_ems_ep_advices {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+        }
+
+        .o_ems_ep_advice {
+            padding: 12px 14px;
+        }
+
+        .o_ems_ep_cycle {
+            display: block;
+            margin: 0 12px;
+            padding: 12px 14px;
+        }
+
+        .o_ems_ep_actions {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+
+            .btn,
+            .o_ems_ep_file {
+                width: 100%;
+            }
+
+            > input,
+            .o_ems_ep_file > input {
+                max-width: 100%;
+            }
+        }
+
+        .o_ems_ep_levels {
+            gap: 6px;
+
+            .o_ems_ep_choice {
+                padding: 9px 1px;
+                font-size: 1rem;
+
+                small {
+                    font-size: 0.72rem;
+                }
+            }
+        }
+
+        .o_ems_ep_box {
+            padding: 14px;
+
+            .o_ems_ep_actions,
+            .o_ems_erasmus_files,
+            .o_ems_ep_more,
+            > p {
+                padding-left: 0;
+            }
+        }
+
+        .o_ems_ep_send {
+            flex-direction: column;
+            align-items: stretch;
+
+            .o_ems_ep_missing {
+                order: -1;
+            }
+        }
+    }
+}

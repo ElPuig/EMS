@@ -474,6 +474,7 @@
             'views/portal/portal_documentation.xml',
             'views/portal/portal_convalidations.xml',
             'views/portal/portal_certificates.xml',
+            'views/portal/portal_erasmus_ui.xml',
             'views/portal/portal_erasmus.xml',
             'views/portal/portal_erasmus_group.xml',
             'views/portal/portal_student_walkout.xml',
@@ -698,6 +699,7 @@
         'web.assets_backend': [
             'ems/static/src/xml/backend/**/*',
             'ems/static/src/css/backend/**/*',
+            'ems/static/src/scss/shared/erasmus_palette.scss',  # variables and mixins only: before both
             'ems/static/src/scss/backend/**/*',
             'ems/static/src/js/shared/**/*',
             'ems/static/src/js/backend/**/*',
@@ -708,6 +710,7 @@
         ],
         'web.assets_frontend': [
            'ems/static/src/css/frontend/**/*',
+           'ems/static/src/scss/shared/erasmus_palette.scss',  # variables and mixins only: before both
            'ems/static/src/scss/frontend/**/*',
            'ems/static/src/js/shared/**/*',
            'ems/static/src/js/frontend/**/*',

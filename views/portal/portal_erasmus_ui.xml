@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Issue #1066 - the pieces the portal's Erasmus+ pages share (scss: frontend/erasmus_portal.scss,
+         everything under .o_ems_portal_erasmus). How to call each one:
+         docs/en/developers/erasmus/erasmus.md, "The portal's look". -->
+
+    <!-- A line icon, drawn in the text's colour: <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'cv'"/></t>.
+         Always decorative: the text beside it says it. -->
+    <template id="portal_erasmus_icon" name="Erasmus+ icon">
+        <svg class="o_ems_ep_svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <t t-if="icon == 'calendar'"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></t>
+            <t t-elif="icon == 'cv'"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><circle cx="12" cy="11.5" r="1.8"/><path d="M8.8 17c.4-1.8 1.6-2.6 3.2-2.6s2.8.8 3.2 2.6"/></t>
+            <t t-elif="icon == 'video'"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10.5 5-2.5v8l-5-2.5z"/></t>
+            <t t-elif="icon == 'document'"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 15.5h6"/></t>
+            <t t-elif="icon == 'person'"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3.3-6 7-6s6.5 2 7 6"/></t>
+            <t t-elif="icon == 'tool'"><path d="M14.5 6.5a4.5 4.5 0 0 1 5.7-1.2l-3 3 1 2.5 2.5 1 .4-.4a4.5 4.5 0 0 1-6.2 3L8 21l-3.5-3.5 6.6-6.9a4.5 4.5 0 0 1 3.4-4.1z"/></t>
+            <t t-elif="icon == 'star'"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.9 1.1-5.9L3.5 9.7l5.9-.8z"/></t>
+            <t t-elif="icon == 'languages'"><path d="M3 5h11v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5v-1M6 9h5"/></t>
+            <t t-elif="icon == 'study'"><path d="M2 9.5 12 5l10 4.5L12 14zM6 11.5v5c3.5 2.6 8.5 2.6 12 0v-5M22 9.5V15"/></t>
+            <t t-elif="icon == 'heart'"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></t>
+            <t t-elif="icon == 'briefcase'"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V4.5h7v3M3 13h18"/></t>
+            <t t-elif="icon == 'upload'"><path d="M12 16V5M7.5 9 12 4.5 16.500 9M5 19.5h14"/></t>
+            <t t-elif="icon == 'lock'"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></t>
+            <t t-elif="icon == 'message'"><path d="M4 5h16v11H10l-4 3.5V16H4z"/></t>
+            <t t-elif="icon == 'check'"><path d="m5 12.5 4.5 4.5L19 7.5"/></t>
+            <t t-elif="icon == 'cross'"><path d="M6 6l12 12M18 6 6 18"/></t>
+            <t t-elif="icon == 'alert'"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.4v.1"/></t>
+            <t t-elif="icon == 'clip'"><path d="m19 11-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.500 0 0 1-2.1-2.1l7.3-7.3"/></t>
+        </svg>
+    </template>
+
+    <template id="portal_erasmus_plane" name="Erasmus+ plane">
+        <path d="M22 12c0-.9-.9-1.5-2-1.5h-5.2L9.5 2.5h-2l2.6 8H5.5L3.700 8H2.2l1 4-1 4h1.5l1.8-2.5h4.6l-2.6 8h2l5.3-8H20c1.1 0 2-.6 2-1.5z"/>
+    </template>
+
+    <!-- The hero: a city by a river (one drawing for every destination), a small line, a large title,
+         whatever the caller puts inside the t-call, and the path of the steps under it.
+         Set inside the t-call: hero_title; hero_kicker (small line, optional); hero_step (0-7, where the
+         plane flies); hero_steps, [(label, 'done' | 'current' | 'todo' | 'failed')], or False for no path;
+         hero_waiting (the current step is somebody else's turn). -->
+    <template id="portal_erasmus_hero" name="Erasmus+ hero">
+        <div t-attf-class="o_ems_ep_hero #{'o_ems_ep_waiting' if hero_waiting else ''}">
+            <div class="o_ems_ep_pic">
+                <div class="o_ems_ep_art" aria-hidden="true">
+                    <img src="/ems/static/src/img/erasmus_city.svg" alt=""/>
+                    <!-- The plane's route over the drawing, same viewBox: a parabola from (400, 83) to (880, 83).
+                         After the stay (step 7) it flies back. -->
+                    <t t-set="plane" t-value="[
+                        ('M400 83 Q429 73 458 65', 'translate(457.6 65) rotate(-14.9)'),
+                        ('M400 83 Q455 64 510 53', 'translate(509.7 53) rotate(-10.7)'),
+                        ('M400 83 Q481 54 562 45', 'translate(561.8 45) rotate(-6.4)'),
+                        ('M400 83 Q507 45 614 41', 'translate(613.9 41) rotate(-2)'),
+                        ('M400 83 Q533 36 666 41', 'translate(666.1 41) rotate(2.4)'),
+                        ('M400 83 Q559 27 718 45', 'translate(718.2 45) rotate(6.8)'),
+                        ('M400 83 Q585 17 770 53', 'translate(770.3 53) rotate(11.1)'),
+                        ('M880 83 Q726 29 573 44', 'translate(572.8 43.8) rotate(-5.5) scale(-1 1)'),
+                    ][max(0, min(7, hero_step or 0))]"/>
+                    <svg viewBox="0 0 936 250" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#fff"
+                         stroke-linecap="round" focusable="false">
+                        <path d="M400 83 Q640 -2 880 83" stroke-opacity=".35" stroke-width="2" stroke-dasharray="1 8"/>
+                        <path t-att-d="plane[0]" stroke-width="2.2" stroke-dasharray="1 7"/>
+                        <g t-att-transform="'%s scale(1.75) translate(-12 -12)' % plane[1]" fill="#fff" stroke="none">
+                            <t t-call="ems.portal_erasmus_plane"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="o_ems_ep_hero_text">
+                    <p t-if="hero_kicker" class="o_ems_ep_kicker" t-esc="hero_kicker"/>
+                    <h2 class="o_ems_ep_hero_title" t-esc="hero_title"/>
+                    <t t-out="0"/>
+                </div>
+            </div>
+            <t t-if="hero_steps">
+                <!-- Issue #785 (A06): a phone shows the current step's name and a short bar. -->
+                <t t-set="step_number" t-value="min((hero_step or 0) + 1, len(hero_steps))"/>
+                <p class="o_ems_erasmus_steps_position" aria-hidden="true">
+                    <strong t-esc="hero_steps[step_number - 1][0]"/>
+                    <span>Step <t t-esc="step_number"/> of <t t-esc="len(hero_steps)"/></span>
+                </p>
+                <ol class="o_ems_erasmus_steps">
+                    <li t-foreach="hero_steps" t-as="step" t-attf-class="o_ems_erasmus_step o_ems_erasmus_step_#{step[1]}"
+                        t-att-aria-current="'step' if step[1] == 'current' else None">
+                        <i class="o_ems_ep_dot" aria-hidden="true">
+                            <t t-if="step[1] == 'done'"><t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'check'"/></t></t>
+                            <t t-elif="step[1] == 'failed'"><t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'cross'"/></t></t>
+                            <svg t-elif="step[1] == 'current'" class="o_ems_ep_svg" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                                <t t-call="ems.portal_erasmus_plane"/>
+                            </svg>
+                        </i>
+                        <span class="o_ems_ep_step_label" t-esc="step[0]"/>
+                        <span t-if="step[1] == 'done'" class="visually-hidden">(done)</span>
+                        <span t-elif="step[1] == 'current'" class="visually-hidden">(current step)</span>
+                        <span t-elif="step[1] == 'failed'" class="visually-hidden">(not passed)</span>
+                    </li>
+                </ol>
+            </t>
+        </div>
+    </template>
+
+    <!-- The head of a card: an icon in its box, a title and a line under it. Inside the t-call: icon,
+         head_title, head_sub (optional), head_id (optional id of the title); the rest goes to the right. -->
+    <template id="portal_erasmus_card_head" name="Erasmus+ card head">
+        <div class="o_ems_ep_head">
+            <span class="o_ems_ep_icon"><t t-call="ems.portal_erasmus_icon"/></span>
+            <div class="o_ems_ep_head_text">
+                <h3 t-att-id="head_id or None" t-esc="head_title"/>
+                <p t-if="head_sub" t-esc="head_sub"/>
+            </div>
+            <t t-out="0"/>
+        </div>
+    </template>
+
+    <!-- One tinted box of advice. Inside the t-call: icon, item_title, item_text. -->
+    <template id="portal_erasmus_guide_item" name="Erasmus+ advice box">
+        <li class="o_ems_ep_advice">
+            <t t-call="ems.portal_erasmus_icon"/>
+            <span><strong t-esc="item_title"/><span t-esc="item_text"/></span>
+        </li>
+    </template>
+
+    <!-- A question answered Yes or No. Inside the t-call: yn_name (also the id of "Yes"; "No" is
+         <name>_no), yn_value (boolean), yn_label_id (the question's id), yn_disabled. "No" sends an empty
+         value, so the server reads it as not ticked. -->
+    <template id="portal_erasmus_yesno" name="Erasmus+ yes or no">
+        <div class="o_ems_ep_yesno" role="radiogroup" t-att-aria-labelledby="yn_label_id">
+            <label class="o_ems_ep_choice">
+                <input type="radio" t-att-name="yn_name" t-att-id="yn_name" value="1" t-att-checked="'checked' if yn_value else None"
+                       t-att-disabled="'disabled' if yn_disabled else None"/>
+                <span>Yes</span>
+            </label>
+            <label class="o_ems_ep_choice">
+                <input type="radio" t-att-name="yn_name" t-attf-id="#{yn_name}_no" value="" t-att-checked="None if yn_value else 'checked'"
+                       t-att-disabled="'disabled' if yn_disabled else None"/>
+                <span>No</span>
+            </label>
+        </div>
+    </template>
+</odoo>

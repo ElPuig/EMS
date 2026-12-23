@@ -1,5 +1,5 @@
 // Issue #1065 - the evaluator's own list: title, progress per call and one white card with a line each.
-// Colours and pieces: erasmus_colors.scss.
+// Colours and pieces: shared/erasmus_palette.scss.
 .o_kanban_view.o_ems_erasmus_scores {
     .o_cp_pager { display: none !important; }
     .o_content { background: $ems-ep-background; color: $ems-ep-ink; }

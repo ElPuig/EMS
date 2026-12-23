@@ -1,6 +1,6 @@
 // Issue #1065 - "Mobilities": one card of folded lines (a month, the staff, the groups) and, unfolded, a
 // line per person or group. "Configuration" is the same card with its three sections.
-// Its title is the applications' (erasmus_tabs.scss); colours: erasmus_colors.scss.
+// Its title is the applications' (erasmus_tabs.scss); colours: shared/erasmus_palette.scss.
 .o_kanban_view.o_ems_erasmus_mobilities,
 .o_ems_erasmus_config {
     // Adding a group is not what the screen is for: outlined.

@@ -110,7 +110,7 @@ class ResPartnerGoogleWorkspace(models.Model):
     @api.depends_context('uid')
     def _compute_can_reset_google_password(self):
         user = self.env.user
-        privileged = user.has_group('ems.group_academic_admin') or user.has_group('ems.group_tac')
+        privileged = user._ems_is_top_admin() or user.has_group('ems.group_tac')
         secretary = user.has_group('ems.group_secretary')
         for partner in self:
             partner.can_reset_google_password = privileged or base.EmsBase.user_acts_as_tutor(

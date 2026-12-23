@@ -86,14 +86,15 @@ class EmsBase(models.AbstractModel):
 
     # The current user is admin.
     def get_user_is_admin(self):
+        """The academic administrator only: the one with rights on EMS's records. For a check
+        above the whole hierarchy, use get_user_is_top_admin()."""
         return self.env.user.has_group('ems.group_academic_admin')
 
     def get_user_is_top_admin(self):
         """The administrator at the top of the permission pyramid, above Direction: the system's
         (base.group_system) or the academic one. Whatever a permission check resolves from the
         hierarchy, they can do it too (CLAUDE.md, "The administrator is always at the top")."""
-        user = self.env.user
-        return self.env.su or user.has_group('base.group_system') or user.has_group('ems.group_academic_admin')
+        return self.env.su or self.env.user._ems_is_top_admin()
 
     # The current user is secretary.
     def get_user_is_secretary(self):

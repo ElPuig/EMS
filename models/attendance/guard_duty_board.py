@@ -531,7 +531,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         if 'admin' not in cache:
             # The administrator sits above the whole hierarchy, Direction included, although they
             # are not a teacher and so appear nowhere in it.
-            cache['admin'] = self.env.su or user.has_group('base.group_system') or user.has_group('ems.group_academic_admin')
+            cache['admin'] = self.env['ems.base'].get_user_is_top_admin()
         if cache['admin']:
             return True
         employee = employee.sudo()
@@ -753,8 +753,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         administrator), but never themselves: organising their own absence (issue #952) is not
         a licence to check themselves in."""
         user = self.env.user
-        if employee.sudo().user_id == user and not (
-                self.env.su or user.has_group('base.group_system') or user.has_group('ems.group_academic_admin')):
+        if employee.sudo().user_id == user and not self.env['ems.base'].get_user_is_top_admin():
             return self._is_on_guard(day, user.employee_id, hour_from, hour_to)
         return self._is_absence_manager(employee, group) \
             or self._is_on_guard(day, self.env.user.employee_id, hour_from, hour_to)

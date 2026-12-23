@@ -927,6 +927,13 @@ class TestStudentGooglePasswordReset(GoogleAccountTutorScopeCase):
         admin = create_role_user(self, 'academic_admin', 'test_admin_gw_reset')
         self._reset(admin).assert_called_once()
 
+    def test_system_admin_can_reset_and_create(self):
+        # Issue #885: the administrator is above everyone, with or without the academic group.
+        admin = create_role_user(self, 'teacher', 'test_system_gw_reset', groups_id=[
+            (6, 0, [self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])])
+        self.assertTrue(self.student.with_user(admin).can_create_google_account)
+        self._reset(admin).assert_called_once()
+
     def test_other_roles_cannot_reset(self):
         # A tutor of some other group is as unrelated to this student as a plain teacher.
         other_tutor = create_role_user(self, 'tutor', 'test_other_tutor_gw_reset')

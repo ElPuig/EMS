@@ -178,7 +178,7 @@ class EmsAttendanceSessionHeader(models.Model):
         decision never is."""
         self.ensure_one()
         user = self.env.user
-        if user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
+        if user._ems_is_top_admin():
             return True
         session = self.sudo()
         if session._ems_open_to_guard():
@@ -1048,8 +1048,7 @@ class EmsAttendanceSessionLine(models.Model):
     @api.model
     def _ems_unlimited_roll_call(self):
         """Whether the roll-call screen's limits don't apply: system code and administrators."""
-        return (self.env.su or self.env.user.has_group('ems.group_academic_admin')
-                or self.env.user.has_group('base.group_system'))
+        return self.env['ems.base'].get_user_is_top_admin()
 
     def _ems_check_roll_call_write(self, vals):
         """What the roll-call screen allows on a line: its status, its notes and removing or

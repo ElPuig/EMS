@@ -261,6 +261,43 @@ disproportionate expense; a mobility paid above its grant (grant lowered after p
 cancelled mobility or group with money paid (to recover, or an eligible cost); participants with not
 enough information for the organisational support.
 
+## The projects' screen (issue #1065)
+
+`view_erasmus_economy_panel_kanban`, with `js_class="ems_erasmus_projects"` (`erasmus_projects.{js,xml,scss}`);
+what it shows is computed in `models/erasmus/project_board.py`, non-stored, from the figures above.
+
+```mermaid
+flowchart TB
+  top["Organisational support to spend: ems_support_left()"] --> add[Add an expense: the short form, which asks for the project]
+  cards["A card per project under way: card_money_html, card_turn_text, card_step"] -->|Carry on / Open it| form[Project form]
+  lines["A line per closed project: card_money_html"] --> form
+```
+
+- **The total** is the sum of `support_balance` over `WITH_SUPPORT`: the projects under way and the closed ones that
+  still have some, the same as the list's total with the opening filter. It does not depend on what is searched, so
+  a search never makes it look as if there were less. The line under it says whose it is.
+- **A card**: *for grants* (`grants_available_amount`, in red below zero), *support left*, *in the account*, whose
+  turn it is and the current step of its path. The button is filled (*Carry on*) only when the step is the reader's.
+- **A closed project** is one line, never folded (`_ems_fold_finished = False`), and has no path.
+- The list, the pivot, the filters and the totals are the native ones: only the kanban changes.
+
+| Who | Opens it from the menu | Amounts | What comes now | New project | Add an expense |
+|---|---|---|---|---|---|
+| Erasmus+ team, administrator | Yes | Yes | Yes | Yes | Yes |
+| Secretary | Yes | Yes | Yes | No | Yes |
+| Director | Yes | Yes | Yes | No | No |
+| Head of Studies | No (by address only) | No | Yes | No | No |
+
+The amounts carry `groups=ECONOMY_READERS` on the field, not only on the view, and `ems_support_left()` returns
+nothing to anybody else. The opening filter reads `support_balance`, so whoever does not read the economy gets
+another one with the same name, *Under way* (`active = True`): with the first one they got an access error.
+
+**Why a kanban class and not only an arch:** a native kanban has no block above its groups that sums other records than
+the ones shown. The controller adds that block and its one RPC; search, views and pager stay Odoo's.
+
+**Cost**, 42 projects: 48 queries and 81 ms cold, 33 and 61 ms after (before: 44 and 105 ms, 33 and 89 ms), and no
+query per card.
+
 ## Screens
 
 - *Erasmus+ > Projects* (`action_erasmus_project`, an entry of its own in the bar since issue #789): one row per
@@ -268,7 +305,7 @@ enough information for the organisational support.
   in the column picker), every amount with its total. It opens with *Under way or with support left*
   (`current`): the closed projects show until their support is spent. Filters by action, final payment and
   *above the grant*, grouping by call year and action, and a pivot view to compare calls; a row opens the
-  project's form. It opens as cards (`view_erasmus_economy_panel_kanban`, see [Cards and lists](erasmus.md#cards-and-lists-issue-1056)).
+  project's form. It opens as cards (see [The projects' screen](#the-projects-screen-issue-1065)).
 - The project's form has the mobilities' shape: banner, blocks, the current step with its one button and
   its work open, **three cards** (*Available for grants*, *Support left* with its bar, *In the account*, each with
   where it comes from), the partners' card when it has any, the warnings, and, folded, *Movements* (its

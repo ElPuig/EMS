@@ -298,7 +298,7 @@ registry.category("web_tour.tours").add("ems_erasmus_inici_empty", {
 const openCard = (name, bar = ".o_ems_bar span") => [
     {
         trigger: `.o_ems_erasmus_cards .o_kanban_record:contains('${name}') ${bar}`,
-        content: "The card has its path as a bar",
+        content: "The card says where it is",
     },
     {
         trigger: `.o_ems_erasmus_cards .o_kanban_record:contains('${name}')`,
@@ -325,7 +325,9 @@ for (const kind of ["call", "project", "mobility"]) {
                 content: "The earlier course, as a line",
             }]),
             ...(kind === "call" ? openCard("Cards tour call", ".o_ems_ep_segments li")
-                : openCard(kind === "mobility" ? "Test SMX2 morning" : `Cards tour ${kind}`)),
+                // Issue #1065: a project's card says what comes now instead of its bar.
+                : kind === "project" ? openCard("Cards tour project", ".o_ems_project_now .o_ems_card_title")
+                : openCard("Test SMX2 morning")),
         ],
     });
 }

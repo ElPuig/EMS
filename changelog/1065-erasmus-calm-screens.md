@@ -49,7 +49,16 @@
 ## Erasmus+ group mobility, one step at a time:
 - What to do now with its button, what will be your turn next and what is in somebody else's hands; participants, money, the group's record and the history are folded below, each with a line that says what it holds.
 
+## Erasmus+ "Projects" says what is left to spend:
+- On top, the organisational support left in all the projects, closed ones included, with "Add an expense". Below, a card per project under way (available for grants, support left, in the account and what comes now with its button) and one line per closed project. The list, the pivot and the searches are still one click away.
+- The amounts are only for whoever already reads the economy.
+
+## A teacher's Erasmus+ mobility says what comes now:
+- "My mobility" shows its path, one sentence with what comes now and its button; documents, activity, steps, grant and commitment letter are folded in one line each, and renouncing the place is at the end. There are no tabs and no "Actions" menu.
+
 # Fixes:
+## Erasmus+ "Projects" opened by a Head of Studies:
+- The screen's opening filter reads the economy, so a Head of Studies who reached it by its address got an access error. They now see the projects under way, without amounts.
 ## Erasmus+ group mobility, one count of pending documents:
 - The group said "Pending documents: 0" while a participant had one: the group counted only the ones with no file or needing changes, and the participant also the ones waiting for a review. Both now count every required document that is not complete.
 ## Erasmus+ "Home" opens what it names:

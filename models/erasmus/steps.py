@@ -45,6 +45,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     _description = 'Erasmus+ steps of a process'
     # The manual of the Erasmus+ team with an anchor per step (step-<key>).
     _ems_steps_manual_page = 'process-and-deadlines'
+    # The cards' finished group starts folded.
+    _ems_fold_finished = True
 
     card_group = fields.Selection(string="Situation", selection=CARD_GROUPS, compute='_compute_card_group', store=True,
                                   index=True, help="Whether it is under way: the finished ones are folded at the end of "
@@ -97,7 +99,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         result = super().web_read_group(domain, fields, groupby, limit=limit, offset=offset, orderby=orderby, lazy=lazy)
         if groupby and groupby[0] == 'card_group':
             for group in result['groups']:
-                group['__fold'] = group['card_group'] == 'finished'
+                group['__fold'] = self._ems_fold_finished and group['card_group'] == 'finished'
         return result
 
     # --- to implement -------------------------------------------------------------------------

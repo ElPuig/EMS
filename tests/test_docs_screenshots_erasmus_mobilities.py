@@ -11,6 +11,7 @@ from .test_erasmus import PDF
 from .test_erasmus_group_mobility import create_group_mobility_fixtures
 from .test_erasmus_mobility import ErasmusMobilityCase
 from .test_erasmus_pocket_money import ErasmusPocketMoneyCase
+from .test_erasmus_project_money import ErasmusProjectMoneyCase
 
 NAMES = ['Marina Exemple', 'Pau Prova', 'Carla Prova', 'Gina Mostra', 'Hug Exemple', 'Ivet Prova', 'Jan Mostra',
          'Laia Mostra', 'Biel Prova', 'Aina Exemple', 'Roc Prova', 'Ona Mostra', 'Nil Exemple', 'Júlia Prova']
@@ -102,3 +103,30 @@ class TestDocsScreenshotsErasmusGroupForm(ErasmusShotMixin, HttpCase, ErasmusPoc
                    run="document.querySelector('.o_ems_group_participants').open = true;", **ready)
         self._shot(f'action_erasmus_my_group_mobility/{self.mobility.id}', '4b-grup-docent.png',
                    login=self.leader_user.login, max_height=1300, **ready)
+
+
+@tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
+class TestDocsScreenshotsErasmusProjects(ErasmusShotMixin, HttpCase, ErasmusProjectMoneyCase):
+    """"Projects" for the team and for the Head of Studies, who reads no amounts."""
+
+    def test_capture_projects(self):
+        self._closed()
+        Project = self.env['ems.erasmus.project']
+        (Project.search([]) - self.vet - self.hed).active = False
+        self.vet.code = '2024-VET'
+        self.hed.write({'code': '2025-VET', 'call_year': 2025, 'budget': 60000, 'date_end': date(2027, 5, 31),
+                        'legacy_support_generated': 9000, 'legacy_support_spent': 2500, 'legacy_committed': 47000,
+                        'legacy_paid': 39800})
+        self.env['ems.erasmus.project.income'].create({'project_id': self.hed.id, 'amount': 48000})
+        self._add_document('agreement', project=self.hed)
+        for concept, amount in (('Visita preparatòria', 300), ('Cartells', 100)):
+            self._support(amount, project=self.hed, paid=False, concept=concept)
+        Project.create({'name': '2026-1-ES01-KA121-VET-000000001', 'budget': 30000, 'date_end': date(2027, 8, 31)})
+        higher = Project.create({'name': '2026-1-ES01-KA131-HED-000000002', 'budget': 12000,
+                                 'date_end': date(2028, 10, 31)})
+        self.env['ems.erasmus.project.income'].create({'project_id': higher.id, 'amount': 9600})
+        self._add_document('agreement', project=higher)
+        for user in (self.erasmus_user, self.hos_user):
+            in_catalan(user)
+        self._shot('action_erasmus_project', '4c-projectes.png', '.o_ems_project_line', self.erasmus_user.login)
+        self._shot('action_erasmus_project', '4c-projectes-cap-estudis.png', '.o_ems_project_now', self.hos_user.login)

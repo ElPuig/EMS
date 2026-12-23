@@ -207,13 +207,8 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_phone_list", 
     test: true,
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_group:contains('Finished') .o_kanban_load_more button",
-            content: "The closed ones are folded (issue #1056)",
-            run: "click",
-        },
-        {
             trigger: ".o_kanban_view .o_kanban_record:contains('2019-VET'):contains('13,000')",
-            content: "The closed project, with its support left",
+            content: "The closed project is one line, with its support left",
             run: "click",
         },
         card("account_card", "13,000", "opens its form"),

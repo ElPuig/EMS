@@ -36076,6 +36076,7 @@ msgid "Only if it applies to you: evidence of fewer opportunities, grants, speci
 msgstr "Solo si te corresponde: acreditación de menos oportunidades, becas, necesidades especiales. Solo la ve el equipo Erasmus."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.actions.act_window,name:ems.action_erasmus_project
 #: model:ir.ui.menu,name:ems.menu_erasmus_projects
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_list
@@ -36083,6 +36084,7 @@ msgstr "Solo si te corresponde: acreditación de menos oportunidades, becas, nec
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+#: code:addons/ems/static/src/js/backend/erasmus_projects.js:0
 msgid "Projects"
 msgstr "Proyectos"
 
@@ -39933,6 +39935,7 @@ msgstr "No puedes inscribirte en esta movilidad."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__staff_record_summary
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 msgid "Your documents"
 msgstr "Tus documentos"
 
@@ -63990,6 +63993,7 @@ msgstr "Solo puede aplazarla quien tiene la tarea o el equipo Erasmus+."
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Open it"
 msgstr "Abrir"
 
@@ -64189,6 +64193,7 @@ msgstr "Tarea «%s» recuperada."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Until"
 msgstr "Hasta el"
 
@@ -64212,6 +64217,7 @@ msgstr "Te toca"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 msgid "Carry on"
 msgstr "Continuar"
 
@@ -65014,11 +65020,13 @@ msgstr ""
 "coordinación."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #. odoo-python
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
+#: code:addons/ems/static/src/xml/backend/erasmus_projects.xml:0
 msgid "Add an expense"
 msgstr "Añadir un gasto"
 
@@ -68187,6 +68195,7 @@ msgstr "Becas pagadas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__account_amount
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form_economy
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+#: code:addons/ems/models/erasmus/project_board.py:0
 msgid "In the account"
 msgstr "En cuenta"
 
@@ -68416,6 +68425,7 @@ msgstr "Este pago es más de lo que queda de la parte del socio. Lo puedes guard
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__card_group__active
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__card_group__active
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__card_group__active
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_search
 msgid "Under way"
 msgstr "En marcha"
 
@@ -69762,8 +69772,10 @@ msgid "Nothing pending. %s waiting for others."
 msgstr "Nada pendiente. %s esperando a otras personas."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/project_board.py:0
 msgid "Nothing pending"
 msgstr "Nada pendiente"
 
@@ -71769,3 +71781,118 @@ msgstr "Documentos obligatorios de la etapa actual que todavía no están comple
 #: code:addons/ems/models/erasmus/group_path.py:0
 msgid "The students, once the selection is approved"
 msgstr "El alumnado, cuando se apruebe la selección"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "%(amount)s of %(project)s"
+msgstr "%(amount)s del %(project)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "%s of support left"
+msgstr "Quedan %s de apoyo"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_projects.js:0
+msgid "Closed projects"
+msgstr "Proyectos cerrados"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "In the account: %s"
+msgstr "En la cuenta: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "It is not money for grants."
+msgstr "No es dinero de becas."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_money_html
+msgid "Money on its card"
+msgstr "Dinero en la tarjeta"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_projects.js:0
+msgid "New project"
+msgstr "Proyecto nuevo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "No mobilities yet"
+msgstr "Todavía sin movilidades"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_projects.xml:0
+msgid "Organisational support to spend"
+msgstr "Apoyo organizativo por gastar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_step
+msgid "What comes now on its card"
+msgstr "Qué toca ahora, en la tarjeta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_turn
+msgid "Whose turn on its card"
+msgstr "A quién le toca, en la tarjeta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_turn_text
+msgid "Whose turn, in words"
+msgstr "A quién le toca, en palabras"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "for grants"
+msgstr "para becas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/project_board.py:0
+msgid "support left"
+msgstr "apoyo que queda"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__staff_rail_html
+msgid "My mobility's path"
+msgstr "Camino de mi movilidad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "Change the activity"
+msgstr "Cambiar la actividad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "Tick yours as you do them"
+msgstr "Marca los tuyos a medida que los haces"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "Your answers, week by week"
+msgstr "Tus respuestas, semana a semana"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "<span invisible=\"proposal_host\">Not sent yet</span>"
+msgstr "<span invisible=\"proposal_host\">Todavía no la has enviado</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "<span class=\"o_ems_fold_title\">If you cannot go</span>"
+msgstr "<span class=\"o_ems_fold_title\">Si no puedes ir</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+msgid "Signed on"
+msgstr "Firmada el"

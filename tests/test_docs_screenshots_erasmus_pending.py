@@ -147,10 +147,9 @@ class TestDocsScreenshotsErasmusPending(DocsScreenshotMixin, HttpCase):
                       wait_for='.o_ems_ep_now .o_ems_ep_process_title', viewport_width=900, padding=0)
 
     def test_capture_cards(self):
-        card = '.o_ems_erasmus_cards .o_kanban_record .o_ems_bar'
         self._only(self.call | self.staff_call | self.old_call)
         self._capture('/odoo/action-ems.action_erasmus_call', '.o_kanban_renderer', 'convocatories-targetes.png',
                       login=self.TECHNICIAN, wait_for='.o_ems_erasmus_calls .o_ems_ep_segments', padding=0, max_height=420)
         self._only(self.projects)
         self._capture('/odoo/action-ems.action_erasmus_project', '.o_kanban_renderer', 'projectes-targetes.png',
-                      login=self.TECHNICIAN, wait_for=card, padding=0, max_height=420)
+                      login=self.TECHNICIAN, wait_for='.o_ems_erasmus_projects .o_ems_project_now', padding=0, max_height=420)

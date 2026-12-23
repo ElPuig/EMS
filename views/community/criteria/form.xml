@@ -19,20 +19,6 @@
                         </group>
                         
                         <notebook>      
-                            <!-- # Recursive criteria should be allowed? I guess it's better to avoid extra complexities...                      -->
-                            <!-- <page string="Composite">
-                                <field name="criteria_ids" widget="one2many" context="{'default_criteria_id': id}">
-                                    <list editable="bottom" default_order="acronym asc, name asc">
-                                        <field name="acronym"/>
-                                        <field name="name"/>                                               
-                                        <button class="oe_stat_button" title="Edit Criteria" icon="fa-pencil-square-o" name="open_form" type="object" /> -->
-
-                                        <!-- Needed but hidden for filtering purposes -->
-                                        <!-- <field name="criteria_id" column_invisible="True"/>                                                                                
-                                    </list>
-                                </field>
-                            </page>
-                             -->
                             <page string="Notes">
                                 <field name="notes" placeholder="Write down here your notes..."/>
                             </page>

@@ -468,3 +468,4 @@ from . import test_erasmus_step_manuals
 from . import test_portal_selected_student
 from . import test_erasmus_emails_lists
 from . import test_navbar_current_tour
+from . import test_teacher_roles_fold_tour

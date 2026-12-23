@@ -7,3 +7,7 @@
 ## Top menu (where you are):
 
 - The top menu marks the section and the menu entry of the current screen when the custom style sheet is on.
+
+## Teacher cards:
+
+- With the custom style sheet on, teacher cards show a fixed-size photo, the tutorship highlighted and only the first role, with a button to unfold the rest.

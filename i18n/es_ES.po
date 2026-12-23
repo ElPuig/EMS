@@ -11082,8 +11082,8 @@ msgstr "Nombres de tutores"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_kanban
-msgid "Tutorship:"
-msgstr "Tutoría:"
+msgid "<span class=\"o_ems_kanban_label\">Tutorship:</span>"
+msgstr "<span class=\"o_ems_kanban_label\">Tutoría:</span>"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_employee__tutorship_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__tutorship_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__tutorship_ids model_terms:ir.ui.view,arch_db:ems.view_employee_form
@@ -69239,3 +69239,9 @@ msgstr "Estilo personalizado"
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_css model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_css
 msgid "Style sheet (CSS)"
 msgstr "Hoja de estilo (CSS)"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/hex_color_tags_list.xml:0
+msgid "Show or hide all roles"
+msgstr "Mostrar u ocultar todos los cargos"

@@ -415,11 +415,22 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record:has(.o_field_background_image) main > div:first-child .float-end { flex: 0 0 auto; margin-left: auto; }
 .o_kanban_record:has(.o_field_background_image) main .text-primary { color: #970A2C !important; }
 .o_kanban_record:has(.o_field_background_image) .o_text_overflow { color: #4A4A48; font-size: 12px; }
-/* Etiquetas de cargos */
-.o_kanban_record:has(.o_field_background_image) [name="role_ids"] { margin-top: auto; }
-.o_kanban_record:has(.o_field_background_image) .hr_tags .o_tag:first-child { margin-top: 4px; }
-.o_kanban_record:has(.o_field_background_image) .hr_tags .o_tag { background: #970A2C !important; color: #fff !important; border: 1px solid #970A2C !important; border-radius: 5px !important; padding: 4px 8px !important; font-size: 11px; font-weight: 600; }
-.o_kanban_record:has(.o_field_background_image) .hr_tags .o_tag_badge_text { color: #fff !important; }
+/* Etiquetas de cargos: tras los datos de contacto, fondo suave */
+.o_kanban_record:has(.o_field_background_image) [name="role_ids"] { gap: 4px; margin-top: 6px; }
+.o_kanban_record:has(.o_field_background_image) .hr_tags .o_tag { margin: 0 !important; background: #F7E9EC !important; color: #970A2C !important; border: 1px solid #F7E9EC !important; border-radius: 5px !important; padding: 4px 8px !important; font-size: 11px; font-weight: 600; }
+.o_kanban_record:has(.o_field_background_image) .hr_tags .o_tag_badge_text { color: #970A2C !important; }
+/* Con varios cargos se ve el primero y un botón que despliega el resto */
+.o_kanban_record:has(.o_field_background_image) .o_ems_roles_toggle { display: inline-flex !important; align-items: center; background: #fff; color: #970A2C; border: 1px solid #D9B3BC; border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.o_kanban_record:has(.o_field_background_image) .o_ems_roles_toggle:hover, .o_kanban_record:has(.o_field_background_image) .o_ems_roles_toggle:focus-visible { background: #F7E9EC; border-color: #970A2C; }
+.o_kanban_record:has(.o_field_background_image) [name="role_ids"]:has(.o_ems_roles_toggle[aria-expanded="false"]) .o_tag ~ .o_tag { display: none !important; }
+/* Tutoría */
+.o_kanban_record:has(.o_field_background_image) .o_ems_kanban_tutorship { font-size: 12px; color: #4A4A48; }
+.o_kanban_record:has(.o_field_background_image) .o_ems_kanban_tutorship .o_ems_kanban_label { color: #970A2C; font-weight: 600; }
+/* La foto no se estira y desplegar una tarjeta no agranda las de su fila */
+.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) { align-self: flex-start; min-height: 224px; }
+.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) .o_kanban_aside_full { flex: 0 0 91px !important; width: 91px !important; align-self: flex-start; }
+.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) .o_field_background_image { width: 91px !important; height: 142px !important; }
+.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) main { padding-bottom: 28px !important; }
 /* Pie y miniavatar */
 .o_kanban_record:has(.o_field_background_image) footer { position: absolute; bottom: 0; right: 0; margin: 0 !important; }
 .o_kanban_record:has(.o_field_background_image) footer > .d-flex { justify-content: flex-end; align-items: flex-end; }

@@ -215,14 +215,16 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 
 /* Tutor: una línea más de la tarjeta */
 .o_kanban_record main > span.o_ems_kanban_tutor { margin: 0; white-space: normal; padding-right: 26px; }
-.o_kanban_record main > span.o_ems_kanban_tutor .ems-kanban-label > span > span { font-style: normal; font-weight: 400; }
+.o_kanban_record main > span.o_ems_kanban_tutor .ems-kanban-label { color: #970A2C; font-weight: 600; }
+.o_kanban_record main > span.o_ems_kanban_tutor .ems-kanban-label > span > span { color: #586475; font-style: normal; font-weight: 400; }
 
 /* Grupo: franja al pie de la foto */
 .o_kanban_record:not(.o_kanban_ghost):has(span.o_ems_kanban_group) main { position: static; }
 .o_kanban_record:has(span.o_ems_kanban_group) footer { bottom: 8px; right: 10px; }
 .o_kanban_record main > span.o_ems_kanban_group { position: absolute; left: 6px; top: 127px; width: 91px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 11px; line-height: 22px; background: #970A2C; color: #fff; border-radius: 0 0 7px 7px; }
-.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label { overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
-.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span { color: #fff; }
+/* Solo el código del grupo, sin la etiqueta "Grup:" (el propio código ya lo dice) */
+.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label { font-size: 0; line-height: 0; padding: 0 4px; }
+.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span { display: block; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 12px; line-height: 22px; letter-spacing: .4px; }
 .o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span > span { font-style: normal; font-weight: 700; }
 
 /* Actividades */

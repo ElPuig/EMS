@@ -31,7 +31,7 @@ div.ems-kanban-label > span {
     font-style: italic;
 }
 
-td.o_radio_cell:has(div.o_field_radio.align-middle){
+td.o_data_cell:has(div.o_field_radio.align-middle){
     vertical-align: middle;
 }
 

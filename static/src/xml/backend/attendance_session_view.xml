@@ -198,7 +198,6 @@
                                             <!-- The title also goes on the cell: some browsers don't show a disabled button's own. -->
                                             <td class="ems-av-td-status" t-att-title="s.selectable or canSwitch ? false : s.lockedTitle">
                                                 <button class="ems-av-status-btn"
-                                                        t-att-data-status="s.styleKey"
                                                         t-attf-style="--ems-status-color: {{ s.color }}"
                                                         t-att-class="{
                                                             'ems-av-status-btn--active': line.status_id === s.key,

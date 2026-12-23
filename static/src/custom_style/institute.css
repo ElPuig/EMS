@@ -1261,12 +1261,7 @@ body.o_web_client .o_action_manager .alert-danger:not(:has(> .fa, > :first-child
 body.o_web_client .o_action_manager .ems-av-root .ems-av-header .ems-av-delete-btn { background: #fff !important; color: #C62828 !important; border: 1px solid #E2A5A5 !important; margin-left: auto; order: 9; }
 body.o_web_client .o_action_manager .ems-av-root .ems-av-header .ems-av-delete-btn * { color: #C62828 !important; }
 /* El color va con el estado, no con su columna. Uno creado desde los ajustes usa su propio color */
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active { background: color-mix(in srgb, var(--ems-status-color, #7a8390) 80%, #000); border-color: color-mix(in srgb, var(--ems-status-color, #7a8390) 65%, #000); color: #fff; }
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="attended"] { background: #5f8a6f; border-color: #477457; }
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="delayed"] { background: #c39a45; border-color: #ad8736; }
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="delayed_severe"] { background: #c97a5b; border-color: #b76a4c; }
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="miss"] { background: #bb6773; border-color: #a95561; }
-body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="justified"] { background: #7a8390; border-color: #626c79; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active { background: color-mix(in srgb, var(--ems-status-color, #7a8390) 72%, #6b6b6b); border-color: color-mix(in srgb, var(--ems-status-color, #7a8390) 60%, #4a4a4a); color: #fff; }
 body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn:not(.ems-av-status-btn--active):not(:disabled) { border-color: #B9B3B5; color: #4A4A48; background: #fff; }
 body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--locked:not(.ems-av-status-btn--active) { border-style: dashed; }
 body.o_web_client .o_action_manager .ems-av-table .ems-av-line:hover { background: #F7F3F4; }
@@ -1306,13 +1301,13 @@ body.o_web_client .o_action_manager .ems-av-table .ems-av-td-student .ems-av-nam
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="image_1920"] { width: 64px !important; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_data_cell[name="image_1920"] { width: 64px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_data_cell[name="image_1920"] img { width: 44px !important; height: 44px !important; min-width: 0 !important; border-radius: 50%; object-fit: cover; }
-/* Las seis (o más) opciones como etiquetas; la marcada, en granate. Si no caben, pasan a otra línea. */
+/* Las seis (o más) opciones como etiquetas; la marcada, con el color del estado. Si no caben, pasan a otra línea. */
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="status_id"] { width: 640px !important; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_horizontal { flex-wrap: wrap; gap: 4px; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_item { margin: 0 !important; padding: 0 !important; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_input { display: none; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_form_label { display: inline-block; margin: 0; padding: 2px 10px; border: 1px solid #ddd6d8; border-radius: 999px; font-size: 12px; color: #6f676a; opacity: 1 !important; white-space: nowrap; }
-body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_input:checked + .o_form_label { background: #970A2C; border-color: #970A2C; color: #fff; font-weight: 600; }
+body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] .o_field_radio .o_radio_input:checked + .o_form_label { background: color-mix(in srgb, var(--ems-status-color, #970A2C) 72%, #6b6b6b); border-color: color-mix(in srgb, var(--ems-status-color, #970A2C) 60%, #4a4a4a); color: #fff; font-weight: 600; }
 /* En el móvil la tabla se desplaza en horizontal: se ensancha la columna para no apilar un estado por línea. */
 @media (max-width: 760px) {
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="status_id"] { width: 270px !important; min-width: 270px !important; }

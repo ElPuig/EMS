@@ -69247,6 +69247,6 @@ msgid "Show or hide all roles"
 msgstr "Mostrar u ocultar todos los cargos"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_status__style_key
-msgid "Style key"
-msgstr "Clave de estilo"
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__status_color
+msgid "Status color"
+msgstr "Color del estado"

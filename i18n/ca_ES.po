@@ -69209,6 +69209,6 @@ msgid "Show or hide all roles"
 msgstr "Mostra o amaga tots els càrrecs"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_status__style_key
-msgid "Style key"
-msgstr "Clau d'estil"
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__status_color
+msgid "Status color"
+msgstr "Color de l'estat"

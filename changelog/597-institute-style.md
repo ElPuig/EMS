@@ -18,8 +18,8 @@
 
 ## Roll call:
 
-- With the custom style sheet on, the roll call keeps each status's color whatever statuses the centre has (one added from the settings shows its own color), is easier to read, shows every button of a student in one row on a phone and moves "Delete session" out of the way.
+- With the custom style sheet on, the roll call paints each status with the color set for it in the settings, slightly softened, is easier to read, shows every button of a student in one row on a phone and moves "Delete session" out of the way.
 
 ## Session form:
 
-- With the custom style sheet on, a past session shows small round photos and its statuses as labels in one row, so many more students fit on screen.
+- With the custom style sheet on, a past session shows small round photos and its statuses as labels in one row, the chosen one in that status's color, so many more students fit on screen.

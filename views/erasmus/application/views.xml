@@ -164,7 +164,7 @@
                         <field name="can_manage" invisible="1"/>
                         <field name="audience" invisible="1"/>
                         <field name="employee_id" invisible="1"/>
-                        <field name="scoring_frozen_date" invisible="1"/>
+                        <field name="scoring_frozen_date" invisible="1" options="{'show_time': False}"/>
                         <field name="scores_hidden" invisible="1"/>
                         <field name="score_complete" invisible="1"/>
                         <field name="rank" invisible="1"/>

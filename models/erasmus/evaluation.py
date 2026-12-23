@@ -90,6 +90,8 @@ class EmsErasmusEvaluation(models.AbstractModel):
     def action_submit(self):
         for evaluation in self:
             evaluation._ems_check_evaluator_can_change()
+            if evaluation.state == 'submitted':
+                raise UserError(_("The evaluation is already submitted."))
             if not evaluation.evaluator_id:
                 raise UserError(_("Assign who evaluates first."))
             missing = [evaluation._fields[name].string for name in self._ems_criteria if not evaluation[name]]

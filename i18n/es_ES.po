@@ -7796,6 +7796,7 @@ msgstr "Nota"
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_justification_form
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__description
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 msgid "Notes"
 msgstr "Notas"
 
@@ -9821,6 +9822,7 @@ msgid "Special behaviour"
 msgstr "Comportamiento especial"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_course__start
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_destination__date_start
@@ -10360,14 +10362,17 @@ msgid "Subject…"
 msgstr "Asunto…"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.portal_documentation
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Submit"
 msgstr "Enviar"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_submitted
 #: model_terms:ir.ui.view,arch_db:ems.portal_documentation
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__submitted
@@ -10392,6 +10397,7 @@ msgstr "Enviar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Submitted"
 msgstr "Enviado"
 
@@ -32691,6 +32697,7 @@ msgstr "Evaluador"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__notes
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__notes
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__notes
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 msgid "Evaluator's notes"
 msgstr "Notas del evaluador"
 
@@ -32935,8 +32942,10 @@ msgid "Score complete"
 msgstr "Puntuación completa"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/erasmus/evaluation.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
 msgid "Score every criterion first: %s"
 msgstr "Primero puntúa todos los criterios: %s"
 
@@ -38718,8 +38727,10 @@ msgid "Attendance: who was absent. Otherwise, who it is about."
 msgstr "Asistencia: quién ha faltado. Si no, de quién se trata."
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Back"
 msgstr "Volver"
 
@@ -48542,6 +48553,7 @@ msgid "Empty or 0: no data."
 msgstr "Vacío o 0: sin dato."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__submitted
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
@@ -48549,6 +48561,7 @@ msgstr "Vacío o 0: sin dato."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__submitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__submitted
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Submitted"
 msgstr "Enviada"
 
@@ -48791,8 +48804,10 @@ msgid "Amount entered"
 msgstr "Importe introducido"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_list
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Back"
 msgstr "Vuelta"
 
@@ -60428,6 +60443,7 @@ msgstr "Cambios pendientes…"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
 msgid "Saved"
 msgstr "Guardado"
 
@@ -60680,24 +60696,44 @@ msgid "Money management"
 msgstr "Gestión económica"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid "<strong>Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here?</strong>"
-msgstr "<strong>¿Por qué quieres hacer las prácticas en el extranjero? ¿Qué quieres aprender allí que no aprenderías aquí?</strong>"
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid ""
+"Why do you want to do your work placement abroad? What do you want to learn "
+"there that you would not learn here?"
+msgstr ""
+"¿Por qué quieres hacer las prácticas en el extranjero? ¿Qué quieres aprender"
+" allí que no aprenderías aquí?"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid "<strong>Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it?</strong>"
-msgstr "<strong>Imagina que compartes alojamiento y surgen problemas de convivencia: tu compañero es dejado, no colabora… ¿Cómo lo gestionarías?</strong>"
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid ""
+"Imagine you share accommodation and there are problems living together: your"
+" flatmate is sloppy, does not help... How would you handle it?"
+msgstr ""
+"Imagina que compartes alojamiento y surgen problemas de convivencia: tu "
+"compañero es dejado, no colabora… ¿Cómo lo gestionarías?"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid "<strong>Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it?</strong>"
-msgstr "<strong>Imagina que en la empresa no haces las tareas que tenías en mente, o haces tareas repetitivas y no te sientes a gusto. ¿Cómo lo gestionarías?</strong>"
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid ""
+"Imagine that at the company you do not do the tasks you had in mind, or you "
+"do repetitive ones and you do not feel comfortable. How would you handle it?"
+msgstr ""
+"Imagina que en la empresa no haces las tareas que tenías en mente, o haces "
+"tareas repetitivas y no te sientes a gusto. ¿Cómo lo gestionarías?"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
-msgid "<strong>How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need?</strong>"
-msgstr "<strong>¿Cómo te organizarás el viaje, el alojamiento y el dinero del mes? ¿Qué presupuesto calculas que necesitarás?</strong>"
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid ""
+"How will you organise the trip, the accommodation and the money for the "
+"month? What budget do you think you will need?"
+msgstr ""
+"¿Cómo te organizarás el viaje, el alojamiento y el dinero del mes? ¿Qué "
+"presupuesto calculas que necesitarás?"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
@@ -60720,8 +60756,10 @@ msgid "Deadline warning"
 msgstr "Aviso del plazo"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/erasmus/interview.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
 msgid "Set the interview date first: an interview is submitted once it has taken place."
 msgstr "Primero hay que poner la fecha de la entrevista: una entrevista se envía cuando ya se ha hecho."
 
@@ -61168,7 +61206,9 @@ msgid "This document was sent back to correct. Mark it as valid?"
 msgstr "Este documento se devolvió para corregirlo. ¿Quieres marcarlo como válido?"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Submitted"
 msgstr "Presentadas"
 
@@ -69755,6 +69795,7 @@ msgstr "Historial"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
 msgid "Messages, notes and changes"
 msgstr "Mensajes, notas y cambios"
 
@@ -70095,3 +70136,148 @@ msgstr "· Posición"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Application history"
 msgstr "Historial de la solicitud"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
+msgid "Submit the score"
+msgstr "Enviar la puntuación"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
+msgid "Pause"
+msgstr "Pausar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
+msgid "Not scored"
+msgstr "Sin puntuar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "A score is not saved yet"
+msgstr "Hay una puntuación sin guardar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid ""
+"EMS keeps trying while this window stays open. Leave this interview anyway?"
+msgstr ""
+"EMS lo sigue intentando mientras esta ventana siga abierta. ¿Salir "
+"igualmente de esta entrevista?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Leave"
+msgstr "Salir"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "General part: %s of 20"
+msgstr "Parte general: %s de 20"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "English part: %s of 15"
+msgstr "Parte en inglés: %s de 15"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "%s of 35"
+msgstr "%s de 35"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "All scored"
+msgstr "Todo puntuado"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "1 criterion left"
+msgstr "Falta 1 criterio"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "%s criteria left"
+msgstr "Faltan %s criterios"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Saving..."
+msgstr "Guardando..."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Not saved: no connection, trying again"
+msgstr "No guardado: sin conexión, se vuelve a intentar"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Not saved: %s"
+msgstr "No guardado: %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Time is up"
+msgstr "Se ha acabado el tiempo"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "Two minutes or less left"
+msgstr "Quedan dos minutos o menos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "A score is not saved: it cannot be submitted yet."
+msgstr "Hay una puntuación sin guardar: todavía no se puede enviar."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_interview.js:0
+msgid "The interview has not started yet: it can be submitted from then on."
+msgstr ""
+"La entrevista todavía no ha empezado: se podrá enviar a partir de entonces."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+msgid "The evaluation is already submitted."
+msgstr "La evaluación ya está enviada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "Interview details"
+msgstr "Datos de la entrevista"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "Call, evaluator and date"
+msgstr "Convocatoria, evaluador y fecha"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+msgid "Interview history"
+msgstr "Historial de la entrevista"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
+msgid "Start timer"
+msgstr "Iniciar"

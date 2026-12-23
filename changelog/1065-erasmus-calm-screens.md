@@ -18,6 +18,9 @@
 ## An Erasmus+ application says what comes now:
 - The application's form shows the applicant, one sentence with what comes now (with its button when there is one), and the documents with "Valid" and "Return it" on each line. Details, conduct, interview, scoring, results and history are folded.
 
+## The interview on one screen:
+- The seven criteria with large buttons, each score saved as it is tapped (retried if the connection fails), the question and level descriptors beside them, an optional 15-minute timer and a review before submitting. The history gets one message with the scores at submission instead of one per score.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

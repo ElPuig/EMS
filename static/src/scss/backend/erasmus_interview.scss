@@ -1,0 +1,158 @@
+// Issue #1065: the interview on one screen, for a computer and a tablet (from 1024x768 up).
+.o_ems_erasmus_path.o_ems_interview .o_form_sheet {
+    max-width: 1100px;
+    padding-top: 0;
+    margin-top: 0;
+}
+
+.o_ems_interview .o_ems_interview_widget {
+    display: block;
+    width: 100%;
+}
+
+.o_ems_interview_scoring {
+    @include ems-ep-call-parts;
+    color: $ems-ep-ink;
+
+    button {
+        cursor: pointer;
+
+        &:disabled { cursor: default; }
+    }
+
+    .o_ems_interview_head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+
+        h1 { margin: 0; font-weight: 700; }
+    }
+
+    .o_ems_interview_who { flex: 1 1 220px; }
+
+    .o_ems_interview_context { color: $ems-ep-muted; }
+
+    .o_ems_interview_submit {
+        @include ems-ep-button;
+        min-height: 48px;
+    }
+
+    .o_ems_interview_bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin: 4px 0 8px;
+
+        strong { color: $ems-ep-blue; }
+    }
+
+    .o_ems_interview_overall strong { font-size: 1.4rem; }
+    .o_ems_interview_left { color: $ems-ep-muted; margin-left: 6px; }
+    .o_ems_interview_save { flex: 1 1 auto; color: $ems-ep-muted; }
+    .o_ems_save_offline, .o_ems_save_refused { color: $ems-ep-late; font-weight: 700; }
+
+    .o_ems_interview_timer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        button {
+            @include ems-ep-button-outlined;
+            min-height: 44px;
+            padding: 6px 16px;
+        }
+    }
+
+    .o_ems_interview_clock { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .o_ems_timer_notice { color: $ems-ep-late !important; }
+
+    .o_ems_interview_columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 16px;
+
+        @media (max-width: 767px) { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .o_ems_interview_card {
+        @include ems-ep-card;
+        padding: 8px 16px;
+
+        h2 { font-size: 1.1rem; font-weight: 700; margin: 4px 0 4px; }
+    }
+
+    .o_ems_criterion {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 2px 8px;
+        border-top: 1px solid $ems-ep-line;
+        border-radius: 8px;
+
+        &.o_ems_criterion_current { background: $ems-ep-surface; }
+    }
+
+    .o_ems_criterion_name {
+        flex: 1 1 150px;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: $ems-ep-ink;
+        font-weight: 600;
+        text-align: left;
+
+        small { display: block; color: $ems-ep-muted; font-weight: 400; }
+    }
+
+    .o_ems_scores { display: flex; gap: 8px; }
+
+    .o_ems_score {
+        width: 56px;
+        height: 46px;
+        border: 1px solid $ems-ep-line;
+        border-radius: 10px;
+        background: #fff;
+        color: $ems-ep-ink;
+        font-size: 1.15rem;
+
+        &.o_ems_score_on {
+            background: $ems-ep-blue;
+            border-color: $ems-ep-blue;
+            color: #fff;
+            font-weight: 700;
+        }
+    }
+
+    .o_ems_interview_help {
+        position: sticky;
+        top: 0;
+    }
+
+    .o_ems_interview_question {
+        font-size: 1.15rem;
+        font-weight: 600;
+
+        &:is(ol) { padding-left: 1.2rem; font-size: 1.05rem; }
+    }
+
+    .o_ems_interview_levels {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li { border-top: 1px solid $ems-ep-line; padding: 8px 0; color: $ems-ep-muted; }
+    }
+}
+
+.o_ems_interview_review {
+    dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; }
+    dt { font-weight: 400; }
+    dd { margin: 0; font-weight: 700; text-align: right; }
+
+    .o_ems_review_warning { color: $ems-ep-late; font-weight: 700; }
+}

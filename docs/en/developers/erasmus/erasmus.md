@@ -796,6 +796,37 @@ state as a label) and their secondary columns in Odoo's own column picker.
 The next or previous application of the tab is the form's native pager. No new stored field, permission
 or action. Opening the form takes 2 more queries than without the new fields (25 to 27, one application).
 
+## The interview's screen (issue #1065)
+
+One screen for a computer and a tablet: the header with the student, level and room and the one
+filled button *Submit the score*; the seven criteria with large buttons on the left, in their two
+parts; the question(s) and level descriptors of the criterion in use on the right; notes, details
+and history folded below. Rows are compact so that all seven fit at 1024x768.
+
+```mermaid
+flowchart LR
+    tap[Tap a score] --> queue[Queue: latest value per criterion]
+    queue --> write[write, one at a time]
+    write -->|ok| saved[Saved]
+    write -->|no connection| retry[Kept on screen, retried every 3 s]
+    write -->|refused| back[Back to the server's value, with the reason]
+    saved --> review[Review dialog] --> submit[action_submit_next]
+```
+
+- **Why a widget** (`static/src/js/backend/erasmus_interview.js`, view widget
+  `ems_erasmus_interview_scoring`): a native radio field is only saved with the whole form, says
+  nothing about it, and Odoo has no side panel that follows the field in use. It writes through the
+  ordinary `write` with the user's own rights; the level descriptors are the fields' help. The
+  fixed questions (issue #970) live only there.
+- Scores not yet on the server are held in memory per interview (never in the browser's storage),
+  go on retrying after leaving the screen, warn before leaving (breadcrumb and window) and block
+  submitting. Notes are saved by the form's own save.
+- The 15-minute timer only informs: nothing is stored.
+- **History:** an evaluator's own interview never submitted posts no tracking message per score;
+  submitting it posts one, the state's tracking with the seven scores as text. A change by anyone
+  else, or after a reopening, is tracked field by field as before (`EmsErasmusInterview.write`).
+- `action_submit` also refuses an evaluation already submitted (plan ratings too).
+
 ## Portal (`controllers/portal_erasmus.py`)
 
 The call's *Information for applicants* (`description`, shown above the form) and the group

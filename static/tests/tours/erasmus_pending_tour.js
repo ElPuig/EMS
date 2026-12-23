@@ -178,8 +178,8 @@ registry.category("web_tour.tours").add("ems_erasmus_pending_scores", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='motivation']",
-            content: "Its form, to score it",
+            trigger: ".o_form_view .o_ems_interview_scoring .o_ems_criterion[data-criterion='motivation']",
+            content: "Its screen, to score it",
         },
     ],
 });

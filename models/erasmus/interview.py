@@ -71,6 +71,32 @@ class EmsErasmusInterview(models.Model):
             interview.general_score = sum(int(interview[name] or 0) for name in GENERAL_CRITERIA)
             interview.english_score = sum(int(interview[name] or 0) for name in ENGLISH_CRITERIA)
 
+    def write(self, vals):
+        """Issue #1065: the scores are saved one by one as they are tapped, so an evaluator's own
+        interview never submitted posts no history message per tap: its submission posts one with
+        the seven scores. Anyone else's change, and one after a reopening, is tracked as ever."""
+        quiet = self.browse()
+        if set(vals) <= set(self._ems_criteria) | {'notes'}:
+            quiet = self.filtered(lambda interview: interview.state == 'draft' and not interview.submit_date
+                                  and interview.evaluator_id == self.env.user)
+        result = True
+        if quiet:
+            result = super(EmsErasmusInterview, quiet.with_context(mail_notrack=True)).write(vals)
+        if self - quiet:
+            result = super(EmsErasmusInterview, self - quiet).write(vals)
+        return result
+
+    def action_submit(self):
+        first = self.filtered(lambda interview: not interview.submit_date)
+        scores = {interview: self.env['ems.base'].build_html_list([
+            f"{interview._fields[name].get_description(self.env)['string']}: {interview[name]}"
+            for name in self._ems_criteria]) for interview in first if all(
+                interview[name] for name in self._ems_criteria)}
+        for interview, body in scores.items():
+            # The text of the tracking message of the state: one message, not two.
+            interview._track_set_log_message(body)
+        return super().action_submit()
+
     def _compute_display_name(self):
         for interview in self:
             interview.display_name = f"{interview.partner_id.name} - {interview.evaluator_id.name}"

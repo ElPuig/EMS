@@ -43,6 +43,9 @@
 ## A teacher's application says what comes now:
 - The application shows its path, one sentence with what comes now and its buttons in view: continue, change, submit the corrections, accept or renounce the place (with the same questions as before), claim, or open the mobility. Documents, result, what was sent and what comes after the place are folded. There is no "Actions" menu.
 
+## Erasmus+ "Mobilities" on one screen:
+- One entry instead of two: the students by the month they leave, those with no dates yet, the staff and the groups, each folded in one line that says how many there are and how many wait for you. The full list with its columns is still one click away.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

@@ -968,7 +968,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 |---|---|---|
 | *Home* | An entry of its own, the first (`action_erasmus_pending`, see [Inici](#inici-issues-1001-and-1056)) | Everyone with the app |
 | *Calls* | An entry of its own (`action_erasmus_call`): each call's applications, ranking, resolutions, claims and offers are its smart buttons | Team, Head of Studies / Director |
-| *Mobilities* | Individual mobilities, Group mobilities | Team, Head of Studies / Director |
+| *Mobilities* | one screen: students by month, staff, groups (issue #1065) | Team, Head of Studies / Director |
 | *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |
 | *Payments* | Grant payments, Services paid by the centre, Project expenses: every project's, the ones the Secretary pays | Secretary |
 | *Quality* | An entry of its own (`action_erasmus_quality_panel_open`, see [Quality](quality.md)): the surveys, the low scores and the diffusion actions open from its screen | Team |
@@ -1980,6 +1980,14 @@ wizard, never on its own.
   published list and its PDF never show it, as the call's rules ask (no names; each applicant reads their own
   reason in the result email and on the portal).
 
+### Mobilities, one screen (issue #1065)
+
+*Mobilities* is one menu entry for the individual and the group ones. `ems.erasmus.mobility.ems_board(domain)` (`models/erasmus/mobility_board.py`) gives its lines, folded on the screen: the students by the month they leave (`date_start`, so a mobility that gets its dates moves to its month by itself), *No dates yet*, *Staff* and *Groups* (`ems.erasmus.group.mobility`, only with no search, which is about people). Each line says how many there are and what is going on (the reader's turn, late, waiting for the Direction, or up to date); each row, who, where and what comes now, with whom it waits for. The closed ones are only counted, with a link to the native list. It is read with the reader's rights and only by `PATH_READERS`; the path of all of them is one `_ems_current_steps()` call, never one per row (tested).
+
+- The view is the kanban with `js_class="ems_erasmus_mobilities"` (`erasmus_mobilities.js`), so the search, the switch to the list and the form's pager stay native; its lines replace the cards. A native kanban cannot group by a month, an audience and a second model at once. What was unfolded is kept when coming back from a record.
+- Opened from a call or a host entity, the action brings a domain: the same lines, without the groups.
+- Cost, 40 mobilities, cold: 25 queries and 219 ms, against 27 and 358 ms for the cards it replaces.
+
 ### The mobility's path (issue #1002)
 
 The team's form of an individual mobility (`view_erasmus_mobility_form`, `models/erasmus/mobility_path.py`) has the V13 prototype's shape, the same for every mobility: a blue banner (`path_eyebrow`: the level's acronym, "Minor", or "Staff"; the participant; `path_subtitle`: place and dates, or "Destination pending"), the path's six blocks in a row (`steps_rail_html`), the "Ara toca" card with the current step, who has it and its one button, the step's work open under it (only the fields that step needs), and folded below it the record (the former tabs), the summary and every step (`steps_html`). The Actions dropdown keeps every action ("More actions").
@@ -2143,7 +2151,7 @@ mobility (`prepared_attachment_ids`).
 
 A teacher reads their own staff mobility and its steps (`ems.erasmus.mobility.task`: read ACL for `group_teacher` plus `rule_erasmus_mobility_task_staff_own`, with `_staff_all` so the team's and the Head of Studies' rules are not narrowed). They tick or untick a step with `action_staff_done`/`action_staff_undo` (sudo after `staff_can_tick`/`staff_can_untick`): a step before leaving only on an open mobility; a step on return only once the stay has started (`phase` in `RETURN_TICK_PHASES`: stay and return, never once closed; P17, adriamt 2026-11-13: the news item is often written on the last day); and untick only what they ticked themselves (issue #787, 8.8). The team ticks any step at any time.
 
-Menu *Erasmus+ > Mobilities > Individual mobilities* (team, Head of Studies, Director), with a *Proposal to validate*
+Menu *Erasmus+ > Mobilities* (team, Head of Studies, Director), with a *Proposal to validate*
 filter.
 
 ## Grants, provision of services and host entities (phase 6, #697)

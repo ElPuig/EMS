@@ -5463,8 +5463,19 @@ msgstr "Grup:"
 
 #. module: ems
 #. odoo-python
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__group_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__group_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__group_ids model:ir.model.fields,field_description:ems.field_ems_notice__group_ids model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard_subject_line__group_ids model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__group_ids model:ir.ui.menu,name:ems.menu_groups
-#: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__group_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_template__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_notice__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard_subject_line__group_ids
+#: model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__group_ids
+#: model:ir.ui.menu,name:ems.menu_groups
+#: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__group_ids
+#: model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification_wizard__group_ids
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_justification_wizard__mode__groups
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
@@ -5474,6 +5485,7 @@ msgstr "Grup:"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_scope_mixin__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__group_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__group_ids
+#: code:addons/ems/models/erasmus/mobility_board.py:0
 msgid "Groups"
 msgstr "Grups"
 
@@ -34164,6 +34176,7 @@ msgstr "La veu la comissió"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 #: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/models/erasmus/mobility_board.py:0
 msgid "Staff"
 msgstr "Personal"
 
@@ -34835,6 +34848,7 @@ msgstr "Tutor legal"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 #: model:ir.actions.act_window,name:ems.action_erasmus_mobility
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__mobility_ids
@@ -34850,6 +34864,7 @@ msgstr "Tutor legal"
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 #: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_mobilities.js:0
 msgid "Mobilities"
 msgstr "Mobilitats"
 
@@ -64331,6 +64346,7 @@ msgstr "Sortida"
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/mobility_board.py:0
 msgid "Destination pending"
 msgstr "Destinació pendent"
 
@@ -65306,10 +65322,12 @@ msgid "My documents"
 msgstr "Els meus documents"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.actions.act_window,name:ems.action_erasmus_group_new
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_new_wizard_form
+#: code:addons/ems/static/src/js/backend/erasmus_mobilities.js:0
 msgid "New group"
 msgstr "Grup nou"
 
@@ -68845,7 +68863,9 @@ msgstr "%(step)s: %(count)s"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_mobilities.js:0
 msgid "%s mobilities"
 msgstr "%s mobilitats"
 
@@ -68863,7 +68883,9 @@ msgstr "Et toquen %s coses. Comença per aquesta."
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/erasmus/pending.py:0
+#: code:addons/ems/static/src/js/backend/erasmus_mobilities.js:0
 msgid "1 mobility"
 msgstr "1 mobilitat"
 
@@ -68900,12 +68922,14 @@ msgstr "Totes les entrevistes tenen data: cada avaluador puntua les seves abans 
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__card_group__finished
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__card_group__finished
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__card_group__finished
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__card_group__finished
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_steps_mixin__card_group__finished
+#: code:addons/ems/static/src/xml/backend/erasmus_mobilities.xml:0
 msgid "Finished"
 msgstr "Acabades"
 
@@ -69668,14 +69692,18 @@ msgid "%s need something from you."
 msgstr "%s necessiten alguna cosa teva."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/mobility_board.py:0
 msgid "1 is late."
 msgstr "1 va tard."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: code:addons/ems/models/erasmus/mobility_board.py:0
 msgid "%s are late."
 msgstr "%s van tard."
 
@@ -71481,3 +71509,143 @@ msgstr "Què toca ara per a mi"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__staff_now_text
 msgid "What comes now for me, explained"
 msgstr "Què toca ara per a mi, explicat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%(step)s · %(who)s"
+msgstr "%(step)s · %(who)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s are your turn."
+msgstr "%s et toquen a tu."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s groups."
+msgstr "%s grups."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s people."
+msgstr "%s persones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s students."
+msgstr "%s alumnes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s wait for the Direction."
+msgstr "%s esperen la Direcció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "%s · late"
+msgstr "%s · va tard"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "1 group."
+msgstr "1 grup."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "1 is your turn."
+msgstr "1 et toca a tu."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "1 person."
+msgstr "1 persona."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "1 student."
+msgstr "1 alumne."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "1 waits for the Direction."
+msgstr "1 espera la Direcció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "All up to date."
+msgstr "Tot al dia."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "Choosing their destination."
+msgstr "Estan triant la destinació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "Departure: %s"
+msgstr "Sortida: %s"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_mobilities.js:0
+msgid "Finished mobilities"
+msgstr "Mobilitats acabades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "No dates yet"
+msgstr "Encara sense dates"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "None under way"
+msgstr "Cap en marxa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_board.py:0
+msgid "Only the Erasmus+ team and the Direction see the mobilities' paths."
+msgstr "Només l'equip Erasmus+ i la Direcció veuen el camí de les mobilitats."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_mobilities.xml:0
+msgid "See every group"
+msgstr "Veure tots els grups"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/erasmus_mobilities.xml:0
+msgid "See the list"
+msgstr "Veure la llista"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+msgid ""
+"<span class=\"o_ems_ep_call_icon\" title=\"Students\" invisible=\"audience == 'staff'\"/>\n"
+"                                    <span class=\"o_ems_ep_call_icon o_ems_ep_call_icon_staff\" title=\"Staff\" invisible=\"audience != 'staff'\"/>"
+msgstr ""
+"<span class=\"o_ems_ep_call_icon\" title=\"Alumnat\" invisible=\"audience == 'staff'\"/>\n"
+"                                    <span class=\"o_ems_ep_call_icon o_ems_ep_call_icon_staff\" title=\"Personal\" invisible=\"audience != 'staff'\"/>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
+msgid "<span class=\"o_ems_turn o_ems_turn_waiting\" invisible=\"state != 'draft'\">Draft</span>"
+msgstr "<span class=\"o_ems_turn o_ems_turn_waiting\" invisible=\"state != 'draft'\">Esborrany</span>"

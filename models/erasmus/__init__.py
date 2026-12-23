@@ -40,6 +40,7 @@ from . import group_wizard
 # What a change on the path comes from, after every model it extends.
 from . import step_sources
 from . import application_board
+from . import mobility_board
 from . import ranking_board
 # After group_mobility, which gives the resolutions their second owner.
 from . import resolution_board

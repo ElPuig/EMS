@@ -2,7 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
-import { openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
+import { openMobility, openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #687 - Erasmus+ mobility preparation. Every tour runs against records seeded by
@@ -61,11 +61,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_team", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
-        {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Test Student')",
-            content: "Open the mobility",
-            run: "click",
-        },
+        ...openMobility("Erasmus Test Student"),
         openRecord(),
         {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row button[name='action_mark_valid']",
@@ -121,11 +117,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_director", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
-        {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
-            content: "Open the staff mobility",
-            run: "click",
-        },
+        ...openMobility("Erasmus Staff 1"),
         openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='proposal']",
@@ -192,6 +184,79 @@ registry.category("web_tour.tours").add("ems_erasmus_history_teacher", {
         {
             trigger: ".o_form_view .o_field_widget[name='erasmus_history_ids'] .o_data_row td[name='name']:contains('Test Erasmus Call')",
             content: "The accepted Erasmus+ place is in the student's history",
+        },
+    ],
+});
+
+// "Mobilities", one screen (issue #1065): the month, the groups and back, with what was unfolded.
+registry.category("web_tour.tours").add("ems_erasmus_mobility_board", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_mobility",
+    steps: () => [
+        {
+            trigger: ".o_ems_erasmus_mobilities .o_ems_app_admit",
+            content: "A new group from here",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_form_view .o_field_widget[name='name']",
+            content: "Its dialog",
+        },
+        {
+            trigger: ".modal-header .btn-close",
+            content: "Not now",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_mob_fold[data-section='month-2090-06']:not([open]) > summary",
+            content: "The month they leave, folded",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_mob_fold[data-section='month-2090-06'] .o_ems_mob_row:contains('Erasmus Test Student')",
+            content: "Its student",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_ems_rail",
+            content: "The mobility",
+        },
+        {
+            trigger: ".o_breadcrumb .o_back_button",
+            content: "Back",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_mob_fold[data-section='month-2090-06'][open] .o_ems_mob_row",
+            content: "What was unfolded still is",
+        },
+        {
+            trigger: ".o_ems_mob_fold[data-section='groups'] > summary",
+            content: "The groups",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_mob_fold[data-section='groups'] .o_ems_mob_row:contains('Test SMX2 morning')",
+            content: "Open the group",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_ems_rail",
+            content: "The group's form",
+        },
+        {
+            trigger: ".o_breadcrumb .o_back_button",
+            content: "Back",
+            run: "click",
+        },
+        {
+            trigger: ".o_control_panel .o_switch_view.o_list",
+            content: "The list with its columns is one click away",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('Erasmus Test Student')",
+            content: "The list",
         },
     ],
 });

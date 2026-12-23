@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- "Mobilities" (static/src/js/backend/erasmus_mobilities.js), issue #1065. With nothing at all, the
+         kanban's own renderer says so with the action's help. -->
+    <t t-name="ems.ErasmusMobilitiesView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="attributes">
+            <attribute name="t-if">!model.emsBoard or !model.emsBoard.sections.length and !model.emsBoard.finished</attribute>
+        </xpath>
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <t t-if="model.emsBoard">
+                <EmsErasmusMobilitiesHeader board="model.emsBoard"/>
+                <EmsErasmusMobilitiesBoard t-if="model.emsBoard.sections.length or model.emsBoard.finished"
+                                           board="model.emsBoard" open="emsOpen" openMobility.bind="emsOpenMobility"
+                                           seeFinished.bind="emsSeeFinished"/>
+            </t>
+        </xpath>
+    </t>
+
+    <t t-name="ems.ErasmusMobilitiesBoard">
+        <div class="o_ems_mob_board">
+            <details t-foreach="props.board.sections" t-as="section" t-key="section.key" class="o_ems_mob_fold"
+                     t-att-data-section="section.key" t-att-open="isOpen(section) ? 'open' : undefined"
+                     t-on-toggle="(ev) => this.onToggle(section, ev)">
+                <summary>
+                    <span class="o_ems_mob_title" t-esc="section.title"/>
+                    <span class="o_ems_fold_summary" t-esc="section.summary"/>
+                </summary>
+                <div class="o_ems_mob_rows">
+                    <button t-foreach="section.rows" t-as="row" t-key="row.id" type="button" class="o_ems_mob_row"
+                            t-att-data-turn="row.turn" t-on-click="() => this.openRow(section, row)">
+                        <span class="o_ems_mob_name" t-esc="row.name"/>
+                        <span class="o_ems_mob_place" t-esc="row.place"/>
+                        <span class="o_ems_mob_state" t-att-class="{ o_ems_mob_mine: isMine(row), o_ems_mob_late: row.late }"
+                              t-esc="row.text"/>
+                    </button>
+                    <button t-if="section.key === 'groups'" type="button" class="btn btn-link o_ems_mob_groups"
+                            t-on-click="seeGroups">See every group</button>
+                </div>
+            </details>
+            <div t-if="props.board.finished" class="o_ems_mob_finished">
+                <span class="o_ems_mob_title">Finished</span>
+                <span class="o_ems_fold_summary" t-esc="finishedText"/>
+                <button type="button" class="btn btn-link" t-on-click="props.seeFinished">See the list</button>
+            </div>
+        </div>
+    </t>
+</templates>

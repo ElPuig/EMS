@@ -671,19 +671,12 @@
             <field name="name">ems.erasmus.mobility.kanban</field>
             <field name="model">ems.erasmus.mobility</field>
             <field name="arch" type="xml">
-                <kanban string="Mobilities" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false" create="false">
+                <!-- Issue #1065: the lines come from ems_board (erasmus_mobilities.js), which groups them by
+                     month, staff and groups; the kanban itself keeps the search and the list. -->
+                <kanban string="Mobilities" class="o_ems_erasmus_mobilities" js_class="ems_erasmus_mobilities"
+                        create="false" limit="500">
                     <templates>
-                        <t t-name="card">
-                            <div class="o_ems_card_head">
-                                <div class="o_ems_card_icon" title="Students" invisible="audience == 'staff'"><i class="fa fa-graduation-cap"/></div>
-                                <div class="o_ems_card_icon" title="Staff" invisible="audience != 'staff'"><i class="fa fa-briefcase"/></div>
-                                <div class="o_ems_card_name">
-                                    <field name="partner_id" class="o_ems_card_label"/>
-                                    <div class="o_ems_card_muted"><field name="path_eyebrow"/> · <field name="path_subtitle"/></div>
-                                </div>
-                            </div>
-                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
-                        </t>
+                        <t t-name="card"><field name="id"/></t>
                     </templates>
                 </kanban>
             </field>

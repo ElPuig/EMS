@@ -398,6 +398,7 @@ from . import test_docs_screenshots_schedule_declaration
 from . import test_docs_screenshots_substitution
 from . import test_docs_screenshots_ex_officio_withdrawal
 from . import test_docs_screenshots_erasmus_interview
+from . import test_docs_screenshots_erasmus_mobilities
 from . import test_docs_screenshots_erasmus_scores
 from . import test_docs_screenshots_erasmus_staff
 from . import test_docs_screenshots_erasmus
@@ -473,6 +474,7 @@ from . import test_erasmus_menu
 from . import test_erasmus_pending
 from . import test_erasmus_inici
 from . import test_erasmus_cards
+from . import test_erasmus_mobility_board
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student

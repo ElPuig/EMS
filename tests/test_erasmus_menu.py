@@ -40,8 +40,9 @@ class TestErasmusMenu(ErasmusScoringCase):
 
     def test_the_team_bar(self):
         self.assertEqual(self._bar(self.erasmus_user), TEAM_BAR)
-        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_mobilities'),
-                         ['Individual mobilities', 'Group mobilities'])
+        mobilities = self.env.ref('ems.menu_erasmus_section_mobilities')
+        self.assertEqual(mobilities.action, self.env.ref('ems.action_erasmus_mobility'), "One screen (issue #1065).")
+        self.assertFalse(mobilities.child_id)
         quality = self.env.ref('ems.menu_erasmus_section_quality')
         self.assertEqual(quality.action, self.env.ref('ems.action_erasmus_quality_panel_open'), "One entry (issue #1044).")
         self.assertFalse(quality.child_id)

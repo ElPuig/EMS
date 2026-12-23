@@ -8423,6 +8423,7 @@ msgstr "Profesores pendientes"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__status__pending
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__review_state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__to_review
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__to_review
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__to_review
 msgid "Pending review"
@@ -9945,6 +9946,7 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_correction__state
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_details_table
 #: code:addons/ems/models/erasmus/export.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__check_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__file_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__rating_status
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__status_id
@@ -19090,6 +19092,7 @@ msgstr "Completar"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/export.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__complete
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__complete
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__complete
 #: code:addons/ems/models/erasmus/quality.py:0
@@ -27747,6 +27750,7 @@ msgstr "Actas y registros"
 #. odoo-python
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__previous_approved__na
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__step_state__skip
@@ -32133,6 +32137,7 @@ msgstr "Modalidad:"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__review_state__needs_change
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__needs_change
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__needs_change
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_form
@@ -32200,6 +32205,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__requirement__optional
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_task__requirement__optional
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__optional
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__optional
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__optional
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
@@ -32422,6 +32428,7 @@ msgid "Upload the required documents first: %s"
 msgstr "Primero sube los documentos obligatorios: %s"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__valid
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__review_state__valid
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
@@ -33000,12 +33007,14 @@ msgstr ""
 "entrevista."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_evaluation__state__draft
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__state__draft
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_interview__state__draft
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_plan_rating__rating_status__draft
+#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "To score"
 msgstr "Por puntuar"
 
@@ -50921,6 +50930,7 @@ msgstr "3. Proyectos"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__missing
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__missing
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__missing
 msgid "To hand in"
 msgstr "Por entregar"
@@ -61206,9 +61216,7 @@ msgid "This document was sent back to correct. Mark it as valid?"
 msgstr "Este documento se devolvió para corregirlo. ¿Quieres marcarlo como válido?"
 
 #. module: ems
-#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
-#: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Submitted"
 msgstr "Presentadas"
 
@@ -70281,3 +70289,9 @@ msgstr "Historial de la entrevista"
 #: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 msgid "Start timer"
 msgstr "Iniciar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "When it is valid, the application will be ready to admit."
+msgstr "Cuando sea válido, la solicitud quedará lista para admitir."

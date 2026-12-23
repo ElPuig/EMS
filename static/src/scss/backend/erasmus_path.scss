@@ -650,12 +650,17 @@
         }
 
         // The state in words, not as a coloured tag.
-        td[name='file_state'] .badge {
+        td[name='check_state'] .badge {
             background: transparent !important;
             color: $ems-ep-muted !important;
             font-size: inherit;
             font-weight: 400;
             padding: 0;
+            // No pill: its round corners cut the first and last letters, and its short line raised it.
+            border-radius: 0;
+            line-height: 1.5;
+            overflow: visible;
+            vertical-align: middle;
         }
 
         // The answer to a file on one line, however Odoo sizes the column.
@@ -665,20 +670,25 @@
             width: 1%;
         }
 
-        td[name='file_state'] {
+        td[name='check_state'] {
             white-space: nowrap;
             overflow: visible;
         }
 
-        .o_ems_doc_valid {
+        // Real buttons, over the list's own small ones.
+        td.o_list_button button.o_ems_doc_valid {
             @include ems-ep-button;
-            padding: 6px 16px;
+            min-height: 36px;
+            border-radius: 10px !important;
+            padding: 6px 16px !important;
         }
 
-        .o_ems_doc_return {
+        td.o_list_button button.o_ems_doc_return {
             @include ems-ep-button-outlined;
             border-color: $ems-ep-step-done;
-            padding: 6px 16px;
+            min-height: 36px;
+            border-radius: 10px !important;
+            padding: 6px 16px !important;
         }
 
         .o_ems_doc_return_quiet {

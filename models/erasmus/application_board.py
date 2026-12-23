@@ -104,7 +104,8 @@ class EmsErasmusApplication(models.Model):
                 title = _("Review 1 document") if count == 1 else _("Review %s documents", count)
                 # Whether the validations are all it takes, or the applicant still owes something.
                 if application.state == 'submitted' and not application._ems_documents_to_correct():
-                    text = _("When they are valid, the application will be ready to admit.")
+                    text = _("When it is valid, the application will be ready to admit.") if count == 1 \
+                        else _("When they are valid, the application will be ready to admit.")
                 else:
                     text = _("The applicant also has documents to correct or hand in.")
             elif group == 'review' and application.can_request_subsanation and application._ems_documents_to_correct():

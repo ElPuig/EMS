@@ -26,7 +26,7 @@ class TestErasmusApplicationForm(BoardCase, TransactionCase):
     def test_the_sentence_of_each_situation(self):
         review = self._application('Form Review', pending=(self.cv,))
         self.assertEqual(self._now(review), (
-            "Review 1 document", "When they are valid, the application will be ready to admit.", False))
+            "Review 1 document", "When it is valid, the application will be ready to admit.", False))
         owing = self._application('Form Owing', pending=(self.cv,), returned=(self.authorization,),
                                   birth_date='2012-01-01')
         self.assertEqual(self._now(owing)[1], "The applicant also has documents to correct or hand in.")
@@ -38,6 +38,14 @@ class TestErasmusApplicationForm(BoardCase, TransactionCase):
         self.assertEqual(self._now(ready), ("Admitted", "Next: the interview and the scoring.", False))
         draft = self._application('Form Draft', submit=False)
         self.assertEqual(self._now(draft), ("Draft", False, False))
+
+    def test_the_sentence_with_several_documents_and_the_checked_state(self):
+        application = self._application('Form Several', pending=(self.cv, self.authorization), birth_date='2012-01-01')
+        self.assertEqual(self._now(application)[1], "When they are valid, the application will be ready to admit.")
+        line = application.document_ids.filtered(lambda line: line.call_document_id == self.cv)
+        self.assertEqual(line.check_state, 'to_review')
+        line.with_user(self.erasmus_user).action_mark_valid()
+        self.assertEqual((line.check_state, line.file_state), ('valid', 'complete'))
 
     def test_after_closing_the_corrections_are_the_button(self):
         application = self._application('Form Closed', returned=(self.cv,))

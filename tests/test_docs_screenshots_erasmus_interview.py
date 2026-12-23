@@ -51,7 +51,7 @@ class TestDocsScreenshotsErasmusInterview(DocsScreenshotMixin, HttpCase):
                       wait_for='.o_ems_interview_scoring .o_ems_criterion', **kwargs)
 
     def test_interview_form(self):
-        self._shot('entrevista-preguntes.png', 1440, 900)
+        self._shot('entrevista-preguntes.png', 1440, 1000)
         self._shot('entrevista-1280x800.png', 1280, 800)
         self._shot('entrevista-1024x768.png', 1024, 768)
         self.interview.write({'comprehension': '3', 'fluency': '3', 'accuracy': '5'})

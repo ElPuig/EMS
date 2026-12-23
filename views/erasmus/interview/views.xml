@@ -77,9 +77,10 @@
                             <button name="action_reopen" type="object" string="Reopen"
                                     invisible="state != 'submitted'"/>
                         </div>
-                        <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
+                        <!-- The state is a text badge in the widget's head, no status bar. -->
+                        <field name="state" invisible="1"/>
                         <field name="is_locked" invisible="1"/>
                         <!-- Not invisible="1": the widget needs the name, which a hidden many2one does not load. -->
                         <field name="partner_id" class="d-none" readonly="1"/>

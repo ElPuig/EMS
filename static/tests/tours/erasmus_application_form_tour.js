@@ -25,6 +25,14 @@ registry.category("web_tour.tours").add("ems_erasmus_application_form", {
             content: "What comes now",
         },
         {
+            trigger: `${NOW}:contains('When it is valid')`,
+            content: "The singular",
+        },
+        {
+            trigger: ".o_form_view .o_ems_application_documents .o_data_row:has(td[name='check_state']:contains('Optional')):not(:has(.o_ems_doc_return_quiet))",
+            content: "Nothing to return on an optional document with nothing handed in",
+        },
+        {
             trigger: `${CV} button.o_ems_doc_valid`,
             content: "Valid, from the line",
             run: "click",

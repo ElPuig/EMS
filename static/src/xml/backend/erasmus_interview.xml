@@ -9,8 +9,10 @@
                     <h1 t-out="data.partner_id[1]"/>
                     <div class="o_ems_interview_context" t-out="context"/>
                 </div>
+                <span class="o_ems_turn o_ems_interview_state" t-att-class="editable ? 'o_ems_turn_waiting' : 'o_ems_turn_done'">
+                    <t t-if="editable">To score</t><t t-else="">Submitted</t>
+                </span>
                 <button t-if="editable" type="button" class="o_ems_interview_submit" t-on-click="review">Submit the score</button>
-                <span t-else="" class="o_ems_turn o_ems_turn_done">Submitted</span>
             </div>
             <div class="o_ems_interview_bar">
                 <div class="o_ems_interview_overall"><strong t-out="total"/> <span class="o_ems_interview_left" t-out="left"/></div>

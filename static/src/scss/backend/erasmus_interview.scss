@@ -5,6 +5,17 @@
     margin-top: 0;
 }
 
+// The folded lines as on the call's form, the history's chatter shown only while its line is open.
+.o_ems_erasmus_path.o_ems_interview {
+    .o_ems_path_fold { padding: 0; }
+    .o_ems_fold_title { flex: 0 0 40%; }
+    .o_ems_call_history:not([open]) ~ .o-mail-ChatterContainer { display: none; }
+
+    @media (max-width: 767.98px) {
+        .o_ems_fold_title { flex-basis: auto; }
+    }
+}
+
 .o_ems_interview .o_ems_interview_widget {
     display: block;
     width: 100%;
@@ -91,9 +102,12 @@
         gap: 4px 12px;
         padding: 2px 8px;
         border-top: 1px solid $ems-ep-line;
-        border-radius: 8px;
 
-        &.o_ems_criterion_current { background: $ems-ep-surface; }
+        // Rounded only when highlighted: on the others the radius curls the ends of the line.
+        &.o_ems_criterion_current {
+            background: $ems-ep-surface;
+            border-radius: 8px;
+        }
     }
 
     .o_ems_criterion_name {

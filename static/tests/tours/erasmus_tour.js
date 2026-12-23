@@ -102,7 +102,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='file_state'] .text-bg-success",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='check_state'] .text-bg-success",
             content: "The document is complete (structural: the badge's colour, whatever the language)",
         },
         openFold(CONDUCT, "The conduct block"),
@@ -118,7 +118,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `${CV_ROW}:has(td[name='file_state'] .text-bg-warning) td[name='review_comment']`,
+            trigger: `${CV_ROW}:has(td[name='check_state'] .text-bg-warning) td[name='review_comment']`,
             content: "Needs changes: write the comment",
             run: "click",
         },
@@ -147,7 +147,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-warning`,
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='check_state'] .text-bg-warning`,
             content: "Still needs changes",
         },
         {
@@ -161,7 +161,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-success`,
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='check_state'] .text-bg-success`,
             content: "The document is valid again",
         },
     ],

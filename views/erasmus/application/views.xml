@@ -233,7 +233,8 @@
                                              doesn't widen the list (issue #859). -->
                                         <field name="review_comment" invisible="review_state != 'needs_change' and not review_comment"
                                                width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
-                                        <field name="file_state" widget="badge" decoration-danger="file_state == 'missing'"
+                                        <field name="file_state" column_invisible="1"/>
+                                        <field name="check_state" widget="badge" decoration-danger="file_state == 'missing'"
                                                decoration-warning="file_state in ('to_review', 'needs_change')"
                                                decoration-success="file_state == 'complete'"/>
                                         <!-- Only on a file pending review, as in the mobility lists: next to a comment being written, it
@@ -251,7 +252,7 @@
                                         <button name="action_mark_needs_change" type="object" string="Return it" class="btn-secondary o_ems_doc_return"
                                                 invisible="review_state == 'needs_change' or file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <button name="action_mark_needs_change" type="object" string="Return it" class="btn-link o_ems_doc_return_quiet"
-                                                invisible="review_state == 'needs_change' or file_state == 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                                invisible="review_state == 'needs_change' or file_state == 'to_review' or (file_state == 'optional' and not attachment_ids)" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <field name="signers" column_invisible="1"/>
                                         <field name="signature_progress" optional="hide"/>
                                         <button name="action_open_signatures" type="object" string="Signatures" icon="fa-check-square-o"

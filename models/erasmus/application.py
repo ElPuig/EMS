@@ -1666,6 +1666,11 @@ class EmsErasmusApplicationDocument(models.Model):
         ('complete', "Complete"), ('optional', "Optional"), ('not_applicable', "Not applicable")],
         help="Complete: valid after the team's review (a signed document is only complete once checked, not when "
              "uploaded); one the team provides, once it is uploaded.")
+    # Issue #1065: on the application's form a checked document reads "Valid"; elsewhere file_state.
+    check_state = fields.Selection(string="Status", compute='_compute_check_state', selection=[
+        ('missing', "To hand in"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
+        ('complete', "Complete"), ('valid', "Valid"), ('optional', "Optional"),
+        ('not_applicable', "Not applicable")])
     can_mark_needs_change = fields.Boolean(string="Can send it back to correct", compute='_compute_review_actions',
                                            help="The team can send the file back to be corrected.")
     can_reopen = fields.Boolean(string="Can reopen the document", compute='_compute_review_actions',
@@ -1727,6 +1732,12 @@ class EmsErasmusApplicationDocument(models.Model):
                 line.file_state = 'missing'
             else:
                 line.file_state = 'optional' if line.call_document_id.requirement == 'optional' else 'not_applicable'
+
+    @api.depends('file_state', 'review_state')
+    def _compute_check_state(self):
+        for line in self:
+            checked = line.file_state == 'complete' and line.review_state == 'valid'
+            line.check_state = 'valid' if checked else line.file_state
 
     @api.depends('file_state', 'review_state', 'handled_by', 'signers')
     def _compute_review_actions(self):

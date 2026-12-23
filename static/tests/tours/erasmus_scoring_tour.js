@@ -31,6 +31,20 @@ registry.category("web_tour.tours").add("ems_erasmus_my_evaluation", {
     steps: () => [
         openStudent("Erasmus Test Student"),
         {
+            trigger: ".o_form_view details.o_ems_call_history:not([open])",
+            content: "The history is folded, and its chatter with it",
+            run() {
+                const chatter = document.querySelector(".o_form_view .o-mail-ChatterContainer");
+                if (!chatter || getComputedStyle(chatter).display !== "none") {
+                    throw new Error("The chatter shows with the history folded");
+                }
+                if (document.querySelector(".o_form_view .o_statusbar_status")) {
+                    throw new Error("A status bar is still shown");
+                }
+            },
+        },
+        { trigger: `${INTERVIEW} .o_ems_interview_state` },
+        {
             trigger: `${INTERVIEW} .o_ems_interview_help .o_ems_interview_question`,
             content: "The question of the first criterion, its descriptors, and nothing looks like a 0",
             run() {

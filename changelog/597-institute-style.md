@@ -23,3 +23,7 @@
 ## Session form:
 
 - With the custom style sheet on, a past session shows small round photos and its statuses as labels in one row, the chosen one in that status's color, so many more students fit on screen.
+
+## Pivot tables:
+
+- With the custom style sheet on, pivot tables take the full width and look like the lists, with the total row highlighted.

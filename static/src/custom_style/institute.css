@@ -1313,3 +1313,16 @@ body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="status_id"] { width: 270px !important; min-width: 270px !important; }
 body.o_web_client .o_form_view .o_field_widget[name="all_attendance_session_line_ids"] th[data-name="student_id"] { min-width: 140px !important; }
 }
+
+/* ==========================================================================
+   EMS · TABLAS DINÁMICAS: mismo aspecto que las listas, a todo el ancho
+   ========================================================================== */
+body.o_web_client .o_action_manager .o_content .o_pivot { padding: 0 16px 16px; }
+body.o_web_client .o_action_manager .o_content .o_pivot table { width: 100%; background: #fff; border: 1px solid #E3DDDE; border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+body.o_web_client .o_action_manager .o_content .o_pivot thead th { background: #F1EDEE !important; color: #970A2C !important; font-weight: 600; }
+body.o_web_client .o_action_manager .o_content .o_pivot thead tr:last-child th { border-bottom: 2px solid #970A2C !important; }
+@media (min-width: 761px) {
+body.o_web_client .o_action_manager .o_content .o_pivot tbody th { min-width: 320px; }
+}
+body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:first-child > * { font-weight: 700; background: #FDEEDC !important; }
+body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:hover > * { background-color: #F7F0F1 !important; }

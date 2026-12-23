@@ -625,6 +625,8 @@ msgid ""
 "<i title=\"Warning\" class=\"fa fa-exclamation-triangle me-2\"/>\n"
 "                        <strong>Notice:</strong> Families of adult students who have not given their consent to share educational information will <strong>not</strong> receive this communication."
 msgstr ""
+"<i title=\"Warning\" class=\"fa fa-exclamation-triangle me-2\"/>\n"
+"                        <strong>Atención:</strong> Las familias de los alumnos mayores de edad que no hayan dado su consentimiento para compartir la información académica <strong>no</strong> recibirán este comunicado."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_header_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form
@@ -877,6 +879,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid ""
 "<strong>Important:</strong> for security reasons, you will be required to\n"
 "                                change the password on your first login. Keep these details in a safe place."
@@ -886,6 +889,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "<strong>Name</strong>"
 msgstr "<strong>Nombre</strong>"
 
@@ -906,6 +910,7 @@ msgstr "<strong>Referencia: </strong>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "<strong>Temporary password</strong>"
 msgstr "<strong>Contraseña temporal</strong>"
 
@@ -916,6 +921,7 @@ msgstr "<strong>Turno:</strong>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "<strong>Username (email)</strong>"
 msgstr "<strong>Usuario (email)</strong>"
 
@@ -1090,6 +1096,7 @@ msgstr "Aceptado"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "Access details for the school's Google Workspace account."
 msgstr "Datos de acceso a la cuenta de Google Workspace del centro."
 
@@ -2037,6 +2044,9 @@ msgstr "Cantidad de adjuntos"
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_attendance
 #: model:ir.model.fields.selection,name:ems.selection__ems_attendance_issue_status__issue_kind__attendance
 #: code:addons/ems/models/contacts/portal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_student_form
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
 msgid "Attendance"
 msgstr "Asistencia"
 
@@ -2092,6 +2102,7 @@ msgstr "Notificación de asistencia"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_attendance_report_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_report_wizard
 msgid "Attendance report"
 msgstr "Informe de asistencia"
 
@@ -2789,6 +2800,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_document_signatures_form
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_review_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_portal_access_result_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3030,6 +3042,7 @@ msgstr "Correo corporativo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "Corporate account credentials"
 msgstr "Credenciales de la cuenta corporativa"
 
@@ -3583,6 +3596,7 @@ msgstr "Creado el"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_google_credentials
+#: model_terms:ir.ui.view,arch_db:ems.report_google_credentials_employee
 msgid "Credentials"
 msgstr "Credenciales"
 
@@ -4227,6 +4241,7 @@ msgstr "Tipo de documento"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: code:addons/ems/models/contacts/portal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -4301,6 +4316,7 @@ msgstr "Descargar datos"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_student_import_wizard_form model_terms:ir.ui.view,arch_db:ems.view_applicant_import_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_title_import_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_import_wizard_form
 msgid "Download import log (CSV)"
 msgstr "Descargar log de importación (CSV)"
 
@@ -7824,6 +7840,7 @@ msgstr ""
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_communication_list model:ir.ui.menu,name:ems.menu_communications_list model_terms:ir.ui.view,arch_db:ems.view_notice_list
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_notices
+#: model_terms:ir.ui.view,arch_db:ems.view_notice_search
 msgid "Notices"
 msgstr "Comunicados"
 
@@ -8487,6 +8504,7 @@ msgstr "Programación docente"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_planning_tree model:ir.ui.menu,name:ems.menu_plannings
+#: model_terms:ir.ui.view,arch_db:ems.view_planning_search
 msgid "Plannings"
 msgstr "Programaciones docentes"
 
@@ -8585,6 +8603,7 @@ msgstr "El valor de ponderación debe estar dentro del rango [0,100]."
 #: code:addons/ems/models/contacts/contact.py:0
 #: code:addons/ems/models/contacts/portal_access_wizard.py:0 model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__has_portal
+#: model_terms:ir.ui.view,arch_db:ems.view_portal_access_result_form
 msgid "Portal access"
 msgstr "Acceso al portal"
 
@@ -8902,6 +8921,7 @@ msgstr "Recargar participantes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form
 msgid "Reload students"
 msgstr "Recargar alumnos"
 
@@ -10327,6 +10347,7 @@ msgstr "Asignatura: El elemento principal de la asignatura de un estudiante."
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__grade_subject_ids
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_group
 msgid "Subjects"
 msgstr "Asignaturas"
 
@@ -10441,6 +10462,7 @@ msgstr "ID del grupo de la encuesta"
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_limesurvey_header_tree model:ir.ui.menu,name:ems.menu_limesurvey_headers
+#: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_header_search
 msgid "Surveys"
 msgstr "Encuestas"
 
@@ -10749,6 +10771,7 @@ msgstr "La cantidad de un elemento de matrícula debe ser siempre 1."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_report_subject_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_report_wizard
 msgid "<strong>The report may become very large.</strong> Adding statuses beyond the default absence ones makes the per-student detail section grow with every session, not just the absences — for a subject taught in several large groups over a long period, this can be slow to generate or fail outright."
 msgstr "<strong>El informe puede llegar a ser muy grande.</strong> Añadir estados más allá de los de ausencia predeterminados hace que la sección de detalle por alumno crezca con cada sesión, no solo con las ausencias — para una asignatura impartida en varios grupos grandes durante un periodo largo, esto puede ser lento de generar o fallar directamente."
 
@@ -11904,6 +11927,7 @@ msgstr "Mismo docente, aula diferente"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__confirm
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_group_classroom_change_wizard
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -16982,6 +17006,7 @@ msgstr "Indique una hora de inicio y una de fin, con la de fin posterior a la de
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_health_hours
 #: model_terms:ir.ui.view,arch_db:ems.view_holiday_list_ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_monthly_list
 msgid "Health hours"
 msgstr "Horas por salud"
 
@@ -51415,6 +51440,7 @@ msgstr "Regreso"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "<strong>Reason for cancelling:</strong>"
 msgstr "<strong>Motivo de la cancelación:</strong>"
 
@@ -69229,3 +69255,43 @@ msgstr "El quiosco se abre por adelantado desde la página de reuniones."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid "<span class=\"badge text-bg-success\" invisible=\"auth_leave == False\">Yes</span>\n                                <span class=\"badge text-bg-secondary\" invisible=\"auth_leave == True\">No</span>"
+msgstr "<span class=\"badge text-bg-success\" invisible=\"auth_leave == False\">Sí</span>\n                                <span class=\"badge text-bg-secondary\" invisible=\"auth_leave == True\">No</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_department_form
+msgid "Area Role"
+msgstr "Rol de área"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "Coordination"
+msgstr "Coordinación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_employee_form
+msgid "Corporate account. It is generated automatically when the Google account is created (or the existing one is adopted). Tick \"Assign corporate email manually\" to edit it by hand."
+msgstr "Cuenta corporativa. Se genera automáticamente al crear la cuenta de Google (o al adoptar la que ya existía). Marca \"Asignar el correo corporativo manualmente\" para editarla a mano."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
+msgid "From minutes I attended"
+msgstr "De actas a las que he asistido"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_non_teaching_type_form
+msgid "Non-teaching type"
+msgstr "Tipo de hora no lectiva"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_users_form_ems
+msgid "Some permissions below appear blank because they are managed through the EMS\n                        categories instead. Enable the debug mode to view or edit them manually."
+msgstr "Algunos permisos de abajo aparecen en blanco porque se gestionan con las categorías\n                        del EMS. Activa el modo de depuración para verlos o editarlos a mano."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_teaching_reduction_type_form
+msgid "Teaching hour reduction type"
+msgstr "Tipo de reducción lectiva"

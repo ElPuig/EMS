@@ -213,15 +213,17 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record main > div:not(.mb-1) { font-size: 12px; line-height: 1.5; color: #8993a2; }
 .o_kanban_record main > span.text-truncate { display: block; font-size: 12px; line-height: 1.6; color: #586475; }
 
-/* Grupo: etiqueta granate */
-.o_kanban_record main > span.text-truncate:nth-of-type(2) { display: inline-block; vertical-align: middle; margin: 8px 8px 0 0; overflow: visible; }
-.o_kanban_record main > span.text-truncate:nth-of-type(2) .ems-kanban-label > span { display: inline-block; padding: 3px 9px; border-radius: 5px; background: #F1EDEE; border: 1px solid #eed5dc; color: #970A2C; }
-.o_kanban_record main > span.text-truncate:nth-of-type(2) .ems-kanban-label > span > span { font-size: 11px; font-weight: 700; }
+/* Tutor: una línea más de la tarjeta */
+.o_kanban_record main > span.o_ems_kanban_tutor { margin: 0; white-space: normal; padding-right: 26px; }
+.o_kanban_record main > span.o_ems_kanban_tutor .ems-kanban-label > span > span { font-style: normal; font-weight: 400; }
 
-/* Tutor: a la derecha de la etiqueta */
-.o_kanban_record main > span.text-truncate:nth-of-type(3) { display: inline-block; vertical-align: middle; max-width: calc(100% - 85px); margin-top: 8px; }
-.o_kanban_record main > span.text-truncate:nth-of-type(3) .ems-kanban-label > span { display: inline; color: #4A4A48; }
-.o_kanban_record main > span.text-truncate:nth-of-type(3) .ems-kanban-label > span > span { font-size: 11px; font-style: normal; font-weight: 600; }
+/* Grupo: franja al pie de la foto */
+.o_kanban_record:not(.o_kanban_ghost):has(span.o_ems_kanban_group) main { position: static; }
+.o_kanban_record:has(span.o_ems_kanban_group) footer { bottom: 8px; right: 10px; }
+.o_kanban_record main > span.o_ems_kanban_group { position: absolute; left: 6px; top: 127px; width: 91px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 11px; line-height: 22px; background: #970A2C; color: #fff; border-radius: 0 0 7px 7px; }
+.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label { overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span { color: #fff; }
+.o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span > span { font-style: normal; font-weight: 700; }
 
 /* Actividades */
 .o_kanban_record footer { position: absolute; bottom: 0; right: 0; margin: 0; }
@@ -1223,6 +1225,3 @@ body .o-dropdown--menu > .dropdown-header.dropdown-menu_group:first-child { padd
 /* Current place (classes set by navbar_current.js). The Erasmus+ bar has its own. */
 body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar .o_menu_sections .o_ems_section_active { background: #5C0000 !important; box-shadow: inset 0 -5px 0 #EF902A; text-shadow: 0 0 .6px currentColor; }
 body .o-dropdown--menu > a[data-menu-xmlid].o_ems_current { background: #F6E3E8 !important; box-shadow: inset 4px 0 0 #970A2C; font-weight: 600; color: #5C0000 !important; }
-
-/* ===== Student kanban: the tutor's name wraps instead of being cut ===== */
-.o_kanban_record main > span.text-truncate:nth-of-type(3) { display: block; max-width: 100%; white-space: normal !important; overflow: visible; padding-right: 26px; }

@@ -14,7 +14,7 @@
                     <field name="type"/>
                     <field name="entry_date"/>
                     <field name="description"/>
-                    <field name="state"/>
+                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                 </list>
             </field>
         </record>
@@ -67,7 +67,7 @@
                             <field name="followup_ids" readonly="1">
                                 <list default_order="date desc">
                                     <field name="date" width="110px"/>
-                                    <field name="state" width="210px" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'"/>
+                                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                                     <field name="description"/>
                                 </list>
                             </field>

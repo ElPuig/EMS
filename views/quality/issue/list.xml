@@ -21,7 +21,8 @@
                     <field name="origin_id" optional="show"/>
                     <field name="rating"/>
                     <field name="total" optional="hide"/>
-                    <field name="state"/>
+                    <!-- The colours of the evolution inside the record. -->
+                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                     <field name="course_id" optional="hide"/>
                 </list>
             </field>

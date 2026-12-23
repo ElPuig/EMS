@@ -110,7 +110,7 @@
                             <field name="followup_ids">
                                 <list editable="bottom" default_order="date desc">
                                     <field name="date" width="110px"/>
-                                    <field name="state" width="210px" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'"/>
+                                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                                     <field name="description"/>
                                     <field name="author_employee_id" width="180px"/>
                                 </list>

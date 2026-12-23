@@ -85,7 +85,7 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row td.o_data_cell:contains('Tour proposal to analyse')",
+            trigger: ".o_list_view .o_data_row:has(td[name='state'] .badge) td.o_data_cell:contains('Tour proposal to analyse')",
             content: "Open the proposal waiting to be analysed",
             run: "click",
         },

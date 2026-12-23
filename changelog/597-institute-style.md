@@ -27,3 +27,7 @@
 ## Pivot tables:
 
 - With the custom style sheet on, pivot tables take the full width and look like the lists, with the total row highlighted.
+
+## Guard duty board:
+
+- With the custom style sheet on, unselected day and view tabs look like buttons, the area name is visible over the timetable and struck-through absences are easier to read.

@@ -1326,3 +1326,13 @@ body.o_web_client .o_action_manager .o_content .o_pivot tbody th { min-width: 32
 }
 body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:first-child > * { font-weight: 700; background: #FDEEDC !important; }
 body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:hover > * { background-color: #F7F0F1 !important; }
+
+/* ==========================================================================
+   EMS · TABLÓN DE GUARDIAS: pestañas visibles, área alineada y texto legible
+   ========================================================================== */
+.o_guard_board .o_guard_board_table th.o_guard_board_area { text-align: left !important; color: #970A2C; }
+.o_guard_board .o_guard_board_absence_struck .o_guard_board_absent, .o_guard_board .o_guard_board_absence_struck .o_guard_board_absence_class { color: #6f7886; }
+.o_guard_board .o_guard_board_absence_struck .o_guard_board_absence_text { opacity: 1; }
+body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active), body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active) { background: #fff; border-color: #B9B3B5; }
+body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active):hover, body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active):hover { background: #F1EDEE; border-color: #970A2C; }
+body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs { gap: 6px; }

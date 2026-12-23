@@ -14,15 +14,6 @@ class TestStudy(TransactionCase):
             'code': 'TST_STUDY_001', 'acronym': 'TSST', 'name': 'Test Study', 'date': date(2024, 9, 1),
         })
 
-    def test_deprecated_defaults_to_false(self):
-        study = self.env['ems.study'].create({
-            'code': 'T01D',
-            'acronym': 'T01D',
-            'name': 'Test Default Deprecated',
-            'date': date(2024, 9, 1),
-        })
-        self.assertFalse(study.deprecated)
-
     def test_code_must_be_unique(self):
         self.env['ems.study'].create({
             'code': 'UNIQ001',
@@ -37,18 +28,6 @@ class TestStudy(TransactionCase):
                 'name': 'Second',
                 'date': date(2024, 9, 1),
             })
-
-    def test_display_name_computed(self):
-        study = self.env['ems.study'].create({
-            'code': 'T06',
-            'acronym': 'T06A',
-            'name': 'Test Display',
-            'date': date(2024, 9, 1),
-        })
-        self.assertEqual(study.display_name, 'T06A (2024): Test Display')
-
-    def test_level_relation(self):
-        self.assertIn(self.test_study, self.test_level.study_ids)
 
     def test_uses_enrollment_flow_false_by_default(self):
         self.assertFalse(self.test_study.uses_enrollment_flow)

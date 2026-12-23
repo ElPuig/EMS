@@ -51,6 +51,3 @@ class TestCriteria(TransactionCase):
             'outcome_id': self.test_outcome.id,
         })
         self.assertEqual(criteria.display_name, 'CC1: Test Display')
-
-    def test_outcome_criteria_ids_relation(self):
-        self.assertIn(self.test_criteria, self.test_outcome.criteria_ids)

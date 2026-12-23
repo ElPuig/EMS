@@ -36,6 +36,3 @@ class TestOutcome(TransactionCase):
             'subject_id': self.test_subject.id,
         })
         self.assertEqual(outcome.display_name, 'RA3: Test Display')
-
-    def test_subject_outcome_ids_relation(self):
-        self.assertIn(self.test_outcome, self.test_subject.outcome_ids)

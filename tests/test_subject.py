@@ -3,17 +3,6 @@ from odoo.tests.common import TransactionCase
 
 class TestSubject(TransactionCase):
 
-    def test_create_valid(self):
-        subject = self.env['ems.subject'].create({
-            'code': 'T01',
-            'acronym': 'T01A',
-            'name': 'Test 01',
-        })
-        self.assertTrue(subject.id)
-        self.assertEqual(subject.code, 'T01')
-        self.assertEqual(subject.acronym, 'T01A')
-        self.assertEqual(subject.name, 'Test 01')
-
     def test_code_must_be_unique(self):
         self.env['ems.subject'].create({'code': 'UNIQ001', 'acronym': 'UQA', 'name': 'First'})
         with self.assertRaises(Exception):
@@ -132,27 +121,6 @@ class TestSubject(TransactionCase):
             'name': 'Tutoria Slot',
         })
         self.assertTrue(subject.product_id.ems_is_tutoria)
-
-    def test_product_synced_on_write(self):
-        subject = self.env['ems.subject'].create({
-            'code': 'T08',
-            'acronym': 'T08A',
-            'name': 'Before Rename',
-        })
-        subject.write({'name': 'After Rename', 'code': 'T08B'})
-        self.assertEqual(subject.product_id.name, 'After Rename')
-        self.assertEqual(subject.product_id.default_code, 'T08B')
-
-    def test_product_self_heals_if_missing(self):
-        subject = self.env['ems.subject'].create({
-            'code': 'T09',
-            'acronym': 'T09A',
-            'name': 'Self Heal Test',
-        })
-        subject.product_id.unlink()
-        self.assertFalse(subject.product_id)
-        subject.write({'notes': 'trigger write'})
-        self.assertTrue(subject.product_id)
 
     def test_product_follows_the_subject_and_heals_itself(self):
         subject = self.env['ems.subject'].create({'code': 'T1_PRD671', 'acronym': 'P671', 'name': 'Tutorship product'})

@@ -118,13 +118,58 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_director", {
     url: "/odoo/action-ems.action_erasmus_mobility",
     steps: () => [
         ...openMobility("Erasmus Staff 1"),
-        openRecord(),
+        // Issue #1065: what is proposed, where and when, instead of the path.
         {
-            trigger: ".o_form_view .o_notebook a[name='proposal']",
+            trigger: ".o_ems_decision_card:contains('Job shadowing'):contains('Test VET School, Porto (Portugal)'):contains('5 days')",
             content: "The proposal is shown",
         },
-        ...clickAction("action_validate_proposal", "Validate the proposal"),
+        {
+            trigger: ".o_form_view:not(:has(.o_ems_path_banner)):not(:has(.o_ems_path_card)):not(:has(.o_ems_actions))",
+            content: "And nothing else to do",
+        },
+        {
+            trigger: ".o_ems_decision button[name='action_validate_proposal']",
+            content: "Validate it",
+            run: "click",
+        },
         pathBlock("destination", "past", "The destination is done: the mobility is in preparation"),
+        {
+            trigger: ".o_form_view:not(:has(.o_ems_decision))",
+            content: "Nothing left to decide",
+        },
+    ],
+});
+
+// Issue #1065: sending it back needs the reason, as always.
+registry.category("web_tour.tours").add("ems_erasmus_mobility_director_sends_back", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_mobility",
+    steps: () => [
+        ...openMobility("Erasmus Staff 1"),
+        {
+            trigger: ".o_ems_decision button[name='action_reject_proposal']",
+            content: "Send it back without saying why",
+            run: "click",
+        },
+        {
+            trigger: ".modal:contains('Write the reason of the decision first') .modal-footer button",
+            content: "It asks for the reason",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_decision [name='decision_note'] textarea",
+            content: "Write it",
+            run: "edit The dates clash with the exams",
+        },
+        {
+            trigger: ".o_ems_decision button[name='action_reject_proposal']",
+            content: "Send it back",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view:not(:has(.o_ems_decision)) .o_ems_path_card",
+            content: "Decided: back to the path",
+        },
     ],
 });
 

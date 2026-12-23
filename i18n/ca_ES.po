@@ -1387,6 +1387,7 @@ msgstr "Activitats"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_activity
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Activity"
 msgstr "Activitat"
 
@@ -2858,6 +2859,7 @@ msgstr "Combinar amb l'horari existent de cada docent"
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_details_table
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_satisfaction__comment
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Comment"
 msgstr "Comentari"
 
@@ -2989,10 +2991,13 @@ msgstr "Connectat"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0
-#: model:ir.model,name:ems.model_res_partner model:ir.model.fields,field_description:ems.field_ems_notice_line__partner_id model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form
+#: model:ir.model,name:ems.model_res_partner
+#: model:ir.model.fields,field_description:ems.field_ems_notice_line__partner_id
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_relation_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__partner_id
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Contact"
 msgstr "Contacte"
 
@@ -7796,11 +7801,48 @@ msgid "Note"
 msgstr "Nota"
 
 #. module: ems
-#. odoo-javascript
 #. odoo-python
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__notes model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__notes model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__notes model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__notes model:ir.model.fields,field_description:ems.field_ems_content__notes model:ir.model.fields,field_description:ems.field_ems_criteria__notes model:ir.model.fields,field_description:ems.field_ems_group__notes model:ir.model.fields,field_description:ems.field_ems_level__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__notes model:ir.model.fields,field_description:ems.field_ems_outcome__notes model:ir.model.fields,field_description:ems.field_ems_role__notes model:ir.model.fields,field_description:ems.field_ems_student_benefit__notes model:ir.model.fields,field_description:ems.field_ems_study__notes model:ir.model.fields,field_description:ems.field_ems_subject__notes model:ir.model.fields,field_description:ems.field_ems_tracking__notes model:ir.model.fields,field_description:ems.field_ems_workgroup__notes model:ir.model.fields,field_description:ems.field_hr_employee__notes model:ir.model.fields,field_description:ems.field_hr_employee_base__notes model:ir.model.fields,field_description:ems.field_hr_employee_public__notes model_terms:ir.ui.view,arch_db:ems.attendance_report_session model_terms:ir.ui.view,arch_db:ems.level_view_form model_terms:ir.ui.view,arch_db:ems.portal_documentation model_terms:ir.ui.view,arch_db:ems.view_attendance_session_form model_terms:ir.ui.view,arch_db:ems.view_content_form model_terms:ir.ui.view,arch_db:ems.view_criteria_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_block_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_header_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form model_terms:ir.ui.view,arch_db:ems.view_outcome_form model_terms:ir.ui.view,arch_db:ems.view_role_form model_terms:ir.ui.view,arch_db:ems.view_study_form model_terms:ir.ui.view,arch_db:ems.view_subject_form model_terms:ir.ui.view,arch_db:ems.view_workgroup_form model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
-#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__notes model_terms:ir.ui.view,arch_db:ems.report_meeting_presence_section
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__notes
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__notes
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__notes
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__notes
+#: model:ir.model.fields,field_description:ems.field_ems_content__notes
+#: model:ir.model.fields,field_description:ems.field_ems_criteria__notes
+#: model:ir.model.fields,field_description:ems.field_ems_group__notes
+#: model:ir.model.fields,field_description:ems.field_ems_level__notes
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__notes
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__notes
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__notes
+#: model:ir.model.fields,field_description:ems.field_ems_outcome__notes
+#: model:ir.model.fields,field_description:ems.field_ems_role__notes
+#: model:ir.model.fields,field_description:ems.field_ems_student_benefit__notes
+#: model:ir.model.fields,field_description:ems.field_ems_study__notes
+#: model:ir.model.fields,field_description:ems.field_ems_subject__notes
+#: model:ir.model.fields,field_description:ems.field_ems_tracking__notes
+#: model:ir.model.fields,field_description:ems.field_ems_workgroup__notes
+#: model:ir.model.fields,field_description:ems.field_hr_employee__notes
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__notes
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__notes
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_session
+#: model_terms:ir.ui.view,arch_db:ems.level_view_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_documentation
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_session_form
+#: model_terms:ir.ui.view,arch_db:ems.view_content_form
+#: model_terms:ir.ui.view,arch_db:ems.view_criteria_form
+#: model_terms:ir.ui.view,arch_db:ems.view_group_form
+#: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_block_form
+#: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_header_form
+#: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form
+#: model_terms:ir.ui.view,arch_db:ems.view_outcome_form
+#: model_terms:ir.ui.view,arch_db:ems.view_role_form
+#: model_terms:ir.ui.view,arch_db:ems.view_study_form
+#: model_terms:ir.ui.view,arch_db:ems.view_subject_form
+#: model_terms:ir.ui.view,arch_db:ems.view_workgroup_form
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
+#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__notes
+#: model_terms:ir.ui.view,arch_db:ems.report_meeting_presence_section
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__note
 #: model:ir.model.fields,field_description:ems.field_res_partner__comment
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard__notes
@@ -7827,6 +7869,7 @@ msgstr "Nota"
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__description
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Notes"
 msgstr "Notes"
 
@@ -28081,6 +28124,8 @@ msgstr "Què s'hi va dir"
 #: model_terms:ir.ui.view,arch_db:ems.view_ems_db_backup_form
 #: model:ir.model.fields,field_description:ems.field_ems_minute__place_name
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__proposal_where
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Where"
 msgstr "On"
 
@@ -31514,14 +31559,18 @@ msgid "A task can only be snoozed for 1, 3 or 7 days."
 msgstr "Una tasca només es pot posposar 1, 3 o 7 dies."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/activity_snooze.js:0
+#: code:addons/ems/models/erasmus/mobility_path.py:0
 msgid "1 day"
 msgstr "1 dia"
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/activity_snooze.js:0
+#: code:addons/ems/models/erasmus/mobility_path.py:0
 msgid "%s days"
 msgstr "%s dies"
 
@@ -32063,6 +32112,7 @@ msgid "Exclusion reason"
 msgstr "Motiu d'exclusió"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__attachment_ids
@@ -32079,8 +32129,8 @@ msgstr "Motiu d'exclusió"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_line__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__current_attachment_ids
-#. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Files"
 msgstr "Fitxers"
 
@@ -35076,6 +35126,7 @@ msgstr "Proposta enviada el"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_search
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__decision_subtitle
 msgid "Proposal to validate"
 msgstr "Proposta per validar"
 
@@ -35354,6 +35405,8 @@ msgstr "El que lliuren els participants abans de marxar i en tornar, un cop acce
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_task__stage
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_task__stage
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__proposal_when
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "When"
 msgstr "Quan"
 
@@ -59530,6 +59583,7 @@ msgstr "Pot editar l'anàlisi"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_analysis_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Write here..."
 msgstr "Escriu aquí..."
 
@@ -72004,3 +72058,63 @@ msgstr "Interès de l'alumnat: %(interest)s · Satisfacció: %(satisfaction)s"
 #: code:addons/ems/models/erasmus/configuration.py:0
 msgid "Only the Erasmus+ team sees its configuration."
 msgstr "Només l'equip d'Erasmus+ veu la seva configuració."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Validate it"
+msgstr "Valida-la"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Send it back"
+msgstr "Torna-la"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Do you validate this activity?"
+msgstr "Valides aquesta activitat?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "Mobility proposal, sent on %s"
+msgstr "Proposta de mobilitat, enviada el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "Mobility proposal"
+msgstr "Proposta de mobilitat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "They have changed it. Until you decide, what was validated stays: %s."
+msgstr "L'ha canviada. Fins que decideixis, es manté el que estava validat: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "If you validate it, EMS requests their absence for these days."
+msgstr "Si la valides, EMS demana la seva absència per a aquests dies."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_path.py:0
+msgid "%(city)s (%(country)s)"
+msgstr "%(city)s (%(country)s)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Optional if you validate it. If you send it back, say what to change: they will read it."
+msgstr "Opcional si la valides. Si la tornes, explica què cal canviar: ho llegirà."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__decision_due
+msgid "Waiting for your validation"
+msgstr "Pendent de la teva validació"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__decision_text
+msgid "What validating it does"
+msgstr "Què passa si la valides"

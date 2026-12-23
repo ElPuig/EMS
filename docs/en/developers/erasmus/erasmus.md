@@ -1999,6 +1999,8 @@ wizard, never on its own.
 
 The team's form of an individual mobility (`view_erasmus_mobility_form`, `models/erasmus/mobility_path.py`) has the V13 prototype's shape, the same for every mobility: a blue banner (`path_eyebrow`: the level's acronym, "Minor", or "Staff"; the participant; `path_subtitle`: place and dates, or "Destination pending"), the path's six blocks in a row (`steps_rail_html`), the "Ara toca" card with the current step, who has it and its one button, the step's work open under it (only the fields that step needs), and folded below it the record (the former tabs), the summary and every step (`steps_html`). The Actions dropdown keeps every action ("More actions").
 
+**What the Direction validates (issue #1065).** While a staff activity waits for the reader's own decision (`decision_due`: staff, proposal pending, still choosing or preparing, and `can_validate`), the banner, the path and its card give way to `.o_ems_decision`: what is proposed, where (`proposal_where`), when and how many days (`proposal_when`), the contact, notes and files; the comment (`decision_note`); and two buttons, *Validate it* (`action_validate_proposal`) and *Send it back* (`action_reject_proposal`, which asks for the comment). `decision_text` says what validating does: the absence for those days or, on a change of an activity already validated, what stays until they decide. The fields are not stored and add no permission: whoever does not decide sees the path, and a student's own destination is still decided by the team from the path's card. The record, the summary and the history stay below.
+
 It uses `ems.erasmus.steps.mixin` as the call does (#1000): `_ems_mobility_steps()` lists the steps, the mixin resolves which is current (the first pending one), its state (`now`, `late`, or `blocked` when `by` names somebody else) and renders the blocks. The rail (`_ems_render_rail`) is the mixin's too: the blocks before the current step's ticked, its own highlighted, the later ones numbered, and a block with no step that applies (the stay of a cancelled mobility) with a dash, never a tick.
 
 ```mermaid
@@ -2014,7 +2016,7 @@ flowchart LR
 |---|---|---|---|
 | `turn` | a destination is set | the participant (their turn, or choosing what is left); the team when the turn was missed | *Recover the turn* (dialog with the reason) |
 | `proposal` (students) | the own destination is validated | team | *Validate the proposal* (rejecting, with its reason, in the card) |
-| `propose`, `direction` (staff) | the Direction validated the activity | participant, then the Direction (`can_validate`) | *Validate the proposal*, for whoever can |
+| `propose`, `direction` (staff) | the Direction validated the activity | participant, then the Direction (`can_validate`) | *Validate it* or *Send it back*, in the Direction's own block (`decision_due`) |
 | `host` | host entity, dates and project set | team | *Confirm the host entity* |
 | `grant` | grant amount set | team | *Confirm the amounts* |
 | `<stage>_review` | every document of the stage is complete; first of its block while there is something to review, last otherwise | team | *Review the documents* (one after the other) |

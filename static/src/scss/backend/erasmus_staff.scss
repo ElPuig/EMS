@@ -1,5 +1,6 @@
 // Issue #1065: the screens of a teacher who applies to a staff call: the call, the application in three
-// steps and its follow-up. The shared pieces come from erasmus_path.scss.
+// steps and its follow-up, and the Direction's validation of their activity (a mobility's form). The shared pieces come from erasmus_path.scss.
+.o_ems_decision,
 .o_ems_staff_call_form,
 .o_ems_staff_application_form,
 .o_ems_staff_follow_form {
@@ -334,4 +335,29 @@
             font-weight: 700;
         }
     }
+}
+
+// The Direction's validation: what is proposed, a line each, and the comment.
+.o_ems_decision {
+    margin-bottom: 28px;
+
+    .o_ems_decision_card {
+        @include ems-ep-card;
+        padding: 8px 28px;
+        margin-bottom: 28px;
+
+        > div {
+            display: flex;
+            gap: 16px;
+            padding: 13px 0;
+
+            &:not(:last-child) { border-bottom: 1px solid $ems-ep-line; }
+            .o_ems_decision_label { flex: 0 0 146px; color: $ems-ep-muted; }
+            .o_field_widget { flex: 1; min-width: 0; margin: 0; color: $ems-ep-ink; font-weight: 600; }
+        }
+    }
+
+    h2 { margin: 0 0 4px; color: $ems-ep-ink; font-size: 1.2rem; font-weight: 700; }
+    p { margin: 0 0 10px; color: $ems-ep-muted; }
+    .o_ems_fold_notes { width: 100%; }
 }

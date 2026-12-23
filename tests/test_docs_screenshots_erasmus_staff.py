@@ -83,6 +83,26 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
                    run="document.querySelectorAll('details.o_ems_path_fold').forEach((fold) => (fold.open = "
                        "fold.matches('.o_ems_fold_grant, .o_ems_fold_steps')));")
 
+    def test_capture_direction(self):
+        """What the Direction validates, and a change of what they had validated."""
+        mobility = self._accepted_staff()
+        mobility.partner_id.name = 'Queralt Mostra'
+        self.director_user.lang = 'ca_ES'
+        menu = self.env.ref('ems.menu_erasmus').id
+
+        def shot(name):
+            self._capture(f'/odoo/action-ems.action_erasmus_mobility/{mobility.id}', '.o_web_client', name,
+                          login=self.director_user.login, viewport_width=1440, padding=0, max_height=1100,
+                          wait_for='.o_ems_decision_card',
+                          run=f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu});",
+                          wait_after='.o_ems_erasmus_bar')
+        self._send_proposal(mobility, proposal_host='Escola Profissional Exemplo', proposal_contact='Persona Exemple',
+                            proposal_notes='Veure com organitzen la formació dual.')
+        shot('4f-direccio.png')
+        mobility.with_user(self.director_user).action_validate_proposal()
+        self._send_proposal(mobility, proposal_date_start='2027-06-21', proposal_date_end='2027-06-25')
+        shot('4f-direccio-canvi.png')
+
     def _application(self, **answers):
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
             self.staff_call, self.staff_users[0].partner_id)

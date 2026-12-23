@@ -62,6 +62,9 @@
 ## Erasmus+ "Configuration" on one screen:
 - The host entities, the organisational support rates and the earlier courses' indicators are three folded lines of one screen instead of three menu entries. Each still opens its form and its full list.
 
+## Erasmus+: the Direction validates a staff activity in one block:
+- Whoever validates it sees only what is proposed, where and when (with the number of days), a comment and two buttons: validate it, or send it back, which still asks for the reason. If it changes an activity already validated, it says what stays until they decide. The rest of the mobility is folded below.
+
 # Fixes:
 ## Erasmus+ "Projects" opened by a Head of Studies:
 - The screen's opening filter reads the economy, so a Head of Studies who reached it by its address got an access error. They now see the projects under way, without amounts.

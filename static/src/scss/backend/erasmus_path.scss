@@ -428,13 +428,14 @@
 }
 
 // Issue #1065: a call's form, an application's, a resolution's, a plan rating's and the
-// teacher's own ones (erasmus_staff.scss), on the same shared pieces as the mobility's.
+// teacher's own ones (erasmus_staff.scss), and what the Direction validates of a mobility, on the same shared pieces as the mobility's.
 .o_ems_call_form,
 .o_ems_application_form,
 .o_ems_resolution_form,
 .o_ems_group_form,
 .o_ems_plan_rating_form,
 .o_ems_erasmus_quality,
+.o_ems_decision,
 .o_ems_staff_call_form,
 .o_ems_staff_application_form,
 .o_ems_staff_follow_form {

@@ -116,9 +116,34 @@ and ask the developer whether `devel.sh` needs to run before continuing.
 
 ### `devel.sh`: what it actually does, and why disabling mail servers on top is unnecessary
 
-`devel.sh` (interactive, or non-interactive via `./devel.sh <google_account> [domain]`) is the
-script that turns a freshly-restored real backup into a safe local dev environment: among other
-things (enabling the debugger, cancelling stuck queue jobs, pointing `report.url` - the address wkhtmltopdf loads a PDF's stylesheets and logo from - at this box's own Odoo port, since the restored production value, `http://127.0.0.1`, is the reverse proxy that only exists in production and left every PDF unstyled; forcing the Google Workspace integration into dry-run, `res.company.google_ws_dry_run`, so a restored production service account can never create, rename or suspend a real account in the centre's Google Workspace), it rewrites **every** stored email
+`devel.sh` (interactive, or with `./devel.sh <google_account> [domain]`) is the script that turns a
+freshly-restored real backup into a safe local dev environment. It is the only way to a development
+database, in two steps:
+
+```
+scripts/restore_backup.sh <backup> --db ems --replace   # only restores
+./devel.sh <google_account> [domain]                    # development machine, data anonymised
+```
+
+`restore_backup.sh` changes no data; on a development machine (`ems_server_role = dev`) it keeps the
+database locked away from the Odoo service until `devel.sh` has run, and leaves out a `.zip`'s
+attachments. `devel.sh` first **anonymises the personal data** (`scripts/dev/anonymize.sh`: it
+collects the original values, runs `anonymize.sql` and searches the whole database for them,
+stopping with the service down if one is left):
+- It asks to write `ANONIMIZAR`, and never runs where `odoo.conf` says `ems_server_role =
+  production` (written by `deploy.sh`).
+- Once per restored backup (`ems.anonymised` system parameter); a second run skips it.
+- `--keep-real-data` skips it, only to investigate an incident that needs the real data;
+  `--allow-leaks` goes on when the check finds a value left.
+- Logins are kept only for administrators and every password becomes `ems-dev`
+  (`EMS_DEV_PASSWORD`). Attachments, messages and the credentials of the integrations and of the
+  incoming mail server are removed. The outgoing mail servers are kept, so a real delivery to the
+  developer's inbox can be tried out.
+- A new model with free text about people, or a column holding their data, goes into
+  `anonymize.sql`: the check only finds names, documents, IBANs, emails and phones, and only those
+  present in the backup used.
+
+It then upgrades the database (`upgrade.sh`). Among other things (enabling the debugger, cancelling stuck queue jobs, pointing `report.url` - the address wkhtmltopdf loads a PDF's stylesheets and logo from - at this box's own Odoo port, since the restored production value, `http://127.0.0.1`, is the reverse proxy that only exists in production and left every PDF unstyled; forcing the Google Workspace integration into dry-run, `res.company.google_ws_dry_run`, so a restored production service account can never create, rename or suspend a real account in the centre's Google Workspace), it rewrites **every** stored email
 address (`res_partner.email`/`email_normalized`/`student_email`, plus the dependent
 `hr_employee.work_email`) to `<google_account>+<original_email, '@' encoded as '_at_'>@<domain>`
 — e.g. `kandilhamza@gmail.com` becomes `porrino.fernando+kandilhamza_at_gmail.com@elpuig.xeill.net`.

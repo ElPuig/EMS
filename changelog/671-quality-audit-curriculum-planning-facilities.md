@@ -4,6 +4,9 @@
 - A study's displayed name now follows a change of its release date.
 - A tutorship subject whose enrolment product had to be created again keeps it marked as a tutorship.
 
+## Space reservations:
+- What the reservation form shows as read only is also enforced on the server.
+
 # Internal changes:
 
 ## Curriculum, planning and facilities cleanup (#671):

@@ -33,6 +33,9 @@
 ## A mobility plan's rating on one screen:
 - Whoever rates a plan reads the two proposals on the left and answers the three questions on the right, with the points and the answers left always in view. "Submit and next" opens the next plan in the same screen, and after the last one the list says all are done. Notes, details and history are folded.
 
+## A staff call for the teacher who applies:
+- The call opens with its deadline and one button (start, continue or open the application), says what a job shadowing, a teaching assignment and a course are, and lists what is needed. How it is scored, the team's information and the dates are folded.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

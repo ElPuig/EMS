@@ -391,6 +391,7 @@ from . import test_erasmus_history
 from . import test_erasmus_satisfaction
 from . import test_erasmus_call_announce
 from . import test_erasmus_staff_backend
+from . import test_erasmus_staff_screens
 from . import test_docs_screenshots_student_card
 from . import test_docs_screenshots_certificates
 from . import test_docs_screenshots_schedule_declaration
@@ -398,6 +399,7 @@ from . import test_docs_screenshots_substitution
 from . import test_docs_screenshots_ex_officio_withdrawal
 from . import test_docs_screenshots_erasmus_interview
 from . import test_docs_screenshots_erasmus_scores
+from . import test_docs_screenshots_erasmus_staff
 from . import test_docs_screenshots_erasmus
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour

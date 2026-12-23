@@ -52,8 +52,13 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             content: "The open staff call is listed",
             run: "click",
         },
-        closesWithItsHour(".o_form_view .o_field_widget[name='date_close']"),
-        ...clickAction("action_staff_apply", "Apply"),
+        closesWithItsHour(".o_form_view .o_ems_path_now .o_field_widget[name='staff_now_text']"),
+        {
+            // Issue #1065: what one can apply for, and one button, in view and not in "Actions".
+            trigger: ".o_form_view:has(.o_ems_staff_kinds .o_ems_staff_card + .o_ems_staff_card + .o_ems_staff_card):not(:has(.o_ems_actions_toggle)) .o_ems_path_now button[name='action_staff_apply']:only-of-type",
+            content: "Apply",
+            run: "click",
+        },
         // Issue #802: nothing filled in yet, so the form's dialog opens straight away.
         {
             // Issue #810: every field shows its line and an example of what to write.

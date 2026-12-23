@@ -57,38 +57,92 @@
             <field name="model">ems.erasmus.call</field>
             <field name="priority">90</field>
             <field name="arch" type="xml">
-                <form string="Staff call" create="false" edit="false" delete="false">
-                    <header>
-                        <div name="ems_actions" string="Actions">
-                            <button name="action_staff_apply" type="object" string="Apply to the call" class="btn-primary"
-                                    invisible="staff_application_id or not is_accepting"/>
-                            <button name="action_staff_apply" type="object" string="Open my application"
-                                    invisible="not staff_application_id"/>
-                        </div>
-                        <!-- Issue #786: where the call is, as on the team's form (a teacher never sees a draft). -->
-                        <field name="phase" widget="statusbar" statusbar_visible="published,scoring,resolution,offers,finished"/>
-                    </header>
+                <!-- Issue #1065: what can be applied for, until when and one button; the rest folded. -->
+                <form string="Staff call" create="false" edit="false" delete="false"
+                      class="o_ems_erasmus_path o_ems_staff_call_form">
                     <sheet>
-                        <div class="oe_title">
-                            <h1><field name="name" readonly="1"/></h1>
+                        <field name="is_accepting" invisible="1"/>
+                        <field name="staff_application_id" invisible="1"/>
+                        <field name="staff_now_action" invisible="1"/>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1>Go abroad to learn, in Europe</h1>
+                                <field name="name" readonly="1" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
                         </div>
-                        <group>
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status">
+                            <div class="o_ems_call_now_words">
+                                <field name="staff_now_title" class="o_ems_path_now_title" nolabel="1"/>
+                                <field name="staff_now_text" class="o_ems_path_now_text" nolabel="1"/>
+                            </div>
+                            <div class="o_ems_path_now_buttons" invisible="not staff_now_action">
+                                <button name="action_staff_apply" type="object" string="Start now" class="o_ems_path_primary"
+                                        invisible="staff_now_action != 'start'"/>
+                                <button name="action_staff_apply" type="object" string="Continue my application" class="o_ems_path_primary"
+                                        invisible="staff_now_action != 'continue'"/>
+                                <button name="action_staff_apply" type="object" string="Open my application" class="o_ems_path_primary"
+                                        invisible="staff_now_action != 'open'"/>
+                            </div>
+                        </div>
+                        <div class="o_ems_staff_kinds">
+                            <div class="o_ems_staff_card">
+                                <h2>Job shadowing</h2>
+                                <p>You spend some days with a teacher or a team at another school and see how they work.</p>
+                            </div>
+                            <div class="o_ems_staff_card">
+                                <h2>Teaching assignment</h2>
+                                <p>You teach for some days at a school in another country.</p>
+                            </div>
+                            <div class="o_ems_staff_card">
+                                <h2>Course</h2>
+                                <p>You take a training course, for example on languages or teaching methods.</p>
+                            </div>
+                        </div>
+                        <details class="o_ems_path_fold o_ems_fold_needs">
+                            <summary><div class="o_ems_fold_title">What you need</div>
+                                <div class="o_ems_fold_summary">Three things</div></summary>
+                            <!-- Only for whoever has not submitted it yet. -->
+                            <span class="o_ems_fold_open d-none" invisible="staff_now_action == 'open' or not is_accepting"/>
+                            <dl class="o_ems_staff_rows">
+                                <div><dt>Your plan</dt><dd>Two proposals, in a few sentences</dd></div>
+                                <div><dt>Your details</dt><dd>Four short questions</dd></div>
+                                <div><dt>Language certificate</dt><dd>Only if you have a B2 or higher</dd></div>
+                            </dl>
+                        </details>
+                        <!-- The criteria of STAFF_SCORE_FIELDS (application.py), checked by a test. -->
+                        <details class="o_ems_path_fold o_ems_fold_points">
+                            <summary><div class="o_ems_fold_title">How it is scored</div>
+                                <div class="o_ems_fold_summary">The plan, first mobility, projects, languages and seniority</div></summary>
+                            <dl class="o_ems_staff_rows">
+                                <div><dt>Your plan</dt><dd>Up to 2.5 points</dd></div>
+                                <div><dt>First mobility</dt><dd>1 point if you have not done any Erasmus+ mobility at the centre</dd></div>
+                                <div><dt>Centre projects</dt><dd>Up to 2 points</dd></div>
+                                <div><dt>Languages</dt><dd>B2, 1.5 points. C1, 2 points. C2, 2.5 points</dd></div>
+                                <div><dt>Seniority at the centre</dt><dd>Up to 2 points, from 5 years on</dd></div>
+                            </dl>
+                        </details>
+                        <!-- Issue #783 (P02, 2.9): what the team wrote for the applicants, with its title. -->
+                        <details class="o_ems_path_fold o_ems_fold_information" invisible="not description">
+                            <summary><div class="o_ems_fold_title">Information for applicants</div>
+                                <div class="o_ems_fold_summary">From the Erasmus team</div></summary>
+                            <field name="description" readonly="1"/>
+                        </details>
+                        <!-- Issue #786: where the call is, as on the team's form (a teacher never sees a draft). -->
+                        <details class="o_ems_path_fold o_ems_fold_dates">
+                            <summary><div class="o_ems_fold_title">Dates</div>
+                                <div class="o_ems_fold_summary"><field name="phase" nolabel="1"/></div></summary>
                             <group>
                                 <field name="date_open" options="{'show_time': False, 'show_seconds': False}"/>
                                 <!-- With its hour: it is the deadline to apply (issue #1047). -->
                                 <field name="date_close" options="{'show_seconds': False}"/>
-                                <field name="is_accepting" invisible="1"/>
                             </group>
-                            <group>
-                                <field name="rules_document" invisible="1"/>
-                                <button name="action_view_rules" type="object" string="View the call rules"
-                                        class="btn btn-link px-0" icon="fa-file-pdf-o" invisible="not rules_document"/>
-                                <field name="staff_application_id" string="My application" invisible="not staff_application_id"/>
-                            </group>
-                        </group>
-                        <!-- Issue #783 (P02, 2.9): what the team wrote for the applicants, with its title. -->
-                        <separator string="Information for applicants" invisible="not description"/>
-                        <field name="description" readonly="1" invisible="not description"/>
+                        </details>
+                        <field name="rules_document" invisible="1"/>
+                        <div class="o_ems_staff_line" invisible="not rules_document">
+                            <span class="o_ems_fold_title">Read the call</span>
+                            <button name="action_view_rules" type="object" string="View the call rules (PDF)" class="o_ems_staff_link"/>
+                        </div>
                     </sheet>
                 </form>
             </field>

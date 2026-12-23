@@ -3,7 +3,6 @@
 import { registry } from "@web/core/registry";
 import { openFold, APPLICATIONS, ANSWERS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
-import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issues #783 and #784 - empty lists, help texts, form headers and smart buttons. Records seeded by
 // tests/test_erasmus_polish_form_headers_tour.py; structural selectors (field and button names).
@@ -179,9 +178,10 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_horizontal_separator",
+            trigger: ".o_form_view .o_ems_fold_information > summary .o_ems_fold_title:not(:empty)",
             content: "The information for applicants has its title",
         },
+        openFold("o_ems_fold_information", "Read it"),
         {
             trigger: ".o_form_view .o_field_widget[name='description']:contains('Tour information for applicants')",
             content: "And the team's text",
@@ -190,7 +190,11 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
             trigger: ".o_form_view:not(:has(.o_field_widget[name='is_accepting']:visible))",
             content: "No grey checkbox",
         },
-        ...clickAction("action_staff_apply", "Open my application"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_staff_apply']",
+            content: "Open my application, from the blue block",
+            run: "click",
+        },
         openTab("documents"),
         {
             trigger: ".o_field_widget[name='document_ids'] .o_data_row:first button[name='action_staff_upload']",

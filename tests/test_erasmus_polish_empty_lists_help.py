@@ -21,8 +21,9 @@ class TestErasmusEmptyListsHelp(TransactionCase):
         self.assertFalse(listed.xpath("//field[@name='is_accepting']"), "P01: the status already says it.")
         form = etree.fromstring(Call.get_view(self.env.ref('ems.view_erasmus_call_staff_form').id)['arch'])
         self.assertEqual(form.xpath("//field[@name='is_accepting']")[0].get('invisible'), '1',
-                         "P02: no grey checkbox, only what the Apply button needs.")
-        self.assertTrue(form.xpath("//separator[@string='Information for applicants']"))
+                         "P02: no grey checkbox, only what the screen needs.")
+        information = form.xpath("//details[.//field[@name='description']]/summary")[0]
+        self.assertIn('Information for applicants', "".join(information.itertext()), "P02: with its title.")
 
     def test_staff_call_has_no_preparation_step(self):
         steps = self.env['ems.erasmus.call']._ems_preparation_tasks('staff')

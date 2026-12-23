@@ -30,7 +30,7 @@ from . import history, ir_actions_server, ir_http
 # quality_panel last: it shows the figures of the three before it (issue #1044).
 from . import satisfaction, student_interest, quality, quality_panel
 # The backend screens of staff calls, after every model they extend.
-from . import staff_backend, staff_wizards
+from . import staff_backend, staff_board, staff_wizards
 from . import mobility_wizards
 # The paths (issue #1002), after satisfaction and economy, whose fields they read: what both share
 # first.

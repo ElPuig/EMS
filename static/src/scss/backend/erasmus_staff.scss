@@ -1,0 +1,114 @@
+// Issue #1065: the screens of a teacher who applies to a staff call: the call, the application in three
+// steps and its follow-up. The shared pieces come from erasmus_path.scss.
+.o_ems_staff_call_form,
+.o_ems_staff_application_form,
+.o_ems_staff_follow_form {
+    // No "Actions" at the right of the title.
+    .o_ems_call_head {
+        padding-right: 0;
+    }
+
+    .o_ems_call_next_step .o_ems_path_now_title {
+        margin-bottom: 4px;
+    }
+
+    .o_ems_path_now_text:empty {
+        display: none;
+    }
+
+    // The answer that is not the main one (renounce, claim, change): outlined on the blue.
+    .o_ems_staff_secondary {
+        @include ems-ep-button(transparent, #fff);
+        border-color: #fff;
+
+        &:hover,
+        &:focus {
+            background: rgba(#fff, 0.14);
+            border-color: #fff;
+        }
+    }
+
+    .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
+        margin-bottom: 16px;
+    }
+
+    .o_ems_staff_card {
+        @include ems-ep-card;
+        padding: 22px 24px;
+
+        h2 {
+            margin: 0 0 8px;
+            color: $ems-ep-ink;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        p {
+            margin: 0;
+            color: $ems-ep-muted;
+        }
+    }
+
+    .o_ems_staff_kinds {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+
+        @media (max-width: 767.98px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    // A name and what it is, one line each.
+    .o_ems_staff_rows {
+        margin: 0 0 0 20px;
+
+        > div {
+            display: flex;
+            gap: 16px;
+            padding: 12px 0;
+
+            & + div {
+                border-top: 1px solid $ems-ep-line;
+            }
+        }
+
+        dt {
+            flex: 0 0 calc(40% - 12px);
+            color: $ems-ep-ink;
+            font-weight: 600;
+        }
+
+        dd {
+            margin: 0;
+            color: $ems-ep-muted;
+        }
+    }
+
+    // A line as the folded ones, with a link instead of something to open.
+    .o_ems_staff_line {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 1px solid $ems-ep-line;
+        color: $ems-ep-ink;
+        font-weight: 600;
+
+        .o_ems_staff_link {
+            padding: 16px 0;
+        }
+    }
+
+    .o_ems_staff_link {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: $ems-ep-link;
+        font-weight: 700;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

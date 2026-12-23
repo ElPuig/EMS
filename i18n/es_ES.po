@@ -3111,6 +3111,7 @@ msgstr "País"
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__course_id
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__course_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Course"
 msgstr "Curso"
 
@@ -25874,6 +25875,7 @@ msgstr "Motivo del rechazo:"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Dates"
 msgstr "Fechas"
 
@@ -32767,6 +32769,7 @@ msgstr "Menos oportunidades comprobadas el"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__first_mobility
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "First mobility"
 msgstr "Primera movilidad"
 
@@ -32855,6 +32858,7 @@ msgstr "Entrevistas"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__language_level
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__declared_language_level
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Language certificate"
 msgstr "Certificado de idioma"
 
@@ -33877,6 +33881,7 @@ msgstr "Candidato en esta convocatoria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__centre_projects
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__centre_projects
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Centre projects"
 msgstr "Proyectos del centro"
 
@@ -33971,6 +33976,7 @@ msgstr "Entidad de acogida o curso"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_activity__job_shadowing
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__staff_activity_b__job_shadowing
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_proposal_wizard__proposal_activity__job_shadowing
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Job shadowing"
 msgstr "Job shadowing"
 
@@ -34128,6 +34134,7 @@ msgstr "Enviar los planes a la comisión"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__seniority
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Seniority at the centre"
 msgstr "Antigüedad en el centro"
 
@@ -34236,6 +34243,7 @@ msgstr "Apoyos o adaptaciones que necesitas para hacer la movilidad (confidencia
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__proposal_activity__teaching
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__staff_activity_b__teaching
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_proposal_wizard__proposal_activity__teaching
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Teaching assignment"
 msgstr "Estancia de docencia"
 
@@ -44563,6 +44571,7 @@ msgstr "Formulario"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "From the Erasmus team"
 msgstr "Del equipo Erasmus"
 
@@ -53513,6 +53522,7 @@ msgstr "Tu certificado {{ object.name }} - {{ object.type_id.name }}"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_fields
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate_summary
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
 msgid "Your details"
 msgstr "Tus datos"
 
@@ -70832,3 +70842,210 @@ msgstr "Abstención: este miembro no valora este plan."
 #, python-format
 msgid "Panel member: %s"
 msgstr "Miembro de la comisión: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "%(step)s Before %(date)s."
+msgstr "%(step)s Antes del %(date)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "1 point if you have not done any Erasmus+ mobility at the centre"
+msgstr "1 punto si no has hecho ninguna movilidad Erasmus+ en el centro"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "<span class=\"o_ems_fold_title\">Read the call</span>"
+msgstr "<span class=\"o_ems_fold_title\">Lee la convocatoria</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "B2, 1.5 points. C1, 2 points. C2, 2.5 points"
+msgstr "B2, 1,5 puntos. C1, 2 puntos. C2, 2,5 puntos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Continue my application"
+msgstr "Continuar mi solicitud"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__staff_now_action__continue
+msgid "Continue the application"
+msgstr "Continuar la solicitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Finish your application"
+msgstr "Termina tu solicitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Four short questions"
+msgstr "Cuatro preguntas cortas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Go abroad to learn, in Europe"
+msgstr "Sal a formarte por Europa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "How it is scored"
+msgstr "Cómo se puntúa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "It closed on %s."
+msgstr "Se cerró el %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "It is not open yet"
+msgstr "Aún no está abierta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "It no longer takes applications"
+msgstr "Ya no se pueden presentar solicitudes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Languages"
+msgstr "Idiomas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Only if you have a B2 or higher"
+msgstr "Solo si tienes un B2 o más"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__staff_now_action__open
+msgid "Open the application"
+msgstr "Abrir la solicitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Start now"
+msgstr "Empezar"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__staff_now_action__start
+msgid "Start the application"
+msgstr "Empezar la solicitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Submit your application"
+msgstr "Presenta tu solicitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "The plan, first mobility, projects, languages and seniority"
+msgstr ""
+"El plan, la primera movilidad, los proyectos, los idiomas y la antigüedad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Three things"
+msgstr "Tres cosas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Two proposals, in a few sentences"
+msgstr "Dos propuestas, en pocas frases"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Until %s. You can change it until then."
+msgstr "Hasta el %s. La puedes cambiar hasta entonces."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Up to 2 points"
+msgstr "Hasta 2 puntos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Up to 2 points, from 5 years on"
+msgstr "Hasta 2 puntos, a partir de 5 años"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Up to 2.5 points"
+msgstr "Hasta 2,5 puntos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "View the call rules (PDF)"
+msgstr "Ver las bases (PDF)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__staff_now_action
+msgid "What the applicant can do in the call"
+msgstr "Qué puede hacer el solicitante en la convocatoria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__staff_now_title
+msgid "What to do in the call"
+msgstr "Qué hacer en la convocatoria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__staff_now_text
+msgid "What to do in the call, explained"
+msgstr "Qué hacer en la convocatoria, explicado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "What you need"
+msgstr "Qué necesitas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "You can apply from %(start)s to %(end)s."
+msgstr "Puedes presentarte del %(start)s al %(end)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "You have not submitted it yet. You have until %s."
+msgstr "Aún no la has presentado. Tienes hasta el %s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid ""
+"You spend some days with a teacher or a team at another school and see how "
+"they work."
+msgstr ""
+"Pasas unos días con un docente o un equipo de otro centro y ves cómo "
+"trabajan."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid ""
+"You take a training course, for example on languages or teaching methods."
+msgstr ""
+"Haces un curso de formación, por ejemplo de idiomas o de metodologías."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "You teach for some days at a school in another country."
+msgstr "Das clase unos días en un centro de otro país."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Your application"
+msgstr "Tu solicitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+msgid "Your plan"
+msgstr "Tu plan"

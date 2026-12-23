@@ -1071,6 +1071,20 @@ participation* (`views/erasmus/staff/views.xml`, `models/erasmus/staff_backend.p
   (`check_applicant_action()` in `ems.erasmus.mobility.action_sign_commitment`, from the portal or
   the staff wizard); a group mobility's participants sign theirs from the portal.
 
+### The teacher's screens (issue #1065)
+
+A teacher applies once a year, so each screen shows one thing to do, in view, and folds the rest
+(`erasmus_path.scss`' shared pieces plus `erasmus_staff.scss`). What each one says is computed in
+`models/erasmus/staff_board.py`: non-stored, and deciding nothing (the actions and their checks stay in
+`staff_backend.py`).
+
+- **The call** (`view_erasmus_call_staff_form`). `staff_now_title` and `staff_now_text` say what comes
+  now and until when; `staff_now_action` (`start`, `continue`, `open`, or nothing) names the only
+  button, always `action_staff_apply()`. Three cards explain the activities, *What you need* is
+  unfolded until the application is submitted, and *How it is scored*, *Information for applicants*
+  and *Dates* are folded. The points in *How it is scored* are plain text;
+  `test_the_points_said_are_the_real_ones` compares them with the application's score fields.
+
 ### Workflow fields and evidence (audit 2026-10-25)
 
 `models/erasmus/workflow.py` holds what every Erasmus+ model applies on top of the table above:

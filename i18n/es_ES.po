@@ -69229,3 +69229,9 @@ msgstr "El quiosco se abre por adelantado desde la página de reuniones."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "Who made a reservation, and its meeting, cannot be changed."
+msgstr "No se puede cambiar quién ha hecho una reserva ni su reunión."

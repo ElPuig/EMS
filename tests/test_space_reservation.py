@@ -432,6 +432,23 @@ class TestSpaceReservation(TransactionCase):
             with self.assertRaisesRegex(ValidationError, 'greater than zero|major que zero|mayor que cero'):
                 self._reserve(12.0, duration=duration)
 
+    def test_rpc_guard_owner_and_meeting_cannot_be_changed(self):
+        teacher = create_role_user(self, 'teacher', 'test_teacher_reservation_guard')
+        other = create_role_user(self, 'teacher', 'test_teacher_reservation_guard_2')
+        secretary = create_role_user(self, 'secretary', 'test_secretary_reservation_guard')
+        reservation = self._reserve(12.0, user_id=teacher.id)
+        minute = self._minute(14.0)
+        for user in (teacher, secretary):
+            for vals in ({'user_id': other.id}, {'minute_id': minute.id}):
+                with self.assertRaises(UserError):
+                    reservation.with_user(user).write(vals)
+        with self.assertRaises(AccessError):
+            self.env['ems.space_reservation'].with_user(teacher).create({
+                'space_id': self.other_space.id, 'start_datetime': self._utc(16.0), 'user_id': other.id})
+        # The owner still edits it, unchanged values included.
+        reservation.with_user(teacher).write({'reason': 'Moved', 'user_id': teacher.id, 'minute_id': False})
+        self.assertEqual(reservation.reason, 'Moved')
+
     def test_a_slot_typed_in_the_past_is_refused_on_the_spot_in_either_mode(self):
         today = self.env['ems.datetime_utils'].get_local_today()
         for mode, day_field, start_field in (('date', 'date', 'start_time'), ('space', 'space_day', 'space_start')):

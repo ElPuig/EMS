@@ -1005,6 +1005,39 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         self.assertIn('o_ems_erasmus_prepared_file', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
         self.assertEqual(self.url_open(url).content, PDF)
 
+    def test_nobody_else_opens_a_participants_addresses(self):
+        """Issue #1066 closing audit: another student and a teacher get nothing of this student's
+        by typing the address; nor the student's own family, beyond its own page. Nothing changes."""
+        first, _second = self._accepted()
+        family = self._minor_with_family()
+        line = first.document_ids.filtered(lambda line: line.handled_by == 'team_to_sign')[:1]
+        line.prepared_attachment_ids = self.env['ir.attachment'].create({'name': 'grant_filled.pdf', 'raw': PDF})
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        family_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': family.name, 'login': 'test_erasmus_family_privacy', 'password': 'test_erasmus_family_privacy',
+            'partner_id': family.id, 'lang': 'en_US', 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        users = self.second_user + family_user
+        teacher = create_role_user(self, 'teacher', 'test_erasmus_privacy_teacher')
+        call = f'/my/erasmus/call/{self.call.id}'
+        before = (first.commitment_signed_date, first.state, first.destination_id,
+                  len(first.document_ids.attachment_ids), first.commitment_guardian_signed_date)
+        for user in users + teacher:
+            self.authenticate(user.login, user.login)
+            for url in ('/my/erasmus', call, f'{call}/mobility/file/{line.prepared_attachment_ids.id}'):
+                response = self.url_open(url)
+                self.assertNotEqual(response.content, PDF, (user.login, url))
+                if user == family_user and response.url.split('?')[0].endswith('/my/erasmus'):
+                    continue  # refused, back to the family's own page, which speaks of the child
+                self.assertNotIn(self.student.name, response.text, (user.login, url))
+            for step, data in (('commitment', {'accepted': 'on'}), ('renounce', {}), ('eu_survey', {})):
+                self.url_open(f'{call}/mobility/{step}', data={'csrf_token': Request.csrf_token(self), **data})
+        self.authenticate(self.second_user.login, self.second_user.login)
+        self.url_open(f'/my/erasmus/commitment/{first.id}',
+                      data={'csrf_token': Request.csrf_token(self), 'accepted': 'on'})
+        self.assertEqual((first.commitment_signed_date, first.state, first.destination_id,
+                          len(first.document_ids.attachment_ids), first.commitment_guardian_signed_date), before)
+
     def test_sign_the_commitment_letter_on_the_portal(self):
         first, _second = self._accepted()
         self._destinations(2)

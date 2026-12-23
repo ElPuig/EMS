@@ -1081,6 +1081,29 @@ class TestPortalErasmusGroup(HttpCase, ErasmusGroupMobilityCase):
             letter.drop_tree()
         return html.tostring(page, encoding='unicode')
 
+    def test_nobody_else_opens_a_students_group_file(self):
+        """Issue #1066 closing audit: another student and another's family, by the address."""
+        self._approved()
+        participant = self.mobility.participant_ids.filtered(lambda p: p.partner_id == self.students[0])
+        family = self._family()
+        family_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': family.name, 'login': 'test_group_privacy_family', 'password': 'test_group_privacy_family',
+            'partner_id': family.id, 'lang': 'en_US', 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        url = f'/my/erasmus/group/{self.mobility.id}'
+        for user in (self.afternoon_user, family_user):
+            self.authenticate(user.login, user.login)
+            response = self.url_open(url)
+            self.assertNotIn('o_ems_portal_erasmus_group', response.text, user.login)
+            self._post(f'{url}/commitment', accepted='on')
+            self._post(f'{url}/renounce')
+            self._post(f'/my/erasmus/group/commitment/{participant.id}', accepted='on')
+        self.assertEqual(participant.state, 'active')
+        self.assertFalse(participant.commitment_signed_date)
+        self.assertFalse(participant.commitment_guardian_signed_date)
+        # A classmate, selected too, opens their own page only.
+        self.authenticate(self.classmate_user.login, self.classmate_user.login)
+        self.assertNotIn(self.students[0].name, self.url_open(url).text)
+
     def test_the_project_is_never_shown_to_the_student(self):
         """Issue #1066: the project's name and number stay in the commitment letter only."""
         self.authenticate(self.student_user.login, self.student_user.login)

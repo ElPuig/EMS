@@ -150,6 +150,26 @@ $ems-ep-late: #b3261e;
     }
 }
 
+// The column every screen's content keeps to, with its margin on a narrow window.
+@mixin ems-ep-column {
+    width: calc(100% - 32px);
+    max-width: 1024px;
+}
+
+// A list inside a form as wide as its block: Odoo lets it stick out of the sheet.
+@mixin ems-ep-fitted-list {
+    .o_list_renderer {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+// Without the rows Odoo pads a short list with, nor its empty footer.
+@mixin ems-ep-no-empty-rows {
+    tbody tr:not(.o_data_row), tfoot { display: none; }
+}
+
 .o_ems_turn {
     display: inline-block;
     border-radius: 8px;

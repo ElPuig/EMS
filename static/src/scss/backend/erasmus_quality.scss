@@ -156,10 +156,7 @@
 
     // What a folded line opens: as wide as the line, with the programme's links.
     .o_ems_path_fold {
-        .o_list_renderer {
-            width: 100% !important;
-            margin: 0 !important;
-        }
+        @include ems-ep-fitted-list;
 
         .btn-link, .o_field_url a { color: $ems-ep-link; }
         > .btn-link { margin-bottom: 12px; }

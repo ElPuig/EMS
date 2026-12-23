@@ -143,13 +143,6 @@
         font-weight: 600;
     }
 
-    .o_ems_card_figures {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 20px;
-        margin-top: 12px;
-    }
-
     .o_ems_card_next {
         @include ems-ep-now($soft: true);
         padding: 12px 14px;

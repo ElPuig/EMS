@@ -17,6 +17,8 @@ CARD_GROUPS = [('active', "Under way"), ('finished', "Finished")]
 # Who reads a record's path (the view shows it to them only): counts over applications others
 # must not read by RPC either.
 PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary'
+# The turns (_ems_step_turn) that are the reader's: something for them to do now.
+MY_TURNS = ('mine', 'late')
 STEP_ICONS = {'done': 'fa-check text-success', 'now': 'fa-arrow-right text-primary',
               'todo': 'fa-circle-o text-muted', 'late': 'fa-exclamation-circle text-danger',
               'blocked': 'fa-clock-o text-warning', 'optional': 'fa-circle-o text-muted'}
@@ -214,7 +216,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         the later ones greyed. Skipped steps are left out, and a block with none left too. Each
         step carries data-step and data-state, for the tours."""
         format_dt = self.env['ems.datetime_utils'].format_local_datetime
-        # Red is late and up to you; orange waits for somebody else (the legend under the blocks).
+        # Red is late and up to you; blue waits for somebody else (the legend under the blocks).
         tooltips = {'late': _("Late: it is up to you"), 'blocked': _("Waiting for somebody else")}
         blocks = []
         for block, label in self._ems_step_blocks():
@@ -267,7 +269,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             "<p class='small text-muted mt-2 mb-0 o_ems_steps_legend'>"
             "<i class='fa fa-exclamation-circle text-danger'></i> {late} &#160; "
             "<i class='fa fa-clock-o text-warning'></i> {blocked}</p>").format(
-            late=_("Red: late, and it is up to you."), blocked=_("Orange: waiting for somebody else."))
+            late=_("Red: late, and it is up to you."), blocked=_("Blue: waiting for somebody else."))
         return Markup("<div class='o_ems_steps'>{}{}</div>").format(Markup('').join(blocks), legend)
 
     def _ems_render_rail(self, steps, current):

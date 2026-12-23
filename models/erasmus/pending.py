@@ -6,6 +6,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import format_date
 
+from .steps import MY_TURNS
+
 
 class EmsErasmusPending(models.AbstractModel):
     """Issue #1001 - "Inici" ("Pendent" until #1056), the first entry of Erasmus+: what each person has
@@ -84,7 +86,7 @@ class EmsErasmusPending(models.AbstractModel):
         # Issue #1065: the team has a card per call, each with its own button; whoever is not in the
         # team has no card, so the most urgent of their tasks is the first thing.
         now_item = False
-        mine = [row for row in processes['cards'] + processes['groups'] if row['turn'] in ('mine', 'late')]
+        mine = [row for row in processes['cards'] + processes['groups'] if row['turn'] in MY_TURNS]
         total = len(mine) + len(todo)
         if is_team:
             todo.sort(key=self._ems_urgency)
@@ -178,11 +180,11 @@ class EmsErasmusPending(models.AbstractModel):
                     item = {**self._ems_path_row(call, steps, step, of_step(call, step), today, kind='task',
                                                  name=call.display_name),
                             'key': f"step-{call._name}-{call.id}-{step['key']}", 'step_key': step['key']}
-                    mine = item['turn'] in ('mine', 'late') and not item['postponed_until']
+                    mine = item['turn'] in MY_TURNS and not item['postponed_until']
                     result['todo' if mine else 'waiting'].append(item)
             for item in stages:
                 if item is not row.get('stage'):
-                    if item['turn'] in ('mine', 'late') and not item['postponed_until']:
+                    if item['turn'] in MY_TURNS and not item['postponed_until']:
                         result['todo'].append(item)
                     elif item['postponed_until'] or not finished:
                         result['waiting'].append(item)
@@ -229,7 +231,7 @@ class EmsErasmusPending(models.AbstractModel):
             'activity_id': step_tasks[:1].id, 'activity_ids': step_tasks.ids,
             'postponed_until': False, 'postpone_reason': False}
         postponed = step_tasks.filtered(lambda task: self._ems_is_postponed(task, today))[:1]
-        if postponed and turn in ('mine', 'late'):
+        if postponed and turn in MY_TURNS:
             row.update(self._ems_postponed_item({}, postponed), turn='waiting', words=_(
                 "Postponed until %s", format_date(self.env, postponed.date_deadline)))
             row['blocks'] = [{**block, 'state': 'waiting'} if block['state'] == turn else block for block in row['blocks']]
@@ -275,7 +277,7 @@ class EmsErasmusPending(models.AbstractModel):
         Its bar is at the last block, the places, with the turn of what it says."""
         mobilities = _("1 mobility") if total == 1 else _("%s mobilities", total)
         row = {**row, 'context': _("%(call)s · %(mobilities)s", call=row['context'], mobilities=mobilities)}
-        if row['turn'] not in ('mine', 'late') and stages:
+        if row['turn'] not in MY_TURNS and stages:
             keep = ('key', 'kind', 'name', 'context', 'call_name', 'blocks', 'subtitle')
             row = {**row, **{key: value for key, value in stages[0].items() if key not in keep}, 'stage': stages[0]}
         if row['turn'] != 'done':

@@ -573,8 +573,14 @@
                                 </group>
                             </group>
                         </details>
+                        <!-- The chatter stays in the sheet (Odoo moves it out otherwise), so its fold is this
+                             line, which shows or hides what follows it. -->
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Mobility history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>

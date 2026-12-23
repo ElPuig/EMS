@@ -1667,7 +1667,7 @@ class EmsErasmusApplicationDocument(models.Model):
         help="Complete: valid after the team's review (a signed document is only complete once checked, not when "
              "uploaded); one the team provides, once it is uploaded.")
     # Issue #1065: on the application's form a checked document reads "Valid"; elsewhere file_state.
-    check_state = fields.Selection(string="Status", compute='_compute_check_state', selection=[
+    check_state = fields.Selection(string="Status, once checked", compute='_compute_check_state', selection=[
         ('missing', "To hand in"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
         ('complete', "Complete"), ('valid', "Valid"), ('optional', "Optional"),
         ('not_applicable', "Not applicable")])

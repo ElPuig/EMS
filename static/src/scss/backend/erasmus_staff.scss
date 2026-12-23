@@ -122,16 +122,10 @@
 
 .o_ems_staff_follow_form {
     // Lists of the column's width, without the empty rows that pad a short one.
-    .o_ems_path_fold .o_list_renderer {
-        width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-    }
+    .o_ems_path_fold { @include ems-ep-fitted-list; }
 
     .o_list_table {
-        tbody tr:not(.o_data_row) {
-            display: none;
-        }
+        @include ems-ep-no-empty-rows;
 
         .btn-link {
             color: $ems-ep-link;
@@ -276,10 +270,7 @@
             color: $ems-ep-link;
         }
 
-        // Without the empty rows that pad a short list.
-        tbody tr:not(.o_data_row) {
-            display: none;
-        }
+        @include ems-ep-no-empty-rows;
     }
 
     .o_ems_staff_form_buttons {

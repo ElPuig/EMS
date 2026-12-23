@@ -10021,7 +10021,6 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_correction__state
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_details_table
 #: code:addons/ems/models/erasmus/export.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__check_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__file_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__rating_status
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__status_id
@@ -10029,6 +10028,7 @@ msgstr "Estado / Provincia"
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__result_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__preview_result_state
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal__state_label
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Status"
 msgstr "Estado"
 
@@ -63022,8 +63022,8 @@ msgstr "Rojo: va tarde y te toca a ti."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/steps.py:0
-msgid "Orange: waiting for somebody else."
-msgstr "Naranja: espera a otra persona."
+msgid "Blue: waiting for somebody else."
+msgstr "Azul: espera a otra persona."
 
 #. module: ems
 #. odoo-python
@@ -69919,6 +69919,7 @@ msgstr "Historial"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 msgid "Messages, notes and changes"
 msgstr "Mensajes, notas y cambios"
@@ -71798,6 +71799,11 @@ msgid "Enrolment, selection, documents, programme and closure"
 msgstr "Inscripción, selección, documentos, programa y cierre"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Mobility history"
+msgstr "Historial"
+
+#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 msgid "Group history"
 msgstr "Historial"
@@ -72157,3 +72163,8 @@ msgstr "Pendiente de tu validación"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__decision_text
 msgid "What validating it does"
 msgstr "Qué pasa si la validas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__check_state
+msgid "Status, once checked"
+msgstr "Estado, una vez revisado"

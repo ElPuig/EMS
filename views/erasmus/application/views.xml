@@ -234,7 +234,7 @@
                                         <field name="review_comment" invisible="review_state != 'needs_change' and not review_comment"
                                                width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
                                         <field name="file_state" column_invisible="1"/>
-                                        <field name="check_state" widget="badge" decoration-danger="file_state == 'missing'"
+                                        <field name="check_state" string="Status" widget="badge" decoration-danger="file_state == 'missing'"
                                                decoration-warning="file_state in ('to_review', 'needs_change')"
                                                decoration-success="file_state == 'complete'"/>
                                         <!-- Only on a file pending review, as in the mobility lists: next to a comment being written, it

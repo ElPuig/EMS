@@ -5,6 +5,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { EmsErasmusBoardFold } from "@ems/js/backend/erasmus_board_header";
 
 // Issue #1065 - Erasmus+ "Configuration": the host entities, the support rates and the earlier courses'
 // indicators on one screen, each folded in one line. A client action because a view shows one model and
@@ -12,6 +13,7 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_servic
 // and lists, where everything is done.
 export class EmsErasmusConfiguration extends Component {
     static template = "ems.ErasmusConfiguration";
+    static components = { EmsErasmusBoardFold };
     static props = { ...standardActionServiceProps };
 
     setup() {
@@ -25,8 +27,8 @@ export class EmsErasmusConfiguration extends Component {
         });
     }
 
-    onToggle(section, ev) {
-        this.open[section.key] = ev.target.open;
+    onToggle(section, open) {
+        this.open[section.key] = open;
     }
 
     // A row's form or, with no `id`, a new one's.

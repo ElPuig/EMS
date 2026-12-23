@@ -9,7 +9,7 @@ from odoo.tools import format_date
 
 from .group_path import CLOSED_STATES
 from .mobility import OPEN_STATES
-from .steps import PATH_READERS
+from .steps import MY_TURNS, PATH_READERS
 
 # What waits for a date and not for somebody: its name already says it all.
 DATE_STEPS = ('leave', 'stay')
@@ -74,7 +74,7 @@ class EmsErasmusMobility(models.Model):
     @api.model
     def _ems_board_section(self, key, title, count, rows):
         """The reader's rows first; the line says how many they are or, with none, what is going on."""
-        mine = sum(row['turn'] in ('mine', 'late') for row in rows)
+        mine = sum(row['turn'] in MY_TURNS for row in rows)
         late = sum(row['late'] for row in rows)
         direction = sum(row['step'] == 'direction' for row in rows)
         if mine:
@@ -88,4 +88,4 @@ class EmsErasmusMobility(models.Model):
         else:
             state = _("All up to date.")
         return {'key': key, 'title': title, 'summary': f"{count} {state}", 'mine': mine,
-                'rows': sorted(rows, key=lambda row: row['turn'] not in ('mine', 'late'))}
+                'rows': sorted(rows, key=lambda row: row['turn'] not in MY_TURNS)}

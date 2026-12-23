@@ -8,7 +8,7 @@ import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
-import { EmsErasmusBoardHeader } from "@ems/js/backend/erasmus_board_header";
+import { EmsErasmusBoardFold, EmsErasmusBoardHeader, isMyTurn } from "@ems/js/backend/erasmus_board_header";
 
 // Issue #1065 - "Mobilities", one screen: the students by month, the staff and the groups, each folded
 // in one line. A kanban cannot do it: its groups come from one field of one model, and here they are a
@@ -49,6 +49,7 @@ export class EmsErasmusMobilitiesHeader extends EmsErasmusBoardHeader {
 
 export class EmsErasmusMobilitiesBoard extends Component {
     static template = "ems.ErasmusMobilitiesBoard";
+    static components = { EmsErasmusBoardFold };
     static props = { board: Object, open: Object, openMobility: Function, seeFinished: Function };
 
     setup() {
@@ -62,12 +63,12 @@ export class EmsErasmusMobilitiesBoard extends Component {
         return open[section.key] ?? section.key === first.key;
     }
 
-    onToggle(section, ev) {
-        this.props.open[section.key] = ev.target.open;
+    onToggle(section, open) {
+        this.props.open[section.key] = open;
     }
 
     isMine(row) {
-        return ["mine", "late"].includes(row.turn);
+        return isMyTurn(row.turn);
     }
 
     openRow(section, row) {

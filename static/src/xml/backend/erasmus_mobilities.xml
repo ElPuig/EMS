@@ -18,25 +18,18 @@
 
     <t t-name="ems.ErasmusMobilitiesBoard">
         <div class="o_ems_mob_board">
-            <details t-foreach="props.board.sections" t-as="section" t-key="section.key" class="o_ems_mob_fold"
-                     t-att-data-section="section.key" t-att-open="isOpen(section) ? 'open' : undefined"
-                     t-on-toggle="(ev) => this.onToggle(section, ev)">
-                <summary>
-                    <span class="o_ems_mob_title" t-esc="section.title"/>
-                    <span class="o_ems_fold_summary" t-esc="section.summary"/>
-                </summary>
-                <div class="o_ems_mob_rows">
-                    <button t-foreach="section.rows" t-as="row" t-key="row.id" type="button" class="o_ems_mob_row"
-                            t-att-data-turn="row.turn" t-on-click="() => this.openRow(section, row)">
-                        <span class="o_ems_mob_name" t-esc="row.name"/>
-                        <span class="o_ems_mob_place" t-esc="row.place"/>
-                        <span class="o_ems_mob_state" t-att-class="{ o_ems_mob_mine: isMine(row), o_ems_mob_late: row.late }"
-                              t-esc="row.text"/>
-                    </button>
-                    <button t-if="section.key === 'groups'" type="button" class="btn btn-link o_ems_mob_groups"
-                            t-on-click="seeGroups">See every group</button>
-                </div>
-            </details>
+            <EmsErasmusBoardFold t-foreach="props.board.sections" t-as="section" t-key="section.key" section="section"
+                                 open="isOpen(section)" toggle="(open) => this.onToggle(section, open)">
+                <button t-foreach="section.rows" t-as="row" t-key="row.id" type="button" class="o_ems_mob_row"
+                        t-att-data-turn="row.turn" t-on-click="() => this.openRow(section, row)">
+                    <span class="o_ems_mob_name" t-esc="row.name"/>
+                    <span class="o_ems_mob_place" t-esc="row.place"/>
+                    <span class="o_ems_mob_state" t-att-class="{ o_ems_mob_mine: isMine(row), o_ems_mob_late: row.late }"
+                          t-esc="row.text"/>
+                </button>
+                <button t-if="section.key === 'groups'" type="button" class="btn btn-link o_ems_mob_groups"
+                        t-on-click="() => this.seeGroups()">See every group</button>
+            </EmsErasmusBoardFold>
             <div t-if="props.board.finished" class="o_ems_mob_finished">
                 <span class="o_ems_mob_title">Finished</span>
                 <span class="o_ems_fold_summary" t-esc="finishedText"/>

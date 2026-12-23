@@ -256,12 +256,6 @@
         text-decoration: none;
     }
 
-    .o_ems_ep_empty {
-        color: $ems-ep-muted;
-        padding: 12px 0;
-        margin: 0;
-    }
-
     .o_ems_ep_fold {
         @include ems-ep-fold;
 

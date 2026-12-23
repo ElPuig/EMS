@@ -10,6 +10,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { deserializeDate, deserializeDateTime, formatDate, formatDateTime } from "@web/core/l10n/dates";
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { isMyTurn } from "./erasmus_board_header";
 import { serverNow, syncServerClock } from "./server_clock";
 
 // Issues #1056 and #1065 - "Inici" ("Pendent" until #1056, #1001), the first entry of Erasmus+. The
@@ -63,7 +64,7 @@ class ErasmusProcessRow extends Component {
 
     // "Continue" when it is the reader's turn; "Open" when it is somebody else's.
     get isMine() {
-        return ["mine", "late"].includes(this.props.row.turn);
+        return isMyTurn(this.props.row.turn);
     }
 
     get dateText() {
@@ -94,7 +95,7 @@ class ErasmusCallCard extends ErasmusProcessRow {
 
     // The block of the path the call is at; none once every step is done.
     get position() {
-        return this.props.row.blocks.findIndex((block) => ["mine", "late", "waiting"].includes(block.state));
+        return this.props.row.blocks.findIndex((block) => isMyTurn(block.state) || block.state === "waiting");
     }
 
     get phase() {
@@ -147,7 +148,7 @@ export class ErasmusPending extends Component {
     // What the folded line of the groups says: how many there are and how many need the reader.
     get groupsSummary() {
         const { groups } = this.state.data;
-        const mine = groups.filter((row) => ["mine", "late"].includes(row.turn)).length;
+        const mine = groups.filter((row) => isMyTurn(row.turn)).length;
         const late = groups.filter((row) => row.late).length;
         const parts = [_t("%s under way.", groups.length)];
         if (!mine) {

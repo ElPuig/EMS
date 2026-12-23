@@ -72,3 +72,10 @@
 - The group said "Pending documents: 0" while a participant had one: the group counted only the ones with no file or needing changes, and the participant also the ones waiting for a review. Both now count every required document that is not complete.
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.
+## Erasmus+ screens keep one set of rules:
+- The last yellow notices, labels and links of the area (a warning, something to pay or pending) are now white with a blue outline, and a mobility's messages and history are folded in one line, as in a group mobility.
+- "Mobilities" reads the participants' bank accounts together instead of one by one (92 queries before, 79 now, with 12 mobilities).
+
+# Internal changes:
+## Erasmus+ look shared by its screens:
+- The styles, the folded lines and the "is it my turn" check each screen had written for itself are now shared, and what no screen used any more is removed.

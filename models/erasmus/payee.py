@@ -86,7 +86,9 @@ class EmsErasmusPayee(models.AbstractModel):
         """(IBAN, holder) of the account to transfer to: the participant's first bank account, the
         one EMS keeps from enrolment (a family's, for a minor, may be in the guardian's name)."""
         self.ensure_one()
-        bank = self.partner_id.sudo().bank_ids[:1]
+        banks = self.partner_id.sudo().bank_ids
+        # A slice forgets the others' accounts: they would be read one by one on a list of participants.
+        bank = banks[:1].with_prefetch(banks._prefetch_ids)
         return group_iban(bank.sanitized_acc_number), bank.acc_holder_name or (self.partner_id.name if bank else False)
 
     def _ems_payee_depends(self):

@@ -12,8 +12,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        width: calc(100% - 32px);
-        max-width: 1024px;
+        @include ems-ep-column;
         margin: 26px auto 4px;
         padding: 26px 28px;
         border-radius: $ems-ep-radius;

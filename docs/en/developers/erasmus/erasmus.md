@@ -187,7 +187,7 @@ HTML field and native buttons.
   or `blocked` by itself, whatever the order says. It takes the *Next step* card only while the current step waits
   for somebody else, keeps its own task (`_ems_sync_step_tasks`) and, when the call's row is about another step, its
   own row in "Inici". `link` ((url, text)) shows what a step is about, here the minute.
-- Colours: red (`late`) is overdue and the team's to take; orange (`blocked`) waits for somebody
+- Colours: red (`late`) is overdue and the team's to take; blue (`blocked`) waits for somebody
   else. A legend under the blocks and the badges' tooltips say so.
 - The steps are built as superuser (`call.sudo()._ems_call_steps`): they read draws, destinations
   and the panel, which a reader such as the Secretary cannot, and are only counts and flags of a call

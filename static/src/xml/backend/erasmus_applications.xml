@@ -17,6 +17,17 @@
         </div>
     </t>
 
+    <t t-name="ems.ErasmusBoardFold">
+        <details class="o_ems_mob_fold" t-att-data-section="props.section.key" t-att-open="props.open ? 'open' : undefined"
+                 t-on-toggle="(ev) => props.toggle(ev.target.open)">
+            <summary>
+                <span class="o_ems_mob_title" t-esc="props.section.title"/>
+                <span class="o_ems_fold_summary" t-esc="props.section.summary"/>
+            </summary>
+            <div class="o_ems_mob_rows"><t t-slot="default"/></div>
+        </details>
+    </t>
+
     <t t-name="ems.ErasmusApplicationsView" t-inherit="web.KanbanView" t-inherit-mode="primary">
         <xpath expr="//t[@t-component='props.Renderer']" position="before">
             <EmsErasmusApplicationsHeader t-if="emsCallId" callId="emsCallId"/>

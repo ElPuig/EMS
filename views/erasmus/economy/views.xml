@@ -194,7 +194,7 @@
                      and committed = paid + pending. Folded since issue #1048, under the three cards. -->
                 <div name="new_project" position="after">
                     <!-- Issue #1048: what can still be spent and what there is in the bank, each with where it comes
-                         from. One yellow button at most: the step's, or the expense's when the step has none. -->
+                         from. One main button at most: the step's, or the expense's when the step has none. -->
                     <div class="o_ems_money_tiles" name="money" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
                         <div class="o_ems_money_tile" name="grants_card">
                             <h2>Available for grants</h2>
@@ -564,7 +564,7 @@
             </field>
         </record>
 
-        <!-- Issue #1048: "Add an expense", a project's only yellow button: what it is, how much and its invoice. -->
+        <!-- Issue #1048: "Add an expense", a project's only main button: what it is, how much and its invoice. -->
         <record id="view_erasmus_expense_quick_form" model="ir.ui.view">
             <field name="name">ems.erasmus.expense.quick.form</field>
             <field name="model">ems.erasmus.expense</field>

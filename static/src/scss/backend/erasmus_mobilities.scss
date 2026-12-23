@@ -8,8 +8,7 @@
 
     .o_ems_mob_board {
         @include ems-ep-card;
-        width: calc(100% - 32px);
-        max-width: 1024px;
+        @include ems-ep-column;
         margin: 26px auto 40px;
         padding: 8px 28px;
     }

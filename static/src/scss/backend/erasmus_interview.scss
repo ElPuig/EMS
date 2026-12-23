@@ -5,11 +5,10 @@
     margin-top: 0;
 }
 
-// The folded lines as on the call's form, the history's chatter shown only while its line is open.
+// The folded lines as on the call's form.
 .o_ems_erasmus_path.o_ems_interview {
     .o_ems_path_fold { padding: 0; }
     .o_ems_fold_title { flex: 0 0 40%; }
-    .o_ems_call_history:not([open]) ~ .o-mail-ChatterContainer { display: none; }
 
     @media (max-width: 767.98px) {
         .o_ems_fold_title { flex-basis: auto; }

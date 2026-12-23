@@ -112,3 +112,197 @@
         }
     }
 }
+
+// The application in three steps: the questions, and beside them what each one has to say.
+.o_ems_staff_application_form {
+    .o_ems_staff_form_head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 8px 0 20px;
+
+        h1 {
+            margin: 0;
+            color: $ems-ep-ink;
+            font-weight: 700;
+        }
+
+        span {
+            color: $ems-ep-muted;
+        }
+    }
+
+    .o_ems_staff_columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+        margin-top: 12px;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .o_ems_staff_card h2,
+    .o_ems_staff_guide h2 {
+        margin: 0;
+        color: $ems-ep-ink;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .o_ems_staff_question {
+        margin-bottom: 24px;
+
+        label {
+            color: $ems-ep-ink;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        p {
+            margin: 2px 0 8px;
+        }
+
+        .o_field_widget {
+            width: 100%;
+            margin: 0;
+        }
+
+        // Where to write, in view before it is clicked (issue #810).
+        .o_input {
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid #c3d2ea;
+            border-radius: 12px;
+
+            &:focus {
+                border-color: $ems-ep-blue;
+                box-shadow: 0 0 0 1px $ems-ep-blue;
+            }
+        }
+    }
+
+    .o_ems_staff_step_plan .o_input {
+        min-height: 118px;
+    }
+
+    .o_ems_staff_tick {
+        display: flex;
+        gap: 12px;
+
+        .o_field_widget {
+            width: auto;
+        }
+
+        label {
+            margin: 0;
+            font-size: 1rem;
+        }
+    }
+
+    .o_ems_fold_optional {
+        margin-bottom: 24px;
+    }
+
+    .o_ems_staff_missing {
+        margin-bottom: 24px;
+        padding: 16px 20px;
+        @include ems-ep-now($soft: true);
+
+        ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+    }
+
+    .o_ems_staff_answers_head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid $ems-ep-line;
+    }
+
+    .o_ems_staff_step_review .o_inner_group {
+        margin: 8px 0 24px;
+    }
+
+    .o_ems_staff_step_plan sup,
+    .o_ems_staff_step_review sup {
+        display: none; // the hint is under the question, or already answered
+    }
+
+    .o_ems_staff_tick .form-check-input {
+        border-color: $ems-ep-blue;
+    }
+
+    .o_ems_staff_documents {
+        margin-bottom: 24px;
+
+        .btn-link {
+            color: $ems-ep-link;
+        }
+
+        // Without the empty rows that pad a short list.
+        tbody tr:not(.o_data_row) {
+            display: none;
+        }
+    }
+
+    .o_ems_staff_form_buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .o_ems_staff_primary {
+        @include ems-ep-button;
+    }
+
+    .o_ems_staff_outlined,
+    .o_ems_staff_back {
+        @include ems-ep-button-outlined;
+    }
+
+    .o_ems_staff_back {
+        margin-right: auto;
+    }
+
+    .o_ems_staff_guide {
+        padding: 24px 26px;
+        background: $ems-ep-surface;
+        border-radius: $ems-ep-radius;
+        color: $ems-ep-muted;
+
+        dl {
+            margin: 12px 0 0;
+        }
+
+        dt {
+            padding-top: 12px;
+            color: $ems-ep-ink;
+            font-weight: 700;
+        }
+
+        dd {
+            margin: 0;
+            padding-bottom: 12px;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid #d3e0f3;
+            }
+        }
+
+        p {
+            margin: 12px 0;
+        }
+
+        a {
+            color: $ems-ep-link;
+            font-weight: 700;
+        }
+    }
+}

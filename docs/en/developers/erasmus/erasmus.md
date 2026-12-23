@@ -1047,15 +1047,9 @@ participation* (`views/erasmus/staff/views.xml`, `models/erasmus/staff_backend.p
 - **Computed flags** (`staff_own`, `staff_editable`, `staff_can_submit`, `staff_claimable`,
   `staff_can_propose`, `staff_self_assessment_open`, ...; non-stored, `@api.depends_context('uid')`)
   drive the `invisible=` of each action; `staff_next_step`/`staff_next_deadline` show the portal's
-  "what to do now" (`_ems_portal_progress()`), which for an application still in draft that can be
-  changed says where to write: *Actions > Fill in the form*.
-- **Somewhere to write (issue #802).** A new application shows only its answers, read only: an
-  empty one would be a page of grey labels with nowhere to type, so `staff_answered` (any of
-  `ANSWER_FIELDS['staff']` filled in) hides the *Form* tab until something is answered, and
-  `action_staff_apply()` (the call's *Apply* / *Open my application*) opens the form's dialog
-  straight away while the application can be changed and nothing is answered yet. That dialog
-  carries `open_application`, so saving it opens the application instead of refreshing the call
-  behind it. The entry stays in the *Actions* dropdown, as every form action does.
+  "what to do now" (`_ems_portal_progress()`).
+- **Somewhere to write (issue #802).** `action_staff_apply()` opens the application's form while it is
+  a draft that can be changed, and the application itself afterwards.
 - **Forms by owner.** `get_formview_id()` opens the staff form for the user's own application or
   mobility (a task, a link, a mention), and for a staff call the user can apply to (the notice in
   their daily summary); the team's management form for everyone else.
@@ -1084,6 +1078,28 @@ A teacher applies once a year, so each screen shows one thing to do, in view, an
   unfolded until the application is submitted, and *How it is scored*, *Information for applicants*
   and *Dates* are folded. The points in *How it is scored* are plain text;
   `test_the_points_said_are_the_real_ones` compares them with the application's score fields.
+- **The application's form** (`ems.erasmus.staff.application.wizard`), a page in three steps:
+
+  ```mermaid
+  flowchart LR
+    call[Call: Start now / Continue] -->|action_staff_apply| plan
+    app[Application: change it] -->|action_staff_edit| plan
+    plan[Your plan] -->|action_go_about| about[About you] -->|action_go_review| review[Review and submit]
+    review -->|action_go_plan / action_go_about| plan
+    review -->|action_save_submit| done[Application submitted]
+    plan & about & review -->|action_save| app
+  ```
+
+  `action_staff_edit()` creates the temporary record and opens it by its id, so reloading the page comes
+  back to the same `step` (kept only there, nothing new on the application). The form opens with the
+  application's answers, and its `create()`/`write()` pass on to the application, through
+  `_ems_portal_save()`, only the answers written in it (`_ems_keep()`): pressing a button, leaving by
+  the breadcrumb and closing the tab all save, and an old form never overwrites newer answers with the
+  ones it was opened with. The last step lists what is missing (`_ems_staff_missing()`, the same things
+  `action_submit()` refuses for; a test compares both) and hands in the documents. The controller
+  (`erasmus_staff_application.js`) puts the application in the form's place in the breadcrumb.
+  The guide of the first step says what `plan_rating.py`'s rubric scores; the placeholders name an
+  invented entity and its dates.
 
 ### Workflow fields and evidence (audit 2026-10-25)
 
@@ -1622,11 +1638,11 @@ erDiagram
 ### Application form
 
 The staff form (`ems.erasmus.staff.application.wizard`, over `ANSWER_FIELDS['staff']`, the same
-in the backend dialog and the portal) has three short blocks (adriamt, 2026-11-03 and 2026-11-13):
+in the backend page and the portal) has three short blocks (adriamt, 2026-11-03 and 2026-11-13):
 (1) the mobility plan (annex 1), explained in one line and made of two proposals in the teacher's
 own words, both required, `proposal_a` (the main one) and `proposal_b` (in case A can't be done),
 each saying the activity, host, where, when and what they want to learn, with the annex's examples
-as placeholders; how it will be applied is not asked (the separate `plan_text` went on 2026-11-13,
+as placeholders (in the backend, an invented entity with its dates); how it will be applied is not asked (the separate `plan_text` went on 2026-11-13,
 with no migration: the 2026-27 staff call was not published in production, and Odoo keeps the
 orphan column). `PLAN_FIELDS` lists both, required to submit, and the rating shows them through
 related fields, so the panel reads them on screen and nothing else of the application, and gives
@@ -1635,8 +1651,7 @@ one score; (2) "I have not done any Erasmus+ mobility at the Institut Puig Caste
 other programmes don't count; criterion 2), the
 date at the centre (required, criterion 5), the language certificate and the centre projects (help
 `CENTRE_PROJECTS_HELP`, criterion 3); (3) optional and folded: support needs, image consent,
-notes. The application's button says *Fill in the form* while it is a draft and *Modify the
-application* once submitted and still changeable (P05, P08). The mobility's proposal starts with both
+notes. Once submitted and still changeable, the application's button says *Modify the application* (P05, P08). The mobility's proposal starts with both
 proposals in its notes and the country named in A (`_ems_create_for`, `_ems_country_in`); the
 participant writes the exact entity and dates there and the Direction validates them as any
 proposal. A staff call asks for no CV and no identity document at application time

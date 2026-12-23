@@ -2966,6 +2966,7 @@ msgstr "Confirmar matrícula"
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_spreadsheet_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_external_record_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Continue"
 msgstr "Continuar"
 
@@ -4257,6 +4258,7 @@ msgstr "Documentació"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__document_ids
 msgid "Documents"
 msgstr "Documents"
 
@@ -32758,6 +32760,7 @@ msgstr "Menys oportunitats comprovades el"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__first_mobility
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "First mobility"
 msgstr "Primera mobilitat"
 
@@ -32847,6 +32850,7 @@ msgstr "Entrevistes"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__language_level
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__declared_language_level
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Language certificate"
 msgstr "Certificat de llengua"
 
@@ -33866,6 +33870,7 @@ msgstr "Candidat en aquesta convocatòria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__centre_projects
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Centre projects"
 msgstr "Projectes del centre"
 
@@ -34119,6 +34124,7 @@ msgstr "Envia els plans a la comissió"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__seniority
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Seniority at the centre"
 msgstr "Antiguitat al centre"
 
@@ -38759,6 +38765,7 @@ msgstr "Assistència: qui ha faltat. Altrament, de qui es tracta."
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Back"
 msgstr "Torna"
 
@@ -44386,6 +44393,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_application_wizard__step__about
 msgid "About you"
 msgstr "Sobre tu"
 
@@ -44551,6 +44559,7 @@ msgstr "De l'equip Erasmus"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_staff_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_document_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Hand in"
 msgstr "Lliura"
 
@@ -49631,12 +49640,6 @@ msgstr ""
 "Erasmus+ > La meva participació > Convocatòries de personal."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/staff_backend.py:0
-msgid "Fill in your application with the Fill in the form button, and submit it."
-msgstr "Omple la sol·licitud amb el botó Omple el formulari, i envia-la."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__staff_answered
 msgid "Filled in"
 msgstr "Omplerta"
@@ -51945,7 +51948,6 @@ msgstr "Concreció"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid ""
 "E.g. An English course at an academy in Bologna (Italy), in July, to improve"
 " my language skills."
@@ -51955,7 +51957,6 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid ""
 "E.g. Job shadowing at a VET school in Porto (Portugal), in June, to see how "
 "they organise dual training."
@@ -71007,5 +71008,321 @@ msgstr "La teva sol·licitud"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_application_wizard__step__plan
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 msgid "Your plan"
 msgstr "El teu pla"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "1 point. Accompanying a group of students does not count as one."
+msgstr "1 punt. Acompanyar un grup d'alumnes no compta com a mobilitat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "A receipt"
+msgstr "Un justificant"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "And what use it will be in your work, your department or your course."
+msgstr "I de què servirà a la teva feina, al departament o al cicle."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Anything else the Erasmus team should know"
+msgstr "Qualsevol altra cosa que l'equip Erasmus hagi de saber"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__application_state
+msgid "Application state"
+msgstr "Estat de la sol·licitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Change"
+msgstr "Canvia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "E.g. Improvement team (I coordinate it)"
+msgstr "P. ex.: Equip de millora (el coordino)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid ""
+"E.g. Job shadowing at Escola Profissional Exemplo in Porto (Portugal), from "
+"14 to 18 June. I want to see how they organise dual training with companies,"
+" to use it in the SMX course."
+msgstr ""
+"P. ex.: Job shadowing a l'Escola Profissional Exemplo de Porto (Portugal), "
+"del 14 al 18 de juny. Vull veure com organitzen la formació dual amb les "
+"empreses, per aplicar-ho al cicle d'SMX."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid ""
+"E.g. The course \"English for VET teachers\" at Accademia Esempio in Bologna"
+" (Italy), from 5 to 9 July. I want to be able to teach part of my module in "
+"English."
+msgstr ""
+"P. ex.: El curs «English for VET teachers» a l'Accademia Esempio de Bolonya "
+"(Itàlia), del 5 al 9 de juliol. Vull poder fer una part del meu mòdul en "
+"anglès."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Find ideas and courses"
+msgstr "Busca idees i cursos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "First Erasmus+ mobility at the centre"
+msgstr "Primera mobilitat Erasmus+ al centre"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Handed in"
+msgstr "Lliurat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Images, support and notes"
+msgstr "Imatges, suport i observacions"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "In your own words. Three or four sentences are enough."
+msgstr ""
+"Escriu-ho amb les teves paraules. Amb tres o quatre frases n'hi ha prou."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "It reaches you by email, with the files received."
+msgstr "T'arriba per correu, amb els fitxers rebuts."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid ""
+"Job shadowing, a teaching assignment or a course. In proposal A, the first "
+"two score half a point more."
+msgstr ""
+"Job shadowing, docència o curs. Els dos primers sumen mig punt més a la "
+"proposta A."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_wizards.py:0
+msgid "My application"
+msgstr "La meva sol·licitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Official and of a foreign language, B2 or higher."
+msgstr "Oficial i de llengua estrangera, B2 o més."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "One per line. Say it if you coordinate it."
+msgstr "Un per línia. Si el coordines, digues-ho."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Only if you need some support to travel"
+msgstr "Només si necessites algun suport per viatjar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Optional"
+msgstr "Opcional"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Proposal A, the main one"
+msgstr "Proposta A, la principal"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Proposal B"
+msgstr "Proposta B"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Proposal B, in case A can't be done"
+msgstr "Proposta B, per si la A no surt"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_application_wizard__step__review
+msgid "Review and submit"
+msgstr "Revisa i presenta"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Save and exit"
+msgstr "Desa i surt"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Since when do you work at the centre?"
+msgstr "Des de quan treballes al centre?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Since when you work at the centre"
+msgstr "Des de quan treballes al centre"
+
+#. module: ems
+#. odoo-python
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__step
+msgid "Step"
+msgstr "Pas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__rail_html
+msgid "Steps"
+msgstr "Passos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__missing_html
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Still missing"
+msgstr "Encara falta"
+
+#. module: ems
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Submit"
+msgstr "Presenta-la"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Submit again"
+msgstr "Torna a presentar-la"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid ""
+"The Erasmus team checks the application, the committee rates your plan and "
+"the resolution is published."
+msgstr ""
+"L'equip Erasmus revisa la sol·licitud, la comissió valora el teu pla i es "
+"publica la resolució."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "The committee scores just this, up to 2.5 points."
+msgstr "La comissió puntua això mateix, fins a 2,5 punts."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "The dates. June or July is best."
+msgstr "Les dates. Millor al juny o al juliol."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "The name of the school or the course, the city and the country."
+msgstr "El nom de l'escola o del curs, la ciutat i el país."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "The same, with another activity or another place."
+msgstr "Igual que l'anterior, amb una altra activitat o un altre lloc."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_wizards.py:0
+msgid "Until %s. You can change it until then."
+msgstr "Fins al %s. La pots canviar fins aleshores."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__until_text
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Until when"
+msgstr "Fins quan"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Up to 2 points, from 5 years on."
+msgstr "Fins a 2 punts, a partir de 5 anys."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Up to 2 points. The Erasmus team checks them."
+msgstr "Fins a 2 punts. L'equip Erasmus els comprova."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Up to 2.5 points, adding the certificate in the next step."
+msgstr "Fins a 2,5 punts, afegint el certificat al pas següent."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "What comes next"
+msgstr "Què passa després"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "What each one has to say"
+msgstr "Què hi ha de dir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "What you want to learn"
+msgstr "Què vols aprendre"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "What you will do"
+msgstr "Què hi faràs"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "When"
+msgstr "Quan"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "When you submit it"
+msgstr "Quan la presentis"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Where, with its name"
+msgstr "On, amb el nom"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Which centre projects do you take part in?"
+msgstr "En quins projectes del centre participes?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Which is your highest language certificate?"
+msgstr "Quin és el teu certificat d'idiomes més alt?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Why we ask"
+msgstr "Per què ho preguntem"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Without interruption. Only the month counts."
+msgstr "Sense interrupció. Només compta el mes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_board.py:0
+msgid "Your DNI or NIE (or passport), in My Profile"
+msgstr "El teu DNI o NIE (o passaport), a El meu perfil"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "Your documents"
+msgstr "Els teus documents"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+msgid "<span>It is saved when you continue or leave the page</span>"
+msgstr "<span>Es desa quan continues o surts de la pàgina</span>"

@@ -10,8 +10,8 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // classes), so the logged-in user's language does not matter.
 
 // The 2026-11-04 review: a teacher applies to the staff call in the backend (never the portal):
-// Staff calls, Apply (the form's dialog opens straight away, issue #802), the identity document,
-// Submit, and My applications.
+// Staff calls, Apply (the application opens where it is written, in three steps, issues #802 and
+// #1065), the identity document, Submit, and My applications.
 // The tour's user writes in English (tests/test_erasmus_staff_tour.py), for the date fields.
 const STAFF_CALL = "Test Erasmus Staff Call";
 
@@ -24,6 +24,23 @@ function listFits(field) {
             const renderer = document.querySelector(`.o_form_view .o_field_widget[name='${field}'] .o_list_renderer`);
             if (renderer.scrollWidth > renderer.clientWidth + 1) {
                 throw new Error(`The ${field} list is wider than the form: ${renderer.scrollWidth} > ${renderer.clientWidth}`);
+            }
+        },
+    };
+}
+
+// Issue #1065: the application in three steps, a page of its own.
+const FORM = ".o_form_view.o_ems_staff_application_form";
+
+/** What comes before the screen in the breadcrumb. */
+function breadcrumbSteps(expected, content) {
+    return {
+        trigger: ".o_form_view:not(.o_ems_staff_application_form)",
+        content,
+        run() {
+            const steps = [...document.querySelectorAll(".o_control_panel .o_breadcrumb .breadcrumb-item")];
+            if (steps.length !== expected) {
+                throw new Error(`${expected} steps expected in the breadcrumb: ${steps.map((step) => step.textContent)}`);
             }
         },
     };
@@ -59,44 +76,49 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             content: "Apply",
             run: "click",
         },
-        // Issue #802: nothing filled in yet, so the form's dialog opens straight away.
+        // Issues #802 and #1065: it opens where it is written, a page in three steps.
         {
             // Issue #810: every field shows its line and an example of what to write.
-            trigger: ".modal .o_field_highlight .o_field_widget[name='proposal_a'] textarea[placeholder]",
-            content: "The empty form shows where and what to write",
+            trigger: `${FORM} .o_ems_rail_now[data-block='plan']`,
+            content: "The first step is the plan",
         },
         {
-            trigger: ".modal .o_field_widget[name='proposal_a'] textarea",
+            trigger: `${FORM}:has(.o_ems_staff_guide_plan):not(:has(.o_field_widget[name='declared_language_level'])) .o_field_widget[name='proposal_a'] textarea[placeholder*='Exemplo']`,
+            content: "The empty form shows where and what to write, with nothing of the other steps",
+        },
+        {
+            trigger: `${FORM} .o_field_widget[name='proposal_a'] textarea`,
             content: "Proposal A, in your own words",
             run: "edit Job shadowing at the Tour host school, in April",
         },
         {
-            trigger: ".modal .o_field_widget[name='proposal_b'] textarea",
+            trigger: `${FORM} .o_field_widget[name='proposal_b'] textarea`,
             content: "Proposal B, the backup",
             run: "edit An English course in Malta, in July",
         },
         {
-            trigger: ".modal .o_field_widget[name='declared_never_staff_mobility'] input",
+            trigger: `${FORM} button[name='action_go_about']:contains('Continue')`,
+            content: "On to the second step",
+            run: "click",
+        },
+        {
+            trigger: `${FORM}:has(.o_ems_rail_now[data-block='about']):has(.o_ems_staff_guide_about) .o_field_widget[name='declared_never_staff_mobility'] input`,
             content: "No Erasmus+ mobility at the centre yet",
             run: "click",
         },
         {
-            trigger: ".modal .o_field_widget[name='declared_centre_start_date'] input",
+            trigger: `${FORM} .o_field_widget[name='declared_centre_start_date'] input`,
             content: "At the centre since September 2015",
             run: "edit 09/17/2015",
         },
         {
-            // P03: both buttons, sending is the highlighted one.
-            trigger: ".modal-footer:has(button[name='action_save'].btn-secondary) button[name='action_save_submit'].btn-primary",
-            content: "Save and submit is the highlighted button",
-        },
-        {
-            trigger: ".modal-footer button[name='action_save']",
-            content: "Save the form",
+            trigger: `${FORM} button[name='action_save']`,
+            content: "Save and exit half way",
             run: "click",
         },
+        breadcrumbSteps(2, "Staff calls and the call, not the form it was written in"),
         {
-            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='proposal_a']:contains('Tour host school')",
+            trigger: ".o_form_view:not(.o_ems_staff_application_form) .o_field_widget[name='proposal_a']:contains('Tour host school')",
             content: "The answers are on the application",
         },
         {
@@ -142,15 +164,30 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             content: "The document has its file",
         },
         // Issue #786: while the application can be changed, filling in the form is the one action
-        // (a plain button), and its dialog submits it.
+        // (a plain button), and the form's last step submits it.
         {
             trigger: ".o_form_view .o_form_statusbar:not(:has(.o_ems_actions_toggle)) button[name='action_staff_edit']",
             content: "Fill in the form is the one action, in view",
             run: "click",
         },
         {
-            trigger: ".modal-footer button[name='action_save_submit']",
-            content: "Save and submit the application",
+            trigger: `${FORM}:has(.o_field_widget[name='proposal_a'] textarea:value(Tour host school)) button[name='action_go_about']:contains('Continue')`,
+            content: "It comes back as it was",
+            run: "click",
+        },
+        {
+            trigger: `${FORM} button[name='action_go_review']`,
+            content: "On to the last step",
+            run: "click",
+        },
+        {
+            trigger: `${FORM}:has(.o_ems_rail_now[data-block='review']):not(:has(.o_ems_staff_missing)):not(:has(textarea)) .o_field_widget[name='proposal_b']:contains('Malta')`,
+            content: "Everything to read before submitting, and nothing missing",
+        },
+        {
+            // P03: both buttons, sending is the highlighted one.
+            trigger: `${FORM}:has(button[name='action_save'].o_ems_staff_outlined) button[name='action_save_submit'].o_ems_staff_primary`,
+            content: "Submit it",
             run: "click",
         },
         {
@@ -162,6 +199,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             trigger: ".o_form_view .o_statusbar_status button[data-value='submitted'].o_arrow_button_current",
             content: "The application is submitted",
         },
+        breadcrumbSteps(2, "Back to the application, once in the breadcrumb"),
         {
             // P05, P08: once sent and still changeable, the same dialog says what it does now.
             trigger: ".o_form_view .o_form_statusbar button[name='action_staff_edit']:contains('Modify the application')",

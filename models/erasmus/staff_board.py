@@ -5,6 +5,8 @@ in staff_backend.py. See docs/en/developers/erasmus/erasmus.md, "The teacher's s
 
 from odoo import _, api, fields, models
 
+from .application import PLAN_FIELDS
+
 
 class EmsErasmusCall(models.Model):
     _inherit = 'ems.erasmus.call'
@@ -43,3 +45,18 @@ class EmsErasmusCall(models.Model):
             else:
                 title, text = _("It no longer takes applications"), _("It closed on %s.", closes)
             call.update({'staff_now_title': title, 'staff_now_text': text, 'staff_now_action': action})
+
+
+class EmsErasmusApplication(models.Model):
+    _inherit = 'ems.erasmus.application'
+
+    def _ems_staff_missing(self):
+        """What is still missing to submit, in words: the same things action_submit() asks for."""
+        self.ensure_one()
+        missing = [self._fields[name]._description_string(self.env) for name in PLAN_FIELDS if not self[name]]
+        if not self.declared_centre_start_date:
+            missing.append(_("Since when you work at the centre"))
+        missing += self.document_ids.filtered(lambda line: line.is_required and not line.attachment_ids).mapped('name')
+        if not self._ems_identity_document():
+            missing.append(_("Your DNI or NIE (or passport), in My Profile"))
+        return missing

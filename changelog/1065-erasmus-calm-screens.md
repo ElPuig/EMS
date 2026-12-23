@@ -36,6 +36,10 @@
 ## A staff call for the teacher who applies:
 - The call opens with its deadline and one button (start, continue or open the application), says what a job shadowing, a teaching assignment and a course are, and lists what is needed. How it is scored, the team's information and the dates are folded.
 
+## A teacher's application in three steps:
+- The staff application is a page in three short steps (the plan, about you, review and submit) instead of a dialog, with what each answer has to say and how it scores beside the questions, and what is still missing before submitting. What is written is kept on every step, on leaving the page and on closing the tab.
+- The example texts name an entity and its dates, as the committee's rubric asks.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

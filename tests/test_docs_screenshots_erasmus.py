@@ -228,10 +228,11 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
         teacher.write({'lang': 'ca_ES', 'tz': 'Europe/Madrid'})
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
             self.staff_call, teacher.partner_id)
-        self._capture(f'/odoo/action-ems.action_erasmus_my_applications/{application.id}', '.modal-content',
-                      'sollicitud-personal-formulari.png', login=teacher.login,
-                      wait_for='.o_form_view button[name=action_staff_edit]',
-                      click=['.o_form_view button[name=action_staff_edit]'], wait_after=['.modal .o_field_widget[name=proposal_a]'])
+        self._capture(f'/odoo/action-ems.action_erasmus_my_applications/{application.id}',
+                      '.o_ems_staff_application_form .o_form_sheet', 'sollicitud-personal-formulari.png',
+                      login=teacher.login, wait_for='.o_form_view button[name=action_staff_edit]',
+                      click=['.o_form_view button[name=action_staff_edit]'],
+                      wait_after=['.o_ems_staff_application_form .o_field_widget[name=proposal_a]'])
 
     def test_capture_plan_rubric(self):
         """Issue #824: criterion 1's rubric in the panel member's rating, as annex 2."""

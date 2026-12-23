@@ -413,8 +413,7 @@ class TestErasmusPendingForms(ErasmusPendingMixin, ErasmusStaffMobilityCase):
     def test_a_teacher_continues_in_the_forms_of_my_participation(self):
         teacher = self.staff_users[0]
         action = self.env(user=teacher)['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()
-        application = self.env['ems.erasmus.application'].browse(
-            action.get('res_id') or action['context']['default_application_id'])
+        application = self.env[action['res_model']].browse(action['res_id']).application_id
         on_call = self._task(self.staff_call, teacher, summary='Read the bases')
         on_application = self._task(application, teacher, summary='Fill in the form')
         self.assertEqual(self._item(teacher, on_call)['view_id'], self.env.ref('ems.view_erasmus_call_staff_form').id)

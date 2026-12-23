@@ -604,45 +604,175 @@
             <field name="name">ems.erasmus.staff.application.wizard.form</field>
             <field name="model">ems.erasmus.staff.application.wizard</field>
             <field name="arch" type="xml">
-                <!-- o_field_highlight (Odoo's own class) keeps every field's line visible before it is
-                     clicked: the dialog is mostly empty text fields, and without it nothing showed where
-                     to write (issue #810). -->
-                <form string="My application" class="o_field_highlight">
-                    <field name="application_id" invisible="1"/>
-                    <field name="identity_missing" invisible="1"/>
-                    <!-- Issue #999: without it the application can't be submitted (saving keeps what is written). -->
-                    <div class="alert alert-warning" role="alert" invisible="not identity_missing">
-                        Add your DNI or NIE (or passport) to your profile before submitting the application: My Profile, Private Information tab.
-                        <button name="action_open_profile" type="object" string="Open my profile" class="btn-link p-0 ms-1"/>
-                    </div>
-                    <!-- Annex 1 of the staff call (adriamt, 2026-11-13): what to learn goes inside each
-                         proposal, with the rules' own examples. Since 2026-11-18 a job shadowing or teaching
-                         in proposal A scores half a point more (annex 2), so it is said here and A's example is
-                         the job shadowing. -->
-                    <separator string="Mobility plan"/>
-                    <p class="text-muted">The mobility plan is the training activity, the destination and the dates of your mobility. Give two proposals: B is in case A can't be done. In each one, say what you want to learn. A job shadowing or a teaching assignment in proposal A scores half a point more than a course.</p>
-                    <group>
-                        <field name="proposal_a"
-                               placeholder="E.g. Job shadowing at a VET school in Porto (Portugal), in June, to see how they organise dual training."/>
-                        <field name="proposal_b"
-                               placeholder="E.g. An English course at an academy in Bologna (Italy), in July, to improve my language skills."/>
-                    </group>
-                    <group string="About you">
-                        <field name="declared_never_staff_mobility"/>
-                        <field name="declared_centre_start_date"/>
-                        <field name="centre_projects" placeholder="One per line, e.g. Improvement team (I coordinate it)."/>
-                        <field name="declared_language_level"/>
-                        <field name="support_needs" placeholder="Only if you need some support to travel (optional)."/>
-                        <field name="image_consent"/>
-                        <field name="applicant_notes" placeholder="Anything else the Erasmus team should know (optional)."/>
-                    </group>
-                    <footer>
-                        <!-- P03 (adriamt, 2026-11-13): both stay, sending is the highlighted one. -->
-                        <button name="action_save" type="object" string="Save" class="btn-secondary"/>
-                        <button name="action_save_submit" type="object" string="Save and submit" class="btn-primary"
-                                confirm="Submit the application? You can still change it until the call closes."/>
-                        <button string="Cancel" special="cancel" class="btn-secondary"/>
-                    </footer>
+                <!-- Issue #1065: a page in three short steps, with what to write said beside the questions.
+                     Annex 1 of the staff call (adriamt, 2026-11-13): what to learn goes inside each proposal.
+                     The examples name an (invented) entity and its dates, as the committee's rubric asks. -->
+                <form string="My application" create="false" delete="false" js_class="ems_erasmus_staff_application_form"
+                      class="o_ems_erasmus_path o_ems_staff_application_form">
+                    <sheet>
+                        <field name="application_id" invisible="1"/>
+                        <field name="application_state" invisible="1"/>
+                        <field name="open_application" invisible="1"/>
+                        <field name="identity_missing" invisible="1"/>
+                        <field name="step" invisible="1"/>
+                        <div class="o_ems_staff_form_head">
+                            <h1>My application</h1>
+                            <span>It is saved when you continue or leave the page</span>
+                        </div>
+                        <field name="rail_html" readonly="1" nolabel="1"/>
+                        <div class="o_ems_staff_columns">
+                            <div class="o_ems_staff_card o_ems_staff_questions">
+                                <div class="o_ems_staff_step_plan" invisible="step != 'plan'">
+                                    <div class="o_ems_staff_question">
+                                        <label for="proposal_a" string="Proposal A, the main one"/>
+                                        <p>In your own words. Three or four sentences are enough.</p>
+                                        <field name="proposal_a"
+                                               placeholder="E.g. Job shadowing at Escola Profissional Exemplo in Porto (Portugal), from 14 to 18 June. I want to see how they organise dual training with companies, to use it in the SMX course."/>
+                                    </div>
+                                    <div class="o_ems_staff_question">
+                                        <label for="proposal_b" string="Proposal B, in case A can't be done"/>
+                                        <p>The same, with another activity or another place.</p>
+                                        <field name="proposal_b"
+                                               placeholder="E.g. The course &quot;English for VET teachers&quot; at Accademia Esempio in Bologna (Italy), from 5 to 9 July. I want to be able to teach part of my module in English."/>
+                                    </div>
+                                </div>
+                                <div class="o_ems_staff_step_about" invisible="step != 'about'">
+                                    <div class="o_ems_staff_question o_ems_staff_tick">
+                                        <field name="declared_never_staff_mobility"/>
+                                        <label for="declared_never_staff_mobility"/>
+                                    </div>
+                                    <div class="o_ems_staff_question">
+                                        <label for="declared_centre_start_date" string="Since when do you work at the centre?"/>
+                                        <p>Without interruption. Only the month counts.</p>
+                                        <field name="declared_centre_start_date"/>
+                                    </div>
+                                    <div class="o_ems_staff_question">
+                                        <label for="declared_language_level" string="Which is your highest language certificate?"/>
+                                        <p>Official and of a foreign language, B2 or higher.</p>
+                                        <field name="declared_language_level"/>
+                                    </div>
+                                    <div class="o_ems_staff_question">
+                                        <label for="centre_projects" string="Which centre projects do you take part in?"/>
+                                        <p>One per line. Say it if you coordinate it.</p>
+                                        <field name="centre_projects" placeholder="E.g. Improvement team (I coordinate it)"/>
+                                    </div>
+                                    <details class="o_ems_path_fold o_ems_fold_optional">
+                                        <summary><div class="o_ems_fold_title">Optional</div>
+                                            <div class="o_ems_fold_summary">Images, support and notes</div></summary>
+                                        <span class="o_ems_fold_open d-none" invisible="not support_needs and not applicant_notes"/>
+                                        <div class="o_ems_staff_question o_ems_staff_tick">
+                                            <field name="image_consent"/>
+                                            <label for="image_consent"/>
+                                        </div>
+                                        <div class="o_ems_staff_question">
+                                            <label for="support_needs"/>
+                                            <field name="support_needs" placeholder="Only if you need some support to travel"/>
+                                        </div>
+                                        <div class="o_ems_staff_question">
+                                            <label for="applicant_notes"/>
+                                            <field name="applicant_notes" placeholder="Anything else the Erasmus team should know"/>
+                                        </div>
+                                    </details>
+                                </div>
+                                <div class="o_ems_staff_step_review" invisible="step != 'review'">
+                                    <!-- Issue #999: without it the application can't be submitted. -->
+                                    <div class="alert alert-warning" role="alert" invisible="not identity_missing">
+                                        Add your DNI or NIE (or passport) to your profile before submitting the application: My Profile, Private Information tab.
+                                        <button name="action_open_profile" type="object" string="Open my profile" class="btn-link p-0 ms-1"/>
+                                    </div>
+                                    <div class="o_ems_staff_missing" invisible="not missing_html">
+                                        <h2>Still missing</h2>
+                                        <field name="missing_html" readonly="1" nolabel="1"/>
+                                    </div>
+                                    <div class="o_ems_staff_answers_head"><h2>Your plan</h2>
+                                        <button name="action_go_plan" type="object" string="Change" class="o_ems_staff_link"/></div>
+                                    <group>
+                                        <field name="proposal_a" readonly="1"/>
+                                        <field name="proposal_b" readonly="1" string="Proposal B"/>
+                                    </group>
+                                    <div class="o_ems_staff_answers_head"><h2>About you</h2>
+                                        <button name="action_go_about" type="object" string="Change" class="o_ems_staff_link"/></div>
+                                    <group>
+                                        <field name="declared_never_staff_mobility" readonly="1" string="First Erasmus+ mobility at the centre"/>
+                                        <field name="declared_centre_start_date" readonly="1"/>
+                                        <field name="declared_language_level" readonly="1"/>
+                                        <field name="centre_projects" readonly="1" invisible="not centre_projects"/>
+                                        <field name="image_consent" readonly="1"/>
+                                        <field name="support_needs" readonly="1" invisible="not support_needs"/>
+                                        <field name="applicant_notes" readonly="1" invisible="not applicant_notes"/>
+                                    </group>
+                                    <div class="o_ems_staff_documents" invisible="not document_ids">
+                                        <div class="o_ems_staff_answers_head"><h2>Your documents</h2></div>
+                                        <field name="document_ids" readonly="1" nolabel="1">
+                                            <list class="o_ems_list_text_buttons" create="false" delete="false">
+                                                <field name="name"/>
+                                                <field name="confidential" column_invisible="1"/>
+                                                <field name="current_attachment_ids" widget="ems_attachments" readonly="1" string="Handed in"/>
+                                                <field name="staff_can_upload" column_invisible="1"/>
+                                                <button name="action_staff_upload" type="object" string="Hand in" icon="fa-upload"
+                                                        invisible="not staff_can_upload"/>
+                                            </list>
+                                        </field>
+                                    </div>
+                                </div>
+                                <div class="o_ems_staff_form_buttons">
+                                    <button name="action_go_plan" type="object" string="Back" class="o_ems_staff_back" invisible="step != 'about'"/>
+                                    <button name="action_go_about" type="object" string="Back" class="o_ems_staff_back" invisible="step != 'review'"/>
+                                    <button name="action_save" type="object" string="Save and exit" class="o_ems_staff_outlined"/>
+                                    <button name="action_go_about" type="object" string="Continue" class="o_ems_staff_primary" invisible="step != 'plan'"/>
+                                    <button name="action_go_review" type="object" string="Continue" class="o_ems_staff_primary" invisible="step != 'about'"/>
+                                    <button name="action_save_submit" type="object" string="Submit" class="o_ems_staff_primary"
+                                            invisible="step != 'review' or application_state != 'draft'"
+                                            confirm="Submit the application? You can still change it until the call closes."/>
+                                    <button name="action_save_submit" type="object" string="Submit again" class="o_ems_staff_primary"
+                                            invisible="step != 'review' or application_state == 'draft'"
+                                            confirm="Submit the application? You can still change it until the call closes."/>
+                                </div>
+                            </div>
+                            <aside class="o_ems_staff_guide">
+                                <!-- What the rubric of criterion 1 scores (annex 2, plan_rating.py). -->
+                                <div class="o_ems_staff_guide_plan" invisible="step != 'plan'">
+                                    <h2>What each one has to say</h2>
+                                    <dl>
+                                        <dt>What you will do</dt>
+                                        <dd>Job shadowing, a teaching assignment or a course. In proposal A, the first two score half a point more.</dd>
+                                        <dt>Where, with its name</dt>
+                                        <dd>The name of the school or the course, the city and the country.</dd>
+                                        <dt>When</dt>
+                                        <dd>The dates. June or July is best.</dd>
+                                        <dt>What you want to learn</dt>
+                                        <dd>And what use it will be in your work, your department or your course.</dd>
+                                    </dl>
+                                    <p>The committee scores just this, up to 2.5 points.</p>
+                                    <a href="https://elpuig.xeill.net/el-centre/erasmus/recursos-i-formacio" target="_blank" rel="noopener">Find ideas and courses</a>
+                                </div>
+                                <div class="o_ems_staff_guide_about" invisible="step != 'about'">
+                                    <h2>Why we ask</h2>
+                                    <dl>
+                                        <dt>First mobility</dt>
+                                        <dd>1 point. Accompanying a group of students does not count as one.</dd>
+                                        <dt>Seniority at the centre</dt>
+                                        <dd>Up to 2 points, from 5 years on.</dd>
+                                        <dt>Language certificate</dt>
+                                        <dd>Up to 2.5 points, adding the certificate in the next step.</dd>
+                                        <dt>Centre projects</dt>
+                                        <dd>Up to 2 points. The Erasmus team checks them.</dd>
+                                    </dl>
+                                </div>
+                                <div class="o_ems_staff_guide_review" invisible="step != 'review'">
+                                    <h2>When you submit it</h2>
+                                    <dl>
+                                        <dt>Until when</dt>
+                                        <dd><field name="until_text" nolabel="1"/></dd>
+                                        <dt>A receipt</dt>
+                                        <dd>It reaches you by email, with the files received.</dd>
+                                        <dt>What comes next</dt>
+                                        <dd>The Erasmus team checks the application, the committee rates your plan and the resolution is published.</dd>
+                                    </dl>
+                                </div>
+                            </aside>
+                        </div>
+                    </sheet>
                 </form>
             </field>
         </record>

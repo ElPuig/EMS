@@ -182,6 +182,15 @@ BEGIN
     END LOOP;
 END $$;
 
+SELECT pg_temp.anon('ems_grade_claim', 'reason', $$'(anonymised)'$$, 'reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'teacher_details', $$'(anonymised)'$$, 'teacher_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'escalation_reason', $$'(anonymised)'$$, 'escalation_reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'tutor_details', $$'(anonymised)'$$, 'tutor_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'review_message', $$'(anonymised)'$$, 'review_message IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'review_details', $$'(anonymised)'$$, 'review_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_escalation_reason', $$'(anonymised)'$$, 'head_escalation_reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_details', $$'(anonymised)'$$, 'head_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_talk_note', $$'(anonymised)'$$, 'head_talk_note IS NOT NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
 SELECT pg_temp.anon('ems_student_year_record', 'tutor_name', $$'Tutor'$$, 'tutor_name IS NOT NULL');

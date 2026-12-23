@@ -4,6 +4,7 @@ import zipfile
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
+from lxml import etree
 from psycopg2 import IntegrityError
 
 from odoo import fields
@@ -240,9 +241,10 @@ class TestErasmusQualityScreen(ErasmusQualityCase):
 
     def test_a_course_with_no_data_says_so_without_a_badge(self):
         panel = self._panel()
-        self.assertEqual(panel.cards_html.count('No data yet'), 2)
-        self.assertNotIn('o_ems_quality_badge', panel.cards_html)
-        self.assertNotIn('0,0', panel.cards_html)
+        for card in (panel.interest_card_html, panel.satisfaction_card_html):
+            self.assertEqual(card.count('No data yet'), 1)
+            self.assertNotIn('o_ems_quality_badge', card)
+            self.assertNotIn('0,0', card)
         self.assertFalse(panel.low_note)
         self.assertFalse(panel.survey_ids)
 
@@ -265,13 +267,24 @@ class TestErasmusQualityScreen(ErasmusQualityCase):
             for chart, value in ((shown.interest_chart, interest), (shown.satisfaction_chart, '8,5')):
                 self.assertEqual(next(point['text'] for point in chart['points'] if point['label'] == self.course.name),
                                  value.replace(' %', '') if value not in [point['text'] for point in chart['points']] else value)
-            self.assertIn(f'>{interest}<', shown.cards_html)
+            self.assertIn(f'>{interest}<', shown.interest_card_html)
+            self.assertIn('>8,5<', shown.satisfaction_card_html)
             self.assertIn(f'<td>{interest}</td>', shown.evolution_html)
             html, _type = self.env['ir.actions.report'].with_context(lang='en_US')._render_qweb_html(
                 'ems.action_report_erasmus_quality', shown.ids)
             self.assertEqual(html.decode().count(interest), 2, "The indicator and its evolution.")
-        self.assertIn('2 of 3 participants have answered.', panel.cards_html)
-        self.assertIn('Not met', panel.cards_html, "8.5 is not more than 8.5.")
+        self.assertIn('2 of 3 participants have answered.', panel.satisfaction_card_html)
+        self.assertIn('Not met', panel.satisfaction_card_html, "8.5 is not more than 8.5.")
+
+    def test_each_chart_is_inside_its_indicators_card(self):
+        """Issue #1065: the figure, its target and its evolution together."""
+        arch = etree.fromstring(self.Panel.get_view(self.env.ref('ems.view_erasmus_quality_panel_form').id, 'form')['arch'])
+        cards = arch.xpath("//div[hasclass('o_ems_quality_card')]")
+        self.assertEqual([card.xpath('.//field/@name') for card in cards], [
+            ['interest_card_html', 'interest_chart', 'criterion_note'],
+            ['satisfaction_card_html', 'satisfaction_chart']])
+        # What the evolution's table says is still there, with every course and the staff's interest.
+        self.assertTrue(arch.xpath("//details//field[@name='evolution_html']"))
 
     def test_the_low_scores_line_only_with_some_pending(self):
         gm = self.pupils['CFGM']

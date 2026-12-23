@@ -148,9 +148,9 @@
             </field>
         </record>
 
-        <!-- Issue #1044: the quality screen. The course and its two indicators first, their evolution, one
-             discreet line for the low scores, and the rest folded. The look is the mobility forms' one
-             (erasmus_path.scss). The charts: static/src/js/backend/target_line_field.js. -->
+        <!-- Issue #1044: the quality screen. The course and its two indicators first, each with its evolution, one
+             discreet line for the low scores, and the rest folded. Issue #1065: each chart inside its
+             indicator's card, and the calm forms' look (erasmus_path.scss). The charts: static/src/js/backend/target_line_field.js. -->
         <record id="view_erasmus_quality_panel_form" model="ir.ui.view">
             <field name="name">ems.erasmus.quality.panel.form</field>
             <field name="model">ems.erasmus.quality.panel</field>
@@ -170,31 +170,24 @@
                             <label for="course_id" class="visually-hidden"/>
                             <field name="course_id" widget="selection" required="1"/>
                         </div>
-                        <field name="cards_html" nolabel="1" readonly="1" class="o_ems_quality_cards"/>
-                        <div class="o_ems_money_tile o_ems_quality_evolution">
-                            <h2>Evolution by course</h2>
-                            <div class="o_ems_quality_charts">
-                                <div>
-                                    <h3>Student interest (%)</h3>
-                                    <field name="interest_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
-                                    <p class="o_ems_money_why" invisible="not criterion_note"><field name="criterion_note" readonly="1"/></p>
-                                </div>
-                                <div>
-                                    <h3>Satisfaction (1-10)</h3>
-                                    <field name="satisfaction_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
-                                </div>
+                        <div class="o_ems_quality_cards">
+                            <div class="o_ems_quality_card">
+                                <field name="interest_card_html" nolabel="1" readonly="1"/>
+                                <field name="interest_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
+                                <p class="o_ems_money_why" invisible="not criterion_note"><field name="criterion_note" readonly="1"/></p>
                             </div>
-                            <details class="o_ems_quality_table">
-                                <summary>See the figures in a table</summary>
-                                <field name="evolution_html" nolabel="1" readonly="1"/>
-                            </details>
+                            <div class="o_ems_quality_card">
+                                <field name="satisfaction_card_html" nolabel="1" readonly="1"/>
+                                <field name="satisfaction_chart" widget="ems_target_line" readonly="1" nolabel="1"/>
+                            </div>
                         </div>
                         <div class="o_ems_quality_low" invisible="not low_note">
                             <field name="low_note" readonly="1"/>
                             <button name="action_open_low_scores" type="object" class="btn-link" string="Review"/>
                         </div>
                         <details class="o_ems_path_fold o_ems_quality_surveys">
-                            <summary>Satisfaction surveys <field name="survey_note" readonly="1" invisible="not survey_note" class="o_ems_quality_count"/></summary>
+                            <summary><div class="o_ems_fold_title">Satisfaction surveys</div>
+                                <div class="o_ems_fold_summary"><field name="survey_note" readonly="1" invisible="not survey_note"/><span invisible="survey_note">None yet</span></div></summary>
                             <field name="survey_ids" nolabel="1" readonly="1">
                                 <list no_open="1" limit="10" decoration-danger="is_low" decoration-muted="state != 'answered'">
                                     <field name="partner_id" groups="ems.group_erasmus,ems.group_academic_admin"/>
@@ -209,7 +202,8 @@
                             <button name="action_open_surveys" type="object" class="btn-link px-0" string="See every survey"/>
                         </details>
                         <details class="o_ems_path_fold o_ems_quality_diffusion">
-                            <summary>Diffusion <field name="diffusion_note" readonly="1" class="o_ems_quality_count"/></summary>
+                            <summary><div class="o_ems_fold_title">Diffusion</div>
+                                <div class="o_ems_fold_summary"><field name="diffusion_note" readonly="1"/></div></summary>
                             <div class="o_ems_quality_add">
                                 <field name="news_url" placeholder="Paste the link of a news item"/>
                                 <button name="action_add_news" type="object" class="btn-secondary" string="Add"/>
@@ -226,8 +220,14 @@
                             <button name="action_open_diffusion" type="object" class="btn-link px-0" string="See every action"/>
                             <p class="o_ems_money_why">The news, the social media, the sessions, the events, the press and the notice of each call's opening count. The reminders do not. The list goes in the Mobilitat FP evidence (ZIP).</p>
                         </details>
+                        <details class="o_ems_path_fold o_ems_quality_table">
+                            <summary><div class="o_ems_fold_title">Evolution by course</div>
+                                <div class="o_ems_fold_summary">The figures of every course in a table</div></summary>
+                            <field name="evolution_html" nolabel="1" readonly="1"/>
+                        </details>
                         <details class="o_ems_path_fold o_ems_quality_breakdown">
-                            <summary>Breakdown and filters</summary>
+                            <summary><div class="o_ems_fold_title">Breakdown</div>
+                                <div class="o_ems_fold_summary">By call, project, cycle, participant type or host entity</div></summary>
                             <p class="o_ems_money_why">The filters only change this block; the figures above are the whole course's.</p>
                             <group>
                                 <group>
@@ -243,7 +243,8 @@
                             <field name="breakdown_html" nolabel="1" readonly="1"/>
                         </details>
                         <details class="o_ems_path_fold o_ems_quality_how">
-                            <summary>How is it calculated?</summary>
+                            <summary><div class="o_ems_fold_title">How is it calculated?</div>
+                                <div class="o_ems_fold_summary">The rules of the two indicators</div></summary>
                             <ul>
                                 <li><strong>Student interest:</strong> the students who applied for a grant, individual or of a group, out of every student enrolled in CFGM, CFGS or the specialisation master. Each student counts once, and who withdraws later still counts. The total of students is kept when the course's first definitive resolution is published.</li>
                                 <li><strong>Satisfaction:</strong> the average of the centre's survey, which each participant answers when the stay is over.</li>

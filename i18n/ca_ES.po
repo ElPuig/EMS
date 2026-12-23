@@ -2460,9 +2460,12 @@ msgid "Both"
 msgstr "Ambdós"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.attendance_template_sumary_table
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_group
+#: model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
+#: model_terms:ir.ui.view,arch_db:ems.attendance_template_sumary_table
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__breakdown_html
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_quality
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "Breakdown"
 msgstr "Desglossament"
 
@@ -43854,6 +43857,7 @@ msgstr "Renúncies o cancel·lacions"
 #. odoo-python
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_history_list
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__satisfaction_card_html
 msgid "Satisfaction"
 msgstr "Satisfacció"
 
@@ -43901,6 +43905,7 @@ msgstr "Interès del professorat"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_quality_panel__interest_card_html
 msgid "Student interest"
 msgstr "Interès de l'alumnat"
 
@@ -71857,3 +71862,23 @@ msgstr "<span class=\"o_ems_fold_title\">Si no hi pots anar</span>"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 msgid "Signed on"
 msgstr "Signada el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "<span invisible=\"survey_note\">None yet</span>"
+msgstr "<span invisible=\"survey_note\">Encara cap</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "By call, project, cycle, participant type or host entity"
+msgstr "Per convocatòria, projecte, cicle, tipus de participant o entitat d'acollida"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "The figures of every course in a table"
+msgstr "Les xifres de tots els cursos en una taula"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+msgid "The rules of the two indicators"
+msgstr "Les regles dels dos indicadors"

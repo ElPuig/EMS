@@ -56,6 +56,9 @@
 ## A teacher's Erasmus+ mobility says what comes now:
 - "My mobility" shows its path, one sentence with what comes now and its button; documents, activity, steps, grant and commitment letter are folded in one line each, and renouncing the place is at the end. There are no tabs and no "Actions" menu.
 
+## Erasmus+ "Quality", each chart in its indicator's card:
+- The student interest and the satisfaction each have one card with their target, figure, whether it is met and their evolution. The figures are the same as before; the table of every course, the surveys, the diffusion, the breakdown and the rules are folded in one line each.
+
 # Fixes:
 ## Erasmus+ "Projects" opened by a Head of Studies:
 - The screen's opening filter reads the economy, so a Head of Studies who reached it by its address got an access error. They now see the projects under way, without amounts.

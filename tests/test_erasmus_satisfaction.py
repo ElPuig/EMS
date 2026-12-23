@@ -191,7 +191,8 @@ class TestErasmusQualityPanel(ErasmusSatisfactionCase):
         self.assertEqual(panel._ems_breakdown()['by_type'], [['Students, other levels', '7,5', '7,5', 2]])
         self.assertIn(self.call.name, panel.breakdown_html)
         for name in (self.student.name, self.second.name):
-            self.assertNotIn(name, panel.breakdown_html + panel.evolution_html + panel.cards_html)
+            self.assertNotIn(name, panel.breakdown_html + panel.evolution_html + panel.interest_card_html
+                             + panel.satisfaction_card_html)
         self.assertEqual(self._row(self._panel(participant_type='staff', call_id=self.call.id), 'selection',
                                    'Satisfaction')[1:], ['-', 0])
 

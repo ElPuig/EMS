@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openFold, CONFIG, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
+import { openFold, CONFIG, APPLICATIONS, STAFF_SCORING } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { inputFiles } from "@web/../tests/utils";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -358,11 +358,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
             content: "The admitted staff application is listed",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='staff_scoring']",
-            content: "Open the staff scoring tab",
-            run: "click",
-        },
+        openFold(STAFF_SCORING, "Open the staff scoring tab"),
         {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
             trigger: ".o_form_view .o_field_widget[name='first_mobility'] select",
@@ -370,7 +366,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
             run: 'select "no"',
         },
         {
-            trigger: ".o_form_view .o_notebook .o_field_widget[name='language_level'] select",
+            trigger: ".o_form_view details.o_ems_fold_staff_scoring .o_field_widget[name='language_level'] select",
             content: "C1 certificate",
             run: 'select "c1"',
         },

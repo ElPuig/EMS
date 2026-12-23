@@ -8,6 +8,11 @@ export const CONFIG = "o_ems_call_config";
 export const APPLICATIONS = "o_ems_call_applications";
 export const HISTORY = "o_ems_call_history";
 export const ALL_STEPS = "o_ems_call_all_steps";
+// The folded blocks of an application's form.
+export const ANSWERS = "o_ems_fold_answers";
+export const CONDUCT = "o_ems_fold_conduct";
+export const SCORING = "o_ems_fold_scoring";
+export const STAFF_SCORING = "o_ems_fold_staff_scoring";
 
 export function openFold(fold, content = "Open the folded block") {
     return {

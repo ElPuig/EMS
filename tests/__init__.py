@@ -345,6 +345,7 @@ from . import test_title_registration
 from . import test_title_registration_tour
 from . import test_erasmus
 from . import test_erasmus_application_board
+from . import test_erasmus_application_form
 from . import test_erasmus_confidential_view
 from . import test_erasmus_file_viewer_tour
 from . import test_erasmus_scoring

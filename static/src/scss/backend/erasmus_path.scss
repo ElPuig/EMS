@@ -420,13 +420,15 @@
     cursor: pointer;
 }
 
-// Issue #1065: a call's form, on the same shared pieces as the mobility's.
-.o_ems_call_form {
+// Issue #1065: a call's form and an application's, on the same shared pieces as the mobility's.
+.o_ems_call_form,
+.o_ems_application_form {
     // "Actions" on the title's line, at its right.
     .o_form_statusbar {
         position: relative;
         z-index: 2;
-        height: 0;
+        // Not 0: an element without height counts as hidden (the tours wait for the header).
+        height: 1px;
         min-height: 0;
         max-width: 1064px;
         width: 100%;
@@ -593,6 +595,111 @@
         .o_ems_fold_title {
             flex-basis: auto;
         }
+    }
+}
+
+// Issue #1065: an application's documents, a white card with one line each.
+.o_ems_application_form {
+    .o_ems_application_card {
+        @include ems-ep-card;
+        padding: 8px 20px;
+        margin-bottom: 20px;
+    }
+
+    .o_ems_application_documents {
+        margin: 0;
+
+        .o_list_renderer {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .o_list_table {
+            --table-bg: transparent;
+            // By content, not Odoo's fixed widths: the buttons and the state were cut.
+            table-layout: auto !important;
+
+            th, td {
+                width: auto !important;
+                max-width: none !important;
+            }
+
+            thead th {
+                background: transparent;
+                color: $ems-ep-muted;
+                font-size: 0.8rem;
+                font-weight: 400;
+            }
+
+            tbody td {
+                padding-top: 14px;
+                padding-bottom: 14px;
+                border-color: $ems-ep-line;
+                vertical-align: middle;
+            }
+
+            tbody td[name='name'] {
+                color: $ems-ep-ink;
+                font-weight: 600;
+            }
+
+            // The rows Odoo pads a short list with, and its empty footer.
+            tbody tr:not(.o_data_row), tfoot {
+                display: none;
+            }
+        }
+
+        // The state in words, not as a coloured tag.
+        td[name='file_state'] .badge {
+            background: transparent !important;
+            color: $ems-ep-muted !important;
+            font-size: inherit;
+            font-weight: 400;
+            padding: 0;
+        }
+
+        // The answer to a file on one line, however Odoo sizes the column.
+        td.o_list_button {
+            white-space: nowrap;
+            text-align: right;
+            width: 1%;
+        }
+
+        td[name='file_state'] {
+            white-space: nowrap;
+            overflow: visible;
+        }
+
+        .o_ems_doc_valid {
+            @include ems-ep-button;
+            padding: 6px 16px;
+        }
+
+        .o_ems_doc_return {
+            @include ems-ep-button-outlined;
+            border-color: $ems-ep-step-done;
+            padding: 6px 16px;
+        }
+
+        .o_ems_doc_return_quiet {
+            color: $ems-ep-link;
+            padding: 0;
+        }
+    }
+
+    // The name in ink, not as a link's colour.
+    .o_ems_call_head h1 a,
+    .o_ems_call_head h1 a span {
+        color: $ems-ep-ink !important;
+    }
+
+    .o_ems_path_now_text:empty {
+        display: none;
+    }
+
+    // What a folded line opens: a white card under it.
+    .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
+        margin-bottom: 16px;
     }
 }
 

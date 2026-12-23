@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
+import { openFold, CONFIG, ANSWERS, CONDUCT } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #683 - Erasmus+ calls and applications. Every tour runs against records seeded by
@@ -97,11 +97,6 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents and admission tab",
-            run: "click",
-        },
-        {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row button[name='action_mark_valid']",
             content: "Mark the uploaded document as valid",
             run: "click",
@@ -110,6 +105,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='file_state'] .text-bg-success",
             content: "The document is complete (structural: the badge's colour, whatever the language)",
         },
+        openFold(CONDUCT, "The conduct block"),
         {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course come from EMS",
@@ -207,15 +203,12 @@ registry.category("web_tour.tours").add("ems_erasmus_head_of_studies_reads", {
             content: "The Head of Studies sees the application",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents and admission tab",
-            run: "click",
-        },
+        openFold(CONDUCT, "The conduct block"),
         {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course are shown",
         },
+        openFold(ANSWERS, "The application's details"),
         {
             trigger: ".o_form_view .o_field_widget[name='modality_id'] a.o_form_uri",
             content: "Everything is read-only for the Head of Studies",

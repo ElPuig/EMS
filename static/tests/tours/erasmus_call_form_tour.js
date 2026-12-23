@@ -216,14 +216,22 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_resolved", 
 registry.category("web_tour.tours").add("ems_erasmus_application_no_interview", {
     test: true,
     steps: () => [
-        checkTabs(["answers", "documents", "interview"]),
         {
-            trigger: ".o_form_view .o_notebook a.nav-link[name='interview']",
-            content: "The interview tab",
-            run: "click",
+            trigger: ".o_form_view details.o_ems_fold_interview > summary",
+            content: "Only what its phase has: details and interview, neither scoring nor results",
+            run() {
+                const folds = [...document.querySelectorAll(".o_form_view details.o_ems_path_fold")]
+                    .map((fold) => fold.className);
+                for (const name of ["o_ems_fold_scoring", "o_ems_fold_staff_scoring", "o_ems_fold_results"]) {
+                    if (folds.some((classes) => classes.includes(name))) {
+                        throw new Error(`${name} is shown before its phase`);
+                    }
+                }
+                this.anchor.closest("details").open = true;
+            },
         },
         {
-            trigger: ".o_notebook .tab-pane.active:has(.alert-info):has(.o_field_widget[name='interview_date']):not(:has(.o_field_widget[name='interview_general']))",
+            trigger: ".o_form_view details.o_ems_fold_interview:has(.alert-info):has(.o_field_widget[name='interview_date']):not(:has(.o_field_widget[name='interview_general']))",
             content: "It says there is none yet, with only what schedules one",
         },
     ],

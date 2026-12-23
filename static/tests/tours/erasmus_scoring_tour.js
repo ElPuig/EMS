@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openFold, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
+import { openFold, APPLICATIONS, SCORING } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #684 - Erasmus+ scoring and interviews. Every tour runs against records seeded by
@@ -66,11 +66,7 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             content: "The admitted application is listed",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='scoring']",
-            content: "Open the scoring tab",
-            run: "click",
-        },
+        openFold(SCORING, "Open the scoring tab"),
         {
             // Issue #945: no average in EMS, so the certificate's is offered, empty (not "0.00").
             trigger: ".o_form_view .o_field_widget[name='grade_average_certificate'] input",
@@ -134,11 +130,7 @@ registry.category("web_tour.tours").add("ems_erasmus_scoring", {
             trigger: ".o_form_view .o_form_saved",
             content: "Saved",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='interview']",
-            content: "Open the interview tab",
-            run: "click",
-        },
+        openFold("o_ems_fold_interview", "Open the interview block"),
         {
             trigger: ".o_form_view .o_field_widget[name='interview_ids'] .o_data_row td[name='evaluator_id']",
             content: "The assigned evaluator is listed",

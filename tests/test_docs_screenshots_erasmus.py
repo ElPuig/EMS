@@ -95,7 +95,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, self.student)
         application._ems_portal_save({}, {self.cv.id: [('cv-exemple.pdf', PDF)]})
         application.action_submit()
-        tab = '.o_notebook a.nav-link[name=documents]'
+        tab = '.o_ems_application_card'
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet .o_notebook',
                       'sollicitud-documents-admissio.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
                       wait_after=['.o_field_widget[name=exclusion_reason]'], max_height=620)
@@ -117,7 +117,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'fewer_opportunities_check': 'yes', 'first_mobility': 'yes', 'language_level': 'b2', 'state': 'admitted',
             'scoring_frozen_date': fields.Datetime.now()})
-        tab = '.o_notebook a.nav-link[name=scoring]'
+        tab = 'details.o_ems_fold_scoring > summary'
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_notebook .tab-content',
                       'puntuacio-sobre-maxim.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
                       wait_after=['.o_field_widget[name=score_total]'], max_height=320)
@@ -129,7 +129,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'declared_language_level': 'b2', 'fewer_opportunities': True, 'first_mobility_ems': 'yes',
             'state': 'admitted', 'scoring_frozen_date': fields.Datetime.now()})
-        tab = '.o_notebook a.nav-link[name=scoring]'
+        tab = 'details.o_ems_fold_scoring > summary'
         block = '.o_inner_group:has(.o_field_widget[name=first_mobility_ems])'
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', block,
                       'barem-comprovat-equip.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
@@ -289,7 +289,7 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
         application.write({'merits_checked': True, 'merit_ids': [(0, 0, {
             'kind': 'project_coordination', 'name': 'Equip de millora de biblioteca, 2025-2026',
             'document': base64.b64encode(PDF), 'document_filename': 'acta-exemple.pdf'})]})
-        tab = '.o_notebook a.nav-link[name=staff_scoring]'
+        tab = 'details.o_ems_fold_staff_scoring > summary'
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet .o_notebook',
                       'personal-criteris-merits.png', login=TestDocsScreenshotsErasmus.TECHNICIAN, wait_for=tab,
                       click=[tab], wait_after=['.o_field_widget[name=merit_ids] .o_data_row'], max_height=1400)

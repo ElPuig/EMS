@@ -14,6 +14,14 @@ class EmsErasmusApplication(models.Model):
                                     selection=[('review', "To review"), ('waiting', "Waiting for the applicant"),
                                                ('ready', "Ready to admit")])
     review_summary = fields.Char(string="Summary", compute='_compute_review_summary')
+    # The application's form (issue #1065): its second line, what comes now and its folded lines.
+    header_line = fields.Char(string="Applicant's details", compute='_compute_header_line')
+    now_title = fields.Char(string="What comes now", compute='_compute_now')
+    now_text = fields.Char(string="What comes now, explained", compute='_compute_now')
+    now_action = fields.Selection(string="What can be done now", compute='_compute_now',
+                                  selection=[('admit', "Admit"), ('corrections', "Request corrections")])
+    details_summary = fields.Char(string="Application details", compute='_compute_fold_summaries')
+    conduct_summary = fields.Char(string="Conduct", compute='_compute_fold_summaries')
 
     @api.depends('state', 'call_id.state', 'call_id.has_admission_list', 'document_ids.review_state',
                  'document_ids.attachment_ids', 'document_ids.correction_requested', 'partner_id.active',
@@ -68,6 +76,69 @@ class EmsErasmusApplication(models.Model):
                 text = states[application.state]
             code = application.audience == 'student' and application.partner_id.main_group_id.name
             application.review_summary = f"{code} · {text}" if code else text
+
+    @api.depends_context('lang')
+    @api.depends('audience', 'partner_id.main_group_id', 'modality_id', 'is_minor', 'call_id.name')
+    def _compute_header_line(self):
+        for application in self:
+            if application.audience == 'student':
+                who = ", ".join(filter(None, (application.partner_id.main_group_id.name,
+                                              application.modality_id.name)))
+                parts = [who, _("Under 18") if application.is_minor else False]
+            else:
+                parts = [application.call_id.name]
+            application.header_line = " · ".join(filter(None, parts))
+
+    @api.depends_context('lang', 'uid')
+    @api.depends('state', 'review_group', 'documents_to_review', 'can_request_subsanation', 'audience')
+    def _compute_now(self):
+        """One sentence for what comes now and, at most, one action. Only whoever manages the
+        applications is told what to do; anybody else reads the state."""
+        states = dict(self._fields['state']._description_selection(self.env))
+        can_manage = self._ems_can_manage()
+        for application in self:
+            title, text, action = states.get(application.state, ''), False, False
+            group = can_manage and application.review_group
+            count = application.documents_to_review
+            if group == 'review' and count:
+                title = _("Review 1 document") if count == 1 else _("Review %s documents", count)
+                # Whether the validations are all it takes, or the applicant still owes something.
+                if application.state == 'submitted' and not application._ems_documents_to_correct():
+                    text = _("When they are valid, the application will be ready to admit.")
+                else:
+                    text = _("The applicant also has documents to correct or hand in.")
+            elif group == 'review' and application.can_request_subsanation and application._ems_documents_to_correct():
+                title, action = _("Request the corrections"), 'corrections'
+                text = _("The call is closed: ask the applicant for the documents to correct or hand in.")
+            elif group == 'review':
+                title, text = _("Check the application"), application._ems_admit_blocker()
+            elif group == 'waiting':
+                title = _("Waiting for the applicant")
+                pending = len(application._ems_documents_to_correct())
+                if pending == 1:
+                    text = _("1 document to correct or hand in.")
+                elif pending:
+                    text = _("%s documents to correct or hand in.", pending)
+            elif group == 'ready':
+                title, action = _("Ready to admit"), 'admit'
+                text = _("Nothing stops its admission.")
+            elif can_manage and application.state == 'admitted':
+                text = _("Next: the interview and the scoring.") if application.audience == 'student' \
+                    else _("Next: the scoring of the mobility plan.")
+            application.now_title, application.now_text, application.now_action = title, text, action
+
+    @api.depends_context('lang')
+    @api.depends('image_consent', 'audience', 'course_strike_count')
+    def _compute_fold_summaries(self):
+        for application in self:
+            application.details_summary = _("Image consent: yes") if application.image_consent \
+                else _("Image consent: no")
+            summary = False
+            if application.audience == 'student':
+                count = application.course_strike_count
+                summary = _("No warnings this course") if not count else \
+                    _("1 warning this course") if count == 1 else _("%s warnings this course", count)
+            application.conduct_summary = summary
 
     @api.model
     def ems_review_board(self, call_id):

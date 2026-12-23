@@ -126,7 +126,9 @@
             <field name="name">ems.erasmus.application.form</field>
             <field name="model">ems.erasmus.application</field>
             <field name="arch" type="xml">
-                <form string="Application" create="false">
+                <!-- Issue #1065: the applicant's name, what comes now with its one button, the documents,
+                     and the rest folded. -->
+                <form string="Application" create="false" class="o_ems_erasmus_path o_ems_application_form">
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_admit" type="object" string="Admit" class="btn-primary"
@@ -154,11 +156,46 @@
                             <button name="action_back_to_review" type="object" string="Undo the exclusion"
                                     invisible="state != 'excluded'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                         </div>
-                        <field name="state" widget="ems_statusbar_path" options="{'path_field': 'status_path'}"/>
                         <field name="can_request_subsanation" invisible="1"/>
                         <field name="can_notify_changes" invisible="1"/>
                     </header>
                     <sheet>
+                        <field name="state" invisible="1"/>
+                        <field name="can_manage" invisible="1"/>
+                        <field name="audience" invisible="1"/>
+                        <field name="employee_id" invisible="1"/>
+                        <field name="scoring_frozen_date" invisible="1"/>
+                        <field name="scores_hidden" invisible="1"/>
+                        <field name="score_complete" invisible="1"/>
+                        <field name="rank" invisible="1"/>
+                        <!-- Issue #784 (7.8): the teacher's staff record as a button, not their name again. -->
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_employee" type="object" class="oe_stat_button" icon="fa-id-card-o"
+                                    string="Staff record" invisible="not employee_id"
+                                    groups="ems.group_teacher,ems.group_head_of_studies,ems.group_academic_admin"/>
+                        </div>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon" invisible="audience == 'staff'" aria-hidden="true"/>
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" invisible="audience != 'staff'" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1><field name="partner_id" readonly="1" nolabel="1"/></h1>
+                                <field name="header_line" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
+                        </div>
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status">
+                            <div class="o_ems_call_now_words">
+                                <field name="now_title" class="o_ems_path_now_title" nolabel="1"/>
+                                <field name="now_text" class="o_ems_path_now_text" nolabel="1"/>
+                            </div>
+                            <field name="now_action" invisible="1"/>
+                            <div class="o_ems_path_now_buttons" invisible="not now_action" groups="ems.group_erasmus,ems.group_academic_admin">
+                                <button name="action_admit" type="object" string="Admit" class="o_ems_path_primary"
+                                        invisible="now_action != 'admit'"/>
+                                <button name="action_request_subsanation" type="object" string="Request corrections" class="o_ems_path_primary"
+                                        invisible="now_action != 'corrections'"
+                                        help="Emails the applicant the documents marked as needing changes, and the corrections deadline of the call (set now if it has none still to come)."/>
+                            </div>
+                        </div>
                         <!-- Issue #979: marked after closing, and the corrections not asked for yet. -->
                         <div class="alert alert-warning" role="alert" invisible="not corrections_not_requested">
                             There are documents to change and the corrections have not been requested yet.
@@ -179,74 +216,14 @@
                         <div class="alert alert-warning" role="alert" invisible="not conduct_review or state not in ('submitted', 'subsanation')">
                             Serious conduct record this course (<field name="course_strike_count" class="oe_inline"/> conduct warnings): the Erasmus team may exclude the application (art. 6 of the call), after hearing the teaching team or the coexistence team. If it goes on, every warning takes points off (criterion F).
                         </div>
-                        <!-- Issue #784 (7.8): the teacher's staff record as a button, not their name again. -->
-                        <div class="oe_button_box" name="button_box">
-                            <button name="action_open_employee" type="object" class="oe_stat_button" icon="fa-id-card-o"
-                                    string="Staff record" invisible="not employee_id"
-                                    groups="ems.group_teacher,ems.group_head_of_studies,ems.group_academic_admin"/>
-                        </div>
-                        <div class="oe_title">
-                            <h1><field name="partner_id" readonly="1"/></h1>
-                        </div>
-                        <group>
-                            <group>
-                                <field name="call_id" readonly="1"/>
-                                <field name="can_manage" invisible="1"/>
-                                <field name="audience" invisible="1"/>
-                                <field name="employee_id" invisible="1"/>
-                                <field name="modality_id" options="{'no_create': True}" readonly="not can_manage"
-                                       invisible="audience == 'staff'"/>
-                                <field name="project_id" invisible="audience != 'staff' or not project_id"
-                                       groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="is_minor" invisible="audience != 'student'"/>
-                                <field name="submit_date" options="{'show_time': False}"/>
-                            </group>
-                            <!-- Issue #784 (3.4): what decides the application, on top instead of in the tabs. -->
-                            <group>
-                                <field name="scoring_frozen_date" invisible="1" options="{'show_time': False}"/>
-                                <field name="scores_hidden" invisible="1"/>
-                                <!-- Issue #999: an incomplete score says so. -->
-                                <field name="score_complete" invisible="1"/>
-                                <label for="score_total" invisible="audience != 'student' or not scoring_frozen_date"/>
-                                <div class="d-flex align-items-baseline gap-2" invisible="audience != 'student' or not scoring_frozen_date">
-                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 100}" class="w-auto flex-shrink-0"/>
-                                    <span class="text-muted text-nowrap" invisible="score_complete">(incomplete)</span>
-                                </div>
-                                <label for="score_total" invisible="audience != 'staff' or scores_hidden or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')"/>
-                                <div class="d-flex align-items-baseline gap-2" invisible="audience != 'staff' or scores_hidden or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')">
-                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 10}" class="w-auto flex-shrink-0"/>
-                                    <span class="text-muted text-nowrap" invisible="score_complete">(incomplete)</span>
-                                </div>
-                                <field name="rank" invisible="not rank"/>
-                            </group>
-                        </group>
-                        <notebook>
-                            <!-- Issue #1003: what the applicant declared here; the documents with what else admits or
-                                 excludes the application, in the next tab. -->
-                            <page string="Application" name="answers">
-                                <group name="answers">
-                                    <field name="proposal_a" readonly="not can_manage" invisible="audience != 'staff'"/>
-                                    <field name="proposal_b" readonly="not can_manage" invisible="audience != 'staff'"/>
-                                    <field name="declared_never_staff_mobility" readonly="not can_manage" invisible="audience != 'staff'"/>
-                                    <field name="declared_centre_start_date" readonly="not can_manage" invisible="audience != 'staff'"/>
-                                    <field name="centre_projects" readonly="not can_manage" invisible="audience != 'staff'"/>
-                                    <field name="support_needs" readonly="not can_manage" invisible="audience != 'staff'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                    <field name="fewer_opportunities" readonly="not can_manage" invisible="audience != 'student'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                    <field name="image_consent" readonly="not can_manage"/>
-                                    <field name="applicant_notes" readonly="not can_manage"/>
-                                </group>
-                            </page>
-                            <page string="Documents and admission" name="documents">
-                                <field name="document_ids" readonly="not can_manage">
+                        <div class="o_ems_application_card">
+                            <field name="document_ids" readonly="not can_manage" class="o_ems_application_documents">
                                     <!-- The 2026-11-04 usage test: what each document is at now (missing, to review,
                                          complete, not applicable...), the not applicable ones greyed out. -->
                                     <list editable="bottom" create="false" delete="false"
                                           decoration-muted="file_state in ('not_applicable', 'optional')">
                                         <field name="name"/>
-                                        <field name="is_required"/>
-                                        <field name="file_state" widget="badge" decoration-danger="file_state == 'missing'"
-                                               decoration-warning="file_state in ('to_review', 'needs_change')"
-                                               decoration-success="file_state == 'complete'"/>
+                                        <field name="is_required" optional="hide"/>
                                         <field name="confidential" column_invisible="1"/>
                                         <field name="current_attachment_ids" widget="ems_attachments"/>
                                         <field name="link_url" widget="url" optional="hide"/>
@@ -256,18 +233,25 @@
                                              doesn't widen the list (issue #859). -->
                                         <field name="review_comment" invisible="review_state != 'needs_change' and not review_comment"
                                                width="240px" placeholder="Write what to correct" class="o_ems_review_comment"/>
+                                        <field name="file_state" widget="badge" decoration-danger="file_state == 'missing'"
+                                               decoration-warning="file_state in ('to_review', 'needs_change')"
+                                               decoration-success="file_state == 'complete'"/>
                                         <!-- Only on a file pending review, as in the mobility lists: next to a comment being written, it
                                              was clicked by mistake (issue #859). -->
-                                        <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
+                                        <button name="action_mark_valid" type="object" string="Valid" class="btn-primary o_ems_doc_valid"
                                                 invisible="file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <!-- Issue #978: a document sent back to correct can be valid again, but it asks first, since
                                              it sits next to the comment (issue #859). -->
-                                        <button name="action_mark_valid" type="object" icon="fa-check" title="Valid"
+                                        <button name="action_mark_valid" type="object" string="Valid" class="btn-primary o_ems_doc_valid"
                                                 invisible="review_state != 'needs_change' or not attachment_ids"
                                                 confirm="This document was sent back to correct. Mark it as valid?"
                                                 groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                        <button name="action_mark_needs_change" type="object" icon="fa-times" title="Needs changes"
-                                                invisible="review_state == 'needs_change'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                        <!-- Issue #1065: a button of its own where it is the other answer to a file to review;
+                                             elsewhere (undoing a validation), a quiet link. -->
+                                        <button name="action_mark_needs_change" type="object" string="Return it" class="btn-secondary o_ems_doc_return"
+                                                invisible="review_state == 'needs_change' or file_state != 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                        <button name="action_mark_needs_change" type="object" string="Return it" class="btn-link o_ems_doc_return_quiet"
+                                                invisible="review_state == 'needs_change' or file_state == 'to_review'" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                         <field name="signers" column_invisible="1"/>
                                         <field name="signature_progress" optional="hide"/>
                                         <button name="action_open_signatures" type="object" string="Signatures" icon="fa-check-square-o"
@@ -276,223 +260,268 @@
                                                 invisible="review_state == 'valid' or not attachment_ids" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                     </list>
                                 </field>
+                        </div>
+                        <details class="o_ems_path_fold o_ems_fold_answers">
+                            <summary><div class="o_ems_fold_title">Application details</div>
+                                <div class="o_ems_fold_summary"><field name="details_summary" nolabel="1"/></div></summary>
+                            <span class="o_ems_fold_open" invisible="audience != 'staff' and (not exclusion_reason or state == 'excluded')"/>
+                            <group>
                                 <group>
-                                    <!-- Students' call art. 6, from EMS's own conduct warnings. -->
-                                    <group string="Conduct this course" invisible="audience != 'student'">
+                                    <field name="call_id" readonly="1"/>
+                                    <field name="modality_id" options="{'no_create': True}" readonly="not can_manage"
+                                           invisible="audience == 'staff'"/>
+                                    <field name="project_id" invisible="audience != 'staff' or not project_id"
+                                           groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                    <field name="is_minor" invisible="audience != 'student'"/>
+                                    <field name="submit_date" options="{'show_time': False}"/>
+                                </group>
+                            </group>
+                            <group name="answers">
+                                <field name="proposal_a" readonly="not can_manage" invisible="audience != 'staff'"/>
+                                <field name="proposal_b" readonly="not can_manage" invisible="audience != 'staff'"/>
+                                <field name="declared_never_staff_mobility" readonly="not can_manage" invisible="audience != 'staff'"/>
+                                <field name="declared_centre_start_date" readonly="not can_manage" invisible="audience != 'staff'"/>
+                                <field name="centre_projects" readonly="not can_manage" invisible="audience != 'staff'"/>
+                                <field name="support_needs" readonly="not can_manage" invisible="audience != 'staff'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                <field name="fewer_opportunities" readonly="not can_manage" invisible="audience != 'student'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                <field name="image_consent" readonly="not can_manage"/>
+                                <field name="applicant_notes" readonly="not can_manage"/>
+                            </group>
+                            <group string="Admission">
+                                <field name="exclusion_reason" readonly="not can_manage"/>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_conduct" invisible="audience != 'student'">
+                            <summary><div class="o_ems_fold_title">Conduct</div>
+                                <div class="o_ems_fold_summary"><field name="conduct_summary" nolabel="1"/></div></summary>
+                            <group>
+                                <group string="Conduct this course">
                                         <field name="course_strike_count"/>
                                         <field name="conduct_review"/>
                                     </group>
-                                    <group string="Admission">
-                                        <field name="exclusion_reason" readonly="not can_manage"/>
-                                    </group>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_interview" invisible="audience != 'student' or state in ('draft', 'submitted', 'subsanation', 'not_submitted') or (state == 'excluded' and not has_interview)">
+                            <summary><div class="o_ems_fold_title">Interview</div>
+                                <div class="o_ems_fold_summary">Date, place and marks</div></summary>
+                            <field name="has_interview" invisible="1"/>
+                            <!-- Issue #1003: it said nothing while there was no interview. -->
+                            <div class="alert alert-info" role="status" invisible="has_interview or not can_manage">
+                                No interview yet. Schedule them all from the call (Actions, Schedule interviews), or this one here.
+                            </div>
+                            <div class="alert alert-info" role="status" invisible="has_interview or can_manage">
+                                No interview yet: the Erasmus team schedules it.
+                            </div>
+                            <group invisible="not has_interview and not can_manage">
+                                <group>
+                                    <field name="interview_date" options="{'show_seconds': False}" readonly="not can_manage"/>
+                                    <field name="interview_place" readonly="not can_manage"/>
+                                    <field name="interview_call_date" options="{'show_time': False}" invisible="not has_interview"/>
                                 </group>
-                            </page>
-                            <page string="Interview" name="interview" invisible="audience != 'student' or state in ('draft', 'submitted', 'subsanation', 'not_submitted') or (state == 'excluded' and not has_interview)">
-                                <field name="has_interview" invisible="1"/>
-                                <!-- Issue #1003: it said nothing while there was no interview. -->
-                                <div class="alert alert-info" role="status" invisible="has_interview or not can_manage">
-                                    No interview yet. Schedule them all from the call (Actions, Schedule interviews), or this one here.
-                                </div>
-                                <div class="alert alert-info" role="status" invisible="has_interview or can_manage">
-                                    No interview yet: the Erasmus team schedules it.
-                                </div>
-                                <group invisible="not has_interview and not can_manage">
-                                    <group>
-                                        <field name="interview_date" options="{'show_seconds': False}" readonly="not can_manage"/>
-                                        <field name="interview_place" readonly="not can_manage"/>
-                                        <field name="interview_call_date" options="{'show_time': False}" invisible="not has_interview"/>
-                                    </group>
-                                    <group invisible="not has_interview">
-                                        <field name="interview_general" widget="ems_score_out_of" options="{'max': 20}"/>
-                                        <field name="interview_english" widget="ems_score_out_of" options="{'max': 15}"/>
-                                        <field name="interview_complete"/>
-                                    </group>
-                                </group>
-                                <field name="interview_ids" readonly="not can_manage" groups="ems.group_erasmus,ems.group_academic_admin">
-                                    <list editable="bottom">
-                                        <field name="evaluator_id" options="{'no_create': True}"/>
-                                        <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
-                                        <!-- Issue #968: no parts before the evaluator submits, as in the team's list. -->
-                                        <field name="general_score" invisible="state == 'draft'"/>
-                                        <field name="english_score" invisible="state == 'draft'"/>
-                                    </list>
-                                </field>
                                 <group invisible="not has_interview">
-                                    <field name="single_interview_reason" readonly="not can_manage"/>
+                                    <field name="interview_general" widget="ems_score_out_of" options="{'max': 20}"/>
+                                    <field name="interview_english" widget="ems_score_out_of" options="{'max': 15}"/>
+                                    <field name="interview_complete"/>
                                 </group>
-                            </page>
-                            <!-- Issue #686: art. 11 of the staff call. -->
-                            <page string="Scoring" name="staff_scoring" invisible="audience != 'staff' or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')">
-                                <!-- The issue-#682 review: the zeros are not a score. -->
-                                <field name="scores_hidden" invisible="1"/>
-                                <div class="alert alert-info o_ems_erasmus_scores_hidden" role="alert" invisible="not scores_hidden">
-                                    Hidden until the panel has rated every plan of the call: no member sees the others' marks before rating.
-                                </div>
-                                <group invisible="scores_hidden">
-                                    <group string="Total">
-                                        <field name="score_total" widget="ems_score_out_of" options="{'max': 10}"/>
-                                        <field name="score_complete"/>
-                                        <field name="rank"/>
-                                        <field name="needs_draw" invisible="not needs_draw"/>
-                                        <field name="draw_order" invisible="not needs_draw and not draw_order"/>
-                                    </group>
-                                    <group string="Criteria">
-                                        <field name="score_plan" widget="ems_score_out_of" options="{'max': 2.5}"/>
-                                        <field name="score_last_mobility" widget="ems_score_out_of" options="{'max': 1}"/>
-                                        <field name="score_projects" widget="ems_score_out_of" options="{'max': 2}"/>
-                                        <field name="score_staff_language" widget="ems_score_out_of" options="{'max': 2.5}"/>
-                                        <field name="score_seniority" widget="ems_score_out_of" options="{'max': 2}"/>
-                                    </group>
+                            </group>
+                            <field name="interview_ids" readonly="not can_manage" groups="ems.group_erasmus,ems.group_academic_admin">
+                                <list editable="bottom">
+                                    <field name="evaluator_id" options="{'no_create': True}"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
+                                    <!-- Issue #968: no parts before the evaluator submits, as in the team's list. -->
+                                    <field name="general_score" invisible="state == 'draft'"/>
+                                    <field name="english_score" invisible="state == 'draft'"/>
+                                </list>
+                            </field>
+                            <group invisible="not has_interview">
+                                <field name="single_interview_reason" readonly="not can_manage"/>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_staff_scoring" invisible="audience != 'staff' or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')">
+                            <summary><div class="o_ems_fold_title">Scoring</div>
+                                <div class="o_ems_fold_summary"><field name="score_total" widget="ems_score_out_of" options="{'max': 10}" class="w-auto" nolabel="1" invisible="scores_hidden"/>
+                                    <span invisible="score_complete or scores_hidden">(incomplete)</span>
+                                    <span invisible="not rank or scores_hidden">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
+                            <!-- The issue-#682 review: the zeros are not a score. -->
+                            <field name="scores_hidden" invisible="1"/>
+                            <div class="alert alert-info o_ems_erasmus_scores_hidden" role="alert" invisible="not scores_hidden">
+                                Hidden until the panel has rated every plan of the call: no member sees the others' marks before rating.
+                            </div>
+                            <group invisible="scores_hidden">
+                                <group string="Total">
+                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 10}"/>
+                                    <field name="score_complete"/>
+                                    <field name="rank"/>
+                                    <field name="needs_draw" invisible="not needs_draw"/>
+                                    <field name="draw_order" invisible="not needs_draw and not draw_order"/>
                                 </group>
-                                <group>
-                                    <group string="1. Mobility plan" invisible="scores_hidden">
-                                        <field name="plan_score" widget="ems_score_out_of" options="{'max': 2.5}"/>
-                                        <field name="plan_complete"/>
-                                    </group>
-                                    <group string="Checked by the Erasmus team">
-                                        <field name="mobility_bands" invisible="1"/>
-                                        <field name="first_mobility_ems" string="First mobility: EMS says" invisible="mobility_bands"/>
-                                        <field name="first_mobility" string="Correct" placeholder="Correct, as EMS says"
-                                               readonly="not can_manage" invisible="mobility_bands"/>
-                                        <!-- Only the calls published with the bands in their rules. -->
-                                        <field name="declared_last_staff_mobility" invisible="not mobility_bands"/>
-                                        <field name="last_staff_mobility" string="Correct" placeholder="Correct, as declared"
-                                               readonly="not can_manage" invisible="not mobility_bands"/>
-                                        <field name="declared_seniority"/>
-                                        <field name="seniority" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
-                                        <field name="declared_language_level"/>
-                                        <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
-                                               help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
-                                    </group>
+                                <group string="Criteria">
+                                    <field name="score_plan" widget="ems_score_out_of" options="{'max': 2.5}"/>
+                                    <field name="score_last_mobility" widget="ems_score_out_of" options="{'max': 1}"/>
+                                    <field name="score_projects" widget="ems_score_out_of" options="{'max': 2}"/>
+                                    <field name="score_staff_language" widget="ems_score_out_of" options="{'max': 2.5}"/>
+                                    <field name="score_seniority" widget="ems_score_out_of" options="{'max': 2}"/>
                                 </group>
-                                <separator string="Commission's ratings" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="plan_rating_ids" readonly="1" groups="ems.group_erasmus,ems.group_academic_admin">
-                                    <list>
-                                        <field name="panel_member_id"/>
-                                        <field name="abstention_reason" optional="show"/>
-                                        <field name="score" string="Score" widget="ems_score_out_of" options="{'max': 2.5}"/>
-                                        <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
-                                    </list>
-                                </field>
-                                <!-- Issue #1003: what they declared, what the team records, and that it is all there. -->
-                                <separator string="3. Centre projects"/>
-                                <group>
-                                    <field name="centre_projects" string="Declared" readonly="1"/>
+                            </group>
+                            <group>
+                                <group string="1. Mobility plan" invisible="scores_hidden">
+                                    <field name="plan_score" widget="ems_score_out_of" options="{'max': 2.5}"/>
+                                    <field name="plan_complete"/>
                                 </group>
-                                <field name="merit_ids" readonly="not can_manage">
-                                    <list editable="bottom">
-                                        <field name="kind"/>
-                                        <field name="name" placeholder="Project or commission, and course"/>
-                                        <field name="document_filename" column_invisible="1"/>
-                                        <field name="document" filename="document_filename"/>
-                                        <field name="description" optional="show"/>
-                                        <field name="points"/>
-                                    </list>
-                                </field>
-                                <group>
-                                    <field name="merits_checked" readonly="not can_manage"/>
+                                <group string="Checked by the Erasmus team">
+                                    <field name="mobility_bands" invisible="1"/>
+                                    <field name="first_mobility_ems" string="First mobility: EMS says" invisible="mobility_bands"/>
+                                    <field name="first_mobility" string="Correct" placeholder="Correct, as EMS says"
+                                           readonly="not can_manage" invisible="mobility_bands"/>
+                                    <!-- Only the calls published with the bands in their rules. -->
+                                    <field name="declared_last_staff_mobility" invisible="not mobility_bands"/>
+                                    <field name="last_staff_mobility" string="Correct" placeholder="Correct, as declared"
+                                           readonly="not can_manage" invisible="not mobility_bands"/>
+                                    <field name="declared_seniority"/>
+                                    <field name="seniority" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"/>
+                                    <field name="declared_language_level"/>
+                                    <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
+                                           help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
                                 </group>
-                            </page>
-                            <page string="Scoring" name="scoring" invisible="audience != 'student' or not scoring_frozen_date">
-                                <group>
-                                    <group string="Total">
-                                        <field name="score_total" widget="ems_score_out_of" options="{'max': 100}"/>
-                                        <field name="score_complete"/>
-                                        <field name="is_eligible"/>
-                                        <field name="rank"/>
-                                        <field name="needs_draw" invisible="not needs_draw"/>
-                                        <field name="draw_order" invisible="not needs_draw and not draw_order"/>
-                                        <field name="scoring_frozen_date" options="{'show_time': False}"/>
-                                    </group>
-                                    <!-- Audit D-14: the criteria are the Erasmus team's; the Head of Studies sees the total. -->
-                                    <group string="Criteria" groups="ems.group_erasmus,ems.group_academic_admin">
-                                        <field name="score_a" widget="ems_score_out_of" options="{'max': 40}"/>
-                                        <field name="score_b" widget="ems_score_out_of" options="{'max': 35}"/>
-                                        <field name="score_c" widget="ems_score_out_of" options="{'max': 10}"/>
-                                        <field name="score_d" widget="ems_score_out_of" options="{'max': 10}"/>
-                                        <field name="score_e" widget="ems_score_out_of" options="{'max': 5}"/>
-                                        <field name="score_f" widget="ems_score_out_of"/>
-                                    </group>
+                            </group>
+                            <separator string="Commission's ratings" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <field name="plan_rating_ids" readonly="1" groups="ems.group_erasmus,ems.group_academic_admin">
+                                <list>
+                                    <field name="panel_member_id"/>
+                                    <field name="abstention_reason" optional="show"/>
+                                    <field name="score" string="Score" widget="ems_score_out_of" options="{'max': 2.5}"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
+                                </list>
+                            </field>
+                            <!-- Issue #1003: what they declared, what the team records, and that it is all there. -->
+                            <separator string="3. Centre projects"/>
+                            <group>
+                                <field name="centre_projects" string="Declared" readonly="1"/>
+                            </group>
+                            <field name="merit_ids" readonly="not can_manage">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="name" placeholder="Project or commission, and course"/>
+                                    <field name="document_filename" column_invisible="1"/>
+                                    <field name="document" filename="document_filename"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="points"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="merits_checked" readonly="not can_manage"/>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_scoring" invisible="audience != 'student' or not scoring_frozen_date">
+                            <summary><div class="o_ems_fold_title">Scoring</div>
+                                <div class="o_ems_fold_summary"><field name="score_total" widget="ems_score_out_of" options="{'max': 100}" class="w-auto" nolabel="1"/>
+                                    <span invisible="score_complete">(incomplete)</span>
+                                    <span invisible="not rank">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
+                            <group>
+                                <group string="Total">
+                                    <field name="score_total" widget="ems_score_out_of" options="{'max': 100}"/>
+                                    <field name="score_complete"/>
+                                    <field name="is_eligible"/>
+                                    <field name="rank"/>
+                                    <field name="needs_draw" invisible="not needs_draw"/>
+                                    <field name="draw_order" invisible="not needs_draw and not draw_order"/>
+                                    <field name="scoring_frozen_date" options="{'show_time': False}"/>
                                 </group>
-                                <group>
-                                    <group string="A. Record average">
-                                        <!-- Issue #968: pending (no average yet) is empty, never 0.00; no real average is 0. -->
-                                        <field name="grade_average" widget="ems_blank_zero_float"/>
-                                        <field name="score_a_pending" invisible="not score_a_pending"/>
-                                        <field name="grade_average_from_ems" invisible="1"/>
-                                        <!-- Issue #945, art. 12: no average in EMS, the certificate's. -->
-                                        <field name="grade_average_certificate" readonly="not can_manage"
-                                               invisible="grade_average_from_ems" widget="ems_blank_zero_float"
-                                               placeholder="Not entered"/>
-                                    </group>
-                                    <!-- Issue #982: what the applicant declared or EMS records say, and the team's
-                                         correction only when it doesn't hold (empty: EMS works it out). -->
-                                    <group string="Checked by the Erasmus team">
-                                        <field name="declared_language_level"/>
-                                        <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
-                                               help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
-                                        <field name="fewer_opportunities"/>
-                                        <field name="fewer_opportunities_check" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
-                                        <field name="first_mobility_ems"/>
-                                        <field name="first_mobility" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
-                                        <field name="strike_count"/>
-                                    </group>
+                                <!-- Audit D-14: the criteria are the Erasmus team's; the Head of Studies sees the total. -->
+                                <group string="Criteria" groups="ems.group_erasmus,ems.group_academic_admin">
+                                    <field name="score_a" widget="ems_score_out_of" options="{'max': 40}"/>
+                                    <field name="score_b" widget="ems_score_out_of" options="{'max': 35}"/>
+                                    <field name="score_c" widget="ems_score_out_of" options="{'max': 10}"/>
+                                    <field name="score_d" widget="ems_score_out_of" options="{'max': 10}"/>
+                                    <field name="score_e" widget="ems_score_out_of" options="{'max': 5}"/>
+                                    <field name="score_f" widget="ems_score_out_of"/>
                                 </group>
-                                <!-- To check "First mobility": what EMS records of this person. -->
-                                <separator string="Erasmus+ participations in EMS" invisible="not erasmus_history_ids"/>
-                                <field name="erasmus_history_ids" invisible="not erasmus_history_ids"
-                                       context="{'list_view_ref': 'ems.view_erasmus_history_list'}"/>
-                                <field name="grade_line_ids">
-                                    <list>
-                                        <field name="course_name"/>
-                                        <field name="subject_name"/>
-                                        <field name="hours"/>
-                                        <field name="grade"/>
-                                    </list>
-                                </field>
-                                <field name="strike_ids" groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin"
-                                       invisible="not strike_ids">
-                                    <list>
-                                        <field name="date" options="{'show_time': False}"/>
-                                        <field name="group_id"/>
-                                        <field name="reason_id"/>
-                                    </list>
-                                </field>
-                            </page>
-                            <!-- Issue #685: what each published resolution said, the places offered and the claims. -->
-                            <page string="Results" name="results" invisible="not resolution_line_ids and not offer_ids and not claim_ids">
-                                <field name="resolution_line_ids">
-                                    <list>
-                                        <field name="kind"/>
-                                        <field name="rank" invisible="kind == 'admission' or not rank"/>
-                                        <field name="score_total" invisible="kind == 'admission'"/>
-                                        <field name="result" widget="badge"/>
-                                    </list>
-                                </field>
-                                <separator string="Place offers" invisible="not offer_ids"/>
-                                <field name="offer_ids" invisible="not offer_ids">
-                                    <list>
-                                        <field name="offer_date" options="{'show_time': False}"/>
-                                        <field name="deadline" options="{'show_seconds': False}"/>
-                                        <field name="from_reserve"/>
-                                        <field name="answer_date" options="{'show_time': False}"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                                <separator string="Claims"/>
-                                <field name="claim_ids" readonly="not can_manage" context="{'default_application_id': id}">
-                                    <list>
-                                        <field name="received_date"/>
-                                        <field name="kind"/>
-                                        <field name="resolution_id"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </page>
-                        </notebook>
+                            </group>
+                            <group>
+                                <group string="A. Record average">
+                                    <!-- Issue #968: pending (no average yet) is empty, never 0.00; no real average is 0. -->
+                                    <field name="grade_average" widget="ems_blank_zero_float"/>
+                                    <field name="score_a_pending" invisible="not score_a_pending"/>
+                                    <field name="grade_average_from_ems" invisible="1"/>
+                                    <!-- Issue #945, art. 12: no average in EMS, the certificate's. -->
+                                    <field name="grade_average_certificate" readonly="not can_manage"
+                                           invisible="grade_average_from_ems" widget="ems_blank_zero_float"
+                                           placeholder="Not entered"/>
+                                </group>
+                                <!-- Issue #982: what the applicant declared or EMS records say, and the team's
+                                     correction only when it doesn't hold (empty: EMS works it out). -->
+                                <group string="Checked by the Erasmus team">
+                                    <field name="declared_language_level"/>
+                                    <field name="language_level" string="Correct" placeholder="Correct, as declared" readonly="not can_manage"
+                                           help="Only when the certificate does not match what the applicant declared: this level counts instead."/>
+                                    <field name="fewer_opportunities"/>
+                                    <field name="fewer_opportunities_check" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
+                                    <field name="first_mobility_ems"/>
+                                    <field name="first_mobility" string="Correct" placeholder="Empty: what EMS says counts" readonly="not can_manage"/>
+                                    <field name="strike_count"/>
+                                </group>
+                            </group>
+                            <!-- To check "First mobility": what EMS records of this person. -->
+                            <separator string="Erasmus+ participations in EMS" invisible="not erasmus_history_ids"/>
+                            <field name="erasmus_history_ids" invisible="not erasmus_history_ids"
+                                   context="{'list_view_ref': 'ems.view_erasmus_history_list'}"/>
+                            <field name="grade_line_ids">
+                                <list>
+                                    <field name="course_name"/>
+                                    <field name="subject_name"/>
+                                    <field name="hours"/>
+                                    <field name="grade"/>
+                                </list>
+                            </field>
+                            <field name="strike_ids" groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin"
+                                   invisible="not strike_ids">
+                                <list>
+                                    <field name="date" options="{'show_time': False}"/>
+                                    <field name="group_id"/>
+                                    <field name="reason_id"/>
+                                </list>
+                            </field>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_results" invisible="not resolution_line_ids and not offer_ids and not claim_ids">
+                            <summary><div class="o_ems_fold_title">Results</div>
+                                <div class="o_ems_fold_summary">Resolutions, place offers and claims</div></summary>
+                            <field name="resolution_line_ids">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="rank" invisible="kind == 'admission' or not rank"/>
+                                    <field name="score_total" invisible="kind == 'admission'"/>
+                                    <field name="result" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Place offers" invisible="not offer_ids"/>
+                            <field name="offer_ids" invisible="not offer_ids">
+                                <list>
+                                    <field name="offer_date" options="{'show_time': False}"/>
+                                    <field name="deadline" options="{'show_seconds': False}"/>
+                                    <field name="from_reserve"/>
+                                    <field name="answer_date" options="{'show_time': False}"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Claims"/>
+                            <field name="claim_ids" readonly="not can_manage" context="{'default_application_id': id}">
+                                <list>
+                                    <field name="received_date"/>
+                                    <field name="kind"/>
+                                    <field name="resolution_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </details>
+                        <!-- The chatter stays in the sheet (Odoo moves it out otherwise), so its fold is this
+                             line, which shows or hides what follows it. -->
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Application history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
-                </form>
+                    </form>
             </field>
         </record>
 

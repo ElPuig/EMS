@@ -776,6 +776,26 @@ The long lists (applications, ranking, interviews, plan ratings, claims, offers,
 expenses, host entities) stay lists, with one style (`.o_ems_erasmus_list`: taller rows, the module's colours, the
 state as a label) and their secondary columns in Odoo's own column picker.
 
+## An application's form (issue #1065)
+
+`view_erasmus_application_form` is a native form with the pieces of the call's one (`o_ems_erasmus_path`,
+`o_ems_application_form`, `erasmus_path.scss`):
+
+- Head: icon, the applicant and `header_line` (group, modality and "Under 18"; the call's name for staff).
+- "What comes now" (`now_title`, `now_text`, `now_action`, computed in `application_board.py` from
+  `review_group`): at most one button, `action_admit` or `action_request_subsanation`, the same methods
+  as the "Actions" entries. Only whoever manages the applications is told what to do; anybody else reads
+  the state. The status bar of the header is gone: the block says the state.
+- The documents, one line each in a card: the same editable list as before, with "Valid" and "Return it"
+  (`action_mark_needs_change`, then the comment column). Where there is no file to review, "Return it" is
+  a quiet link.
+- Folded: application details (with the exclusion reason; open for staff, so the plan is read, and while
+  an exclusion reason waits for the exclusion), conduct, interview, scoring (its line shows the total and
+  the rank under the same conditions as before), results and history (the chatter).
+
+The next or previous application of the tab is the form's native pager. No new stored field, permission
+or action. Opening the form takes 2 more queries than without the new fields (25 to 27, one application).
+
 ## Portal (`controllers/portal_erasmus.py`)
 
 The call's *Information for applicants* (`description`, shown above the form) and the group

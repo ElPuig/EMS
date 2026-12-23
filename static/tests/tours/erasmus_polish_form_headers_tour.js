@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openFold, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
+import { openFold, APPLICATIONS, ANSWERS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -42,17 +42,17 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", 
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .o_group .o_field_widget[name='rank']",
-            content: "The rank on top",
+            trigger: ".o_form_view details.o_ems_path_fold > summary .o_field_widget[name='rank']",
+            content: "The rank, on the scoring's line",
+        },
+        openFold(ANSWERS, "The application's details"),
+        {
+            trigger: ".o_form_view details.o_ems_fold_answers:has(.o_field_widget[name='image_consent']):has(.o_field_widget[name='exclusion_reason'])",
+            content: "What they declared and what else admits or excludes the application",
         },
         {
-            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='image_consent']):not(:has(.o_field_widget[name='document_ids']))",
-            content: "What they declared",
-        },
-        openTab("documents"),
-        {
-            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='document_ids']):has(.o_field_widget[name='exclusion_reason'])",
-            content: "The documents and what else admits or excludes the application",
+            trigger: ".o_form_view .o_ems_application_card .o_field_widget[name='document_ids']",
+            content: "The documents, first",
         },
     ],
 });

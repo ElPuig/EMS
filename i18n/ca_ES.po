@@ -31709,6 +31709,7 @@ msgstr "Admissió"
 #. module: ems
 #: model:ir.actions.server,name:ems.action_erasmus_application_admit_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__now_action__admit
 msgid "Admit"
 msgstr "Admet"
 
@@ -32271,6 +32272,7 @@ msgstr "Publicada, i encara no ha passat la data de tancament."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model:ir.actions.server,name:ems.action_erasmus_application_request_subsanation_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__now_action__corrections
 msgid "Request corrections"
 msgstr "Demana l'esmena"
 
@@ -69714,6 +69716,7 @@ msgstr "Historial"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 msgid "Messages, notes and changes"
 msgstr "Missatges, notes i canvis"
 
@@ -69819,8 +69822,10 @@ msgid "Turn"
 msgstr "Torn"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__waiting
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: code:addons/ems/models/erasmus/application_board.py:0
 msgid "Waiting for the applicant"
 msgstr "Esperant la persona sol·licitant"
 
@@ -69872,3 +69877,182 @@ msgstr "1 document per corregir o lliurar"
 #: code:addons/ems/models/erasmus/application_board.py:0
 msgid "%s documents to correct or hand in"
 msgstr "%s documents per corregir o lliurar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "%s documents to correct or hand in."
+msgstr "%s documents per corregir o lliurar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "%s warnings this course"
+msgstr "%s amonestacions aquest curs"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "1 document to correct or hand in."
+msgstr "1 document per corregir o lliurar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "1 warning this course"
+msgstr "1 amonestació aquest curs"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "<span invisible=\"score_complete or scores_hidden\">(incomplete)</span>"
+msgstr "<span invisible=\"score_complete or scores_hidden\">(incompleta)</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "<span invisible=\"score_complete\">(incomplete)</span>"
+msgstr "<span invisible=\"score_complete\">(incompleta)</span>"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__header_line
+msgid "Applicant's details"
+msgstr "Dades de qui sol·licita"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__details_summary
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Application details"
+msgstr "Dades de la sol·licitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Check the application"
+msgstr "Revisa la sol·licitud"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__conduct_summary
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Conduct"
+msgstr "Conducta"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Date, place and marks"
+msgstr "Data, lloc i notes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Image consent: no"
+msgstr "Consentiment d'imatge: no"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Image consent: yes"
+msgstr "Consentiment d'imatge: sí"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Next: the interview and the scoring."
+msgstr "Després venen l'entrevista i la baremació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Next: the scoring of the mobility plan."
+msgstr "Després ve la baremació del pla de mobilitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "No warnings this course"
+msgstr "Cap amonestació aquest curs"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Nothing stops its admission."
+msgstr "Res no impedeix admetre-la."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Request the corrections"
+msgstr "Demana l'esmena"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Resolutions, place offers and claims"
+msgstr "Resolucions, ofertes de plaça i reclamacions"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Return it"
+msgstr "Retorna'l"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Review %s documents"
+msgstr "Revisa %s documents"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Review 1 document"
+msgstr "Revisa 1 document"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "The applicant also has documents to correct or hand in."
+msgstr "La persona sol·licitant també té documents per corregir o lliurar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid ""
+"The call is closed: ask the applicant for the documents to correct or hand "
+"in."
+msgstr ""
+"La convocatòria està tancada: demana a la persona sol·licitant els documents"
+" per corregir o lliurar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "Under 18"
+msgstr "Menor d'edat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_action
+msgid "What can be done now"
+msgstr "Què es pot fer ara"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_title
+msgid "What comes now"
+msgstr "Què toca ara"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_text
+msgid "What comes now, explained"
+msgstr "Què toca ara, explicat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application_board.py:0
+msgid "When they are valid, the application will be ready to admit."
+msgstr "Quan siguin vàlids, la sol·licitud quedarà a punt per admetre."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "· Rank"
+msgstr "· Posició"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+msgid "Application history"
+msgstr "Historial de la sol·licitud"

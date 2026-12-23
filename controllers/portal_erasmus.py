@@ -66,14 +66,17 @@ class EmsPortalErasmusController(CustomerPortal):
         # The issue-#682 review: the person's own applications first, then the calls they can apply
         # to now, and the rest (not open yet, or closed) folded away at the end.
         open_calls = calls.filtered(lambda call: call.is_accepting) - applications.call_id
+        progress = {application.call_id: application._ems_portal_progress() for application in applications}
         values = self._prepare_portal_layout_values()
         values.update({
             'page_name': 'erasmus',
             'calls': calls,
+            # Issue #1066: what asks something goes first, and alone gets the large drawing.
+            'things': sorted(self._ems_portal_things(partner, applications, progress), key=lambda thing: thing['rank']),
             'my_calls': applications.call_id,
             'open_calls': open_calls,
             'other_calls': calls - applications.call_id - open_calls,
-            'progress': {application.call_id: application._ems_portal_progress() for application in applications},
+            'progress': progress,
             'state_badges': PORTAL_STATE_BADGES,
             'applications': {application.call_id: application for application in applications},
             'state_labels': dict(applications._fields['state']._description_selection(request.env)),
@@ -86,6 +89,13 @@ class EmsPortalErasmusController(CustomerPortal):
             'satisfaction_answered': kwargs.get('satisfaction_answered'),
         })
         return request.render('ems.portal_erasmus', values)
+
+    def _ems_portal_things(self, partner, applications, progress):
+        """The person's own things on /my/erasmus: {'kind', 'record', 'rank', 'view'}, `rank` 0 for
+        something to do, 2 for nothing asked (the group mobilities add 1: it can be enrolled in)."""
+        return [{'kind': 'call', 'record': application.call_id, 'view': False,
+                 'rank': 0 if progress[application.call_id]['next']['level'] == 'warning' else 2}
+                for application in applications]
 
     # --- satisfaction survey (docs/en/developers/erasmus/quality.md) ------------------------------
 

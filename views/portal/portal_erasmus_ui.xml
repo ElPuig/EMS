@@ -36,6 +36,7 @@
             <t t-elif="icon == 'pencil'"><path d="m4 20 1-4.500L16.500 4 20 7.500 8.500 19z"/></t>
             <t t-elif="icon == 'users'"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.4-4 2.800-6 6.500-6s6.100 2 6.500 6M15.500 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.500c2.400.7 3.700 2.500 4 5.500"/></t>
             <t t-elif="icon == 'return'"><path d="M9 6 4 11l5 5M4 11h11a5 5 0 0 1 0 10h-3"/></t>
+            <t t-elif="icon == 'question'"><circle cx="12" cy="12" r="8.5"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .900-1 1.700M12 16.400v.100"/></t>
             <t t-elif="icon == 'clip'"><path d="m19 11-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.500 0 0 1-2.1-2.1l7.3-7.3"/></t>
         </svg>
     </template>
@@ -48,7 +49,8 @@
          whatever the caller puts inside the t-call, and the path of the steps under it.
          Set inside the t-call: hero_title; hero_kicker (small line, optional); hero_step (0-7, where the
          plane flies); hero_steps, [(label, 'done' | 'current' | 'todo' | 'failed')], or False for no path;
-         hero_waiting (the current step is somebody else's turn). -->
+         hero_waiting (the current step is somebody else's turn); hero_strip, [(icon, label, value)], a white
+         strip under the picture, or False. -->
     <template id="portal_erasmus_hero" name="Erasmus+ hero">
         <div t-attf-class="o_ems_ep_hero #{'o_ems_ep_waiting' if hero_waiting else ''}">
             <div class="o_ems_ep_pic">
@@ -81,6 +83,13 @@
                     <t t-out="0"/>
                 </div>
             </div>
+            <dl t-if="hero_strip" class="o_ems_ep_strip">
+                <div t-foreach="hero_strip" t-as="item">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="item[0]"/></t>
+                    <dt t-esc="item[1]"/>
+                    <dd t-esc="item[2]"/>
+                </div>
+            </dl>
             <t t-if="hero_steps">
                 <!-- Issue #785 (A06): a phone shows the current step's name and a short bar. -->
                 <t t-set="step_number" t-value="min((hero_step or 0) + 1, len(hero_steps))"/>
@@ -129,19 +138,20 @@
         </li>
     </template>
 
-    <!-- A question answered Yes or No. Inside the t-call: yn_name (also the id of "Yes"; "No" is
-         <name>_no), yn_value (boolean), yn_label_id (the question's id), yn_disabled. "No" sends an empty
-         value, so the server reads it as not ticked. -->
+    <!-- A question answered Yes or No. Inside the t-call: yn_name, yn_value (boolean), yn_label_id (the
+         question's id), yn_disabled, yn_id (the id of "Yes", the name when unset; "No" is <id>_no),
+         yn_blank (nothing marked beforehand: an answer is required). "No" sends an empty value, so the
+         server reads it as not ticked. -->
     <template id="portal_erasmus_yesno" name="Erasmus+ yes or no">
         <div class="o_ems_ep_yesno" role="radiogroup" t-att-aria-labelledby="yn_label_id">
             <label class="o_ems_ep_choice">
-                <input type="radio" t-att-name="yn_name" t-att-id="yn_name" value="1" t-att-checked="'checked' if yn_value else None"
-                       t-att-disabled="'disabled' if yn_disabled else None"/>
+                <input type="radio" t-att-name="yn_name" t-att-id="yn_id or yn_name" value="1" t-att-checked="'checked' if yn_value else None"
+                       t-att-disabled="'disabled' if yn_disabled else None" t-att-required="'required' if yn_blank else None"/>
                 <span>Yes</span>
             </label>
             <label class="o_ems_ep_choice">
-                <input type="radio" t-att-name="yn_name" t-attf-id="#{yn_name}_no" value="" t-att-checked="None if yn_value else 'checked'"
-                       t-att-disabled="'disabled' if yn_disabled else None"/>
+                <input type="radio" t-att-name="yn_name" t-attf-id="#{yn_id or yn_name}_no" value="" t-att-checked="'checked' if not yn_value and not yn_blank else None"
+                       t-att-disabled="'disabled' if yn_disabled else None" t-att-required="'required' if yn_blank else None"/>
                 <span>No</span>
             </label>
         </div>

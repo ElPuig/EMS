@@ -3,7 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import openpyxl
-from lxml import etree
+from lxml import etree, html
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -1073,6 +1073,64 @@ class TestPortalErasmusGroup(HttpCase, ErasmusGroupMobilityCase):
 
     def _post(self, url, **data):
         return self.url_open(url, data={'csrf_token': Request.csrf_token(self), **data})
+
+    def _outside_the_letter(self, url):
+        """The page's source without the commitment letter, where the project is named."""
+        page = html.fromstring(self.url_open(url).content)
+        for letter in page.xpath("//*[contains(@class, 'o_ems_erasmus_commitment_letter')]"):
+            letter.drop_tree()
+        return html.tostring(page, encoding='unicode')
+
+    def test_the_project_is_never_shown_to_the_student(self):
+        """Issue #1066: the project's name and number stay in the commitment letter only."""
+        self.authenticate(self.student_user.login, self.student_user.login)
+        for url in ('/my/erasmus',):
+            page = self.url_open(url).text
+            self.assertNotIn(self.project.name, page)
+            self.assertNotIn('KA121', page)
+        self._approved()
+        for url in ('/my/erasmus', f'/my/erasmus/group/{self.mobility.id}'):
+            page = self._outside_the_letter(url)
+            self.assertNotIn(self.project.name, page)
+            self.assertNotIn('KA121', page)
+
+    def test_fewer_opportunities_is_asked_with_nothing_marked(self):
+        """Issue #1066: an answer is asked for, none chosen beforehand; the student then reads EMS's check."""
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open('/my/erasmus').content)
+        radios = page.xpath("//form[contains(@class, 'o_ems_erasmus_group_enrol_form')]//input[@name='fewer_opportunities']")
+        self.assertEqual([radio.get('value') for radio in radios], ['1', ''])
+        self.assertTrue(all(radio.get('required') and not radio.get('checked') for radio in radios))
+        self._post(f'/my/erasmus/group/{self.mobility.id}/enrol', fewer_opportunities='1')
+        registration = self.mobility.registration_ids
+        self.assertTrue(registration.fewer_opportunities)
+        self.assertIn('will contact you to accredit it', self.url_open('/my/erasmus').text)
+        registration.sudo().fewer_opportunities_check = 'yes'
+        self.assertIn('accredited by the Erasmus team', self.url_open('/my/erasmus').text)
+
+    def test_what_asks_something_goes_first_and_alone_is_large(self):
+        """Issue #1066: a selected student with documents to hand in, and another mobility open."""
+        self._approved()
+        other = self.mobility.copy({'name': 'Test other group', 'city': 'Zagreb', 'group_ids': [(6, 0, self.group_b.ids)],
+                                    'enrolment_open': fields.Datetime.now() - timedelta(days=1),
+                                    'enrolment_close': fields.Datetime.now() + timedelta(days=5)})
+        other.with_user(self.coordinator_user).action_open_enrolment()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open('/my/erasmus').content)
+        cards = page.xpath("//div[contains(@class, 'o_ems_erasmus_group_card')]")
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(len(page.xpath("//div[contains(concat(' ', normalize-space(@class), ' '), ' o_ems_ep_hero ')]")), 1, "One large drawing only.")
+        self.assertIn(self.mobility.name, cards[0].text_content())
+        self.assertIn('Zagreb', cards[1].text_content())
+        self.assertTrue(cards[1].xpath(".//form[contains(@class, 'o_ems_erasmus_group_enrol_form')]"))
+
+    def test_the_selected_student_reads_what_is_asked_first(self):
+        self._approved()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open(f'/my/erasmus/group/{self.mobility.id}').content)
+        cards = page.xpath("//li[contains(@class, 'o_ems_ep_task')]")
+        self.assertEqual(cards[0].get('data-ems-task'), 'commitment')
+        self.assertIn('document', [card.get('data-ems-task') for card in cards])
 
     def test_enrol_and_withdraw_with_one_click(self):
         self.authenticate(self.student_user.login, self.student_user.login)

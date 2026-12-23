@@ -1595,3 +1595,87 @@
         }
     }
 }
+
+// --- group mobilities ------------------------------------------------------------------------------
+
+.o_ems_portal_erasmus {
+    .o_ems_erasmus_group_card .o_ems_ep_hero {
+        margin-bottom: 14px;
+    }
+
+    // Dates, places and the enrolment's deadline under the picture.
+    .o_ems_ep_strip {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        margin: 0;
+        padding: 16px 14px;
+
+        > div {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            column-gap: 14px;
+            align-items: center;
+            padding: 4px 20px;
+
+            & + div {
+                border-left: 1px solid $ems-ep-line;
+            }
+        }
+
+        .o_ems_ep_svg {
+            grid-row: span 2;
+            color: $ems-ep-link;
+        }
+
+        dt {
+            color: $ems-ep-muted;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 700;
+        }
+    }
+
+    .o_ems_ep_hero_text .btn {
+        margin-top: 8px;
+    }
+
+    .o_ems_erasmus_group_fewer:not(:has(input[value="1"]:checked)) .o_ems_erasmus_group_fewer_then {
+        display: none;
+    }
+
+    .o_ems_erasmus_group_card .o_ems_ep_send {
+        margin: 0 0 20px;
+    }
+
+    .o_ems_ep_facts {
+        margin: 12px 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    form.o_ems_ep_renounce .btn-link {
+        color: $ems-ep-link;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_ems_ep_strip {
+            grid-auto-flow: row;
+            grid-auto-columns: auto;
+            padding: 8px 4px;
+
+            > div {
+                padding: 8px 14px;
+
+                & + div {
+                    border-left: 0;
+                }
+            }
+        }
+    }
+}

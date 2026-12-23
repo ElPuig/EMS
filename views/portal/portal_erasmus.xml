@@ -102,9 +102,21 @@
 
                 <!-- The issue-#682 review: the person's own applications first, then the calls open now,
                      and the rest folded away. -->
-                <t t-if="my_calls">
-                    <h2 class="visually-hidden o_ems_erasmus_section_mine">My applications</h2>
-                    <t t-foreach="my_calls" t-as="call" t-call="ems.portal_erasmus_own_call"/>
+                <h2 t-if="my_calls" class="visually-hidden o_ems_erasmus_section_mine">My applications</h2>
+                <!-- Issue #1066: what asks something first, and only the first one large (the group
+                     mobilities' card: portal_erasmus_group.xml). -->
+                <t t-foreach="things" t-as="thing">
+                    <t t-set="large" t-value="thing_first"/>
+                    <t t-set="ep_view" t-value="thing['view']"/>
+                    <t t-if="thing['kind'] == 'call'">
+                        <t t-set="call" t-value="thing['record']"/>
+                        <t t-call="ems.portal_erasmus_own_call"/>
+                    </t>
+                    <t t-else="">
+                        <t t-set="group_mobility" t-value="thing['record']"/>
+                        <t t-set="large_link" t-value="True"/>
+                        <t t-call="ems.portal_erasmus_group_card"/>
+                    </t>
                 </t>
                 <t t-if="open_calls">
                     <h2 class="o_ems_ep_section o_ems_erasmus_section_open">Open calls</h2>
@@ -124,17 +136,31 @@
     <!-- The person's own application to a call: its title and state, the hero, the way in. -->
     <template id="portal_erasmus_own_call" name="Erasmus+ own call">
         <t t-set="application" t-value="applications.get(call)"/>
-        <div class="o_ems_erasmus_call o_ems_ep_own">
+        <t t-set="own_progress" t-value="progress.get(call)"/>
+        <div t-if="large" class="o_ems_erasmus_call o_ems_ep_own">
             <div class="o_ems_ep_title">
                 <h2 t-esc="call.name"/>
                 <span t-attf-class="badge text-bg-#{state_badges.get(application.state, 'secondary')} o_ems_erasmus_application o_ems_erasmus_state_#{application.state}"
                       t-esc="state_labels.get(application.state)"/>
             </div>
-            <t t-set="own_progress" t-value="progress.get(call)"/>
             <t t-call="ems.portal_erasmus_progress">
                 <t t-set="progress" t-value="own_progress"/>
                 <t t-set="hero_offer_call" t-value="False"/>
                 <t t-set="hero_mobility_call" t-value="False"/>
+            </t>
+            <div class="o_ems_ep_actions o_ems_ep_own_actions">
+                <a t-attf-href="/my/erasmus/call/#{call.id}"
+                   t-attf-class="btn #{'btn-primary' if own_progress['next']['level'] == 'warning' else 'btn-secondary'} o_ems_erasmus_open">See my application</a>
+                <a t-if="call.rules_document" t-attf-href="/my/erasmus/call/#{call.id}/rules" target="_blank">Read the call</a>
+            </div>
+        </div>
+        <div t-else="" class="o_ems_ep_card o_ems_erasmus_call">
+            <t t-call="ems.portal_erasmus_card_head">
+                <t t-set="icon" t-value="'document'"/>
+                <t t-set="head_title" t-value="call.name"/>
+                <t t-set="head_sub" t-value="progress[call]['next']['text']"/>
+                <span t-attf-class="badge text-bg-#{state_badges.get(application.state, 'secondary')} o_ems_erasmus_application o_ems_erasmus_state_#{application.state}"
+                      t-esc="state_labels.get(application.state)"/>
             </t>
             <div class="o_ems_ep_actions o_ems_ep_own_actions">
                 <a t-attf-href="/my/erasmus/call/#{call.id}"
@@ -1233,14 +1259,16 @@
         <li t-attf-class="o_ems_ep_task #{'o_ems_erasmus_mobility_document' if line else ''}" t-att-data-ems-task="kind">
             <span class="o_ems_ep_icon">
                 <t t-call="ems.portal_erasmus_icon">
-                    <t t-set="icon" t-value="'sign' if kind in ('commitment', 'sign') or line and line.signers else 'star' if kind == 'satisfaction' else 'upload'"/>
+                    <t t-set="icon" t-value="'sign' if kind in ('commitment', 'sign') or line and line.signers else 'star' if kind == 'satisfaction' else 'briefcase' if kind == 'bank' else 'upload'"/>
                 </t>
             </span>
             <strong t-if="line" t-esc="line.name"/>
             <strong t-elif="kind == 'satisfaction'">How did it go?</strong>
+            <strong t-elif="kind == 'bank'">Bank account for your pocket money</strong>
             <strong t-else="">Commitment letter</strong>
             <p t-if="kind == 'commitment'" class="o_ems_ep_task_text">Read it and accept it</p>
             <p t-elif="kind == 'satisfaction'" class="o_ems_ep_task_text">The centre's satisfaction survey (it is not the EU Survey)</p>
+            <p t-elif="kind == 'bank'" class="o_ems_ep_task_text">Without it your pocket money cannot be paid.</p>
             <p t-elif="line.todo_state == 'needs_change'" class="o_ems_ep_task_text o_ems_ep_task_change o_ems_erasmus_file_state o_ems_erasmus_todo_needs_change">
                 <t t-esc="todo_state_labels.get('needs_change')"/><t t-if="line.review_comment">: <t t-esc="line.review_comment"/></t>
             </p>
@@ -1267,6 +1295,7 @@
             <details t-else="" class="o_ems_ep_task_open" t-att-open="'open' if task_open else None">
                 <summary class="btn btn-primary o_ems_ep_task_button">
                     <t t-if="kind == 'commitment'">Read and sign</t>
+                    <t t-elif="kind == 'bank'">Write the account</t>
                     <t t-elif="line.handled_by == 'team_to_sign'">Download and sign</t>
                     <t t-else="">Upload it</t>
                 </summary>
@@ -1284,6 +1313,7 @@
                         <button type="submit" class="btn btn-primary o_ems_erasmus_commitment_sign">Accept and sign</button>
                     </form>
                 </t>
+                <t t-elif="kind == 'bank'" t-call="ems.portal_erasmus_group_bank_form"/>
                 <t t-else="" t-call="ems.portal_erasmus_document_body"><t t-set="in_card" t-value="True"/></t>
             </details>
         </li>
@@ -1302,8 +1332,9 @@
                                 <strong t-esc="line.name"/>
                                 <span t-if="not line.is_required" class="o_ems_ep_muted"> (optional)</span>
                             </span>
-                            <span t-attf-class="badge o_ems_erasmus_file_state o_ems_erasmus_todo_#{line.todo_state} #{'text-bg-success' if line.todo_state == 'complete' else 'text-bg-danger' if line.todo_state in ('missing', 'needs_change') else 'text-bg-warning' if line.todo_state == 'to_review' else 'text-bg-secondary'}"
-                                  t-esc="todo_state_labels.get(line.todo_state)"/>
+                            <t t-set="todo" t-value="line._ems_portal_todo_state()"/>
+                            <span t-attf-class="badge o_ems_erasmus_file_state o_ems_erasmus_todo_#{todo} #{'o_ems_erasmus_team_pending' if todo == 'waiting_team' else ''} #{'text-bg-success' if todo == 'complete' else 'text-bg-danger' if todo in ('missing', 'needs_change') else 'text-bg-warning' if todo == 'to_review' else 'text-bg-secondary'}"
+                                  t-esc="todo_state_labels.get(todo)"/>
                         </div>
                         <details class="o_ems_ep_more">
                             <summary>Details</summary>
@@ -1316,9 +1347,13 @@
     </template>
 
     <!-- Everything about one document of the mobility: instructions, signatures, the team's files, the
-         participant's own (with the earlier versions) and the upload. -->
+         participant's own (with the earlier versions) and the upload. A group mobility's page calls it
+         too (portal_erasmus_group.xml), with record_open (files can be handed in), file_url and
+         received_names (its own files are named, not downloadable); it has no model to download. -->
     <template id="portal_erasmus_document_body" name="Erasmus+ record document">
-        <t t-set="can_upload" t-value="mobility.state == 'preparing' and line._ems_is_open() and line.review_state != 'valid' and line.handled_by != 'team' and (line.handled_by != 'team_to_sign' or bool(line.prepared_attachment_ids))"/>
+        <t t-set="files_url" t-value="file_url or '/my/erasmus/call/%s/mobility/file/' % call.id"/>
+        <t t-set="open_record" t-value="record_open if received_names else mobility.state == 'preparing'"/>
+        <t t-set="can_upload" t-value="open_record and line._ems_is_open() and line.review_state != 'valid' and line.handled_by != 'team' and (line.handled_by != 'team_to_sign' or bool(line.prepared_attachment_ids))"/>
         <div class="o_ems_ep_document_body">
             <p t-if="not line._ems_is_open()" class="o_ems_erasmus_document_not_open">
                 <i class="fa fa-clock-o me-1"/><t t-if="line.open_date">Available from <t t-out="line.open_date" t-options="{'widget': 'date'}"/>.</t>
@@ -1336,7 +1371,7 @@
             <p t-if="sign_url and not in_sign_card"><a t-att-href="sign_url" class="btn btn-sm btn-primary o_ems_erasmus_sign"><i class="fa fa-pencil me-1"/>Sign it here</a></p>
             <p t-if="line.prepared_attachment_ids"><t t-if="line.handled_by == 'team'">To download:</t><t t-else="">To download and sign:</t>
                 <t t-foreach="line.prepared_attachment_ids" t-as="prepared">
-                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{prepared.id}" class="o_ems_erasmus_prepared_file" t-esc="prepared.name"/><t t-if="not prepared_last">, </t>
+                    <a t-attf-href="#{files_url}#{prepared.id}" class="o_ems_erasmus_prepared_file" t-esc="prepared.name"/><t t-if="not prepared_last">, </t>
                 </t>
             </p>
             <!-- The document's own instructions already say it, when it has them. -->
@@ -1346,7 +1381,7 @@
             <p t-if="line.call_document_id.help_url">
                 <a t-att-href="line.call_document_id.help_url" target="_blank" rel="noopener" t-esc="line.call_document_id.help_url"/>
             </p>
-            <p t-if="line.call_document_id.template_filename">
+            <p t-if="call and line.call_document_id.template_filename">
                 <a t-attf-href="/my/erasmus/call/#{call.id}/template/#{line.call_document_id.id}" class="o_ems_erasmus_template">
                     <i class="fa fa-download me-1"/>Download the model: <t t-esc="line.call_document_id.template_filename"/>
                 </a>
@@ -1355,7 +1390,8 @@
             <p t-if="line.attachment_ids">Received:
                 <t t-set="current" t-value="line._ems_current_files()"/>
                 <t t-foreach="line.attachment_ids" t-as="received">
-                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{received.id}" class="o_ems_erasmus_received_file" t-esc="received.name"/>
+                    <span t-if="received_names" t-esc="received.name"/>
+                    <a t-else="" t-attf-href="#{files_url}#{received.id}" class="o_ems_erasmus_received_file" t-esc="received.name"/>
                     <span class="o_ems_ep_muted">(<t t-out="received.create_date" t-options="{'widget': 'date'}"/>)</span>
                     <span t-if="received not in current" class="badge text-bg-secondary o_ems_erasmus_earlier_version">Earlier version</span><t t-if="not received_last">, </t>
                 </t>

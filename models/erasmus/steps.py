@@ -274,15 +274,22 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         numbered. With no current step every block is ticked, except one with no step that applies
         (e.g. the stay of a cancelled mobility), which never happened. Each block carries data-block
         and data-state ('past', 'now', 'next' or 'skip'), for the tours."""
+        return self._ems_rail_html(self._ems_block_states(steps, current))
+
+    @api.model
+    def _ems_rail_html(self, blocks, here=None):
+        """The row of [(key, label, state)] as HTML. `here`: the key of the one on screen when it isn't
+        the 'now' one (a list already published, issue #1065)."""
         items = []
-        for position, (key, label, state) in enumerate(self._ems_block_states(steps, current)):
+        for position, (key, label, state) in enumerate(blocks):
             mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else \
                 Markup("<i class='fa fa-minus' title='{}'></i>").format(_("Not applicable")) if state == 'skip' \
                 else position + 1
+            current = key == here if here else state == 'now'
             items.append(Markup(
                 "<li class='o_ems_rail_{state}' data-block='{key}' data-state='{state}'{current}>"
                 "<span class='o_ems_rail_mark'>{mark}</span><span class='o_ems_rail_label'>{label}</span></li>").format(
-                state=state, key=key, current=Markup(" aria-current='step'") if state == 'now' else '', mark=mark,
+                state=state, key=key, current=Markup(" aria-current='step'") if current else '', mark=mark,
                 label=label))
         return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items)) if items else False
 

@@ -475,3 +475,5 @@ from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student
 from . import test_erasmus_emails_lists
+from . import test_erasmus_resolution_form
+from . import test_docs_screenshots_erasmus_resolution

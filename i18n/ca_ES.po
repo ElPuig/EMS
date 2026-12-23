@@ -7740,6 +7740,8 @@ msgid "Non-teaching"
 msgstr "No lectiva"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__none
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__declared_language_level__none
@@ -8850,6 +8852,8 @@ msgid "Recipients successfully removed!"
 msgstr "Destinataris eliminats correctament!"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__rectification
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__kind__rectification
 msgid "Rectification"
@@ -9357,6 +9361,7 @@ msgstr "Àmbit d'aplicació"
 
 #. module: ems
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_line_list
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome__score model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__score
 #: model_terms:ir.ui.view,arch_db:ems.erasmus_resolution_list
 #: code:addons/ems/models/erasmus/satisfaction.py:0
@@ -28466,6 +28471,7 @@ msgstr "Què es va acordar"
 #. module: ems
 #. odoo-python
 #. odoo-javascript
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: code:addons/ems/static/src/js/backend/people_summary_field.js:0
 #: code:addons/ems/models/quality/minute.py:0
 msgid "%s people"
@@ -31727,6 +31733,11 @@ msgid "Admit"
 msgstr "Admet"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "Admitted"
+msgstr "Admesos"
+
+#. module: ems
 #. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__admitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
@@ -32005,6 +32016,12 @@ msgid "Exclude"
 msgstr "Exclou"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__excluded_line_ids
+msgid "Excluded"
+msgstr "Exclosos"
+
+#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__excluded
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__excluded
@@ -32260,12 +32277,15 @@ msgid "Project"
 msgstr "Projecte"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__now_action__publish
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 msgid "Publish"
 msgstr "Publica"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call__state__published
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__state__published
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_search
@@ -33099,6 +33119,7 @@ msgid "Acceptance deadline"
 msgstr "Termini d'acceptació"
 
 #. module: ems
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__kind__admission
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
@@ -33355,6 +33376,12 @@ msgid "Nobody has accepted a place yet."
 msgstr "Encara ningú no ha acceptat cap plaça."
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__not_selected_line_ids
+msgid "Not selected"
+msgstr "No seleccionats"
+
+#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__not_selected
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__not_selected
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__ranking_result__not_selected
@@ -33362,6 +33389,7 @@ msgid "Not selected"
 msgstr "No seleccionada"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__notes
 msgid "Notes for applicants"
 msgstr "Notes per als sol·licitants"
@@ -39445,6 +39473,8 @@ msgid "Reserve number"
 msgstr "Número de reserva"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__reserve_line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__reserve_count
 msgid "Reserves"
 msgstr "Reserves"
@@ -40529,6 +40559,8 @@ msgstr ""
 "Només per a les modalitats d'aquest projecte. Buit: tots dos projectes."
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__provisional
 msgid "Provisional"
 msgstr "Provisional"
@@ -42407,19 +42439,6 @@ msgid "points)."
 msgstr "punts)."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
-msgid ""
-"<span class=\"text-success fw-bold\">Green</span>: admitted or selected.\n"
-"                            <span class=\"text-warning fw-bold\">Orange</span>: reserve.\n"
-"                            <span class=\"text-danger fw-bold\">Red</span>: excluded.\n"
-"                            Black: not selected."
-msgstr ""
-"<span class=\"text-success fw-bold\">Verd</span>: admesa o seleccionada.\n"
-"                            <span class=\"text-warning fw-bold\">Taronja</span>: reserva.\n"
-"                            <span class=\"text-danger fw-bold\">Vermell</span>: exclosa.\n"
-"                            Negre: no seleccionada."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/offer.py:0
 msgid ""
@@ -44151,6 +44170,7 @@ msgstr "Sessió informativa"
 
 #. module: ems
 #. odoo-python
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__title
 #: code:addons/ems/models/erasmus/quality.py:0
 msgid "List"
 msgstr "Llista"
@@ -48637,6 +48657,7 @@ msgid "Back home"
 msgstr "Tornada"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 msgid "Selected"
@@ -49437,6 +49458,7 @@ msgstr "Amb absència"
 
 #. module: ems
 #. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: code:addons/ems/models/attendance/attendance_justification.py:0
 msgid "%s students"
 msgstr "%s alumnes"
@@ -69776,6 +69798,7 @@ msgid "Call history"
 msgstr "Historial"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
@@ -70101,16 +70124,19 @@ msgid "Under 18"
 msgstr "Menor d'edat"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__now_action
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_action
 msgid "What can be done now"
 msgstr "Què es pot fer ara"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__now_title
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_title
 msgid "What comes now"
 msgstr "Què toca ara"
 
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__now_text
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__now_text
 msgid "What comes now, explained"
 msgstr "Què toca ara, explicat"
@@ -70328,7 +70354,9 @@ msgid "Up to here, the %s places"
 msgstr "Fins aquí, les %s places"
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
+#: code:addons/ems/models/erasmus/resolution_board.py:0
 #: code:addons/ems/static/src/js/backend/erasmus_ranking.js:0
 msgid "Prepare the provisional resolution"
 msgstr "Prepara la resolució provisional"
@@ -70415,3 +70443,256 @@ msgstr "%(done)s de %(total)s fets"
 #, python-format
 msgid "%s points"
 msgstr "%s punts"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__header_line
+msgid "Whose list it is"
+msgstr "De qui és la llista"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__rail_html
+msgid "Lists of the call"
+msgstr "Llistes de la convocatòria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__selected_line_ids
+msgid "Selected or admitted"
+msgstr "Seleccionats o admesos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__selected_summary
+msgid "How many selected or admitted"
+msgstr "Quants seleccionats o admesos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__reserve_summary
+msgid "How many reserves"
+msgstr "Quantes reserves"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__not_selected_summary
+msgid "How many not selected"
+msgstr "Quants no seleccionats"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__excluded_summary
+msgid "How many excluded"
+msgstr "Quants exclosos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__notes_summary
+msgid "Notes in one line"
+msgstr "Notes en una línia"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__record_summary
+msgid "When the list was closed"
+msgstr "Quan es va tancar la llista"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution__now_action__prepare
+msgid "Prepare the list"
+msgstr "Prepara la llista"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "New resolution"
+msgstr "Resolució nova"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Definitive"
+msgstr "Definitiva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "%(list)s: published"
+msgstr "%(list)s: publicada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "%(list)s: to publish"
+msgstr "%(list)s: per publicar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "%(list)s: to prepare"
+msgstr "%(list)s: per preparar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "%(list)s: pending"
+msgstr "%(list)s: pendent"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Prepare the admission list"
+msgstr "Prepara la llista d'admesos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Prepare the definitive resolution"
+msgstr "Prepara la resolució definitiva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Prepare the rectification"
+msgstr "Prepara la rectificació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Publish the admission list"
+msgstr "Publica la llista d'admesos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Publish the provisional resolution"
+msgstr "Publica la resolució provisional"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Publish the definitive resolution"
+msgstr "Publica la resolució definitiva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Publish the rectification"
+msgstr "Publica la rectificació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "Published on %s"
+msgstr "Publicada el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "It can no longer be changed: a correction is a new rectification."
+msgstr "Ja no es pot canviar: una correcció és una rectificació nova."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "By %(name)s. %(rest)s"
+msgstr "Per %(name)s. %(rest)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "EMS makes the list with the applications as they are now. You can update it until it is published."
+msgstr "L'EMS fa la llista amb les sol·licituds tal com són ara. La pots actualitzar fins que es publiqui."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "The list is not prepared yet"
+msgstr "La llista encara no està preparada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "It cannot be published yet"
+msgstr "Encara no es pot publicar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "More people would have a place than places."
+msgstr "Hi hauria més persones amb plaça que places."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Waiting for the Erasmus coordinator"
+msgstr "Pendent de la coordinació Erasmus"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "The list is ready: the coordinator checks it and publishes it."
+msgstr "La llista està a punt: la coordinació la revisa i la publica."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Explain what the rectification corrects"
+msgstr "Explica què corregeix la rectificació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Write it in the notes for applicants: then you can publish it."
+msgstr "Escriu-ho a les notes per als sol·licitants: després la podràs publicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "Every applicant will receive their result by email. Once published, it cannot be changed."
+msgstr "Cada sol·licitant rebrà el seu resultat per correu. Un cop publicada, no es pot canviar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "1 person"
+msgstr "1 persona"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "1 student"
+msgstr "1 alumne"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "No notes"
+msgstr "Sense notes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+#, python-format
+msgid "List closed on %s"
+msgstr "Llista tancada el %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/resolution_board.py:0
+msgid "List not prepared yet"
+msgstr "Llista encara no preparada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "List details"
+msgstr "Dades de la llista"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "Resolution history"
+msgstr "Historial de la resolució"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "The public list has no names, only four digits of the identity document."
+msgstr "La llista pública no porta noms, només quatre xifres del document d'identitat."

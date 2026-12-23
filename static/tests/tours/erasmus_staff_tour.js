@@ -298,11 +298,12 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_grant", {
 registry.category("web_tour.tours").add("ems_erasmus_staff_resolution", {
     test: true,
     steps: () => [
+        openFold("o_ems_fold_selected", "The selected"),
         {
-            trigger: ".o_form_view .o_field_widget[name='line_ids'] table:has(th[data-name='score_total']):not(:has(th[data-name='modality_id'])) .o_data_row",
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] table:has(th[data-name='score_total']):not(:has(th[data-name='modality_id'])) .o_data_row",
             content: "The staff resolution lists ranks, people and scores, without modalities",
         },
-        listFits("line_ids"),
+        listFits("selected_line_ids"),
     ],
 });
 

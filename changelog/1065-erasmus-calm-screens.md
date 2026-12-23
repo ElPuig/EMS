@@ -27,6 +27,9 @@
 ## The evaluator's interviews and plans as one list:
 - Whoever scores sees their pending and sent evaluations per call, with the deadline, a progress bar, their own points and "Continue with the next one"; an interview that has not started says so. The list view with search is one click away.
 
+## A resolution's lists as steps:
+- A resolution shows the admission, provisional and definitive lists as steps with their state, one sentence with what comes now and its button (publishing still asks first and is still the coordinator's), and selected, reserves, excluded and notes folded with their count.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

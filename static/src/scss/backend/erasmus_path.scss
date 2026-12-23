@@ -420,9 +420,12 @@
     cursor: pointer;
 }
 
-// Issue #1065: a call's form and an application's, on the same shared pieces as the mobility's.
+// Issue #1065: a call's form, an application's, a resolution's and a plan rating's, on the same shared
+// pieces as the mobility's.
 .o_ems_call_form,
-.o_ems_application_form {
+.o_ems_application_form,
+.o_ems_resolution_form,
+.o_ems_plan_rating_form {
     // "Actions" on the title's line, at its right.
     .o_form_statusbar {
         position: relative;
@@ -710,6 +713,58 @@
     // What a folded line opens: a white card under it.
     .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
         margin-bottom: 16px;
+    }
+}
+
+// Issue #1065: a resolution's lines, one white card per result under its folded line.
+.o_ems_resolution_form {
+    // The one on screen in bold, whatever its state (a published list is done and still the one read).
+    .o_ems_rail li[aria-current] {
+        color: $ems-ep-blue;
+        font-weight: 700;
+    }
+
+    .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
+        margin-bottom: 16px;
+    }
+
+    .o_ems_resolution_lines {
+        @include ems-ep-card;
+        display: block;
+        width: 100%;
+        padding: 8px 20px;
+
+        .o_list_renderer {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .o_list_table {
+            --table-bg: transparent;
+
+            thead th {
+                background: transparent;
+                color: $ems-ep-muted;
+                font-weight: 400;
+            }
+
+            // The rows Odoo pads a short list with, and its empty footer.
+            tbody tr:not(.o_data_row), tfoot {
+                display: none;
+            }
+        }
+    }
+
+    .o_ems_fold_notes textarea.o_input {
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+
+    .o_ems_resolution_public {
+        color: $ems-ep-muted;
+        margin: 20px 0 0;
     }
 }
 

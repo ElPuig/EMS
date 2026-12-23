@@ -21,6 +21,22 @@ class TestErasmusResolutionTour(HttpCase, ErasmusResolutionCase):
                         login='test_erasmus_team')
         self.assertEqual(resolution.state, 'published')
 
+    def test_rectification_tour(self):
+        self._scored_call()
+        self._publish_up_to_definitive()
+        self.start_tour('/odoo/action-ems.action_erasmus_resolution', 'ems_erasmus_resolution_rectification',
+                        login='test_erasmus_team')
+        rectification = self.call.resolution_ids.filtered(lambda resolution: resolution.kind == 'rectification')
+        self.assertEqual((rectification.state, rectification.notes), ('draft', 'The score of an interview'))
+
+    def test_reader_tour(self):
+        self._scored_call()
+        self._publish('admission')
+        resolution = self._resolution('provisional')
+        resolution.action_prepare()
+        self.start_tour(f'/odoo/ems.erasmus.resolution/{resolution.id}', 'ems_erasmus_resolution_reader',
+                        login='test_erasmus_hos')
+
     def test_offer_place_tour(self):
         first, second = self._scored_call()
         self._publish_up_to_definitive()

@@ -138,8 +138,7 @@ class EmsErasmusResolution(models.Model):
         """Publish on the portal and email every applicant their result. A definitive resolution or
         a rectification also sets each application's result and offers the place to the selected.
         Publishing is the coordinator's approval: who and when are kept in published_by_id/publish_date."""
-        if not self.env.user.has_group('ems.group_erasmus_coordinator') \
-                and not self.env.user.has_group('ems.group_academic_admin'):
+        if not self._ems_can_publish():
             raise AccessError(_("Only the Erasmus coordinator can publish a resolution."))
         for resolution in self:
             if resolution.state != 'draft':
@@ -155,6 +154,11 @@ class EmsErasmusResolution(models.Model):
             'state': 'published', 'publish_date': fields.Datetime.now(), 'published_by_id': self.env.uid})
         for resolution in self:
             resolution._ems_after_publish()
+
+    @api.model
+    def _ems_can_publish(self):
+        return self.env.user.has_group('ems.group_erasmus_coordinator') \
+            or self.env.user.has_group('ems.group_academic_admin')
 
     def _ems_check_up_to_date(self):
         """Issue #1046: the frozen lines are still the ones that would be prepared now; if an

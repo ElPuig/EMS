@@ -2,7 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
-import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
+import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #685 - Erasmus+ resolutions, place offers and claims. Every tour runs against records
 // seeded by tests/test_erasmus_resolution_tour.py and uses structural selectors (field names,
@@ -18,20 +18,113 @@ registry.category("web_tour.tours").add("ems_erasmus_resolution_publish", {
             content: "Open the draft resolution",
             run: "click",
         },
-        ...clickAction("action_prepare", "Prepare the lines"),
         {
-            trigger: ".o_form_view .o_field_widget[name='line_ids'] .o_data_row td[name='public_id']:contains('***4567**')",
+            trigger: ".o_form_view .o_ems_rail li[data-block='admission'][data-state='past'] ~ li[data-block='provisional'][data-state='now'][aria-current]",
+            content: "The admission list is published, the provisional one is the one on screen",
+        },
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_prepare']",
+            content: "Prepare the lines",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_ems_path_now:has(button[name='action_publish']):not(:has(button[name='action_prepare']))",
+            content: "Now it can be published, and nothing else is asked for",
+        },
+        ...checkActions({ offered: ["action_prepare", "action_print"] }, "Updating and printing stay in Actions"),
+        openFold("o_ems_fold_reserve", "The reserves"),
+        {
+            trigger: ".o_form_view .o_field_widget[name='reserve_line_ids'] .o_data_row td[name='public_id']:contains('****4567*')",
+            content: "The reserve",
+        },
+        openFold("o_ems_fold_selected", "The selected"),
+        {
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] .o_data_row td[name='public_id']:contains('***4567**')",
             content: "The lines show the masked identity document",
         },
-        ...clickAction("action_publish", "Publish"),
+        {
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] table:has(th[data-name='rank']):has(th[data-name='score_total']) .o_optional_columns_dropdown button",
+            content: "With their rank and score, and the criteria to choose",
+        },
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_publish']",
+            content: "Publish",
+            run: "click",
+        },
         {
             trigger: ".modal-footer .btn-primary",
             content: "Confirm the publication",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='published'].o_arrow_button_current",
+            trigger: ".o_form_view:not(:has(button[name='action_publish'])) .o_ems_rail li[data-block='provisional'][data-state='past']",
             content: "The resolution is published",
+        },
+    ],
+});
+
+// Issue #1065: a rectification, created from the list of resolutions: what it corrects has to be
+// written before its button to publish shows.
+registry.category("web_tour.tours").add("ems_erasmus_resolution_rectification", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_resolution",
+    steps: () => [
+        { trigger: ".o_list_button_add", content: "A new resolution", run: "click" },
+        {
+            trigger: ".o_form_view details.o_ems_fold_record[open] .o_field_widget[name='call_id'] input",
+            content: "The details are open: which call",
+            run: "edit Test Erasmus Call",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-item:contains('Test Erasmus Call')",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='kind'] select",
+            content: "A rectification",
+            run: 'select "rectification"',
+        },
+        { trigger: ".o_form_view .o_form_button_save", content: "Save", run: "click" },
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_prepare']",
+            content: "Prepare the list",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view:has(.o_ems_rail li[data-block='rectification'][aria-current]) .o_ems_path_now:not(:has(button))",
+            content: "Not to publish yet: it says what is missing",
+        },
+        {
+            trigger: ".o_form_view details.o_ems_fold_notes[open] .o_field_widget[name='notes'] textarea",
+            content: "What it corrects",
+            run: "edit The score of an interview",
+        },
+        { trigger: ".o_form_view .o_ems_call_head h1", content: "Leave the field", run: "click" },
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_publish']",
+            content: "Now it can be published",
+        },
+        { trigger: ".o_form_view .o_form_button_save", content: "Save", run: "click" },
+        { trigger: ".o_form_view .o_form_saved" },
+    ],
+});
+
+// The Head of Studies reads a list: who is on it, and nothing to do.
+registry.category("web_tour.tours").add("ems_erasmus_resolution_reader", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_ems_path_now:not(:has(button))",
+            content: "Whose turn it is, with no button",
+        },
+        {
+            trigger: ".o_form_view:not(:has(.o_form_statusbar button)) details.o_ems_fold_notes",
+            content: "No action in the header either",
+        },
+        openFold("o_ems_fold_selected", "The selected"),
+        {
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] .o_data_row td[name='score_total']",
+            content: "With their total",
         },
     ],
 });

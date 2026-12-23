@@ -841,6 +841,33 @@ flowchart LR
   else, or after a reopening, is tracked field by field as before (`EmsErasmusInterview.write`).
 - `action_submit` also refuses an evaluation already submitted (plan ratings too).
 
+## A resolution's form (issue #1065)
+
+`view_erasmus_resolution_form` is a native form with the same pieces (`o_ems_resolution_form`,
+`erasmus_path.scss`). Its fields are in `resolution_board.py`, all computed and none stored:
+
+- Head: `title` (the kind) and `header_line` (the call or the group mobility).
+- `rail_html`: the lists as steps with their state in words, drawn by the path's own `_ems_rail_html()`.
+  Admission, provisional and definitive; a group mobility has no admission list; a rectification is a fourth
+  step on its own form only, since there can be several. The list on screen carries `aria-current`, even
+  when it is already published. Whether the other lists are published is read as superuser.
+- "What comes now" (`now_title`, `now_text`, `now_action`):
+
+| Situation | Says | Button |
+|---|---|---|
+| Draft without lines | Prepare the list | `action_prepare` (Erasmus team) |
+| Draft, the coordinator or the academic administrator reads it | Publish it, and its warning | `action_publish`, with its confirmation |
+| Draft, anybody else | Waiting for the Erasmus coordinator | none |
+| Rectification without notes | Explain what it corrects | none until the notes are written |
+| More people than places (`places_warning`) | It cannot be published yet; the warning stays below | none |
+| Published | When and by whom | none |
+
+- Folded, one line each with its count: selected (admitted, on an admission list), reserves, not selected
+  (only when there is somebody), excluded with the reason, notes for applicants, details and history. The
+  four lists are computed from `line_ids`: the frozen lines themselves, with their field groups. The first
+  three share `view_erasmus_resolution_line_list` (`list_view_ref`).
+- "Actions" keeps "Update the list" and "Print the published list". The server's checks did not change.
+
 ## Portal (`controllers/portal_erasmus.py`)
 
 The call's *Information for applicants* (`description`, shown above the form) and the group

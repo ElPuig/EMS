@@ -1336,3 +1336,17 @@ body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:hover > * { bac
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active), body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active) { background: #fff; border-color: #B9B3B5; }
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active):hover, body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active):hover { background: #F1EDEE; border-color: #970A2C; }
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs { gap: 6px; }
+.o_guard_board .o_guard_board_absence_row, .o_guard_board .o_guard_board_absence_row .o_guard_board_absence_text { flex-wrap: nowrap; white-space: nowrap; }
+.o_guard_board .o_guard_board_absence_row .o_guard_board_absence_tag { flex: 0 0 auto; white-space: nowrap; padding-top: 1px; padding-bottom: 1px; }
+.o_guard_board .o_guard_board_absence_row { padding-top: 3px; padding-bottom: 3px; }
+.o_guard_board .o_guard_board_table_wrap:has(.o_guard_board_duty_table) { max-width: none; }
+.o_guard_board .o_guard_board_duty_table { width: auto; min-width: min(100%, 1160px); margin-left: auto; margin-right: auto; }
+
+/* ==========================================================================
+   EMS · FICHA DE AUSENCIA: el tipo elegido se distingue también en solo lectura
+   ========================================================================== */
+body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled ~ .o_form_label { opacity: 1 !important; color: #6f676a; }
+body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled:not(:checked) { opacity: .45; }
+body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled:checked { opacity: 1 !important; background-color: #970A2C; border-color: #970A2C; }
+body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_item:has(.o_radio_input:disabled:checked) { background: #F7ECEF; border-radius: 6px; }
+body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled:checked ~ .o_form_label { color: #2F2F2F; }

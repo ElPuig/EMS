@@ -31,3 +31,11 @@
 ## Guard duty board:
 
 - With the custom style sheet on, unselected day and view tabs look like buttons, the area name is visible over the timetable and struck-through absences are easier to read.
+
+## Absence form:
+
+- With the custom style sheet on, the chosen absence type stands out also when the form is read-only.
+
+## Guard duty absences table:
+
+- With the custom style sheet on, each absence stays on one line and the table takes the width its content needs.

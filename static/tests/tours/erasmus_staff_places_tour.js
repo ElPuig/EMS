@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { openMobility } from "@ems/../tests/tours/erasmus_path_helpers";
 import { registry } from "@web/core/registry";
 import { openFold, CONFIG, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
@@ -42,11 +43,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             content: "The kanban too",
             run: "click",
         },
-        {
-            trigger: ".o_kanban_record:contains('Erasmus Staff 1')",
-            content: "Open the mobility with a project",
-            run: "click",
-        },
+        ...openMobility("Erasmus Staff 1"),
         {
             trigger: ".o_form_view details.o_ems_path_summary > summary",
             content: "Open the mobility's summary",

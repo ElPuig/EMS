@@ -5,6 +5,7 @@ from lxml import etree
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
+from odoo.tools.safe_eval import safe_eval
 
 from ..models.erasmus.application import (FIRST_STAFF_MOBILITY_SCORES, SENIORITY_SCORES, STAFF_LANGUAGE_SCORES)
 from ..models.erasmus.plan_rating import PLAN_MAX_SCORE
@@ -148,3 +149,92 @@ class TestErasmusStaffApplicationForm(ErasmusStaffScreensCase):
                 example = form.xpath(f"//field[@name='{name}'][@placeholder]")[0].get('placeholder')
                 for part in (entity, *days):
                     self.assertIn(part, example, f"{lang}, {name}")
+
+
+@tagged('post_install', '-at_install')
+class TestErasmusStaffFollowUp(ErasmusStaffScreensCase):
+    """The application's follow-up: the path, one sentence with what comes now, and its buttons."""
+
+    def _own(self, application, index=0):
+        self.env.flush_all()
+        self.env.invalidate_all()
+        return self._as(index)['ems.erasmus.application'].browse(application.id)
+
+    def _now(self, application):
+        """(step of the path, title) as the applicant reads them."""
+        own = self._own(application)
+        here = etree.fromstring(own.staff_rail_html).xpath("//li[@data-state='now']/@data-block")
+        return here and here[0], own.staff_now_title
+
+    def _buttons(self, application):
+        """The actions in the blue block for this application, by their own conditions."""
+        own = self._own(application)
+        form = etree.fromstring(self.env.ref('ems.view_erasmus_application_staff_form').arch_db)
+        values = {name: own[name] for name in ('state', 'staff_editable', 'staff_can_submit', 'staff_claimable',
+                                               'staff_offer_id', 'staff_mobility_id')}
+        return [(button.get('name'), 'o_ems_path_primary' in button.get('class'))
+                for button in form.xpath("//div[hasclass('o_ems_path_now')]//button")
+                if not safe_eval(button.get('invisible'), dict(values))]
+
+    def test_until_it_is_admitted(self):
+        application = self._draft(proposal_a='Half a proposal')
+        self.assertEqual(self._now(application), ('application', "Finish your application"))
+        self.assertEqual(self._buttons(application), [('action_staff_edit', True)])
+        application = self._apply(0)
+        self.assertEqual(self._now(application), ('review', "Your application is submitted"))
+        self.assertEqual(self._buttons(application), [('action_staff_edit', False)], "It can still be changed.")
+        own = self._own(application)
+        self.assertIn(self.staff_call._ems_local_format(self.staff_call.date_close), own.staff_now_text)
+        self.assertFalse(own.staff_result_text)
+        application.document_ids.filtered('attachment_ids').action_mark_valid()
+        application.action_admit()
+        self.assertEqual(self._now(application), ('rating', "Your application is admitted"))
+
+    def test_corrections_are_submitted_from_the_blue_block(self):
+        application = self._apply(0)
+        self.staff_call.action_close()
+        line = application.document_ids.filtered(lambda line: line.call_document_id == self.id_document)
+        line.write({'review_state': 'needs_change', 'review_comment': 'Test comment'})
+        self.staff_call.sudo().subsanation_deadline = fields.Datetime.now() + timedelta(days=3)
+        application._ems_request_subsanation()
+        self.assertEqual(self._now(application), ('review', "Correct your documents"))
+        self.assertEqual(self._buttons(application), [('action_staff_submit', True)])
+        own = self._own(application)
+        self.assertEqual((own.staff_documents_todo, own.staff_documents_text), (1, "1 to hand in"))
+        self.assertIn(self.staff_call._ems_local_format(self.staff_call.subsanation_deadline), own.staff_now_text)
+
+    def test_the_place_is_accepted_or_renounced_in_view(self):
+        mobility = self._accepted_staff()
+        accepted, second = mobility.application_id, self.staff_call.application_ids.filtered(
+            lambda application: application.partner_id == self.staff_users[1].partner_id)
+        self.assertEqual(self._now(accepted), ('mobility', "The place is yours"))
+        self.assertEqual(self._buttons(accepted), [('action_staff_open_mobility', True)])
+        offer = second.offer_ids
+        self.assertEqual(offer.state, 'pending')
+        own = self._own(second, index=1)
+        self.assertEqual(own.staff_now_title, "You have a place! Do you accept it?")
+        self.assertIn(self.staff_call._ems_local_format(offer.deadline), own.staff_now_text)
+        self.assertIn("data-block='place' data-state='now'", own.staff_rail_html)
+        form = etree.fromstring(self.env.ref('ems.view_erasmus_application_staff_form').arch_db)
+        answers = form.xpath("//div[hasclass('o_ems_path_now')]//button[@invisible='not staff_offer_id']")
+        self.assertEqual([(button.get('name'), bool(button.get('confirm'))) for button in answers],
+                         [('action_staff_accept_offer', True), ('action_staff_renounce_offer', False)],
+                         "The same questions as ever: accepting asks, renouncing opens its dialog.")
+        offer.action_renounce(False)
+        own = self._own(second, index=1)
+        self.assertEqual((own.staff_now_title, own.staff_now_text), ("You have renounced the place", False))
+
+    def test_the_result_is_only_their_own(self):
+        application = self._accepted_staff().application_id
+        own = self._own(application)
+        line = own.resolution_line_ids.filtered(lambda line: line.kind == 'definitive')
+        self.assertTrue(line.rank)
+        self.assertEqual(own.staff_result_text, f"Position {line.rank}, with {line.score_total:g} points")
+        # Another teacher reads nothing of it, not even by asking for the fields.
+        with self.assertRaises(AccessError):
+            self._own(application, index=1).read(['staff_result_text'])
+        other = self._own(application, index=1)
+        self.assertEqual((other.staff_result_text, other.staff_now_title, other.staff_rail_html),
+                         (False, False, False))
+        team = self.env(user=self.erasmus_user)['ems.erasmus.application'].browse(application.id)
+        self.assertEqual((team.staff_now_title, team.staff_rail_html, team.staff_result_text), (False, False, False))

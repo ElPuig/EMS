@@ -1039,8 +1039,8 @@ participation* (`views/erasmus/staff/views.xml`, `models/erasmus/staff_backend.p
 - **Read-only screens, changes through actions.** The three forms are `create/edit/delete="false"`;
   teachers (`ems.group_teacher`) get read access on the call, application, document, resolution and
   its lines, offer, claim, mobility and self-assessment models, narrowed by `*_staff_own` record
-  rules to their own records (`security/rules/erasmus.xml`). Every change is an entry of the
-  *Actions* dropdown or a line button (*Hand in*, *Sign it here*, *PDF*) that checks the record is
+  rules to their own records (`security/rules/erasmus.xml`). Every change is a button of the form (of the
+  *Actions* dropdown in the mobility's) or a line button (*Hand in*, *Sign it here*, *PDF*) that checks the record is
   the user's own (`_ems_staff_check()`) and then calls, as superuser, the same `_ems_portal_*`
   methods the portal uses, mostly through a wizard (`ems.erasmus.staff.*.wizard`). So the rules of
   the process (deadlines, required fields, who may act) live in one place for both channels.
@@ -1100,6 +1100,24 @@ A teacher applies once a year, so each screen shows one thing to do, in view, an
   (`erasmus_staff_application.js`) puts the application in the form's place in the breadcrumb.
   The guide of the first step says what `plan_rating.py`'s rubric scores; the placeholders name an
   invented entity and its dates.
+- **The follow-up** (`view_erasmus_application_staff_form`): the path (`staff_rail_html`, the portal's
+  steps with the mobility's three in one), `staff_now_title`/`staff_now_text` and, beside them, every
+  action the application offers, with the conditions and questions they always had: there is no
+  *Actions* dropdown, a deliberate exception to the module's rule, since answering a place is the one
+  thing the teacher comes for.
+
+  | State | Main button | Outlined buttons |
+  |---|---|---|
+  | Draft, call open | Continue my application | |
+  | Submitted, call open | | Modify the application |
+  | Corrections requested | Submit the corrections | |
+  | Provisional result, claims open | | Claim |
+  | Place offered | Accept the place (asks) | Renounce the place (opens its dialog) |
+  | With a mobility | Open my mobility | |
+
+  *Your documents* unfolds by itself when something has to be handed in. *Your result* says the
+  position and the points of the teacher's own published line, never how many applicants there are.
+  Every computed field here is empty for anybody but the applicant (`staff_own`).
 
 ### Workflow fields and evidence (audit 2026-10-25)
 

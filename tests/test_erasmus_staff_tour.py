@@ -102,6 +102,15 @@ class TestErasmusStaffMobilityTour(HttpCase, ErasmusStaffMobilityCase):
                          ('pending', 'course', 'Tour Course Provider'))
         self.assertEqual(str(mobility.proposal_date_start), '2027-07-05')
 
+    def test_staff_offer_tour(self):
+        """Issue #1065: accept or renounce, in view."""
+        self._accepted_staff()
+        application = self.staff_call.application_ids.filtered(lambda application: application.state == 'selected')
+        application.partner_id.user_ids.lang = 'en_US'  # the confirmation is read in English
+        self.start_tour(f'/odoo/action-ems.action_erasmus_my_applications/{application.id}',
+                        'ems_erasmus_staff_backend_offer', login=application.partner_id.user_ids.login)
+        self.assertEqual((application.state, application.offer_ids.state), ('accepted', 'accepted'))
+
     def test_staff_grant_tour(self):
         """Issue #810: the teacher reads their grant in their mobility, without changing it."""
         mobility = self._validated_staff()

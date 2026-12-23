@@ -3,8 +3,9 @@
     <data>
         <!-- Staff in the backend (the 2026-11-04 review): the portal is for students and families
              only, so a teacher applies to a staff call, follows their application and prepares
-             their mobility here. Read-only forms on their own records; every change goes through the
-             Actions dropdown (models/erasmus/staff_backend.py, staff_wizards.py). -->
+             their mobility here. Read-only forms on their own records; every change goes through an
+             action (models/erasmus/staff_backend.py, staff_wizards.py), in view on the call and the
+             application (issue #1065), in the Actions dropdown on the mobility. -->
 
         <!-- Staff calls -->
         <record id="view_erasmus_call_staff_list" model="ir.ui.view">
@@ -212,143 +213,146 @@
             <field name="model">ems.erasmus.application</field>
             <field name="priority">90</field>
             <field name="arch" type="xml">
-                <form string="My application" create="false" edit="false" delete="false">
-                    <header>
-                        <div name="ems_actions" string="Actions">
-                            <button name="action_staff_edit" type="object" string="Fill in the form" class="btn-primary"
-                                    invisible="not staff_editable or state != 'draft'"/>
-                            <!-- P05, P08 (adriamt, 2026-11-13): the same dialog, once sent. -->
-                            <button name="action_staff_edit" type="object" string="Modify the application" class="btn-primary"
-                                    invisible="not staff_editable or state == 'draft'"/>
-                            <!-- Issue #786: while the form can be changed, its dialog already has "Save and
-                                 submit", so filling it in is the one action (shown as a plain button);
-                                 Submit on its own only sends the corrections asked for. -->
-                            <button name="action_staff_submit" type="object" string="Submit"
-                                    invisible="not staff_can_submit or staff_editable"
-                                    confirm="Submit the application? You can still change it until the call closes."/>
-                            <button name="action_staff_accept_offer" type="object" string="Accept the place" class="btn-primary"
-                                    invisible="not staff_offer_id" confirm="Accept the place offered?"/>
-                            <button name="action_staff_renounce_offer" type="object" string="Renounce the place"
-                                    invisible="not staff_offer_id"/>
-                            <button name="action_staff_claim" type="object" string="Claim"
-                                    invisible="not staff_claimable"/>
-                        </div>
-                        <field name="state" widget="ems_statusbar_path" options="{'path_field': 'status_path'}"/>
-                    </header>
+                <!-- Issue #1065: the path, what comes now with its buttons in view, and the rest folded. -->
+                <form string="My application" create="false" edit="false" delete="false"
+                      class="o_ems_erasmus_path o_ems_staff_follow_form">
                     <sheet>
+                        <field name="state" invisible="1"/>
                         <field name="staff_editable" invisible="1"/>
                         <field name="staff_answered" invisible="1"/>
                         <field name="staff_can_submit" invisible="1"/>
                         <field name="staff_claimable" invisible="1"/>
                         <field name="staff_offer_id" invisible="1"/>
                         <field name="staff_mobility_id" invisible="1"/>
-                        <field name="staff_next_level" invisible="1"/>
+                        <field name="staff_documents_todo" invisible="1"/>
                         <field name="staff_identity_missing" invisible="1"/>
-                        <div class="oe_button_box" name="button_box">
-                            <button name="action_staff_open_mobility" type="object" class="oe_stat_button" icon="fa-plane"
-                                    string="My mobility" invisible="not staff_mobility_id"/>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1>My application</h1>
+                                <field name="call_id" readonly="1" options="{'no_open': True}" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
+                        </div>
+                        <field name="staff_rail_html" readonly="1" nolabel="1"/>
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status">
+                            <div class="o_ems_call_now_words">
+                                <field name="staff_now_title" class="o_ems_path_now_title" nolabel="1"/>
+                                <field name="staff_now_text" class="o_ems_path_now_text" nolabel="1"/>
+                            </div>
+                            <div class="o_ems_path_now_buttons">
+                                <button name="action_staff_edit" type="object" string="Continue my application" class="o_ems_path_primary"
+                                        invisible="not staff_editable or state != 'draft'"/>
+                                <!-- While it can be changed its form submits it (issue #786): this one only sends
+                                     the corrections asked for. -->
+                                <button name="action_staff_submit" type="object" string="Submit the corrections" class="o_ems_path_primary"
+                                        invisible="not staff_can_submit or staff_editable"
+                                        confirm="Submit the application? You can still change it until the call closes."/>
+                                <button name="action_staff_accept_offer" type="object" string="Accept the place" class="o_ems_path_primary"
+                                        invisible="not staff_offer_id" confirm="Accept the place offered?"/>
+                                <button name="action_staff_renounce_offer" type="object" string="Renounce the place" class="o_ems_staff_secondary"
+                                        invisible="not staff_offer_id"/>
+                                <button name="action_staff_open_mobility" type="object" string="Open my mobility" class="o_ems_path_primary"
+                                        invisible="not staff_mobility_id"/>
+                                <!-- P05, P08 (adriamt, 2026-11-13): the same form, once sent. -->
+                                <button name="action_staff_edit" type="object" string="Modify the application" class="o_ems_staff_secondary"
+                                        invisible="not staff_editable or state == 'draft'"/>
+                                <button name="action_staff_claim" type="object" string="Claim" class="o_ems_staff_secondary"
+                                        invisible="not staff_claimable"/>
+                            </div>
                         </div>
                         <!-- Issue #999: without it the application can't be submitted. -->
                         <div class="alert alert-warning" role="alert" invisible="not staff_identity_missing">
                             Add your DNI or NIE (or passport) to your profile before submitting the application: My Profile, Private Information tab.
                             <button name="action_staff_open_profile" type="object" string="Open my profile" class="btn-link p-0 ms-1"/>
                         </div>
-                        <div class="alert alert-warning o_ems_erasmus_staff_next" role="alert"
-                             invisible="not staff_next_step or staff_next_level != 'warning'">
-                            <field name="staff_next_step" class="fw-bold"/>
-                            <span invisible="not staff_next_deadline"> Before <field name="staff_next_deadline" class="oe_inline"/>.</span>
-                        </div>
-                        <div class="alert alert-info o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level != 'info'">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="alert alert-success o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level != 'success'">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="alert alert-secondary o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level not in ('secondary', 'danger')">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="oe_title">
-                            <h1><field name="call_id" readonly="1" options="{'no_open': True}"/></h1>
-                        </div>
-                        <group>
+                        <details class="o_ems_path_fold o_ems_fold_documents" invisible="not document_ids">
+                            <summary><div class="o_ems_fold_title">Your documents</div>
+                                <div class="o_ems_fold_summary"><field name="staff_documents_text" nolabel="1"/></div></summary>
+                            <span class="o_ems_fold_open d-none" invisible="state != 'subsanation' and (not staff_documents_todo or state == 'draft')"/>
+                            <field name="document_ids">
+                                <!-- Issue #810 (note 8.7 of #782, as in My mobility): what the applicant handed in and
+                                     what is left to do; the team's own review columns stay in its form. Nobody
+                                     reviews a draft, so no comment column before submitting. -->
+                                <list class="o_ems_list_text_buttons" create="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="is_required"/>
+                                    <field name="confidential" column_invisible="1"/>
+                                    <field name="current_attachment_ids" widget="ems_attachments" readonly="1" string="Handed in"/>
+                                    <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                           decoration-danger="todo_state in ('missing', 'needs_change')"
+                                           decoration-info="todo_state == 'to_review'"/>
+                                    <field name="review_comment" column_invisible="parent.state == 'draft'"/>
+                                    <field name="staff_can_upload" column_invisible="1"/>
+                                    <button name="action_staff_upload" type="object" string="Hand in" icon="fa-upload"
+                                            invisible="not staff_can_upload"/>
+                                </list>
+                            </field>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_result" invisible="not resolution_line_ids and not offer_ids and not claim_ids">
+                            <summary><div class="o_ems_fold_title">Your result</div>
+                                <div class="o_ems_fold_summary"><field name="staff_result_text" nolabel="1"/></div></summary>
+                            <field name="resolution_line_ids">
+                                <list class="o_ems_list_text_buttons">
+                                    <field name="kind"/>
+                                    <field name="rank" invisible="kind == 'admission' or not rank"/>
+                                    <field name="score_total" invisible="kind == 'admission'"/>
+                                    <field name="result" widget="badge"/>
+                                    <button name="action_staff_download" type="object" string="PDF" icon="fa-download"/>
+                                </list>
+                            </field>
+                            <separator string="Place offers" invisible="not offer_ids"/>
+                            <field name="offer_ids" invisible="not offer_ids">
+                                <list>
+                                    <field name="offer_date" options="{'show_time': False}"/>
+                                    <field name="deadline" options="{'show_seconds': False}"/>
+                                    <field name="answer_date" options="{'show_time': False}"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Claims" invisible="not claim_ids"/>
+                            <field name="claim_ids" invisible="not claim_ids">
+                                <list>
+                                    <field name="received_date"/>
+                                    <field name="kind"/>
+                                    <field name="description"/>
+                                    <field name="response"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </details>
+                        <!-- Nothing filled in yet: no grey empty labels; the button above says where to write. -->
+                        <details class="o_ems_path_fold o_ems_fold_sent" invisible="not staff_answered">
+                            <summary><div class="o_ems_fold_title" invisible="not submit_date">What you sent</div>
+                                <div class="o_ems_fold_title" invisible="submit_date">What you have written</div>
+                                <div class="o_ems_fold_summary"><field name="submit_date" options="{'show_time': False}" invisible="not submit_date" nolabel="1"/><span invisible="submit_date">Not submitted yet</span></div></summary>
                             <group>
-                                <field name="submit_date" options="{'show_time': False}" invisible="not submit_date"/>
+                                <field name="proposal_a"/>
+                                <field name="proposal_b"/>
+                                <field name="declared_never_staff_mobility"/>
+                                <field name="declared_centre_start_date"/>
+                                <field name="centre_projects" invisible="not centre_projects"/>
+                                <field name="declared_language_level" invisible="not declared_language_level"/>
+                                <field name="staff_support_needs" invisible="not staff_support_needs"/>
+                                <field name="image_consent"/>
+                                <field name="applicant_notes" invisible="not applicant_notes"/>
                             </group>
-                            <group>
-                                <field name="rules_document" invisible="1"/>
-                                <button name="action_view_rules" type="object" string="View the call rules"
-                                        class="btn btn-link px-0" icon="fa-file-pdf-o" invisible="not rules_document"/>
-                            </group>
-                        </group>
-                        <notebook>
-                            <!-- Nothing filled in yet: no grey empty labels; the box above says where to write. -->
-                            <page string="Form" name="answers" invisible="not staff_answered">
-                                <group>
-                                    <field name="proposal_a"/>
-                                    <field name="proposal_b"/>
-                                    <field name="declared_never_staff_mobility"/>
-                                    <field name="declared_centre_start_date"/>
-                                    <field name="centre_projects" invisible="not centre_projects"/>
-                                    <field name="declared_language_level" invisible="not declared_language_level"/>
-                                    <field name="staff_support_needs" invisible="not staff_support_needs"/>
-                                    <field name="image_consent"/>
-                                    <field name="applicant_notes" invisible="not applicant_notes"/>
-                                </group>
-                            </page>
-                            <page string="Documents" name="documents" invisible="not document_ids">
-                                <field name="document_ids">
-                                    <!-- Issue #810 (note 8.7 of #782, as in My mobility): what the applicant handed in and
-                                         what is left to do; the team's own review columns stay in its form. Nobody
-                                         reviews a draft, so no comment column before submitting. -->
-                                    <list class="o_ems_list_text_buttons" create="false" delete="false">
-                                        <field name="name"/>
-                                        <field name="is_required"/>
-                                        <field name="confidential" column_invisible="1"/>
-                                        <field name="current_attachment_ids" widget="ems_attachments" readonly="1" string="Handed in"/>
-                                        <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
-                                               decoration-danger="todo_state in ('missing', 'needs_change')"
-                                               decoration-warning="todo_state == 'to_review'"/>
-                                        <field name="review_comment" column_invisible="parent.state == 'draft'"/>
-                                        <field name="staff_can_upload" column_invisible="1"/>
-                                        <button name="action_staff_upload" type="object" string="Hand in" icon="fa-upload"
-                                                invisible="not staff_can_upload"/>
-                                    </list>
-                                </field>
-                            </page>
-                            <page string="Results" name="results" invisible="not resolution_line_ids and not offer_ids and not claim_ids">
-                                <field name="resolution_line_ids">
-                                    <list class="o_ems_list_text_buttons">
-                                        <field name="kind"/>
-                                        <field name="rank" invisible="kind == 'admission' or not rank"/>
-                                        <field name="score_total" invisible="kind == 'admission'"/>
-                                        <field name="result" widget="badge"/>
-                                        <button name="action_staff_download" type="object" string="PDF" icon="fa-download"/>
-                                    </list>
-                                </field>
-                                <separator string="Place offers" invisible="not offer_ids"/>
-                                <field name="offer_ids" invisible="not offer_ids">
-                                    <list>
-                                        <field name="offer_date" options="{'show_time': False}"/>
-                                        <field name="deadline" options="{'show_seconds': False}"/>
-                                        <field name="answer_date" options="{'show_time': False}"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                                <separator string="Claims" invisible="not claim_ids"/>
-                                <field name="claim_ids" invisible="not claim_ids">
-                                    <list>
-                                        <field name="received_date"/>
-                                        <field name="kind"/>
-                                        <field name="description"/>
-                                        <field name="response"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </page>
-                        </notebook>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_after" invisible="state in ('excluded', 'not_selected', 'renounced', 'not_submitted')">
+                            <summary><div class="o_ems_fold_title">What comes after the place</div>
+                                <div class="o_ems_fold_summary">A proposal with exact dates, for the Direction to validate</div></summary>
+                            <dl class="o_ems_staff_rows">
+                                <div><dt>1. Your proposal</dt><dd>You write the activity, the host and the exact dates in My mobility</dd></div>
+                                <div><dt>2. The Direction</dt><dd>It validates the activity and its dates</dd></div>
+                                <div><dt>3. The papers</dt><dd>You sign the commitment letter and hand in the documents</dd></div>
+                                <div><dt>4. The stay</dt><dd>You go, and tell how it is going each week</dd></div>
+                                <div><dt>5. Back at the centre</dt><dd>You hand in the last documents and answer the EU Survey</dd></div>
+                            </dl>
+                        </details>
+                        <field name="rules_document" invisible="1"/>
+                        <div class="o_ems_staff_line" invisible="not rules_document">
+                            <span class="o_ems_fold_title">Read the call</span>
+                            <button name="action_view_rules" type="object" string="View the call rules (PDF)" class="o_ems_staff_link"/>
+                        </div>
                     </sheet>
                 </form>
             </field>
@@ -685,13 +689,13 @@
                                         <field name="missing_html" readonly="1" nolabel="1"/>
                                     </div>
                                     <div class="o_ems_staff_answers_head"><h2>Your plan</h2>
-                                        <button name="action_go_plan" type="object" string="Change" class="o_ems_staff_link"/></div>
+                                        <button name="action_go_plan" type="object" string="Change it" class="o_ems_staff_link"/></div>
                                     <group>
                                         <field name="proposal_a" readonly="1"/>
                                         <field name="proposal_b" readonly="1" string="Proposal B"/>
                                     </group>
                                     <div class="o_ems_staff_answers_head"><h2>About you</h2>
-                                        <button name="action_go_about" type="object" string="Change" class="o_ems_staff_link"/></div>
+                                        <button name="action_go_about" type="object" string="Change it" class="o_ems_staff_link"/></div>
                                     <group>
                                         <field name="declared_never_staff_mobility" readonly="1" string="First Erasmus+ mobility at the centre"/>
                                         <field name="declared_centre_start_date" readonly="1"/>
@@ -721,7 +725,7 @@
                                     <button name="action_save" type="object" string="Save and exit" class="o_ems_staff_outlined"/>
                                     <button name="action_go_about" type="object" string="Continue" class="o_ems_staff_primary" invisible="step != 'plan'"/>
                                     <button name="action_go_review" type="object" string="Continue" class="o_ems_staff_primary" invisible="step != 'about'"/>
-                                    <button name="action_save_submit" type="object" string="Submit" class="o_ems_staff_primary"
+                                    <button name="action_save_submit" type="object" string="Submit the application" class="o_ems_staff_primary"
                                             invisible="step != 'review' or application_state != 'draft'"
                                             confirm="Submit the application? You can still change it until the call closes."/>
                                     <button name="action_save_submit" type="object" string="Submit again" class="o_ems_staff_primary"

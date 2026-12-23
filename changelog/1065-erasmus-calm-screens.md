@@ -40,6 +40,9 @@
 - The staff application is a page in three short steps (the plan, about you, review and submit) instead of a dialog, with what each answer has to say and how it scores beside the questions, and what is still missing before submitting. What is written is kept on every step, on leaving the page and on closing the tab.
 - The example texts name an entity and its dates, as the committee's rubric asks.
 
+## A teacher's application says what comes now:
+- The application shows its path, one sentence with what comes now and its buttons in view: continue, change, submit the corrections, accept or renounce the place (with the same questions as before), claim, or open the mobility. Documents, result, what was sent and what comes after the place are folded. There is no "Actions" menu.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

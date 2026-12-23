@@ -117,15 +117,12 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             run: "click",
         },
         breadcrumbSteps(2, "Staff calls and the call, not the form it was written in"),
+        openFold("o_ems_fold_sent", "What they have written so far"),
         {
             trigger: ".o_form_view:not(.o_ems_staff_application_form) .o_field_widget[name='proposal_a']:contains('Tour host school')",
             content: "The answers are on the application",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents",
-            run: "click",
-        },
+        openFold("o_ems_fold_documents", "Open the documents"),
         {
             // Issue #810: only what the applicant handed in and what is left to do, nothing of the
             // team's review before submitting.
@@ -160,14 +157,19 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             run: "click",
         },
         {
+            trigger: "body:not(:has(.modal)) .o_ems_staff_follow_form .o_field_widget[name='staff_documents_text']:contains('Nothing left')",
+            content: "Nothing left to hand in",
+        },
+        openFold("o_ems_fold_documents", "The documents again"),
+        {
             trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Identity document') .o_attachment",
             content: "The document has its file",
         },
         // Issue #786: while the application can be changed, filling in the form is the one action
         // (a plain button), and the form's last step submits it.
         {
-            trigger: ".o_form_view .o_form_statusbar:not(:has(.o_ems_actions_toggle)) button[name='action_staff_edit']",
-            content: "Fill in the form is the one action, in view",
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_form_statusbar)) .o_ems_path_now button[name='action_staff_edit'].o_ems_path_primary:only-child",
+            content: "Continuing the form is the one action, in view",
             run: "click",
         },
         {
@@ -196,13 +198,13 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='submitted'].o_arrow_button_current",
-            content: "The application is submitted",
+            trigger: ".o_ems_staff_follow_form .o_ems_rail_past[data-block='application'] + .o_ems_rail_now[data-block='review']",
+            content: "The application is submitted: the path goes on to its review",
         },
         breadcrumbSteps(2, "Back to the application, once in the breadcrumb"),
         {
             // P05, P08: once sent and still changeable, the same dialog says what it does now.
-            trigger: ".o_form_view .o_form_statusbar button[name='action_staff_edit']:contains('Modify the application')",
+            trigger: ".o_ems_staff_follow_form .o_ems_path_now button[name='action_staff_edit']:contains('Modify the application')",
             content: "Modify the application, once submitted",
         },
         {
@@ -300,15 +302,50 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='results']",
-            content: "Its results",
-            run: "click",
+            trigger: ".o_ems_staff_follow_form .o_ems_path_now button[name='action_staff_open_mobility']",
+            content: "Its mobility, in view",
         },
+        openFold("o_ems_fold_result", "Its results"),
         {
             trigger: ".o_form_view .o_field_widget[name='resolution_line_ids'] .o_data_row button[name='action_staff_download']",
             content: "Each list can be downloaded",
         },
         listFits("resolution_line_ids"),
+    ],
+});
+
+// Issue #1065: the place is accepted from the blue block, after the same question as ever.
+registry.category("web_tour.tours").add("ems_erasmus_staff_backend_offer", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_ems_actions_toggle)):has(.o_ems_rail_now[data-block='place']) .o_ems_path_now button[name='action_staff_renounce_offer']",
+            content: "Renouncing is in view too, and asks in its dialog",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='reason']",
+            content: "Its reason, optional",
+        },
+        {
+            trigger: ".modal .modal-header .btn-close",
+            content: "Not renouncing",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_path_now button[name='action_staff_accept_offer'].o_ems_path_primary",
+            content: "Accept the place",
+            run: "click",
+        },
+        {
+            trigger: ".modal:has(.modal-body:contains('Accept the place offered?')) .modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_staff_follow_form:has(.o_ems_rail_now[data-block='mobility']) .o_ems_path_now button[name='action_staff_open_mobility']",
+            content: "On to the mobility",
+        },
     ],
 });
 

@@ -195,7 +195,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
             content: "Open my application, from the blue block",
             run: "click",
         },
-        openTab("documents"),
+        openFold("o_ems_fold_documents", "The documents"),
         {
             trigger: ".o_field_widget[name='document_ids'] .o_data_row:first button[name='action_staff_upload']",
             content: "Hand in a document",

@@ -42,6 +42,31 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
     def test_capture_call(self):
         self._shot(f'action_erasmus_staff_calls/{self.staff_call.id}', 'call', '3a-convocatoria.png')
 
+    def _shot_follow(self, application, name, fold=None):
+        run = f"document.querySelector('details.o_ems_fold_{fold}').open = true;" if fold else ''
+        self._shot(f'action_erasmus_my_applications/{application.id}', 'follow', name, run=run)
+
+    def test_capture_follow_up(self):
+        application = self._application(**PLAN)
+        self._shot_follow(application, '3c-seguiment-esborrany.png')
+        application._ems_portal_save(
+            {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01'},
+            {self.id_document.id: [('document.pdf', PDF)]})
+        application.action_submit()
+        self._shot_follow(application, '3c-seguiment-presentada.png')
+
+    def test_capture_follow_up_place(self):
+        self._accepted_staff()
+        application = self.staff_call.application_ids.filtered(lambda application: application.state == 'selected')
+        application.write(PLAN)
+        # Every shot logs in as the first teacher of the list: here, the one with the place offered.
+        self.staff_users = [application.partner_id.user_ids]
+        self._shot_follow(application, '3c-seguiment-placa.png')
+        self._shot_follow(application, '3c-seguiment-placa-resultat.png', fold='result')
+        self._shot_follow(application, '3c-seguiment-que-ve-despres.png', fold='after')
+        application.offer_ids.action_accept()
+        self._shot_follow(application, '3c-seguiment-acceptada.png')
+
     def _application(self, **answers):
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
             self.staff_call, self.staff_users[0].partner_id)

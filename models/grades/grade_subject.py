@@ -23,6 +23,9 @@ STATE_ORDER = [state for state, _label in grade_state_selection]
 # Fields only the Head of Studies (or an administrator) may change on a session: its place in the
 # evaluation calendar and what teachers may do in it (issue #878).
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
+# What makes a session the one it is (issue #1069): set when it is created, the screens never change
+# it afterwards (the administrator may).
+SESSION_FIXED_FIELDS = {"group_id", "subject_id", "round", "teacher_id", "planning_id", "has_planning"}
 # Those that are the same for every subject of a group's evaluation, changed all at once.
 EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
 # What the students and families have already seen: its weights no longer follow the planning.
@@ -764,6 +767,8 @@ class EmsGradeSubject(models.Model):
         # sudo: the board's tutor finishes the session, which moves the evaluation (issue #949).
         if MANAGED_FIELDS & set(vals) and not (self.env.su or self._ems_user_manages_sessions()):
             raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
+        if SESSION_FIXED_FIELDS & set(vals) and not (self.env.su or self.env.user.has_group("ems.group_academic_admin")):
+            raise UserError(_("Only an administrator can change the group, subject, evaluation or teacher of an evaluation session."))
         # The superuser (data migrations, tests building fixtures) may set any state directly.
         if "state" in vals and not self.env.su:
             self._ems_check_whole_group(vals["state"])

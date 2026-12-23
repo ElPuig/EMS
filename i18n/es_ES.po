@@ -69229,3 +69229,21 @@ msgstr "El quiosco se abre por adelantado desde la página de reuniones."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las traslada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "Only the grades and comments of a grade line can be changed."
+msgstr "De una línea de calificación solo se pueden cambiar las notas y los comentarios."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "Only an administrator can change the group, subject, evaluation or teacher of an evaluation session."
+msgstr "Solo un administrador puede cambiar el grupo, el módulo, la evaluación o el docente de una sesión de evaluación."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "Only the Head of Studies or the secretariat can reopen a request."
+msgstr "Solo el jefe de estudios o la secretaría pueden reabrir una solicitud."

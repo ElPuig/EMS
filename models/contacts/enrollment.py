@@ -4,6 +4,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
 from .enrollment_slot import EMS_SKIP_SLOT_RESYNC
+from ..shared.server_flag import server_flag
 
 
 class EmsEnrollment(models.Model):
@@ -105,7 +106,7 @@ class EmsEnrollment(models.Model):
         return res
 
     def unlink(self):
-        if not self.env.context.get('ems_bypass_grade_guard'):
+        if not server_flag(self.env, 'ems_bypass_grade_guard'):
             for enrollment in self:
                 if self.env['ems.grade_subject']._ems_has_scored_grades(
                     enrollment.student_id.id, enrollment.group_id.id, enrollment.subject_id.id

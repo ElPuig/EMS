@@ -698,6 +698,9 @@ class EmsConvalidation(models.Model):
             convalidation._ems_post_communication(_("Convalidation request cancelled"), body)
 
     def action_reopen(self):
+        # Those who may cancel one from here (the dialog's own access rights).
+        if not (self._ems_is_head_of_studies() or self._ems_is_secretary()):
+            raise UserError(_("Only the Head of Studies or the secretariat can reopen a request."))
         self._ems_check_state(('cancelled',))
         self.sudo().write({'state': 'pending', 'cancel_reason': False})
         for convalidation in self:

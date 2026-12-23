@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
@@ -14,6 +16,8 @@ from .workflow import staff_wizard
 
 # Who reads a group mobility's path: also its leader and accompanying teachers, whose steps are on it.
 GROUP_PATH_READERS = f'{PATH_READERS},ems.group_erasmus_group_teacher'
+# The leader's steps, also while they wait for a date (their role is then nobody's).
+LEADER_STEPS = ('substitute', 'proposal', 'leave', 'back', 'programme', 'closure')
 CLOSED_STATES = ('done', 'cancelled')
 
 
@@ -73,6 +77,11 @@ class EmsErasmusGroupMobility(models.Model):
     # What the current step is about: who is on the ranking, each participant's documents or money.
     path_people_html = fields.Html(string="People of the step", compute='_compute_path_people_html', sanitize=False,
                                    groups=GROUP_PATH_READERS)
+    # Issue #1065: under what comes now, the next steps of the reader and of the leader teacher; and what
+    # the folded lines hold.
+    turns_html = fields.Html(string="Next steps", compute='_compute_turns_html', sanitize=False, groups=GROUP_PATH_READERS)
+    participants_summary = fields.Char(string="Participants in short", compute='_compute_path_summaries')
+    money_summary = fields.Char(string="Money in short", compute='_compute_path_summaries')
     refund_pending = fields.Monetary(
         string="To give back", compute='_compute_refund_pending', compute_sudo=True,
         help="What participants who left after being paid still have to return.")
@@ -452,6 +461,55 @@ class EmsErasmusGroupMobility(models.Model):
                 'text': _("The students hand in their documents on the portal, and the teachers in their own file: "
                           "%s.", names)}
 
+    # --- the next steps and the folded lines (issue #1065) ---------------------------------------
+
+    @api.depends_context('uid', 'lang')
+    def _compute_turns_html(self):
+        """Two cards of at most three steps: what the reader will have to do, and what is up to the leader
+        teacher (for the leader, to the Erasmus team), the last one done included."""
+        for mobility, (steps, current) in self._ems_current_steps().items():
+            leads = mobility._ems_path_roles()['leader'][1]
+            shown = [step for step in steps if step['state'] != 'skip' and step['key'] != (current and current['key'])]
+            pending = [step for step in shown if step['state'] != 'done']
+            mine = [step for step in pending if not step['by'] or (leads and step['key'] in LEADER_STEPS)][:3]
+            if not leads:
+                others, who = LEADER_STEPS, mobility.sudo().leader_id.name
+            elif mobility._ems_role() == 'leader':
+                others, who = [step['key'] for step in steps if step['role'] in ('team', 'coordinator')], \
+                    _("the Erasmus+ team")
+            else:
+                others, who = (), False
+            theirs = [step for step in shown if step['key'] in others and step not in mine]
+            done = [step for step in theirs if step['state'] == 'done'][-1:]
+            theirs = (done + [step for step in theirs if step['state'] != 'done'])[:3] if pending else []
+            cards = [('mine', _("Next, it will be your turn"), mine), ('others', _("In the hands of %s", who), theirs)]
+            mobility.turns_html = Markup('').join(
+                Markup("<section class='o_ems_group_turns' data-card='{}'><h2>{}</h2><ul>{}</ul></section>").format(
+                    card, title, Markup('').join(
+                        Markup("<li data-step='{}'><span>{}</span><small>{}</small></li>").format(
+                            step['key'], step['label'], _("Done") if step['state'] == 'done' else '') for step in rows))
+                for card, title, rows in cards if rows) or False
+
+    @api.depends('participant_ids.state', 'participant_ids.role', 'participant_ids.grant_amount', 'participant_ids.pocket_paid')
+    @api.depends_context('uid', 'lang')
+    def _compute_path_summaries(self):
+        for mobility in self:
+            group = mobility.sudo()
+            participants = group._ems_active_participants()
+            students = len(participants.filtered(lambda participant: participant.role == 'student'))
+            mobility.participants_summary = students and _(
+                "%(students)s students and %(teachers)s teachers", students=students,
+                teachers=len(participants) - students) or _("The students, once the selection is approved")
+            # The money is read by whoever sees its block: the team and the leader.
+            if mobility._ems_role() not in ('team', 'leader'):
+                mobility.money_summary = False
+            elif not group.grant_amount:
+                mobility.money_summary = _("No grants yet")
+            else:
+                money = lambda amount: formatLang(self.env, amount, currency_obj=group.currency_id)
+                mobility.money_summary = _("%(grants)s in grants, %(left)s still to transfer",
+                                           grants=money(group.grant_amount), left=money(group.pocket_pending_total))
+
     # --- the card -----------------------------------------------------------------------------
 
     def _ems_can_read_ranking(self):
@@ -494,8 +552,8 @@ class EmsErasmusGroupMobility(models.Model):
         rows = []
         for name, lines in [(_("Documents of the group"), self.document_ids)] + [
                 (participant.partner_id.name, participant.document_ids) for participant in self._ems_active_participants()]:
+            pending = lines._ems_pending(stage)
             lines = lines.filtered(lambda line: line.stage == stage and line.is_required)
-            pending = lines.filtered(lambda line: line.file_state != 'complete')
             if lines:
                 rows.append((name, _("Pending: %s", len(pending)) if pending else _("Complete"),
                              'text-bg-light border' if pending else 'text-bg-success', len(pending)))

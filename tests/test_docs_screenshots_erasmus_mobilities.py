@@ -10,6 +10,7 @@ from .test_docs_screenshots_erasmus_paths import in_catalan
 from .test_erasmus import PDF
 from .test_erasmus_group_mobility import create_group_mobility_fixtures
 from .test_erasmus_mobility import ErasmusMobilityCase
+from .test_erasmus_pocket_money import ErasmusPocketMoneyCase
 
 NAMES = ['Marina Exemple', 'Pau Prova', 'Carla Prova', 'Gina Mostra', 'Hug Exemple', 'Ivet Prova', 'Jan Mostra',
          'Laia Mostra', 'Biel Prova', 'Aina Exemple', 'Roc Prova', 'Ona Mostra', 'Nil Exemple', 'Júlia Prova']
@@ -78,3 +79,26 @@ class TestDocsScreenshotsErasmusMobilities(ErasmusShotMixin, HttpCase, ErasmusMo
         self._shot('action_erasmus_mobility', '4a-mobilitats-grups.png', '.o_ems_mob_row', self.erasmus_user.login,
                    run="document.querySelectorAll('.o_ems_mob_fold').forEach((f) => (f.open = "
                        "['groups', 'no-dates'].includes(f.dataset.section)));")
+
+
+@tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
+class TestDocsScreenshotsErasmusGroupForm(ErasmusShotMixin, HttpCase, ErasmusPocketMoneyCase):
+    """A group mobility for the coordinator, and for its leader teacher."""
+
+    def test_capture_group(self):
+        in_catalan(self.coordinator_user)
+        in_catalan(self.leader_user)
+        self.leader_user.name = self.leader.name = 'Montse Exemple'
+        self.mobility.write({'name': "Grup d'SMX2", 'city': 'Berlín', 'country_id': self.env.ref('base.de').id})
+        path = f'action_erasmus_group_mobility/{self.mobility.id}'
+        ready = {'wait_for': '.o_ems_group_turns', 'wait_after': '.o_ems_rail'}
+        self._ranked()
+        self.mobility.with_user(self.leader_user).action_submit_proposal()
+        for student, name in zip(self.students, NAMES):
+            student.name = name
+        self._shot(path, '4b-grup.png', login=self.coordinator_user.login, max_height=1300, **ready)
+        self._approve()
+        self._shot(path, '4b-grup-participants.png', login=self.coordinator_user.login, max_height=1600,
+                   run="document.querySelector('.o_ems_group_participants').open = true;", **ready)
+        self._shot(f'action_erasmus_my_group_mobility/{self.mobility.id}', '4b-grup-docent.png',
+                   login=self.leader_user.login, max_height=1300, **ready)

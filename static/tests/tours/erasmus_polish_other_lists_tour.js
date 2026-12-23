@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openMobility, openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #782 - the lists of mobilities, groups, projects, economy and configuration. Records seeded
@@ -292,9 +293,9 @@ registry.category("web_tour.tours").add("ems_erasmus_other_lists_group", {
             trigger: ".o_field_widget[name='registration_ids'] table:not(:has(th[data-name='strike_count'])):not(:has(th[data-name='eligible']))",
             content: "The rest of the columns only when asked for",
         },
-        openTab("participants"),
+        openFold("o_ems_group_participants"),
         {
-            trigger: ".o_field_widget[name='participant_ids'] th[data-name='documents_missing']",
+            trigger: ".o_field_widget[name='participant_ids'] th[data-name='documents_pending']",
             content: "The participants",
         },
         {

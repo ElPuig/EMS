@@ -1733,6 +1733,10 @@ class EmsErasmusApplicationDocument(models.Model):
             else:
                 line.file_state = 'optional' if line.call_document_id.requirement == 'optional' else 'not_applicable'
 
+    def _ems_pending(self, stage):
+        """The required documents of `stage` still not complete: what every screen calls pending."""
+        return self.filtered(lambda line: line.stage == stage and line.is_required and line.file_state != 'complete')
+
     @api.depends('file_state', 'review_state')
     def _compute_check_state(self):
         for line in self:

@@ -189,6 +189,9 @@ class EmsErasmusGroupMobility(models.Model):
                                        help="Required documents of the current stage (before leaving, or back home) "
                                             "with no file, or needing changes.")
     documents_to_review = fields.Integer(string="Documents to review", compute='_compute_counts')
+    documents_pending = fields.Integer(string="Pending documents", compute='_compute_counts',
+                                       help="Required documents of the current stage not complete yet: with no file, "
+                                            "to review, to sign or needing changes.")
     is_enrolling = fields.Boolean(string="Accepting enrolments", compute='_compute_is_enrolling')
     needs_draw = fields.Boolean(string="Tie to resolve", compute='_compute_counts')
     draw_ids = fields.One2many(string="Draws", comodel_name='ems.erasmus.group.draw',
@@ -225,6 +228,7 @@ class EmsErasmusGroupMobility(models.Model):
             mobility.documents_missing = len(lines.filtered(
                 lambda line: line.stage == stage and line.file_state in MISSING_STATES))
             mobility.documents_to_review = len(lines.filtered(lambda line: line.file_state == 'to_review'))
+            mobility.documents_pending = len(lines._ems_pending(stage))
 
     @api.depends('registration_ids.state', 'registration_ids.result', 'registration_ids.substitution_state',
                  'registration_ids.rank', 'student_places', 'state')
@@ -1386,6 +1390,9 @@ class EmsErasmusGroupParticipant(models.Model):
     documents_missing = fields.Integer(string="Documents missing", compute='_compute_documents',
                                        help="Required documents of the current stage (before leaving, or back home) "
                                             "with no file yet, or needing changes.")
+    documents_pending = fields.Integer(string="Pending documents", compute='_compute_documents',
+                                       help="Required documents of the current stage not complete yet: with no file, "
+                                            "to review, to sign or needing changes.")
     documents_valid = fields.Integer(string="Documents complete", compute='_compute_documents')
     record_progress = fields.Char(string="Record", compute='_compute_documents',
                                   help="Required documents complete out of those required.")
@@ -1417,6 +1424,7 @@ class EmsErasmusGroupParticipant(models.Model):
             stage = participant.sudo().group_mobility_id._ems_path_stage()
             participant.documents_missing = len(lines.filtered(
                 lambda line: line.stage == stage and line.file_state in MISSING_STATES))
+            participant.documents_pending = len(lines._ems_pending(stage))
             participant.documents_valid = len(lines.filtered(lambda line: line.file_state == 'complete'))
             participant.record_progress = f"{len(complete)} / {len(required)}"
             participant.record_missing = len(required - complete)

@@ -120,6 +120,47 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         self.assertEqual(sum(self.mobility.participant_ids.mapped('documents_missing')),
                          len(pending.filtered('group_participant_id')))
 
+    def test_the_group_and_its_participants_count_the_same_pending_documents(self):
+        """Issue #1065: a document handed in and not checked yet was pending for its participant and not for
+        the group ("Pending documents: 0" over two "Pending: 1")."""
+        self._approved()
+        participant = self.mobility.participant_ids.filtered(lambda participant: participant.role == 'student')[:1]
+        kept = participant.document_ids.filtered(
+            lambda line: line.stage == 'preparation' and line.is_required and line.handled_by == 'participant')[:1]
+        (self.mobility._ems_path_lines().filtered(lambda line: line.stage == 'preparation') - kept).sudo().unlink()
+        kept.sudo().attachment_ids = [(0, 0, {'name': 'signed.pdf', 'raw': b'%PDF-1.4'})]
+        self.assertEqual(kept.file_state, 'to_review')
+        self.assertEqual((participant.documents_missing, participant.documents_pending), (0, 1))
+        self.assertEqual(self._as(self.technician_user).documents_pending, 1)
+        rows = self.mobility._ems_document_rows()
+        self.assertEqual([name for name, words, _css in rows if words == "Pending: 1"], [participant.partner_id.name])
+
+    def test_whose_the_next_steps_are(self):
+        """Issue #1065: under what comes now, the reader's own next steps and the leader's (for the leader,
+        the team's). Only read: who does each step has not changed."""
+        def cards(user):
+            html = self._as(user).turns_html
+            tree = html and etree.fromstring(f'<div>{html}</div>')
+            return {} if not html else {card.get('data-card'): [item.get('data-step') for item in card.iter('li')]
+                                        for card in tree.iter('section')}
+        team = cards(self.technician_user)
+        self.assertEqual(set(team), {'mine', 'others'})
+        self.assertIn('destination', team['mine'])
+        self.assertIn('proposal', team['others'])
+        leader = cards(self.leader_user)
+        self.assertIn('proposal', leader['mine'])
+        self.assertNotIn('proposal', leader['others'])
+        self.assertEqual(set(cards(self.companion_user)), {'others'}, "An accompanying teacher has no step of their own.")
+        self.assertLessEqual(max(len(steps) for card in (team, leader) for steps in card.values()), 3)
+
+    def test_the_folded_lines_say_what_they_hold(self):
+        self.assertEqual(self._as(self.technician_user).participants_summary, "The students, once the selection is approved")
+        self._approved()
+        mobility = self._as(self.technician_user)
+        self.assertEqual(mobility.participants_summary, "8 students and 2 teachers")
+        self.assertEqual(mobility.money_summary, "No grants yet")
+        self.assertFalse(self._as(self.companion_user).money_summary, "The money is not theirs to read.")
+
     def test_the_stay_dates_are_the_final_ones_once_set(self):
         """The list and the cards show the banner's dates: planned until the final ones are set."""
         start, end = fields.Date.to_date('2027-03-29'), fields.Date.to_date('2027-04-12')

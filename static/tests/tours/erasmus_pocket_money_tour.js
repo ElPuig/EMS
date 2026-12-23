@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
+import { openFold } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #764 - pocket money of a group mobility's participants. Records are seeded by
@@ -12,12 +12,7 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 registry.category("web_tour.tours").add("ems_erasmus_pocket_money_team", {
     test: true,
     steps: () => [
-        openRecord(),
-        {
-            trigger: ".o_form_view .o_notebook a[name='expenses']",
-            content: "Open the Grant and expenses tab",
-            run: "click",
-        },
+        openFold("o_ems_group_money", "Unfold the money"),
         {
             trigger: ".o_form_view .o_field_widget[name='grant_participant_ids'] .o_data_row td[name='invoice_share']:contains('700')",
             content: "Each participant's share of the collective invoices",
@@ -89,12 +84,7 @@ registry.category("web_tour.tours").add("ems_erasmus_pocket_money_secretary", {
 registry.category("web_tour.tours").add("ems_erasmus_pocket_money_leader", {
     test: true,
     steps: () => [
-        openRecord(),
-        {
-            trigger: ".o_form_view .o_notebook a[name='expenses']",
-            content: "Open the Grant and expenses tab",
-            run: "click",
-        },
+        openFold("o_ems_group_money", "Unfold the money"),
         {
             trigger: ".o_form_view .o_field_widget[name='grant_participant_ids'] .o_data_row td[name='pocket_amount']:contains('500')",
             content: "The leader sees each participant's pocket money",

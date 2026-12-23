@@ -137,6 +137,13 @@
     .o_ems_path_work {
         padding: 16px 24px;
 
+        .badge.text-bg-success {
+            background: $ems-ep-done !important;
+            color: $ems-ep-done-ink !important;
+        }
+
+        .btn-link { color: $ems-ep-link; }
+
         .o_ems_path_documents {
             margin-bottom: 8px;
 
@@ -425,6 +432,7 @@
 .o_ems_call_form,
 .o_ems_application_form,
 .o_ems_resolution_form,
+.o_ems_group_form,
 .o_ems_plan_rating_form,
 .o_ems_staff_call_form,
 .o_ems_staff_application_form,
@@ -935,5 +943,43 @@
 
     .o_list_table tbody tr:not(.o_data_row):not(:has(a)) {
         display: none;
+    }
+}
+
+// Issue #1065: a group mobility's next steps, the reader's and somebody else's, side by side.
+.o_ems_group_form .o_field_widget[name='turns_html'] > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.o_ems_group_turns {
+    @include ems-ep-card;
+    padding: 24px 28px 12px;
+
+    h2 {
+        margin: 0 0 6px;
+        color: $ems-ep-ink;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 0;
+        color: $ems-ep-ink;
+        font-weight: 600;
+
+        + li { border-top: 1px solid $ems-ep-line; }
+        small { color: $ems-ep-muted; font-size: inherit; font-weight: 400; }
     }
 }

@@ -4266,7 +4266,8 @@ msgstr "Documentos"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__done
 #: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_direction_state__done
-#: model:ir.model.fields.selection,name:ems.selection__ems_contact_data_request__state__done model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_contact_data_request__state__done
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_search
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__is_closed
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__is_closed_in_minute
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
@@ -4286,6 +4287,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
 #: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/models/erasmus/group_path.py:0
 msgid "Done"
 msgstr "Hecho"
 
@@ -48700,6 +48702,8 @@ msgstr "Docs. pendientes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__documents_pending
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__documents_pending
 msgid "Pending documents"
 msgstr "Documentos pendientes"
 
@@ -69829,6 +69833,7 @@ msgstr "Historial"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
 msgid "Messages, notes and changes"
 msgstr "Mensajes, notas y cambios"
 
@@ -71681,10 +71686,86 @@ msgid ""
 "<span class=\"o_ems_ep_call_icon\" title=\"Students\" invisible=\"audience == 'staff'\"/>\n"
 "                                    <span class=\"o_ems_ep_call_icon o_ems_ep_call_icon_staff\" title=\"Staff\" invisible=\"audience != 'staff'\"/>"
 msgstr ""
-"<span class=\"o_ems_ep_call_icon\" title=\"Alumnat\" invisible=\"audience == 'staff'\"/>\n"
+"<span class=\"o_ems_ep_call_icon\" title=\"Alumnado\" invisible=\"audience == 'staff'\"/>\n"
 "                                    <span class=\"o_ems_ep_call_icon o_ems_ep_call_icon_staff\" title=\"Personal\" invisible=\"audience != 'staff'\"/>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 msgid "<span class=\"o_ems_turn o_ems_turn_waiting\" invisible=\"state != 'draft'\">Draft</span>"
 msgstr "<span class=\"o_ems_turn o_ems_turn_waiting\" invisible=\"state != 'draft'\">Borrador</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "%(grants)s in grants, %(left)s still to transfer"
+msgstr "%(grants)s en becas, %(left)s por transferir"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "%(students)s students and %(teachers)s teachers"
+msgstr "%(students)s alumnos y %(teachers)s docentes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+msgid "Enrolment, selection, documents, programme and closure"
+msgstr "Inscripción, selección, documentos, programa y cierre"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+msgid "Group history"
+msgstr "Historial"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+msgid "Group record"
+msgstr "Datos del grupo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "In the hands of %s"
+msgstr "Lo lleva %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+msgid "Money"
+msgstr "Dinero"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__money_summary
+msgid "Money in short"
+msgstr "Dinero en resumen"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__turns_html
+msgid "Next steps"
+msgstr "Pasos siguientes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "Next, it will be your turn"
+msgstr "Después te tocará"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "No grants yet"
+msgstr "Todavía sin becas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__participants_summary
+msgid "Participants in short"
+msgstr "Participantes en resumen"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_group_mobility__documents_pending model:ir.model.fields,help:ems.field_ems_erasmus_group_participant__documents_pending
+msgid "Required documents of the current stage not complete yet: with no file, to review, to sign or needing changes."
+msgstr "Documentos obligatorios de la etapa actual que todavía no están completos: sin archivo, por revisar, por firmar o por corregir."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/group_path.py:0
+msgid "The students, once the selection is approved"
+msgstr "El alumnado, cuando se apruebe la selección"

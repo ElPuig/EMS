@@ -46,6 +46,11 @@
 ## Erasmus+ "Mobilities" on one screen:
 - One entry instead of two: the students by the month they leave, those with no dates yet, the staff and the groups, each folded in one line that says how many there are and how many wait for you. The full list with its columns is still one click away.
 
+## Erasmus+ group mobility, one step at a time:
+- What to do now with its button, what will be your turn next and what is in somebody else's hands; participants, money, the group's record and the history are folded below, each with a line that says what it holds.
+
 # Fixes:
+## Erasmus+ group mobility, one count of pending documents:
+- The group said "Pending documents: 0" while a participant had one: the group counted only the ones with no file or needing changes, and the participant also the ones waiting for a review. Both now count every required document that is not complete.
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

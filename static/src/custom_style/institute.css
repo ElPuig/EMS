@@ -604,11 +604,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .ems-av-table .ems-av-status-btn:focus-visible { outline: 2px solid #970A2C; outline-offset: 2px; }
 .ems-av-table .ems-av-status-btn:disabled { cursor: default; opacity: 1; }
 /* Colores por significado: asistencia, retrasos y faltas */
-.ems-av-table .ems-av-td-status:nth-child(2) .ems-av-status-btn--active { background: #5f8a6f; border-color: #477457; color: #ffffff; box-shadow: 0 2px 6px rgba(71,116,87,.2); }
-.ems-av-table .ems-av-td-status:nth-child(3) .ems-av-status-btn--active { background: #c39a45; border-color: #ad8736; color: #ffffff; box-shadow: 0 2px 6px rgba(173,135,54,.2); }
-.ems-av-table .ems-av-td-status:nth-child(4) .ems-av-status-btn--active { background: #c97a5b; border-color: #b76a4c; color: #ffffff; box-shadow: 0 2px 6px rgba(183,106,76,.2); }
-.ems-av-table .ems-av-td-status:nth-child(5) .ems-av-status-btn--active { background: #bb6773; border-color: #a95561; color: #ffffff; box-shadow: 0 2px 6px rgba(169,85,97,.2); }
-.ems-av-table .ems-av-td-status:nth-child(6) .ems-av-status-btn--active { background: #7a8390; border-color: #626c79; color: #ffffff; box-shadow: 0 2px 6px rgba(98,108,121,.18); }
 .ems-av-table .ems-av-status-btn--locked:not(.ems-av-status-btn--active) { background: #f1f4f7; border-color: #d7dde5; color: #a8b2bd; }
 /* Vista previa de las anotaciones */
 .ems-av-table .ems-av-td-preview { min-width: 0; padding: 5px 7px !important; }
@@ -1259,3 +1254,47 @@ body.o_web_client .o_action_manager .alert-warning, body.o_web_client .modal .al
 body.o_web_client .o_action_manager .alert-warning:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-warning:not(:has(> .fa, > :first-child > .fa))::before { content: "\f071"; font-family: FontAwesome; float: left; margin-right: 10px; color: #B26A00; }
 body.o_web_client .o_action_manager .alert-danger, body.o_web_client .modal .alert-danger { background: #FDECEA !important; border: 1px solid #F2B8B5 !important; border-left: 5px solid #C62828 !important; border-radius: 6px !important; color: #2F2F2F !important; }
 body.o_web_client .o_action_manager .alert-danger:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-danger:not(:has(> .fa, > :first-child > .fa))::before { content: "\f057"; font-family: FontAwesome; float: left; margin-right: 10px; color: #C62828; }
+
+
+/* ===== EMS · PASSAR LLISTA · ESTADOS, TELÉFONO Y ANCHURAS ===== */
+/* Eliminar la sesión no es la acción principal: solo borde y al final */
+body.o_web_client .o_action_manager .ems-av-root .ems-av-header .ems-av-delete-btn { background: #fff !important; color: #C62828 !important; border: 1px solid #E2A5A5 !important; margin-left: auto; order: 9; }
+body.o_web_client .o_action_manager .ems-av-root .ems-av-header .ems-av-delete-btn * { color: #C62828 !important; }
+/* El color va con el estado, no con su columna. Uno creado desde los ajustes usa su propio color */
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active { background: color-mix(in srgb, var(--ems-status-color, #7a8390) 80%, #000); border-color: color-mix(in srgb, var(--ems-status-color, #7a8390) 65%, #000); color: #fff; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="attended"] { background: #5f8a6f; border-color: #477457; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="delayed"] { background: #c39a45; border-color: #ad8736; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="delayed_severe"] { background: #c97a5b; border-color: #b76a4c; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="miss"] { background: #bb6773; border-color: #a95561; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--active[data-status="justified"] { background: #7a8390; border-color: #626c79; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn:not(.ems-av-status-btn--active):not(:disabled) { border-color: #B9B3B5; color: #4A4A48; background: #fff; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-status-btn.ems-av-status-btn--locked:not(.ems-av-status-btn--active) { border-style: dashed; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:hover { background: #F7F3F4; }
+@media (min-width: 761px) {
+body.o_web_client .o_action_manager .ems-av-table .ems-av-th-student { width: 270px !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-th-status { width: 60px !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-th-phone { width: 46px !important; }
+body.o_web_client .o_action_manager > .ems-av-root > .ems-av-body > table.ems-av-table { max-width: 880px !important; }
+/* La vista previa de las notas solo ocupa sitio cuando hay alguna */
+body.o_web_client .o_action_manager > .ems-av-root > .ems-av-body > table.ems-av-table:has(.ems-av-notes-preview) { max-width: 1040px !important; }
+body.o_web_client .o_action_manager .ems-av-table:has(.ems-av-notes-preview) .ems-av-th-preview { width: 170px !important; max-width: none !important; }
+body.o_web_client .o_action_manager .ems-av-table:has(.ems-av-notes-preview) .ems-av-td-preview { max-width: none !important; }
+body.o_web_client .o_action_manager .ems-av-table:not(:has(.ems-av-notes-preview)) .ems-av-th-preview { width: 0 !important; }
+body.o_web_client .o_action_manager .ems-av-table:not(:has(.ems-av-notes-preview)) .ems-av-td-preview { width: 0 !important; min-width: 0 !important; padding: 0 !important; }
+}
+/* En el móvil, todos los botones de un alumno en una fila, sea cual sea el número de estados */
+@media (max-width: 760px) {
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line { grid-template-columns: repeat(var(--ems-status-count, 5), minmax(0, 1fr)) repeat(3, 30px) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-td-preview { grid-column: 1 / calc(var(--ems-status-count, 5) + 1) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-td-strike { grid-column: calc(var(--ems-status-count, 5) + 1) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-td-notes { grid-column: calc(var(--ems-status-count, 5) + 2) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-td-remove { grid-column: calc(var(--ems-status-count, 5) + 3) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) { grid-template-columns: repeat(var(--ems-status-count, 5), minmax(0, 1fr)) 34px repeat(3, 26px) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-td-phone { grid-column: calc(var(--ems-status-count, 5) + 1) !important; padding: 0 !important; border: 0 !important; display: flex; justify-content: center; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-td-strike { grid-column: calc(var(--ems-status-count, 5) + 2) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-td-notes { grid-column: calc(var(--ems-status-count, 5) + 3) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-td-remove { grid-column: calc(var(--ems-status-count, 5) + 4) !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-td-preview { grid-column: 1 / -1 !important; order: 9; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-status-btn, body.o_web_client .o_action_manager .ems-av-table .ems-av-line:has(.ems-av-td-phone) .ems-av-phone-btn { width: 30px !important; height: 30px !important; }
+body.o_web_client .o_action_manager .ems-av-table .ems-av-td-student .ems-av-name, body.o_web_client .o_action_manager .ems-av-table .ems-av-td-student .ems-av-name * { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
+}

@@ -95,6 +95,12 @@ class TestAttendanceStatus(TransactionCase):
                 'name': 'Bad color', 'category': 'absence', 'color': 'not-a-hex-color',
             })
 
+    def test_style_key_names_the_built_in_statuses_only(self):
+        """Issue #597: the style sheet colours EMS's own statuses by name, not by column."""
+        custom = self.env['ems.attendance_status'].create({'name': 'Informed miss', 'category': 'absence'})
+        self.assertEqual(self.status_miss.style_key, 'miss')
+        self.assertFalse(custom.style_key)
+
     # --- integration with ems.attendance_session_line ---------------------
 
     def test_session_line_defaults_to_attended(self):

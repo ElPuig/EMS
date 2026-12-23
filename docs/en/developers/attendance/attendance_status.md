@@ -27,6 +27,7 @@ erDiagram
 | `notifiable` | `Boolean` | Replaces the hardcoded `ems_attendance_session_line.status_is_notificable()` check (`self.status in ['m_miss', 'a_issue']`) — now `bool(self.status_id.notifiable)` |
 | `color` | `Char` (hex, `ems.hex_color_mixin`) | Text color used for this status in the per-session printed report (`reports/attendance/session.xml`); same free-pick color widget as `ems.role`/`ems.attendance_template` |
 | `roll_call_selectable` | `Boolean`, computed, not stored (`@api.depends_context('company')`) | Whether a teacher can pick this status by hand in the roll-call. `False` only for `attendance_status_justified` while the company's `attendance_manual_justified` setting is off (issue #587); the roll-call widget shows such a status disabled, with a tooltip, and `ems.attendance_session_line._check_manual_justified` enforces it server-side (see [`attendance_session.md`](attendance_session.md)) |
+| `style_key` | `Char`, computed, not stored | For the roll-call screen (issue #597): the name of EMS's own statuses (`attended`, `miss`...), `False` for one added from the settings. Each status button carries it as `data-status` (`custom` when empty), with `color` in `--ems-status-color`, and the table carries `--ems-status-count`, so the custom style sheet colours a button by its status and lays out any number of statuses |
 
 Seed data (`data/main/ems.attendance_status.csv`), fixed xmlids so the migration backfill and the business-logic `env.ref()` lookups below have a stable target:
 

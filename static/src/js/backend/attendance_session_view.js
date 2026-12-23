@@ -135,10 +135,12 @@ class AttendanceSessionView extends Component {
         // Issue #463: a student with one of these cannot have the phone handled (they are not in class).
         this.phoneAbsentStatuses = await this.orm.call("ems.student_phone_check", "absent_status_ids", []);
         const records = await this.orm.searchRead(
-            "ems.attendance_status", [], ["id", "name", "roll_call_selectable", "category"], { order: "sequence" }
+            "ems.attendance_status", [], ["id", "name", "roll_call_selectable", "category", "style_key", "color"], { order: "sequence" }
         );
-        this.statuses = records.map(({ id, name, roll_call_selectable, category }) => ({
+        this.statuses = records.map(({ id, name, roll_call_selectable, category, style_key, color }) => ({
             key: id,
+            styleKey: style_key || "custom",
+            color,
             category,
             title: name,
             // Not selectable: still shown (and highlighted when a line has it), never clickable.

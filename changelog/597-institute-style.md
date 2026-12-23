@@ -15,3 +15,7 @@
 ## Form tabs and notices:
 
 - With the custom style sheet on, the student and teacher form tabs share the same look, and the information, success, warning and error boxes keep their colour with an icon and a thicker left edge.
+
+## Roll call:
+
+- With the custom style sheet on, the roll call keeps each status's color whatever statuses the centre has (one added from the settings shows its own color), is easier to read, shows every button of a student in one row on a phone and moves "Delete session" out of the way.

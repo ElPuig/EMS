@@ -141,7 +141,7 @@
                             <span><t t-esc="strings.continuationBanner"/></span>
                             <button class="ems-av-continuation-close" t-on-click="dismissContinuationBanner">&#x2715;</button>
                         </div>
-                        <table class="ems-av-table">
+                        <table class="ems-av-table" t-attf-style="--ems-status-count: {{ statuses.length }}">
                             <thead>
                                 <tr class="ems-av-col-headers">
                                     <th class="ems-av-th-student"></th>
@@ -198,6 +198,8 @@
                                             <!-- The title also goes on the cell: some browsers don't show a disabled button's own. -->
                                             <td class="ems-av-td-status" t-att-title="s.selectable or canSwitch ? false : s.lockedTitle">
                                                 <button class="ems-av-status-btn"
+                                                        t-att-data-status="s.styleKey"
+                                                        t-attf-style="--ems-status-color: {{ s.color }}"
                                                         t-att-class="{
                                                             'ems-av-status-btn--active': line.status_id === s.key,
                                                             'ems-av-status-btn--locked': !s.selectable and !canSwitch,

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
-from odoo import _, models
+from odoo import _, api, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
 # What makes a file another file, or someone else's: its content and the record it belongs to.
@@ -39,3 +40,40 @@ class IrAttachment(models.Model):
         if kept := self.filtered(lambda attachment: attachment.id in kept.ids):
             raise UserError(_("These files are kept as evidence of an Erasmus+ record and cannot be changed, moved or "
                               "deleted (upload a new version instead): %s", ", ".join(kept.sudo().mapped('name'))))
+
+
+class EmsErasmusFilesMixin(models.AbstractModel):
+    """Issue #1071 - a record with files (many2many to ir.attachment): linking one gives it to everyone who
+    reads the record, so only somebody who can read the file links it. Odoo checks the record's own
+    rights, never the linked file's."""
+    _name = 'ems.erasmus.files.mixin'
+    _description = 'Erasmus+ record with files'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._ems_check_linked_files(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._ems_check_linked_files(vals)
+        return super().write(vals)
+
+    def _ems_check_linked_files(self, vals):
+        if self.env.su:
+            return
+        for name in vals:
+            field = self._fields.get(name)
+            if not field or field.type != 'many2many' or field.comodel_name != 'ir.attachment':
+                continue
+            linked = set()
+            for command in vals[name] or []:
+                if isinstance(command, int):
+                    linked.add(command)
+                elif command[0] == Command.LINK:
+                    linked.add(command[1])
+                elif command[0] == Command.SET:
+                    linked.update(command[2])
+            # What the record already holds is sent back as it is by some forms.
+            if linked := linked - set(self.sudo()[name].ids if len(self) == 1 else []):
+                self.env['ir.attachment'].browse(linked).check('read')

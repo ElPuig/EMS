@@ -415,8 +415,9 @@ class EmsErasmusCall(models.Model):
             else:
                 call.phase = 'resolution' if 'provisional' in kinds else 'scoring'
 
-    @api.depends('phase', 'choice_open', 'destination_ids', 'modality_ids.places', 'offer_ids.state',
-                 'application_ids.state', 'mobility_ids.state', 'mobility_ids.project_id')
+    @api.depends('phase', 'choice_open', 'destination_ids.places', 'destination_ids.level_ids', 'modality_ids.places',
+                 'offer_ids.state', 'application_ids.state', 'mobility_ids.state', 'mobility_ids.project_id',
+                 'mobility_ids.destination_id', 'mobility_ids.proposal_state')
     def _compute_card_group(self):
         """Finished once its path has no step left: with every place answered there may still be a free one
         to offer, a project to assign or the destination choice to open."""
@@ -1247,8 +1248,10 @@ class EmsErasmusCall(models.Model):
         self._ems_advance_choice()
 
     def _ems_advance_choice(self):
-        """Per modality: a modality with one destination assigns it to everyone directly (art.
-        15); otherwise the best-ranked student still choosing gets the turn, unless one is open.
+        """Per modality: a modality with one destination assigns it directly, by rank and while it has
+        places (art. 15); otherwise the best-ranked student still choosing gets the turn, unless one is
+        open. Nobody gets a turn with nothing to choose (issue #1071): they wait for a place, which the
+        call's path says (_ems_without_destination) and which goes on by itself once added.
         Who missed their turn waits until the others have chosen, and then chooses among what is
         left, with no turn nor deadline."""
         now = self._ems_now()
@@ -1258,11 +1261,15 @@ class EmsErasmusCall(models.Model):
                 waiting = choosing.filtered(lambda mobility: mobility.modality_id == modality).sorted('rank')
                 destinations = call.destination_ids.filtered(lambda destination: destination.modality_id == modality)
                 if len(destinations) == 1:
-                    for mobility in waiting.filtered(lambda mobility: destinations._ems_suits(mobility)):
-                        mobility._ems_assign(destinations)
+                    for mobility in waiting:
+                        # Asked one by one: each one assigned takes a place.
+                        if destinations._ems_suits(mobility):
+                            mobility._ems_assign(destinations)
                     continue
                 if not destinations or waiting.filtered('turn_deadline'):
                     continue
+                waiting = waiting.filtered(lambda mobility: any(
+                    destination._ems_suits(mobility) for destination in destinations))
                 in_order = waiting.filtered(lambda mobility: not mobility.turn_missed)
                 for mobility in in_order[:1]:
                     mobility.write(
@@ -1272,6 +1279,46 @@ class EmsErasmusCall(models.Model):
                     left = waiting.filtered(lambda mobility: not mobility.free_choice)
                     left.write({'free_choice': True})
                     left._ems_send('ems.email_template_erasmus_choice_turn')
+
+    def _ems_without_destination(self):
+        """Issue #1071: the mobilities still choosing that the free places cannot take, the last of the
+        ranking. Each one takes a place of the destination that suits the fewest levels, so the ones open
+        to every level are left for who has no other."""
+        self.ensure_one()
+        choosing = self.sudo().mobility_ids._ems_choosing().sorted('rank')
+        free = {destination: destination.free_places for destination in self.sudo().destination_ids}
+        left = choosing.browse()
+        for mobility in choosing:
+            suitable = [destination for destination in free if free[destination] > 0
+                        and destination._ems_suits(mobility)]
+            if suitable:
+                free[min(suitable, key=lambda destination: len(destination.level_ids) or float('inf'))] -= 1
+            else:
+                left |= mobility
+        return left
+
+    def _ems_destinations_step(self, has_definitive):
+        """The step of the destination choice, which is done once it is open and every student has a place
+        to choose or their destination (issue #1071)."""
+        without = len(self._ems_without_destination()) if has_definitive and self.destination_ids else 0
+        if not self.destination_ids:
+            text = _("Add the destinations, then open the destination choice.")
+        elif not self.choice_open:
+            text = _("Open the destination choice: the selected who accepted choose their destination on the portal, by "
+                     "turns.")
+        else:
+            text = ''
+        if without:
+            text = ' '.join(filter(None, (text, _(
+                "The destinations are %(count)s places short: add places or a destination in Configuration, Destinations, "
+                "or agree one with the student in their mobility.", count=without) if without > 1 else _(
+                "The destinations are 1 place short: add a place or a destination in Configuration, Destinations, or "
+                "agree one with the student in their mobility."))))
+        return {'done': self.choice_open and not without, 'text': text or _("The students choose their destination."),
+                'count': without or None, 'count_text': (_("1 without a place") if without == 1
+                                                         else _("%s without a place", without)) if without else None,
+                'action': self.destination_ids and (
+                    'action_view_mobilities' if self.choice_open else 'action_open_destination_choice')}
 
     def _ems_candidate_partners(self):
         """Who applied to this call (submitted at least once): they never rate in it."""
@@ -1627,10 +1674,7 @@ class EmsErasmusCall(models.Model):
                 _("Assign each accepted place the project that pays it, in its mobility."),
                 count=accepted - self.places_without_project, total=accepted, action='action_view_mobilities')
         else:
-            add('destinations', 'places', _("Destination choice"), self.choice_open,
-                _("Open the destination choice: the selected who accepted choose their destination on the portal, by "
-                  "turns.") if self.destination_ids else _("Add the destinations, then open the destination choice."),
-                action=self.destination_ids and 'action_open_destination_choice')
+            add('destinations', 'places', _("Destination choice"), **self._ems_destinations_step(has_definitive))
         return steps
 
     def action_admit_ready(self):

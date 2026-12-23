@@ -74,6 +74,22 @@ class EmsErasmusDestination(models.Model):
             taken = destination.mobility_ids.filtered(lambda mobility: mobility.state != 'cancelled')
             destination.free_places = destination.places - len(taken)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        destinations = super().create(vals_list)
+        destinations._ems_places_changed()
+        return destinations
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {'places', 'level_ids', 'modality_id'} & set(vals):
+            self._ems_places_changed()
+        return result
+
+    def _ems_places_changed(self):
+        """Issue #1071: places added once the choice is open go to who was left without any."""
+        self.call_id.filtered('choice_open')._ems_advance_choice()
+
     @api.constrains('modality_id', 'call_id')
     def _check_modality(self):
         for destination in self:

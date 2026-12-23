@@ -72708,3 +72708,45 @@ msgstr "Torna a Erasmus+"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
 msgid "Apply now"
 msgstr "Fes la sol·licitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "The destinations are %(count)s places short: add places or a destination in Configuration, Destinations, or agree one with the student in their mobility."
+msgstr "Falten %(count)s places a les destinacions: afegeix places o una destinació a Configuració, Destinacions, o acorda'n una amb l'alumne a la seva mobilitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "The destinations are 1 place short: add a place or a destination in Configuration, Destinations, or agree one with the student in their mobility."
+msgstr "Falta 1 plaça a les destinacions: afegeix una plaça o una destinació a Configuració, Destinacions, o acorda'n una amb l'alumne a la seva mobilitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "The students choose their destination."
+msgstr "L'alumnat tria la seva destinació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "1 without a place"
+msgstr "1 sense plaça"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "%s without a place"
+msgstr "%s sense plaça"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Only the Erasmus team changes this of a document."
+msgstr "Només l'equip Erasmus canvia això d'un document."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/staff_wizards.py:0
+msgid "Upload the files in this form."
+msgstr "Puja els fitxers en aquest formulari."

@@ -43,16 +43,27 @@ def check_applicant_action(records):
         raise AccessError(_("Only the applicant does this, from their own Erasmus+ page."))
 
 
+def _declared_default(model, name):
+    """The default of the field `name` as the model declares it, as `create()` would write it."""
+    field = model._fields[name]
+    if not field.default:
+        return False
+    return field.convert_to_write(field.convert_to_cache(field.default(model), model, validate=False), model)
+
+
 def check_workflow_create(model, vals_list, extra=('state',)):
     """A new record starts as the workflow starts it: a workflow field is only accepted with its
-    default value (a form sends the status bar's initial state)."""
+    default value (a form sends the status bar's initial state). The one the model declares: a
+    `default_` in the context, which the client chooses, or a default the user saved is one more value
+    sent (issue #1071)."""
     if model.env.su:
         return
     names = workflow_fields(model, extra)
+    filled_in = model.default_get(list(names))
+    declared = {name: _declared_default(model, name) for name in names}
     for vals in vals_list:
-        given = names & set(vals)
-        defaults = model.default_get(list(given)) if given else {}
-        if wrong := {name for name in given if (vals[name] or False) != (defaults.get(name) or False)}:
+        given = {**filled_in, **{name: vals[name] for name in names & set(vals)}}
+        if wrong := {name for name, value in given.items() if (value or False) != (declared[name] or False)}:
             _refuse(model, wrong)
 
 

@@ -107,7 +107,7 @@ class EmsErasmusInvoice(models.Model):
     Secretary to pay it; reviewing is never paying."""
     _name = 'ems.erasmus.invoice'
     _description = 'Erasmus+ service paid by the centre'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin']
     _order = 'date desc, id desc'
 
     name = fields.Char(string="Invoice number", required=True)
@@ -278,7 +278,7 @@ class EmsErasmusPayment(models.Model):
     mobility for its participants' pocket money (issue #764); the Secretary marks it paid."""
     _name = 'ems.erasmus.payment'
     _description = 'Erasmus+ grant payment'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin']
     _order = 'state desc, request_date, id'
 
     mobility_id = fields.Many2one(string="Mobility", comodel_name='ems.erasmus.mobility', ondelete='restrict',

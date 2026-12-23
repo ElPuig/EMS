@@ -1193,8 +1193,8 @@ A teacher applies once a year, so each screen shows one thing to do, in view, an
 - **Workflow fields only change through the actions.** A field declared `readonly=True` (stored, not
   computed nor related) plus `state` is written only by EMS's own actions, which check who may act
   and then write it as superuser: `check_workflow_write()` in `write()` and `check_workflow_create()`
-  in `create()` (a new record may only carry the field's default, which a form sends for its status
-  bar) refuse any other write with `AccessError`. Applied to the call, application, resolution,
+  in `create()` (a new record may only carry the default the model declares, which a form sends for its
+  status bar; a `default_` in the context or a default the user saved, `ir.default`, counts as one more value sent) refuse any other write with `AccessError`. Applied to the call, application, resolution,
   claim, interview and plan rating, mobility (its state, destination, decision on a proposal and the
   commitment letter's signatures), group mobility and participant; the payment and the invoice keep
   `_check_transfer_fields()`. `readonly=True` alone only hid the field in the views: an RPC `write`
@@ -1203,6 +1203,13 @@ A teacher applies once a year, so each screen shows one thing to do, in view, an
   `call_kw` (`odoo/service/model.py` passes the context through as is). Only `env.su` passes, so
   every internal write that needs it goes through `sudo()` after its own check (e.g.
   `EmsErasmusCall._ems_check_manager()`, `EmsErasmusClaim._ems_check_manager()`).
+- **A file is only linked by who can read it** (`ems.erasmus.files.mixin`, `models/erasmus/attachment.py`):
+  linking an `ir.attachment` to a record gives it to everyone who reads the record, and Odoo checks the
+  record's rights, never the file's. Every Erasmus+ model with a many2many to `ir.attachment` inherits it. A
+  staff form (`wizard_files()`) goes further: it deletes what it takes, so it only takes the files its user uploaded in it.
+- **A document keeps its owner**: `DOCUMENT_FIXED_FIELDS` (application, mobility, group mobility,
+  participant, call document and what comes from it) are never written by hand, and a group mobility's
+  teachers only write `DOCUMENT_REVIEW_FIELDS` (files, review and comment).
 - **Evidence is never deleted** (`check_kept()`, also as superuser, except while uninstalling): a
   document line with a file or valid; an application, mobility, participant or group mobility that
   holds one, a signature, an earlier version of the letter, a self-assessment, a payment, an
@@ -2105,12 +2112,17 @@ flowchart LR
 
 `call.action_open_destination_choice()` (after the definitive resolution, with destinations) sets
 `choice_open` and runs `_ems_advance_choice()`, which runs again after every choice, proposal,
-rejection and cancellation. Per modality:
+rejection and cancellation, and when a destination is added or its places, levels or modality change
+(`EmsErasmusDestination._ems_places_changed()`). Per modality:
 
-- **One destination:** every mobility still choosing that it suits is assigned directly.
+- **One destination:** the mobilities still choosing that it suits are assigned directly, by rank and
+  while it has places.
 - **Several:** if no turn is open, the best-ranked mobility still choosing (`_ems_choosing`: not
-  waiting for an own proposal) gets `turn_deadline` = now + `choice_turn_hours` and the email
+  waiting for an own proposal) that some free destination suits gets `turn_deadline` = now + `choice_turn_hours` and the email
   `email_template_erasmus_choice_turn`. One turn at a time.
+- **Fewer places than students:** `_ems_without_destination()` returns who the free places cannot take (by
+  rank, each one in the destination that suits the fewest levels). They get no turn; the `destinations`
+  step of the call's path says how many before opening the choice, and is only done once it is empty.
 - On the portal they choose among `_ems_choices()` (free and suitable for their `level_id`, the
   level when the place was accepted). If none suits them, they talk to the Erasmus team (art. 15),
   which agrees an alternative (their own find, or a destination through an intermediary

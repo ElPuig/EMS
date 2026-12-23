@@ -21,7 +21,7 @@ class EmsErasmusClaim(models.Model):
     an email when it is received and another one with the answer."""
     _name = 'ems.erasmus.claim'
     _description = 'Erasmus+ claim'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin']
     _order = 'received_date desc, id desc'
 
     application_id = fields.Many2one(string="Application", comodel_name='ems.erasmus.application', required=True,

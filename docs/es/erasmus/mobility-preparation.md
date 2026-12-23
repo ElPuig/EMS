@@ -26,18 +26,23 @@ En la convocatoria, dentro del bloque plegado **Configuración**, revisad estas 
 - **Autoevaluación semanal:** las preguntas que los participantes responden en el portal cada semana de la estancia (qué han hecho, qué han aprendido, una valoración de la semana del 1 al 5, qué les ha costado más). Una convocatoria de alumnado nueva ya tiene cuatro; podéis cambiarlas, añadir o quitar (cada una es un texto o una valoración del 1 al 5). Dejadla vacía si no queréis autoevaluación (una convocatoria de personal no tiene por defecto).
 - **Lista de pasos:** los pasos que no son un documento (sesiones de preparación, difusión). La EU Survey no es un paso: cada movilidad tiene su propio estado de **EU Survey** (ved el punto 6). Podéis limitar un paso a algunas modalidades o a un proyecto, y poner su **Carácter** en *Solo movilidades cortas combinadas*: entonces solo cuenta en una estancia KA131-HED de 30 días o menos. La movilidad lo muestra como **Movilidad corta combinada** cuando ya tiene fechas. Un paso *Opcional* aparece en la lista (en el portal, con «(opcional)») pero nunca frena la movilidad: una convocatoria de personal trae *Compartirlo en una reunión de departamento o de ciclos* como opcional, porque las bases lo dejan al criterio de cada persona (art. 15).
 
-**Solo en la convocatoria de alumnado**, en la pestaña **Destinos**: añadid cada destino con su **modalidad**, un nombre, el país, la ciudad, las **plazas**, los **niveles** para los que es adecuado (en blanco: todos los niveles de la modalidad), las fechas si ya se saben y notas para el alumnado. La pestaña aparece cuando se ha publicado la resolución definitiva: añadidlos antes de abrir la elección de destino. La oferta de plaza (en el portal y en su correo) muestra los destinos de la modalidad con sus plazas, para que cada alumno sepa qué le puede tocar antes de aceptar. Las plazas de los destinos de una modalidad deben sumar las plazas de la modalidad: EMS no lo comprueba.
+**Solo en la convocatoria de alumnado**, en la pestaña **Destinos**: añadid cada destino con su **modalidad**, un nombre, el país, la ciudad, las **plazas**, los **niveles** para los que es adecuado (en blanco: todos los niveles de la modalidad), las fechas si ya se saben y notas para el alumnado. La pestaña aparece cuando se ha publicado la resolución definitiva: añadidlos antes de abrir la elección de destino. La oferta de plaza (en el portal y en su correo) muestra los destinos de la modalidad con sus plazas, para que cada alumno sepa qué le puede tocar antes de aceptar. Tiene que haber plaza para todas las personas que han aceptado: si faltan, el camino de la convocatoria dice cuántas.
 
 ## 2. La elección de destino (alumnado)
 
 Cuando se ha publicado la resolución definitiva y los destinos están listos, haced clic en **Acciones > Abrir la elección de destino** en la convocatoria.
 
-- Una modalidad con **un solo destino**: se asigna directamente a todo el alumnado que ha aceptado la plaza.
+- Una modalidad con **un solo destino**: se asigna directamente al alumnado que ha aceptado la plaza, por orden de puntuación y hasta donde llegan las plazas.
 - Una modalidad con **varios destinos**: el alumnado elige en el portal **por turnos, por orden de puntuación**. Cuando le llega el turno recibe un correo y tiene las **Horas por turno de elección** (72 por defecto) para elegir entre los destinos con plazas libres adecuados a su nivel. Cuando elige, el turno pasa a la persona siguiente.
 - Quien no responde dentro de su turno **pierde el turno, no la plaza**: el turno pasa a la persona siguiente, y elige entre los destinos que quedan cuando todas las demás han elegido (entonces recibe otro correo).
 - Quien ve que ningún destino le va bien, o que no está disponible para sus fechas, tiene que hablarlo con el equipo Erasmus para buscar una alternativa: un destino que encuentre por su cuenta, o uno a través de una entidad intermediaria con la que trabaja el centro. Cuando se haya acordado, haced clic en **Acciones > Fijar el destino acordado** en su movilidad: una ventana os pide el país (obligatorio), la ciudad, la entidad de acogida y las fechas que tengáis, y al confirmar el alumno recibe un correo. Solo para el alumnado: el personal propone su actividad y la dirección la valida.
 
 Un alumno que acepta una plaza más tarde entra en la cola según su posición.
+
+**Si faltan plazas en los destinos**, el paso **Elección de destino** lo dice antes de abrirla (*Faltan 4 plazas en los destinos*) y queda pendiente hasta que todas las personas tienen sitio. Quien no cabe no recibe ningún turno. Podéis:
+
+- añadir plazas u otro destino en **Configuración**, pestaña **Destinos**: al guardar, la elección sigue sola con quien faltaba, que recibe el correo;
+- o fijar un destino acordado en su movilidad.
 
 ## 3. Destinos propios (alumnado)
 

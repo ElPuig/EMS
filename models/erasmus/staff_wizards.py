@@ -6,7 +6,7 @@ user's own (`_ems_staff_check`)."""
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
 from .application import ANSWER_FIELDS, CENTRE_PROJECTS_HELP, FIRST_MOBILITY_HELP
@@ -15,10 +15,15 @@ from .mobility import PROPOSAL_FIELDS, STAFF_ACTIVITIES
 REOPEN = {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
 
-def wizard_files(attachments):
-    """The files uploaded in a wizard, as [(name, bytes)], and the temporary attachments removed."""
+def wizard_files(wizard):
+    """The files uploaded in a wizard, as [(name, bytes)], and the temporary attachments removed. Only
+    those: a call can send the id of any file its user reads, which would be deleted (issue #1071)."""
+    attachments = wizard.attachment_ids.sudo()
+    if attachments.filtered(lambda attachment: attachment.create_uid != wizard.env.user or (
+            attachment.res_id and attachment.res_model != wizard._name)):
+        raise AccessError(wizard.env._("Upload the files in this form."))
     files = [(attachment.name, attachment.raw) for attachment in attachments]
-    attachments.sudo().unlink()
+    attachments.unlink()
     return files
 
 
@@ -163,7 +168,7 @@ class EmsErasmusStaffDocumentWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         line = self.line_id._ems_staff_check()
-        files = wizard_files(self.attachment_ids)
+        files = wizard_files(self)
         if not files and not self.link:
             raise UserError(_("Add a file first."))
         document_id = line.call_document_id.id
@@ -187,7 +192,7 @@ class EmsErasmusStaffClaimWizard(models.TransientModel):
 
     def action_confirm(self):
         self.ensure_one()
-        self.application_id._ems_staff_check()._ems_portal_claim(self.description, wizard_files(self.attachment_ids))
+        self.application_id._ems_staff_check()._ems_portal_claim(self.description, wizard_files(self))
         return self.application_id._ems_staff_reload(_("Claim sent. You will receive a receipt by email."))
 
 
@@ -247,7 +252,7 @@ class EmsErasmusStaffProposalWizard(models.TransientModel):
         self.ensure_one()
         values = {name: self[name].id if name == 'proposal_country_id' else self[name] for name in PROPOSAL_FIELDS}
         self.mobility_id._ems_staff_check()._ems_portal_propose(
-            values, wizard_files(self.attachment_ids), declaration=self.leave_declaration)
+            values, wizard_files(self), declaration=self.leave_declaration)
         return self.env['ems.erasmus.application']._ems_staff_reload(
             _("Proposal sent. The Direction will validate it."))
 

@@ -26,6 +26,10 @@ FEWER_OPPORTUNITIES_SCORE = 10.0
 # Issue #982: levels only a student declares (the staff call scores from B2).
 STUDENT_ONLY_LEVELS = ('b1',)
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
+# Issue #1071: whose document it is and which one, never changed by hand.
+DOCUMENT_FIXED_FIELDS = ('application_id', 'mobility_id', 'group_mobility_id', 'group_participant_id',
+                         'call_document_id', 'confidential', 'stage', 'sequence', 'file_category')
+DOCUMENT_REVIEW_FIELDS = {'attachment_ids', 'prepared_attachment_ids', 'review_state', 'review_comment', 'signature_ids'}
 STAMPED_FIELDS = ('language_level', 'fewer_opportunities_check', 'first_mobility', 'last_staff_mobility',
                   'seniority', 'merits_checked', 'grade_average_certificate')
 # Application states whose data is frozen when the call closes.
@@ -1635,6 +1639,7 @@ class EmsErasmusApplicationDocument(models.Model):
     """The files an applicant uploaded for one document of the call, with the team's review.
     Every upload is kept: a new file never replaces the earlier ones."""
     _name = 'ems.erasmus.application.document'
+    _inherit = ['ems.erasmus.files.mixin']
     _description = 'Erasmus+ application document'
     _order = 'application_id, file_category, sequence, id'
 
@@ -1839,7 +1844,13 @@ class EmsErasmusApplicationDocument(models.Model):
     def write(self, vals):
         """A record keeps its history: a file is never removed from a valid document nor from a closed
         mobility (a new version is uploaded instead), and every change of review in a mobility is
-        written in its chatter, with who made it."""
+        written in its chatter, with who made it. It never changes owner nor what it is, and whoever is
+        not the Erasmus team (a group mobility's teachers) only changes DOCUMENT_REVIEW_FIELDS (issue
+        #1071)."""
+        check_workflow_write(self, vals, extra=DOCUMENT_FIXED_FIELDS)
+        if not self.env.su and set(vals) - DOCUMENT_REVIEW_FIELDS \
+                and not self.env['ems.erasmus.application']._ems_can_manage():
+            raise AccessError(_("Only the Erasmus team changes this of a document."))
         files = [name for name in ('attachment_ids', 'prepared_attachment_ids') if name in vals]
         kept = {(line, name): line[name] for line in self for name in files
                 if line.review_state == 'valid' or line._ems_record_closed()}

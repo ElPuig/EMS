@@ -77,7 +77,7 @@ class EmsErasmusDiffusion(models.Model):
     ("Students of CFGS"), never a name."""
     _name = 'ems.erasmus.diffusion'
     _description = 'Erasmus+ diffusion action'
-    _inherit = ['ems.attachment_link_mixin']
+    _inherit = ['ems.erasmus.files.mixin', 'ems.attachment_link_mixin']
     _order = 'date desc, id desc'
     _sql_constraints = [
         ('link_unique', 'unique(course_id, url_key)', "This link is already among the diffusion actions of the course."),

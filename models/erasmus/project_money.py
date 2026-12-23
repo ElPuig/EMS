@@ -64,7 +64,7 @@ class EmsErasmusPartnerPayment(models.Model):
     with the same wizard as the rest. It is no expense of the project: it only lowers the account."""
     _name = 'ems.erasmus.partner.payment'
     _description = 'Erasmus+ payment to a partner'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin']
     _order = 'date desc, id desc'
 
     share_id = fields.Many2one(string="Partner centre", comodel_name='ems.erasmus.partner.share', required=True,

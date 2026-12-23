@@ -26,18 +26,23 @@ On the call, inside the folded **Configuration** block, check these tabs:
 - **Weekly self-assessment:** the questions the participants answer on the portal every week of the stay (what they did, what they learned, a rating of the week from 1 to 5, what was hardest). A new students' call already has four; change them, add or remove any (each one is a text or a rating from 1 to 5). Leave it empty for no self-assessment (a staff call has none by default).
 - **Checklist:** the steps that are not a document (preparation sessions, dissemination). The EU Survey is not a step: each mobility has its own **EU Survey** status (see 6). You can limit a step to some modalities or to one project, and set its **Requirement** to *Short blended mobilities only*: it then only counts in a KA131-HED stay of 30 days or fewer. The mobility shows it as **Short blended mobility** once it has dates. An *Optional* step is listed (on the portal, with "(optional)") but never holds the mobility back: a staff call brings *Share it at a department or cycles meeting* as optional, since the call leaves it to each person's judgement (art. 15).
 
-**Students' call only**, on the **Destinations** tab: add each destination with its **modality**, a name, country, city, **places**, the **levels** it suits (empty: every level of the modality), the dates if they are known and notes for the students. The tab appears once the definitive resolution is published: add them before opening the destination choice. The place offer (on the portal and in its email) lists the modality's destinations with their places, so each student knows what they may get before accepting. The places of a modality's destinations should add up to the modality's places: EMS does not check it.
+**Students' call only**, on the **Destinations** tab: add each destination with its **modality**, a name, country, city, **places**, the **levels** it suits (empty: every level of the modality), the dates if they are known and notes for the students. The tab appears once the definitive resolution is published: add them before opening the destination choice. The place offer (on the portal and in its email) lists the modality's destinations with their places, so each student knows what they may get before accepting. There must be a place for everyone who accepted: if some are missing, the call's path says how many.
 
 ## 2. The destination choice (students)
 
 When the definitive resolution is published and the destinations are ready, click **Actions > Open destination choice** on the call.
 
-- A modality with **one destination**: every student who accepted a place is assigned to it directly.
+- A modality with **one destination**: the students who accepted a place are assigned to it directly, in rank order and as far as its places go.
 - A modality with **several destinations**: the students choose on the portal **by turns, in rank order**. When their turn comes they receive an email and have the **Hours per choice turn** (72 by default) to choose among the destinations with free places that suit their level. When they choose, the next one gets the turn.
 - Whoever does not answer in their turn **loses the turn, not the place**: the next one gets the turn, and they choose among the destinations left once everyone else has chosen (they receive another email then).
 - Whoever finds that no destination suits them, or is not available for their dates, must talk to the Erasmus team to find an alternative: a destination they find themselves, or one through an intermediary organisation the centre works with. When it is agreed, click **Actions > Set the agreed destination** on their mobility: a dialog asks for the country (required), the city, the host entity and the dates you have, and the student receives an email once you confirm. Students only: staff propose their activity and the Direction validates it.
 
 A student who accepts a place later joins the queue in their rank order.
+
+**When the destinations are short of places**, the **Destination choice** step says so before you open it (*The destinations are 4 places short*) and stays pending until everyone fits. Whoever does not fit gets no turn. You can:
+
+- add places or another destination under **Configuration**, **Destinations** tab: on saving, the choice goes on by itself with whoever was left, and they receive the email;
+- or set an agreed destination on their mobility.
 
 ## 3. Own destinations (students)
 

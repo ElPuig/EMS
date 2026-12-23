@@ -1196,7 +1196,7 @@ class TestPortalErasmusGroup(HttpCase, ErasmusGroupMobilityCase):
         own = self.mobility.participant_ids.filtered(lambda participant: participant.partner_id == self.students[1])
         other = self.mobility.participant_ids.filtered(lambda participant: participant.partner_id == self.students[0])
         line = other.document_ids.filtered(lambda line: line.handled_by == 'team_to_sign')[:1]
-        line.prepared_attachment_ids = self.env['ir.attachment'].create({'name': 'theirs.pdf', 'raw': PDF})
+        line.sudo().prepared_attachment_ids = self.env['ir.attachment'].create({'name': 'theirs.pdf', 'raw': PDF})
         response = self.url_open(f'/my/erasmus/group/{self.mobility.id}/file/{line.prepared_attachment_ids.id}')
         self.assertNotEqual(response.content, PDF)
         self.assertIn('/my/erasmus', response.url)

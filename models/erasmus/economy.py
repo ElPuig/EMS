@@ -828,7 +828,7 @@ class EmsErasmusProjectLine(models.AbstractModel):
     project's history."""
     _name = 'ems.erasmus.project.line'
     _description = 'Erasmus+ project economic line'
-    _inherit = ['ems.attachment_link_mixin']
+    _inherit = ['ems.erasmus.files.mixin', 'ems.attachment_link_mixin']
 
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True,
                                  ondelete='cascade', index=True)
@@ -928,7 +928,7 @@ class EmsErasmusExpense(models.Model):
     paid, its figures change only through the correction wizard, which keeps the reason."""
     _name = 'ems.erasmus.expense'
     _description = 'Erasmus+ project expense'
-    _inherit = ['ems.base', 'ems.attachment_link_mixin']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin', 'ems.attachment_link_mixin']
     _order = 'date desc, id desc'
 
     name = fields.Char(string="Reference", compute='_compute_name', store=True, index=True)

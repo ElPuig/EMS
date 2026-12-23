@@ -64,7 +64,7 @@ class EmsErasmusGroupMobility(models.Model):
     docs/en/developers/erasmus/group_mobility.md."""
     _name = 'ems.erasmus.group.mobility'
     _description = 'Erasmus+ group mobility'
-    _inherit = ['ems.base', 'ems.erasmus.eu.survey']
+    _inherit = ['ems.base', 'ems.erasmus.files.mixin', 'ems.erasmus.eu.survey']
     _order = 'stay_start desc, id desc'
 
     name = fields.Char(string="Name", required=True, tracking=True)
@@ -1722,6 +1722,7 @@ class EmsErasmusGroupLog(models.Model):
     """Issue #704 - the group's follow-up during the stay, written by its teachers: attendance,
     incidents (apart from the academic conduct warnings), changes, evidence and communications."""
     _name = 'ems.erasmus.group.log'
+    _inherit = ['ems.erasmus.files.mixin']
     _description = 'Erasmus+ group mobility follow-up'
     _order = 'date desc, id desc'
 

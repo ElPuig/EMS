@@ -391,6 +391,7 @@ from . import test_erasmus_history
 from . import test_erasmus_satisfaction
 from . import test_erasmus_call_announce
 from . import test_erasmus_speed
+from . import test_erasmus_audit_fixes
 from . import test_erasmus_staff_backend
 from . import test_erasmus_staff_screens
 from . import test_docs_screenshots_student_card

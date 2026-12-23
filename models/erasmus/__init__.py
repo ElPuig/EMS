@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+# attachment first: the mixin of the models with files (issue #1071).
+from . import attachment
 # commitment, the letter mobilities sign, and the EU Survey they answer, before them.
 from . import commitment, eu_survey
 # payee before the mobilities: both kinds of payee inherit it (issue #764).
@@ -23,7 +25,7 @@ from . import project_money
 from . import pocket_money
 # document_review after group_mobility: it extends the documents of both kinds of mobility.
 from . import document_review
-from . import attachment, binary
+from . import binary
 # electronic_signature after document_review: it signs the documents' signature lines through sign_oca.
 from . import electronic_signature
 from . import history, ir_actions_server, ir_http

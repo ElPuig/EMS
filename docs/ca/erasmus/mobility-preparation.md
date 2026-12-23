@@ -26,18 +26,23 @@ A la convocatòria, dins del bloc plegat **Configuració**, reviseu aquestes pes
 - **Autoavaluació setmanal:** les preguntes que els participants responen al portal cada setmana de l'estada (què han fet, què han après, una valoració de la setmana de l'1 al 5, què els ha costat més). Una convocatòria d'alumnat nova ja en té quatre; podeu canviar-les, afegir-ne o treure'n (cadascuna és un text o una valoració de l'1 al 5). Deixeu-la buida si no voleu autoavaluació (una convocatòria de personal no en té per defecte).
 - **Llista de passos:** els passos que no són un document (sessions de preparació, difusió). L'EU Survey no és un pas: cada mobilitat té el seu estat d'**EU Survey** (vegeu el punt 6). Podeu limitar un pas a algunes modalitats o a un projecte, i posar-ne el **Caràcter** a *Només mobilitats curtes combinades*: aleshores només compta en una estada KA131-HED de 30 dies o menys. La mobilitat ho mostra com a **Mobilitat curta combinada** quan ja té dates. Un pas *Opcional* surt a la llista (al portal, amb «(opcional)») però mai no atura la mobilitat: una convocatòria de personal porta *Compartir-ho en una reunió de departament o de cicles* com a opcional, perquè les bases ho deixen al criteri de cada persona (art. 15).
 
-**Només a la convocatòria d'alumnat**, a la pestanya **Destinacions**: afegiu cada destinació amb la seva **modalitat**, un nom, el país, la ciutat, les **places**, els **nivells** per als quals és adequada (en blanc: tots els nivells de la modalitat), les dates si ja se saben i notes per a l'alumnat. La pestanya surt quan s'ha publicat la resolució definitiva: afegiu-les abans d'obrir l'elecció de destinació. L'oferta de plaça (al portal i al seu correu) mostra les destinacions de la modalitat amb les seves places, perquè cada alumne sàpiga què li pot tocar abans d'acceptar. Les places de les destinacions d'una modalitat han de sumar les places de la modalitat: EMS no ho comprova.
+**Només a la convocatòria d'alumnat**, a la pestanya **Destinacions**: afegiu cada destinació amb la seva **modalitat**, un nom, el país, la ciutat, les **places**, els **nivells** per als quals és adequada (en blanc: tots els nivells de la modalitat), les dates si ja se saben i notes per a l'alumnat. La pestanya surt quan s'ha publicat la resolució definitiva: afegiu-les abans d'obrir l'elecció de destinació. L'oferta de plaça (al portal i al seu correu) mostra les destinacions de la modalitat amb les seves places, perquè cada alumne sàpiga què li pot tocar abans d'acceptar. Hi ha d'haver plaça per a tothom que ha acceptat: si en falten, el camí de la convocatòria diu quantes.
 
 ## 2. L'elecció de destinació (alumnat)
 
 Quan s'ha publicat la resolució definitiva i les destinacions estan a punt, feu clic a **Accions > Obre l'elecció de destinació** a la convocatòria.
 
-- Una modalitat amb **una sola destinació**: s'hi assigna directament tot l'alumnat que ha acceptat la plaça.
+- Una modalitat amb **una sola destinació**: s'hi assigna directament l'alumnat que ha acceptat la plaça, per ordre de puntuació i fins on arriben les places.
 - Una modalitat amb **diverses destinacions**: l'alumnat tria al portal **per torns, per ordre de puntuació**. Quan li arriba el torn rep un correu i té les **Hores per torn d'elecció** (72 per defecte) per triar entre les destinacions amb places lliures adequades al seu nivell. Quan tria, el torn passa a la persona següent.
 - Qui no respon dins del seu torn **perd el torn, no la plaça**: el torn passa a la persona següent, i tria entre les destinacions que queden quan totes les altres han triat (llavors rep un altre correu).
 - Qui veu que cap destinació no li va bé, o que no està disponible per a les seves dates, ho ha de parlar amb l'equip Erasmus per buscar una alternativa: una destinació que trobi pel seu compte, o una a través d'una entitat intermediària amb què treballa el centre. Quan s'hagi acordat, feu clic a **Accions > Fixa la destinació acordada** a la seva mobilitat: una finestra us demana el país (obligatori), la ciutat, l'entitat d'acollida i les dates que tingueu, i en confirmar l'alumne rep un correu. Només per a l'alumnat: el personal proposa la seva activitat i la direcció la valida.
 
 Un alumne que accepta una plaça més tard entra a la cua segons la seva posició.
+
+**Si falten places a les destinacions**, el pas **Elecció de destinació** ho diu abans d'obrir-la (*Falten 4 places a les destinacions*) i queda pendent fins que tothom té lloc. Qui no hi cap no rep cap torn. Podeu:
+
+- afegir places o una altra destinació a **Configuració**, pestanya **Destinacions**: en desar, l'elecció continua sola amb qui faltava, i rep el correu;
+- o fixar una destinació acordada a la seva mobilitat.
 
 ## 3. Destinacions pròpies (alumnat)
 

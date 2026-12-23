@@ -12,6 +12,9 @@
 ## Follow-up after applying:
 - The interview's day, time and room come first, with four topics to prepare. After sending, each page shows what comes now and folds the rest with its state in words; results, claim and place offer keep their rules under the new look.
 
+## The mobility page says what to do now:
+- Before leaving, during the stay and on return, the page shows the destination, the things the student has to do (one card each, with its deadline and button) and folds the rest with its state. The EU Survey and the weekly self-assessments are answered from there.
+
 ## Drive permission for links:
 - Where a document is handed in as a Drive link, the page shows the four steps to give the centre permission to see it and how Drive's sharing row has to end up.
 

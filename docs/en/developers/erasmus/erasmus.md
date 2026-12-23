@@ -2204,9 +2204,34 @@ mobility left, as the transition would have (`res.partner._ems_retire_graduate`,
 `POST /my/erasmus/call/<id>/mobility/<step>` acts on the logged-in user's own mobility of that
 call: `choose` (`destination_id`), `propose` (the `proposal_*` fields and
 `proposal_files`), `upload` (`document_<call document id>`) and `renounce` (`reason`). The call page
-shows the *Your mobility* card (`ems.portal_erasmus_mobility`).
+shows the mobility (`ems.portal_erasmus_mobility`).
 `GET /my/erasmus/call/<id>/mobility/file/<attachment id>` downloads a file to sign of their own
 mobility (`prepared_attachment_ids`).
+
+#### What the page asks for (issue #1066)
+
+`models/erasmus/mobility_portal.py` builds one list, so the hero and what is open below it always
+speak of the same thing. Whose turn it is comes from EMS's own states (the commitment pending, the
+document's `todo_state`, the electronic signature, the open self-assessment weeks, the EU Survey,
+the satisfaction survey).
+
+- `_ems_portal_phase()`: `before`, `stay` or `after` while preparing, by the stay's dates.
+- `_ems_portal_tasks()`: what the participant has to do, first thing first. Before leaving the
+  commitment letter and the documents; during the stay the weekly self-assessment comes first;
+  after it the EU Survey.
+- `_ems_portal_next()` (the progress's sentence and `data-ems-task`) and `_ems_portal_hero()` (city,
+  dates and title) read that list.
+
+```mermaid
+flowchart TD
+    T[_ems_portal_tasks] --> H[Hero: city, dates or the first task]
+    T --> B[Over to you: cards]
+    T --> W[Self-assessment weeks, before the cards when they are first]
+    T --> F[Folded lines: team, your documents, return, inclusion, destination and results]
+```
+
+Documents are folded by who acts on them, and confidential optional ones (inclusion) show only to a
+participant who has them. After the return the whole record is one line, *My record*.
 
 ### Access (phase 5)
 

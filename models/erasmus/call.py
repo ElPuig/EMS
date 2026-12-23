@@ -1742,19 +1742,21 @@ class EmsErasmusCall(models.Model):
             return self.env['ems.erasmus.call.modality']
         return self.modality_ids.filtered(lambda modality: level in modality.level_ids)[:1]
 
-    def _ems_course_strike_count(self, partner):
-        """How many conduct warnings (ems.strike) `partner` has during the call's course."""
+    def _ems_course_strike_counts(self, partners):
+        """{partner: how many conduct warnings (ems.strike) they have during the call's course}."""
         self.ensure_one()
-        return self._ems_partner_course_strike_count(partner, self.course_id)
+        return self._ems_partner_course_strike_counts(partners, self.course_id)
 
     @api.model
-    def _ems_partner_course_strike_count(self, partner, course):
-        """How many conduct warnings `partner` has during `course` (empty: the current one). Issue
-        #701: group mobilities apply the same rule."""
+    def _ems_partner_course_strike_counts(self, partners, course):
+        """{partner: how many conduct warnings they have during `course` (empty: the current one)}, in
+        one query; who has none is not in it. Issue #701: group mobilities apply the same rule."""
         start = self._ems_course_start(course)
-        if not start or partner.contact_type != 'student':
-            return 0
-        return self.env['ems.strike'].sudo().search_count([('student_id', '=', partner.id), ('date', '>=', start)])
+        students = partners.filtered(lambda partner: partner.contact_type == 'student')
+        if not start or not students:
+            return {}
+        return dict(self.env['ems.strike'].sudo()._read_group(
+            [('student_id', 'in', students.ids), ('date', '>=', start)], ['student_id'], ['__count']))
 
     @api.model
     def _ems_course_start(self, course):

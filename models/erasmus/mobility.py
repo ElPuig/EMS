@@ -415,6 +415,10 @@ class EmsErasmusMobility(models.Model):
     @api.depends('application_id.document_ids.file_state', 'document_ids.file_state')
     def _compute_record(self):
         today = self.env['ems.datetime_utils'].get_local_today()
+        # Every mobility's documents read and computed together, not one mobility at a time.
+        every_line = self.application_id.document_ids | self.document_ids
+        for name in ('stage', 'is_required', 'file_state', 'deadline'):
+            every_line.mapped(name)
         for mobility in self:
             lines = mobility._ems_record_lines()
             required = lines.filtered('is_required')

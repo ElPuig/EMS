@@ -1187,7 +1187,7 @@ class EmsErasmusGroupRegistration(models.Model):
             by_hand = mobility.grade_source == 'manual'
             grades = [] if by_hand else Application._ems_partner_grade_values(partner, course.name)
             average, hours = Application._ems_grade_average(grades)
-            strikes = self.env['ems.erasmus.call']._ems_partner_course_strike_count(partner, course)
+            strikes = self.env['ems.erasmus.call']._ems_partner_course_strike_counts(partner, course).get(partner, 0)
             exclusion = False if mobility._ems_is_eligible(partner) else 'group'
             registration._ems_write({
                 'frozen_date': fields.Datetime.now(), 'frozen_group_id': partner.main_group_id.id,

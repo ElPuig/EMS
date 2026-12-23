@@ -377,9 +377,11 @@ class EmsErasmusApplication(models.Model):
             application.can_manage = can_manage
 
     def _compute_conduct(self):
+        students = self.filtered(lambda application: application.audience == 'student')
+        counts = {call: call._ems_course_strike_counts(applications.partner_id)
+                  for call, applications in students.grouped('call_id').items()}
         for application in self:
-            count = application.call_id._ems_course_strike_count(application.partner_id) \
-                if application.audience == 'student' else 0
+            count = counts.get(application.call_id, {}).get(application.partner_id, 0)
             application.course_strike_count = count
             application.conduct_review = application.call_id._ems_conduct_blocked_count(count)
 

@@ -186,7 +186,7 @@
             </p>
             <p t-if="not call.is_accepting" class="o_ems_ep_muted mb-2">This call is not accepting applications.</p>
             <div t-if="call.is_accepting or call.rules_document" class="o_ems_ep_actions">
-                <a t-if="call.is_accepting" t-attf-href="/my/erasmus/call/#{call.id}" class="btn btn-primary o_ems_erasmus_apply">Apply</a>
+                <a t-if="call.is_accepting" t-attf-href="/my/erasmus/call/#{call.id}" class="btn btn-primary o_ems_erasmus_apply">Apply now</a>
                 <a t-if="call.rules_document" t-attf-href="/my/erasmus/call/#{call.id}/rules" target="_blank">Read the call</a>
             </div>
         </div>

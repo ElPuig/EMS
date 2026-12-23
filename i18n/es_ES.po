@@ -55040,7 +55040,6 @@ msgstr "Qué hay que hacer"
 #: model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard_student__to_apply
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__selected
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
 msgid "Apply"
 msgstr "Aplica"
 
@@ -72742,3 +72741,8 @@ msgstr "Mostrar los detalles"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_page
 msgid "Back to Erasmus+"
 msgstr "Volver a Erasmus+"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
+msgid "Apply now"
+msgstr "Hacer la solicitud"

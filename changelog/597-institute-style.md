@@ -11,3 +11,7 @@
 ## Teacher cards:
 
 - With the custom style sheet on, teacher cards show a fixed-size photo, the tutorship highlighted and only the first role, with a button to unfold the rest.
+
+## Form tabs and notices:
+
+- With the custom style sheet on, the student and teacher form tabs share the same look, and the information, success, warning and error boxes keep their colour with an icon and a thicker left edge.

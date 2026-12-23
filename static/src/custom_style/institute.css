@@ -1238,3 +1238,24 @@ body .o-dropdown--menu > .dropdown-header.dropdown-menu_group:first-child { padd
 /* Current place (classes set by navbar_current.js). The Erasmus+ bar has its own. */
 body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar .o_menu_sections .o_ems_section_active { background: #5C0000 !important; box-shadow: inset 0 -5px 0 #EF902A; text-shadow: 0 0 .6px currentColor; }
 body .o-dropdown--menu > a[data-menu-xmlid].o_ems_current { background: #F6E3E8 !important; box-shadow: inset 4px 0 0 #970A2C; font-weight: 600; color: #5C0000 !important; }
+
+
+/* ===== EMS · PESTAÑAS DE LAS FICHAS DE ALUMNADO Y PROFESORADO ===== */
+body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_headers .nav-link:not(.active), body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link:not(.active) { color: #4A4A48 !important; }
+body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_headers .nav-link.active, body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link.active { border-bottom-width: 3px !important; }
+body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_content .o_horizontal_separator, body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_content .o_horizontal_separator { font-size: 13px !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .6px; color: #970A2C !important; border-bottom: 1px solid #E3DDDE !important; }
+body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_content .o_form_label, body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_content .o_form_label { font-size: 13px !important; font-weight: 400 !important; color: #5F5A5C !important; }
+body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_content .o_form_uri, body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_content .o_form_uri, body.o_web_client .o_action_manager .o_studentpopup_expand_button_view .o_notebook_content .o_field_widget a:not(.btn), body.o_web_client .o_action_manager .o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_content .o_field_widget a:not(.btn) { color: #970A2C !important; }
+body.o_web_client .o_studentpopup_expand_button_view [name="tutor_id"], body.o_web_client .o_studentpopup_expand_button_view [name="tutor_id"] * { color: #970A2C !important; }
+
+
+/* ===== EMS · AVISOS ===== */
+/* El color sigue diciendo el tipo; el icono no se añade si el aviso ya trae uno */
+body.o_web_client .o_action_manager .alert-info, body.o_web_client .modal .alert-info { background: #EAF2FB !important; border: 1px solid #B9D3EE !important; border-left: 5px solid #2B6CB0 !important; border-radius: 6px !important; color: #2F2F2F !important; }
+body.o_web_client .o_action_manager .alert-info:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-info:not(:has(> .fa, > :first-child > .fa))::before { content: "\f05a"; font-family: FontAwesome; float: left; margin-right: 10px; color: #2B6CB0; }
+body.o_web_client .o_action_manager .alert-success, body.o_web_client .modal .alert-success { background: #EBF5EC !important; border: 1px solid #BBDDBD !important; border-left: 5px solid #2E7D32 !important; border-radius: 6px !important; color: #2F2F2F !important; }
+body.o_web_client .o_action_manager .alert-success:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-success:not(:has(> .fa, > :first-child > .fa))::before { content: "\f058"; font-family: FontAwesome; float: left; margin-right: 10px; color: #2E7D32; }
+body.o_web_client .o_action_manager .alert-warning, body.o_web_client .modal .alert-warning { background: #FFF4D6 !important; border: 1px solid #F0D48A !important; border-left: 5px solid #B26A00 !important; border-radius: 6px !important; color: #2F2F2F !important; }
+body.o_web_client .o_action_manager .alert-warning:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-warning:not(:has(> .fa, > :first-child > .fa))::before { content: "\f071"; font-family: FontAwesome; float: left; margin-right: 10px; color: #B26A00; }
+body.o_web_client .o_action_manager .alert-danger, body.o_web_client .modal .alert-danger { background: #FDECEA !important; border: 1px solid #F2B8B5 !important; border-left: 5px solid #C62828 !important; border-radius: 6px !important; color: #2F2F2F !important; }
+body.o_web_client .o_action_manager .alert-danger:not(:has(> .fa, > :first-child > .fa))::before, body.o_web_client .modal .alert-danger:not(:has(> .fa, > :first-child > .fa))::before { content: "\f057"; font-family: FontAwesome; float: left; margin-right: 10px; color: #C62828; }

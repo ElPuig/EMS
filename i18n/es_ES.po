@@ -4279,7 +4279,6 @@ msgstr "Documentos"
 
 #. module: ems
 #. odoo-python
-#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__done
 #: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_direction_state__done
@@ -4302,9 +4301,8 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "Done"
 msgstr "Hecho"
 
@@ -21329,10 +21327,8 @@ msgstr "No se ha podido leer la tarjeta, inténtelo de nuevo"
 
 #. module: ems
 #. odoo-python
-#. odoo-javascript
 #: code:addons/ems/models/meetings/presence.py:0
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "Not started yet"
 msgstr "Aún no ha empezado"
 
@@ -27821,7 +27817,6 @@ msgstr "Actas y registros"
 
 #. module: ems
 #. odoo-python
-#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__previous_approved__na
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__check_state__not_applicable
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__file_state__not_applicable
@@ -27833,8 +27828,6 @@ msgstr "Actas y registros"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__skip
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__skip
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "Not applicable"
 msgstr "No aplicable"
 
@@ -30705,7 +30698,6 @@ msgstr "Has solicitado la corrección del fichaje. Tu jefe de estudios tiene que
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__status_path
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__status_path
 msgid "Status steps"
 msgstr "Pasos del estado"
 
@@ -44725,12 +44717,6 @@ msgstr "Mi movilidad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__staff_support_needs
 msgid "My support needs"
 msgstr "Mis necesidades de apoyo"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__staff_next_level
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__staff_next_level
-msgid "Next step colour"
-msgstr "Color del siguiente paso"
 
 #. module: ems
 #. odoo-python
@@ -63007,11 +62993,8 @@ msgstr "Tarde: te toca a ti"
 
 #. module: ems
 #. odoo-python
-#. odoo-javascript
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "Waiting for somebody else"
 msgstr "Esperando a otra persona"
 
@@ -64281,12 +64264,9 @@ msgid "Waiting"
 msgstr "En espera"
 
 #. module: ems
-#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
 msgid "Your turn"
 msgstr "Te toca"
 
@@ -69074,10 +69054,8 @@ msgid "It was due on %s"
 msgstr "Vencía el %s"
 
 #. module: ems
-#. odoo-javascript
 #. odoo-python
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "Late: your turn"
 msgstr "Tarde: te toca"
 
@@ -69788,10 +69766,8 @@ msgid "%(call)s · %(mobilities)s"
 msgstr "%(call)s · %(mobilities)s"
 
 #. module: ems
-#. odoo-javascript
 #. odoo-python
-#: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
-#: code:addons/ems/models/erasmus/call.py:0
+#: code:addons/ems/models/erasmus/steps.py:0
 msgid "Step %(step)s of %(total)s"
 msgstr "Paso %(step)s de %(total)s"
 

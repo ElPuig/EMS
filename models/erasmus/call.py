@@ -308,23 +308,15 @@ class EmsErasmusCall(models.Model):
         """The bar of a card, as "Inici" draws it: the blocks, the current one by whose turn it is, its
         name and its number. A line of an earlier course has none."""
         self.card_path_html = False
-        words = {'past': _("Done"), 'mine': _("Your turn"), 'late': _("Late: your turn"),
-                 'waiting': _("Waiting for somebody else"), 'next': _("Not started yet"), 'skip': _("Not applicable")}
         for call, (steps, current) in self.filtered(lambda call: not call.card_past)._ems_current_steps().items():
-            blocks = call._ems_block_states(steps, next((step for step in steps if step.get('process')), current))
-            turn = call._ems_step_turn(current)[0]
-            position = next((index for index, block in enumerate(blocks) if block[2] == 'now'), None)
+            bar = call._ems_path_bar(steps, current)
             segments = Markup('').join(Markup(
-                "<li class='o_ems_ep_block_{state}' data-block='{key}' title='{title}'>"
-                "<span class='visually-hidden'>{title}</span></li>").format(
-                    state=turn if state == 'now' else state, key=key,
-                    title=f"{label}: {words[turn if state == 'now' else state]}") for key, label, state in blocks)
+                "<li class='o_ems_ep_block_{state}' data-block='{key}' title='{label}: {words}'>"
+                "<span class='visually-hidden'>{label}: {words}</span></li>").format(**block) for block in bar['blocks'])
             call.card_path_html = Markup(
                 "<ol class='o_ems_ep_segments'>{segments}</ol><div class='o_ems_ep_call_phase'>"
-                "<span class='o_ems_ep_call_phase_name'>{phase}</span><span>{step}</span></div>").format(
-                    segments=segments, phase=_("Done") if position is None else blocks[position][1],
-                    step=_("Step %(step)s of %(total)s", step=len(blocks) if position is None else position + 1,
-                           total=len(blocks)))
+                "<span class='o_ems_ep_call_phase_name'>{phase}</span><span>{position}</span></div>").format(
+                    segments=segments, phase=bar['phase'], position=bar['position'])
 
     def _ems_audience_name(self):
         """A card's name."""

@@ -134,7 +134,7 @@ The economic state never replaces the mobility's own state; it is derived from i
 
 - **planned**: the grant (`grant_amount`; for a group, the sum of its active participants' own
   grants, `ems.erasmus.group.participant.grant_amount`, students and accompanying teachers alike,
-  entered on the group's *Grant and expenses* tab; each is counted **once**, in the group, never as
+  entered in the group's *Money* fold; each is counted **once**, in the group, never as
   a mobility of its own). Before the selection is approved a group has no participants, so no
   forecast.
 - **spent**: what has been requested or invoiced out of it: the grant payments plus the provisions
@@ -332,7 +332,7 @@ query per card.
   *Paid directly by the centre* `provision_amount`, *To transfer* `grant_net`) and a **Payments to the
   person** block (*Transferred* `grant_paid`, *Pending transfer* `grant_to_receive`, before leaving
   %); forecast, committed, paid and pending stay on the project; *Organisational support as* is
-  folded away in a `<details>`. The group mobility's *Grant and expenses* tab: the same blocks for
+  folded away in a `<details>`. The group mobility's *Money* fold: the same blocks for
   the group (grants, `expense_amount`, `pocket_total`, `pocket_paid_total`, `pocket_pending_total`) and
   each participant's grant (editable by the team), also on the participant's form. The participants' grants list has no total: the
   group's grant above it is the total (a withdrawn participant never counts). The SEPIE transfer's

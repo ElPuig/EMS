@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 
@@ -54,7 +55,6 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         self.assertEqual(self._apply_in_backend(), application, "The same application, opened again.")
         self.assertTrue(application.staff_editable)
         self.assertFalse(application.staff_answered, "No empty answers shown on the application.")
-        self.assertEqual(application.staff_next_level, 'warning')
         self.assertEqual(application.with_context(lang='en_US').staff_next_step,
                          "Complete your application and submit it.")
         wizard.write({**STAFF_PLAN, 'declared_centre_start_date': date(2015, 9, 17), 'support_needs': 'Test need',
@@ -119,6 +119,8 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
 
     def test_the_commitment_and_self_assessment_forms_are_completed_by_their_author(self):
         """Issue #1065: with every form only its author's, the author still completes it."""
+        self.staff_call.commitment_text = '<p>Test commitment</p>'
+        self.staff_call.self_assessment_question_ids = [(0, 0, {'name': 'Test question', 'kind': 'rating'})]
         mobility = self._validated_staff()
         env = self._as()
         own = env['ems.erasmus.mobility'].browse(mobility.id)
@@ -143,6 +145,7 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         for kind in ('admission', 'provisional'):
             publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
                 'call_id': self.staff_call.id, 'kind': kind}))
+        self.staff_call.claims_deadline = fields.Datetime.now() + timedelta(days=7)
         env = self._as()
         application = env['ems.erasmus.application'].browse(applications[0].id)
         self._open_form(env, application.action_staff_claim(), {'description': 'Test claim'}).action_confirm()

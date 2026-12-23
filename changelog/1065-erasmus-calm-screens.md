@@ -84,3 +84,4 @@
 # Internal changes:
 ## Erasmus+ look shared by its screens:
 - The styles, the folded lines and the "is it my turn" check each screen had written for itself are now shared, and what no screen used any more is removed.
+- The bar of a call's card and the one of "Inici" are worked out in one place, "Mobilities" no longer reads the finished ones to count them, and two fields no screen showed any more are removed.

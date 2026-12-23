@@ -75,37 +75,11 @@ class ErasmusProcessRow extends Component {
         const day = formatDate(deserializeDate(date));
         return late || turn === "late" ? _t("It was due on %s", day) : _t("Until %s", day);
     }
-
-    // The bar in words, for a screen reader: colours alone say nothing.
-    blockTitle(block) {
-        return {
-            past: _t("Done"),
-            mine: _t("Your turn"),
-            late: _t("Late: your turn"),
-            waiting: _t("Waiting for somebody else"),
-            next: _t("Not started yet"),
-            skip: _t("Not applicable"),
-        }[block.state];
-    }
 }
 
 // A call under way (issue #1065): how many applied, where it is and what comes now.
 class ErasmusCallCard extends ErasmusProcessRow {
     static template = "ems.ErasmusCallCard";
-
-    // The block of the path the call is at; none once every step is done.
-    get position() {
-        return this.props.row.blocks.findIndex((block) => isMyTurn(block.state) || block.state === "waiting");
-    }
-
-    get phase() {
-        return this.position < 0 ? _t("Done") : this.props.row.blocks[this.position].label;
-    }
-
-    get step() {
-        const total = this.props.row.blocks.length;
-        return _t("Step %(step)s of %(total)s", { step: this.position < 0 ? total : this.position + 1, total });
-    }
 }
 
 export class ErasmusPending extends Component {

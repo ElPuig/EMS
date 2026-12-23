@@ -171,13 +171,13 @@
             </div>
             <ol class="o_ems_ep_segments">
                 <li t-foreach="props.row.blocks" t-as="block" t-key="block.key" t-attf-class="o_ems_ep_block_{{block.state}}"
-                    t-att-data-block="block.key" t-att-title="block.label + ': ' + blockTitle(block)">
-                    <span class="visually-hidden"><t t-esc="block.label"/> (<t t-esc="blockTitle(block)"/>)</span>
+                    t-att-data-block="block.key" t-att-title="block.label + ': ' + block.words">
+                    <span class="visually-hidden"><t t-esc="block.label"/> (<t t-esc="block.words"/>)</span>
                 </li>
             </ol>
             <div class="o_ems_ep_call_phase">
-                <span class="o_ems_ep_call_phase_name" t-esc="phase"/>
-                <span class="o_ems_ep_call_step" t-esc="step"/>
+                <span class="o_ems_ep_call_phase_name" t-esc="props.row.phase"/>
+                <span class="o_ems_ep_call_step" t-esc="props.row.position"/>
             </div>
             <div class="o_ems_ep_call_now">
                 <div class="o_ems_ep_call_what">
@@ -231,9 +231,9 @@
             </div>
             <ol t-if="props.row.blocks and props.row.blocks.length" class="o_ems_ep_blocks">
                 <li t-foreach="props.row.blocks" t-as="block" t-key="block.key" t-attf-class="o_ems_ep_block_{{block.state}}"
-                    t-att-data-block="block.key" t-att-title="blockTitle(block)">
+                    t-att-data-block="block.key" t-att-title="block.words">
                     <t t-esc="block.label"/>
-                    <span class="visually-hidden"> (<t t-esc="blockTitle(block)"/>)</span>
+                    <span class="visually-hidden"> (<t t-esc="block.words"/>)</span>
                 </li>
             </ol>
         </article>

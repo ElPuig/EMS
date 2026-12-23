@@ -911,6 +911,8 @@ body:has(> .o_navbar.o_ems_erasmus_bar) {
     }
 
     .text-warning { color: $ems-ep-link !important; }
+
+    .o_notification_bar.bg-warning { background-color: $ems-ep-blue !important; }
 }
 
 // Issue #1065: the call's tabs as one card of the column's width (Odoo lets them stick out of the

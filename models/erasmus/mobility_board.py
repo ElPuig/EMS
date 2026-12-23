@@ -5,6 +5,7 @@ docs/en/developers/erasmus/erasmus.md, "Mobilities, one screen"."""
 
 from odoo import _, api, models
 from odoo.exceptions import AccessError
+from odoo.osv import expression
 from odoo.tools import format_date
 
 from .group_path import CLOSED_STATES
@@ -26,8 +27,8 @@ class EmsErasmusMobility(models.Model):
         read once, whatever the number of rows."""
         if not self.env.su and not self.env.user.has_groups(PATH_READERS):
             raise AccessError(_("Only the Erasmus+ team and the Direction see the mobilities' paths."))
-        mobilities = self.search(domain or [])
-        open_ones = mobilities.filtered(lambda mobility: mobility.state in OPEN_STATES)
+        open_ones = self.search(expression.AND([domain or [], [('state', 'in', OPEN_STATES)]]))
+        finished = self.search_count(expression.AND([domain or [], [('state', 'not in', OPEN_STATES)]]))
         students, staff = {}, []
         paths = open_ones._ems_current_steps()
         for mobility in open_ones.sorted(lambda mobility: (
@@ -55,7 +56,7 @@ class EmsErasmusMobility(models.Model):
                 'groups', _("Groups"), _("1 group.") if len(rows) == 1 else _("%s groups.", len(rows)), rows)
                 if rows else {'key': 'groups', 'title': _("Groups"), 'summary': _("None under way"), 'mine': 0,
                               'rows': []})
-        return {'sections': sections, 'finished': len(mobilities - open_ones),
+        return {'sections': sections, 'finished': finished,
                 'can_create_group': self._ems_can_manage()}
 
     @api.model

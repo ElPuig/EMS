@@ -307,6 +307,28 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         return [(key, label, 'now' if position == index else 'skip' if key not in applies else
                  'past' if position < index else 'next') for position, (key, label) in enumerate(blocks)]
 
+    def _ems_path_bar(self, steps, current):
+        """The bar (_ems_bar) of this record's path, the current block with whose turn it is."""
+        turn = self._ems_step_turn(current)[0]
+        process = next((step for step in steps if step.get('process')), current)
+        return self._ems_bar([{'key': key, 'label': label, 'state': turn if state == 'now' else state}
+                              for key, label, state in self._ems_block_states(steps, process)])
+
+    @api.model
+    def _ems_bar(self, blocks):
+        """A path's bar as the cards and "Inici" draw it. `blocks`: [{'key', 'label', 'state'}], the current
+        one with whose turn it is as its state. Each gets its state in `words` (colours alone say
+        nothing), with the current one's name (`phase`) and number (`position`)."""
+        words = {'past': _("Done"), 'done': _("Done"), 'mine': _("Your turn"), 'late': _("Late: your turn"),
+                 'waiting': _("Waiting for somebody else"), 'next': _("Not started yet"),
+                 'skip': _("Not applicable")}
+        here = next((index for index, block in enumerate(blocks) if block['state'] in (*MY_TURNS, 'waiting')), None)
+        return {
+            'blocks': [{**block, 'words': words[block['state']]} for block in blocks],
+            'phase': _("Done") if here is None else blocks[here]['label'],
+            'position': _("Step %(step)s of %(total)s", step=len(blocks) if here is None else here + 1,
+                          total=len(blocks))}
+
     def _ems_step_title(self, step):
         """What comes next, with its count: "Interviews: 18 of 34"."""
         if not step:

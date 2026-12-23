@@ -130,7 +130,6 @@ class EmsErasmusApplication(models.Model):
     staff_mobility_id = fields.Many2one(string="My mobility", comodel_name='ems.erasmus.mobility',
                                         compute='_compute_staff')
     staff_next_step = fields.Char(string="What to do now", compute='_compute_staff')
-    staff_next_level = fields.Char(string="Next step colour", compute='_compute_staff')
     staff_next_deadline = fields.Char(string="Before", compute='_compute_staff')
     # Issue #999: no DNI/NIE nor passport in their employee file, which they fill in in My Profile.
     staff_identity_missing = fields.Boolean(string="Identity document missing", compute='_compute_staff')
@@ -150,8 +149,7 @@ class EmsErasmusApplication(models.Model):
         partner = self.env.user.partner_id
         empty = {'staff_own': False, 'staff_editable': False, 'staff_answered': False, 'staff_can_submit': False,
                  'staff_claimable': False, 'staff_offer_id': False, 'staff_mobility_id': False, 'staff_next_step': False,
-                 'staff_next_level': False, 'staff_next_deadline': False, 'staff_support_needs': False,
-                 'staff_identity_missing': False}
+                 'staff_next_deadline': False, 'staff_support_needs': False, 'staff_identity_missing': False}
         for application in self:
             own = application.sudo()
             if own.partner_id != partner or own.audience != 'staff' or self.env.user.share:
@@ -204,8 +202,7 @@ class EmsErasmusApplication(models.Model):
         nxt = self._ems_portal_progress()['next']
         deadline = nxt['deadline']
         deadline = deadline.strftime('%d/%m/%Y') if nxt['is_date'] else self.call_id._ems_local_format(deadline)
-        return {'staff_next_step': nxt['text'], 'staff_next_level': nxt['level'],
-                'staff_next_deadline': deadline or False}
+        return {'staff_next_step': nxt['text'], 'staff_next_deadline': deadline or False}
 
     def action_staff_edit(self, open_application=False):
         """The application's form in three steps, on its own page (issue #1065): created here, so that
@@ -289,7 +286,6 @@ class EmsErasmusMobility(models.Model):
     staff_can_renounce = fields.Boolean(string="Can renounce", compute='_compute_staff')
     # Issue #787 (P11, P14): the same "what to do now" box as on the application, in every state.
     staff_next_step = fields.Char(string="What to do now", compute='_compute_staff')
-    staff_next_level = fields.Char(string="Next step colour", compute='_compute_staff')
     staff_next_deadline = fields.Char(string="Before", compute='_compute_staff')
 
     @api.depends('state', 'proposal_state', 'self_assessment_ids', 'eu_survey_state', 'date_start', 'date_end')
@@ -307,7 +303,7 @@ class EmsErasmusMobility(models.Model):
                 'staff_eu_survey_open': mine and own._ems_eu_survey_open() and own.eu_survey_state == 'pending',
                 'staff_can_renounce': mine and own._ems_can_renounce(),
                 **(own.application_id._ems_staff_next() if mine else
-                   {'staff_next_step': False, 'staff_next_level': False, 'staff_next_deadline': False}),
+                   {'staff_next_step': False, 'staff_next_deadline': False}),
             })
 
     def get_formview_id(self, access_uid=None):

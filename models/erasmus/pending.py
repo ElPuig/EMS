@@ -225,16 +225,15 @@ class EmsErasmusPending(models.AbstractModel):
             'res_model': record._name, 'res_id': record.id, 'view_id': False,
             'date': self._ems_step_day(current), 'late': record._ems_step_is_late(current),
             'turn': turn, 'words': words, 'waiting_for': turn == 'waiting' and current['by'],
-            'blocks': [{'key': key, 'label': label, 'state': turn if state == 'now' else state}
-                       for key, label, state in record._ems_block_states(steps, next(
-                           (step for step in steps if step.get('process')), current))],
+            **record._ems_path_bar(steps, current),
             'activity_id': step_tasks[:1].id, 'activity_ids': step_tasks.ids,
             'postponed_until': False, 'postpone_reason': False}
         postponed = step_tasks.filtered(lambda task: self._ems_is_postponed(task, today))[:1]
         if postponed and turn in MY_TURNS:
             row.update(self._ems_postponed_item({}, postponed), turn='waiting', words=_(
                 "Postponed until %s", format_date(self.env, postponed.date_deadline)))
-            row['blocks'] = [{**block, 'state': 'waiting'} if block['state'] == turn else block for block in row['blocks']]
+            row.update(record._ems_bar([
+                {**block, 'state': 'waiting'} if block['state'] == turn else block for block in row['blocks']]))
         return row
 
     @api.model
@@ -278,11 +277,12 @@ class EmsErasmusPending(models.AbstractModel):
         mobilities = _("1 mobility") if total == 1 else _("%s mobilities", total)
         row = {**row, 'context': _("%(call)s · %(mobilities)s", call=row['context'], mobilities=mobilities)}
         if row['turn'] not in MY_TURNS and stages:
-            keep = ('key', 'kind', 'name', 'context', 'call_name', 'blocks', 'subtitle')
+            keep = ('key', 'kind', 'name', 'context', 'call_name', 'blocks', 'phase', 'position', 'subtitle')
             row = {**row, **{key: value for key, value in stages[0].items() if key not in keep}, 'stage': stages[0]}
         if row['turn'] != 'done':
-            row['blocks'] = [{**block, 'state': 'past'} for block in row['blocks'][:-1]] \
-                + [{**row['blocks'][-1], 'state': row['turn']}]
+            row.update(self.env['ems.erasmus.call']._ems_bar(
+                [{**block, 'state': 'past'} for block in row['blocks'][:-1]]
+                + [{**row['blocks'][-1], 'state': row['turn']}]))
         return row
 
     @api.model

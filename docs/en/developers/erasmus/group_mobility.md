@@ -61,7 +61,7 @@ The form (`o_ems_group_form`) shows a group mobility as a path of six blocks, wi
 - **Rail** of the six blocks, and the **blue block** with **one** step, **one** button and every step folded.
 - **The step's work**, open in a card right under it.
 - **Two cards** (`turns_html`, `_compute_turns_html`): what will be the reader's turn next, and what is in the hands of the other side (the leader, by name, or the Erasmus+ team; `LEADER_STEPS` says which steps are the leader's). At most three steps each; the full list is under "All the steps".
-- **Folds** whose line says what they hold: participants (`participants_summary`), money (`money_summary`), the group's record (the former tabs) and the history.
+- **Folds** whose line says what they hold: participants (`participants_summary`), money (`money_summary`), the group's record (its data and the *Enrolment*, *Selection*, *Documents*, *Programme and stay* and *Return and closure* tabs) and the history.
 
 ```mermaid
 flowchart LR
@@ -237,7 +237,7 @@ reorganises the documents free of conflicts):
 | Is it a shared document of the mobility? | `group_mobility_id` set and `group_participant_id` empty: **one line per mobility** (e.g. the group learning agreement). Individual files reference it through the mobility; no copy is ever made. |
 | Document type and requirement | `call_document_id` → `ems.erasmus.call.document`, which for a group belongs to the mobility (`group_mobility_id`, no `call_id`) and says who it is for (`group_audience`: `collective`, `student`, `teacher`, `participant`), `requirement` (required, optional, minors), `stage`, signers (`sign_*`), `handled_by`, `confidential`, `file_category` (the record's category), deadline rule. |
 | Validation and signature | The same fields and rules as every line ([records.md](records.md)): `review_state`, `review_comment`, files (every version kept, never removed from a valid line or a closed group mobility) and the team's prepared files; the record status `file_state` (a document someone signs is complete only once the team marks it valid) and `file_category`. There is no electronic signature workflow (see records.md, "Signatures"). |
-| Read and write permissions | Record rules on `ems.erasmus.application.document` and `ems.erasmus.call.document` for `ems.group_erasmus_group_teacher` (below); the review (`review_state`) only by the team or the leader (`write` override). Attachments follow the line's access. |
+| Read and write permissions | Record rules on `ems.erasmus.application.document` and `ems.erasmus.call.document` for `ems.group_erasmus_group_teacher` (below); the review (`review_state`) only by the team or the leader (`write` override), and only they are offered its buttons (`user_role`, on the participant related to the group's). Attachments follow the line's access. |
 
 Constraints: a line has an application **or** a group mobility (SQL `CHECK`), and a participant's
 line belongs to the participant's own mobility; a call document has a call **or** a group

@@ -32,7 +32,7 @@ Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altr
    registre nou i, si prové del primer, indiqueu-ho a **Deriva de**.
 3. Ompliu la **data d'entrada**, el **procés** al qual fa referència, l'**origen** (on s'ha detectat: una
    auditoria, una queixa, una enquesta...) i **què s'ha detectat**.
-4. Valoreu-lo al bloc **Valoració** (vegeu més avall).
+4. Valoreu-lo amb l'impacte i la resta de factors del seu tipus (vegeu *Valoració*, més avall).
 5. Si deriva d'un altre registre (per exemple, una planificació de canvis que neix d'una observació),
    trieu-lo a **Deriva de**.
 6. Deseu. El **codi** s'assigna automàticament: `NC-<curs>-<número>` per a les no conformitats,
@@ -57,8 +57,8 @@ Un valor fora de la seva escala no es pot desar.
 ## Anàlisi i accions
 
 1. En una no conformitat, escriviu l'**Anàlisi de la causa arrel**: per què ha passat.
-2. Al bloc **Accions**, indiqueu la **data de la proposta**: quan es van proposar les accions.
-3. Feu clic a **Afegir** per a cada **acció** del pla: el tipus (reparadora, correctiva, preventiva, de millora o
+2. A les dades de la capçalera, indiqueu la **data de la proposta**: quan es van proposar les accions.
+3. Al bloc **Accions**, feu clic a **Afegir** per a cada **acció** del pla: el tipus (reparadora, correctiva, preventiva, de millora o
    planificació de canvis), què s'ha de fer, qui en respon i la data límit.
 
 Poden respondre d'una acció un **càrrec responsable**, un o més **grups de treball responsables** (com ara

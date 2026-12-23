@@ -41,7 +41,7 @@
                         </group>
                         <div class="o_ems_issue_lead">
                             <label for="description" string="What was detected"/>
-                            <field name="description" placeholder="What you have seen, and what could be done better"/>
+                            <field name="description" widget="list.text" placeholder="What you have seen, and what could be done better"/>
                         </div>
                         <div class="o_ems_minute_block" name="block_documents">
                             <h3>Documents and links</h3>
@@ -66,8 +66,8 @@
                             <h3>Evolution</h3>
                             <field name="followup_ids" readonly="1">
                                 <list default_order="date desc">
-                                    <field name="date"/>
-                                    <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'"/>
+                                    <field name="date" width="110px"/>
+                                    <field name="state" width="210px" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'"/>
                                     <field name="description"/>
                                 </list>
                             </field>

@@ -32,7 +32,7 @@ Con el filtro **Abierta** aplicado (todos los registros que no están cerrados).
    un registro nuevo y, si proviene del primero, indicadlo en **Deriva de**.
 3. Rellenad la **fecha de entrada**, el **proceso** al que se refiere, su **origen** (dónde se ha
    detectado: una auditoría, una queja, una encuesta...) y **qué se ha detectado**.
-4. Valoradlo en el bloque **Valoración** (ver más abajo).
+4. Valoradlo con el impacto y el resto de factores de su tipo (ver *Valoración*, más abajo).
 5. Si deriva de otro registro (por ejemplo, una planificación de cambios que nace de una observación),
    elegidlo en **Deriva de**.
 6. Guardad. El **código** se asigna automáticamente: `NC-<curso>-<número>` para las no conformidades,
@@ -57,8 +57,8 @@ Un valor fuera de su escala no se puede guardar.
 ## Análisis y acciones
 
 1. En una no conformidad, escribid el **Análisis de la causa raíz**: por qué ha ocurrido.
-2. En el bloque **Acciones**, indicad la **fecha de la propuesta**: cuándo se propusieron las acciones.
-3. Haced clic en **Añadir** para cada **acción** del plan: su tipo (reparadora, correctiva, preventiva, de mejora o
+2. En los datos de la cabecera, indicad la **fecha de la propuesta**: cuándo se propusieron las acciones.
+3. En el bloque **Acciones**, haced clic en **Añadir** para cada **acción** del plan: su tipo (reparadora, correctiva, preventiva, de mejora o
    planificación de cambios), qué hay que hacer, quién responde de ella y la fecha límite.
 
 Pueden responder de una acción un **cargo responsable**, uno o más **grupos de trabajo responsables** (como

@@ -3904,7 +3904,6 @@ msgstr "Descripció i notes"
 
 #. module: ems
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 #: model:ir.model.fields,field_description:ems.field_ems_strike__notes model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model_terms:ir.ui.view,arch_db:ems.view_strike_form_issue
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__message
@@ -23411,6 +23410,7 @@ msgstr "Acció reparadora"
 
 #. module: ems
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__resources
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid "Resources"
@@ -37877,7 +37877,6 @@ msgid "Question of the call"
 msgstr "Pregunta de la convocatòria"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__rating
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment_answer__rating
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard_line__rating

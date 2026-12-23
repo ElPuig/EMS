@@ -654,7 +654,8 @@ it writes an entry of the record (`ems.quality.followup.create()` moves an entry
 its record, server-side as well). A follow-up entry belongs to exactly one of an action or a record.
 
 **The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs: the description first and larger,
-then details and rating, analysis (nonconformities), actions, evolution, efficacy and documents. The actions are
+then a strip with the brief facts and the rating (`o_ems_issue_facts`), analysis (nonconformities), actions, evolution, and efficacy beside documents. Its texts use the `list.text` widget, as tall as
+their content, so that a record fits in little more than one screen. The actions are
 cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
 reads them, as in *My proposals*, which follows the same layout.
 

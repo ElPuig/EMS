@@ -143,28 +143,85 @@
     width: 100%;
 }
 
-/* A quality record (issue #889): what was detected is the first thing read, larger than the rest. */
+/* A quality record (issue #889): what was detected is the first thing read, larger than the rest,
+   and everything under it is as tall as its content, so a record is read with little scrolling. */
 .o_ems_issue_lead {
-    margin-top: 0.75rem;
-    padding: 0.75rem 1rem;
+    padding: 0.4rem 0.9rem;
     border-left: 5px solid var(--primary, #714B67);
     border-radius: 0.25rem;
     background: var(--o-view-background-color-alt, #f8f9fa);
 }
-.o_ems_issue_lead .o_form_label {
+.o_ems_issue_lead .o_form_label,
+.o_ems_issue_facts .o_form_label,
+.o_ems_quality_issue .o_ems_minute_block > .o_form_label {
     color: var(--o-text-muted, #6c757d);
     font-size: 0.85em;
+    margin: 0;
 }
 .o_form_view .o_ems_issue_lead .o_field_widget {
     display: block;
     width: 100%;
     margin-bottom: 0;
-    font-size: 1.2rem;
-    line-height: 1.45;
+    font-size: 1.15rem;
+    line-height: 1.4;
+}
+.o_ems_issue_facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.35rem 1.25rem;
+    margin-top: 0.6rem;
+}
+.o_ems_issue_fact_wide {
+    grid-column: span 2;
+}
+.o_form_view .o_ems_issue_facts .o_field_widget {
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+}
+.o_ems_quality_issue .o_ems_minute_block {
+    margin-top: 0.75rem;
+    padding-bottom: 0.4rem;
+}
+.o_ems_quality_issue .o_ems_minute_block > h3 {
+    margin-bottom: 0.4rem;
+    padding: 0.25rem 0.9rem;
+    font-size: 1rem;
 }
 .o_form_view .o_ems_quality_issue .o_ems_minute_block > .o_field_widget {
     display: block;
     width: 100%;
+    margin-bottom: 0;
+}
+/* A list is padded to four rows: here, only the ones it has. */
+.o_ems_quality_issue .o_ems_minute_block .o_list_table tbody tr:not(.o_data_row):not(:has(.o_field_x2many_list_row_add)) {
+    display: none;
+}
+/* An action takes two lines, its facts and what will be done: the values and the placeholders say
+   what each one is, so only the ones that need it keep their label. */
+.o_ems_quality_issue .o_ems_record_card {
+    margin-bottom: 0.4rem;
+}
+.o_ems_quality_issue .o_ems_record_card_header {
+    padding: 0.15rem 0.75rem;
+    column-gap: 1rem;
+    row-gap: 0;
+}
+.o_ems_quality_issue .o_ems_record_card_header .o_field_widget {
+    margin-bottom: 0;
+}
+/* The box to add another one stays next to the tags instead of taking a line of its own. */
+.o_ems_quality_issue .o_ems_record_card_header .o_field_many2many_selection {
+    flex: 1 1 5.5rem;
+    width: auto;
+    min-width: 5.5rem;
+}
+.o_ems_quality_issue .o_ems_record_card_body {
+    padding: 0.15rem 0.75rem;
+}
+.o_ems_quality_issue .o_ems_record_card_cell:not([data-name="deadline_date"], [data-name="deadline_text"]) .o_ems_record_card_label,
+.o_ems_quality_issue .o_ems_record_card_body .o_ems_record_card_label {
+    display: none;
 }
 
 /* Attendees and absentees of a minute: a tag is dragged from one field to the other. */

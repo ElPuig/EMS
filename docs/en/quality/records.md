@@ -32,7 +32,7 @@ With the **Open** facet applied (every record that is not closed). Other useful 
    record and, if it comes from the first one, say so in **Derives from**.
 3. Fill in the **entry date**, the **process** it concerns, its **origin** (where it was detected: an
    audit, a complaint, a survey...) and **what was detected**.
-4. Rate it in the **Rating** block (see below).
+4. Rate it with the impact and the other factors of its type (see *Rating* below).
 5. If it derives from another record (for instance, a change plan born of an observation), choose it in
    **Derives from**.
 6. Save. The **code** is issued automatically: `NC-<course>-<number>` for nonconformities,
@@ -57,8 +57,8 @@ A value outside its scale is refused when saving.
 ## Analysis and actions
 
 1. For a nonconformity, write the **Root cause analysis**: why it happened.
-2. In the **Actions** block, give the **date of the proposal**: when the actions were proposed.
-3. Click **Add** for each **action** of the plan: its type (repair, corrective, preventive, improvement or
+2. Among the facts at the top, give the **date of the proposal**: when the actions were proposed.
+3. In the **Actions** block, click **Add** for each **action** of the plan: its type (repair, corrective, preventive, improvement or
    change plan), what is to be done, who answers for it and the deadline.
 
 Who answers for an action can be a **responsible post**, one or more **responsible workgroups** (such as the

@@ -74,6 +74,20 @@ class TestPortalErasmusForm(HttpCase):
         self.assertIn('Required: <span class="o_ems_ep_done_count">1</span> of 2 done', page)
         self.assertIn('Missing: the video', page)
 
+    def test_an_answer_that_asks_for_a_document_adds_it_to_what_is_missing(self):
+        self.env['ems.erasmus.call.document'].create({
+            'call_id': self.call.id, 'name': 'Language certificate', 'requirement': 'language_declared',
+            'sequence': 3})
+        self._login()
+        self.assertIn('Several missing: the CV and the video', self._page())
+        self._save(cv=True, declared_language_level='b2', fewer_opportunities='1')
+        page = self._page()
+        self.assertIn('Several missing: the video', page)
+        self.assertIn('the document', page)
+        self.assertIn('the certificate', page)
+        self.assertIn('Required: <span class="o_ems_ep_done_count">1</span> of 2 done', page,
+                      "What an answer asks for is not counted among the required ones.")
+
     def test_it_cannot_be_sent_without_the_video(self):
         self._login()
         response = self._save(cv=True, submit=True)

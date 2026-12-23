@@ -1084,10 +1084,9 @@ class TestPortalErasmusGroup(HttpCase, ErasmusGroupMobilityCase):
     def test_the_project_is_never_shown_to_the_student(self):
         """Issue #1066: the project's name and number stay in the commitment letter only."""
         self.authenticate(self.student_user.login, self.student_user.login)
-        for url in ('/my/erasmus',):
-            page = self.url_open(url).text
-            self.assertNotIn(self.project.name, page)
-            self.assertNotIn('KA121', page)
+        page = self.url_open('/my/erasmus').text
+        self.assertNotIn(self.project.name, page)
+        self.assertNotIn('KA121', page)
         self._approved()
         for url in ('/my/erasmus', f'/my/erasmus/group/{self.mobility.id}'):
             page = self._outside_the_letter(url)

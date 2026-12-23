@@ -494,12 +494,14 @@ still written in that person's language. A text for the user never names an issu
 ## The top bar (issue #1002)
 
 Inside the Erasmus+ app the top bar is the programme's blue, with a yellow line under it and the section
-the user is in marked, as in the V13 prototype; every other app keeps Odoo's bar. Odoo offers no colour
-per app and doesn't mark the current section (its bar variables apply to the whole backend), so it is a
-small patch of its `NavBar` (`static/src/js/backend/erasmus_navbar.js`): it adds two classes to Odoo's own
-menus, `o_ems_erasmus_bar` while the current app is `ems.menu_erasmus` and `o_ems_section_active` on the
-section, and `static/src/scss/backend/erasmus_navbar.scss` does the rest. Menus, icons and their order are
-untouched.
+the user is in marked, as in the V13 prototype. Odoo offers no colour per app (its bar variables apply to
+the whole backend) and doesn't mark where the user is, so it is a small patch of its `NavBar`
+(`static/src/js/backend/navbar_current.js`, with `static/src/xml/backend/navbar_current.xml`). It only adds
+classes to Odoo's own menus, in every app: `o_ems_section_active` on the current section, `o_ems_current`
+on the current entry of its dropdown, and `o_ems_erasmus_bar` while the current app is `ems.menu_erasmus`.
+`static/src/scss/backend/erasmus_navbar.scss` draws the Erasmus+ ones; in the other apps the marks show
+only with a style sheet set in the settings (`static/src/custom_style/institute.css`, issue #597). Menus,
+icons and their order are untouched.
 
 The section is the one with a menu for the current screen. A screen without a menu of its own (a record
 opened from another one) keeps the section it was opened from; after reloading the page, the one of the

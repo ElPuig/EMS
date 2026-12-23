@@ -723,6 +723,7 @@
             'ems/static/tests/server_action_confirmation.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/db_backup_tour.js',
+            'ems/static/tests/tours/navbar_current_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',

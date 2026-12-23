@@ -1162,3 +1162,67 @@ body.o_web_client header.o_navbar .o_main_navbar::after { content: ""; position:
 .o_web_client .btn-outline-primary { color: #970A2C !important; border-color: #970A2C !important; }
 .o_web_client .btn-outline-primary:hover { color: #FFFFFF !important; background-color: #970A2C !important; }
 .o_database_list { border-top: 4px solid #EF902A !important; }
+
+
+/* ===== List (student list) ===== */
+.o_list_renderer .o_list_table tbody tr.o_data_row > td { border-bottom: 1px solid #E3DDDE !important; padding-top: 9px !important; padding-bottom: 9px !important; color: #2F2F2F; }
+.o_list_renderer .o_list_table tbody tr.o_data_row:nth-child(even) > td { background: #F7F5F6 !important; box-shadow: none !important; }
+.o_list_renderer .o_list_table tbody tr.o_data_row:hover > td { background: #FDEEDC !important; }
+.o_list_renderer .o_list_table tbody tr.o_data_row:has(.o_list_record_selector input:checked) > td { background: #F6E3E8 !important; }
+.o_list_renderer .o_list_table tbody tr.o_data_row:has(.o_list_record_selector input:checked) > td:first-child { box-shadow: inset 4px 0 0 #970A2C !important; }
+.o_list_renderer .o_list_table tbody tr.o_data_row > td.o_list_record_selector + td { font-weight: 600; }
+.o_list_renderer .o_list_record_selector .form-check-input:not(:checked) { border-color: #767676 !important; }
+.o_web_client .o_searchview input.o_searchview_input, .o_web_client .o_searchview input.o_searchview_input:focus { border: 0 !important; box-shadow: none !important; outline: none !important; }
+.o_web_client .o_list_selection_box .list-group-item.active { background: #F6E3E8 !important; border: 1px solid #970A2C !important; color: #5C0000 !important; }
+.o_web_client .o_list_selection_box .list-group-item.active .btn-link { color: #970A2C !important; }
+.o_web_client .o_list_selection_box .btn-info { background: #970A2C !important; border-color: #970A2C !important; color: #fff !important; }
+.o_search_panel_counter { color: #5F6470 !important; }
+.o_search_panel .o_search_panel_category_value > header { padding-right: 16px !important; margin-right: 12px !important; width: calc(100% - 12px) !important; }
+.o_search_panel .o_search_panel_label_title { white-space: normal; line-height: 1.3; }
+.o_search_panel, .o_search_panel_section { width: 280px !important; min-width: 280px !important; max-width: 280px !important; }
+.o_search_panel { padding-right: 12px !important; }
+.o_search_panel, .o_search_panel_section { box-sizing: border-box; }
+.o_search_panel_section { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+
+/* ===== Student form ===== */
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)) !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { background: #fff !important; border: 1px solid #D9D3D5 !important; box-shadow: 0 2px 8px rgba(47,47,47,.07); border-top: 3px solid #970A2C !important; align-self: stretch !important; grid-template-rows: none !important; grid-auto-rows: min-content !important; align-content: start !important; }
+.o_studentpopup_expand_button_view .o_horizontal_separator { font-size: 13px !important; border-bottom-color: #E3DDDE !important; }
+.o_studentpopup_expand_button_view .o_form_sheet .o_form_label { font-size: 13px !important; font-weight: 400 !important; color: #5F5A5C !important; }
+.o_studentpopup_expand_button_view .o_form_sheet .o_inner_group .o_field_widget { font-size: 14px; color: #2F2F2F; font-weight: 500; }
+.o_studentpopup_expand_button_view .o_address_format { display: flex !important; flex-wrap: wrap; column-gap: 8px; }
+.o_studentpopup_expand_button_view .o_address_format > .o_address_street { flex: 1 1 100%; }
+.o_studentpopup_expand_button_view .o_address_format > .o_address_zip { flex: 0 0 5.5em !important; width: 5.5em !important; }
+.o_studentpopup_expand_button_view .o_address_format > .o_address_city { flex: 1 1 13em !important; width: auto !important; }
+.o_studentpopup_expand_button_view .o_address_format > .o_address_state { flex: 1 1 8em !important; width: auto !important; }
+.o_studentpopup_expand_button_view .o_address_format > .o_address_country { flex: 1 1 100% !important; width: 100% !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 700px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { max-width: none !important; padding: 10px 16px !important; border-color: #D9D3D5; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_wrap_field { flex-direction: row !important; text-align: left; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_wrap_field > * { width: auto !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_form_label { color: #2F2F2F !important; }
+.o_studentpopup_expand_button_view .o_form_sheet .badge { font-size: 12px !important; min-width: 3em; }
+.o_studentpopup_expand_button_view .o_form_sheet .badge.text-bg-secondary { border: 1px solid #C9C3C5; }
+body .o_form_view .o_schedule_grid_grid { grid-template-columns: 60px repeat(5, minmax(120px, 1fr)) !important; }
+body .o_form_view .o_field_widget:has(> .o_schedule_grid), body .o_form_view .o_schedule_grid { display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { align-items: start !important; row-gap: 6px !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group .o_cell { min-height: 30px; margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 22px; align-self: start !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group .o_field_widget, .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group .o_cell .o_row { margin-bottom: 0 !important; min-height: 0; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group .o_horizontal_separator { margin-bottom: 6px !important; }
+
+/* ===== Top menu ===== */
+/* Entries: one line height and indentation that keeps the section > option hierarchy */
+body .o-dropdown--menu:not(:has(> .o_app)) > a[data-menu-xmlid] { min-height: 32px; padding: 5px 14px !important; margin: 1px 0; font-weight: 400; color: #2F2F2F !important; }
+body .o-dropdown--menu > a[data-menu-xmlid].o_dropdown_menu_group_entry { padding-left: 24px !important; }
+body .o-dropdown--menu > a[data-menu-xmlid]:hover, body .o-dropdown--menu > a[data-menu-xmlid].focus { background: #FDEEDC !important; color: #5C0000 !important; }
+body .o-dropdown--menu > .dropdown-header.dropdown-menu_group { padding: 12px 14px 4px !important; margin: 0; font-size: 11px !important; font-weight: 700 !important; letter-spacing: .8px; text-transform: uppercase; color: #970A2C !important; }
+body .o-dropdown--menu > a[data-menu-xmlid] + .dropdown-header.dropdown-menu_group { border-top: 1px solid #E3DDDE; margin-top: 8px; }
+body .o-dropdown--menu > .dropdown-header.dropdown-menu_group:first-child { padding-top: 4px !important; }
+/* Current place (classes set by navbar_current.js). The Erasmus+ bar has its own. */
+body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar .o_menu_sections .o_ems_section_active { background: #5C0000 !important; box-shadow: inset 0 -5px 0 #EF902A; text-shadow: 0 0 .6px currentColor; }
+body .o-dropdown--menu > a[data-menu-xmlid].o_ems_current { background: #F6E3E8 !important; box-shadow: inset 4px 0 0 #970A2C; font-weight: 600; color: #5C0000 !important; }
+
+/* ===== Student kanban: the tutor's name wraps instead of being cut ===== */
+.o_kanban_record main > span.text-truncate:nth-of-type(3) { display: block; max-width: 100%; white-space: normal !important; overflow: visible; padding-right: 26px; }

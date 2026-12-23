@@ -1334,7 +1334,7 @@ class EmsErasmusApplication(models.Model):
         """The issue-#682 review: where the applicant is in the call's process, for the portal's
         step bar, and what they have to do now (or what they are waiting for), with its deadline.
         Returns {'steps': [(label, status)], 'position': {'number', 'total', 'label'},
-        'next': {'text', 'deadline', 'is_date', 'level', 'key'}}, a
+        'next': {'text', 'deadline', 'is_date', 'level', 'key'}, 'task', 'hero'}, a
         status being 'done', 'current', 'todo' or 'failed', the deadline a datetime, a date or False,
         and the level the colour of its box (warning: something to do). Issue #1066 adds 'interview',
         {'date', 'place'} while one is scheduled and not yet held, and 'upcoming', (name, sentence) of
@@ -1346,7 +1346,7 @@ class EmsErasmusApplication(models.Model):
         labels = [_("Application"), _("Document check"), _("Plan rating") if call.audience == 'staff' else _("Interview"),
                   _("Resolution"), _("Your place"), _("Preparation"), _("Mobility stay"), _("After the stay")]
         provisional = 'provisional' in call._ems_published_resolutions().mapped('kind')
-        failed, interview = False, False
+        failed, interview, task = False, False, ''
         if state == 'draft':
             current = 0
             nxt = ((_("Complete your application and submit it."), call.date_close, 'warning') if call.is_accepting
@@ -1405,21 +1405,10 @@ class EmsErasmusApplication(models.Model):
         elif not mobility or mobility.state == 'choosing':
             current = 5
             nxt = self._ems_portal_choosing_next(mobility)
-        elif mobility.state == 'done':
-            current = len(labels)
-            nxt = (_("Your mobility is closed. Thank you for taking part!"), False, 'success')
-        elif mobility.date_end and mobility.date_end < today:
-            current = 7
-            nxt = ((_("Answer the EU Survey and tell us here."), mobility.eu_survey_deadline, 'warning')
-                   if mobility.eu_survey_state == 'pending'
-                   else (_("The Erasmus team will close your mobility once your record is complete."), False, 'info'))
-        elif mobility.date_start and mobility.date_start <= today:
-            current = 6
-            nxt = ((_("Fill in this week's self-assessment."), False, 'warning') if mobility._ems_self_assessments_open()
-                   else (_("Enjoy your stay!"), False, 'success'))
         else:
-            current = 5
-            nxt = self._ems_portal_preparing_next(mobility)
+            current = len(labels) if mobility.state == 'done' else {'before': 5, 'stay': 6, 'after': 7}[
+                mobility._ems_portal_phase()]
+            *nxt, task = mobility._ems_portal_next()
         steps = [(label, 'done' if index < current else ('failed' if failed else 'current') if index == current
                   else 'todo') for index, label in enumerate(labels)]
         text, deadline, level = nxt
@@ -1428,6 +1417,8 @@ class EmsErasmusApplication(models.Model):
         # Issue #785 (A06): a phone shows only the current step, "Step 6 of 8" (the last one once all are done).
         number = min(current, len(labels) - 1)
         return {'steps': steps, 'position': {'number': number + 1, 'total': len(labels), 'label': labels[number]},
+                'task': task, 'hero': mobility._ems_portal_hero() if mobility.state in ('preparing', 'done', 'cancelled')
+                else False,
                 'interview': interview, 'upcoming': not failed and self._ems_portal_upcoming(current, labels),
                 'next': {'text': text, 'deadline': deadline, 'level': level, 'key': key,
                          'is_date': bool(deadline) and not isinstance(deadline, datetime)}}
@@ -1450,19 +1441,8 @@ class EmsErasmusApplication(models.Model):
         if mobility.audience == 'staff':
             return (_("Complete your proposal with the exact dates and send it."), False, 'warning')
         if mobility.turn_deadline or mobility.free_choice:
-            return (_("It is your turn: choose your destination."), mobility.turn_deadline, 'warning')
+            return (_("Choose your destination."), mobility.turn_deadline, 'warning')
         return (_("You will receive an email when it is your turn to choose your destination."), False, 'info')
-
-    def _ems_portal_preparing_next(self, mobility):
-        """What the participant does before leaving: the commitment letter, then the missing documents."""
-        if mobility.commitment_pending:
-            return (_("Accept and sign your commitment letter."), False, 'warning')
-        missing = mobility.document_ids.filtered(lambda line: line.todo_state in ('missing', 'needs_change'))
-        if missing:
-            deadlines = [line.deadline for line in missing if line.deadline]
-            return (_("Upload the documents still missing from your record (%s).", len(missing)),
-                    min(deadlines) if deadlines else False, 'warning')
-        return (_("Your record is up to date. Get ready for your stay!"), mobility.date_start, 'success')
 
     def _ems_portal_correctable(self):
         """The document lines the applicant can still upload to during subsanation: those the

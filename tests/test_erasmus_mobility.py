@@ -856,6 +856,49 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         self.assertIn('o_ems_erasmus_commitment_letter', page, "The letter is folded on the form.")
         self.assertIn('o_ems_erasmus_commitment_sign', page)
 
+    def _asked_first(self):
+        """(what the hero asks, what the first thing below asks)."""
+        page = html.fromstring(self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        hero = page.xpath("//div[contains(@class, 'o_ems_erasmus_next')]/@data-ems-task")
+        below = page.xpath("//ul[contains(@class, 'o_ems_ep_tasks')]/li/@data-ems-task")
+        return (hero or [''])[0], (below or [''])[0], page
+
+    def test_the_hero_and_what_is_below_ask_the_same_thing(self):
+        """Issue #1066: before leaving, the letter and then the documents; after the stay, the EU Survey
+        in the hero itself, then the documents, the first one open."""
+        first, _second = self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        hero, below, _page = self._asked_first()
+        self.assertEqual((hero, below), ('commitment', 'commitment'))
+        self._post('commitment', accepted='on')
+        hero, below, _page = self._asked_first()
+        self.assertEqual((hero, below), ('document', 'document'))
+
+        today = self.env['ems.datetime_utils'].get_local_today()
+        first.write({'date_start': today - timedelta(days=20), 'date_end': today - timedelta(days=2)})
+        hero, _below, page = self._asked_first()
+        self.assertEqual(hero, 'eu_survey')
+        self.assertTrue(page.xpath("//div[contains(@class, 'o_ems_ep_hero')]//form[contains(@class, "
+                                   "'o_ems_erasmus_eu_survey')]"), "Answered from the hero itself.")
+        self.assertTrue(page.xpath("//section[contains(@class, 'o_ems_erasmus_weeks')]"))
+        self._post('eu_survey')
+        hero, below, page = self._asked_first()
+        self.assertEqual((hero, below), ('document', 'document'))
+        self.assertTrue(page.xpath("//ul[contains(@class, 'o_ems_ep_tasks')]/li[1]/details[@open]"))
+
+    def test_the_inclusion_documents_only_to_who_has_them(self):
+        first, _second = self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        inclusion = first.document_ids.filtered(lambda line: line.confidential and not line.is_required)
+        self.assertTrue(inclusion)
+        self.assertIn('o_ems_erasmus_inclusion', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        inclusion.unlink()
+        self.assertNotIn('o_ems_erasmus_inclusion', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+
     def test_choose_in_the_turn_and_upload_the_documents(self):
         first, second = self._accepted()
         cyprus, _germany = self._destinations(1, 1)

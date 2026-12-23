@@ -1083,6 +1083,299 @@
         clip: rect(0 0 0 0);
     }
 
+    // --- the mobility, once the destination is known ----------------------------------------------
+
+    // A city as the hero's title: large, and a long name (Santiago de Compostela) wraps by words.
+    .o_ems_ep_hero_title.o_ems_ep_city {
+        font-size: 3.6rem;
+        overflow-wrap: normal;
+    }
+
+    // With the button, the hero is taller: its note stays above the drawing.
+    .o_ems_ep_pic:has(.o_ems_erasmus_eu_survey) {
+        min-height: 340px;
+    }
+
+    .o_ems_erasmus_eu_survey .btn {
+        @include ems-ep-portal-button(#fff, $ems-ep-blue, #fff, $ems-ep-surface);
+        margin-top: 8px;
+    }
+
+    .o_ems_ep_hero_text .o_ems_ep_note {
+        margin-top: 12px;
+        font-size: 0.95rem;
+    }
+
+    .o_ems_ep_tasks,
+    .o_ems_ep_weeks {
+        display: grid;
+        gap: 16px;
+        margin: 0 0 24px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_ems_ep_tasks {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .o_ems_ep_task,
+    .o_ems_ep_weeks > li {
+        border: 1px solid $ems-ep-line;
+        border-radius: $ems-ep-radius;
+        box-shadow: $ems-ep-shadow;
+        background: #fff;
+    }
+
+    .o_ems_ep_task {
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+
+        > .o_ems_ep_icon {
+            margin-bottom: 16px;
+        }
+
+        > strong {
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        p {
+            margin: 4px 0 0;
+        }
+
+        // Opened, a card takes the whole row: the form needs the room.
+        &:has(> .o_ems_ep_task_open[open]),
+        &:has(> .o_ems_ep_more[open]) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    // One line; the whole text is inside the card once opened.
+    .o_ems_ep_task_text {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_task .o_ems_ep_task_change {
+        color: $ems-ep-late;
+    }
+
+    .o_ems_ep_private {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: $ems-ep-muted;
+        font-size: 0.875rem;
+
+        .o_ems_ep_svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .o_ems_ep_task_deadline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: $ems-ep-blue;
+        font-weight: 700;
+
+        .o_ems_ep_svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &.o_ems_ep_late {
+            color: $ems-ep-late;
+        }
+    }
+
+    // The button sits at the bottom of the card, whatever the card says above it.
+    .o_ems_ep_task > .o_ems_ep_task_button,
+    .o_ems_ep_task > .o_ems_ep_task_open {
+        margin-top: auto;
+    }
+
+    .o_ems_ep_task > p:last-of-type {
+        margin-bottom: 18px;
+    }
+
+    .o_ems_ep_task > .o_ems_ep_task_button {
+        align-self: stretch;
+    }
+
+    .o_ems_ep_task_open {
+        > summary {
+            display: block;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+
+        // Opened, the button only closes it again: the filled one is inside.
+        &[open] > summary {
+            @include ems-ep-portal-button(#fff, $ems-ep-blue, $ems-ep-blue, $ems-ep-surface);
+            display: inline-block;
+            margin: 12px 0 16px;
+        }
+    }
+
+    // Opened, the whole instructions are inside: no clamped copy above them.
+    .o_ems_ep_task:has(> .o_ems_ep_task_open[open]) .o_ems_ep_task_text:not(.o_ems_ep_task_change) {
+        display: none;
+    }
+
+    .o_ems_ep_weeks {
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+
+        > li {
+            padding: 16px;
+            border-radius: 18px;
+
+            > strong,
+            > small {
+                display: block;
+            }
+
+            > small {
+                color: $ems-ep-muted;
+            }
+
+            &:has(> details[open]) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        summary {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            list-style: none;
+            color: $ems-ep-link;
+            font-weight: 600;
+            cursor: pointer;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            .o_ems_ep_svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        form {
+            margin-top: 14px;
+        }
+    }
+
+    .o_ems_ep_notice {
+        display: flex;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        background: $ems-ep-surface;
+
+        .o_ems_ep_svg {
+            color: $ems-ep-blue;
+        }
+    }
+
+    .o_ems_ep_contacts {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 6px 24px;
+        margin: 0;
+        overflow-wrap: anywhere;
+
+        dt {
+            color: $ems-ep-muted;
+            font-weight: 400;
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .o_ems_ep_folds {
+        margin-bottom: 18px;
+
+        .o_ems_ep_fold > summary .o_ems_ep_state_done {
+            color: $ems-ep-done-ink;
+
+            .o_ems_ep_svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        h6 {
+            margin: 14px 0 8px;
+            font-weight: 700;
+        }
+    }
+
+    .o_ems_ep_documents {
+        margin: 0 0 14px;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            padding: 12px 0;
+            border-top: 1px solid $ems-ep-line;
+        }
+
+        .o_ems_ep_more {
+            margin-top: 4px;
+        }
+    }
+
+    .o_ems_ep_document_head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    .o_ems_ep_document_body {
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+
+        p {
+            margin: 0 0 8px;
+        }
+    }
+
+    .o_ems_ep_renounce {
+        margin-bottom: 30px;
+        color: $ems-ep-muted;
+
+        > summary {
+            list-style: none;
+            cursor: pointer;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            span {
+                color: $ems-ep-link;
+                text-decoration: underline;
+            }
+        }
+    }
+
     // --- sending ---------------------------------------------------------------------------------
 
     .o_ems_ep_send {
@@ -1145,6 +1438,31 @@
 
         .o_ems_ep_hero_title {
             font-size: 2.1rem;
+        }
+
+        .o_ems_ep_hero_title.o_ems_ep_city {
+            font-size: 2.3rem;
+        }
+
+        .o_ems_ep_pic:has(.o_ems_erasmus_eu_survey) {
+            min-height: 0;
+        }
+
+        .o_ems_ep_tasks {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .o_ems_ep_weeks {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .o_ems_ep_task {
+            padding: 18px;
+        }
+
+        .o_ems_ep_fold > summary {
+            flex-wrap: wrap;
         }
 
         // "Step 1 of 8" and a short bar.

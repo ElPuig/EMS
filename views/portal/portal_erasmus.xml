@@ -134,6 +134,7 @@
             <t t-call="ems.portal_erasmus_progress">
                 <t t-set="progress" t-value="own_progress"/>
                 <t t-set="hero_offer_call" t-value="False"/>
+                <t t-set="hero_mobility_call" t-value="False"/>
             </t>
             <div class="o_ems_ep_actions o_ems_ep_own_actions">
                 <a t-attf-href="/my/erasmus/call/#{call.id}"
@@ -172,19 +173,23 @@
         <t t-set="step_status" t-value="progress['steps'][progress['position']['number'] - 1][1]"/>
         <t t-set="drafting" t-value="progress['position']['number'] == 1 and step_status == 'current' and next_step['level'] == 'warning'"/>
         <t t-set="interview" t-value="progress['interview']"/>
+        <t t-set="place" t-value="progress['hero']"/>
         <t t-call="ems.portal_erasmus_hero">
             <t t-set="hero_steps" t-value="progress['steps']"/>
             <t t-set="hero_step" t-value="progress['position']['number'] - 1"/>
             <t t-set="hero_waiting" t-value="next_step['level'] != 'warning'"/>
-            <t t-if="interview" t-set="hero_kicker">Your interview</t>
+            <t t-if="place" t-set="hero_kicker" t-value="place['kicker']"/>
+            <t t-elif="interview" t-set="hero_kicker">Your interview</t>
             <t t-elif="step_status == 'failed'" t-set="hero_kicker">Closed</t>
             <t t-elif="next_step['level'] == 'warning'" t-set="hero_kicker">Over to you</t>
             <t t-elif="next_step['level'] == 'success'" t-set="hero_kicker">All good</t>
             <t t-else="" t-set="hero_kicker">Now</t>
-            <t t-if="interview" t-set="hero_title" t-value="False"/>
+            <t t-if="place" t-set="hero_title" t-value="place['title']"/>
+            <t t-elif="interview" t-set="hero_title" t-value="False"/>
             <t t-elif="drafting" t-set="hero_title">Your application</t>
             <t t-else="" t-set="hero_title" t-value="progress['position']['label']"/>
-            <div t-attf-class="o_ems_erasmus_next o_ems_erasmus_next_#{next_step['level']} #{'o_ems_erasmus_' + next_step['key'] if next_step['key'] else ''}">
+            <div t-attf-class="o_ems_erasmus_next o_ems_erasmus_next_#{next_step['level']} #{'o_ems_erasmus_' + next_step['key'] if next_step['key'] else ''}"
+                 t-att-data-ems-task="progress['task'] or None">
                 <!-- Issue #1066: day, time and room of the interview first. -->
                 <t t-if="interview">
                     <t t-set="day_format">EEEE d</t>
@@ -208,16 +213,28 @@
                     <p class="o_ems_ep_next_text">Arrive 15 minutes early</p>
                 </t>
                 <t t-else="">
-                    <!-- While writing the application the page itself says what to do: there, only for screen readers. -->
-                    <p t-attf-class="o_ems_ep_next_text #{'visually-hidden' if drafting else ''}" t-esc="next_step['text']"/>
-                    <p t-if="next_step['deadline']" class="o_ems_ep_deadline">
+                    <p t-if="place and place['dates']" class="o_ems_ep_deadline">
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'calendar' if place['city'] else 'pin'"/></t>
+                        <span t-esc="place['dates']"/>
+                    </p>
+                    <!-- While writing the application, or with the cards below saying it, only for screen readers. -->
+                    <p t-attf-class="o_ems_ep_next_text #{'visually-hidden' if drafting or place and place['quiet'] else ''}" t-esc="next_step['text']"/>
+                    <p t-if="next_step['deadline'] and not (place and (place['city'] or place['dates']))" class="o_ems_ep_deadline">
                         <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'calendar'"/></t>
                         <span>
-                            <t t-if="drafting">Until</t>
+                            <t t-if="drafting or progress['task'] == 'eu_survey'">Until</t>
                             <t t-if="next_step['is_date']" t-out="next_step['deadline']" t-options="{'widget': 'date', 'format': 'd MMMM yyyy'}"/>
                             <t t-else="" t-out="next_step['deadline']" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>
                         </span>
                     </p>
+                </t>
+                <!-- Audit D-8: the EU Survey is the first thing after the stay, so it is answered here. -->
+                <t t-if="hero_mobility_call and progress['task'] == 'eu_survey'">
+                    <form t-attf-action="/my/erasmus/call/#{hero_mobility_call.id}/mobility/eu_survey" method="post" class="o_ems_erasmus_eu_survey">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn o_ems_erasmus_eu_survey_answered">I have answered it</button>
+                    </form>
+                    <p class="o_ems_ep_note">It reaches you by email from the European Commission.</p>
                 </t>
                 <!-- Issue #685: with an answer to give, the main button is here, the deadline above it. -->
                 <form t-if="hero_offer_call" t-attf-action="/my/erasmus/call/#{hero_offer_call.id}/offer" method="post" class="o_ems_erasmus_offer">
@@ -243,6 +260,7 @@
                 <t t-set="drafting" t-value="not application or application.state == 'draft'"/>
                 <t t-if="progress" t-call="ems.portal_erasmus_progress">
                     <t t-set="hero_offer_call" t-value="offer and call"/>
+                    <t t-set="hero_mobility_call" t-value="call"/>
                 </t>
 
                 <div t-if="saved" class="alert alert-success mb-3 o_ems_erasmus_saved">
@@ -585,7 +603,7 @@
                         </div>
                     </form>
                 </details>
-                <details t-if="result_lines and not result_card" class="o_ems_ep_fold o_ems_erasmus_results">
+                <details t-if="result_lines and not result_card and not (mobility and mobility.state in ('preparing', 'done'))" class="o_ems_ep_fold o_ems_erasmus_results">
                     <summary>
                         <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'megaphone'"/></t>
                         <span>Results</span>
@@ -871,25 +889,19 @@
 
     <!-- Issue #685: a published resolution as the applicants see it: no names, only four digits
          of the identity document (the same list as the PDF for the centre's website). -->
-    <!-- Issue #687: destination choice, proposal, documents and checklist of an accepted place. -->
+    <!-- Issue #687: destination choice, proposal, documents and checklist of an accepted place.
+         Issue #1066: once the destination is known, what the participant has to do first, one card each
+         (mobility._ems_portal_tasks(), the same list the hero reads), and the rest folded. -->
     <template id="portal_erasmus_mobility" name="Erasmus+ mobility">
         <t t-set="action" t-value="'/my/erasmus/call/%s/mobility/' % call.id"/>
-        <t t-set="choosing" t-value="mobility.state == 'choosing'"/>
-        <div t-attf-class="#{'o_ems_ep_card' if choosing else 'card border-primary shadow-sm mb-4'} o_ems_erasmus_mobility">
-            <t t-if="choosing">
-                <t t-call="ems.portal_erasmus_card_head">
-                    <t t-set="icon" t-value="'pin'"/>
-                    <t t-set="head_title">Your destination</t>
-                    <t t-set="head_sub" t-value="False"/>
-                    <span t-attf-class="badge text-bg-primary o_ems_erasmus_mobility_#{mobility.phase}" t-esc="mobility_phase_labels.get(mobility.phase)"/>
-                </t>
-            </t>
-            <div t-else="" class="card-header d-flex justify-content-between flex-wrap gap-2">
-                <strong><i class="fa fa-plane me-1"/>Your mobility</strong>
+        <div t-if="mobility.state == 'choosing'" class="o_ems_ep_card o_ems_erasmus_mobility">
+            <t t-call="ems.portal_erasmus_card_head">
+                <t t-set="icon" t-value="'pin'"/>
+                <t t-set="head_title">Your destination</t>
+                <t t-set="head_sub" t-value="False"/>
                 <span t-attf-class="badge text-bg-primary o_ems_erasmus_mobility_#{mobility.phase}" t-esc="mobility_phase_labels.get(mobility.phase)"/>
-            </div>
-            <div t-attf-class="#{'' if choosing else 'card-body'}">
-                <t t-if="mobility.state == 'choosing'">
+            </t>
+            <t>
                     <div t-if="mobility.proposal_state == 'rejected' and mobility.decision_note" class="alert alert-warning o_ems_erasmus_proposal_rejected">
                         Your proposal was not validated: <span style="white-space: pre-line;" t-esc="mobility.decision_note"/>
                     </div>
@@ -960,276 +972,438 @@
                     </details>
                 </t>
 
-                <!-- The issue-#682 review: once the mobility is defined, its preparation in tabs, opened
-                     on the one with something to do now. -->
-                <t t-if="mobility.state in ('preparing', 'done')">
-                    <!-- Not applicable documents (a minor's, for an adult) are not shown; only what the
-                         participant has to do now counts as missing (todo_state). -->
-                    <t t-set="mobility_documents" t-value="mobility.document_ids.filtered(lambda line: line.file_state != 'not_applicable' and (line.is_required or line.call_document_id.requirement != 'short_blended'))"/>
-                    <t t-set="record_missing" t-value="len(mobility_documents.filtered(lambda line: line.todo_state in ('missing', 'needs_change')))"/>
-                    <t t-set="steps" t-value="mobility.task_ids.filtered(lambda task: task.is_required or task.call_task_id.requirement == 'optional')"/>
-                    <t t-set="required_steps" t-value="steps.filtered('is_required')"/>
-                    <t t-set="open_weeks" t-value="mobility._ems_self_assessments_open()"/>
-                    <t t-set="stay_shown" t-value="open_weeks or mobility.self_assessment_ids"/>
-                    <t t-set="return_shown" t-value="mobility._ems_eu_survey_open() or mobility.eu_survey_state != 'pending'"/>
-                    <t t-set="record_todo" t-value="record_missing + (1 if mobility.commitment_pending else 0)"/>
-                    <t t-set="active_tab" t-value="'record' if mobility.state == 'preparing' and record_todo else 'stay' if open_weeks else 'return' if return_shown and mobility.eu_survey_state == 'pending' else 'summary'"/>
-                    <ul class="nav nav-tabs mb-3 o_ems_erasmus_mobility_tabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button type="button" t-attf-class="nav-link #{'active' if active_tab == 'summary' else ''} o_ems_erasmus_tab_button_summary"
-                                    data-bs-toggle="tab" data-bs-target="#ems_erasmus_tab_summary" role="tab">Summary</button>
-                        </li>
-                        <li class="nav-item" t-if="mobility_documents or mobility.commitment_pending or mobility.commitment_signed_date" role="presentation">
-                            <button type="button" t-attf-class="nav-link #{'active' if active_tab == 'record' else ''} o_ems_erasmus_tab_button_record"
-                                    data-bs-toggle="tab" data-bs-target="#ems_erasmus_tab_record" role="tab">My record <span t-if="record_todo" class="badge rounded-pill text-bg-warning ms-1" t-esc="record_todo"/><i t-elif="mobility_documents" class="fa fa-check text-success ms-1"/></button>
-                        </li>
-                        <li class="nav-item" t-if="steps" role="presentation">
-                            <button type="button" t-attf-class="nav-link #{'active' if active_tab == 'steps' else ''} o_ems_erasmus_tab_button_steps"
-                                    data-bs-toggle="tab" data-bs-target="#ems_erasmus_tab_steps" role="tab">Steps <span class="badge rounded-pill text-bg-light ms-1"><t t-esc="len(required_steps.filtered('done'))"/>/<t t-esc="len(required_steps)"/></span></button>
-                        </li>
-                        <li class="nav-item" t-if="stay_shown" role="presentation">
-                            <button type="button" t-attf-class="nav-link #{'active' if active_tab == 'stay' else ''} o_ems_erasmus_tab_button_stay"
-                                    data-bs-toggle="tab" data-bs-target="#ems_erasmus_tab_stay" role="tab">During the stay</button>
-                        </li>
-                        <li class="nav-item" t-if="return_shown" role="presentation">
-                            <button type="button" t-attf-class="nav-link #{'active' if active_tab == 'return' else ''} o_ems_erasmus_tab_button_return"
-                                    data-bs-toggle="tab" data-bs-target="#ems_erasmus_tab_return" role="tab">On return</button>
-                        </li>
-                    </ul>
-                    <div class="tab-content">
-                        <div t-attf-class="tab-pane #{'show active' if active_tab == 'summary' else ''} o_ems_erasmus_tab_summary" id="ems_erasmus_tab_summary" role="tabpanel">
-                            <table class="table table-sm small mb-3 o_ems_erasmus_mobility_summary">
-                                <tbody>
-                                    <tr t-if="mobility.destination_id"><td>Destination</td><td t-esc="mobility.destination_id.name"/></tr>
-                                    <tr t-if="mobility.country_id or mobility.city"><td>Place</td><td><t t-esc="mobility.city or ''"/><t t-if="mobility.city and mobility.country_id">, </t><t t-esc="mobility.country_id.name or ''"/></td></tr>
-                                    <tr t-if="mobility.host_partner_id"><td>Host entity</td><td t-esc="mobility.host_partner_id.name"/></tr>
-                                    <tr t-if="mobility.host_contact_id"><td>Contact person</td><td><t t-esc="mobility.host_contact_id.name"/><t t-if="mobility.host_contact_id.email"> (<t t-esc="mobility.host_contact_id.email"/>)</t></td></tr>
-                                    <tr t-if="mobility.date_start"><td>Dates</td><td><t t-out="mobility.date_start" t-options="{'widget': 'date'}"/> - <t t-out="mobility.date_end" t-options="{'widget': 'date'}"/></td></tr>
-                                </tbody>
-                            </table>
-                            <!-- Issue #697: staff change a validated activity before it starts (another course, other
-                                 dates); it stays as validated until the Direction validates the change. -->
-                            <t t-if="mobility.audience == 'staff' and mobility.state == 'preparing'">
-                                <div t-if="mobility.proposal_state == 'rejected' and mobility.decision_note" class="alert alert-warning o_ems_erasmus_change_rejected">
-                                    The change you proposed was not validated: <span style="white-space: pre-line;" t-esc="mobility.decision_note"/>
-                                    Your mobility stays as it was validated.
-                                </div>
-                                <p t-elif="mobility.proposal_state == 'validated' and mobility.decision_note" class="small o_ems_erasmus_decision_note">
-                                    Comment from the Direction: <span style="white-space: pre-line;" t-esc="mobility.decision_note"/>
-                                </p>
-                                <p t-if="mobility.proposal_state == 'pending'" class="o_ems_erasmus_change_pending">
-                                    <i class="fa fa-hourglass-half me-1"/>The change you proposed is waiting for the Direction's validation. Until then, your mobility stays as it was validated.
-                                </p>
-                                <details t-if="mobility._ems_can_change_proposal()" class="mb-3 o_ems_erasmus_change">
-                                    <summary>Change the activity or the dates</summary>
-                                    <p class="small mt-2 mb-0">If the course, the host entity or the dates change, send the new proposal: the Direction validates it again.</p>
-                                    <t t-call="ems.portal_erasmus_proposal_form"/>
-                                </details>
-                            </t>
-                            <!-- Issue #697: the grant, what the centre pays out of it and the payments (art. 5). -->
-                            <t t-if="mobility.state in ('preparing', 'done') and mobility.grant_amount">
-                                <t t-call="ems.portal_erasmus_grant_table">
-                                    <t t-set="payee" t-value="mobility"/>
-                                    <t t-set="grant_amount" t-value="mobility.grant_amount"/>
-                                    <t t-set="net_amount" t-value="mobility.grant_net"/>
-                                </t>
-                            </t>
-                        </div>
-                        <div t-attf-class="tab-pane #{'show active' if active_tab == 'record' else ''} o_ems_erasmus_tab_record" id="ems_erasmus_tab_record" role="tabpanel">
-                            <!-- The commitment letter (annex 3), accepted and signed in EMS. -->
-                            <t t-if="mobility.state in ('preparing', 'done') and (mobility.commitment_pending or mobility.commitment_signed_date)">
-                                <h6>Commitment letter</h6>
-                                <div t-if="mobility.commitment_signed_date" class="alert alert-success small o_ems_erasmus_commitment_signed">
-                                    <i class="fa fa-check-circle me-1"/>You accepted and signed it on
-                                    <t t-out="mobility.commitment_signed_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>.
-                                </div>
-                                <div t-if="mobility.commitment_guardian_pending" class="alert alert-warning small o_ems_erasmus_guardian_pending">
-                                    <i class="fa fa-exclamation-circle me-1"/>As you are a minor, your family has to sign it too, from its own access to the portal (Erasmus+).
-                                </div>
-                                <div t-elif="mobility.commitment_guardian_signed_date" class="alert alert-success small">
-                                    <i class="fa fa-check-circle me-1"/>Your family signed it on
-                                    <t t-out="mobility.commitment_guardian_signed_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>.
-                                </div>
-                                <form t-if="mobility.state == 'preparing' and mobility.commitment_pending" t-att-action="action + 'commitment'" method="post" class="mb-3 o_ems_erasmus_commitment">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <t t-call="ems.portal_erasmus_commitment_letter">
-                                        <t t-set="letter_record" t-value="mobility"/>
-                                    </t>
-                                    <div class="form-check mb-2">
-                                        <input class="form-check-input" type="checkbox" name="accepted" id="commitment_accepted" required="required"/>
-                                        <label class="form-check-label" for="commitment_accepted">I have read these commitments and I accept them.</label>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary btn-sm o_ems_erasmus_commitment_sign">Accept and sign</button>
-                                </form>
-                            </t>
-                            <!-- A short blended document (the virtual component) is only shown when it is asked for. -->
-                            <t t-if="mobility.state in ('preparing', 'done') and mobility_documents">
-                                <h6>Documents</h6>
-                                <p class="small text-muted mb-2">
-                                    Sign them outside EMS as indicated and upload the signed copy, better as soon as you can: you will receive a reminder every week while any is missing.
-                                </p>
-                                <!-- Issue #784 (A08, 5.6, 8.6): the same count the Erasmus team sees, as a bar,
-                                     red only when a document is past its deadline. -->
-                                <div t-if="mobility.record_total" class="d-flex align-items-center gap-2 small mb-2 o_ems_erasmus_record_bar">
-                                    <div class="progress flex-grow-1" style="height: 0.6rem;">
-                                        <div t-attf-class="progress-bar #{'bg-danger' if mobility.record_overdue else 'bg-success'}"
-                                             t-attf-style="width: #{100 * mobility.record_done // mobility.record_total}%"/>
-                                    </div>
-                                    <span class="text-nowrap"><strong t-esc="mobility.record_done"/> of <t t-esc="mobility.record_total"/> documents</span>
-                                    <span t-if="mobility.record_overdue" class="badge text-bg-danger"><t t-esc="mobility.record_overdue"/> overdue</span>
-                                </div>
-                                <div t-if="record_todo" class="alert alert-warning py-2 small o_ems_erasmus_record_missing">
-                                    <i class="fa fa-exclamation-triangle me-1"/>You have something to do now: what is marked "To hand in" or "Needs changes" below<t t-if="mobility.commitment_pending">, and the commitment letter</t>.
-                                </div>
-                                <div t-elif="mobility_documents.filtered(lambda line: line.is_required and line.file_state != 'complete')" class="alert alert-info py-2 small o_ems_erasmus_record_waiting">
-                                    <i class="fa fa-clock-o me-1"/>Nothing to do now: the rest is uploaded by the Erasmus team or comes later.
-                                </div>
-                                <div t-else="" class="alert alert-success py-2 small o_ems_erasmus_record_complete">
-                                    <i class="fa fa-check me-1"/>Your record has every required document.
-                                </div>
-                                <!-- Issue #786: a document the participant can upload now; the button only when there is one. -->
-                                <t t-set="can_upload" t-value="lambda line: mobility.state == 'preparing' and line._ems_is_open() and line.review_state != 'valid' and line.handled_by != 'team' and (line.handled_by != 'team_to_sign' or line.prepared_attachment_ids)"/>
-                                <form t-att-action="action + 'upload'" method="post" enctype="multipart/form-data" class="ems-loading-form o_ems_erasmus_mobility_documents">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <t t-foreach="record_categories" t-as="category">
-                                        <t t-set="category_lines" t-value="mobility_documents.filtered(lambda line: line.file_category == category[0])"/>
-                                        <!-- What is not due yet (the return documents before the end of the stay) is folded. -->
-                                        <t t-set="category_later" t-value="all(line.todo_state in ('not_yet', 'optional') for line in category_lines)"/>
-                                        <details t-if="category_lines" t-att-open="None if category_later else 'open'" class="o_ems_erasmus_record_category_block">
-                                        <summary class="fw-bold small mb-1 mt-2 o_ems_erasmus_record_category"><t t-esc="category[1]"/><span t-if="category_later" class="fw-normal text-muted"> - later</span></summary>
-                                        <ul class="list-group mb-2">
-                                        <li t-foreach="category_lines" t-as="line" class="list-group-item o_ems_erasmus_mobility_document">
-                                            <div class="d-flex justify-content-between flex-wrap gap-2">
-                                                <span>
-                                                    <strong t-esc="line.name"/>
-                                                    <span t-if="not line.is_required" class="small text-muted"> (optional)</span>
-                                                </span>
-                                                <span t-attf-class="badge o_ems_erasmus_file_state o_ems_erasmus_todo_#{line.todo_state} #{'text-bg-success' if line.todo_state == 'complete' else 'text-bg-danger' if line.todo_state in ('missing', 'needs_change') else 'text-bg-warning' if line.todo_state == 'to_review' else 'text-bg-light'}"
-                                                      t-esc="todo_state_labels.get(line.todo_state)"/>
-                                            </div>
-                                            <t t-set="line_open" t-value="line._ems_is_open()"/>
-                                            <p t-if="not line_open" class="small mb-1 o_ems_erasmus_document_not_open">
-                                                <i class="fa fa-clock-o me-1"/><t t-if="line.open_date">Available from <t t-out="line.open_date" t-options="{'widget': 'date'}"/>.</t>
-                                                <t t-else="">Available <t t-esc="line.call_document_id.open_days"/> days before leaving, once the dates of the stay are known.</t>
-                                            </p>
-                                            <p t-if="line.deadline" class="small mb-1">Deadline: <t t-out="line.deadline" t-options="{'widget': 'date'}"/></p>
-                                            <p t-if="line.signers" class="small mb-1 o_ems_erasmus_signers">Signed by:
-                                                <t t-foreach="line.sudo().signature_ids.filtered('is_required')" t-as="signature">
-                                                    <span t-attf-class="badge #{'text-bg-success' if signature.signed else 'text-bg-light'} o_ems_erasmus_signature">
-                                                        <i t-attf-class="fa #{'fa-check' if signature.signed else 'fa-clock-o'} me-1"/><t t-esc="signature._ems_label()"/>
-                                                    </span>
-                                                </t>
-                                            </p>
-                                            <t t-set="sign_url" t-value="line._ems_portal_sign_url(request.env.user.partner_id)"/>
-                                            <p t-if="sign_url" class="small mb-1"><a t-att-href="sign_url" class="btn btn-sm btn-primary o_ems_erasmus_sign"><i class="fa fa-pencil me-1"/>Sign it here</a></p>
-                                            <p t-if="line.prepared_attachment_ids" class="small mb-1"><t t-if="line.handled_by == 'team'">To download:</t><t t-else="">To download and sign:</t>
-                                                <t t-foreach="line.prepared_attachment_ids" t-as="prepared">
-                                                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{prepared.id}" class="o_ems_erasmus_prepared_file" t-esc="prepared.name"/><t t-if="not prepared_last">, </t>
-                                                </t>
-                                            </p>
-                                            <!-- The document's own instructions already say it, when it has them. -->
-                                            <p t-elif="line.handled_by == 'team_to_sign' and not line.description" class="small text-muted mb-1">The Erasmus team will upload it filled in for you to sign.</p>
-                                            <p t-elif="line.handled_by == 'team' and not line.description" class="small text-muted mb-1">The Erasmus team will upload it for you.</p>
-                                            <p t-if="line.description" class="small text-muted mb-1" t-esc="line.description"/>
-                                            <p t-if="line.review_state == 'needs_change' and line.review_comment" class="small text-danger mb-1" t-esc="line.review_comment"/>
-                                            <p t-if="line.attachment_ids" class="small mb-1">Received:
-                                                <t t-set="current" t-value="line._ems_current_files()"/>
-                                                <t t-foreach="line.attachment_ids" t-as="received">
-                                                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{received.id}" class="o_ems_erasmus_received_file" t-esc="received.name"/>
-                                                    <span class="text-muted">(<t t-out="received.create_date" t-options="{'widget': 'date'}"/>)</span>
-                                                    <span t-if="received not in current" class="badge text-bg-light o_ems_erasmus_earlier_version">Earlier version</span><t t-if="not received_last">, </t>
-                                                </t>
-                                            </p>
-                                            <t t-if="can_upload(line)">
-                                                <p t-if="line.attachment_ids" class="small text-muted mb-1">Uploading again adds a new version: the earlier ones are kept.</p>
-                                                <input class="form-control form-control-sm" type="file"
-                                                       t-attf-name="document_#{line.call_document_id.id}" multiple="multiple"/>
-                                            </t>
-                                        </li>
-                                        </ul>
-                                        </details>
-                                    </t>
-                                    <button t-if="mobility_documents.filtered(can_upload)" type="submit" class="btn btn-primary btn-sm o_ems_erasmus_mobility_upload">Upload the documents</button>
-                                </form>
-                            </t>
-                        </div>
-                        <div t-attf-class="tab-pane #{'show active' if active_tab == 'steps' else ''} o_ems_erasmus_tab_steps" id="ems_erasmus_tab_steps" role="tabpanel">
-                            <t t-if="mobility.state in ('preparing', 'done') and steps">
-                                <ul class="list-unstyled small o_ems_erasmus_mobility_tasks">
-                                    <li t-foreach="steps" t-as="task">
-                                        <i t-attf-class="fa #{'fa-check-square-o text-success' if task.done else 'fa-square-o'} me-1"/>
-                                        <t t-esc="task.name"/><span class="text-muted"> - <t t-if="task.stage == 'return'">On return</t><t t-else="">Before leaving</t><t t-if="not task.is_required"> (optional)</t></span>
-                                        <span t-if="task.description" class="d-block text-muted ms-3" t-esc="task.description"/>
-                                    </li>
-                                </ul>
-                            </t>
-
-                        </div>
-                        <div t-attf-class="tab-pane #{'show active' if active_tab == 'stay' else ''} o_ems_erasmus_tab_stay" id="ems_erasmus_tab_stay" role="tabpanel">
-                            <!-- Issue #697: during the stay, the weekly self-assessment of the weeks already begun. -->
-                            <t t-if="open_weeks or mobility.self_assessment_ids">
-                                <h6>Weekly self-assessment</h6>
-                                <p class="small text-muted mb-2">Every week, think about what you have done and learned. The Erasmus team reads it, and it is kept in your record.</p>
-                                <form t-foreach="open_weeks" t-as="week" t-att-action="action + 'self_assessment'" method="post" class="border rounded p-3 mb-2 o_ems_erasmus_self_assessment">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <input type="hidden" name="week" t-att-value="week[0]"/>
-                                    <p class="fw-bold mb-2">Week <t t-esc="week[0]"/> (<t t-out="week[1]" t-options="{'widget': 'date'}"/> - <t t-out="week[2]" t-options="{'widget': 'date'}"/>)</p>
-                                    <div t-foreach="mobility.call_id.self_assessment_question_ids" t-as="question" class="mb-2">
-                                        <label class="form-label small" t-attf-for="question_#{week[0]}_#{question.id}" t-esc="question.name"/>
-                                        <select t-if="question.kind == 'rating'" class="form-select form-select-sm" t-attf-name="question_#{question.id}" t-attf-id="question_#{week[0]}_#{question.id}" required="required">
-                                            <option value=""/>
-                                            <option t-foreach="range(1, 6)" t-as="score" t-att-value="score" t-esc="score"/>
-                                        </select>
-                                        <textarea t-else="" class="form-control form-control-sm" rows="2" t-attf-name="question_#{question.id}" t-attf-id="question_#{week[0]}_#{question.id}" required="required"/>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary btn-sm o_ems_erasmus_self_assessment_send">Send</button>
-                                </form>
-                                <details t-foreach="mobility.self_assessment_ids" t-as="assessment" class="small mb-1 o_ems_erasmus_self_assessment_sent">
-                                    <summary><i class="fa fa-check text-success me-1"/>Week <t t-esc="assessment.week"/> (<t t-out="assessment.date_from" t-options="{'widget': 'date'}"/> - <t t-out="assessment.date_to" t-options="{'widget': 'date'}"/>)</summary>
-                                    <div class="mt-2" t-out="assessment.answers_html"/>
-                                </details>
-                            </t>
-
-                        </div>
-                        <div t-attf-class="tab-pane #{'show active' if active_tab == 'return' else ''} o_ems_erasmus_tab_return" id="ems_erasmus_tab_return" role="tabpanel">
-                            <!-- Audit D-8: once the stay is over, the EU Survey; the participant says when it is answered. -->
-                            <t t-if="mobility._ems_eu_survey_open() or mobility.eu_survey_state != 'pending'">
-                                <h6>EU Survey</h6>
-                                <div t-if="mobility.eu_survey_state == 'validated'" class="alert alert-success py-2 small o_ems_erasmus_eu_survey_validated">
-                                    <i class="fa fa-check me-1"/>EU Survey answered and checked by the Erasmus team.
-                                </div>
-                                <div t-elif="mobility.eu_survey_state == 'done'" class="alert alert-info py-2 small o_ems_erasmus_eu_survey_done">
-                                    <i class="fa fa-clock-o me-1"/>EU Survey answered: the Erasmus team will check it.
-                                </div>
-                                <form t-else="" t-att-action="action + 'eu_survey'" method="post" class="alert alert-warning py-2 small o_ems_erasmus_eu_survey">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <p class="mb-2"><i class="fa fa-exclamation-triangle me-1"/>Answer the EU Survey, the final report of the European Commission: you receive the link by email from the European Commission.
-                                        <t t-if="mobility.eu_survey_deadline">Deadline: <t t-out="mobility.eu_survey_deadline" t-options="{'widget': 'date'}"/>.</t></p>
-                                    <button type="submit" class="btn btn-primary btn-sm o_ems_erasmus_eu_survey_answered">I have answered it</button>
-                                </form>
-                            </t>
-
-                        </div>
-                    </div>
-                </t>
-                <!-- Staff: the absence for training EMS requested for the validated dates. -->
-                <div t-if="mobility.leave_id and mobility.leave_id.state not in ('refuse', 'cancel')" class="alert alert-info mt-3 mb-0 o_ems_erasmus_leave_requested">
-                    <i class="fa fa-calendar-check-o me-1"/>Your absence for training has been requested; whoever approves your absences will decide on it.
-                </div>
-
-                <details t-if="mobility._ems_can_renounce()" class="o_ems_ep_more">
-                    <summary class="text-danger">I want to renounce the place</summary>
-                    <form t-att-action="action + 'renounce'" method="post" class="mt-2">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <p class="small mb-2">Renouncing without a justified cause may mean paying the expenses already committed (tickets, bookings), as the call says.</p>
-                        <label class="form-label small" for="mobility_renounce_reason">Reason (optional)</label>
-                        <textarea class="form-control form-control-sm mb-2" name="reason" id="mobility_renounce_reason" rows="2"/>
-                        <button type="submit" class="btn btn-outline-danger btn-sm o_ems_erasmus_mobility_renounce">Confirm that I renounce the place</button>
-                    </form>
-                </details>
-                <p t-if="mobility.state == 'cancelled' and mobility.cancel_reason" class="mb-0 small text-muted" t-esc="mobility.cancel_reason"/>
-            </div>
+            <t t-call="ems.portal_erasmus_renounce"/>
         </div>
+        <div t-elif="mobility.state == 'cancelled'" class="o_ems_erasmus_mobility">
+            <p t-if="mobility.cancel_reason" class="o_ems_ep_muted o_ems_erasmus_cancel_reason" t-esc="mobility.cancel_reason"/>
+        </div>
+        <t t-else="" t-call="ems.portal_erasmus_mobility_defined"/>
+    </template>
+
+    <!-- Renouncing the place, small and at the end. -->
+    <template id="portal_erasmus_renounce" name="Erasmus+ renounce the place">
+        <details t-if="mobility._ems_can_renounce()" class="o_ems_ep_renounce">
+            <summary>Can't go? <span>Renounce the place</span></summary>
+            <form t-att-action="action + 'renounce'" method="post" class="mt-3">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <p class="small mb-2">Renouncing without a justified cause may mean paying the expenses already committed (tickets, bookings), as the call says.</p>
+                <label class="form-label small" for="mobility_renounce_reason">Reason (optional)</label>
+                <textarea class="form-control form-control-sm mb-2" name="reason" id="mobility_renounce_reason" rows="2"/>
+                <button type="submit" class="btn btn-outline-danger btn-sm o_ems_erasmus_mobility_renounce">Confirm that I renounce the place</button>
+            </form>
+        </details>
+    </template>
+
+    <template id="portal_erasmus_mobility_defined" name="Erasmus+ mobility, destination known">
+        <t t-set="stage_phase" t-value="mobility._ems_portal_phase()"/>
+        <t t-set="closing" t-value="stage_phase in ('after', 'done')"/>
+        <t t-set="tasks" t-value="mobility._ems_portal_tasks()"/>
+        <t t-set="cards" t-value="[task for task in tasks if task['kind'] in ('commitment', 'document', 'sign', 'satisfaction')]"/>
+        <t t-set="weeks" t-value="[task['week'] for task in tasks if task['kind'] == 'self_assessment']"/>
+        <t t-set="eu_first" t-value="tasks and tasks[0]['kind'] == 'eu_survey'"/>
+        <!-- What the hero asks for comes first below: the weeks, during the stay or once nothing else is left. -->
+        <t t-set="weeks_first" t-value="tasks and tasks[0]['kind'] == 'self_assessment'"/>
+        <!-- Not applicable documents (a minor's, for an adult) are not shown; a short blended one (the
+             virtual component) only when it is asked for. -->
+        <t t-set="documents" t-value="mobility.document_ids.filtered(lambda line: line.file_state != 'not_applicable' and (line.is_required or line.call_document_id.requirement != 'short_blended')).sorted(lambda line: (line.file_category or '', line.sequence, line.id))"/>
+        <t t-set="card_ids" t-value="[task['line'].id for task in cards if task['line']]"/>
+        <t t-set="others" t-value="documents.filtered(lambda line: line.id not in card_ids)"/>
+        <t t-set="inclusion" t-value="others.filtered(lambda line: line.confidential and not line.is_required)"/>
+        <t t-set="rest" t-value="others - inclusion"/>
+        <t t-set="letter_signed" t-value="mobility.commitment_signed_date or mobility.commitment_guardian_signed_date"/>
+        <t t-set="steps" t-value="mobility.task_ids.filtered(lambda task: task.is_required or task.call_task_id.requirement == 'optional')"/>
+
+        <div t-attf-class="o_ems_erasmus_mobility o_ems_erasmus_mobility_#{mobility.phase} o_ems_erasmus_mobility_documents">
+            <span class="visually-hidden" t-esc="mobility_phase_labels.get(mobility.phase)"/>
+
+            <t t-if="weeks_first" t-call="ems.portal_erasmus_weeks"/>
+
+            <section t-if="cards" class="o_ems_erasmus_todo">
+                <h2 class="o_ems_ep_section">
+                    <t t-if="eu_first or weeks_first">
+                        <t t-if="len(cards) == 1">And also: 1 thing</t>
+                        <t t-else="">And also: <t t-esc="len(cards)"/> things</t>
+                    </t>
+                    <t t-elif="len(cards) == 1">Over to you: 1 thing</t>
+                    <t t-else="">Over to you: <t t-esc="len(cards)"/> things</t>
+                </h2>
+                <ul class="o_ems_ep_tasks">
+                    <t t-foreach="cards" t-as="task">
+                        <!-- After the stay the first thing is the one the hero names: it opens. -->
+                        <t t-set="task_open" t-value="closing and task_first and not eu_first and not weeks_first"/>
+                        <t t-call="ems.portal_erasmus_task_card"/>
+                    </t>
+                </ul>
+            </section>
+
+            <p t-if="mobility.commitment_guardian_pending and not any(task['kind'] == 'commitment' for task in cards)"
+               class="o_ems_ep_notice o_ems_erasmus_guardian_pending">
+                <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'person'"/></t>
+                <span>As you are a minor, your family has to sign it too, from its own access to the portal (Erasmus+).</span>
+            </p>
+
+            <t t-if="weeks and not weeks_first" t-call="ems.portal_erasmus_weeks"/>
+
+            <!-- Audit D-8: once the stay is over, the EU Survey; answered, it says who checks it. -->
+            <div t-if="mobility.eu_survey_state != 'pending'"
+                 t-attf-class="o_ems_ep_line o_ems_erasmus_eu_survey_#{mobility.eu_survey_state}">
+                <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'message'"/></t>
+                <strong>EU Survey</strong>
+                <span t-if="mobility.eu_survey_state == 'validated'" class="o_ems_ep_state o_ems_ep_state_done">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'check'"/></t>Checked by the Erasmus team
+                </span>
+                <span t-else="" class="o_ems_ep_muted">Answered: the Erasmus team will check it</span>
+            </div>
+
+            <div t-if="mobility.leave_id and mobility.leave_id.state not in ('refuse', 'cancel')" class="alert alert-info o_ems_erasmus_leave_requested">
+                <i class="fa fa-calendar-check-o me-1"/>Your absence for training has been requested; whoever approves your absences will decide on it.
+            </div>
+
+            <div t-if="stage_phase == 'stay'" class="o_ems_ep_card o_ems_erasmus_contacts">
+                <t t-call="ems.portal_erasmus_card_head">
+                    <t t-set="icon" t-value="'person'"/>
+                    <t t-set="head_title">Who to contact</t>
+                    <t t-set="head_sub" t-value="False"/>
+                </t>
+                <dl class="o_ems_ep_contacts">
+                    <t t-if="mobility.host_partner_id"><dt>Host entity</dt><dd t-esc="mobility.host_partner_id.name"/></t>
+                    <t t-if="mobility.host_contact_id">
+                        <dt>Contact person</dt>
+                        <dd><t t-esc="mobility.host_contact_id.name"/>
+                            <a t-if="mobility.host_contact_id.email" class="d-block" t-attf-href="mailto:#{mobility.host_contact_id.email}" t-esc="mobility.host_contact_id.email"/>
+                        </dd>
+                    </t>
+                    <dt>Erasmus team</dt>
+                    <dd><a href="mailto:erasmus@elpuig.xeill.net">erasmus@elpuig.xeill.net</a></dd>
+                </dl>
+            </div>
+
+            <div class="o_ems_ep_folds">
+                <!-- After the stay, the whole record as one line. -->
+                <t t-if="closing">
+                    <details t-if="rest or letter_signed" class="o_ems_ep_fold o_ems_erasmus_record">
+                        <summary>
+                            <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'sign'"/></t>
+                            <span>My record</span>
+                            <span t-if="not mobility.record_missing and not mobility.commitment_pending" class="o_ems_fold_summary o_ems_ep_state o_ems_ep_state_done">
+                                <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'check'"/></t>Complete record
+                            </span>
+                            <span t-else="" class="o_ems_fold_summary"><t t-esc="mobility.record_done"/> of <t t-esc="mobility.record_total"/> documents</span>
+                        </summary>
+                        <t t-call="ems.portal_erasmus_letter_signed"/>
+                        <t t-call="ems.portal_erasmus_document_rows"><t t-set="rows" t-value="rest"/></t>
+                    </details>
+                </t>
+                <t t-else="">
+                    <t t-set="team" t-value="rest.filtered(lambda line: line.stage == 'preparation' and (line.handled_by == 'team' or line.todo_state == 'waiting_team'))"/>
+                    <t t-set="later" t-value="rest.filtered(lambda line: line.stage == 'return')"/>
+                    <t t-set="handed" t-value="rest - team - later"/>
+                    <details t-if="team" class="o_ems_ep_fold o_ems_erasmus_team_documents">
+                        <summary>
+                            <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'users'"/></t>
+                            <span>Prepared by the Erasmus team</span>
+                            <span class="o_ems_fold_summary">
+                                <t t-if="len(team) == 1">1 document. We will tell you if you have to sign.</t>
+                                <t t-else=""><t t-esc="len(team)"/> documents. We will tell you if you have to sign.</t>
+                            </span>
+                        </summary>
+                        <t t-call="ems.portal_erasmus_document_rows"><t t-set="rows" t-value="team"/></t>
+                    </details>
+                    <details t-if="handed or letter_signed" class="o_ems_ep_fold o_ems_erasmus_handed">
+                        <summary>
+                            <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'sign'"/></t>
+                            <span>Your documents</span>
+                            <span class="o_ems_fold_summary"><t t-esc="mobility.record_done"/> of <t t-esc="mobility.record_total"/> complete</span>
+                        </summary>
+                        <t t-call="ems.portal_erasmus_letter_signed"/>
+                        <t t-call="ems.portal_erasmus_document_rows"><t t-set="rows" t-value="handed"/></t>
+                    </details>
+                    <details t-if="later" class="o_ems_ep_fold o_ems_erasmus_later">
+                        <summary>
+                            <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'return'"/></t>
+                            <span>For your return</span>
+                            <span class="o_ems_fold_summary">
+                                <t t-if="len(later) == 1">1 document, later on</t>
+                                <t t-else=""><t t-esc="len(later)"/> documents, later on</t>
+                            </span>
+                        </summary>
+                        <t t-call="ems.portal_erasmus_document_rows"><t t-set="rows" t-value="later"/></t>
+                    </details>
+                </t>
+                <details t-if="inclusion" class="o_ems_ep_fold o_ems_erasmus_inclusion">
+                    <summary>
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'heart'"/></t>
+                        <span>Inclusion documentation</span>
+                        <span class="o_ems_fold_summary">Optional</span>
+                    </summary>
+                    <t t-call="ems.portal_erasmus_document_rows"><t t-set="rows" t-value="inclusion"/></t>
+                </details>
+                <details t-if="mobility.self_assessment_ids" class="o_ems_ep_fold o_ems_erasmus_assessments_sent">
+                    <summary>
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'pencil'"/></t>
+                        <span>Self-assessments sent</span>
+                        <span class="o_ems_fold_summary" t-esc="len(mobility.self_assessment_ids)"/>
+                    </summary>
+                    <details t-foreach="mobility.self_assessment_ids" t-as="assessment" class="mb-2 o_ems_erasmus_self_assessment_sent">
+                        <summary>Week <t t-esc="assessment.week"/> (<t t-out="assessment.date_from" t-options="{'widget': 'date'}"/> - <t t-out="assessment.date_to" t-options="{'widget': 'date'}"/>)</summary>
+                        <div class="mt-2" t-out="assessment.answers_html"/>
+                    </details>
+                </details>
+                <details class="o_ems_ep_fold o_ems_erasmus_destination">
+                    <summary>
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'pin'"/></t>
+                        <span>Destination, steps and results</span>
+                    </summary>
+                    <table class="table table-sm mb-3 o_ems_erasmus_mobility_summary">
+                        <tbody>
+                            <tr t-if="mobility.destination_id"><td>Destination</td><td t-esc="mobility.destination_id.name"/></tr>
+                            <tr t-if="mobility.country_id or mobility.city"><td>Place</td><td><t t-esc="mobility.city or ''"/><t t-if="mobility.city and mobility.country_id">, </t><t t-esc="mobility.country_id.name or ''"/></td></tr>
+                            <tr t-if="mobility.host_partner_id"><td>Host entity</td><td t-esc="mobility.host_partner_id.name"/></tr>
+                            <tr t-if="mobility.host_contact_id"><td>Contact person</td><td><t t-esc="mobility.host_contact_id.name"/><t t-if="mobility.host_contact_id.email"> (<t t-esc="mobility.host_contact_id.email"/>)</t></td></tr>
+                            <tr t-if="mobility.date_start"><td>Dates</td><td><t t-out="mobility.date_start" t-options="{'widget': 'date'}"/> - <t t-out="mobility.date_end" t-options="{'widget': 'date'}"/></td></tr>
+                        </tbody>
+                    </table>
+                    <!-- Issue #697: staff change a validated activity before it starts (another course, other
+                         dates); it stays as validated until the Direction validates the change. -->
+                    <t t-if="mobility.audience == 'staff' and mobility.state == 'preparing'">
+                        <div t-if="mobility.proposal_state == 'rejected' and mobility.decision_note" class="alert alert-warning o_ems_erasmus_change_rejected">
+                            The change you proposed was not validated: <span style="white-space: pre-line;" t-esc="mobility.decision_note"/>
+                            Your mobility stays as it was validated.
+                        </div>
+                        <p t-elif="mobility.proposal_state == 'validated' and mobility.decision_note" class="small o_ems_erasmus_decision_note">
+                            Comment from the Direction: <span style="white-space: pre-line;" t-esc="mobility.decision_note"/>
+                        </p>
+                        <p t-if="mobility.proposal_state == 'pending'" class="o_ems_erasmus_change_pending">
+                            <i class="fa fa-hourglass-half me-1"/>The change you proposed is waiting for the Direction's validation. Until then, your mobility stays as it was validated.
+                        </p>
+                        <details t-if="mobility._ems_can_change_proposal()" class="mb-3 o_ems_erasmus_change">
+                            <summary>Change the activity or the dates</summary>
+                            <p class="small mt-2 mb-0">If the course, the host entity or the dates change, send the new proposal: the Direction validates it again.</p>
+                            <t t-call="ems.portal_erasmus_proposal_form"/>
+                        </details>
+                    </t>
+                    <!-- Issue #697: the grant, what the centre pays out of it and the payments (art. 5). -->
+                    <t t-if="mobility.grant_amount">
+                        <t t-call="ems.portal_erasmus_grant_table">
+                            <t t-set="payee" t-value="mobility"/>
+                            <t t-set="grant_amount" t-value="mobility.grant_amount"/>
+                            <t t-set="net_amount" t-value="mobility.grant_net"/>
+                        </t>
+                    </t>
+                    <t t-if="steps">
+                        <h6>Steps <span class="o_ems_ep_muted"><t t-esc="len(steps.filtered(lambda task: task.is_required and task.done))"/>/<t t-esc="len(steps.filtered('is_required'))"/></span></h6>
+                        <ul class="list-unstyled o_ems_erasmus_mobility_tasks">
+                            <li t-foreach="steps" t-as="task" class="mb-2">
+                                <i t-attf-class="fa #{'fa-check-square-o text-success' if task.done else 'fa-square-o'} me-1" aria-hidden="true"/>
+                                <span class="visually-hidden" t-if="task.done">(done)</span>
+                                <t t-esc="task.name"/><span class="o_ems_ep_muted"> - <t t-if="task.stage == 'return'">On return</t><t t-else="">Before leaving</t><t t-if="not task.is_required"> (optional)</t></span>
+                                <span t-if="task.description" class="d-block o_ems_ep_muted ms-3" t-esc="task.description"/>
+                            </li>
+                        </ul>
+                    </t>
+                    <t t-if="result_lines">
+                        <h6>Results</h6>
+                        <div class="o_ems_erasmus_results"><t t-call="ems.portal_erasmus_result_list"/></div>
+                    </t>
+                </details>
+            </div>
+            <t t-call="ems.portal_erasmus_renounce"/>
+        </div>
+    </template>
+
+    <!-- The commitment letter once signed: by whom and when, and whether the family's is missing. -->
+    <template id="portal_erasmus_letter_signed" name="Erasmus+ commitment letter signed">
+        <div t-if="letter_signed" class="mb-3">
+            <h6>Commitment letter</h6>
+            <p t-if="mobility.commitment_signed_date" class="mb-1 o_ems_erasmus_commitment_signed">
+                <i class="fa fa-check-circle me-1"/>You accepted and signed it on
+                <t t-out="mobility.commitment_signed_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>.
+            </p>
+            <p t-if="mobility.commitment_guardian_signed_date" class="mb-0">
+                <i class="fa fa-check-circle me-1"/>Your family signed it on
+                <t t-out="mobility.commitment_guardian_signed_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>.
+            </p>
+        </div>
+    </template>
+
+    <!-- One thing to do now: an icon, what it is, one line, its deadline and one button. -->
+    <template id="portal_erasmus_task_card" name="Erasmus+ task card">
+        <t t-set="line" t-value="task['line']"/>
+        <t t-set="kind" t-value="task['kind']"/>
+        <li t-attf-class="o_ems_ep_task #{'o_ems_erasmus_mobility_document' if line else ''}" t-att-data-ems-task="kind">
+            <span class="o_ems_ep_icon">
+                <t t-call="ems.portal_erasmus_icon">
+                    <t t-set="icon" t-value="'sign' if kind in ('commitment', 'sign') or line and line.signers else 'star' if kind == 'satisfaction' else 'upload'"/>
+                </t>
+            </span>
+            <strong t-if="line" t-esc="line.name"/>
+            <strong t-elif="kind == 'satisfaction'">How did it go?</strong>
+            <strong t-else="">Commitment letter</strong>
+            <p t-if="kind == 'commitment'" class="o_ems_ep_task_text">Read it and accept it</p>
+            <p t-elif="kind == 'satisfaction'" class="o_ems_ep_task_text">The centre's satisfaction survey (it is not the EU Survey)</p>
+            <p t-elif="line.todo_state == 'needs_change'" class="o_ems_ep_task_text o_ems_ep_task_change o_ems_erasmus_file_state o_ems_erasmus_todo_needs_change">
+                <t t-esc="todo_state_labels.get('needs_change')"/><t t-if="line.review_comment">: <t t-esc="line.review_comment"/></t>
+            </p>
+            <p t-elif="line.description" class="o_ems_ep_task_text" t-esc="line.description"/>
+            <p t-elif="line.signers" class="o_ems_ep_task_text">Sign it and upload the signed copy</p>
+            <p t-else="" class="o_ems_ep_task_text">Upload it</p>
+            <p t-if="line and line.confidential" class="o_ems_ep_private">
+                <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'lock'"/></t>Only the Erasmus team sees it
+            </p>
+            <t t-if="task['deadline']">
+                <p t-attf-class="o_ems_ep_task_deadline #{'o_ems_ep_late' if task['late'] else ''}">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'calendar'"/></t>
+                    <span><t t-if="task['late']">Deadline passed:</t><t t-else="">Until</t> <t t-out="task['deadline']" t-options="{'widget': 'date', 'format': 'd MMMM'}"/></span>
+                </p>
+            </t>
+            <t t-if="kind == 'sign'">
+                <a t-att-href="task['url']" class="btn btn-primary o_ems_ep_task_button o_ems_erasmus_sign">Sign it here</a>
+                <details class="o_ems_ep_more">
+                    <summary>Details</summary>
+                    <t t-call="ems.portal_erasmus_document_body"><t t-set="in_sign_card" t-value="True"/><t t-set="in_card" t-value="True"/></t>
+                </details>
+            </t>
+            <a t-elif="kind == 'satisfaction'" t-attf-href="/my/erasmus/satisfaction/#{task['survey'].id}" class="btn btn-primary o_ems_ep_task_button o_ems_erasmus_satisfaction_open">Answer the survey</a>
+            <details t-else="" class="o_ems_ep_task_open" t-att-open="'open' if task_open else None">
+                <summary class="btn btn-primary o_ems_ep_task_button">
+                    <t t-if="kind == 'commitment'">Read and sign</t>
+                    <t t-elif="line.handled_by == 'team_to_sign'">Download and sign</t>
+                    <t t-else="">Upload it</t>
+                </summary>
+                <t t-if="kind == 'commitment'">
+                    <p t-if="mobility.commitment_guardian_pending" class="o_ems_erasmus_guardian_pending">As you are a minor, your family has to sign it too, from its own access to the portal (Erasmus+).</p>
+                    <form t-att-action="action + 'commitment'" method="post" class="o_ems_erasmus_commitment">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <t t-call="ems.portal_erasmus_commitment_letter">
+                            <t t-set="letter_record" t-value="mobility"/>
+                        </t>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="accepted" id="commitment_accepted" required="required"/>
+                            <label class="form-check-label" for="commitment_accepted">I have read these commitments and I accept them.</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary o_ems_erasmus_commitment_sign">Accept and sign</button>
+                    </form>
+                </t>
+                <t t-else="" t-call="ems.portal_erasmus_document_body"><t t-set="in_card" t-value="True"/></t>
+            </details>
+        </li>
+    </template>
+
+    <!-- Documents folded away, in the categories of the record. -->
+    <template id="portal_erasmus_document_rows" name="Erasmus+ record documents">
+        <t t-foreach="record_categories" t-as="category">
+            <t t-set="category_lines" t-value="rows.filtered(lambda line: line.file_category == category[0])"/>
+            <t t-if="category_lines">
+                <h6 class="o_ems_erasmus_record_category" t-esc="category[1]"/>
+                <ul class="o_ems_ep_documents">
+                    <li t-foreach="category_lines" t-as="line" class="o_ems_erasmus_mobility_document">
+                        <div class="o_ems_ep_document_head">
+                            <span>
+                                <strong t-esc="line.name"/>
+                                <span t-if="not line.is_required" class="o_ems_ep_muted"> (optional)</span>
+                            </span>
+                            <span t-attf-class="badge o_ems_erasmus_file_state o_ems_erasmus_todo_#{line.todo_state} #{'text-bg-success' if line.todo_state == 'complete' else 'text-bg-danger' if line.todo_state in ('missing', 'needs_change') else 'text-bg-warning' if line.todo_state == 'to_review' else 'text-bg-secondary'}"
+                                  t-esc="todo_state_labels.get(line.todo_state)"/>
+                        </div>
+                        <details class="o_ems_ep_more">
+                            <summary>Details</summary>
+                            <t t-call="ems.portal_erasmus_document_body"/>
+                        </details>
+                    </li>
+                </ul>
+            </t>
+        </t>
+    </template>
+
+    <!-- Everything about one document of the mobility: instructions, signatures, the team's files, the
+         participant's own (with the earlier versions) and the upload. -->
+    <template id="portal_erasmus_document_body" name="Erasmus+ record document">
+        <t t-set="can_upload" t-value="mobility.state == 'preparing' and line._ems_is_open() and line.review_state != 'valid' and line.handled_by != 'team' and (line.handled_by != 'team_to_sign' or bool(line.prepared_attachment_ids))"/>
+        <div class="o_ems_ep_document_body">
+            <p t-if="not line._ems_is_open()" class="o_ems_erasmus_document_not_open">
+                <i class="fa fa-clock-o me-1"/><t t-if="line.open_date">Available from <t t-out="line.open_date" t-options="{'widget': 'date'}"/>.</t>
+                <t t-else="">Available <t t-esc="line.call_document_id.open_days"/> days before leaving, once the dates of the stay are known.</t>
+            </p>
+            <p t-if="line.deadline and not in_card">Deadline: <t t-out="line.deadline" t-options="{'widget': 'date'}"/></p>
+            <p t-if="line.signers" class="o_ems_erasmus_signers">Signed by:
+                <t t-foreach="line.sudo().signature_ids.filtered('is_required')" t-as="signature">
+                    <span t-attf-class="badge #{'text-bg-success' if signature.signed else 'text-bg-secondary'} o_ems_erasmus_signature">
+                        <i t-attf-class="fa #{'fa-check' if signature.signed else 'fa-clock-o'} me-1"/><t t-esc="signature._ems_label()"/>
+                    </span>
+                </t>
+            </p>
+            <t t-set="sign_url" t-value="line._ems_portal_sign_url(request.env.user.partner_id)"/>
+            <p t-if="sign_url and not in_sign_card"><a t-att-href="sign_url" class="btn btn-sm btn-primary o_ems_erasmus_sign"><i class="fa fa-pencil me-1"/>Sign it here</a></p>
+            <p t-if="line.prepared_attachment_ids"><t t-if="line.handled_by == 'team'">To download:</t><t t-else="">To download and sign:</t>
+                <t t-foreach="line.prepared_attachment_ids" t-as="prepared">
+                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{prepared.id}" class="o_ems_erasmus_prepared_file" t-esc="prepared.name"/><t t-if="not prepared_last">, </t>
+                </t>
+            </p>
+            <!-- The document's own instructions already say it, when it has them. -->
+            <p t-elif="line.handled_by == 'team_to_sign' and not line.description" class="o_ems_ep_muted">The Erasmus team will upload it filled in for you to sign.</p>
+            <p t-elif="line.handled_by == 'team' and not line.description" class="o_ems_ep_muted">The Erasmus team will upload it for you.</p>
+            <p t-if="line.description" class="o_ems_ep_muted" style="white-space: pre-line;" t-esc="line.description"/>
+            <p t-if="line.call_document_id.help_url">
+                <a t-att-href="line.call_document_id.help_url" target="_blank" rel="noopener" t-esc="line.call_document_id.help_url"/>
+            </p>
+            <p t-if="line.call_document_id.template_filename">
+                <a t-attf-href="/my/erasmus/call/#{call.id}/template/#{line.call_document_id.id}" class="o_ems_erasmus_template">
+                    <i class="fa fa-download me-1"/>Download the model: <t t-esc="line.call_document_id.template_filename"/>
+                </a>
+            </p>
+            <p t-if="line.review_state == 'needs_change' and line.review_comment" class="o_ems_erasmus_needs_change" t-esc="line.review_comment"/>
+            <p t-if="line.attachment_ids">Received:
+                <t t-set="current" t-value="line._ems_current_files()"/>
+                <t t-foreach="line.attachment_ids" t-as="received">
+                    <a t-attf-href="/my/erasmus/call/#{call.id}/mobility/file/#{received.id}" class="o_ems_erasmus_received_file" t-esc="received.name"/>
+                    <span class="o_ems_ep_muted">(<t t-out="received.create_date" t-options="{'widget': 'date'}"/>)</span>
+                    <span t-if="received not in current" class="badge text-bg-secondary o_ems_erasmus_earlier_version">Earlier version</span><t t-if="not received_last">, </t>
+                </t>
+            </p>
+            <form t-if="can_upload" t-att-action="action + 'upload'" method="post" enctype="multipart/form-data" class="ems-loading-form">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <p t-if="line.attachment_ids" class="o_ems_ep_muted">Uploading again adds a new version: the earlier ones are kept.</p>
+                <label class="visually-hidden" t-attf-for="ems_ep_mobility_#{line.id}" t-esc="line.name"/>
+                <input class="form-control mb-2" type="file" t-attf-id="ems_ep_mobility_#{line.id}"
+                       t-attf-name="document_#{line.call_document_id.id}" multiple="multiple" required="required"/>
+                <button type="submit" class="btn btn-primary btn-sm o_ems_erasmus_mobility_upload">Upload the document</button>
+            </form>
+        </div>
+    </template>
+
+    <!-- Issue #697: the weekly self-assessments still to answer, one small card per week; the form
+         opens in it. During the stay the first one is open. -->
+    <template id="portal_erasmus_weeks" name="Erasmus+ weekly self-assessments">
+        <section class="o_ems_erasmus_weeks">
+            <h2 class="o_ems_ep_section">
+                <t t-if="eu_first">And the self-assessments: <t t-esc="len(weeks)"/> to answer</t>
+                <t t-elif="len(weeks) == 1">Your self-assessment</t>
+                <t t-else="">Your self-assessments: <t t-esc="len(weeks)"/> to answer</t>
+            </h2>
+            <p class="o_ems_ep_muted">Every week, think about what you have done and learned. The Erasmus team reads it, and it is kept in your record.</p>
+            <ul class="o_ems_ep_weeks">
+                <li t-foreach="weeks" t-as="week">
+                    <strong>Week <t t-esc="week[0]"/></strong>
+                    <small><t t-out="week[1]" t-options="{'widget': 'date', 'format': 'd MMM'}"/><t t-if="week[2] != week[1]"> - <t t-out="week[2]" t-options="{'widget': 'date', 'format': 'd MMM'}"/></t></small>
+                    <details t-att-open="'open' if weeks_first and week_first else None">
+                        <summary><t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'pencil'"/></t>Answer now</summary>
+                        <form t-att-action="action + 'self_assessment'" method="post" class="o_ems_erasmus_self_assessment">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="week" t-att-value="week[0]"/>
+                            <div t-foreach="mobility.call_id.self_assessment_question_ids" t-as="question" class="mb-2">
+                                <label class="form-label" t-attf-for="question_#{week[0]}_#{question.id}" t-esc="question.name"/>
+                                <select t-if="question.kind == 'rating'" class="form-select" t-attf-name="question_#{question.id}" t-attf-id="question_#{week[0]}_#{question.id}" required="required">
+                                    <option value=""/>
+                                    <option t-foreach="range(1, 6)" t-as="score" t-att-value="score" t-esc="score"/>
+                                </select>
+                                <textarea t-else="" class="form-control" rows="2" t-attf-name="question_#{question.id}" t-attf-id="question_#{week[0]}_#{question.id}" required="required"/>
+                            </div>
+                            <button type="submit" class="btn btn-primary o_ems_erasmus_self_assessment_send">Send</button>
+                        </form>
+                    </details>
+                </li>
+            </ul>
+        </section>
     </template>
 
     <!-- Issue #687: the proposal form (a student's own destination, a staff member's activity);

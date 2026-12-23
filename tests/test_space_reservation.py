@@ -427,6 +427,11 @@ class TestSpaceReservation(TransactionCase):
         with self.assertRaises(UserError):
             wizard.action_reserve()                      # no space
 
+    def test_a_reservation_needs_a_duration(self):
+        for duration in (0.0, -1.0):
+            with self.assertRaisesRegex(ValidationError, 'greater than zero|major que zero|mayor que cero'):
+                self._reserve(12.0, duration=duration)
+
     def test_a_slot_typed_in_the_past_is_refused_on_the_spot_in_either_mode(self):
         today = self.env['ems.datetime_utils'].get_local_today()
         for mode, day_field, start_field in (('date', 'date', 'start_time'), ('space', 'space_day', 'space_start')):

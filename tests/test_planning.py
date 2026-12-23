@@ -136,6 +136,12 @@ class TestPlanningAccess(TransactionCase):
         ])
         self.assertEqual(found, self.planning_taught)
 
+    def test_is_own_subject_negated_search(self):
+        Planning = self.env['ems.planning'].with_user(self.hos_teaching_user)
+        both = [('id', 'in', [self.planning_taught.id, self.planning_other.id])]
+        for leaf in (('is_own_subject', '!=', True), ('is_own_subject', '=', False)):
+            self.assertEqual(Planning.search(both + [leaf]), self.planning_other)
+
 
 class TestPlanningLogic(TransactionCase):
     """The model's own business logic: check_ponderation's two sum-to-100 rules

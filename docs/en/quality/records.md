@@ -28,7 +28,8 @@ With the **Open** facet applied (every record that is not closed). Other useful 
 ## Creating a record
 
 1. **New**.
-2. Choose the **type**.
+2. Choose the **type**. Once the record is saved it cannot be changed: if another type was needed, open a new
+   record and, if it comes from the first one, say so in **Derives from**.
 3. Fill in the **entry date**, the **process** it concerns, its **origin** (where it was detected: an
    audit, a complaint, a survey...) and **what was detected**.
 4. Rate it in the **Rating** block (see below).
@@ -38,7 +39,10 @@ With the **Open** facet applied (every record that is not closed). Other useful 
    `RISC-<course>-<number>` for risks and `OM-<course>-<number>` for improvement opportunities,
    observations and change plans.
 
-![Form of a record: type, rating and the analysis and actions tab](../../assets/quality/registres-02-formulari.png)
+The form shows everything on one page: what was detected at the top; below it, the details and the rating, the
+analysis, the actions, the evolution, the assessment of efficacy and the documents.
+
+![Form of a record: what was detected, the rating, the analysis, the actions and the evolution](../../assets/quality/registres-02-formulari.png)
 
 ## Rating
 
@@ -52,11 +56,9 @@ A value outside its scale is refused when saving.
 
 ## Analysis and actions
 
-In the **Analysis and actions** tab:
-
-1. **Date of the proposal**: when the actions were proposed.
-2. For a nonconformity, **Root cause analysis**: why it happened.
-3. Add the **actions** of the plan, one row each: its type (repair, corrective, preventive, improvement or
+1. For a nonconformity, write the **Root cause analysis**: why it happened.
+2. In the **Actions** block, give the **date of the proposal**: when the actions were proposed.
+3. Click **Add** for each **action** of the plan: its type (repair, corrective, preventive, improvement or
    change plan), what is to be done, who answers for it and the deadline.
 
 Who answers for an action can be a **responsible post**, one or more **responsible workgroups** (such as the
@@ -64,7 +66,7 @@ Who answers for an action can be a **responsible post**, one or more **responsib
 combination. Each of them gets the task of carrying it out in their
 [daily summary](../teachers/daily-summary.md) while the record is open.
 
-In the **Assessment of efficacy** tab, write when it will be considered finished and how its efficacy will be
+In the **Assessment of efficacy** block, write when it will be considered finished and how its efficacy will be
 measured.
 
 ## The state comes from the evolution
@@ -77,7 +79,7 @@ A record's state is not picked from a dropdown:
 | With actions, no evolution entry | Analysed (planning) |
 | With evolution | The state of the latest entry |
 
-To move it forward, add an entry in the **Evolution** tab: the date, the state it leaves the record in and
+To move it forward, add an entry in the **Evolution** block: the date, the state it leaves the record in and
 what happened. Its actions take the record's state: when the record is closed, the responsible people's
 tasks are marked as done.
 
@@ -86,7 +88,7 @@ itself with **Actions → Add follow-up** (in **Quality → Actions and agreemen
 
 ## Documents and links
 
-In the **Documents and links** tab:
+In the **Documents and links** block:
 
 - **Controlled documents** and **minutes** of EMS it relates to.
 - **Indicators that trigger it**.

@@ -28,41 +28,50 @@
                     <header>
                         <field name="state" widget="statusbar" readonly="1" invisible="not id"/>
                     </header>
-                    <sheet>
-                        <div class="oe_title" invisible="not id">
-                            <h2><field name="code" readonly="1"/></h2>
+                    <sheet class="o_ems_quality_issue">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not id">
+                            <h2 class="mb-0 me-2"><field name="code" readonly="1"/></h2>
+                            <field name="type" widget="badge" readonly="1" class="fs-5"
+                                   decoration-danger="type == 'nc'" decoration-success="type == 'om'" decoration-info="type == 'obs'"/>
+                            <field name="entry_date" readonly="1"/>
                         </div>
-                        <group>
+                        <!-- Chosen on opening it and never changed afterwards (write() refuses it). -->
+                        <group invisible="id">
                             <field name="proposal_type" widget="radio" required="1"/>
-                            <field name="entry_date" readonly="1" invisible="not id"/>
                         </group>
-                        <field name="description" placeholder="What you have seen, and what could be done better"/>
-                        <field name="links" placeholder="Links to documents that help understand it (optional)"/>
+                        <div class="o_ems_issue_lead">
+                            <label for="description" string="What was detected"/>
+                            <field name="description" placeholder="What you have seen, and what could be done better"/>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_documents">
+                            <h3>Documents and links</h3>
+                            <field name="links" placeholder="Links to documents that help understand it (optional)"/>
+                        </div>
                         <!-- Once quality has analysed it: what will be done, and how it is going. -->
-                        <notebook invisible="state == 'new'">
-                            <page string="Actions" name="actions">
-                                <field name="action_ids" readonly="1">
-                                    <list>
-                                        <field name="name"/>
-                                        <field name="responsible_role_id"/>
-                                        <field name="responsible_workgroup_ids" widget="many2many_tags"/>
-                                        <field name="responsible_employee_ids" widget="many2many_tags"/>
-                                        <field name="deadline_date"/>
-                                        <field name="deadline_text"/>
-                                    </list>
-                                </field>
-                            </page>
-                            <page string="Evolution" name="evolution">
-                                <field name="followup_ids" readonly="1">
-                                    <list default_order="date desc">
-                                        <field name="date"/>
-                                        <field name="state"/>
-                                        <field name="description"/>
-                                    </list>
-                                </field>
-                            </page>
-                        </notebook>
-                        <field name="type" invisible="1"/>
+                        <div class="o_ems_minute_block" name="block_actions" invisible="state == 'new'">
+                            <h3>Actions</h3>
+                            <field name="action_ids" readonly="1" widget="ems_record_cards"
+                                   options="{'header_fields': ['deadline_date', 'deadline_text', 'responsible_role_id', 'responsible_workgroup_ids', 'responsible_employee_ids'], 'body_fields': ['name'], 'hide_empty': true}">
+                                <list>
+                                    <field name="deadline_date" string="Deadline"/>
+                                    <field name="deadline_text" string="Deadline"/>
+                                    <field name="responsible_role_id" string="Responsible post" options="{'no_open': True}"/>
+                                    <field name="responsible_workgroup_ids" string="Responsible workgroups" widget="many2many_tags"/>
+                                    <field name="responsible_employee_ids" string="Responsible people" widget="many2many_tags"/>
+                                    <field name="name" string="What will be done" widget="text"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_evolution" invisible="state == 'new'">
+                            <h3>Evolution</h3>
+                            <field name="followup_ids" readonly="1">
+                                <list default_order="date desc">
+                                    <field name="date"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </div>
                         <field name="can_edit" invisible="1"/>
                     </sheet>
                     <chatter/>

@@ -626,7 +626,7 @@ graph TD
 | Field | Notes |
 |---|---|
 | `code` | `NC-2026-27-007`, `OM-…` (improvements, observations and change plans share it), `RISC-…`; one `ir.sequence` per prefix and course |
-| `type` | `risk`, `nc`, `om`, `obs`, `change` |
+| `type` | `risk`, `nc`, `om`, `obs`, `change`; chosen on creating the record and fixed from then on, for every role (`_ems_check_identity()` in `write()`, which protects `code` too): the code, the counter and the rating scale come from it |
 | `entry_date`, `course_id` | The course follows the entry date on import |
 | `process_id` | The registry tab it lived in; optional, since a teacher's proposal does not know it |
 | `description` | |
@@ -652,6 +652,11 @@ deadline, but **no follow-up of their own**. An action with `issue_id` takes the
 responsible people keep their task while the record is open and lose it when it closes; *Add follow-up* on
 it writes an entry of the record (`ems.quality.followup.create()` moves an entry aimed at such an action to
 its record, server-side as well). A follow-up entry belongs to exactly one of an action or a record.
+
+**The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs: the description first and larger,
+then details and rating, analysis (nonconformities), actions, evolution, efficacy and documents. The actions are
+cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
+reads them, as in *My proposals*, which follows the same layout.
 
 **Rating**, as the registries compute it:
 

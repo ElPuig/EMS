@@ -63,6 +63,19 @@ class TestQualityIssue(TransactionCase):
         after = Action.create({'name': 'Another staff meeting agreement', 'is_centre': True, 'course_id': self.course.id})
         self.assertEqual(int(after.code[-3:]), int(before.code[-3:]) + 1)
 
+    def test_an_open_record_keeps_its_type_and_code(self):
+        """Its code, counter and scale come from its type: nobody changes it once open."""
+        nc, om = self._issue(type='nc', impact=5), self._issue()
+        for issue, other in ((nc, 'om'), (om, 'nc'), (om, 'obs')):
+            for vals in ({'type': other}, {'proposal_type': other}, {'code': False}, {'code': 'NC-1'}):
+                with self.assertRaises(ValidationError, msg=vals):
+                    issue.write(vals)
+        nc.write({'type': 'nc', 'code': nc.code, 'description': 'Better worded'})
+        self.assertEqual(nc.description, 'Better worded')
+        proposal = self.env['ems.quality.issue'].create({'proposal_type': 'nc', 'description': 'From the short form'})
+        self.assertEqual(proposal.type, 'nc')
+        self.assertTrue(proposal.code.startswith('NC-'), "chosen in the short form, before it is open")
+
     # --- Rating ---------------------------------------------------------------------------------
 
     def test_rating_follows_each_registry_scale(self):

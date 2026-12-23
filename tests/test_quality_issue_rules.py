@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import create_role_employee, create_role_user, mock_outgoing_email
@@ -119,5 +119,8 @@ class TestQualityIssueRules(TransactionCase):
                 'issue_id': proposal.id, 'name': 'My own plan', 'type': 'improvement', 'course_id': self.course.id})
         with self.assertRaises(AccessError):
             self.action.with_user(self.responsible).write({'name': 'Something easier'})
+        for user in (self.teacher, self.coordination, self.director, self.administrator):
+            with self.assertRaises(ValidationError, msg=user.name):
+                proposal.with_user(user).write({'type': 'obs'})
         self.assertEqual(proposal.type, 'om')
         self.assertFalse(proposal.action_ids)

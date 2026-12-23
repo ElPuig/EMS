@@ -75,23 +75,19 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_field_x2many_list_row_add a",
+            // Once open, the type is a label: nothing to click on.
+            trigger: ".o_form_view .o_ems_quality_issue:not(:has(.o_field_widget[name='type'] input)) .o_field_widget[name='type'] .badge",
+            content: "Its type cannot be changed",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card_add",
             content: "Plan an action",
             run: "click",
         },
         {
-            trigger: ".modal .o_form_view .o_field_widget[name='name'] input",
+            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card_body[data-name='name'] textarea",
             content: "What will be done",
             run: "edit Tour action: one page for every syllabus",
-        },
-        {
-            trigger: ".modal .o_form_button_save",
-            content: "Keep the action",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_data_row:contains('Tour action')",
-            content: "The action is in the plan",
         },
         {
             trigger: ".o_form_button_save",
@@ -101,11 +97,6 @@ registry.category("web_tour.tours").add("ems_quality_records", {
         {
             trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='analysed']",
             content: "Analysed: it has actions and no evolution yet",
-        },
-        {
-            trigger: ".o_notebook_headers a[name='evolution']",
-            content: "Its evolution",
-            run: "click",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='followup_ids'] .o_field_x2many_list_row_add a",

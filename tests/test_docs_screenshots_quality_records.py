@@ -113,7 +113,7 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
         self._capture(f'/odoo/action-{action}', '.o_action_manager', 'registres-01-llistat.png', login=self.COORDINATION,
                       wait_for='.o_list_view .o_data_row', max_height=330, viewport_width=1700)
         self._capture(f'/odoo/action-{action}/{self.nc.id}', '.o_form_sheet', 'registres-02-formulari.png',
-                      login=self.COORDINATION, wait_for='.o_field_widget[name=action_ids] .o_data_row',
+                      login=self.COORDINATION, wait_for='.o_field_widget[name=action_ids] .o_ems_record_card',
                       run=self.HIDE_CHATTER, wait_after='.o_form_sheet')
         self._capture(f'/odoo/action-{self.import_action.id}', '.modal-content', 'registres-03-importacio.png',
                       login=self.COORDINATION, wait_for=".modal-content button[name='action_import']", padding=0)

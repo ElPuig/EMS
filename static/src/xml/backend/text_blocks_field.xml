@@ -35,7 +35,7 @@
             <div t-foreach="list.records" t-as="line" t-key="line.id" class="o_ems_record_card">
                 <div class="o_ems_record_card_header d-flex flex-wrap align-items-baseline">
                     <div t-foreach="props.headerFields" t-as="fieldName" t-key="fieldName"
-                         class="o_ems_record_card_cell d-flex align-items-baseline gap-2" t-att-data-name="fieldName">
+                         class="o_ems_record_card_cell d-flex align-items-baseline gap-2" t-att-class="{'d-none': !isShown(line, fieldName)}" t-att-data-name="fieldName">
                         <span class="o_ems_record_card_label" t-esc="label(fieldName)"/>
                         <EmsOpenField name="fieldName" record="line" fieldInfo="fieldInfo(fieldName)" readonly="props.readonly"/>
                     </div>

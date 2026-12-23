@@ -28,7 +28,8 @@ Con el filtro **Abierta** aplicado (todos los registros que no están cerrados).
 ## Crear un registro
 
 1. **Nuevo**.
-2. Elegid el **tipo**.
+2. Elegid el **tipo**. Una vez guardado el registro ya no se puede cambiar: si hacía falta otro tipo, abrid
+   un registro nuevo y, si proviene del primero, indicadlo en **Deriva de**.
 3. Rellenad la **fecha de entrada**, el **proceso** al que se refiere, su **origen** (dónde se ha
    detectado: una auditoría, una queja, una encuesta...) y **qué se ha detectado**.
 4. Valoradlo en el bloque **Valoración** (ver más abajo).
@@ -38,7 +39,10 @@ Con el filtro **Abierta** aplicado (todos los registros que no están cerrados).
    `RISC-<curso>-<número>` para los riesgos y `OM-<curso>-<número>` para las oportunidades de mejora, las
    observaciones y la planificación de cambios.
 
-![Formulario de un registro: tipo, valoración y la pestaña de análisis y acciones](../../assets/quality/registres-02-formulari.png)
+La ficha lo muestra todo en una sola página: arriba, qué se ha detectado; debajo, los datos y la valoración,
+el análisis, las acciones, la evolución, la valoración de la eficacia y los documentos.
+
+![Ficha de un registro: qué se ha detectado, la valoración, el análisis, las acciones y la evolución](../../assets/quality/registres-02-formulari.png)
 
 ## Valoración
 
@@ -52,11 +56,9 @@ Un valor fuera de su escala no se puede guardar.
 
 ## Análisis y acciones
 
-En la pestaña **Análisis y acciones**:
-
-1. **Fecha de la propuesta**: cuándo se propusieron las acciones.
-2. En una no conformidad, **Análisis de la causa raíz**: por qué ha ocurrido.
-3. Añadid las **acciones** del plan, una por fila: su tipo (reparadora, correctiva, preventiva, de mejora o
+1. En una no conformidad, escribid el **Análisis de la causa raíz**: por qué ha ocurrido.
+2. En el bloque **Acciones**, indicad la **fecha de la propuesta**: cuándo se propusieron las acciones.
+3. Haced clic en **Añadir** para cada **acción** del plan: su tipo (reparadora, correctiva, preventiva, de mejora o
    planificación de cambios), qué hay que hacer, quién responde de ella y la fecha límite.
 
 Pueden responder de una acción un **cargo responsable**, uno o más **grupos de trabajo responsables** (como
@@ -64,7 +66,7 @@ el *Equip directiu*: todos sus miembros, también quien se incorpore más adelan
 responsables**, en cualquier combinación. Cada uno recibe la tarea de llevarla a cabo en su
 [resumen diario](../teachers/daily-summary.md) mientras el registro está abierto.
 
-En la pestaña **Valoración de la eficacia**, escribid cuándo se considerará terminado y cómo se medirá su
+En el bloque **Valoración de la eficacia**, escribid cuándo se considerará terminado y cómo se medirá su
 eficacia.
 
 ## El estado sale de la evolución
@@ -77,7 +79,7 @@ El estado de un registro no se elige de un desplegable:
 | Con acciones, sin ninguna entrada de evolución | Analizado (planificación) |
 | Con evolución | El estado de la última entrada |
 
-Para hacerlo avanzar, añadid una entrada en la pestaña **Evolución**: la fecha, el estado en que deja el
+Para hacerlo avanzar, añadid una entrada en el bloque **Evolución**: la fecha, el estado en que deja el
 registro y qué ha pasado. Sus acciones toman el estado del registro: cuando se cierra el registro, las
 tareas de las personas responsables se marcan como hechas.
 
@@ -87,7 +89,7 @@ acuerdos**, o desde su tarea).
 
 ## Documentos y enlaces
 
-En la pestaña **Documentos y enlaces**:
+En el bloque **Documentos y enlaces**:
 
 - Los **documentos controlados** y las **actas** de EMS con las que tiene relación.
 - Los **indicadores que la provocan**.

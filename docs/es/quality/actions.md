@@ -115,7 +115,7 @@ Una persona responsable añade el seguimiento con **Añadir seguimiento**, sin p
 ## Acciones de un registro de calidad
 
 Las acciones de un [registro de calidad](records.md) (una no conformidad, una mejora, un riesgo...) se crean
-desde el registro, en la pestaña **Análisis y acciones**. No tienen seguimiento propio: siguen a su registro.
+desde el registro, en el bloque **Acciones**. No tienen seguimiento propio: siguen a su registro.
 
 - Su estado es el del registro.
 - **Acciones → Añadir seguimiento** en una de ellas añade una entrada a la evolución del registro.

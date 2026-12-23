@@ -28,7 +28,8 @@ Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altr
 ## Crear un registre
 
 1. **Nou**.
-2. Trieu el **tipus**.
+2. Trieu el **tipus**. Un cop desat el registre ja no es pot canviar: si calia un altre tipus, obriu un
+   registre nou i, si prové del primer, indiqueu-ho a **Deriva de**.
 3. Ompliu la **data d'entrada**, el **procés** al qual fa referència, l'**origen** (on s'ha detectat: una
    auditoria, una queixa, una enquesta...) i **què s'ha detectat**.
 4. Valoreu-lo al bloc **Valoració** (vegeu més avall).
@@ -38,7 +39,10 @@ Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altr
    `RISC-<curs>-<número>` per als riscos i `OM-<curs>-<número>` per a les oportunitats de millora, les
    observacions i la planificació de canvis.
 
-![Formulari d'un registre: tipus, valoració i la pestanya d'anàlisi i accions](../../assets/quality/registres-02-formulari.png)
+La fitxa ho mostra tot en una sola pàgina: a dalt, què s'ha detectat; a sota, les dades i la valoració,
+l'anàlisi, les accions, l'evolució, la valoració de l'eficàcia i els documents.
+
+![Fitxa d'un registre: què s'ha detectat, la valoració, l'anàlisi, les accions i l'evolució](../../assets/quality/registres-02-formulari.png)
 
 ## Valoració
 
@@ -52,11 +56,9 @@ Un valor fora de la seva escala no es pot desar.
 
 ## Anàlisi i accions
 
-A la pestanya **Anàlisi i accions**:
-
-1. **Data de la proposta**: quan es van proposar les accions.
-2. En una no conformitat, **Anàlisi de la causa arrel**: per què ha passat.
-3. Afegiu les **accions** del pla, una per fila: el tipus (reparadora, correctiva, preventiva, de millora o
+1. En una no conformitat, escriviu l'**Anàlisi de la causa arrel**: per què ha passat.
+2. Al bloc **Accions**, indiqueu la **data de la proposta**: quan es van proposar les accions.
+3. Feu clic a **Afegir** per a cada **acció** del pla: el tipus (reparadora, correctiva, preventiva, de millora o
    planificació de canvis), què s'ha de fer, qui en respon i la data límit.
 
 Poden respondre d'una acció un **càrrec responsable**, un o més **grups de treball responsables** (com ara
@@ -64,7 +66,7 @@ l'*Equip directiu*: tots els seus membres, també qui s'hi incorpori més endava
 responsables**, en qualsevol combinació. Cadascun rep la tasca de dur-la a terme al seu
 [resum diari](../teachers/daily-summary.md) mentre el registre està obert.
 
-A la pestanya **Valoració de l'eficàcia**, escriviu quan es considerarà acabat i com se'n mesurarà
+Al bloc **Valoració de l'eficàcia**, escriviu quan es considerarà acabat i com se'n mesurarà
 l'eficàcia.
 
 ## L'estat surt de l'evolució
@@ -77,7 +79,7 @@ L'estat d'un registre no es tria d'un desplegable:
 | Amb accions, sense cap entrada d'evolució | Analitzat (planificació) |
 | Amb evolució | L'estat de la darrera entrada |
 
-Per fer-lo avançar, afegiu una entrada a la pestanya **Evolució**: la data, l'estat en què deixa el
+Per fer-lo avançar, afegiu una entrada al bloc **Evolució**: la data, l'estat en què deixa el
 registre i què ha passat. Les seves accions prenen l'estat del registre: quan es tanca el registre, les
 tasques de les persones responsables es marquen com a fetes.
 
@@ -87,7 +89,7 @@ des de la seva tasca).
 
 ## Documents i enllaços
 
-A la pestanya **Documents i enllaços**:
+Al bloc **Documents i enllaços**:
 
 - Els **documents controlats** i les **actes** de l'EMS amb què té relació.
 - Els **indicadors que la provoquen**.

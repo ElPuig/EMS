@@ -24,13 +24,14 @@ from the same screen.
 
 ![Form of a proposal: what it is, the description and the links](../../assets/teachers/propostes-01-formulari.png)
 
-While the proposal is *New*, you can still change it. Once quality coordination analyses it, it becomes
+While the proposal is *New*, you can still change it, except its type, which is
+chosen when creating it. Once quality coordination analyses it, it becomes
 read-only for you.
 
 ## Following a proposal
 
-**My proposals** lists every proposal you have sent, with its state. Once it is analysed, its form shows two
-tabs:
+**My proposals** lists every proposal you have sent, with its state. Once it is analysed, its form also
+shows:
 
 - **Actions**: what will be done, who answers for it and by when.
 - **Evolution**: each step taken, with its date and the state it leaves the proposal in.

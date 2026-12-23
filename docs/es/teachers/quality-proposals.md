@@ -24,13 +24,14 @@ vosotros seguís su evolución desde la misma pantalla.
 
 ![Formulario de una propuesta: qué es, la descripción y los enlaces](../../assets/teachers/propostes-01-formulari.png)
 
-Mientras la propuesta está en estado *Nuevo*, todavía la podéis modificar. Cuando la coordinación de
+Mientras la propuesta está en estado *Nuevo*, todavía la podéis modificar, excepto el tipo, que se elige al
+crearla. Cuando la coordinación de
 calidad la analiza, pasa a ser de solo lectura para vosotros.
 
 ## Seguir una propuesta
 
 **Mis propuestas** lista todas las propuestas que habéis enviado, con su estado. Una vez analizada, su
-formulario muestra dos pestañas:
+formulario muestra también:
 
 - **Acciones**: qué se hará, quién responde de ella y para cuándo.
 - **Evolución**: cada paso dado, con su fecha y el estado en que deja la propuesta.

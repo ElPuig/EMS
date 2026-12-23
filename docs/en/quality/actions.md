@@ -113,7 +113,7 @@ A responsible person adds the follow-up with **Add follow-up**, without being ab
 ## Actions of a quality record
 
 The actions of a [quality record](records.md) (a nonconformity, an improvement, a risk...) are created from the
-record, in its **Analysis and actions** tab. They have no follow-up of their own: they follow their record.
+record, in its **Actions** block. They have no follow-up of their own: they follow their record.
 
 - Their state is the record's state.
 - **Actions → Add follow-up** on one of them adds an entry to the record's evolution.

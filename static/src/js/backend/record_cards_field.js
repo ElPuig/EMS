@@ -29,7 +29,7 @@ export class EmsOpenField extends Field {
 //
 // The embedded <list> in the arch declares the lines' fields, each with the widget and attributes
 // it would have in a list; the options say where each goes: header_fields, body_fields, can_add,
-// can_delete.
+// can_delete. With hide_empty, whoever only reads the cards does not see the facts left blank.
 export class EmsRecordCardsField extends Component {
     static template = "ems.RecordCardsField";
     static components = { EmsOpenField };
@@ -39,6 +39,7 @@ export class EmsRecordCardsField extends Component {
         bodyFields: { type: Array },
         canAdd: { type: Boolean, optional: true },
         canDelete: { type: Boolean, optional: true },
+        hideEmpty: { type: Boolean, optional: true },
         context: { type: Object, optional: true },
         subFieldNodes: { type: Object, optional: true },
     };
@@ -64,6 +65,14 @@ export class EmsRecordCardsField extends Component {
         return (info && info.string) || this.list.fields[fieldName].string;
     }
 
+    isShown(line, fieldName) {
+        if (!this.props.hideEmpty || !this.props.readonly) {
+            return true;
+        }
+        const value = line.data[fieldName];
+        return Boolean(value && value.records ? value.count : value);
+    }
+
     async add() {
         await this.list.addNewRecord({ position: "bottom", context: makeContext([this.props.context]) });
     }
@@ -82,6 +91,7 @@ export const emsRecordCardsField = {
         bodyFields: options.body_fields || [],
         canAdd: Boolean(options.can_add),
         canDelete: Boolean(options.can_delete),
+        hideEmpty: Boolean(options.hide_empty),
         context: dynamicInfo.context,
         subFieldNodes: (views && views.list && views.list.fieldNodes) || {},
     }),

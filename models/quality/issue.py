@@ -183,7 +183,20 @@ class EmsQualityIssue(models.Model):
         # they could not have opened.
         if vals.get('type') and vals['type'] not in self._ems_proposable_types():
             raise AccessError(_("You may not turn this record into that type."))
+        self._ems_check_identity(vals)
         return super().write(vals)
+
+    def _ems_check_identity(self, vals):
+        """A record keeps the type it was opened with, whoever asks: its code, its registry's counter
+        and its rating scale all come from it. The code is what tells an open record from one still
+        being created (create() issues it last, after the short form's type has been applied)."""
+        for issue in self.filtered('code'):
+            if 'type' in vals and vals['type'] != issue.type:
+                raise ValidationError(_(
+                    "%(code)s is already open and its type cannot be changed. Open a new record of the right type and, "
+                    "if it comes from this one, choose it in \"Derives from\".", code=issue.code))
+            if 'code' in vals and vals['code'] != issue.code:
+                raise ValidationError(_("The code of %(code)s cannot be changed.", code=issue.code))
 
     def _ems_next_code(self):
         """NC-2026-27-007: one sequence per registry and course, created on demand. An

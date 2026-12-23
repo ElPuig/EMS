@@ -115,7 +115,7 @@ Una persona responsable afegeix el seguiment amb **Afegeix seguiment**, sense po
 ## Accions d'un registre de qualitat
 
 Les accions d'un [registre de qualitat](records.md) (una no conformitat, una millora, un risc...) es creen
-des del registre, a la pestanya **Anàlisi i accions**. No tenen seguiment propi: segueixen el seu registre.
+des del registre, al bloc **Accions**. No tenen seguiment propi: segueixen el seu registre.
 
 - El seu estat és el del registre.
 - **Accions → Afegeix seguiment** en una d'elles afegeix una entrada a l'evolució del registre.

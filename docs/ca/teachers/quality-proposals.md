@@ -24,13 +24,14 @@ decideix què es fa, i vosaltres en seguiu l'evolució des de la mateixa pantall
 
 ![Formulari d'una proposta: què és, la descripció i els enllaços](../../assets/teachers/propostes-01-formulari.png)
 
-Mentre la proposta està en estat *Nou*, encara la podeu modificar. Quan la coordinació de qualitat
+Mentre la proposta està en estat *Nou*, encara la podeu modificar, excepte el tipus, que es tria en
+crear-la. Quan la coordinació de qualitat
 l'analitza, passa a ser de només lectura per a vosaltres.
 
 ## Seguir una proposta
 
 **Les meves propostes** llista totes les propostes que heu enviat, amb el seu estat. Un cop analitzada, el
-seu formulari mostra dues pestanyes:
+seu formulari mostra també:
 
 - **Accions**: què es farà, qui en respon i per a quan.
 - **Evolució**: cada pas fet, amb la data i l'estat en què deixa la proposta.

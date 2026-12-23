@@ -8,12 +8,6 @@
     width: 190px !important;
     max-width: 190px !important;
 }
-/* NC-2026-27-007/2 is shorter, and a record's actions list has more columns to fit. */
-.o_field_widget[name="action_ids"] th.o_column_sortable[data-name="code"] {
-    width: 150px !important;
-    max-width: 150px !important;
-}
-
 /* A minute written from top to bottom. Every part of the agenda is a framed block with a marked
    header, and inside it every item is a card of its own (header + what belongs to it), so the
    screen reads as separate pieces rather than as one long page. */
@@ -145,6 +139,30 @@
     width: 100%;
 }
 .o_form_view .o_field_widget.o_field_ems_record_cards {
+    display: block;
+    width: 100%;
+}
+
+/* A quality record (issue #889): what was detected is the first thing read, larger than the rest. */
+.o_ems_issue_lead {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-left: 5px solid var(--primary, #714B67);
+    border-radius: 0.25rem;
+    background: var(--o-view-background-color-alt, #f8f9fa);
+}
+.o_ems_issue_lead .o_form_label {
+    color: var(--o-text-muted, #6c757d);
+    font-size: 0.85em;
+}
+.o_form_view .o_ems_issue_lead .o_field_widget {
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 1.2rem;
+    line-height: 1.45;
+}
+.o_form_view .o_ems_quality_issue .o_ems_minute_block > .o_field_widget {
     display: block;
     width: 100%;
 }

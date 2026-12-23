@@ -2222,8 +2222,10 @@ the satisfaction survey).
 - `_ems_portal_tasks()`: what the participant has to do, first thing first. Before leaving the
   commitment letter and the documents; during the stay the weekly self-assessment comes first;
   after it the EU Survey.
-- `_ems_portal_next()` (the progress's sentence and `data-ems-task`) and `_ems_portal_hero()` (city,
-  dates and title) read that list.
+- `_ems_portal_next(tasks)` (the progress's sentence and `data-ems-task`) and `_ems_portal_hero(tasks)`
+  (city, dates and title) read that list.
+- The list is worked out once per page: `ems.erasmus.application._ems_portal_progress()` returns it as
+  `tasks`, and the page's cards read it from there.
 
 ```mermaid
 flowchart TD

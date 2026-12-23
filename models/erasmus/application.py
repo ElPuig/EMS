@@ -1334,7 +1334,7 @@ class EmsErasmusApplication(models.Model):
         """The issue-#682 review: where the applicant is in the call's process, for the portal's
         step bar, and what they have to do now (or what they are waiting for), with its deadline.
         Returns {'steps': [(label, status)], 'position': {'number', 'total', 'label'},
-        'next': {'text', 'deadline', 'is_date', 'level', 'key'}, 'task', 'hero'}, a
+        'next': {'text', 'deadline', 'is_date', 'level', 'key'}, 'task', 'tasks', 'hero'}, a
         status being 'done', 'current', 'todo' or 'failed', the deadline a datetime, a date or False,
         and the level the colour of its box (warning: something to do). Issue #1066 adds 'interview',
         {'date', 'place'} while one is scheduled and not yet held, and 'upcoming', (name, sentence) of
@@ -1347,6 +1347,8 @@ class EmsErasmusApplication(models.Model):
                   _("Resolution"), _("Your place"), _("Preparation"), _("Mobility stay"), _("After the stay")]
         provisional = 'provisional' in call._ems_published_resolutions().mapped('kind')
         failed, interview, task = False, False, ''
+        # What the participant is asked for, worked out once: the hero, the next step and the cards.
+        tasks = mobility._ems_portal_tasks() if mobility.state in ('preparing', 'done') else []
         if state == 'draft':
             current = 0
             nxt = ((_("Complete your application and submit it."), call.date_close, 'warning') if call.is_accepting
@@ -1408,7 +1410,7 @@ class EmsErasmusApplication(models.Model):
         else:
             current = len(labels) if mobility.state == 'done' else {'before': 5, 'stay': 6, 'after': 7}[
                 mobility._ems_portal_phase()]
-            *nxt, task = mobility._ems_portal_next()
+            *nxt, task = mobility._ems_portal_next(tasks)
         steps = [(label, 'done' if index < current else ('failed' if failed else 'current') if index == current
                   else 'todo') for index, label in enumerate(labels)]
         text, deadline, level = nxt
@@ -1417,7 +1419,8 @@ class EmsErasmusApplication(models.Model):
         # Issue #785 (A06): a phone shows only the current step, "Step 6 of 8" (the last one once all are done).
         number = min(current, len(labels) - 1)
         return {'steps': steps, 'position': {'number': number + 1, 'total': len(labels), 'label': labels[number]},
-                'task': task, 'hero': mobility._ems_portal_hero() if mobility.state in ('preparing', 'done', 'cancelled')
+                'task': task, 'tasks': tasks,
+                'hero': mobility._ems_portal_hero(tasks) if mobility.state in ('preparing', 'done', 'cancelled')
                 else False,
                 'interview': interview, 'upcoming': not failed and self._ems_portal_upcoming(current, labels),
                 'next': {'text': text, 'deadline': deadline, 'level': level, 'key': key,

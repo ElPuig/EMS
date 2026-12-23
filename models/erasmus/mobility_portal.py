@@ -96,9 +96,9 @@ class EmsErasmusMobility(models.Model):
             tasks.append(task('satisfaction', survey=survey))
         return tasks
 
-    def _ems_portal_next(self):
-        """The progress's next step for a mobility already defined: (text, deadline, level, task kind)."""
-        tasks = self._ems_portal_tasks()
+    def _ems_portal_next(self, tasks):
+        """The progress's next step for a mobility already defined, from its `_ems_portal_tasks()`:
+        (text, deadline, level, task kind)."""
         if tasks:
             first = tasks[0]
             kind, deadline = first['kind'], first['deadline']
@@ -138,8 +138,8 @@ class EmsErasmusMobility(models.Model):
         self.ensure_one()
         return portal_period(self.env, self.date_start, self.date_end)
 
-    def _ems_portal_hero(self):
-        """The hero's words for a mobility already defined, or cancelled: {'kicker', 'title', 'city'
+    def _ems_portal_hero(self, tasks):
+        """The hero's words for a mobility already defined, or cancelled, from its tasks: {'kicker', 'title', 'city'
         (the title is a place), 'dates', 'quiet' (the sentence under it repeats what the page shows),
         'task' (the kind of the first thing asked for)}."""
         self.ensure_one()
@@ -147,7 +147,6 @@ class EmsErasmusMobility(models.Model):
         if phase == 'cancelled':
             return {'kicker': _("Closed"), 'title': _("Mobility cancelled"), 'city': False, 'dates': False,
                     'quiet': False, 'task': ''}
-        tasks = self._ems_portal_tasks()
         kind = tasks[0]['kind'] if tasks else ''
         city = self._ems_portal_city()
         place = {'title': city or _("Your mobility"), 'city': bool(city),

@@ -1023,7 +1023,7 @@
     <template id="portal_erasmus_mobility_defined" name="Erasmus+ mobility, destination known">
         <t t-set="stage_phase" t-value="mobility._ems_portal_phase()"/>
         <t t-set="closing" t-value="stage_phase in ('after', 'done')"/>
-        <t t-set="tasks" t-value="mobility._ems_portal_tasks()"/>
+        <t t-set="tasks" t-value="progress['tasks']"/>
         <t t-set="cards" t-value="[task for task in tasks if task['kind'] in ('commitment', 'document', 'sign', 'satisfaction')]"/>
         <t t-set="weeks" t-value="[task['week'] for task in tasks if task['kind'] == 'self_assessment']"/>
         <t t-set="eu_first" t-value="tasks and tasks[0]['kind'] == 'eu_survey'"/>

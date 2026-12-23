@@ -1,4 +1,5 @@
 import base64
+from unittest.mock import patch
 from datetime import date, timedelta
 
 from lxml import html
@@ -887,6 +888,24 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         hero, below, page = self._asked_first()
         self.assertEqual((hero, below), ('document', 'document'))
         self.assertTrue(page.xpath("//ul[contains(@class, 'o_ems_ep_tasks')]/li[1]/details[@open]"))
+
+    def test_the_tasks_are_worked_out_once_per_page(self):
+        """Issue #1066: the hero, the next step and the cards read one list."""
+        self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        mobility_model = type(self.env['ems.erasmus.mobility'])
+        original = mobility_model._ems_portal_tasks
+        calls = []
+
+        def counting(mobility):
+            calls.append(mobility.id)
+            return original(mobility)
+
+        with patch.object(mobility_model, '_ems_portal_tasks', counting):
+            self.url_open(f'/my/erasmus/call/{self.call.id}')
+        self.assertEqual(len(calls), 1)
 
     def test_the_inclusion_documents_only_to_who_has_them(self):
         first, _second = self._accepted()

@@ -13737,13 +13737,13 @@ msgstr "Files omeses (no assignades a aquest centre):"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__special_needs model:ir.model.fields,field_description:ems.field_res_users__special_needs model_terms:ir.ui.view,arch_db:ems.view_contact_form
-msgid "Special educational needs"
-msgstr "Necessitats educatives especials"
+msgid "Specific educational support needs"
+msgstr "Necessitats específiques de suport educatiu"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__special_needs model:ir.model.fields,help:ems.field_res_users__special_needs
-msgid "Special educational needs typology from the preinscription: type A (disability, ASD, serious behavioural/developmental/mental disorders); type B (specially disadvantaged socio-economic or socio-cultural situation). Leave empty for ordinary students."
-msgstr "Tipologia de necessitats educatives especials de la preinscripció: tipus A (discapacitat, TEA, trastorns greus de conducta/desenvolupament/mentals); tipus B (situació socioeconòmica o sociocultural especialment desafavorida). Deixeu-ho buit per a alumnes ordinaris."
+msgid "Specific educational support needs typology from the preinscription: type A (disability, ASD, serious behavioural/developmental/mental disorders); type B (specially disadvantaged socio-economic or socio-cultural situation). Leave empty for ordinary students."
+msgstr "Tipologia de necessitats específiques de suport educatiu de la preinscripció: tipus A (discapacitat, TEA, trastorns greus de conducta/desenvolupament/mentals); tipus B (situació socioeconòmica o sociocultural especialment desafavorida). Deixeu-ho buit per a alumnes ordinaris."
 
 #. module: ems
 #. odoo-python
@@ -18491,13 +18491,13 @@ msgstr "Sol·licita la convalidació dels mòduls que ja has superat"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0
-msgid "As a member of the guidance team you can only change a student's special educational needs."
-msgstr "Com a membre de l'equip d'orientació, només pots canviar les necessitats educatives especials d'un alumne."
+msgid "As a member of the guidance team you can only change a student's specific educational support needs."
+msgstr "Com a membre de l'equip d'orientació, només pots canviar les necessitats específiques de suport educatiu d'un alumne."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__special_needs_readonly model:ir.model.fields,field_description:ems.field_res_users__special_needs_readonly
 msgid "Special needs read-only"
-msgstr "Necessitats educatives especials només de lectura"
+msgstr "Necessitats específiques de suport educatiu només de lectura"
 
 #. module: ems
 #: model:ir.actions.server,name:ems.action_google_credentials_download_bulk
@@ -69191,3 +69191,13 @@ msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer les trasllada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_enabled model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_enabled
+msgid "Custom style"
+msgstr "Estil personalitzat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_css model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_css
+msgid "Style sheet (CSS)"
+msgstr "Full d'estil (CSS)"

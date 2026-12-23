@@ -42,7 +42,7 @@ A student record that already existed with no Student ID keeps working normally 
 The top of the form gathers the student's data without switching tabs:
 
 - **First name** and **Last name**, with the **Personal email** and the **Corporate email** below. A name typed all in capitals or all in lower case is saved with capital initials ("ASHLEY BUENO" becomes "Ashley Bueno"); one with mixed case is saved as typed.
-- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, previous DNI/NIE, passport, Student ID, record number, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and special educational needs).
+- Three columns: **Contact** (address, phones and language), **Identification** (ID card/NIE, previous DNI/NIE, passport, Student ID, record number, medical ID, NUSS and car plate) and **Personal data** (birth date, whether they are an adult, birth country, citizenship, benefits and specific educational support needs).
 - **Authorizations**: the Yes/No summary of image rights, school trips, health data, sharing with the family and leaving the centre.
 
 ![Top of a student's form: names, emails, the Contact, Identification and Personal data columns, and the authorizations summary](../../assets/secretary/fitxa-alumne-01-capcalera.png)
@@ -117,7 +117,7 @@ Switching the Students screen from Kanban to List view shows, by default, most o
 
 ## Fields only admin/secretary/Head of Studies/tutors can see
 
-Personal data (the student's address and phones, documents, birth date, medical information, special educational needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, the record number, whether the student is an adult, the benefits badge and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the special educational needs of any student.
+Personal data (the student's address and phones, documents, birth date, medical information, specific educational support needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, the record number, whether the student is an adult, the benefits badge and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the specific educational support needs of any student.
 
 ---
 

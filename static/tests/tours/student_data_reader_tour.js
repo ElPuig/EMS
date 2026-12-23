@@ -74,7 +74,7 @@ registry.category("web_tour.tours").add("ems_guidance_student_file", {
     ],
 });
 
-// Issue #465: the special educational needs typology is the guidance team's own subject, so on a
+// Issue #465: the specific educational support needs typology is the guidance team's own subject, so on a
 // student it does not tutor the student data block offers the editable dropdown, not the read-only
 // badge every other teacher gets. Opened by URL, like ems_guidance_student_file.
 registry.category("web_tour.tours").add("ems_guidance_special_needs", {

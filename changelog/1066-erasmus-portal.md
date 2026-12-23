@@ -29,3 +29,9 @@
 
 ## Correction documents on fewer opportunities and languages:
 - A document asked again while its question is no longer editable can now be uploaded.
+
+# Internal changes
+
+## Portal pages:
+- What a participant still has to do is worked out once per page, and translation references of texts no longer on the Erasmus+ pages are gone.
+- The family and team manuals in the three languages follow the new pages, with their own screenshot test.

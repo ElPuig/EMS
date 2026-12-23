@@ -402,6 +402,7 @@ from . import test_docs_screenshots_erasmus_mobilities
 from . import test_docs_screenshots_erasmus_scores
 from . import test_docs_screenshots_erasmus_staff
 from . import test_docs_screenshots_erasmus
+from . import test_docs_screenshots_erasmus_portal
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour
 from . import test_erasmus_economy

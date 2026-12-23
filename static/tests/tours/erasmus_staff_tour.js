@@ -312,7 +312,7 @@ registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
     url: "/odoo/action-ems.action_erasmus_my_plan_ratings",
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
+            trigger: ".o_ems_erasmus_scores .o_ems_scores_line:contains('Erasmus Staff 1')",
             content: "The plan to rate is listed",
             run: "click",
         },

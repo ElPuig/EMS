@@ -18,7 +18,7 @@ const tap = (name, value) => ({ trigger: score(name, value), content: `Score ${n
 const chosen = (name, value) => ({ trigger: `${score(name, value)}.o_ems_score_on`, content: `${name} is ${value}` });
 const SAVED = { trigger: `${INTERVIEW} .o_ems_save_saved`, content: "Saved" };
 const openStudent = (student) => ({
-    trigger: `.o_kanban_view .o_kanban_record:contains('${student}')`,
+    trigger: `.o_ems_erasmus_scores .o_ems_scores_line:contains('${student}')`,
     content: "Open the interview",
     run: "click",
 });

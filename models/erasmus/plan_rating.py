@@ -139,6 +139,14 @@ class EmsErasmusPlanRating(models.Model):
         return self.env['ems.base'].ems_elide(_("Rate the Erasmus+ mobility plan of %s", self.partner_id.name))
 
     @api.model
+    def _ems_score_texts(self):
+        return {'title': _("Plans to rate"), 'link': _("Rate it"), 'submitted': _("Rating submitted"),
+                'progress': _("%(done)s of %(total)s done")}
+
+    def _ems_score_points(self):
+        return _("%s points", self._ems_points_text(self.score))
+
+    @api.model
     def _ems_pending_title(self, count, person=False):
         if not person:
             return _("Rate mobility plans: %s", count)
@@ -150,8 +158,7 @@ class EmsErasmusPlanRating(models.Model):
         """Submit and open the next plan this member still has to rate (each one rates 10 to 30)."""
         self.ensure_one()
         self.action_submit()
-        following = self.search([('evaluator_id', '=', self.env.uid), ('state', '=', 'draft'),
-                                 ('id', '!=', self.id)], limit=1)
+        following = self._ems_own([('state', '=', 'draft'), ('id', '!=', self.id)])[:1]
         if not following:
             return self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_my_plan_ratings')
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': following.id,

@@ -51649,6 +51649,8 @@ msgid "Grant and expenses"
 msgstr "Beca i despeses"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_interviews
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_interviews
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
@@ -51700,6 +51702,8 @@ msgid "Pending transfer"
 msgstr "Pendent de transferir"
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
 #: model:ir.actions.act_window,name:ems.action_erasmus_my_plan_ratings
 #: model:ir.ui.menu,name:ems.menu_erasmus_my_plan_ratings
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
@@ -70314,3 +70318,86 @@ msgstr "Fins aquí, les %s places"
 #: code:addons/ems/static/src/js/backend/erasmus_ranking.js:0
 msgid "Prepare the provisional resolution"
 msgstr "Prepara la resolució provisional"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Interview submitted"
+msgstr "Enviada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Rating submitted"
+msgstr "Enviat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+msgid "Deadline passed"
+msgstr "Termini tancat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+#, python-format
+msgid "%(call)s. Until %(date)s at %(time)s."
+msgstr "%(call)s. Fins al %(date)s a les %(time)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+msgid "Continue with the next one"
+msgstr "Continua amb el següent"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+msgid "All done"
+msgstr "Tot fet"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/evaluation.py:0
+msgid "You can change a submitted evaluation until the deadline."
+msgstr "Pots canviar una valoració enviada fins que acabi el termini."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+msgid "Score it"
+msgstr "Puntua-la"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "%(done)s of %(total)s interviews done"
+msgstr "%(done)s de %(total)s entrevistes fetes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/interview.py:0
+#, python-format
+msgid "General %(general)s · English %(english)s"
+msgstr "General %(general)s · Anglès %(english)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Rate it"
+msgstr "Valora'l"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%(done)s of %(total)s done"
+msgstr "%(done)s de %(total)s fets"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%s points"
+msgstr "%s punts"

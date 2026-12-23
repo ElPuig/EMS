@@ -1267,6 +1267,18 @@ stateDiagram-v2
 | `ems.erasmus.interview` | rwcu | - | rw own (rubric, notes), no create/unlink |
 | `ems.erasmus.application.grade` | r | r | - |
 
+### The evaluator's own list (#1065)
+
+"Interviews to score" and "Plans to rate" open a kanban with `js_class="ems_erasmus_scores"`
+(`erasmus_scores.js`), whose body is drawn from `ems_score_board(domain)` on
+`ems.erasmus.evaluation`, shared by both models: per call, the progress of one's own evaluations,
+one line each and the next one that can be sent now (`_ems_check_submit_time`, not locked). A
+custom component because Odoo's kanban has neither a progress per group nor one card per group;
+opening a line is the view's own `selectRecord`, so breadcrumb and pager stay native. Only the
+user's own evaluations are searched, with their rights; sudo reads the call's name and deadline.
+The search bar narrows the lines, never the progress. The native list view is unchanged.
+`action_submit_next` shares `_ems_own()`. Seven queries warm, whatever the number of evaluations.
+
 ## Resolutions, claims and place offers (phase 3, #685)
 
 ```mermaid

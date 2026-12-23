@@ -350,6 +350,7 @@ from . import test_erasmus_application_form
 from . import test_erasmus_confidential_view
 from . import test_erasmus_file_viewer_tour
 from . import test_erasmus_scoring
+from . import test_erasmus_score_board
 from . import test_erasmus_resolution
 from . import test_erasmus_student_call_e2e
 from . import test_erasmus_staff_call_e2e
@@ -396,6 +397,7 @@ from . import test_docs_screenshots_schedule_declaration
 from . import test_docs_screenshots_substitution
 from . import test_docs_screenshots_ex_officio_withdrawal
 from . import test_docs_screenshots_erasmus_interview
+from . import test_docs_screenshots_erasmus_scores
 from . import test_docs_screenshots_erasmus
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour

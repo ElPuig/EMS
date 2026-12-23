@@ -130,6 +130,21 @@ class EmsErasmusInterview(models.Model):
         return {interview.id: interview.interview_date or False for interview in self}
 
     @api.model
+    def _ems_score_texts(self):
+        return {'title': _("Interviews to score"), 'link': _("Score it"), 'submitted': _("Interview submitted"),
+                'progress': _("%(done)s of %(total)s interviews done")}
+
+    def _ems_score_points(self):
+        return _("General %(general)s · English %(english)s", general=self.general_score,
+                 english=self.english_score)
+
+    def _ems_score_when(self):
+        if not self.interview_date:
+            return False
+        when = self.env['ems.erasmus.call']._ems_local_format(self.interview_date)
+        return " · ".join(filter(None, [when, self.interview_place]))
+
+    @api.model
     def _ems_pending_title(self, count, person=False):
         if not person:
             return _("Score interviews: %s", count)
@@ -141,8 +156,7 @@ class EmsErasmusInterview(models.Model):
         """Submit and open the next interview this evaluator still has to score."""
         self.ensure_one()
         self.action_submit()
-        following = self.search([('evaluator_id', '=', self.env.uid), ('state', '=', 'draft'),
-                                 ('id', '!=', self.id)], limit=1)
+        following = self._ems_own([('state', '=', 'draft'), ('id', '!=', self.id)])[:1]
         if not following:
             return self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_my_interviews')
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': following.id,

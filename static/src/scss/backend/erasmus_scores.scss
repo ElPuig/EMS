@@ -1,0 +1,77 @@
+// Issue #1065 - the evaluator's own list: title, progress per call and one white card with a line each.
+// Colours and pieces: erasmus_colors.scss.
+.o_kanban_view.o_ems_erasmus_scores {
+    .o_cp_pager { display: none !important; }
+    .o_content { background: $ems-ep-background; color: $ems-ep-ink; }
+
+    .o_ems_scores {
+        width: 100%;
+        max-width: 1056px;
+        margin: 0 auto;
+        padding: 32px 16px;
+    }
+
+    .o_ems_scores_title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+
+        h1 { margin: 0; font-size: 2.3rem; font-weight: 700; }
+        .o_ems_scores_all_done { color: $ems-ep-done-ink; font-size: 1.1rem; }
+    }
+
+    .o_ems_scores_next { @include ems-ep-button; padding: 12px 22px; }
+    .o_ems_scores_call { margin: 4px 0 24px; color: $ems-ep-muted; font-size: 1.1rem; }
+    section { margin-bottom: 28px; }
+
+    .o_ems_scores_bar {
+        display: flex;
+        gap: 5px;
+
+        > span { @include ems-ep-segment; flex: 1; }
+        > .o_ems_seg_done { @include ems-ep-segment-done; }
+        > .o_ems_seg_next { @include ems-ep-segment-current; }
+    }
+
+    .o_ems_scores_continuous > span {
+        overflow: hidden;
+
+        .o_ems_seg_done { display: block; height: 100%; @include ems-ep-segment-done; }
+    }
+
+    .o_ems_scores_progress { margin: 14px 0 20px; color: $ems-ep-blue; font-weight: 700; }
+
+    .o_ems_scores_card { @include ems-ep-card; padding: 8px 28px; }
+
+    .o_ems_scores_line {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        padding: 17px 0;
+        border: 0;
+        border-bottom: 1px solid $ems-ep-line;
+        background: transparent;
+        color: $ems-ep-ink;
+        text-align: left;
+
+        &:last-child { border-bottom: 0; }
+        &:hover, &:focus-visible { background: $ems-ep-surface; }
+    }
+
+    .o_ems_scores_name { flex: 0 0 300px; font-weight: 600; font-size: 1.05rem; }
+    .o_ems_scores_when { flex: 1; color: $ems-ep-muted; }
+    .o_ems_scores_status { flex: 0 0 190px; color: $ems-ep-muted; }
+    .o_ems_scores_points { flex: 0 0 210px; text-align: right; color: $ems-ep-muted; }
+    .o_ems_scores_link { flex: 0 0 210px; text-align: right; color: $ems-ep-link; font-weight: 600; }
+
+    .o_ems_scores_note { color: $ems-ep-muted; }
+
+    @media (max-width: 767px) {
+        .o_ems_scores_line { flex-wrap: wrap; gap: 4px 16px; }
+        .o_ems_scores_name { flex-basis: 100%; }
+        .o_ems_scores_card { padding: 4px 16px; }
+    }
+}

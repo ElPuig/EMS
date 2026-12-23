@@ -4,6 +4,8 @@ from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.osv import expression
+from odoo.tools.misc import formatLang
 
 from .workflow import check_kept, check_workflow_create, check_workflow_write
 
@@ -169,6 +171,103 @@ class EmsErasmusEvaluation(models.AbstractModel):
         """"Pendent" (issue #1054): the name of the row with `count` evaluations left in a call, one's
         own or, with `person`, those of whoever the team waits for."""
         raise NotImplementedError()
+
+    @api.model
+    def _ems_own(self, domain=()):
+        """The user's own evaluations, in the model's order."""
+        return self.search(expression.AND([[('evaluator_id', '=', self.env.uid)], list(domain)]))
+
+    def _ems_can_submit_now(self):
+        """Whether the evaluator can submit it today: not locked, and not too early."""
+        self.ensure_one()
+        if self.is_locked and not self.sudo(False)._ems_can_manage():
+            return False
+        try:
+            self._ems_check_submit_time()
+        except UserError:
+            return False
+        return True
+
+    @api.model
+    def ems_score_board(self, domain=()):
+        """Issue #1065: the evaluator's own list, per call: what is done, what comes next and each line.
+        `domain` (the search bar) only narrows the lines, never the progress. Only one's own
+        evaluations, searched with one's own rights; sudo reads their call's name and deadline."""
+        own = self._ems_own()
+        shown = set(self._ems_own(domain).ids) if domain else set(own.ids)
+        own = own.sudo()
+        texts = self._ems_score_texts()
+        utils = self.env['ems.datetime_utils']
+        now = self.env['ems.erasmus.call'].sudo()._ems_now()
+        by_call = own.grouped(lambda evaluation: evaluation.application_id.call_id)
+
+        def order(item):
+            call, evaluations = item
+            done = all(evaluation.state == 'submitted' for evaluation in evaluations)
+            stamp = call.interview_deadline.timestamp() if call.interview_deadline else float('inf')
+            # Calls with something left first, the nearest deadline on top; then the latest finished.
+            return (done, -stamp if done else stamp, call.id)
+
+        calls, next_id, pending, open_call = [], False, False, False
+        for call, evaluations in sorted(by_call.items(), key=order):
+            done, lines, offered = 0, [], False
+            for evaluation in evaluations:
+                submitted = evaluation.state == 'submitted'
+                done += submitted
+                ready = not submitted and evaluation._ems_can_submit_now()
+                if ready and not next_id:
+                    next_id, offered = evaluation.id, True
+                if evaluation.id not in shown:
+                    continue
+                if submitted:
+                    status, link, points = texts['submitted'], False, evaluation._ems_score_points()
+                else:
+                    points = False
+                    status = False if ready else (
+                        _("Deadline passed") if evaluation.is_locked else _("Not started yet"))
+                    link = ready and texts['link']
+                lines.append({'id': evaluation.id, 'name': evaluation.partner_id.name,
+                              'when': evaluation._ems_score_when(), 'status': status, 'link': link,
+                              'points': points})
+            total = len(evaluations)
+            pending = pending or done < total
+            deadline = call.interview_deadline
+            open_call = open_call or not deadline or deadline > now
+            subtitle = call.name
+            if deadline:
+                local = utils.utc_datetime_to_local(UTC.localize(deadline))
+                subtitle = _("%(call)s. Until %(date)s at %(time)s.", call=call.name,
+                             date=local.strftime('%d/%m/%Y'), time=local.strftime('%H:%M'))
+            segments = False
+            if total <= 20:
+                current = ['next'] if offered else []
+                segments = ['done'] * done + current + ['rest'] * (total - done - len(current))
+            calls.append({'id': call.id, 'subtitle': subtitle, 'segments': segments,
+                          'percent': round(100 * done / total), 'lines': lines,
+                          'progress': texts['progress'] % {'done': done, 'total': total}})
+        return {
+            'title': texts['title'], 'calls': calls, 'next_id': next_id, 'ids': own.ids,
+            'button': bool(next_id) and _("Continue with the next one"),
+            'all_done': bool(own) and not pending and _("All done"),
+            'note': open_call and bool(own) and _("You can change a submitted evaluation until the deadline."),
+        }
+
+    @api.model
+    def _ems_score_texts(self):
+        """The words of the evaluator's list: title, progress (with %(done)s and %(total)s), link and
+        the status of a submitted line."""
+        raise NotImplementedError()
+
+    def _ems_score_points(self):
+        """One's own points, as the list says them."""
+        raise NotImplementedError()
+
+    def _ems_score_when(self):
+        """When and where it takes place, if it does."""
+        return False
+
+    def _ems_points_text(self, value):
+        return formatLang(self.env, value, digits=1)
 
     def _ems_can_manage(self):
         return self.env['ems.erasmus.application']._ems_can_manage()

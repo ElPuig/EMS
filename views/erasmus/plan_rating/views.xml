@@ -28,7 +28,7 @@
             <field name="name">ems.erasmus.plan_rating.kanban</field>
             <field name="model">ems.erasmus.plan_rating</field>
             <field name="arch" type="xml">
-                <kanban string="Plans to rate" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                <kanban string="Plans to rate" class="o_ems_erasmus_cards o_ems_erasmus_scores" js_class="ems_erasmus_scores" create="false" records_draggable="false" quick_create="false">
                     <field name="rating_status"/>
                     <templates>
                         <t t-name="card">
@@ -146,7 +146,7 @@
             <field name="res_model">ems.erasmus.plan_rating</field>
             <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('evaluator_id', '=', uid)]</field>
-            <field name="context">{'search_default_to_score': 1, 'ems_my_ratings': 1}</field>
+            <field name="context">{'ems_my_ratings': 1}</field>
             <field name="search_view_id" ref="view_erasmus_plan_rating_search"/>
             <!-- Issue #999: an empty list says why. -->
             <field name="help" type="html">

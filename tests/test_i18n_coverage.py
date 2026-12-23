@@ -9,7 +9,7 @@ MODULE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 LANGUAGES = ('ca_ES', 'es_ES')
 # Folders whose _() strings never reach a user: tests, migrations and helper scripts.
 PYTHON_SKIPPED_FOLDERS = ('tests', 'migrations', 'scripts')
-# Magic fields every model has; Odoo itself translates their labels.
+# Fields every model has: Odoo translates their labels only on its own models.
 MAGIC_FIELDS = {'id', 'display_name', 'create_uid', 'create_date', 'write_uid', 'write_date'}
 
 
@@ -94,9 +94,10 @@ class TestI18nCoverage(TransactionCase):
         self._assert_strings_translated(list(_javascript_strings()), 'odoo-javascript')
 
     def test_ems_field_labels_are_translated(self):
-        # Read from the database, which is what users see: a native field EMS only retouches
-        # keeps the translation its own module ships, and inherited fields (the chatter's) are
-        # not EMS's to translate - only fields EMS itself defines are checked.
+        # Read from the database, which is what users see. EMS's to translate: the fields it
+        # defines (also those delegated into a native model, such as res.users' from res.partner)
+        # and every field of its own models, the automatic ones included (issue #895). A native
+        # field EMS only retouches, or inherits (the chatter's), keeps its own module's translation.
         installed = [lang for lang in LANGUAGES if self.env['res.lang']._lang_get(lang)]
         self.assertTrue(installed, "Neither Catalan nor Spanish is installed - nothing was checked.")
         self.env.cr.execute("""
@@ -107,7 +108,11 @@ class TestI18nCoverage(TransactionCase):
         missing = []
         for model, name, labels in self.env.cr.fetchall():
             field = self.env[model]._fields.get(name) if model in self.env else None
-            if not field or field._module != 'ems' or name in MAGIC_FIELDS:
+            if not field:
+                continue
+            defined_in = field.inherited_field._module if field.inherited else field._module
+            own_automatic = name in MAGIC_FIELDS and self.env[model]._original_module == 'ems'
+            if not own_automatic and (defined_in != 'ems' or name in MAGIC_FIELDS):
                 continue
             missing += [f'{model}.{name} ({lang}): {labels.get("en_US")!r}'
                         for lang in installed if not labels.get(lang)]

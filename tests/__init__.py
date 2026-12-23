@@ -476,6 +476,7 @@ from . import test_erasmus_inici
 from . import test_erasmus_cards
 from . import test_erasmus_mobility_board
 from . import test_erasmus_project_board
+from . import test_erasmus_configuration
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student

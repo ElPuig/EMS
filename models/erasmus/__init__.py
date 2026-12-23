@@ -43,5 +43,6 @@ from . import application_board
 from . import mobility_board
 from . import project_board
 from . import ranking_board
+from . import configuration
 # After group_mobility, which gives the resolutions their second owner.
 from . import resolution_board

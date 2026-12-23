@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Erasmus+ "Configuration" (static/src/js/backend/erasmus_configuration.js), issue #1065: the folded
+         lines and rows of "Mobilities" (erasmus_mobilities.scss). -->
+    <t t-name="ems.ErasmusConfiguration">
+        <div class="o_action o_ems_erasmus_config">
+            <div class="o_content">
+                <div class="o_ems_app_header"><div class="o_ems_app_title"><h1>Configuration</h1></div></div>
+                <div class="o_ems_mob_board">
+                    <details t-foreach="sections" t-as="section" t-key="section.key" class="o_ems_mob_fold"
+                             t-att-data-section="section.key" t-att-open="open[section.key] ? 'open' : undefined"
+                             t-on-toggle="(ev) => this.onToggle(section, ev)">
+                        <summary>
+                            <span class="o_ems_mob_title" t-esc="section.title"/>
+                            <span class="o_ems_fold_summary" t-esc="section.summary"/>
+                        </summary>
+                        <div class="o_ems_mob_rows">
+                            <p t-if="!section.rows.length" class="o_ems_fold_summary" t-esc="section.empty"/>
+                            <t t-foreach="section.rows" t-as="row" t-key="row.id">
+                                <h2 t-if="row.heading and (row_first or section.rows[row_index - 1].heading !== row.heading)"
+                                    class="o_ems_config_heading" t-esc="row.heading"/>
+                                <button t-if="section.form" type="button" class="o_ems_mob_row"
+                                        t-on-click="() => this.openForm(section, row.id)">
+                                    <span class="o_ems_mob_name" t-esc="row.name"/>
+                                    <span class="o_ems_config_detail" t-esc="row.detail"/>
+                                    <span class="o_ems_mob_mine">Open it</span>
+                                </button>
+                                <div t-else="" class="o_ems_mob_row">
+                                    <span class="o_ems_mob_name" t-esc="row.name"/>
+                                    <span class="o_ems_config_detail" t-esc="row.detail"/>
+                                    <span class="o_ems_config_value" t-esc="row.value"/>
+                                </div>
+                            </t>
+                            <div class="o_ems_config_buttons">
+                                <button t-if="section.new" type="button" class="btn o_ems_config_new"
+                                        t-on-click="() => this.openForm(section)" t-esc="section.new"/>
+                                <button type="button" class="btn btn-link o_ems_mob_groups"
+                                        t-on-click="() => this.openList(section)" t-esc="section.list_label"/>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

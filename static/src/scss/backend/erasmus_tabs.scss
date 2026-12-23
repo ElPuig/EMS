@@ -1,7 +1,8 @@
 // Issue #1065 - a call's applications: title, tabs as pills and one white card with a line each. The title is
-// also that of "Mobilities" (erasmus_mobilities.scss) and "Projects" (erasmus_projects.scss).
+// also that of "Mobilities" and "Configuration" (erasmus_mobilities.scss) and "Projects" (erasmus_projects.scss).
 // Colours and card: erasmus_colors.scss.
-.o_kanban_view:is(.o_ems_erasmus_applications, .o_ems_erasmus_mobilities, .o_ems_erasmus_projects) {
+.o_kanban_view:is(.o_ems_erasmus_applications, .o_ems_erasmus_mobilities, .o_ems_erasmus_projects),
+.o_ems_erasmus_config {
     .o_content { background: $ems-ep-background; color: $ems-ep-ink; }
 
     .o_ems_app_header {

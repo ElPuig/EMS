@@ -6,7 +6,8 @@ from .test_erasmus_scoring import ErasmusScoringCase
 # Issue #1001: the Erasmus+ bar, by role (English names, the source language).
 TEAM_BAR = ['Home', 'Calls', 'Mobilities', 'Projects', 'Quality', 'Configuration']
 REMOVED = ('menu_erasmus_calls', 'menu_erasmus_applications', 'menu_erasmus_ranking', 'menu_erasmus_resolutions',
-           'menu_erasmus_claims', 'menu_erasmus_offers', 'menu_erasmus_mobilities_to_validate')
+           'menu_erasmus_claims', 'menu_erasmus_offers', 'menu_erasmus_mobilities_to_validate',
+           'menu_erasmus_host_entities', 'menu_erasmus_support_rates', 'menu_erasmus_quality_history')
 
 
 @tagged('post_install', '-at_install')
@@ -46,8 +47,9 @@ class TestErasmusMenu(ErasmusScoringCase):
         quality = self.env.ref('ems.menu_erasmus_section_quality')
         self.assertEqual(quality.action, self.env.ref('ems.action_erasmus_quality_panel_open'), "One entry (issue #1044).")
         self.assertFalse(quality.child_id)
-        self.assertEqual(self._bar(self.erasmus_user, 'ems.menu_erasmus_section_config'),
-                         ['Host entities', 'Organisational support rates', 'Earlier course indicators'])
+        config = self.env.ref('ems.menu_erasmus_section_config')
+        self.assertEqual(config.action, self.env.ref('ems.action_erasmus_configuration'), "One screen (issue #1065).")
+        self.assertFalse(config.child_id)
         self.assertLessEqual(len(self._leaves(self.erasmus_user)), 10)
 
     def test_pending_opens_the_pending_screen(self):

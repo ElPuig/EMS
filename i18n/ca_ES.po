@@ -2938,11 +2938,20 @@ msgid "Config Settings"
 msgstr "Paràmetres de configuració"
 
 #. module: ems
-#: model:ir.actions.act_window,name:ems.action_settings model:ir.ui.menu,name:ems.menu_attendance_config model:ir.ui.menu,name:ems.menu_coexistence_config model:ir.ui.menu,name:ems.menu_community_config model:ir.ui.menu,name:ems.menu_ems_authorization_config model:ir.ui.menu,name:ems.menu_ems_configuration model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_template_form
+#. odoo-javascript
+#: model:ir.actions.act_window,name:ems.action_settings
+#: model:ir.ui.menu,name:ems.menu_attendance_config
+#: model:ir.ui.menu,name:ems.menu_coexistence_config
+#: model:ir.ui.menu,name:ems.menu_community_config
+#: model:ir.ui.menu,name:ems.menu_ems_authorization_config
+#: model:ir.ui.menu,name:ems.menu_ems_configuration
+#: model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_template_form
 #: model:ir.ui.menu,name:ems.menu_minutes_config
 #: model:ir.ui.menu,name:ems.menu_erasmus_section_config
 #: model_terms:ir.ui.view,arch_db:ems.level_view_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: code:addons/ems/static/src/xml/backend/erasmus_configuration.xml:0
+#: model:ir.actions.client,name:ems.action_erasmus_configuration
 msgid "Configuration"
 msgstr "Configuració"
 
@@ -34801,11 +34810,12 @@ msgid "Host contact person"
 msgstr "Persona de contacte de l'entitat"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_erasmus_host_entity
-#: model:ir.ui.menu,name:ems.menu_erasmus_host_entities
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_destination__host_partner_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_list
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_search
+#: code:addons/ems/models/erasmus/configuration.py:0
 msgid "Host entities"
 msgstr "Entitats d'acollida"
 
@@ -39069,7 +39079,9 @@ msgid "Erasmus+: validate the EU Survey of %s"
 msgstr "Erasmus+: valida l'EU Survey de %s"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__group_audience__participant
+#: code:addons/ems/models/erasmus/configuration.py:0
 msgid "Every participant"
 msgstr "Tots els participants"
 
@@ -47661,10 +47673,11 @@ msgid "Organisational support generated before EMS"
 msgstr "Suport organitzatiu generat abans de l'EMS"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_erasmus_support_rate
-#: model:ir.ui.menu,name:ems.menu_erasmus_support_rates
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_support_rate_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_support_rate_search
+#: code:addons/ems/models/erasmus/configuration.py:0
 msgid "Organisational support rates"
 msgstr "Tarifes de suport organitzatiu"
 
@@ -51657,8 +51670,9 @@ msgid "Before leaving (%)"
 msgstr "Abans de marxar (%)"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_erasmus_quality_history
-#: model:ir.ui.menu,name:ems.menu_erasmus_quality_history
+#: code:addons/ems/models/erasmus/configuration.py:0
 msgid "Earlier course indicators"
 msgstr "Indicadors de cursos anteriors"
 
@@ -63963,6 +63977,7 @@ msgstr "Només la pot ajornar qui té la tasca o l'equip Erasmus+."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+#: code:addons/ems/static/src/xml/backend/erasmus_configuration.xml:0
 msgid "Open it"
 msgstr "Obre"
 
@@ -71882,3 +71897,110 @@ msgstr "Les xifres de tots els cursos en una taula"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
 msgid "The rules of the two indicators"
 msgstr "Les regles dels dos indicadors"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "1 host entity"
+msgstr "1 entitat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "%s host entities"
+msgstr "%s entitats"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "See the full list"
+msgstr "Veure la llista completa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "New entity"
+msgstr "Entitat nova"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "No host entity yet."
+msgstr "Encara no hi ha cap entitat d'acollida."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "Call year %s"
+msgstr "Convocatòria %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "None yet"
+msgstr "Encara cap"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "See and change the rates of every year"
+msgstr "Veure i canviar les tarifes de tots els anys"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "No rate yet."
+msgstr "Encara no hi ha cap tarifa."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "Participants %(start)s to %(end)s"
+msgstr "Participants %(start)s a %(end)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "From participant %s on"
+msgstr "A partir del participant %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "%s days or more"
+msgstr "%s dies o més"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "Since %s"
+msgstr "Des del %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "New course"
+msgstr "Curs nou"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "No earlier course yet."
+msgstr "Encara no hi ha cap curs anterior."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_configuration
+msgid "Erasmus+ configuration"
+msgstr "Configuració d'Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "Student interest: %(interest)s · Satisfaction: %(satisfaction)s"
+msgstr "Interès de l'alumnat: %(interest)s · Satisfacció: %(satisfaction)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/configuration.py:0
+msgid "Only the Erasmus+ team sees its configuration."
+msgstr "Només l'equip d'Erasmus+ veu la seva configuració."

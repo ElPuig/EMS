@@ -1,6 +1,8 @@
 // Issue #1065 - "Mobilities": one card of folded lines (a month, the staff, the groups) and, unfolded, a
-// line per person or group. Its title is the applications' (erasmus_tabs.scss); colours: erasmus_colors.scss.
-.o_kanban_view.o_ems_erasmus_mobilities {
+// line per person or group. "Configuration" is the same card with its three sections.
+// Its title is the applications' (erasmus_tabs.scss); colours: erasmus_colors.scss.
+.o_kanban_view.o_ems_erasmus_mobilities,
+.o_ems_erasmus_config {
     // Adding a group is not what the screen is for: outlined.
     .o_ems_app_header .o_ems_app_admit { @include ems-ep-button-outlined; }
 
@@ -52,4 +54,11 @@
     .o_ems_mob_mine { color: $ems-ep-link; font-weight: 600; }
     .o_ems_mob_late { color: $ems-ep-late; }
     .o_ems_mob_groups { padding-left: 0; color: $ems-ep-link; font-weight: 600; }
+
+    // "Configuration": what each row says, and the section's buttons.
+    .o_ems_config_heading { margin: 16px 0 0; color: $ems-ep-muted; font-size: 1rem; font-weight: 600; }
+    .o_ems_config_detail { flex: 1; }
+    .o_ems_config_value { color: $ems-ep-ink; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .o_ems_config_buttons { display: flex; align-items: center; gap: 20px; padding: 16px 0 8px; }
+    .o_ems_config_new { @include ems-ep-button-outlined; }
 }

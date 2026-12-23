@@ -8,6 +8,7 @@ from odoo.tests.common import HttpCase, tagged
 from .common import DocsScreenshotMixin
 from .test_docs_screenshots_erasmus_paths import in_catalan
 from .test_erasmus import PDF
+from .test_erasmus_configuration import ErasmusConfigurationCase
 from .test_erasmus_group_mobility import create_group_mobility_fixtures
 from .test_erasmus_mobility import ErasmusMobilityCase
 from .test_erasmus_pocket_money import ErasmusPocketMoneyCase
@@ -130,3 +131,16 @@ class TestDocsScreenshotsErasmusProjects(ErasmusShotMixin, HttpCase, ErasmusProj
             in_catalan(user)
         self._shot('action_erasmus_project', '4c-projectes.png', '.o_ems_project_line', self.erasmus_user.login)
         self._shot('action_erasmus_project', '4c-projectes-cap-estudis.png', '.o_ems_project_now', self.hos_user.login)
+
+
+@tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
+class TestDocsScreenshotsErasmusConfiguration(ErasmusShotMixin, HttpCase, ErasmusConfigurationCase):
+
+    def test_capture_configuration(self):
+        in_catalan(self.coordinator)
+        self.hosts[2].write({'city': 'Berlín', 'country_id': self.env.ref('base.de').id})
+        self.hosts[1].city = 'Dublín'
+        self.rates.note = False
+        self._shot('action_erasmus_configuration', '4e-configuracio.png', '.o_ems_mob_row', self.coordinator.login)
+        self._shot('action_erasmus_configuration', '4e-configuracio-desplegada.png', '.o_ems_mob_row', self.coordinator.login,
+                   run="document.querySelectorAll('.o_ems_mob_fold').forEach((fold) => (fold.open = true));")

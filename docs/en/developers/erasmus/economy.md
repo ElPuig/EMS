@@ -327,7 +327,7 @@ query per card.
   the figures count (C34, 2026-11-13). A participants' invoice keeps `project_id` empty, since one
   can cover two projects; its `project_label` says *Various* then.
 - *Payments > Project expenses* (`action_erasmus_expense`; its list has the *Register transfer* header button for the Secretary, who can select several), *Configuration > Organisational
-  support rates* (`action_erasmus_support_rate`).
+  support rates* (the last call year's; `action_erasmus_support_rate` is the list, for every year).
 - The mobility's *Grant* tab (issue #790): the economic state as a tag, a **Grant** block (grant,
   *Paid directly by the centre* `provision_amount`, *To transfer* `grant_net`) and a **Payments to the
   person** block (*Transferred* `grant_paid`, *Pending transfer* `grant_to_receive`, before leaving

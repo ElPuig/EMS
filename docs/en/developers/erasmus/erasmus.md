@@ -974,7 +974,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 | *Payments* | Grant payments, Services paid by the centre, Project expenses: every project's, the ones the Secretary pays | Secretary |
 | *Quality* | An entry of its own (`action_erasmus_quality_panel_open`, see [Quality](quality.md)): the surveys, the low scores and the diffusion actions open from its screen | Team |
 | *My participation* | Interviews to score, Plans to rate, My group mobilities, Staff calls, My applications, My mobilities | Teachers |
-| *Configuration* | Host entities, Organisational support rates, Earlier course indicators | Team |
+| *Configuration* | An entry of its own (`action_erasmus_configuration`, see [Configuration, one screen](#configuration-one-screen)): host entities, organisational support rates and earlier course indicators | Team |
 
 The administrator (`ems.group_academic_admin`) sees every section. Removed entries (Applications,
 Ranking, Resolutions, Claims, Place offers, Pending validation, the *Calls* submenu) are module data
@@ -2214,9 +2214,24 @@ its own.
 (`_ems_portal_grant()`): the grant, each provision of services, what they receive and each payment
 with its state. The call's page also links the published call.
 
+### Configuration, one screen
+
+The client action `ems.erasmus_configuration` (`static/src/js/backend/erasmus_configuration.js`) paints
+`ems.erasmus.configuration.get_configuration()` (`models/erasmus/configuration.py`, an abstract model with no
+table), because a view shows one model and these are three. It reads as the user, and only the team and the
+administrator may call it.
+
+| Section (folded in one line) | Rows | A row opens | Buttons |
+|---|---|---|---|
+| Host entities (unfolded at first) | Every active entity, with its city and country | The short form | *New entity*, *See the full list* (search, archived, export) |
+| Organisational support rates | The last call year's, by kind of project | Nothing: they are changed in their list, line by line | *See and change the rates of every year* |
+| Earlier course indicators | Every course, with its two indicators | Its form | *New course* (coordinator and administrator, by `ir.model.access`), *See the full list* |
+
+What was unfolded is kept on coming back from a record (`useSetupAction`).
+
 **Host entities:** `res.partner.is_erasmus_host` marks a company, school or course provider that
 hosts participants; its contacts are the tutors at destination, with their email. Menu *Erasmus+ >
-Configuration > Host entities* (`action_erasmus_host_entity`: its own list and search view, the native kanban and form). The mobility's and the
+Configuration > Host entities > See the full list* (`action_erasmus_host_entity`: its own list and search view, the native kanban and form). The mobility's and the
 destination's host fields only offer host entities, the mobility shows the tutor's email
 (`host_contact_email`) and picks the tutor automatically when the entity has only one contact. The
 Learning Agreement already says it is signed by the host entity (`sign_host`); sending it to the
@@ -2274,7 +2289,7 @@ mobility in preparation or closed.
 
 The mobility's *Grant* tab and its grant columns are only for the team (`groups=`), so the Head of
 Studies and the Director, who read mobilities, never load the grant models. Menus *Erasmus+ >
-Configuration > Host entities* (team), *Erasmus+ > Projects* (team, Secretary and, read-only, the Director) and *Erasmus+ > Payments > Grant payments*,
+Configuration* (team), *Erasmus+ > Projects* (team, Secretary and, read-only, the Director) and *Erasmus+ > Payments > Grant payments*,
 *Services paid by the centre* and *Project expenses* (the Secretary only, issue #1001: the team and the Director read them in each project's tabs). The project form's tabs follow the same split (mobilities:
 team and Head of Studies; services paid by the centre, project expenses and payments: team, Secretary and Director). The
 Secretary also enters services paid by the centre and reads the individual and group mobilities to say whom they are for (issue #791; `rule_erasmus_mobility_staff_all`, `rule_erasmus_group_mobility_head_of_studies`).

@@ -90,6 +90,25 @@ class TestQualityIssueRules(TransactionCase):
                            (self.coordination, True), (self.director, True), (self.administrator, True)):
             self.assertEqual(menu.id in self.env['ir.ui.menu'].with_user(user)._visible_menu_ids(), sees, user.name)
 
+    def test_my_processes_are_those_of_the_posts_the_user_holds(self):
+        """The Records screen opens on them. A record with no process yet falls to quality coordination."""
+        role = self.env['ems.role'].create({'name': 'QIRules post', 'employee_type': 'teacher',
+                                            'employee_ids': [(6, 0, self.env['hr.employee.public'].search([('user_id', '=', self.director.id)]).ids)]})
+        Process = self.env['ems.quality.process']
+        owned = Process.create({'code': 'ZQ1', 'name': 'Owned', 'kind': 'key', 'owner_role_id': role.id})
+        other = Process.create({'code': 'ZQ2', 'name': 'Somebody else\'s', 'kind': 'key'})
+        Issue = self.env['ems.quality.issue']
+        records = Issue.browse()
+        for process in (owned, other, Process):
+            records |= Issue.create({'description': 'My processes', 'course_id': self.course.id, 'process_id': process.id})
+        in_owned, in_other, unassigned = records
+        for user, mine in ((self.director, in_owned), (self.committee, Issue), (self.coordination, unassigned)):
+            as_user = records.with_user(user)
+            found = as_user.search([('id', 'in', records.ids), ('is_my_process', '=', True)])
+            self.assertEqual(found, mine, user.name)
+            self.assertEqual(as_user.filtered('is_my_process'), mine, user.name)
+            self.assertEqual(as_user.search([('id', 'in', records.ids), ('is_my_process', '=', False)]), records - mine, user.name)
+
     def test_the_responsible_people_of_its_actions_write_its_evolution(self):
         self.assertTrue(self._reads(self.responsible, self.risk))
         entry = self.env['ems.quality.followup'].with_user(self.responsible).create({

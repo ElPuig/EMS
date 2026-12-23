@@ -70086,3 +70086,35 @@ msgstr "El código de %(code)s no se puede cambiar."
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 msgid "What will be done"
 msgstr "Qué se hará"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_process__owner_role_id
+msgid "Process owner"
+msgstr "Responsable del proceso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__is_my_process
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "My processes"
+msgstr "Mis procesos"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_process__owner_role_id
+msgid "The post answering for the process: its holder finds its records under \"My processes\"."
+msgstr "El cargo que responde del proceso: quien lo ocupa encuentra sus registros en \"Mis procesos\"."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "Unsupported search on \"My processes\"."
+msgstr "Búsqueda no admitida en \"Mis procesos\"."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue
+msgid "No open record in your processes"
+msgstr "Ningún registro abierto en vuestros procesos"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_quality_issue
+msgid "Remove the \"My processes\" filter from the search bar to see the records of every process."
+msgstr "Quitad el filtro \"Mis procesos\" de la barra de búsqueda para ver los registros de todos los procesos."

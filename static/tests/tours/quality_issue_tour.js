@@ -70,6 +70,21 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
+            // It opens by type, each with its processes folded; the proposal has no process yet, so it
+            // is among quality coordination's own ("My processes").
+            trigger: ".o_list_view .o_group_header.o_group_open",
+            content: "Grouped, and its types open",
+        },
+        {
+            trigger: ".o_searchview .o_searchview_facet:nth-of-type(3)",
+            content: "My processes, Open and the grouping",
+        },
+        {
+            trigger: ".o_list_view .o_group_header:not(.o_group_open) .o_group_name",
+            content: "Open the records with no process",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_data_row td.o_data_cell:contains('Tour proposal to analyse')",
             content: "Open the proposal waiting to be analysed",
             run: "click",

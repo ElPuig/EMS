@@ -38,6 +38,9 @@ Obriu un procés per veure, a les seves pestanyes:
 Per anar a un dels seus procediments o documents, feu clic a la seva fila: s'obre a la seva pròpia fitxa, i les molles de pa us tornen al procés. Cada procés, procediment i document s'obre a
 la pestanya **Document**.
 
+El **Responsable del procés** és el càrrec que en respon: qui l'ocupa troba els registres del procés a **Els meus
+processos**, el filtre amb què s'obren els [registres](records.md). Es canvia amb **Modificar**.
+
 L'enllaç de la fitxa del procés es posa amb **Modificar**, al camp **Enllaç**.
 
 ## Procediments

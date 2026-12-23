@@ -10,6 +10,9 @@
                     <field name="code"/>
                     <field name="process_id"/>
                     <field name="origin_id"/>
+                    <!-- What the screen opens on: the processes whose owner is a post the user holds. -->
+                    <filter name="my_processes" string="My processes" domain="[('is_my_process', '=', True)]"/>
+                    <separator/>
                     <!-- One facet per registry, in one group: together they read "this type or that one". -->
                     <filter name="risk" string="Risks" domain="[('type', '=', 'risk')]"/>
                     <filter name="nc" string="Nonconformities" domain="[('type', '=', 'nc')]"/>

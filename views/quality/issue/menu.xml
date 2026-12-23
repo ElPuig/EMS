@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <!-- Opens on what is still open, whatever its course: a risk or a nonconformity of an earlier
-             course is still to be dealt with. -->
+        <!-- Opens on the user's own processes and on what is still open, whatever its course (a risk or a
+             nonconformity of an earlier course is still to be dealt with), by type and process. -->
         <record model="ir.actions.act_window" id="action_quality_issue">
             <field name="name">Records</field>
             <field name="res_model">ems.quality.issue</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="ems.view_quality_issue_search"/>
-            <field name="context">{'search_default_open': 1}</field>
+            <field name="context">{'search_default_my_processes': 1, 'search_default_open': 1, 'search_default_group_by_type': 1, 'search_default_group_by_process': 2}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No open record in your processes</p>
+                <p>Remove the "My processes" filter from the search bar to see the records of every process.</p>
+            </field>
         </record>
 
         <!-- Only for whoever manages them (MANAGER_GROUPS): the staff open the records they answer

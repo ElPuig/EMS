@@ -15,7 +15,15 @@ them.
 
 ## How the screen opens
 
-With the **Open** facet applied (every record that is not closed). Other useful facets:
+With the **My processes** and **Open** facets applied, and the records grouped by **type** and, within each type,
+by **process**, with how many records each has. Click a process to see its records:
+
+- **My processes**: the records of the processes your post answers for. Quality coordination also gets those with
+  no process yet, such as the teachers' new proposals.
+- **Open**: those that are not closed.
+
+To see the records of every process, remove the **My processes** facet with its cross. The post answering for
+each process is set in the [process form](document-registry.md). Other useful facets:
 
 - By type: **Risks**, **Nonconformities**, **Improvement opportunities**, **Observations**, **Change
   plans**.
@@ -23,7 +31,7 @@ With the **Open** facet applied (every record that is not closed). Other useful 
   [My proposals](../teachers/quality-proposals.md)).
 - **Current course**, and grouping by type, process, state, rating or course.
 
-![List of records with the Open facet](../../assets/quality/registres-01-llistat.png)
+![List of records grouped by type and process](../../assets/quality/registres-01-llistat.png)
 
 ## Creating a record
 

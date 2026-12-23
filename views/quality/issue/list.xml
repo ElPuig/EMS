@@ -5,7 +5,8 @@
             <field name="name">ems.quality.issue.list</field>
             <field name="model">ems.quality.issue</field>
             <field name="arch" type="xml">
-                <list decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
+                <!-- expand opens the first level only: every type with its processes and how many records each has. -->
+                <list expand="1" decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
                     <!-- Always shown: an action bound to the list only appears once rows are selected, and
                          importing has nothing to do with a selection. -->
                     <header>

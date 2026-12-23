@@ -55,7 +55,7 @@ Three models, under `Quality > Documentation` (with the process map first, so it
 
 | Model | Fields |
 |-------|--------|
-| `ems.quality.process` | `code` (unique, `PE1`…`PS2`), `name`, `kind` (`strategic` / `key` / `support`), `sequence`, `active`, `procedure_ids`, `document_ids`, `url`, `embed_url` |
+| `ems.quality.process` | `code` (unique, `PE1`…`PS2`), `name`, `kind` (`strategic` / `key` / `support`), `owner_role_id` (the post answering for it, behind *My processes*), `sequence`, `active`, `procedure_ids`, `document_ids`, `url`, `embed_url` |
 | `ems.quality.procedure` | `code` (unique, `PE3.01`), `name`, `process_id` (required), `document_ids`, `active`, `url`, `embed_url` |
 | `ems.quality.document` | `code` (unique when set, nullable: some documents have no code yet), `name`, `procedure_id`, `process_id` (computed from the procedure, editable when there is none), `url`, `embed_url`, `is_process_map`, `active` |
 
@@ -658,6 +658,11 @@ then a strip with the brief facts and the rating (`o_ems_issue_facts`), analysis
 their content, so that a record fits in little more than one screen. The actions are
 cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
 reads them, as in *My proposals*, which follows the same layout.
+
+**The list** opens on *My processes* and *Open*, grouped by type and process: the types open, their processes folded
+(the list's native `expand` reaches the first level only). *My processes* is
+`is_my_process`, a non-stored searchable field: the records of the processes whose `owner_role_id` is a post the user
+holds and, for quality coordination, those with no process yet, which it has to assign.
 
 **Rating**, as the registries compute it:
 

@@ -88,8 +88,12 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
             'name': 'Registres', 'res_model': 'ems.quality.issue', 'view_mode': 'list,form',
             'search_view_id': ref('ems.view_quality_issue_search').id,
             'domain': [('id', 'in', records.ids)],
-            'context': {'search_default_open': 1},
+            'context': ref('ems.action_quality_issue').context,
         })
+        # The processes shown are the coordination's own, so "My processes" has something to show.
+        post = cls.env['ems.role'].create({'name': 'Càrrec de prova', 'employee_type': 'asp', 'employee_ids': [
+            (6, 0, cls.env['hr.employee.public'].search([('user_id', '=', cls.coordination.id)]).ids)]})
+        records.process_id.owner_role_id = post
 
         # The import assistant after checking a filled template, opened in a dialog as the list's
         # button opens it (a form shows its footer only there).
@@ -111,7 +115,9 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
     def test_capture_records(self):
         action = self.records_action.id
         self._capture(f'/odoo/action-{action}', '.o_action_manager', 'registres-01-llistat.png', login=self.COORDINATION,
-                      wait_for='.o_list_view .o_data_row', max_height=330, viewport_width=1700)
+                      wait_for='.o_list_view .o_group_open',
+                      run="document.querySelector('.o_group_header:not(.o_group_open) .o_group_name').click()",
+                      wait_after='.o_list_view .o_data_row', max_height=620, viewport_width=1700)
         self._capture(f'/odoo/action-{action}/{self.nc.id}', '.o_form_sheet', 'registres-02-formulari.png',
                       login=self.COORDINATION, wait_for='.o_field_widget[name=action_ids] .o_ems_record_card',
                       run=self.HIDE_CHATTER, wait_after='.o_form_sheet')

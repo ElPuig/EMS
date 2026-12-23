@@ -15,7 +15,15 @@ todos.
 
 ## Cómo se abre la pantalla
 
-Con el filtro **Abierta** aplicado (todos los registros que no están cerrados). Otros filtros útiles:
+Con los filtros **Mis procesos** y **Abierta** aplicados, y los registros agrupados por **tipo** y, dentro de cada
+tipo, por **proceso**, con el número de registros de cada uno. Haced clic en un proceso para ver sus registros:
+
+- **Mis procesos**: los registros de los procesos de los que responde vuestro cargo. A la coordinación de calidad,
+  además, le salen los que todavía no tienen proceso, como las propuestas nuevas del profesorado.
+- **Abierta**: los que no están cerrados.
+
+Para ver los registros de todos los procesos, quitad el filtro **Mis procesos** con la cruz. El cargo que
+responde de cada proceso se pone en la [ficha del proceso](document-registry.md). Otros filtros útiles:
 
 - Por tipo: **Riesgos**, **No conformidades**, **Oportunidades de mejora**, **Observaciones**,
   **Planificación de cambios**.
@@ -23,7 +31,7 @@ Con el filtro **Abierta** aplicado (todos los registros que no están cerrados).
   (ver [Mis propuestas](../teachers/quality-proposals.md)).
 - **Curso actual**, y agrupar por tipo, proceso, estado, valoración o curso.
 
-![Lista de registros con el filtro Abierta](../../assets/quality/registres-01-llistat.png)
+![Lista de registros agrupada por tipo y proceso](../../assets/quality/registres-01-llistat.png)
 
 ## Crear un registro
 

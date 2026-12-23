@@ -10,6 +10,7 @@
                     <field name="code"/>
                     <field name="name"/>
                     <field name="kind"/>
+                    <field name="owner_role_id"/>
                     <field name="procedure_count"/>
                 </list>
             </field>

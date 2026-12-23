@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.osv import expression
 
 from .common import MANAGER_GROUPS, QUALITY_STATES
 
@@ -90,6 +91,7 @@ class EmsQualityIssue(models.Model):
                                      compute='_compute_proposal_type', inverse='_inverse_proposal_type')
     legacy_ref = fields.Char(string="Import reference", readonly=True, copy=False, index=True,
                              help="The reference the record had in the template it was imported from.")
+    is_my_process = fields.Boolean(string="My processes", compute='_compute_is_my_process', search='_search_is_my_process')
     active = fields.Boolean(string="Active", default=True)
 
     @api.model
@@ -105,6 +107,30 @@ class EmsQualityIssue(models.Model):
     def _selection_proposal_type(self):
         labels = dict(self._fields['type']._description_selection(self.env))
         return [(key, labels[key]) for key in self._ems_proposable_types()]
+
+    @api.model
+    def _ems_my_process_domain(self):
+        """The records of the processes whose owner is a post the user holds. Those with no process yet
+        (the staff's proposals) are quality coordination's, which has to give them one: otherwise a new
+        proposal would be under nobody's processes."""
+        processes = self.env['ems.quality.process'].sudo().search([('owner_role_id.employee_ids.user_id', '=', self.env.uid)])
+        domain = [('process_id', 'in', processes.ids)]
+        if self.env.user.has_group('ems.group_quality_admin'):
+            domain = expression.OR([domain, [('process_id', '=', False)]])
+        return domain
+
+    @api.depends('process_id')
+    @api.depends_context('uid')
+    def _compute_is_my_process(self):
+        mine = self.filtered_domain(self._ems_my_process_domain())
+        for issue in self:
+            issue.is_my_process = issue in mine
+
+    def _search_is_my_process(self, operator, value):
+        if operator not in ('=', '!='):
+            raise UserError(_("Unsupported search on \"My processes\"."))
+        domain = self._ems_my_process_domain()
+        return domain if (operator == '=') == bool(value) else ['!', *expression.normalize_domain(domain)]
 
     @api.depends('type')
     def _compute_proposal_type(self):

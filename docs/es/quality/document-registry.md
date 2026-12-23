@@ -38,6 +38,9 @@ Abrid un proceso para ver, en sus pestañas:
 Para ir a uno de sus procedimientos o documentos, haced clic en su fila: se abre en su propia ficha, y las migas de pan os devuelven al proceso. Cada proceso, procedimiento y documento
 se abre en la pestaña **Documento**.
 
+El **Responsable del proceso** es el cargo que responde de él: quien lo ocupa encuentra los registros del proceso
+en **Mis procesos**, el filtro con el que se abren los [registros](records.md). Se cambia con **Editar**.
+
 El enlace de la ficha del proceso se pone con **Editar**, en el campo **Enlace**.
 
 ## Procedimientos

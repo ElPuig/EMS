@@ -15,7 +15,15 @@ tots.
 
 ## Com s'obre la pantalla
 
-Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altres filtres útils:
+Amb els filtres **Els meus processos** i **Oberta** aplicats, i els registres agrupats per **tipus** i, dins de cada
+tipus, per **procés**, amb el nombre de registres de cadascun. Feu clic a un procés per veure'n els registres:
+
+- **Els meus processos**: els registres dels processos dels quals respon el vostre càrrec. A la coordinació de
+  qualitat, a més, li surten els que encara no tenen procés, com ara les propostes noves del professorat.
+- **Oberta**: els que no estan tancats.
+
+Per veure els registres de tots els processos, traieu el filtre **Els meus processos** amb la creu. El càrrec
+que respon de cada procés es posa a la [fitxa del procés](document-registry.md). Altres filtres útils:
 
 - Per tipus: **Riscos**, **No conformitats**, **Oportunitats de millora**, **Observacions**,
   **Planificació de canvis**.
@@ -23,7 +31,7 @@ Amb el filtre **Oberta** aplicat (tots els registres que no estan tancats). Altr
   (vegeu [Les meves propostes](../teachers/quality-proposals.md)).
 - **Curs actual**, i agrupar per tipus, procés, estat, valoració o curs.
 
-![Llista de registres amb el filtre Oberta](../../assets/quality/registres-01-llistat.png)
+![Llista de registres agrupada per tipus i procés](../../assets/quality/registres-01-llistat.png)
 
 ## Crear un registre
 

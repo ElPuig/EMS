@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import openpyxl
+from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -675,6 +676,20 @@ class TestErasmusGroupFiles(ErasmusGroupMobilityCase):
         self.mobility._ems_sync_requirements()
         self.assertEqual(participants.document_ids, lines, "Updating never duplicates a document.")
 
+    def test_the_leader_completes_the_renounce_and_file_removal_forms(self):
+        """Issue #1065: with every form only its author's, a leader who is not in the team still completes them."""
+        self._approved()
+        line = self.mobility.participant_ids[:1].document_ids[:1]
+        line.sudo()._ems_add_files([('wrong.pdf', PDF)])
+        action = line.with_user(self.leader_user).action_remove_file()
+        self.env[action['res_model']].with_user(self.leader_user).with_context(**action['context']).create(
+            {'attachment_id': line.attachment_ids.id, 'reason': 'Wrong file'}).action_confirm()
+        self.assertFalse(line.attachment_ids)
+        registration = self.mobility.registration_ids.filtered(lambda registration: registration.result == 'selected')[:1]
+        self.env['ems.erasmus.group.renounce.wizard'].with_user(self.leader_user).create(
+            {'registration_id': registration.id, 'reason': 'Test reason'}).action_confirm()
+        self.assertEqual(registration.result, 'renounced')
+
     def test_teachers_join_without_a_staff_call(self):
         self.assertEqual(self.mobility.participant_ids.mapped('role'), ['leader', 'companion'])
         self.assertIn(self.env.ref('ems.group_erasmus_group_teacher'), self.leader_user.groups_id)
@@ -742,6 +757,23 @@ class TestErasmusGroupFiles(ErasmusGroupMobilityCase):
             line.with_user(self.companion_user).action_mark_valid()
         line.with_user(self.leader_user).action_mark_valid()
         self.assertEqual(line.review_state, 'valid')
+
+    def test_only_who_reviews_is_offered_the_buttons(self):
+        """Issue #1065: a participant's file offered the review to whoever only reads it."""
+        self._approved()
+        participant = self.mobility.participant_ids[:1]
+        for user, role in ((self.technician_user, 'team'), (self.leader_user, 'leader'),
+                           (self.companion_user, 'companion'),
+                           (create_role_user(self, 'head_of_studies', 'test_group_hos'), False),
+                           (create_role_user(self, 'director', 'test_group_director'), False)):
+            self.assertEqual(participant.with_user(user).user_role, role, user.login)
+        arch = etree.fromstring(self.env['ems.erasmus.group.participant'].with_user(self.leader_user).get_view(
+            self.env.ref('ems.view_erasmus_group_participant_form').id, 'form')['arch'])
+        for button in ('action_mark_valid', 'action_mark_needs_change', 'action_open_signatures', 'action_remove_file'):
+            nodes = arch.xpath(f"//field[@name='document_ids']//button[@name='{button}']")
+            self.assertTrue(nodes, button)
+            for node in nodes:
+                self.assertIn("parent.user_role not in ('team', 'leader')", node.get('invisible'), button)
 
     def test_eu_survey_and_closure(self):
         self._approved()

@@ -63,7 +63,7 @@
 - The host entities, the organisational support rates and the earlier courses' indicators are three folded lines of one screen instead of three menu entries. Each still opens its form and its full list.
 
 ## Erasmus+: the Direction validates a staff activity in one block:
-- Whoever validates it sees only what is proposed, where and when (with the number of days), a comment and two buttons: validate it, or send it back, which still asks for the reason. If it changes an activity already validated, it says what stays until they decide. The rest of the mobility is folded below.
+- Whoever validates it sees only what is proposed, where and when (with the number of days), a comment and two buttons: validate it, which asks first because it requests an absence and sends an email, or send it back, which still asks for the reason. If it changes an activity already validated, it says what stays until they decide. The rest of the mobility is folded below.
 
 # Fixes:
 ## Erasmus+ "Projects" opened by a Head of Studies:
@@ -75,6 +75,11 @@
 ## Erasmus+ screens keep one set of rules:
 - The last yellow notices, labels and links of the area (a warning, something to pay or pending) are now white with a blue outline, and a mobility's messages and history are folded in one line, as in a group mobility.
 - "Mobilities" reads the participants' bank accounts together instead of one by one (92 queries before, 79 now, with 12 mobilities).
+
+## Erasmus+ forms half written are private:
+- What a teacher writes in a form before sending it (an application, a claim, a self-assessment, a bank account...) could be read by another teacher with technical knowledge. Now only its author can read or change it.
+## Erasmus+ offers each button only to whoever can use it:
+- A call's team actions and the review of a group participant's documents were shown to the Head of Studies and the Director, and EMS refused them when pressed.
 
 # Internal changes:
 ## Erasmus+ look shared by its screens:

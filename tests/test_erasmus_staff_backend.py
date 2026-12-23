@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
@@ -80,6 +80,74 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         self.assertEqual(application.state, 'submitted')
         self.assertEqual(env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()['res_id'],
                          application.id, "Submitted: the application itself opens.")
+
+    def test_a_form_half_written_is_only_its_authors(self):
+        """Issue #1065: the form keeps the answers while they are written: nobody else opens it by RPC."""
+        application = self._apply_in_backend(0)
+        Form = self.env['ems.erasmus.staff.application.wizard']
+        form = Form.with_user(self.staff_users[0]).create({'application_id': application.id,
+                                                           'support_needs': 'Something personal'})
+        form.write({'support_needs': 'Something else'})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(form.support_needs, 'Something else')
+        for user in (self.staff_users[1], self.hos_user, self.erasmus_user):
+            theirs = Form.with_user(user).browse(form.id)
+            if Form.with_user(user).has_access('read'):
+                self.assertFalse(Form.with_user(user).search([('id', '=', form.id)]))
+            with self.assertRaises(AccessError):
+                theirs.read(['support_needs'])
+            with self.assertRaises(AccessError):
+                theirs.write({'support_needs': 'Changed'})
+            with self.assertRaises(AccessError):
+                theirs.unlink()
+
+    def test_every_form_a_teacher_opens_is_only_its_authors(self):
+        """The same for the rest: a claim, a self-assessment, a bank account..."""
+        groups = self.env.ref('ems.group_teacher') | self.env.ref('ems.group_erasmus_group_teacher')
+        access = self.env['ir.model.access'].search([('group_id', 'in', groups.ids), ('perm_read', '=', True),
+                                                     ('model_id.model', '=like', 'ems.erasmus.%')])
+        forms = access.model_id.filtered(lambda model: self.env[model.model]._transient)
+        self.assertIn('ems.erasmus.staff.claim.wizard', forms.mapped('model'))
+        for model in forms:
+            rules = model.rule_ids.filtered(lambda rule: rule.groups & groups)
+            self.assertEqual(set(rules.mapped('domain_force')), {"[('create_uid', '=', user.id)]"}, model.model)
+
+    def _open_form(self, env, action, values):
+        """The form a button opened, filled in by its author."""
+        return env[action['res_model']].with_context(**action['context']).create(values)
+
+    def test_the_commitment_and_self_assessment_forms_are_completed_by_their_author(self):
+        """Issue #1065: with every form only its author's, the author still completes it."""
+        mobility = self._validated_staff()
+        env = self._as()
+        own = env['ems.erasmus.mobility'].browse(mobility.id)
+        self._open_form(env, own.action_staff_commitment(), {'accepted': True}).action_confirm()
+        self.assertFalse(mobility.commitment_pending)
+        today = self.env['ems.datetime_utils'].get_local_today()
+        mobility.write({'date_start': today - timedelta(days=2), 'date_end': today + timedelta(days=2)})
+        own.invalidate_recordset()
+        form = self._open_form(env, own.action_staff_self_assessment(), {})
+        for line in form.line_ids:
+            line.write({'rating': '4'} if line.kind == 'rating' else {'text': 'Test answer'})
+        form.action_confirm()
+        self.assertEqual(mobility.self_assessment_ids.mapped('week'), [1])
+
+    def test_the_claim_form_is_completed_by_its_author(self):
+        applications = self._admitted(0), self._admitted(1)
+        self.staff_call.action_close()
+        self.staff_call.action_send_to_panel()
+        for application, seniority in zip(applications, ('y5', 'y2')):
+            self._rate(application, '1', '1')
+            self._complete(application, seniority=seniority)
+        for kind in ('admission', 'provisional'):
+            publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+                'call_id': self.staff_call.id, 'kind': kind}))
+        env = self._as()
+        application = env['ems.erasmus.application'].browse(applications[0].id)
+        self._open_form(env, application.action_staff_claim(), {'description': 'Test claim'}).action_confirm()
+        claim = self.env['ems.erasmus.claim'].search([('application_id', '=', applications[0].id)])
+        self.assertEqual(claim.mapped('description'), ['Test claim'])
 
     def test_a_teacher_reads_and_changes_only_their_own_application(self):
         mine, other = self._apply_in_backend(0), self._apply_in_backend(1)

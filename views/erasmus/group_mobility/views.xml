@@ -918,6 +918,7 @@
                         </div>
                         <group>
                             <group>
+                                <field name="user_role" invisible="1"/>
                                 <field name="group_mobility_id"/>
                                 <field name="role"/>
                                 <field name="group_id" invisible="role != 'student'"/>
@@ -960,20 +961,20 @@
                                        decoration-warning="todo_state == 'to_review'"/>
                                 <field name="review_state" optional="hide"/>
                                 <button name="action_mark_valid" type="object" string="Valid" icon="fa-check"
-                                        invisible="todo_state != 'to_review'"/>
+                                        invisible="todo_state != 'to_review' or parent.user_role not in ('team', 'leader')"/>
                                 <button name="action_mark_needs_change" type="object" string="Needs changes"
-                                        icon="fa-pencil" invisible="not can_mark_needs_change"/>
+                                        icon="fa-pencil" invisible="not can_mark_needs_change or parent.user_role not in ('team', 'leader')"/>
                                 <button name="action_mark_needs_change" type="object" string="Reopen"
-                                        icon="fa-undo" invisible="not can_reopen"/>
+                                        icon="fa-undo" invisible="not can_reopen or parent.user_role not in ('team', 'leader')"/>
                                 <field name="signatures_missing" optional="show"/>
                                 <button name="action_open_signatures" type="object" string="Signatures" icon="fa-check-square-o"
-                                        invisible="not signers"/>
+                                        invisible="not signers or parent.user_role not in ('team', 'leader')"/>
                                 <field name="can_send_to_sign" column_invisible="1"/>
                                 <field name="sign_state" optional="show" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                 <button name="action_send_to_sign" type="object" string="Send to sign" icon="fa-pencil-square-o"
                                         invisible="not can_send_to_sign and sign_state not in ('1_draft', '0_sent')" groups="ems.group_erasmus,ems.group_academic_admin"/>
                                 <button name="action_remove_file" type="object" string="Remove a file" icon="fa-trash"
-                                        invisible="review_state == 'valid' or not (attachment_ids or prepared_attachment_ids)"/>
+                                        invisible="review_state == 'valid' or not (attachment_ids or prepared_attachment_ids) or parent.user_role not in ('team', 'leader')"/>
                             </list>
                         </field>
                         </page>

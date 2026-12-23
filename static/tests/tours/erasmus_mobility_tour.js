@@ -132,6 +132,22 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_director", {
             content: "Validate it",
             run: "click",
         },
+        // It asks first, and "Not yet" leaves it as it was.
+        {
+            trigger: ".modal:contains('Do you want to validate this activity?'):contains('EMS requests their absence') .modal-footer button:contains('Not yet')",
+            content: "Not yet",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_decision button[name='action_validate_proposal']",
+            content: "Still to decide: validate it",
+            run: "click",
+        },
+        {
+            trigger: ".modal:contains('Do you want to validate this activity?'):contains('EMS requests their absence') .modal-footer button:contains('Yes, validate it')",
+            content: "Yes",
+            run: "click",
+        },
         pathBlock("destination", "past", "The destination is done: the mobility is in preparation"),
         {
             trigger: ".o_form_view:not(:has(.o_ems_decision))",

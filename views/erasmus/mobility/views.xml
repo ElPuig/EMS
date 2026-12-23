@@ -153,7 +153,18 @@
                                     <field name="decision_text" class="o_ems_path_now_text" nolabel="1"/>
                                 </div>
                                 <div class="o_ems_path_now_buttons">
-                                    <button name="action_validate_proposal" type="object" string="Validate it" class="o_ems_path_primary"/>
+                                    <!-- It requests an absence and sends an email: it asks first. The question is fixed text
+                                         (Odoo's `confirm`), so one button for each case. -->
+                                    <button name="action_validate_proposal" type="object" string="Validate it" class="o_ems_path_primary"
+                                            invisible="state == 'preparing' or not leave_declaration"
+                                            confirm-title="Do you want to validate this activity?"
+                                            confirm="EMS requests their absence for these days and sends them an email."
+                                            confirm-label="Yes, validate it" cancel-label="Not yet"/>
+                                    <button name="action_validate_proposal" type="object" string="Validate it" class="o_ems_path_primary"
+                                            invisible="state != 'preparing' and leave_declaration"
+                                            confirm-title="Do you want to validate this activity?"
+                                            confirm="EMS sends them an email. If it changes an activity already validated, it replaces it: their absence takes the new dates if it is not decided yet; if it is, EMS says in this mobility that it has to be corrected."
+                                            confirm-label="Yes, validate it" cancel-label="Not yet"/>
                                     <button name="action_reject_proposal" type="object" string="Send it back" class="o_ems_staff_secondary"/>
                                 </div>
                             </div>

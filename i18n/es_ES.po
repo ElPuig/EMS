@@ -29913,6 +29913,7 @@ msgstr "Sí, aplícalo"
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__not_yet
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 msgid "Not yet"
 msgstr "Todavía no"
 
@@ -40014,6 +40015,7 @@ msgstr "Tu inscripción: <span class=\"badge text-bg-secondary\">Retirada</span>
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__user_role
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_participant__user_role
 msgid "Your role"
 msgstr "Tu rol"
 
@@ -72168,3 +72170,28 @@ msgstr "Qué pasa si la validas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__check_state
 msgid "Status, once checked"
 msgstr "Estado, una vez revisado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Do you want to validate this activity?"
+msgstr "¿Quieres validar esta actividad?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "EMS requests their absence for these days and sends them an email."
+msgstr "EMS pide su ausencia para esos días y le envía un correo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "EMS sends them an email. If it changes an activity already validated, it replaces it: their absence takes the new dates if it is not decided yet; if it is, EMS says in this mobility that it has to be corrected."
+msgstr "EMS le envía un correo. Si cambia una actividad ya validada, la sustituye: su ausencia toma las fechas nuevas si aún no está decidida; si ya lo está, EMS avisa en esta movilidad de que hay que corregirla."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+msgid "Yes, validate it"
+msgstr "Sí, valídala"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form_satisfaction
+msgid "Open the survey"
+msgstr "Abre la encuesta"

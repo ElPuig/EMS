@@ -81,6 +81,15 @@ class TestErasmusMenu(ErasmusScoringCase):
         for button in ('action_view_applications', 'action_view_ranking', 'action_view_resolutions'):
             self.assertIn(f'name="{button}"', arch, button)
 
+    def test_the_calls_team_buttons_are_only_the_teams(self):
+        """Issue #1065: EMS refused them to the Head of Studies and the Director, but offered them."""
+        buttons = ('action_announce', 'action_close', 'action_back_to_draft', 'action_offer_place')
+        for user, offered in ((self.erasmus_user, True), (self.admin_user, True), (self.hos_user, False),
+                              (self.director_user, False)):
+            arch = self.env['ems.erasmus.call'].with_user(user).get_views([(False, 'form')])['views']['form']['arch']
+            for button in buttons:
+                self.assertEqual(f'name="{button}"' in arch, offered, (user.login, button))
+
     def test_payments_only_for_the_secretariat(self):
         self.assertEqual(self._bar(self.secretary_user), ['Home', 'Projects', 'Payments'])
         self.assertEqual(self._bar(self.secretary_user, 'ems.menu_erasmus_section_finances'),

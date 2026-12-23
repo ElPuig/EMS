@@ -1366,6 +1366,8 @@ class EmsErasmusGroupParticipant(models.Model):
                                         required=True, ondelete='cascade', index=True, readonly=True)
     mobility_state = fields.Selection(string="Mobility state", related='group_mobility_id.state')
     role = fields.Selection(string="Role", selection=ROLES, required=True, readonly=True)
+    # Not as superuser: that would always be the team.
+    user_role = fields.Selection(string="Your role", related='group_mobility_id.user_role', related_sudo=False)
     partner_id = fields.Many2one(string="Participant", comodel_name='res.partner', required=True, readonly=True,
                                  ondelete='restrict', index=True)
     employee_id = fields.Many2one(string="Employee", comodel_name='hr.employee', readonly=True)

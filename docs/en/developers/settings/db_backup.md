@@ -76,7 +76,7 @@ flowchart TD
     F --> G["upgrade.sh"]
 ```
 
-- Before anonymising, `devel.sh` asks to write `ANONIMIZAR`. It never runs where `odoo.conf` says `ems_server_role = production` (`deploy.sh` writes it on every deploy).
+- Before anonymising, `devel.sh` asks to write `ANONIMIZAR`. It never runs where `odoo.conf` says `ems_server_role = production` (`install.sh` writes it on a production installation, `deploy.sh` on every deploy).
 - It anonymises once per restored backup (`ems.anonymised` system parameter): a second run would take the made up values for the original ones.
 - `scripts/dev/leak_scan.py` collects the original values first and then searches the whole database for them. It reports table, column and kind, never the value. `--allow-leaks` goes on anyway.
 - `--keep-real-data` skips the anonymisation, only to investigate an incident that needs the real data.

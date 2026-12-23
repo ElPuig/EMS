@@ -131,7 +131,7 @@ attachments. `devel.sh` first **anonymises the personal data** (`scripts/dev/ano
 collects the original values, runs `anonymize.sql` and searches the whole database for them,
 stopping with the service down if one is left):
 - It asks to write `ANONIMIZAR`, and never runs where `odoo.conf` says `ems_server_role =
-  production` (written by `deploy.sh`).
+  production` (written by `install.sh` when the answer is `prod`, and by `deploy.sh`).
 - Once per restored backup (`ems.anonymised` system parameter); a second run skips it.
 - `--keep-real-data` skips it, only to investigate an incident that needs the real data;
   `--allow-leaks` goes on when the check finds a value left.

@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --db) DB="$2"; shift 2 ;;
         --replace) REPLACE=1; shift ;;
-        -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
         *) BACKUP="$1"; shift ;;
     esac
 done

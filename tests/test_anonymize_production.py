@@ -2,11 +2,15 @@
 import importlib.util
 import os
 import re
+import subprocess
+import tempfile
+from unittest.mock import MagicMock, patch
 
 from odoo.modules.module import get_module_path
 from odoo.tests.common import TransactionCase, tagged
 
 from .common import create_role_user
+from .test_grade_claim import build_claim_fixture
 
 DEV_DIR = os.path.join(get_module_path('ems'), 'scripts', 'dev')
 REAL_NAME = 'Marta Pons Vidal'
@@ -45,6 +49,12 @@ class TestAnonymizeProduction(TransactionCase):
         cls.teacher = create_role_user(cls, 'teacher', 'real.teacher@elpuig.example')
         cls.mail_server = cls.env['ir.mail_server'].create(
             {'name': 'Kept', 'smtp_host': 'smtp.example.com', 'smtp_user': 'relay-user', 'smtp_pass': 'relay-pass'})
+        build_claim_fixture(cls)
+        cls.grade_subject.state = 'published'
+        cls.claim = cls.env['ems.grade_claim'].ems_file_from_portal(
+            cls.student, cls.student, f'outcome-{cls.line1.id}', f'{REAL_NAME} disagrees')
+        cls.claim.head_details = f'Talked to {REAL_NAME}'
+        cls.env.flush_all()
         cls.partner.message_post(body=f"Call with the family of {REAL_NAME}")
         cls.env['ir.attachment'].create({'name': 'dni.pdf', 'res_model': 'res.partner', 'res_id': cls.partner.id,
                                          'raw': b'scan of the identity card'})
@@ -96,6 +106,10 @@ class TestAnonymizeProduction(TransactionCase):
         self.env.cr.execute("SELECT count(*) FROM ems_ex_officio_withdrawal_contact_wizard")
         self.assertEqual(self.env.cr.fetchone()[0], 0)
 
+    def test_the_free_text_of_grade_claims_is_gone(self):
+        self.assertEqual(self._row('ems_grade_claim', self.claim.id, 'reason', 'head_details'),
+                         ('(anonymised)', '(anonymised)'))
+
     def test_outgoing_mail_servers_are_kept(self):
         """So a delivery to the developer's own inbox can still be tried out (the dev mail guard stops the rest)."""
         self.assertEqual(self._row('ir_mail_server', self.mail_server.id, 'smtp_user', 'smtp_pass', 'active'),
@@ -106,6 +120,35 @@ class TestAnonymizeProduction(TransactionCase):
         self.assertEqual(self._row('res_users', self.teacher.id, 'login')[0], f'user{self.teacher.id}')
         self.assertEqual(self._row('res_users', self.env.ref('base.user_admin').id, 'login')[0], self.env.ref('base.user_admin').login)
         self.assertEqual(self._row('res_users', self.teacher.id, 'password')[0], '$pbkdf2-sha512$1000$dev')
+
+    def test_the_logins_administrators_keep_are_not_a_leak(self):
+        leak_scan = _load_leak_scan()
+        admin = create_role_user(self, 'teacher', 'kept.admin@elpuig.example')
+        admin.groups_id = [(4, self.env.ref('base.group_system').id)]
+        self.env['hr.employee'].create({'name': 'Kept Admin', 'work_email': admin.login})
+        self.env['hr.employee'].create({'name': 'Other Person', 'work_email': 'other.person@elpuig.example'})
+        self.env.flush_all()
+        connection = MagicMock()
+        connection.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = self.env.cr
+        with patch.object(leak_scan, 'connect', return_value=connection), tempfile.NamedTemporaryFile('r') as tokens:
+            leak_scan.extract('unused', tokens.name)
+            values = [line.rstrip('\n').split('\t')[1] for line in tokens]
+        self.assertIn('other.person@elpuig.example', values)
+        self.assertNotIn(admin.login, values)
+
+    def test_devel_sh_refuses_the_production_server(self):
+        """The anonymisation cannot be undone: the script stops before doing anything."""
+        with tempfile.NamedTemporaryFile('w', suffix='.conf') as conf:
+            conf.write('[options]\nems_server_role = production\n')
+            conf.flush()
+            result = subprocess.run(
+                ['bash', os.path.join(get_module_path('ems'), 'devel.sh'), 'developer', 'example.com'],
+                env={**os.environ, 'EMS_ODOO_CONF': conf.name}, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('production', result.stderr)
+        self.assertNotIn('Setting up', result.stdout)
 
     def test_sensitive_values_are_looked_for_in_their_usual_spellings(self):
         leak_scan = _load_leak_scan()

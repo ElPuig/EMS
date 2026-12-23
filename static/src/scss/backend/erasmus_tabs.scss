@@ -112,3 +112,25 @@
     .o_ems_app_summary { flex: 1; color: $ems-ep-muted; }
     .o_ems_app_open { color: $ems-ep-link; font-weight: 600; }
 }
+
+// The ranking's line (issue #1065): position, name, group, total, result; the places line below.
+.o_kanban_view.o_ems_erasmus_ranking .o_kanban_renderer .o_kanban_record.o_ems_app_line {
+    flex-wrap: wrap;
+
+    .o_ems_rank_position { flex: 0 0 36px; color: $ems-ep-muted; }
+    .o_ems_rank_total { flex: 0 0 90px; text-align: right; font-weight: 700; }
+    .o_ems_rank_result { flex: 0 0 170px; text-align: right; color: $ems-ep-muted; }
+    .o_ems_rank_in { color: $ems-ep-blue; font-weight: 600; }
+
+    .o_ems_rank_places {
+        display: flex;
+        flex: 0 0 100%;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: -8px;
+        color: $ems-ep-link;
+        font-weight: 600;
+
+        &::after { content: ""; flex: 1; border-bottom: 2px solid rgba($ems-ep-link, .25); }
+    }
+}

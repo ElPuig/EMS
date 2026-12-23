@@ -5401,6 +5401,7 @@ msgstr "Otorgar acceso"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__group_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_group
 msgid "Group"
 msgstr "Grupo"
 
@@ -31794,6 +31795,7 @@ msgstr "Solicitud"
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_list
 #: code:addons/ems/static/src/xml/backend/erasmus_applications.xml:0
+#: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
 msgid "Applications"
 msgstr "Solicitudes"
 
@@ -32903,11 +32905,13 @@ msgid "Rank"
 msgstr "Posición"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_ranking_list
 #: model:ir.actions.act_window,name:ems.action_erasmus_ranking
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_ranking_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_ranking_common_list
+#: code:addons/ems/static/src/js/backend/erasmus_ranking.js:0
 msgid "Ranking"
 msgstr "Clasificación"
 
@@ -33535,6 +33539,7 @@ msgid "Renounced"
 msgstr "Renuncia"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__reserve
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_resolution_line__result__reserve
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
@@ -33543,6 +33548,7 @@ msgstr "Renuncia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_registration__result_override__reserve
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__ranking_result__reserve
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
+#: code:addons/ems/models/erasmus/ranking_board.py:0
 msgid "Reserve"
 msgstr "Reserva"
 
@@ -65681,6 +65687,7 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/ranking_board.py:0
 msgid "Tie"
 msgstr "Empate"
 
@@ -70295,3 +70302,54 @@ msgstr "Iniciar"
 #: code:addons/ems/models/erasmus/application_board.py:0
 msgid "When it is valid, the application will be ready to admit."
 msgstr "Cuando sea válido, la solicitud quedará lista para admitir."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_line_result
+msgid "Ranking result"
+msgstr "Resultado en la clasificación"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_line_in
+msgid "Has a place"
+msgstr "Tiene plaza"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_places_line
+msgid "End of the places"
+msgstr "Final de las plazas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/ranking_board.py:0
+msgid "Among the places"
+msgstr "Dentro de las plazas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/ranking_board.py:0
+msgid "Below the minimum score"
+msgstr "Por debajo de la puntuación mínima"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/ranking_board.py:0
+msgid "Score incomplete"
+msgstr "Puntuación incompleta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/ranking_board.py:0
+msgid "Up to here, the only place"
+msgstr "Hasta aquí, la única plaza"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/ranking_board.py:0
+msgid "Up to here, the %s places"
+msgstr "Hasta aquí, las %s plazas"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/erasmus_ranking.js:0
+msgid "Prepare the provisional resolution"
+msgstr "Preparar la resolución provisional"

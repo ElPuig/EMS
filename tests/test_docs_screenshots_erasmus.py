@@ -165,7 +165,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
             'scoring_frozen_date': fields.Datetime.now()})
         ranking = 'button[name=action_view_ranking]'
         self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_list_renderer',
-                      'classificacio-convocatoria.png', login=self.TECHNICIAN, wait_for=ranking, click=[ranking],
+                      'classificacio-convocatoria.png', login=self.TECHNICIAN, wait_for=ranking, click=[ranking, '.o_switch_view.o_list'],
                       wait_after=['.o_list_renderer .o_data_row'], max_height=220)
 
     def test_capture_interview_schedule(self):

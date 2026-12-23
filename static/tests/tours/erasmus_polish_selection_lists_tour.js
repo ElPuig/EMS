@@ -141,6 +141,11 @@ registry.category("web_tour.tours").add("ems_erasmus_list_ranking_call", {
             run: "click",
         },
         {
+            trigger: ".o_switch_view.o_list",
+            content: "The full list",
+            run: "click",
+        },
+        {
             trigger: ".o_list_view .o_group_header:contains('TGM')",
             content: "Grouped by modality",
         },

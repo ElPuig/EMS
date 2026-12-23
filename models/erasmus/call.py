@@ -1108,11 +1108,13 @@ class EmsErasmusCall(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_ranking')
         action['domain'] = [('call_id', '=', self.id), ('state', 'in', RANKED_STATES)]
-        # The menu's list only has what every call has: from here, each kind of call its own criteria.
-        staff = self.audience == 'staff'
-        action['context'] = {'default_call_id': self.id, 'group_by': [] if staff else ['modality_id']}
-        list_view = 'ems.view_erasmus_staff_ranking_list' if staff else 'ems.view_erasmus_ranking_list'
-        action['views'] = [(self.env.ref(list_view).id, 'list'), (False, 'form')]
+        # The menu's list only has what every call has: from here, the call's ranked lines (issue
+        # #1065) and, in the view switcher, each kind of call its own criteria.
+        list_view = 'ems.view_erasmus_staff_ranking_list' if self.audience == 'staff' else 'ems.view_erasmus_ranking_list'
+        action['context'] = {'default_call_id': self.id}
+        action['views'] = [(self.env.ref('ems.view_erasmus_ranking_kanban').id, 'kanban'),
+                           (self.env.ref(list_view).id, 'list'), (False, 'form')]
+        action['view_mode'] = 'kanban,list,form'
         return action
 
     def action_announce(self):

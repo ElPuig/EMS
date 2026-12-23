@@ -526,6 +526,35 @@
             </field>
         </record>
 
+        <!-- Issue #1065: a call's ranking, one line each; the tabs, the line after the last place and
+             the button are above and inside it (js_class). The criteria stay in the list. -->
+        <record id="view_erasmus_ranking_kanban" model="ir.ui.view">
+            <field name="name">ems.erasmus.application.ranking.kanban</field>
+            <field name="model">ems.erasmus.application</field>
+            <field name="priority">50</field>
+            <field name="arch" type="xml">
+                <kanban class="o_ems_erasmus_applications o_ems_erasmus_ranking" js_class="ems_erasmus_ranking"
+                        create="false" can_open="1" default_order="rank, score_total desc, id" limit="80">
+                    <field name="scores_hidden"/>
+                    <field name="ranking_line_in"/>
+                    <templates>
+                        <t t-name="card" class="o_ems_app_line">
+                            <span class="o_ems_rank_position"><field name="rank" invisible="not rank"/></span>
+                            <field name="partner_id" class="o_ems_app_name"/>
+                            <field name="ranking_group" class="o_ems_app_summary"/>
+                            <span class="o_ems_rank_total"><field name="score_total" invisible="scores_hidden"/></span>
+                            <span t-attf-class="o_ems_rank_result {{ record.ranking_line_in.raw_value ? 'o_ems_rank_in' : '' }}">
+                                <field name="ranking_line_result"/>
+                            </span>
+                            <div t-if="record.ranking_places_line.raw_value" class="o_ems_rank_places">
+                                <field name="ranking_places_line"/>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
         <!-- Issue #684: the admitted applications of a call, per modality, in ranking order. -->
         <record id="view_erasmus_ranking_list" model="ir.ui.view">
             <field name="name">ems.erasmus.application.ranking.list</field>
@@ -533,7 +562,7 @@
             <field name="priority">20</field>
             <field name="arch" type="xml">
                 <!-- From the call's button: the student criteria, per modality (the context groups it). -->
-                <list class="o_ems_erasmus_list" string="Ranking" create="false" expand="1" default_order="modality_id, rank, score_total desc" decoration-muted="not score_complete">
+                <list class="o_ems_erasmus_list" string="Ranking" create="false" expand="1" default_group_by="modality_id" default_order="modality_id, rank, score_total desc" decoration-muted="not score_complete">
                     <field name="modality_id" optional="hide"/>
                     <field name="rank" invisible="not rank"/>
                     <field name="partner_id" width="220px"/>

@@ -1,19 +1,19 @@
 /** @odoo-module **/
 
-import { Component, onWillStart, onWillUpdateProps } from "@odoo/owl";
+import { onWillStart, onWillUpdateProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
+import { EmsErasmusBoardHeader } from "@ems/js/backend/erasmus_board_header";
 
 // Issue #1065 - the tabs with their counts and the one button of a call's applications. Odoo has no
 // tabs with counts over a view, so they sit above its own kanban and only toggle the search view's
 // filters (tab_*): the records, the pager of the form and the breadcrumb stay native.
 const TABS = ["review", "waiting", "ready"];
 
-export class EmsErasmusApplicationsHeader extends Component {
-    static template = "ems.ErasmusApplicationsHeader";
+export class EmsErasmusApplicationsHeader extends EmsErasmusBoardHeader {
     static props = { callId: Number };
 
     setup() {
@@ -26,6 +26,18 @@ export class EmsErasmusApplicationsHeader extends Component {
 
     async load() {
         this.board = await this.orm.call("ems.erasmus.application", "ems_review_board", [this.props.callId]);
+    }
+
+    get title() {
+        return _t("Applications");
+    }
+
+    get buttonLabel() {
+        return this.board.can_admit && this.board.ready.length ? this.admitLabel : false;
+    }
+
+    run() {
+        return this.admit();
     }
 
     item(tab) {

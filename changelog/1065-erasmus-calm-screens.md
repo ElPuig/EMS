@@ -21,6 +21,9 @@
 ## The interview on one screen:
 - The seven criteria with large buttons, each score saved as it is tapped (retried if the connection fails), the question and level descriptors beside them, an optional 15-minute timer and a review before submitting. The history gets one message with the scores at submission instead of one per score.
 
+## A call's ranking, one modality at a time:
+- A call's ranking shows one tab per modality, one line per application with its position, total and result, and a line after the last place. It offers "Prepare the provisional resolution" when that is the call's next step. The list with every criterion is one click away.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

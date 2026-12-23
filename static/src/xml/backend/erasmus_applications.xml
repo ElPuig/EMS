@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
-    <t t-name="ems.ErasmusApplicationsHeader">
+    <t t-name="ems.ErasmusBoardHeader">
         <div class="o_ems_app_header">
             <div class="o_ems_app_title">
-                <h1>Applications</h1>
-                <button t-if="board.can_admit and board.ready.length" type="button" class="btn btn-primary o_ems_app_admit"
-                        t-on-click="admit" t-esc="admitLabel"/>
+                <h1 t-esc="title"/>
+                <button t-if="buttonLabel" type="button" class="btn btn-primary o_ems_app_admit" t-on-click="() => this.run()"
+                        t-esc="buttonLabel"/>
             </div>
-            <div class="o_ems_app_tabs">
+            <div t-if="tabs.length" class="o_ems_app_tabs">
                 <button t-foreach="tabs" t-as="tab" t-key="tab.key" type="button" t-att-data-tab="tab.key"
                         t-att-class="{ active: tab.active }" t-att-aria-pressed="tab.active ? 'true' : 'false'"
                         t-on-click="() => this.select(tab.key)">
@@ -20,6 +20,11 @@
     <t t-name="ems.ErasmusApplicationsView" t-inherit="web.KanbanView" t-inherit-mode="primary">
         <xpath expr="//t[@t-component='props.Renderer']" position="before">
             <EmsErasmusApplicationsHeader t-if="emsCallId" callId="emsCallId"/>
+        </xpath>
+    </t>
+    <t t-name="ems.ErasmusRankingView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <EmsErasmusRankingHeader t-if="model.emsBoard" model="model" active="model.emsModality"/>
         </xpath>
     </t>
 </templates>

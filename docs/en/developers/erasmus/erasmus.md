@@ -256,6 +256,20 @@ The `ems_erasmus_applications` js_class (`static/src/js/backend/erasmus_applicat
 because Odoo has no tabs with counts over a view: it adds the title, the pills and the button above
 its own kanban, and the pills only toggle the search view's `tab_*` filters.
 
+### A call's ranking (issue #1065)
+
+The call's "Ranking" button (`action_view_ranking`) opens a kanban (`view_erasmus_ranking_kanban`), with that kind of call's list of criteria in the view switcher (grouped by modality for students through `default_group_by`). The menu's ranking of all calls is unchanged.
+
+- The lines follow `rank`, then the total. The position is `rank`, empty while the ranking is incomplete.
+- `ranking_line_result` shows the state once decided. For an admitted application it reads `ranking_result` (the rules that prepare the resolution) only when the score is complete, there is no tie and the places are set; otherwise "Score incomplete", "Tie" or the state.
+- `ranking_places_line` is filled on the application ranked at the number of places; none when the places are not set or a tie crosses the last place.
+- `ems_ranking_board(call_id)`: the modality tabs (none for a staff call or one modality) and `can_prepare`, true when the user manages applications and the call's `step_action` is `action_ems_open_provisional`. The button calls that same method.
+- Staff points stay hidden as elsewhere (`scores_hidden`).
+
+The js_class `ems_erasmus_ranking` is custom because Odoo has neither tabs with counts over a view nor filters built from a call's own modalities: its model adds the chosen modality to the search's domain. The header (`erasmus_board_header.js`, template `ems.ErasmusBoardHeader`) is shared with the applications' tabs.
+
+Cost: the board is one grouped count plus the call's steps; the lines take the same number of queries for 2 or 12 applications (tested).
+
 ### Deadlines from the closing date (issue #767)
 
 Three deadlines after closing are filled in by EMS from `date_close` (`_ems_deadlines()`, the

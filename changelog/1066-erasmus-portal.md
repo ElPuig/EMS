@@ -21,6 +21,10 @@
 ## Drive permission for links:
 - Where a document is handed in as a Drive link, the page shows the four steps to give the centre permission to see it and how Drive's sharing row has to end up.
 
+## Group mobilities with the same look:
+- The enrolment shows the city over the drawing with dates, places and deadline, asks about fewer opportunities as Yes or No with nothing marked, and the group's page starts with what the student has to do. The student no longer sees the project's name or number outside the commitment letter.
+- With several Erasmus+ things on one page, the one that asks for something goes first and large.
+
 # Fixes
 
 ## Correction documents on fewer opportunities and languages:

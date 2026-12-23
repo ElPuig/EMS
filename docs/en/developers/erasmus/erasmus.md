@@ -973,10 +973,10 @@ or id name goes in `t-value="'name'"`: text inside a `t-set` body is translated)
 
 | Template | Variables | What |
 |---|---|---|
-| `portal_erasmus_hero` | `hero_title` (empty when the body brings its own heading), `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`; its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
+| `portal_erasmus_hero` | `hero_title` (empty when the body brings its own heading), `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`, `hero_strip` (`[(icon, label, value)]`, facts under the drawing); its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
 | `portal_erasmus_card_head` | `icon`, `head_title`, `head_sub`, `head_id`; body on the right | The heading of a `.o_ems_ep_card`. |
 | `portal_erasmus_guide_item` | `icon`, `item_title`, `item_text` | One advice of `.o_ems_ep_advices`. |
-| `portal_erasmus_yesno` | `yn_name` (the *Yes* input's id; *No* is `<name>_no`), `yn_value`, `yn_label_id`, `yn_disabled` | A Yes/No question. |
+| `portal_erasmus_yesno` | `yn_name` (the *Yes* input's id; *No* is `<name>_no`), `yn_value`, `yn_label_id`, `yn_disabled`, `yn_id`, `yn_blank` (required, nothing checked beforehand) | A Yes/No question. |
 | `portal_erasmus_icon` | `icon` | A line icon. |
 
 Classes: `.o_ems_ep_box` (tinted box), `details.o_ems_ep_fold` (a folded line, with an icon and an
@@ -2235,6 +2235,24 @@ flowchart TD
 
 Documents are folded by who acts on them, and confidential optional ones (inclusion) show only to a
 participant who has them. After the return the whole record is one line, *My record*.
+
+#### Group mobilities and the "Erasmus+" list
+
+`models/erasmus/group_portal.py` is the same idea for a group mobility:
+
+- `ems.erasmus.group.mobility._ems_portal_view(partner)`: status, sentence, strip (dates, places,
+  enrolment deadline), published lists, claim and tasks. The student is never given the project's
+  name or number; they appear only in the commitment letter's text.
+- `ems.erasmus.group.participant._ems_portal_tasks()`: commitment letter, documents to hand in or
+  sign (`ems.erasmus.application.document._ems_portal_tasks`, shared with the individual mobility),
+  bank account for the pocket money, satisfaction survey.
+
+`/my/erasmus` orders calls and group mobilities by `rank` (0: asks something now, 1: can be enrolled
+in, 2: the rest): only the first one gets the large drawing, the others a compact card.
+
+A variable set directly inside `t-call="portal.portal_layout"`, loop variables included, is seen by
+the layout's breadcrumbs (the native project ones read `task`), so the group page's body is its own
+template, `portal_erasmus_group_page`.
 
 ### Access (phase 5)
 

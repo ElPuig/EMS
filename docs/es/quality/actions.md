@@ -17,7 +17,7 @@ En ella encontraréis en un solo lugar **qué tengo pendiente y para cuándo**.
 Con dos filtros ya aplicados: **Abierta** y **Curso actual**. Quitad uno y veréis también las cerradas
 o las de cursos anteriores.
 
-Otros filtros útiles: **Vencidas** (pasadas de plazo y todavía abiertas), y por tipo: acuerdos de
+Otros filtros útiles: **Fuera de plazo** (pasadas de su fecha límite y todavía abiertas; en la lista llevan esta etiqueta en rojo), y por tipo: acuerdos de
 reunión, acciones de mejora, o correctivas y preventivas.
 
 Esta pantalla también muestra las acciones de los [registros de calidad](records.md). **Reuniones →

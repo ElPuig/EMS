@@ -38,7 +38,7 @@
 
 ## Overdue agreements and actions:
 
-- An agreement or action became overdue only if it was saved after its deadline: the mark was stored and nothing recomputed it. It is now worked out when read, and the *Overdue* filter with it.
+- An agreement or action became overdue only if it was saved after its deadline: the mark was stored and nothing recomputed it. It is now worked out when read, and the *Overdue* filter with it. Its lists show state and *Overdue* as coloured labels, like the quality records, instead of the whole row in red.
 
 # Internal changes
 

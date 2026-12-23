@@ -17,7 +17,7 @@ Hi trobareu en un sol lloc **què tinc pendent i per quan**.
 Amb dos filtres ja aplicats: **Oberta** i **Curs actual**. Traieu-ne un i veureu també les tancades o
 les de cursos anteriors.
 
-Altres filtres útils: **Vençudes** (passades de termini i encara obertes), i per tipus: acords de
+Altres filtres útils: **Fora de termini** (passades de la data límit i encara obertes; a la llista porten aquesta etiqueta en vermell), i per tipus: acords de
 reunió, accions de millora, o correctives i preventives.
 
 Aquesta pantalla també mostra les accions dels [registres de qualitat](records.md). **Reunions → Acords**

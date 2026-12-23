@@ -17,7 +17,7 @@ It answers in one place **what do I owe and by when**.
 With two facets already applied: **Open** and **Current course**. Remove one and you also see closed
 items, or earlier years.
 
-Other useful facets: **Overdue** (past their deadline and still open), and by type: meeting agreements,
+Other useful facets: **Overdue** (past their deadline and still open; the list shows this label in red), and by type: meeting agreements,
 improvement actions, or corrective and preventive ones.
 
 This screen also shows the actions of the [quality records](records.md). **Meetings → Agreements** shows only

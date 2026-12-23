@@ -24,7 +24,7 @@
                     <!-- Own filter group: adjacent filters are ORed, and "open" has to narrow the
                          result set on top of whatever facet sits above it, not widen it. -->
                     <filter name="open" string="Open" domain="[('state', '!=', 'closed')]"/>
-                    <filter name="late" string="Overdue" domain="[('is_late', '=', True)]"/>
+                    <filter name="late" string="Overdue" domain="[('deadline_state', '=', 'late')]"/>
                     <separator/>
                     <filter name="current_course" string="Current course" domain="[('course_id.is_current', '=', True)]"/>
                     <separator/>

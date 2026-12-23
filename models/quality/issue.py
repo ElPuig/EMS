@@ -4,7 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
 
-from .common import MANAGER_GROUPS, QUALITY_STATES, QUALITY_STATE_CLOSED
+from .common import MANAGER_GROUPS, QUALITY_STATES
 
 
 # The registries' own prefixes: improvements, observations and change plans share one registry
@@ -18,11 +18,13 @@ RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (0, 10)
 class EmsQualityIssue(models.Model):
     _name = "ems.quality.issue"
     _description = "Quality record: a risk, nonconformity, improvement opportunity, observation or change plan."
-    _inherit = ['ems.quality.can.edit', 'mail.thread', 'mail.activity.mixin']
+    _inherit = ['ems.quality.can.edit', 'ems.quality.deadline', 'mail.thread', 'mail.activity.mixin']
     _order = "entry_date desc, id desc"
     _sql_constraints = [
         ('unique_code', 'unique (code)', "Another record already uses this code."),
     ]
+
+    _ems_deadline_path = 'action_ids.deadline_date'
 
     code = fields.Char(string="Code", readonly=True, copy=False, index=True)
     # One model for the four registries: the same form with a different rating (issue #889).
@@ -83,10 +85,6 @@ class EmsQualityIssue(models.Model):
         tracking=True,
         help="New until it has actions, then the state of its latest evolution entry.",
     )
-    # A selection, not a boolean, to be shown as a label. Not stored: a day going by is enough to change it.
-    deadline_state = fields.Selection(string="Deadline", selection=[('late', "Overdue")],
-                                      compute='_compute_deadline_state', search='_search_deadline_state', compute_sudo=True,
-                                      help="Overdue while it is open and the deadline of any of its actions has passed.")
     # Optional by design: a change plan may derive from an observation, an improvement or a nonconformity.
     parent_id = fields.Many2one(string="Derives from", comodel_name="ems.quality.issue", index=True, ondelete='set null')
     child_ids = fields.One2many(string="Records derived from it", comodel_name="ems.quality.issue", inverse_name="parent_id")
@@ -174,21 +172,6 @@ class EmsQualityIssue(models.Model):
         for issue in self:
             latest = issue.followup_ids.sorted(key=lambda entry: (entry.date, entry.id))[-1:]
             issue.state = latest.state if latest else 'analysed' if issue.action_ids else 'new'
-
-    @api.depends('state', 'action_ids.deadline_date')
-    def _compute_deadline_state(self):
-        today = self.env['ems.datetime_utils'].get_local_today()
-        for issue in self:
-            late = issue.state != QUALITY_STATE_CLOSED and any(
-                action.deadline_date and action.deadline_date < today for action in issue.action_ids)
-            issue.deadline_state = 'late' if late else False
-
-    def _search_deadline_state(self, operator, value):
-        if operator not in ('=', '!=') or value not in ('late', False):
-            raise UserError(_("Unsupported search on \"Overdue\"."))
-        today = self.env['ems.datetime_utils'].get_local_today()
-        domain = ['&', ('state', '!=', QUALITY_STATE_CLOSED), ('action_ids.deadline_date', '<', today)]
-        return domain if (operator == '=') == (value == 'late') else ['!', *domain]
 
     @api.constrains('type', 'impact', 'probability', 'opportunity')
     def _check_scale(self):

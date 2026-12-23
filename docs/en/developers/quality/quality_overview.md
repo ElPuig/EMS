@@ -467,7 +467,7 @@ by the team's members.
 | `course_id` | `Many2one → ems.course`, required | |
 | `followup_ids` | `One2many` | |
 | `state` | `Selection`, computed, stored | See *State* |
-| `is_late` | `Boolean`, computed, stored | Past its deadline and not closed |
+| `deadline_state` | `Selection` (`late`), computed, searchable, not stored | Past its deadline and not closed; from the mixin `ems.quality.deadline`, shared with the quality records |
 
 Phase 2 onwards adds the origin (`minute_id`, `issue_id`, `objective_id`, `audit_id`, `review_id`), of
 which exactly one is set.
@@ -664,8 +664,9 @@ reads them, as in *My proposals*, which follows the same layout.
 `is_my_process`, a non-stored searchable field: the records of the processes whose `owner_role_id` is a post the user
 holds and, for quality coordination, those with no process yet, which it has to assign.
 
-**Overdue.** `deadline_state` is `late` while the record is open and the `deadline_date` of any of its actions has
-passed. Like `ems.quality.action.is_late`, it is not stored but searchable: a day going by changes it.
+**Overdue.** `deadline_state` comes from the mixin `ems.quality.deadline`, shared with `ems.quality.action`: `late` while the
+record is open and the `deadline_date` of any of its actions (an action's own) has passed. It is not stored but
+searchable: a day going by changes it.
 
 **Rating**, as the registries compute it:
 

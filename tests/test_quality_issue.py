@@ -157,14 +157,14 @@ class TestQualityIssue(TransactionCase):
             found = Issue.search([('id', 'in', issues.ids), ('deadline_state', '=', 'late')])
             self.assertEqual(issues.filtered(lambda issue: issue.deadline_state == 'late'), found)
             self.assertEqual(Issue.search([('id', 'in', issues.ids), ('deadline_state', '=', False)]), issues - found)
-            self.assertEqual(Action.search([('id', 'in', issues.action_ids.ids), ('is_late', '=', True)]),
-                             issues.action_ids.filtered('is_late'))
+            self.assertEqual(Action.search([('id', 'in', issues.action_ids.ids), ('deadline_state', '=', 'late')]),
+                             issues.action_ids.filtered('deadline_state'))
             return found
 
         self.assertFalse(overdue(), "the deadline itself is still in time")
         with patch.object(type(self.env['ems.datetime_utils']), 'get_local_today', return_value=today + timedelta(days=1)):
             self.assertEqual(overdue(), late)
-            self.assertTrue(overdue_action.is_late)
+            self.assertTrue(overdue_action.deadline_state)
             self._entry(late, 'closed', today)
             self.assertFalse(overdue())
 

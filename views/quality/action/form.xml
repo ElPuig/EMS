@@ -20,7 +20,7 @@
                         <field name="state" widget="statusbar" readonly="1"/>
                     </header>
                     <sheet>
-                        <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_late"/>
+                        <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not deadline_state"/>
                         <div class="oe_title">
                             <h2><field name="code" readonly="1"/></h2>
                             <h1><field name="name" readonly="id and not can_manage_content" placeholder="What was agreed, or the action to take"/></h1>
@@ -40,7 +40,7 @@
                                 <field name="course_id" readonly="id and not can_manage_content"/>
                                 <field name="minute_id" readonly="1" invisible="issue_id"/>
                                 <field name="issue_id" readonly="1" invisible="not issue_id"/>
-                                <field name="is_late" invisible="1"/>
+                                <field name="deadline_state" invisible="1"/>
                                 <field name="can_edit" invisible="1"/>
                                 <field name="can_follow_up" invisible="1"/>
                                 <field name="can_manage_content" invisible="1"/>

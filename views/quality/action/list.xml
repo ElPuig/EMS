@@ -5,7 +5,7 @@
             <field name="name">ems.quality.action.list</field>
             <field name="model">ems.quality.action</field>
             <field name="arch" type="xml">
-                <list class="o_ems_long_code_list" decoration-danger="is_late == True" decoration-muted="state == 'closed'">
+                <list class="o_ems_long_code_list" decoration-muted="state == 'closed'">
                     <field name="code"/>
                     <field name="name"/>
                     <field name="type"/>
@@ -16,10 +16,10 @@
                     <field name="responsible_employee_ids" widget="many2many_tags" optional="show"/>
                     <field name="involved_employee_ids" widget="many2many_tags" optional="hide"/>
                     <field name="deadline_date"/>
+                    <field name="deadline_state" width="130px" widget="badge" decoration-danger="deadline_state"/>
                     <field name="deadline_text" optional="hide"/>
-                    <field name="state"/>
+                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                     <field name="course_id" optional="hide"/>
-                    <field name="is_late" column_invisible="1"/>
                 </list>
             </field>
         </record>

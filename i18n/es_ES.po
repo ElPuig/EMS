@@ -39953,13 +39953,13 @@ msgstr "Antes, escribe la excepción que solicitas y por qué."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Write the reason in the Closure tab first."
-msgstr "Antes, escribe el motivo en la pestaña «Regreso y cierre»."
+msgid "Write the reason in Group record, Return and closure first."
+msgstr "Antes, escribe el motivo en Datos del grupo, Regreso y cierre."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Write why in the Selection tab first."
-msgstr "Antes, escribe el motivo en la pestaña «Selección»."
+msgid "Write why in Group record, Selection first."
+msgstr "Antes, escribe el motivo en Datos del grupo, Selección."
 
 #. module: ems
 #. odoo-python
@@ -41328,8 +41328,8 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
-msgid "Set the claims deadline in the Selection tab first."
-msgstr "Primero pon el plazo de reclamaciones en la pestaña Selección."
+msgid "Set the claims deadline in Group record, Selection first."
+msgstr "Primero pon el plazo de reclamaciones en Datos del grupo, Selección."
 
 #. module: ems
 #. odoo-python
@@ -69168,14 +69168,14 @@ msgstr "Abstención: quien es candidato, o tiene un conflicto de interés con al
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/committee.py:0
-msgid "Add its members in the Evaluation committee tab, then prepare the minute that names them."
-msgstr "Añade sus miembros en la pestaña Comisión evaluadora y después prepara el acta que los nombra."
+msgid "Add its members in Configuration, Evaluation committee, then prepare the minute that names them."
+msgstr "Añade sus miembros en Configuración, Comisión evaluadora, y después prepara el acta que los nombra."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
-msgid "Add its members in the Evaluation committee tab, then send them the mobility plans."
-msgstr "Añade sus miembros en la pestaña Comisión evaluadora y después envíales los planes de movilidad."
+msgid "Add its members in Configuration, Evaluation committee, then send them the mobility plans."
+msgstr "Añade sus miembros en Configuración, Comisión evaluadora, y después envíales los planes de movilidad."
 
 #. module: ems
 #. odoo-python

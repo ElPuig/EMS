@@ -341,8 +341,8 @@
                         <details class="o_ems_path_fold o_ems_fold_staff_scoring" invisible="audience != 'staff' or state in ('draft', 'submitted', 'subsanation', 'not_submitted', 'excluded')">
                             <summary><div class="o_ems_fold_title">Scoring</div>
                                 <div class="o_ems_fold_summary"><field name="score_total" widget="ems_score_out_of" options="{'max': 10}" class="w-auto" nolabel="1" invisible="scores_hidden"/>
-                                    <span invisible="score_complete or scores_hidden">(incomplete)</span>
-                                    <span invisible="not rank or scores_hidden">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
+                                    <span class="ms-1" invisible="score_complete or scores_hidden">(incomplete)</span>
+                                    <span class="ms-1" invisible="not rank or scores_hidden">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
                             <!-- The issue-#682 review: the zeros are not a score. -->
                             <field name="scores_hidden" invisible="1"/>
                             <div class="alert alert-info o_ems_erasmus_scores_hidden" role="alert" invisible="not scores_hidden">
@@ -416,8 +416,8 @@
                         <details class="o_ems_path_fold o_ems_fold_scoring" invisible="audience != 'student' or not scoring_frozen_date">
                             <summary><div class="o_ems_fold_title">Scoring</div>
                                 <div class="o_ems_fold_summary"><field name="score_total" widget="ems_score_out_of" options="{'max': 100}" class="w-auto" nolabel="1"/>
-                                    <span invisible="score_complete">(incomplete)</span>
-                                    <span invisible="not rank">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
+                                    <span class="ms-1" invisible="score_complete">(incomplete)</span>
+                                    <span class="ms-1" invisible="not rank">· Rank <field name="rank" class="d-inline" nolabel="1"/></span></div></summary>
                             <group>
                                 <group string="Total">
                                     <field name="score_total" widget="ems_score_out_of" options="{'max': 100}"/>

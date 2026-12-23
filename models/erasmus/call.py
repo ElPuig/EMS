@@ -1556,7 +1556,7 @@ class EmsErasmusCall(models.Model):
             sent = closed and ranked and rated == ranked
             add('panel', 'scoring', _("Send the plans to the panel"), has_provisional or sent,
                 _("Send the mobility plans of the admitted applications to the panel: each member gets a task to rate "
-                  "them.") if self.panel_ids else _("Add its members in the Evaluation committee tab, then "
+                  "them.") if self.panel_ids else _("Add its members in Configuration, Evaluation committee, then "
                                                      "send them the mobility plans."),
                 count=rated, total=ranked, action=self.panel_ids and 'action_send_to_panel')
             add('ratings', 'scoring', _("Panel ratings"),

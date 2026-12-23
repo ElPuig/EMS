@@ -193,7 +193,8 @@ class TestErasmusStudentInterest(ErasmusQualityCase):
 class TestErasmusTargetFrozenByCall(ErasmusSatisfactionCase):
 
     def test_a_calls_definitive_list_freezes_the_course_and_its_own_counts_stay(self):
-        self.assertFalse(self.call.course_id.erasmus_target_date)
+        # A course may already have it frozen in the database the tests run on.
+        self.call.course_id.sudo().erasmus_target_date = False
         self._accepted()
         self.assertTrue(self.call.course_id.erasmus_target_date)
         self.assertTrue(self.call.interest_date, "The call's own, for its filter.")

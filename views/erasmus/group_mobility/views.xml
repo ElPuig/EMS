@@ -195,7 +195,7 @@
                                     class="btn-primary" invisible="state != 'validation' or provisional_published"
                                     groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
                                     confirm="The provisional list is published on the portal and each student receives their provisional result by email, to claim until the claims deadline. Continue?"
-                                    help="Set the claims deadline in the Selection tab first."/>
+                                    help="Set the claims deadline in Group record, Selection first."/>
                             <button name="action_approve_selection" type="object" string="Approve and publish the selection"
                                     class="btn-primary" invisible="state != 'validation' or not provisional_published"
                                     groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
@@ -207,7 +207,7 @@
                             <button name="action_return_proposal" type="object" string="Send the proposal back"
                                     invisible="state != 'validation'"
                                     groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
-                                    help="Write why in the Selection tab first."/>
+                                    help="Write why in Group record, Selection first."/>
                             <button name="action_export_participants" type="object" string="Export participants (Excel)"
                                     invisible="not participant_ids or user_role != 'team'"
                                     help="The selected students and the accompanying teachers, in the same spreadsheet format as the calls."/>
@@ -260,7 +260,7 @@
                             <button name="action_cancel" type="object" string="Cancel the mobility"
                                     invisible="state in ('done', 'cancelled') or user_role != 'team'"
                                     confirm="The mobility is cancelled. Continue?"
-                                    help="Write the reason in the Closure tab first."/>
+                                    help="Write the reason in Group record, Return and closure first."/>
                         </div>
                         <field name="travel_paid_by" invisible="1"/>
                         <field name="state" invisible="1"/>

@@ -81,7 +81,11 @@
 ## Erasmus+ offers each button only to whoever can use it:
 - A call's team actions and the review of a group participant's documents were shown to the Head of Studies and the Director, and EMS refused them when pressed.
 
+## Erasmus+ notices name where things are now:
+- The step that asks for the evaluation committee, and the group's disabled buttons, name the folded line and the tab to open. The state of an application's document is no longer cut, and "(incomplete)" no longer sticks to the score.
+
 # Internal changes:
 ## Erasmus+ look shared by its screens:
 - The styles, the folded lines and the "is it my turn" check each screen had written for itself are now shared, and what no screen used any more is removed.
 - The bar of a call's card and the one of "Inici" are worked out in one place, "Mobilities" no longer reads the finished ones to count them, and two fields no screen showed any more are removed.
+- The Erasmus+ manuals and their screenshots describe the new screens in the three languages.

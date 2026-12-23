@@ -3914,6 +3914,8 @@ msgstr "Descripción y notas"
 #: model_terms:ir.ui.view,arch_db:ems.view_strike_form
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__details
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__details
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_rows
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Details"
 msgstr "Detalles"
 
@@ -14111,6 +14113,7 @@ msgstr "Falta de material necesario"
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificate
 #: code:addons/ems/static/src/js/backend/erasmus_pending.js:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
 msgid "Send"
 msgstr "Enviar"
 
@@ -25943,6 +25946,7 @@ msgstr "Motivo del rechazo:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Dates"
 msgstr "Fechas"
 
@@ -27912,6 +27916,7 @@ msgstr "Temas pendientes"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule__place
 #: model_terms:ir.ui.view,arch_db:ems.minute_call_cancelled_email
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Place"
 msgstr "Lugar"
 
@@ -28708,6 +28713,7 @@ msgstr "Aprobada en el EMS"
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Signed by:"
 msgstr "Firmado por:"
 
@@ -32633,6 +32639,7 @@ msgstr "C2"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Checked by the Erasmus team"
 msgstr "Comprobado por el equipo Erasmus"
 
@@ -33215,6 +33222,7 @@ msgstr "Completa la puntuación y resuelve los sorteos de: %s"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_renounce
 msgid "Confirm that I renounce the place"
 msgstr "Confirmo que renuncio a la plaza"
 
@@ -33527,6 +33535,7 @@ msgstr "Publicada el"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_renounce
 msgid "Reason (optional)"
 msgstr "Motivo (opcional)"
 
@@ -33592,6 +33601,7 @@ msgstr "Resuelta el"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Results"
 msgstr "Resultados"
 
@@ -33902,6 +33912,7 @@ msgstr "Coordinación de un proyecto del centro (1)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__plan_destination
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Destination"
 msgstr "Destino"
 
@@ -34454,6 +34465,8 @@ msgstr "%s: se mantiene en el portal hasta que se cierre su movilidad Erasmus+"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_rows
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "(optional)"
 msgstr "(opcional)"
 
@@ -34509,11 +34522,6 @@ msgid "<i class=\"fa fa-clock-o me-1\"/>The selected choose their destination in
 msgstr "<i class=\"fa fa-clock-o me-1\"/>Las personas seleccionadas eligen el destino por orden de puntuación: recibirás un correo cuando te toque."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<strong><i class=\"fa fa-plane me-1\"/>Your mobility</strong>"
-msgstr "<strong><i class=\"fa fa-plane me-1\"/>Tu movilidad</strong>"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility.py:0
 msgid "A destination belongs to a modality of its own call."
@@ -34560,6 +34568,7 @@ msgstr "Autorización de salida de menores al extranjero"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__stage__preparation
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_task__stage__preparation
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Before leaving"
 msgstr "Antes de salir"
 
@@ -34629,6 +34638,7 @@ msgstr "Cerrar la movilidad"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Contact person"
 msgstr "Persona de contacto"
 
@@ -34803,6 +34813,7 @@ msgstr "Entidades de acogida"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_destination_wizard__host_partner_id
 #: model_terms:ir.ui.view,arch_db:ems.view_partner_erasmus_host_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Host entity"
 msgstr "Entidad de acogida"
 
@@ -34919,6 +34930,7 @@ msgstr "Avisar de los documentos pendientes"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_task__stage__return
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__return
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "On return"
 msgstr "A la vuelta"
 
@@ -35088,6 +35100,7 @@ msgstr "Lista para salir"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Received:"
 msgstr "Recibido:"
 
@@ -35104,6 +35117,7 @@ msgstr "Renuncia del participante."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_renounce
 msgid "Renouncing without a justified cause may mean paying the expenses already committed (tickets, bookings), as the call says."
 msgstr "Renunciar sin una causa justificada puede suponer pagar los gastos ya comprometidos (billetes, reservas), tal como dice la convocatoria."
 
@@ -35214,6 +35228,7 @@ msgstr "Paso"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__steps_html
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__steps_html
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__rail_html
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Steps"
 msgstr "Pasos"
 
@@ -35290,11 +35305,6 @@ msgstr "Marcado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_document_signature__signed_date
 msgid "Ticked on"
 msgstr "Marcado el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "Upload the documents"
-msgstr "Subir los documentos"
 
 #. module: ems
 #. odoo-python
@@ -35618,6 +35628,7 @@ msgstr "Escribe primero el país del destino."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid ""
 "<i class=\"fa fa-calendar-check-o me-1\"/>Your absence for training has been"
 " requested; whoever approves your absences will decide on it."
@@ -35726,6 +35737,8 @@ msgstr "Después de fijar el destino"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_commitment_wizard_form
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/staff_backend.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_letter_signed
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Commitment letter"
 msgstr "Carta de compromiso"
 
@@ -35740,6 +35753,7 @@ msgstr "Días"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.quality_agreement_notice
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Deadline:"
 msgstr "Fecha límite:"
 
@@ -35775,11 +35789,6 @@ msgid "Mobility documents: what the deadline counts from."
 msgstr "Documentos de la movilidad: desde cuándo se cuenta el plazo."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "Sign them outside EMS as indicated and upload the signed copy, better as soon as you can: you will receive a reminder every week while any is missing."
-msgstr "Fírmalos fuera de EMS como se indica y sube la copia firmada, cuanto antes mejor: mientras falte alguno, recibirás un recordatorio cada semana."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_mobility__leave_declaration
 msgid "Staff: given when sending the proposal; it is the staff member's declaration on the absence for training EMS requests once the Direction validates the dates."
 msgstr "Personal: se da al enviar la propuesta; es la declaración de la persona sobre la ausencia por formación que EMS solicita cuando la dirección valida las fechas."
@@ -35797,11 +35806,13 @@ msgstr "El equipo Erasmus lo sube rellenado. Idealmente, firmado tres meses ante
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "The Erasmus team will upload it filled in for you to sign."
 msgstr "El equipo Erasmus lo subirá rellenado para que lo firmes."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "To download and sign:"
 msgstr "Para descargar y firmar:"
 
@@ -35880,6 +35891,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_letter_signed
 msgid "<i class=\"fa fa-check-circle me-1\"/>You accepted and signed it on"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>La aceptaste y firmaste el"
 
@@ -35889,6 +35901,7 @@ msgstr "<i class=\"fa fa-check-circle me-1\"/>La aceptaste y firmaste el"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_cards
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_commitment_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Accept and sign"
 msgstr "Aceptar y firmar"
 
@@ -35998,6 +36011,7 @@ msgstr "Declaro que conozco las bases de la convocatoria de becas Erasmus+ para 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "I have read these commitments and I accept them."
 msgstr "He leído estos compromisos y los acepto."
 
@@ -36073,6 +36087,7 @@ msgstr "El equipo Erasmus la sube para que la tengas."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "The Erasmus team will upload it for you."
 msgstr "El equipo Erasmus te lo subirá."
 
@@ -36132,6 +36147,7 @@ msgstr "Marca primero que aceptas los compromisos."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "To download:"
 msgstr "Para descargar:"
 
@@ -36198,17 +36214,9 @@ msgstr "<i class=\"fa fa-check-circle me-1\"/>La familia la firmó el"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_letter_signed
 msgid "<i class=\"fa fa-check-circle me-1\"/>Your family signed it on"
 msgstr "<i class=\"fa fa-check-circle me-1\"/>Tu familia la firmó el"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid ""
-"<i class=\"fa fa-exclamation-circle me-1\"/>As you are a minor, your family "
-"has to sign it too, from its own access to the portal (Erasmus+)."
-msgstr ""
-"<i class=\"fa fa-exclamation-circle me-1\"/>Como eres menor, tu familia "
-"también tiene que firmarla, desde su propio acceso al portal (Erasmus+)."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
@@ -37237,6 +37245,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid ""
 "<i class=\"fa fa-hourglass-half me-1\"/>The change you proposed is waiting "
 "for the Direction's validation. Until then, your mobility stays as it was "
@@ -37272,6 +37281,7 @@ msgstr "Pedir a la dirección que la vuelva a validar"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Change the activity or the dates"
 msgstr "Cambiar la actividad o las fechas"
 
@@ -37288,6 +37298,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Comment from the Direction:"
 msgstr "Comentario de la dirección:"
 
@@ -37298,6 +37309,7 @@ msgstr "Comentario de la decisión"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid ""
 "If the course, the host entity or the dates change, send the new proposal: "
 "the Direction validates it again."
@@ -37351,6 +37363,7 @@ msgstr "Pueden solicitar"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "The change you proposed was not validated:"
 msgstr "El cambio que has propuesto no se ha validado:"
 
@@ -37368,6 +37381,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Your mobility stays as it was validated."
 msgstr "Tu movilidad se mantiene tal como se validó."
 
@@ -37696,11 +37710,6 @@ msgid "Short stays (30 days or fewer): a PDF with your preparation before leavin
 msgstr "Estancias cortas (30 días o menos): un PDF con tu preparación antes de marchar. Información sobre la ciudad, cómo irás a la empresa y cuánto cuesta el transporte, y los ejercicios sobre las tecnologías y las tareas de la empresa de acogida (el coordinador Erasmus se las consulta a la empresa)."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-check text-success me-1\"/>Week"
-msgstr "<i class=\"fa fa-check text-success me-1\"/>Semana"
-
-#. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_self_assessment_week_unique
 msgid "A week of a mobility is self-assessed only once."
 msgstr "Cada semana de una movilidad se autoevalúa solo una vez."
@@ -37727,6 +37736,7 @@ msgstr "Respuestas dadas"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__available_amount
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Available"
 msgstr "Disponible"
 
@@ -37734,6 +37744,7 @@ msgstr "Disponible"
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: code:addons/ems/static/src/xml/backend/erasmus_pending.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Available from"
 msgstr "Disponible a partir del"
 
@@ -37849,6 +37860,8 @@ msgstr "La autoevaluación de esta semana no se puede responder ahora."
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.report_erasmus_self_assessment
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard__week
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
 msgid "Week"
 msgstr "Semana"
 
@@ -37915,6 +37928,7 @@ msgstr "¿Qué te ha costado más y qué mejorarías?"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "days before leaving, once the dates of the stay are known."
 msgstr "días antes de salir, cuando se sepan las fechas de la estancia."
 
@@ -37992,13 +38006,6 @@ msgstr "04 Impacto y difusión"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project_document__category__05_informe_final_i_auditoria
 msgid "05 Final report and audit"
 msgstr "05 Informe final y auditoría"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-check me-1\"/>Your record has every required document."
-msgstr ""
-"<i class=\"fa fa-check me-1\"/>Tu expediente tiene todos los documentos "
-"obligatorios."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_export_form
@@ -38153,6 +38160,7 @@ msgstr ""
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
 msgid ""
 "Every week, think about what you have done and learned. The Erasmus team "
 "reads it, and it is kept in your record."
@@ -38219,11 +38227,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__retention_hold
 msgid "Keep while an audit or request is pending"
 msgstr "Conservar mientras haya una auditoría o un requerimiento pendiente"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "My record"
-msgstr "Mi expediente"
 
 #. module: ems
 #. odoo-python
@@ -38414,6 +38417,7 @@ msgstr "Subido el"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Uploading again adds a new version: the earlier ones are kept."
 msgstr ""
 "Si lo vuelves a subir, se añade una versión nueva: las anteriores se "
@@ -38961,6 +38965,7 @@ msgstr "Inscripciones"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__user_role__team
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__responsible__team
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "Erasmus team"
 msgstr "Equipo Erasmus"
 
@@ -40430,6 +40435,7 @@ msgstr "Documentos completos"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_form
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Earlier version"
 msgstr "Versión anterior"
 
@@ -40706,21 +40712,6 @@ msgid "These records keep evidence of an Erasmus+ record and cannot be deleted (
 msgstr "Estos registros conservan evidencias de un expediente Erasmus+ y no se pueden eliminar (cancélelos o retírelos): %(records)s."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-check me-1\"/>EU Survey answered and checked by the Erasmus team."
-msgstr "<i class=\"fa fa-check me-1\"/>EU Survey respondida y comprobada por el equipo Erasmus."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-clock-o me-1\"/>EU Survey answered: the Erasmus team will check it."
-msgstr "<i class=\"fa fa-clock-o me-1\"/>EU Survey respondida: el equipo Erasmus la comprobará."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-exclamation-triangle me-1\"/>Answer the EU Survey, the final report of the European Commission: you receive the link by email from the European Commission."
-msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/>Responde la EU Survey, el informe final de la Comisión Europea: recibirás el enlace por correo de la Comisión Europea."
-
-#. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_erasmus_document_signature_line_signer_unique
 msgid "A document has one signature per signer."
 msgstr "Un documento tiene una firma por firmante."
@@ -40807,6 +40798,7 @@ msgstr "Primero deben completarse todos los documentos y pasos obligatorios ante
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "I have answered it"
 msgstr "Ya la he respondido"
 
@@ -41387,6 +41379,7 @@ msgstr "%s: preparado para firmar electrónicamente."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "<i class=\"fa fa-pencil me-1\"/>Sign it here"
 msgstr "<i class=\"fa fa-pencil me-1\"/>Fírmalo aquí"
 
@@ -41737,12 +41730,14 @@ msgstr "Te ofrecemos una plaza: acéptala o renuncia a ella."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Accept and sign your commitment letter."
 msgstr "Acepta y firma tu carta de compromiso."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Answer the EU Survey and tell us here."
 msgstr "Responde la EU Survey e indícalo aquí."
 
@@ -41780,20 +41775,16 @@ msgstr "Corrige los documentos marcados más abajo."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Enjoy your stay!"
 msgstr "¡Disfruta de la estancia!"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Fill in this week's self-assessment."
 msgstr "Rellena la autoevaluación de esta semana."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/application.py:0
-msgid "It is your turn: choose your destination."
-msgstr "Es tu turno: elige el destino."
 
 #. module: ems
 #. odoo-python
@@ -41804,6 +41795,7 @@ msgstr "El equipo Erasmus está revisando tu solicitud."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "The Erasmus team will close your mobility once your record is complete."
 msgstr "El equipo Erasmus cerrará tu movilidad cuando el expediente esté completo."
 
@@ -41828,6 +41820,7 @@ msgstr "La comisión está valorando tu plan de movilidad."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 #, python-format
 msgid "Upload the documents still missing from your record (%s)."
 msgstr "Sube los documentos que aún faltan en tu expediente (%s)."
@@ -41877,6 +41870,7 @@ msgstr "Tu solicitud ha quedado excluida: el motivo está en los resultados de a
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Your mobility is closed. Thank you for taking part!"
 msgstr "Tu movilidad está cerrada. ¡Gracias por participar!"
 
@@ -41889,6 +41883,7 @@ msgstr "Tu propuesta está pendiente de validación."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Your record is up to date. Get ready for your stay!"
 msgstr "Tu expediente está al día. ¡Prepárate para la estancia!"
 
@@ -42085,11 +42080,6 @@ msgid "(provisional)"
 msgstr "(provisional)"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "- later"
-msgstr "- más adelante"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid ". You can change it until the call closes: send it again to keep the changes."
 msgstr ". Puedes modificarla hasta que se cierre la convocatoria: vuelve a enviarla para que se guarden los cambios."
@@ -42105,11 +42095,6 @@ msgstr ": si queda una plaza libre, se ofrece a las reservas en este orden."
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_cards
 msgid "<i class=\"fa fa-check-circle me-1\"/> Your claim has been received. The Erasmus team will answer it."
 msgstr "<i class=\"fa fa-check-circle me-1\"/> Hemos recibido tu reclamación. El equipo Erasmus la responderá."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-clock-o me-1\"/>Nothing to do now: the rest is uploaded by the Erasmus team or comes later."
-msgstr "<i class=\"fa fa-clock-o me-1\"/>Ahora no tienes que hacer nada: el resto lo sube el equipo Erasmus o llega más adelante."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.mail_notification_erasmus
@@ -42379,6 +42364,7 @@ msgstr "no autorizado"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_result_list
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "of"
 msgstr "de"
 
@@ -43467,6 +43453,7 @@ msgstr "Respóndela en el portal: %s"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_satisfaction_banners
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Answer the survey"
 msgstr "Responde la encuesta"
 
@@ -44617,6 +44604,7 @@ msgstr "Envía la propuesta de actividad"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_staff_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Sign it here"
 msgstr "Fírmalo aquí"
 
@@ -46688,6 +46676,7 @@ msgstr "<i class=\"fa fa-download me-1\"/>Descarga el modelo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "<i class=\"fa fa-download me-1\"/>Download the model:"
 msgstr "<i class=\"fa fa-download me-1\"/>Descarga el modelo:"
 
@@ -51163,23 +51152,9 @@ msgstr "Lee la carta"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid ", and the commitment letter"
-msgstr ", y la carta de compromiso"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "<i class=\"fa fa-exclamation-triangle me-1\"/>You have something to do now: what is marked \"To hand in\" or \"Needs changes\" below"
-msgstr "<i class=\"fa fa-exclamation-triangle me-1\"/>Tienes algo que hacer ahora: lo marcado como «Por entregar» o «Hay que corregir» abajo"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "documents"
 msgstr "documentos"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
-msgid "overdue"
-msgstr "fuera de plazo"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__record_done
@@ -64048,6 +64023,7 @@ msgstr "Tarea «%s» recuperada."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
 msgid "Until"
 msgstr "Hasta el"
 
@@ -64905,6 +64881,7 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Answer the EU Survey"
 msgstr "Responder la EU Survey"
 
@@ -68341,8 +68318,10 @@ msgid "🕓 The Secretary pays it"
 msgstr "🕓 Lo paga la secretaría"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__project_state__closed
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Closed"
 msgstr "Cerrado"
 
@@ -70292,6 +70271,7 @@ msgstr "Continúa con el siguiente"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/evaluation.py:0
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "All done"
 msgstr "Todo hecho"
 
@@ -71985,6 +71965,7 @@ msgstr "(paso actual)"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
 msgid "(done)"
 msgstr "(hecho)"
 
@@ -72181,6 +72162,7 @@ msgstr "Sube el CV"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 msgid "Upload the document"
 msgstr "Sube el documento"
 
@@ -72474,7 +72456,9 @@ msgstr ""
 "cuándo es tu entrevista."
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
 msgid "Over to you"
 msgstr "Te toca a ti"
 
@@ -72529,3 +72513,280 @@ msgid ""
 "Your interview is done. Your provisional result will be published here."
 msgstr ""
 "Ya has hecho la entrevista. Tu resultado provisional se publicará aquí."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "1 document, later on"
+msgstr "1 documento, más adelante"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "1 document. We will tell you if you have to sign."
+msgstr "1 documento. Te avisaremos si tienes que firmar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>As you are a minor, your family has to sign it too, from its own access to the portal (Erasmus+).</span>"
+msgstr "<span>Como eres menor, tu familia también tiene que firmarla, desde su acceso al portal (Erasmus+).</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>Destination, steps and results</span>"
+msgstr "<span>Destino, pasos y resultados</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>For your return</span>"
+msgstr "<span>Para la vuelta</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid ""
+"<span>Inclusion documentation</span>\n"
+"                        <span class=\"o_ems_fold_summary\">Optional</span>"
+msgstr ""
+"<span>Documentación de inclusión</span>\n"
+"                        <span class=\"o_ems_fold_summary\">Opcional</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>My record</span>"
+msgstr "<span>Mi expediente</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>Prepared by the Erasmus team</span>"
+msgstr "<span>Lo prepara el equipo Erasmus</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>Self-assessments sent</span>"
+msgstr "<span>Autoevaluaciones enviadas</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<span>Your documents</span>"
+msgstr "<span>Tus documentos</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "<strong>EU Survey</strong>"
+msgstr "<strong>EU Survey</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "And also:"
+msgstr "Y además:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "And also: 1 thing"
+msgstr "Y además: 1 cosa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
+msgid "And the self-assessments:"
+msgstr "Y las autoevaluaciones:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "Answered: the Erasmus team will check it"
+msgstr "Respondida: el equipo Erasmus la comprobará"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "As you are a minor, your family has to sign it too, from its own access to the portal (Erasmus+)."
+msgstr "Como eres menor, tu familia también tiene que firmarla, desde su acceso al portal (Erasmus+)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_renounce
+msgid "Can't go? <span>Renounce the place</span>"
+msgstr "¿No puedes ir? <span>Renuncia a la plaza</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "Choose your destination."
+msgstr "Elige tu destino."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Dates to be confirmed"
+msgstr "Fechas por confirmar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Deadline passed:"
+msgstr "Plazo vencido:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Destination to be confirmed"
+msgstr "Destino por confirmar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Download and sign"
+msgstr "Descarga y firma"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Fill in your pending self-assessments."
+msgstr "Rellena las autoevaluaciones pendientes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "How did it go?"
+msgstr "¿Cómo ha ido?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+msgid "It reaches you by email from the European Commission."
+msgstr "Te llega por correo de la Comisión Europea."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Mobility cancelled"
+msgstr "Movilidad cancelada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Only the Erasmus team sees it"
+msgstr "Solo lo ve el equipo Erasmus"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "Over to you:"
+msgstr "Te toca a ti:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "Over to you: 1 thing"
+msgstr "Te toca a ti: 1 cosa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Read and sign"
+msgstr "Lee y firma"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Read it and accept it"
+msgstr "Léela y acéptala"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Sign it and upload the signed copy"
+msgstr "Fírmalo y sube la copia firmada"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Sign the documents waiting for you."
+msgstr "Firma los documentos que te esperan."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Sign your commitment letter"
+msgstr "Firma la carta de compromiso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Tell us how your stay went"
+msgstr "Cuéntanos cómo te ha ido la estancia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Tell us how your stay went."
+msgstr "Cuéntanos cómo te ha ido la estancia."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "The centre's satisfaction survey (it is not the EU Survey)"
+msgstr "La encuesta de satisfacción del centro (no es la EU Survey)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+msgid "Upload it"
+msgstr "Súbelo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "Who to contact"
+msgstr "A quién puedes contactar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Your family has to sign your commitment letter too."
+msgstr "Tu familia también tiene que firmar la carta de compromiso."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Your mobility"
+msgstr "Tu movilidad"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
+msgid "Your self-assessment"
+msgstr "Tu autoevaluación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Your self-assessments"
+msgstr "Tus autoevaluaciones"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
+msgid "Your self-assessments:"
+msgstr "Tus autoevaluaciones:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/mobility_portal.py:0
+msgid "Your stay"
+msgstr "Tu estancia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "complete"
+msgstr "completados"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "documents, later on"
+msgstr "documentos, más adelante"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "documents. We will tell you if you have to sign."
+msgstr "documentos. Te avisaremos si tienes que firmar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "things"
+msgstr "cosas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
+msgid "to answer"
+msgstr "por responder"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+msgid "Complete record"
+msgstr "Completo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_weeks
+msgid "Answer now"
+msgstr "Responder"

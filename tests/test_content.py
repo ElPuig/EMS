@@ -94,3 +94,20 @@ class TestContent(TransactionCase):
         })
         self.assertEqual(grandchild.level, 3)
         self.assertEqual(grandchild.subject_id, self.test_subject)
+
+    def test_open_form_opens_the_record_in_a_dialog(self):
+        """The list's edit button of contents, outcomes and criteria (issue #671)."""
+        subject = self.env['ems.subject'].create({'code': 'TOPF', 'acronym': 'TOPF', 'name': 'Open form'})
+        content = self.env['ems.content'].create(
+            {'code': 'TOPF_1', 'acronym': 'C1', 'name': 'Content', 'subject_id': subject.id})
+        outcome = self.env['ems.outcome'].create(
+            {'code': 'TOPF_RA1', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        criteria = self.env['ems.criteria'].create(
+            {'code': 'TOPF_RA1_a', 'acronym': 'a', 'name': 'Criteria', 'outcome_id': outcome.id})
+        for record, view, title in ((content, 'ems.view_content_form', 'Content Edit'),
+                                    (outcome, 'ems.view_outcome_form', 'Learning outcome Edit'),
+                                    (criteria, 'ems.view_criteria_form', 'Criteria Edit')):
+            action = record.with_context(lang='en_US').open_form()
+            self.assertEqual(
+                (action['name'], action['res_model'], action['res_id'], action['view_id'], action['target']),
+                (title, record._name, record.id, self.env.ref(view).id, 'new'))

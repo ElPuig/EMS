@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 
 class EmsContent(models.Model):
 	_name = "ems.content"
-	_inherit = ["ems.in_use_guard.mixin"]
+	_inherit = ["ems.dialog_form.mixin", "ems.in_use_guard.mixin"]
 	_description = "Content: what the student should work on."
 	_order = "code asc"
 	_sql_constraints = [
@@ -45,14 +45,3 @@ class EmsContent(models.Model):
 	def _compute_display_name(self):
 		for content in self:
 			content.display_name = "%s: %s" % (content.acronym, content.name)
-
-	def open_form(self):
-		return {
-            'name': _("%s Edit") % self._description.split(':')[0],
-			'type': 'ir.actions.act_window',
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_id': self.env.ref('ems.view_%s_form' % (self._name.split('.')[1])).id,
-            'view_mode': 'form',
-			'target': 'new'
-        }

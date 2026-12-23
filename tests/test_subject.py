@@ -153,3 +153,16 @@ class TestSubject(TransactionCase):
         self.assertFalse(subject.product_id)
         subject.write({'notes': 'trigger write'})
         self.assertTrue(subject.product_id)
+
+    def test_product_follows_the_subject_and_heals_itself(self):
+        subject = self.env['ems.subject'].create({'code': 'T1_PRD671', 'acronym': 'P671', 'name': 'Tutorship product'})
+        self.assertTrue(subject.product_id.ems_is_tutoria)
+        subject.write({'name': 'Renamed product', 'code': 'PRD671'})
+        self.assertEqual((subject.product_id.name, subject.product_id.default_code, subject.product_id.ems_is_tutoria),
+                         ('Renamed product', 'PRD671', False))
+        # A subject left without its product gets it back, the same as the one it was created with.
+        subject.write({'code': 'T2_PRD671'})
+        subject.product_id = False
+        subject.write({'notes': 'heal'})
+        self.assertEqual((subject.product_id.name, subject.product_id.default_code, subject.product_id.ems_is_tutoria),
+                         ('Renamed product', 'T2_PRD671', True))

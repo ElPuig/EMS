@@ -64,56 +64,38 @@ class EmsSubject(models.Model):
             ):
                 raise ValidationError(_("duplicated code!"))
 
-    def _get_academic_category_id(self):
-        """Attempts to obtain the ID of the category ems_category_academic. If it does not exist (e.g. data loading error), it returns False."""
-        try:
-            return self.env.ref('ems.ems_category_academic').id
-        except ValueError:
-            return False
+    def _ems_product_vals(self, name, code):
+        """The service product a subject is enrolled through (sale orders)."""
+        vals = {
+            'name': name,
+            'default_code': code,
+            'type': 'service',
+            'invoice_policy': 'order',
+            'list_price': 0.0,
+            'sale_ok': True,
+            'purchase_ok': False,
+            'ems_is_tutoria': code.startswith(('T1_', 'T2_')),
+        }
+        category = self.env.ref('ems.ems_category_academic', raise_if_not_found=False)
+        if category:
+            vals['categ_id'] = category.id
+        return vals
 
     @api.model_create_multi
     def create(self, vals_list):
-        categ_id = self._get_academic_category_id()
-        for vals in vals_list:
-            product_vals = {
-                'name': vals.get('name', 'New Subject'),
-                'default_code': vals.get('code', ''),
-                'type': 'service',           
-                'invoice_policy': 'order',
-                'list_price': 0.0,
-                'sale_ok': True,
-                'purchase_ok': False,
-                'ems_is_tutoria': vals.get('code', '').startswith(('T1_', 'T2_')),
-            }
-            if categ_id:
-                product_vals['categ_id'] = categ_id
-
-            new_product = self.env['product.product'].create(product_vals)
-            
-            vals['product_id'] = new_product.id
-
-        return super(EmsSubject, self).create(vals_list)
+        products = self.env['product.product'].create([
+            self._ems_product_vals(vals.get('name', 'New Subject'), vals.get('code', '')) for vals in vals_list])
+        for vals, product in zip(vals_list, products):
+            vals['product_id'] = product.id
+        return super().create(vals_list)
 
     def write(self, vals):
-        result = super(EmsSubject, self).write(vals)
-        categ_id = self._get_academic_category_id()
-
+        result = super().write(vals)
         for subject in self:
             # A) Self-healing: create the linked product if it's missing.
             if not subject.product_id:
-                product_vals = {
-                    'name': subject.name,
-                    'default_code': subject.code,
-                    'type': 'service',
-                    'invoice_policy': 'order',
-                    'list_price': 0.0,
-                    'sale_ok': True,
-                    'purchase_ok': False,
-                }
-                if categ_id:
-                    product_vals['categ_id'] = categ_id
-                new_product = self.env['product.product'].create(product_vals)
-                subject.write({'product_id': new_product.id})
+                subject.product_id = self.env['product.product'].create(
+                    self._ems_product_vals(subject.name, subject.code))
 
             # B) Sync: keep the product in step with name/code changes.
             elif 'name' in vals or 'code' in vals:
@@ -123,9 +105,7 @@ class EmsSubject(models.Model):
                 if 'code' in vals:
                     update_vals['default_code'] = subject.code
                     update_vals['ems_is_tutoria'] = subject.code.startswith(('T1_', 'T2_'))
-
-                if update_vals:
-                    subject.product_id.write(update_vals)
+                subject.product_id.write(update_vals)
 
         if vals.keys() & {'name', 'acronym'}:
             self.env['ems.group']._mark_public_schedule_dirty_for_blocks([('subject_id', 'in', self.ids)])

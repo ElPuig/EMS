@@ -2,6 +2,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.misc import formatLang
 
 from .records import check_upload
 
@@ -24,6 +25,7 @@ ACTIVITY_RUBRIC = [
     ('0', "0 points: Proposal A is a course."),
 ]
 PLAN_CRITERIA = ('concreteness', 'relevance', 'activity_kind')
+PLAN_MAX_SCORE = 2.5
 # Art. 11 of the staff call, criterion 3: points per merit.
 MERIT_POINTS = {'project_collaboration': 0.5, 'project_coordination': 1.0}
 PROJECT_MERITS = ('project_collaboration', 'project_coordination')
@@ -77,6 +79,9 @@ class EmsErasmusPlanRating(models.Model):
                                      help="Annex 2 of the staff call: 0.5 points for a job shadowing or a teaching "
                                           "assignment, 0 for a course. Only proposal A counts.")
     score = fields.Float(string="Score (max 2.5)", digits=(3, 1), compute='_compute_score', store=True, aggregator=None)
+    # Issue #1065: what the form says, its header and the bar under the rubric.
+    header_line = fields.Char(string="Call and progress", compute='_compute_header_line')
+    score_summary = fields.Char(string="Points so far", compute='_compute_score_summary')
     # The issue-#682 review: an abstention is not a plan still to rate (it read "To score", 0.0).
     rating_status = fields.Selection(string="Status", compute='_compute_rating_status', store=True, selection=[
         ('draft', "To score"), ('submitted', "Submitted"), ('abstention', "Abstention")])
@@ -98,6 +103,42 @@ class EmsErasmusPlanRating(models.Model):
     def _compute_score(self):
         for rating in self:
             rating.score = sum(float(rating[name] or 0) for name in PLAN_CRITERIA)
+
+    @api.depends('state', 'abstention_reason', *PLAN_CRITERIA)
+    def _compute_score_summary(self):
+        for rating in self:
+            left = sum(not rating[name] for name in PLAN_CRITERIA)
+            points = {'score': rating._ems_short_points(rating.score), 'max': rating._ems_short_points(PLAN_MAX_SCORE)}
+            if rating.abstention_reason:
+                summary = _("Abstention: this member does not rate this plan.")
+            elif left == len(PLAN_CRITERIA):
+                summary = _("Three answers left")  # not "0 points": a 0 is an answer
+            elif left == 1:
+                summary = _("%(score)s of %(max)s points. 1 answer left.", **points)
+            elif left:
+                summary = _("%(score)s of %(max)s points. %(left)s answers left.", left=left, **points)
+            elif rating.state == 'submitted':
+                summary = _("%(score)s of %(max)s points. Submitted.", **points)
+            else:
+                summary = _("%(score)s of %(max)s points", **points)
+            rating.score_summary = summary
+
+    @api.depends('state', 'evaluator_id', 'panel_member_id')
+    @api.depends_context('uid', 'lang')
+    def _compute_header_line(self):
+        mine = self._ems_own().sudo().grouped(lambda rating: rating.application_id.call_id)
+        for rating in self:
+            if rating.evaluator_id == self.env.user:
+                ratings = mine.get(rating.sudo().application_id.call_id, self.browse())
+                words = self._ems_score_texts()['progress'] % {
+                    'done': len(ratings.filtered(lambda own: own.state == 'submitted')), 'total': len(ratings)}
+            else:
+                words = _("Panel member: %s", rating.panel_member_id.name)
+            rating.header_line = f"{rating.call_name}. {words}"
+
+    def _ems_short_points(self, value):
+        """2 or 2.5, never 2.0, with the reader's decimal mark."""
+        return formatLang(self.env, value, digits=0 if value == int(value) else 1)
 
     @api.depends('state', 'abstention_reason')
     def _compute_rating_status(self):
@@ -160,7 +201,8 @@ class EmsErasmusPlanRating(models.Model):
         self.action_submit()
         following = self._ems_own([('state', '=', 'draft'), ('id', '!=', self.id)])[:1]
         if not following:
-            return self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_my_plan_ratings')
+            action = self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_my_plan_ratings')
+            return {**action, 'target': 'main'}
         return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': following.id,
                 'view_mode': 'form', 'views': [(False, 'form')], 'target': 'current'}
 

@@ -348,6 +348,38 @@ class TestErasmusPlanRating(ErasmusStaffCase):
         action = mine[-1].action_submit_next()
         self.assertEqual(action['res_model'], 'ems.erasmus.plan_rating')
         self.assertFalse(action.get('res_id'), "None left: back to the list.")
+        self.assertEqual(action['target'], 'main', "The list starts again, not under the rated plan.")
+
+    def test_plan_rating_says_its_points_and_what_is_left(self):
+        """Issue #1065: the bar under the rubric; nothing answered never reads as a 0."""
+        self._sent_to_panel()
+        mine = self.env['ems.erasmus.plan_rating'].with_user(self.panel_teacher).search(
+            [('evaluator_id', '=', self.panel_teacher.id)])
+        rating = mine[0]
+        self.assertEqual(rating.score_summary, "Three answers left")
+        rating.concreteness = '0'
+        self.assertEqual(rating.score_summary, "0 of 2.5 points. 2 answers left.")
+        rating.relevance = '1'
+        self.assertEqual(rating.score_summary, "1 of 2.5 points. 1 answer left.")
+        rating.activity_kind = '0.5'
+        self.assertEqual(rating.score_summary, "1.5 of 2.5 points")
+        self.assertEqual(rating.header_line, f"Test Erasmus Staff Call. 0 of {len(mine)} done")
+        rating.action_submit()
+        self.assertEqual(rating.score_summary, "1.5 of 2.5 points. Submitted.")
+        self.assertEqual(rating.header_line, f"Test Erasmus Staff Call. 1 of {len(mine)} done")
+        seen_by_the_team = rating.with_user(self.erasmus_user)
+        self.assertEqual(seen_by_the_team.header_line,
+                         f"Test Erasmus Staff Call. Panel member: {self.panel_teacher.name}")
+        other = mine[1].sudo()
+        other.abstention_reason = 'Relative of the applicant'
+        self.assertEqual(other.score_summary, "Abstention: this member does not rate this plan.")
+
+    def test_plan_rating_form_keeps_the_mean_from_the_panel(self):
+        self._sent_to_panel()  # it is what gives the panel its access
+        arch = self.env['ems.erasmus.plan_rating'].with_user(self.panel_teacher).get_view(
+            self.env.ref('ems.view_erasmus_plan_rating_form').id, 'form')['arch']
+        for name in ('plan_mean', 'rated_count', 'abstention_reason', 'rectification_note'):
+            self.assertNotIn(f'name="{name}"', arch)
 
     def test_plan_score_is_the_mean_and_a_pending_rating_blocks(self):
         first = self._sent_to_panel()[0]

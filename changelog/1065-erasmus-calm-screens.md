@@ -30,6 +30,9 @@
 ## A resolution's lists as steps:
 - A resolution shows the admission, provisional and definitive lists as steps with their state, one sentence with what comes now and its button (publishing still asks first and is still the coordinator's), and selected, reserves, excluded and notes folded with their count.
 
+## A mobility plan's rating on one screen:
+- Whoever rates a plan reads the two proposals on the left and answers the three questions on the right, with the points and the answers left always in view. "Submit and next" opens the next plan in the same screen, and after the last one the list says all are done. Notes, details and history are folded.
+
 # Fixes:
 ## Erasmus+ "Home" opens what it names:
 - A row of "Home" that asks for a step (e.g. validating an EU Survey while something else of the mobility is still pending) is named after that step, and "Carry on" opens the form with that step and its button.

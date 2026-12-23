@@ -308,6 +308,13 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_resolution", {
 });
 
 // A panel member (a plain teacher) rates a mobility plan from Erasmus+ > My plan ratings.
+const PLAN_FORM = ".o_ems_plan_rating_form";
+const answer = (name, points, content) => ({
+    trigger: `${PLAN_FORM} .o_field_widget[name='${name}'] .o_radio_item:has(input[data-value='${points}']) label`,
+    content,
+    run: "click",
+});
+
 registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_my_plan_ratings",
@@ -323,28 +330,65 @@ registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
             content: "The mobility plan is on screen",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='concreteness'] input[data-value='1']",
-            content: "Concreteness: 1",
-            run: "click",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('Three answers left')`,
+            content: "Nothing answered yet, which is not a 0",
         },
+        answer("concreteness", "1", "Concreteness: 1"),
+        answer("relevance", "0.5", "Relevance to the job: 0.5"),
         {
-            trigger: ".o_form_view .o_field_widget[name='relevance'] input[data-value='0.5']",
-            content: "Relevance to the job: 0.5",
-            run: "click",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('1.5 of 2.5 points. 1 answer left.')`,
+            content: "The points add up before saving, and one answer is left",
         },
+        answer("activity_kind", "0.5", "Activity of proposal A: a job shadowing, 0.5"),
         {
-            trigger: ".o_form_view .o_field_widget[name='activity_kind'] input[data-value='0.5']",
-            content: "Activity of proposal A: a job shadowing, 0.5",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='score']:contains('2.0')",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('2 of 2.5 points')`,
             content: "The rating adds up",
         },
-        ...clickAction("action_submit", "Submit the rating"),
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='submitted'].o_arrow_button_current",
-            content: "The rating is submitted",
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit'])) button[name='action_submit_next']`,
+            content: "One button: submit the rating and go to the next plan",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM} h1:contains('Erasmus Staff 2')`,
+            content: "The next plan opens",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='header_line']:contains('1 of 2 done')`,
+            content: "One of the two is done",
+        },
+        {
+            trigger: ".o_control_panel .o_breadcrumb:contains('Plans to rate'):not(:contains('Erasmus Staff 1'))",
+            content: "The way back is the list, not the plan just rated",
+        },
+        {
+            trigger: ".o_control_panel .o_pager_value:contains('2')",
+            content: "The pager follows",
+        },
+        answer("concreteness", "0.5", "Concreteness: 0.5"),
+        answer("relevance", "0.5", "Relevance: 0.5"),
+        answer("activity_kind", "0", "A course: 0"),
+        {
+            trigger: `${PLAN_FORM} button[name='action_submit_next']`,
+            content: "Submit the last one",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_erasmus_scores:contains('All done')",
+            content: "None left: the list says so",
+        },
+        {
+            trigger: ".o_ems_erasmus_scores .o_ems_scores_line:contains('Erasmus Staff 1')",
+            content: "Open a submitted one",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit_next'])) .o_field_widget[name='score_summary']:contains('Submitted.')`,
+            content: "It is submitted and has no button to submit",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='concreteness'] input[data-value='1']:disabled`,
+            content: "Its answers cannot change unless it is reopened",
         },
     ],
 });
@@ -464,8 +508,30 @@ registry.category("web_tour.tours").add("ems_erasmus_plan_ratings", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='panel_member_id']",
-            content: "The rating form opens",
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit_next'])) button[name='action_submit']`,
+            content: "Somebody else's rating: the team submits it, without going on to the next one",
+        },
+        openFold("o_ems_fold_record", "The rating's details"),
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='panel_member_id']`,
+            content: "Who rates it",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='abstention_reason'] textarea`,
+            content: "The team records an abstention",
+            run: "edit Relative of the applicant",
+        },
+        {
+            trigger: ".o_form_button_save",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit'])) .o_field_widget[name='score_summary']:contains('Abstention')`,
+            content: "It says so and has nothing to submit",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
         },
     ],
 });

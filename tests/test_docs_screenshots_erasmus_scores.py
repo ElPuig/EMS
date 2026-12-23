@@ -63,3 +63,28 @@ class TestDocsScreenshotsErasmusScores(DocsScreenshotMixin, HttpCase):
                 interview.action_submit()
         self._shot('action_erasmus_my_plan_ratings', '2f-plans.png')
         self._shot('action_erasmus_my_interviews', '2f-entrevistes.png')
+
+    def test_capture_plan_rating(self):
+        first, second = self._applications(self.staff_call, ['Queralt Mostra', 'Roger Exemple'])
+        first.write({
+            'proposal_a': "Job shadowing a l'Escola Professional Exemple de Porto (Portugal), del 14 al 18 de juny. "
+                          "Vull veure com organitzen la formació dual amb les empreses per aplicar-ho al cicle d'SMX.",
+            'proposal_b': "Curs d'anglès a l'Acadèmia Mostra de Bolonya (Itàlia), del 5 al 9 de juliol, per fer "
+                          "classes en anglès al grau superior."})
+        second.write({'proposal_a': first.proposal_a, 'proposal_b': first.proposal_b})
+        create_role_user(self, 'erasmus', 'doc_shot_erasmus_rating_team', lang='ca_ES', name='Tècnica Exemple')
+        open_one, sent = (self.env['ems.erasmus.plan_rating'].create({
+            'application_id': application.id, 'panel_member_id': self.evaluator.id,
+            'evaluator_id': self.evaluator.id}) for application in (first, second))
+        open_one.write({'concreteness': '1', 'relevance': '1'})
+        sent.write({'concreteness': '1', 'relevance': '0.5', 'activity_kind': '0.5'})
+        sent.action_submit()
+        menu = self.env.ref('ems.menu_erasmus').id
+        for name, rating, login, action in (
+                ('2g-pla.png', open_one, 'doc_shot_erasmus_scorer', 'action_erasmus_my_plan_ratings'),
+                ('2g-pla-enviat.png', sent, 'doc_shot_erasmus_scorer', 'action_erasmus_my_plan_ratings'),
+                ('2g-pla-equip.png', open_one, 'doc_shot_erasmus_rating_team', 'action_erasmus_plan_rating')):
+            self._capture(f'/odoo/action-ems.{action}/{rating.id}', '.o_web_client', name, login=login,
+                          viewport_width=1440, max_height=1150, padding=0, wait_for='.o_ems_plan_rating_form .o_ems_plan_bar',
+                          run=f"odoo.__WOWL_DEBUG__.root.env.services.menu.setCurrentMenu({menu});",
+                          wait_after='.o_ems_erasmus_bar')

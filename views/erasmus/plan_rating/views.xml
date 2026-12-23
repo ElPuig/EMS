@@ -73,69 +73,91 @@
             <field name="name">ems.erasmus.plan_rating.form</field>
             <field name="model">ems.erasmus.plan_rating</field>
             <field name="arch" type="xml">
-                <form string="Mobility plan rating" create="false">
+                <!-- Issue #1065: the proposals on the left, annex 2's questions on the right, the points always in
+                     view with the one button; the rest folded. js_class: "Submit and next" stays on this screen. -->
+                <form string="Mobility plan rating" create="false" js_class="ems_erasmus_plan_rating_form"
+                      class="o_ems_erasmus_path o_ems_plan_rating_form">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_submit" type="object" string="Submit" class="btn-primary"
-                                    invisible="state != 'draft'"/>
-                            <button name="action_submit_next" type="object" string="Submit and next"
-                                    invisible="state != 'draft'"
-                                    help="Submits this rating and opens the next plan you still have to rate."/>
                             <button name="action_reopen" type="object" string="Reopen"
                                     invisible="state != 'submitted'"/>
                         </div>
-                        <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
-                        <div class="oe_title">
-                            <h1><field name="partner_id" readonly="1"/></h1>
-                        </div>
+                        <field name="state" invisible="1"/>
                         <field name="is_locked" invisible="1"/>
+                        <field name="rating_status" invisible="1"/>
+                        <field name="evaluator_id" invisible="1"/>
+                        <div class="o_ems_call_head">
+                            <div class="o_ems_ep_call_who">
+                                <h1><field name="partner_id" readonly="1" options="{'no_open': True}"/></h1>
+                                <field name="header_line" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
+                            <p class="o_ems_plan_conflict" invisible="evaluator_id != uid or state != 'draft'">Is there a conflict of interest? Tell the Erasmus team.</p>
+                        </div>
                         <div class="alert alert-warning" role="alert" invisible="not is_locked">
                             The review deadline has passed: only the Erasmus team can reopen this rating.
                         </div>
-                        <group>
-                            <group>
-                                <field name="call_name"/>
-                                <field name="panel_member_id" readonly="1"/>
-                                <field name="abstention_reason" readonly="state != 'draft'"
-                                       groups="ems.group_erasmus,ems.group_academic_admin"/>
-                            </group>
-                            <group>
-                                <field name="plan_attachment_ids" widget="ems_attachments" readonly="1"
-                                       invisible="not plan_attachment_ids"/>
-                                <field name="submit_date" options="{'show_time': False}"/>
-                            </group>
+                        <group invisible="not is_locked" groups="ems.group_erasmus,ems.group_academic_admin">
+                            <field name="rectification_note"/>
                         </group>
-                        <!-- Issue #697: the plan as written in the application form (annex 1). -->
-                        <!-- Two proposals, A (main) and B (backup), and what the applicant wants to learn,
-                             rated together with one score. -->
-                        <!-- Issue #810: long texts, so each one at full width under its own title (a group put
-                             them in the labels' narrow column). -->
-                        <separator string="Mobility plan"/>
-                        <div name="plan" class="mb-4">
-                            <div class="mb-3">
-                                <label for="plan_proposal_a" class="d-block fw-bold"/>
+                        <div class="o_ems_plan_columns">
+                            <!-- Issue #697: the plan as written in the application form (annex 1): two proposals, A
+                                 (main) and B (backup), rated together with one score. Issue #810: long texts, each
+                                 one at full width under its own title. -->
+                            <div name="plan" class="o_ems_plan_card">
+                                <h2>Proposal A, the main one</h2>
                                 <field name="plan_proposal_a"/>
-                            </div>
-                            <div>
-                                <label for="plan_proposal_b" class="d-block fw-bold"/>
+                                <h2>Proposal B, the backup</h2>
                                 <field name="plan_proposal_b"/>
+                                <div invisible="not plan_attachment_ids">
+                                    <h2>Files</h2>
+                                    <field name="plan_attachment_ids" widget="ems_attachments" readonly="1"/>
+                                </div>
+                            </div>
+                            <div name="rubric" class="o_ems_plan_card">
+                                <h2>Is it concrete?</h2>
+                                <field name="concreteness" widget="radio" readonly="rating_status != 'draft'"/>
+                                <h2>Is it useful for the job?</h2>
+                                <field name="relevance" widget="radio" readonly="rating_status != 'draft'"/>
+                                <h2>What activity is proposal A?</h2>
+                                <field name="activity_kind" widget="radio" readonly="rating_status != 'draft'"/>
                             </div>
                         </div>
-                        <group string="Annex 2">
-                            <field name="concreteness" widget="radio" readonly="state != 'draft'"/>
-                            <field name="relevance" widget="radio" readonly="state != 'draft'"/>
-                            <field name="activity_kind" widget="radio" readonly="state != 'draft'"/>
-                            <field name="score"/>
-                        </group>
-                        <group>
+                        <div class="o_ems_plan_bar" role="status">
+                            <field name="score_summary" nolabel="1"/>
+                            <button name="action_submit_next" type="object" string="Submit and next" class="o_ems_path_primary"
+                                    invisible="rating_status != 'draft' or evaluator_id != uid"
+                                    help="Submits this rating and opens the next plan you still have to rate."/>
+                            <button name="action_submit" type="object" string="Submit" class="o_ems_path_primary"
+                                    invisible="rating_status != 'draft' or evaluator_id == uid"/>
+                        </div>
+                        <details class="o_ems_path_fold o_ems_fold_notes">
+                            <summary><div class="o_ems_fold_title">Notes</div>
+                                <div class="o_ems_fold_summary">Evaluator's notes</div></summary>
                             <field name="notes" readonly="state != 'draft'"/>
-                            <field name="rectification_note" invisible="not is_locked"
-                                   groups="ems.group_erasmus,ems.group_academic_admin"/>
-                        </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_record">
+                            <summary><div class="o_ems_fold_title">Rating details</div>
+                                <div class="o_ems_fold_summary">Call, panel member and date</div></summary>
+                            <group>
+                                <group>
+                                    <field name="call_name"/>
+                                    <field name="panel_member_id" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="submit_date" options="{'show_time': False}" invisible="not submit_date"/>
+                                    <field name="abstention_reason" readonly="state != 'draft'"
+                                           groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                </group>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Rating history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>

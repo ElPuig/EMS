@@ -577,6 +577,13 @@
         margin-top: 8px;
     }
 
+    .o_ems_fold_notes textarea.o_input {
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+
     // The history: the chatter after its line, shown only while that line is open.
     .o_ems_call_history:not([open]) ~ .o-mail-ChatterContainer {
         display: none;
@@ -755,16 +762,138 @@
         }
     }
 
-    .o_ems_fold_notes textarea.o_input {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 14px;
-        padding: 12px 16px;
-    }
-
     .o_ems_resolution_public {
         color: $ems-ep-muted;
         margin: 20px 0 0;
+    }
+}
+
+// Issue #1065: a plan's rating, the proposals beside the questions and the points always in view.
+.o_ems_plan_rating_form {
+    // Only while it is still to submit, when "Actions" has nothing to offer on its right.
+    .o_ems_call_head:has(.o_ems_plan_conflict) {
+        flex-wrap: wrap;
+        padding-right: 0;
+    }
+
+    .o_ems_plan_conflict {
+        color: $ems-ep-muted;
+        margin: 0 0 0 auto;
+    }
+
+    .o_ems_plan_columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 24px;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .o_ems_plan_card {
+        @include ems-ep-card;
+        padding: 24px 28px;
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: $ems-ep-ink;
+        }
+
+        .o_field_widget {
+            display: block;
+            width: 100%;
+            margin: 0 0 20px;
+        }
+
+        > :last-child, > :last-child .o_field_widget {
+            margin-bottom: 0;
+        }
+    }
+
+    // The native radio, each option a large row; the chosen one filled.
+    .o_field_radio .o_radio_item {
+        position: relative;
+        margin: 0 0 8px;
+        padding: 0;
+        min-height: 0;
+
+        .o_radio_input {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            margin: 0;
+            transform: translateY(-50%);
+        }
+
+        label {
+            display: block;
+            margin: 0;
+            padding: 10px 16px 10px 46px;
+            border: 1px solid $ems-ep-line;
+            border-radius: 12px;
+            color: $ems-ep-ink;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .o_radio_input:not(:disabled) + label:hover {
+            background: $ems-ep-surface;
+        }
+
+        .o_radio_input:focus-visible + label {
+            outline: 2px solid $ems-ep-blue;
+            outline-offset: 2px;
+        }
+
+        .o_radio_input:checked {
+            background-color: #fff;
+            border-color: #fff;
+            background-image: radial-gradient(circle, #{$ems-ep-blue} 45%, transparent 50%);
+            opacity: 1;
+
+            + label, + label:hover {
+                background: $ems-ep-blue;
+                border-color: $ems-ep-blue;
+                color: #fff;
+                opacity: 1;
+            }
+        }
+
+        .o_radio_input:disabled + label {
+            cursor: default;
+        }
+    }
+
+    .o_ems_plan_bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        min-height: 76px;
+        margin: 24px 0 8px;
+        padding: 14px 20px;
+        border-radius: 14px;
+        background: $ems-ep-surface;
+
+        .o_field_widget {
+            width: auto;
+            margin: 0;
+            color: $ems-ep-ink;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .o_ems_path_primary {
+            @include ems-ep-button;
+        }
     }
 }
 

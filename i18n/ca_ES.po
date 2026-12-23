@@ -1384,7 +1384,6 @@ msgstr "Activitats"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_proposal_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__plan_activity
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_activity
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
@@ -7772,6 +7771,7 @@ msgstr "Nota"
 #. module: ems
 #. odoo-javascript
 #. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__notes model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__notes model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__notes model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__notes model:ir.model.fields,field_description:ems.field_ems_content__notes model:ir.model.fields,field_description:ems.field_ems_criteria__notes model:ir.model.fields,field_description:ems.field_ems_group__notes model:ir.model.fields,field_description:ems.field_ems_level__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__notes model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__notes model:ir.model.fields,field_description:ems.field_ems_outcome__notes model:ir.model.fields,field_description:ems.field_ems_role__notes model:ir.model.fields,field_description:ems.field_ems_student_benefit__notes model:ir.model.fields,field_description:ems.field_ems_study__notes model:ir.model.fields,field_description:ems.field_ems_subject__notes model:ir.model.fields,field_description:ems.field_ems_tracking__notes model:ir.model.fields,field_description:ems.field_ems_workgroup__notes model:ir.model.fields,field_description:ems.field_hr_employee__notes model:ir.model.fields,field_description:ems.field_hr_employee_base__notes model:ir.model.fields,field_description:ems.field_hr_employee_public__notes model_terms:ir.ui.view,arch_db:ems.attendance_report_session model_terms:ir.ui.view,arch_db:ems.level_view_form model_terms:ir.ui.view,arch_db:ems.portal_documentation model_terms:ir.ui.view,arch_db:ems.view_attendance_session_form model_terms:ir.ui.view,arch_db:ems.view_content_form model_terms:ir.ui.view,arch_db:ems.view_criteria_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_block_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_header_form model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form model_terms:ir.ui.view,arch_db:ems.view_outcome_form model_terms:ir.ui.view,arch_db:ems.view_role_form model_terms:ir.ui.view,arch_db:ems.view_study_form model_terms:ir.ui.view,arch_db:ems.view_subject_form model_terms:ir.ui.view,arch_db:ems.view_workgroup_form model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__notes model_terms:ir.ui.view,arch_db:ems.report_meeting_presence_section
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__note
@@ -32039,6 +32039,7 @@ msgid "Exclusion reason"
 msgstr "Motiu d'exclusió"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_document__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__attachment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__file_count
@@ -32713,6 +32714,7 @@ msgid "Evaluator"
 msgstr "Avaluador"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_evaluation__notes
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__notes
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__notes
@@ -33890,7 +33892,6 @@ msgstr "Coordinació d'un projecte del centre (1)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__destination_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__plan_destination
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 msgid "Destination"
@@ -33944,7 +33945,6 @@ msgstr "Cada modalitat d'una convocatòria d'alumnat necessita els nivells de l'
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_proposal_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__plan_host
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_host
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 msgid "Host entity or course"
@@ -37248,11 +37248,6 @@ msgstr ""
 "algun grup d'aquests nivells, la directora o el director i el cap d'estudis "
 "d'aquest professorat. Una de nova és per a tots els nivells de formació "
 "professional."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
-msgid "Annex 2"
-msgstr "Annex 2"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_plan_rating__relevance
@@ -44587,7 +44582,6 @@ msgstr "He llegit els compromisos i els accepto"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 msgid "Mobility plan"
 msgstr "Pla de mobilitat"
 
@@ -69798,6 +69792,7 @@ msgid "Call history"
 msgstr "Historial"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
@@ -70696,3 +70691,105 @@ msgstr "Historial de la resolució"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 msgid "The public list has no names, only four digits of the identity document."
 msgstr "La llista pública no porta noms, només quatre xifres del document d'identitat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Is there a conflict of interest? Tell the Erasmus team."
+msgstr "Hi ha un conflicte d'interessos? Avisa l'equip Erasmus."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Proposal A, the main one"
+msgstr "Proposta A, la principal"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Proposal B, the backup"
+msgstr "Proposta B, de reserva"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Is it concrete?"
+msgstr "És concret?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Is it useful for the job?"
+msgstr "És útil per a la feina?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "What activity is proposal A?"
+msgstr "Quina activitat és la proposta A?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Rating details"
+msgstr "Dades de la valoració"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Call, panel member and date"
+msgstr "Convocatòria, membre de la comissió i data"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_form
+msgid "Rating history"
+msgstr "Historial de la valoració"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__header_line
+msgid "Call and progress"
+msgstr "Convocatòria i progrés"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__score_summary
+msgid "Points so far"
+msgstr "Punts fins ara"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Three answers left"
+msgstr "Falten tres respostes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%(score)s of %(max)s points. 1 answer left."
+msgstr "%(score)s de %(max)s punts. Falta una resposta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%(score)s of %(max)s points. %(left)s answers left."
+msgstr "%(score)s de %(max)s punts. Falten %(left)s respostes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%(score)s of %(max)s points. Submitted."
+msgstr "%(score)s de %(max)s punts. Enviada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "%(score)s of %(max)s points"
+msgstr "%(score)s de %(max)s punts"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+msgid "Abstention: this member does not rate this plan."
+msgstr "Abstenció: aquest membre no valora aquest pla."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/plan_rating.py:0
+#, python-format
+msgid "Panel member: %s"
+msgstr "Membre de la comissió: %s"

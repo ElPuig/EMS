@@ -868,6 +868,26 @@ flowchart LR
   three share `view_erasmus_resolution_line_list` (`list_view_ref`).
 - "Actions" keeps "Update the list" and "Print the published list". The server's checks did not change.
 
+## A plan rating's form (issue #1065)
+
+`view_erasmus_plan_rating_form` is a native form with the same pieces (`o_ems_plan_rating_form`):
+
+- Head: the applicant and `header_line`: the call plus, on one's own rating, how many of one's own plans of
+  that call are done; the panel member's name for anybody else (the Erasmus team).
+- Two columns: the proposals (and the files the call shows to the panel) on the left, annex 2's three
+  questions on the right. They are Odoo's own `radio` fields, each option drawn as a large row by CSS.
+- A bar that stays at the bottom of the screen: `score_summary` (points so far and answers left; with nothing
+  answered it gives no points, since a 0 is an answer) and one button. One's own rating has "Submit and
+  next"; the Erasmus team submits somebody else's with "Submit"; an abstention or a submitted rating has none.
+- Folded: notes, details (with the abstention's reason, team only) and history. "Actions" keeps "Reopen".
+- The mean is not on this form: the panel never gets it, before or after rating.
+
+"Submit and next" (`erasmus_plan_rating.js`, `js_class="ems_erasmus_plan_rating_form"`) calls
+`action_submit_next` and loads the plan it returns in the same form, as the pager does, so the breadcrumb
+stays "Plans to rate / <applicant>"; Odoo's `stackPosition` would drop the list from it. After the last plan
+the server returns the list with `target: main`, which says "All done". `header_line` and `score_summary`
+are computed and not stored.
+
 ## Portal (`controllers/portal_erasmus.py`)
 
 The call's *Information for applicants* (`description`, shown above the form) and the group

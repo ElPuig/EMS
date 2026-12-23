@@ -1336,7 +1336,9 @@ class EmsErasmusApplication(models.Model):
         Returns {'steps': [(label, status)], 'position': {'number', 'total', 'label'},
         'next': {'text', 'deadline', 'is_date', 'level', 'key'}}, a
         status being 'done', 'current', 'todo' or 'failed', the deadline a datetime, a date or False,
-        and the level the colour of its box (warning: something to do)."""
+        and the level the colour of its box (warning: something to do). Issue #1066 adds 'interview',
+        {'date', 'place'} while one is scheduled and not yet held, and 'upcoming', (name, sentence) of
+        the milestone after this one, or False."""
         self.ensure_one()
         call, state = self.call_id, self.state
         mobility = self.mobility_ids[:1]
@@ -1344,7 +1346,7 @@ class EmsErasmusApplication(models.Model):
         labels = [_("Application"), _("Document check"), _("Plan rating") if call.audience == 'staff' else _("Interview"),
                   _("Resolution"), _("Your place"), _("Preparation"), _("Mobility stay"), _("After the stay")]
         provisional = 'provisional' in call._ems_published_resolutions().mapped('kind')
-        failed = False
+        failed, interview = False, False
         if state == 'draft':
             current = 0
             nxt = ((_("Complete your application and submit it."), call.date_close, 'warning') if call.is_accepting
@@ -1374,7 +1376,10 @@ class EmsErasmusApplication(models.Model):
             current = 2
             if call.audience == 'staff':
                 nxt = (_("The panel is rating your mobility plan."), False, 'info')
+            elif self.interview_call_date and self.interview_date and self.interview_date <= call._ems_now():
+                nxt = (_("Your interview is done. Your provisional result will be published here."), False, 'info')
             elif self.interview_call_date:
+                interview = {'date': self.interview_date, 'place': self.interview_place}
                 nxt = (_("Come to your interview%(place)s. Part of it is in English: please arrive 15 minutes "
                          "early.", place=f" ({self.interview_place})" if self.interview_place else ""),
                        self.interview_date, 'warning')
@@ -1419,13 +1424,24 @@ class EmsErasmusApplication(models.Model):
                   else 'todo') for index, label in enumerate(labels)]
         text, deadline, level = nxt
         # The two moments with their own box before this review keep its class.
-        key = 'subsanation' if state == 'subsanation' else 'interview' if current == 2 and self.interview_call_date \
-            and call.audience == 'student' else ''
+        key = 'subsanation' if state == 'subsanation' else 'interview' if interview else ''
         # Issue #785 (A06): a phone shows only the current step, "Step 6 of 8" (the last one once all are done).
         number = min(current, len(labels) - 1)
         return {'steps': steps, 'position': {'number': number + 1, 'total': len(labels), 'label': labels[number]},
+                'interview': interview, 'upcoming': not failed and self._ems_portal_upcoming(current, labels),
                 'next': {'text': text, 'deadline': deadline, 'level': level, 'key': key,
                          'is_date': bool(deadline) and not isinstance(deadline, datetime)}}
+
+    def _ems_portal_upcoming(self, current, labels):
+        """Issue #1066: what comes after step `current`, for the portal's folded line, or False."""
+        return {
+            1: (labels[2], _("Once your documents are checked, you will know whether you are admitted and, if so, "
+                             "when your interview is.")),
+            2: (_("Provisional result"), _("After the interviews the provisional list is published here, with "
+                                           "some days to claim.")),
+            3: (_("Definitive result"), _("Once the claims are answered, the definitive list is published.")),
+            4: (labels[5], _("When you accept a place, you choose your destination and prepare your stay.")),
+        }.get(current, False)
 
     def _ems_portal_choosing_next(self, mobility):
         """What the applicant does while their mobility is being defined (destination or proposal)."""

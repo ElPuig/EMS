@@ -936,12 +936,31 @@ steps (application, document check, interview or plan rating, resolution, place,
 stay, return), each `done`, `current`, `todo` or `failed` (where an excluded, not submitted, not
 selected or renounced application ended), and the next action with its deadline and level
 (`warning` when the person has something to do).
-The state badge is coloured by `PORTAL_STATE_BADGES`. The corrections asked for and the interview
-are in that box (its class keeps `o_ems_erasmus_subsanation` / `o_ems_erasmus_interview`). Once the
-application can no longer change, the call's text and the form fold under *The call and my
-application*; of the published results, the newest is open and the earlier ones folded. A defined
-mobility (preparing or closed) is split into tabs (Summary, My record, Steps, During the stay, On
-return), opened on the one with something to do.
+The state badge is coloured by `PORTAL_STATE_BADGES`. The corrections asked for stay open and first
+(class `o_ems_erasmus_subsanation`). A defined mobility (preparing or closed) is split into tabs
+(Summary, My record, Steps, During the stay, On return), opened on the one with something to do.
+
+### The application page after sending
+
+One hero with what comes now, then only what needs an answer as cards; the rest are folded lines that
+say their state in words.
+
+| Situation | Hero | Below |
+|---|---|---|
+| Interview scheduled (`progress['interview']`) | the day large, time and room as chips (no room: time only), "arrive 15 minutes early" | the four topics to prepare (topics only: no question or criterion of the interview's rubric reaches the portal, and a test checks it) |
+| Interview held | "your interview is done" | |
+| Place offered | the deadline and the accept button | the offer card: destinations, position, the folded renouncement |
+| Result to claim or with a score | | the *Results* card, newest open |
+| Only the admission list, or a mobility exists | | *Results* as a folded line |
+
+Then, in this order: *Your application* (open when it can be edited as a draft or has corrections),
+the fewer opportunities line (only the student's own page, only after a Yes: accredited, not
+accredited or pending) and *What comes next* (`progress['upcoming']`, from
+`_ems_portal_upcoming()`; absent for a draft or a closed path).
+
+On `/my/erasmus`, each of the person's applications is its title, state badge and hero; open calls
+are cards, the others fold. The heading of that page must stay an `h3` with no wrapper around it:
+`portal_erasmus_group.xml` inserts the group mobilities right after it.
 
 ### The portal's look (issue #1066)
 
@@ -954,7 +973,7 @@ or id name goes in `t-value="'name'"`: text inside a `t-set` body is translated)
 
 | Template | Variables | What |
 |---|---|---|
-| `portal_erasmus_hero` | `hero_title`, `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`; its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
+| `portal_erasmus_hero` | `hero_title` (empty when the body brings its own heading), `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`; its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
 | `portal_erasmus_card_head` | `icon`, `head_title`, `head_sub`, `head_id`; body on the right | The heading of a `.o_ems_ep_card`. |
 | `portal_erasmus_guide_item` | `icon`, `item_title`, `item_text` | One advice of `.o_ems_ep_advices`. |
 | `portal_erasmus_yesno` | `yn_name` (the *Yes* input's id; *No* is `<name>_no`), `yn_value`, `yn_label_id`, `yn_disabled` | A Yes/No question. |

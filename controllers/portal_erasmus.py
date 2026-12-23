@@ -207,6 +207,9 @@ class EmsPortalErasmusController(CustomerPortal):
                 request.env)),
             'state_badges': PORTAL_STATE_BADGES,
             'progress': progress,
+            # Issue #1066: the applicant's own line about fewer opportunities, only if they said yes.
+            'fewer_state': (application._ems_fewer_opportunities() or 'pending')
+                           if application and application.state != 'draft' and application.fewer_opportunities else False,
             'tz': request.env['ems.datetime_utils'].company_tz_name(),
             'error': kwargs.get('error'),
             'error_message': self._ems_error_message(kwargs),

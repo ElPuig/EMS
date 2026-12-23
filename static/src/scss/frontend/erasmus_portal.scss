@@ -48,6 +48,13 @@
 
     // --- title ----------------------------------------------------------------------------------
 
+    // No wrapper here: the group mobilities are inserted right after this heading.
+    .o_ems_ep_page_title {
+        margin: 0 0 14px;
+        font-size: 1.45rem;
+        font-weight: 700;
+    }
+
     .o_ems_ep_title {
         display: flex;
         align-items: baseline;
@@ -55,7 +62,9 @@
         gap: 4px 14px;
         margin-bottom: 14px;
 
-        h1 {
+        h1,
+        h2,
+        h3 {
             margin: 0;
             font-size: 1.45rem;
             font-weight: 700;
@@ -93,11 +102,41 @@
     }
 
     .text-bg-warning,
+    .text-bg-info,
     .alert-warning,
     .alert-info {
         background: $ems-ep-surface !important;
         border-color: $ems-ep-line;
         color: $ems-ep-blue !important;
+    }
+
+    .text-bg-success,
+    .alert-success {
+        background: $ems-ep-done !important;
+        border-color: $ems-ep-done;
+        color: $ems-ep-done-ink !important;
+    }
+
+    .text-bg-danger {
+        background: mix($ems-ep-late, #fff, 10%) !important;
+        color: $ems-ep-late !important;
+    }
+
+    .text-bg-secondary {
+        background: $ems-ep-step-next !important;
+        color: $ems-ep-ink !important;
+    }
+
+    .text-bg-primary {
+        background: $ems-ep-blue !important;
+    }
+
+    .btn-success { @include ems-ep-portal-button($ems-ep-blue, #fff); }
+    .btn-outline-danger { @include ems-ep-portal-button(#fff, $ems-ep-late, $ems-ep-late, mix($ems-ep-late, #fff, 8%)); }
+
+    .btn-check:checked + .btn {
+        background-color: $ems-ep-blue !important;
+        color: #fff !important;
     }
 
     .border-success,
@@ -138,7 +177,10 @@
 
     .o_ems_ep_art {
         position: absolute;
-        inset: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 250px;
 
         img,
         svg {
@@ -151,14 +193,8 @@
         img {
             object-fit: cover;
             object-position: right bottom;
-        }
-
-        // The darker side the text is written on.
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(#002672, 0.82), rgba(#002672, 0) 56%);
+            // Its sky fades into the picture's own blue: no edge where a long text makes it taller.
+            mask-image: linear-gradient(transparent, #000 70px);
         }
 
         // ...under the plane.
@@ -167,11 +203,20 @@
         }
     }
 
+    // The darker side the text is written on, the whole height of the picture.
+    .o_ems_ep_pic::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(90deg, rgba(#002672, 0.82), rgba(#002672, 0.55) 35%, rgba(#002672, 0) 56%);
+    }
+
     .o_ems_ep_hero_text {
         position: relative;
         z-index: 2;
-        max-width: 66%;
-        padding: 30px 34px;
+        max-width: 41%;
+        padding: 30px 0 40px 34px;
         overflow-wrap: anywhere;
 
         p {
@@ -210,6 +255,68 @@
         .o_ems_ep_svg {
             width: 20px;
             height: 20px;
+        }
+    }
+
+    // --- the interview -------------------------------------------------------------------------
+
+    .o_ems_ep_date span {
+        display: block;
+
+        &:first-child::first-letter {
+            text-transform: uppercase;
+        }
+    }
+
+    .o_ems_ep_hero_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 4px 0 14px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_ems_ep_chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 18px 9px 14px;
+        border-radius: 14px;
+        background: #fff;
+        color: $ems-ep-blue;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .o_ems_ep_topics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 0 0 24px;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            flex-direction: column;
+            padding: 22px 20px;
+            border-radius: 22px;
+            background: $ems-ep-surface;
+
+            > strong {
+                font-size: 1.15rem;
+            }
+
+            > span:last-child {
+                color: $ems-ep-muted;
+            }
+        }
+
+        .o_ems_ep_icon {
+            margin-bottom: 14px;
+            background: #fff;
         }
     }
 
@@ -861,7 +968,113 @@
         }
     }
 
-    // While the application can be changed the form is simply the page; once closed it folds.
+    // A line with its state and nothing to open.
+    .o_ems_ep_line {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid $ems-ep-line;
+
+        > .o_ems_ep_svg {
+            color: $ems-ep-link;
+        }
+
+        > :last-child {
+            margin-left: auto;
+        }
+    }
+
+    .o_ems_ep_fold > summary .o_ems_fold_summary {
+        min-width: 0;
+        text-align: right;
+    }
+
+    // Rows inside a card (results, claims).
+    .o_ems_ep_rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li + li {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid $ems-ep-line;
+        }
+
+        summary {
+            cursor: pointer;
+        }
+
+        summary.btn {
+            display: inline-block;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+    }
+
+    .o_ems_erasmus_list_link {
+        display: inline-block;
+        margin-top: 6px;
+        font-weight: 600;
+    }
+
+    .o_ems_ep_options {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 18px;
+
+        .o_ems_ep_choice {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            font-weight: 400;
+            font-size: 1rem;
+
+            input {
+                appearance: none;
+                flex: none;
+                width: 22px;
+                height: 22px;
+                margin: 2px 0 0;
+                border: 2px solid $ems-ep-step-done;
+                border-radius: 50%;
+                background: #fff;
+
+                &:checked {
+                    border: 7px solid $ems-ep-blue;
+                }
+            }
+
+            strong,
+            small {
+                display: block;
+            }
+
+            small {
+                color: $ems-ep-muted;
+            }
+        }
+    }
+
+    // A person's own application on the list page: the title, the hero, the way in.
+    .o_ems_ep_own {
+        margin-bottom: 40px;
+
+        .o_ems_ep_hero {
+            margin-bottom: 0;
+        }
+    }
+
+    .o_ems_ep_own_actions {
+        margin-top: 14px;
+    }
+
+    // While the application can be changed the form is simply the page; once sent it folds.
     .o_ems_erasmus_form_details[data-ems-editable] > summary {
         position: absolute;
         width: 1px;
@@ -901,10 +1114,24 @@
         .o_ems_ep_art {
             position: relative;
             height: 155px;
+        }
 
-            &::after {
-                display: none;
+        .o_ems_ep_pic::after {
+            display: none;
+        }
+
+        .o_ems_ep_topics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+
+            li {
+                padding: 16px;
             }
+        }
+
+        .o_ems_ep_chip {
+            padding: 8px 14px 8px 11px;
+            font-size: 1.3rem;
         }
 
         .o_ems_ep_hero_text {

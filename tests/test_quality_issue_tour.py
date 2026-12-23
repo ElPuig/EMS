@@ -29,6 +29,18 @@ class TestQualityIssueTour(HttpCase):
     def test_quality_coordination_analyses_a_proposal(self):
         self.start_tour("/odoo", "ems_quality_records", login="qissue.tour.coordination@example.com")
 
+    def test_the_dashboard_opens_first_and_leads_to_the_records(self):
+        """Clicking Quality opens it; the committee is the least-privileged role with the menu, and
+        holds no post here, so it starts on nothing of its own and takes "My processes" off."""
+        committee = create_role_user(self, 'quality', 'qissue.tour.committee@example.com', name='QIssue Tour Committee')
+        create_role_employee(self, committee)
+        origin = self.env['ems.quality.origin'].create({'name': 'Tour origin'})
+        self.env['ems.quality.issue'].create([
+            {'type': 'nc', 'impact': 9, 'origin_id': origin.id, 'description': 'Tour high nonconformity'},
+            {'type': 'nc', 'impact': 2, 'origin_id': origin.id, 'description': 'Tour low nonconformity'},
+        ])
+        self.start_tour("/odoo", "ems_quality_dashboard", login="qissue.tour.committee@example.com")
+
     def test_quality_coordination_imports_records_from_the_template(self):
         """Opened as the binding opens it, in a dialog: a form shows its footer buttons only there."""
         wizard = self.env['ems.quality.issue.import'].with_user(self.coordination).create({})

@@ -50,8 +50,7 @@ Three ideas carry the whole area and are worth stating before the field tables:
 
 ## Documentary structure
 
-Three models, under `Quality > Documentation` (with the process map first, so it is what clicking
-*Quality* opens), that hold **only the structure and the links**:
+Three models, under `Quality > Documentation`, that hold **only the structure and the links**:
 
 | Model | Fields |
 |-------|--------|
@@ -80,7 +79,7 @@ address gets no preview, only the button.
 
 ### Process map
 
-`Quality > Process map`, the first entry of the app, is a server action
+`Quality > Documentation > Process map` is a server action
 (`ems.action_quality_process_map_open` → `ems.quality.document.action_open_process_map()`) that opens the
 form of the document with `is_process_map` set, so the map is an ordinary document of the structure: its
 link is changed from its own form. A constraint keeps a single one marked. Seeded as
@@ -659,7 +658,22 @@ their content, so that a record fits in little more than one screen. The actions
 cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
 reads them, as in *My proposals*, which follows the same layout.
 
-**The list** opens on *My processes* and *Open*, grouped by type and process: the types open, their processes folded
+**The dashboard** (`Quality > Records > Dashboard`, the first entry of the app and so what clicking *Quality* opens) is a
+client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard.js`), painting what
+`ems.quality.issue.get_dashboard(my_processes, origin_id, rating)` counts: open records by type and state, closed and
+high-rated ones per type, open ones by process, and the overdue ones. Grouped queries under the user's own access rules
+(8 to 33 queries, 7 to 31 ms cold with 253 records), so it shows nobody more than the list does. Every figure opens
+`action_quality_issue` with the matching `search_default_*` filters, so a state, rating or type needs its filter in
+`view_quality_issue_search`. Its filters survive going back through the breadcrumbs (`getLocalState`).
+
+```mermaid
+flowchart LR
+    F["My processes / Origin / Rating"] --> G["get_dashboard()"] --> C["Cards by type, table by process"]
+    C -- "click on a figure" --> L["Records list, same filters"]
+    L -- "breadcrumb" --> C
+```
+
+**The list** (`Quality > Records > All records`) opens on *My processes* and *Open*, grouped by type and process: the types open, their processes folded
 (the list's native `expand` reaches the first level only). *My processes* is
 `is_my_process`, a non-stored searchable field: the records of the processes whose `owner_role_id` is a post the user
 holds and, for quality coordination, those with no process yet, which it has to assign.

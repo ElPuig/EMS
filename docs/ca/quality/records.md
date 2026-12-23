@@ -13,9 +13,31 @@ tots.
 
 ---
 
-## Com s'obre la pantalla
+## Tauler de control
 
-Amb els filtres **Els meus processos** i **Oberta** aplicats, i els registres agrupats per **tipus** i, dins de cada
+És la primera pantalla que s'obre en fer clic a **Qualitat** (també a **Qualitat → Registres → Tauler de control**).
+Mostra d'un cop d'ull com estan els registres:
+
+- **A dalt**, els registres oberts, els que falten per analitzar, els que estan en revisió, els de valoració alta i
+  els que estan fora de termini.
+- **Una targeta per tipus** (risc, no conformitat, oportunitat de millora, observació i planificació de canvis), amb
+  els registres oberts repartits per estat, els tancats i els de valoració alta que continuen oberts.
+- **Registres oberts per procés**, amb quants n'hi ha de cada tipus.
+
+Feu clic a qualsevol xifra per obrir la llista amb aquells registres. En tornar enrere, el tauler conserva els filtres.
+
+Els tres filtres de dalt a la dreta s'apliquen a tot el tauler:
+
+- **Els meus processos**: activat en obrir-lo, mostra només els processos dels quals respon el vostre càrrec.
+  Desactiveu-lo per veure'ls tots.
+- **Origen**: on es van detectar els registres.
+- **Valoració**: alta, mitjana, baixa o sense valorar.
+
+![Tauler de control dels registres de qualitat](../../assets/quality/registres-04-panell.png)
+
+## La llista de registres
+
+**Qualitat → Registres → Tots els registres** s'obre amb els filtres **Els meus processos** i **Oberta** aplicats, i els registres agrupats per **tipus** i, dins de cada
 tipus, per **procés**, amb el nombre de registres de cadascun. Feu clic a un procés per veure'n els registres:
 
 - **Els meus processos**: els registres dels processos dels quals respon el vostre càrrec. A la coordinació de
@@ -31,6 +53,7 @@ que respon de cada procés es posa a la [fitxa del procés](document-registry.md
   (vegeu [Les meves propostes](../teachers/quality-proposals.md)).
 - **Fora de termini**: els registres oberts amb alguna acció que ha passat la seva data límit. A la llista porten
   l'etiqueta vermella *Fora de termini*. Només compten les dates: un termini escrit amb paraules no en té.
+- Per estat (**Per analitzar**, **Analitzats**, **En procés**, **En revisió**, **Tancats**) i per valoració.
 - **Curs actual**, i agrupar per tipus, procés, estat, valoració o curs.
 
 ![Llista de registres agrupada per tipus i procés](../../assets/quality/registres-01-llistat.png)
@@ -110,7 +133,7 @@ Al bloc **Documents i enllaços**:
 Per portar a l'EMS registres d'un altre lloc (per exemple, els registres portats fins ara en fulls de
 càlcul), amb les seves accions i la seva evolució:
 
-1. A **Qualitat → Registres**, feu clic a **Importar registres**.
+1. A **Qualitat → Registres → Tots els registres**, feu clic a **Importar registres**.
 2. **Descarregueu la plantilla** i ompliu-la. Té una pestanya amb instruccions, una per als registres, una
    per a les seves accions i una per a la seva evolució, enllaçades per la referència del registre. El
    tipus, el procés, l'origen, el tipus d'acció, el càrrec responsable i l'estat es trien de llistes

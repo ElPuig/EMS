@@ -14,8 +14,7 @@ la direcció). Només la coordinació de qualitat i la direcció el poden canvia
 
 ## Consultar el mapa
 
-1. Feu clic a **Qualitat**: el mapa de processos és la primera pantalla que s'obre. El document es
-   mostra dins de la pantalla.
+1. Obriu **Qualitat → Documentació → Mapa de processos**. El document es mostra dins de la pantalla.
 2. Per treballar-hi a Google Docs, feu clic a **Obre el document**: s'obre en una pestanya nova.
 
 El mapa s'edita a Google Docs. L'EMS mostra el mateix document, de manera que qualsevol canvi es veu de

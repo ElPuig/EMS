@@ -306,6 +306,7 @@ from . import test_quality_process
 from . import test_quality_document
 from . import test_quality_action
 from . import test_quality_action_rules
+from . import test_quality_dashboard
 from . import test_quality_issue
 from . import test_quality_issue_rules
 from . import test_quality_issue_import

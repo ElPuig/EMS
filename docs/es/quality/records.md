@@ -13,9 +13,31 @@ todos.
 
 ---
 
-## Cómo se abre la pantalla
+## Panel de control
 
-Con los filtros **Mis procesos** y **Abierta** aplicados, y los registros agrupados por **tipo** y, dentro de cada
+Es la primera pantalla que se abre al hacer clic en **Calidad** (también en **Calidad → Registros → Panel de control**).
+Muestra de un vistazo cómo están los registros:
+
+- **Arriba**, los registros abiertos, los que faltan por analizar, los que están en revisión, los de valoración alta y
+  los que están fuera de plazo.
+- **Una tarjeta por tipo** (riesgo, no conformidad, oportunidad de mejora, observación y planificación de cambios), con
+  los registros abiertos repartidos por estado, los cerrados y los de valoración alta que siguen abiertos.
+- **Registros abiertos por proceso**, con cuántos hay de cada tipo.
+
+Haced clic en cualquier cifra para abrir la lista con esos registros. Al volver atrás, el panel conserva los filtros.
+
+Los tres filtros de arriba a la derecha se aplican a todo el panel:
+
+- **Mis procesos**: activado al abrirlo, muestra solo los procesos de los que responde vuestro cargo.
+  Desactivadlo para verlos todos.
+- **Origen**: dónde se detectaron los registros.
+- **Valoración**: alta, media, baja o sin valorar.
+
+![Panel de control de los registros de calidad](../../assets/quality/registres-04-panell.png)
+
+## La lista de registros
+
+**Calidad → Registros → Todos los registros** se abre con los filtros **Mis procesos** y **Abierta** aplicados, y los registros agrupados por **tipo** y, dentro de cada
 tipo, por **proceso**, con el número de registros de cada uno. Haced clic en un proceso para ver sus registros:
 
 - **Mis procesos**: los registros de los procesos de los que responde vuestro cargo. A la coordinación de calidad,
@@ -31,6 +53,7 @@ responde de cada proceso se pone en la [ficha del proceso](document-registry.md)
   (ver [Mis propuestas](../teachers/quality-proposals.md)).
 - **Fuera de plazo**: los registros abiertos con alguna acción que ha pasado su fecha límite. En la lista llevan
   la etiqueta roja *Fuera de plazo*. Solo cuentan las fechas: un plazo escrito con palabras no la tiene.
+- Por estado (**Por analizar**, **Analizados**, **En proceso**, **En revisión**, **Cerrados**) y por valoración.
 - **Curso actual**, y agrupar por tipo, proceso, estado, valoración o curso.
 
 ![Lista de registros agrupada por tipo y proceso](../../assets/quality/registres-01-llistat.png)
@@ -110,7 +133,7 @@ En el bloque **Documentos y enlaces**:
 Para traer a EMS registros de otro sitio (por ejemplo, los registros llevados hasta ahora en hojas de
 cálculo), con sus acciones y su evolución:
 
-1. En **Calidad → Registros**, haced clic en **Importar registros**.
+1. En **Calidad → Registros → Todos los registros**, haced clic en **Importar registros**.
 2. **Descargad la plantilla** y rellenadla. Tiene una pestaña con instrucciones, una para los registros, una
    para sus acciones y una para su evolución, enlazadas por la referencia del registro. El tipo, el
    proceso, el origen, el tipo de acción, el cargo responsable y el estado se eligen de listas

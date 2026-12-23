@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Quality > Records > Dashboard (static/src/js/backend/quality_dashboard.js), issue #889. -->
+    <t t-name="ems.QualityDashboard">
+        <div class="o_action o_ems_quality_dashboard">
+            <div class="o_content">
+                <div t-if="state.data" class="o_ems_qd_wrap">
+                    <header class="o_ems_qd_head">
+                        <h1>Dashboard</h1>
+                        <div class="o_ems_qd_filters">
+                            <label class="form-check form-switch mb-0">
+                                <input type="checkbox" class="form-check-input o_ems_qd_my_processes" role="switch"
+                                       t-att-checked="state.filters.myProcesses"
+                                       t-on-change="(ev) => this.setFilter('myProcesses', ev.target.checked)"/>
+                                <span class="form-check-label">My processes</span>
+                            </label>
+                            <select class="form-select o_ems_qd_origin" aria-label="Origin"
+                                    t-on-change="(ev) => this.setFilter('originId', ev.target.value)">
+                                <option value="0" t-att-selected="!state.filters.originId">All origins</option>
+                                <option t-foreach="state.data.origins" t-as="origin" t-key="origin.id" t-att-value="origin.id"
+                                        t-att-selected="origin.id === state.filters.originId" t-esc="origin.name"/>
+                            </select>
+                            <select class="form-select o_ems_qd_rating" aria-label="Rating"
+                                    t-on-change="(ev) => this.setFilter('rating', ev.target.value)">
+                                <option value="" t-att-selected="!state.filters.rating">All ratings</option>
+                                <option t-foreach="state.data.ratings" t-as="rating" t-key="rating.key" t-att-value="rating.key"
+                                        t-att-selected="rating.key === state.filters.rating" t-esc="rating.label"/>
+                                <option value="none" t-att-selected="state.filters.rating === 'none'">Not rated</option>
+                            </select>
+                        </div>
+                    </header>
+
+                    <div t-if="isEmpty" class="o_ems_qd_empty">
+                        <p>No record matches these filters.</p>
+                        <button t-if="state.filters.myProcesses" type="button" class="btn btn-primary o_ems_qd_see_all"
+                                t-on-click="() => this.setFilter('myProcesses', false)">See every process</button>
+                    </div>
+                    <t t-else="">
+                        <section class="o_ems_qd_tiles">
+                            <t t-call="ems.QualityDashboardTile">
+                                <t t-set="count" t-value="state.data.totals.open"/><t t-set="icon" t-value="'fa-folder-open-o'"/>
+                                <t t-set="color" t-value="'primary'"/><t t-set="target" t-value="{}"/>
+                                <t t-set="key" t-value="'open'"/><t t-set="label">Open records</t>
+                            </t>
+                            <t t-call="ems.QualityDashboardTile">
+                                <t t-set="count" t-value="state.data.totals.new"/><t t-set="icon" t-value="'fa-inbox'"/>
+                                <t t-set="color" t-value="'primary'"/><t t-set="target" t-value="{ state: 'new' }"/>
+                                <t t-set="key" t-value="'new'"/><t t-set="label">To analyse</t>
+                            </t>
+                            <t t-call="ems.QualityDashboardTile">
+                                <t t-set="count" t-value="state.data.totals.review"/><t t-set="icon" t-value="'fa-search'"/>
+                                <t t-set="color" t-value="'warning'"/><t t-set="target" t-value="{ state: 'review' }"/>
+                                <t t-set="key" t-value="'review'"/><t t-set="label">In review</t>
+                            </t>
+                            <t t-call="ems.QualityDashboardTile">
+                                <t t-set="count" t-value="state.data.totals.high"/><t t-set="icon" t-value="'fa-exclamation-triangle'"/>
+                                <t t-set="color" t-value="'danger'"/><t t-set="target" t-value="{ rating: 'high' }"/>
+                                <t t-set="key" t-value="'high'"/><t t-set="label">High rating</t>
+                            </t>
+                            <t t-call="ems.QualityDashboardTile">
+                                <t t-set="count" t-value="state.data.totals.late"/><t t-set="icon" t-value="'fa-clock-o'"/>
+                                <t t-set="color" t-value="'danger'"/><t t-set="target" t-value="{ late: true }"/>
+                                <t t-set="key" t-value="'late'"/><t t-set="label">Overdue</t>
+                            </t>
+                        </section>
+
+                        <section class="o_ems_qd_types">
+                            <article t-foreach="state.data.types" t-as="card" t-key="card.key" t-att-data-type="card.key"
+                                     t-attf-class="o_ems_qd_card border-{{typeColors[card.key]}}">
+                                <button type="button" class="o_ems_qd_card_head" t-att-disabled="!card.open"
+                                        t-on-click="() => this.openRecords({ type: card.key })">
+                                    <span class="o_ems_qd_card_title" t-esc="card.label"/>
+                                    <span class="o_ems_qd_number" t-esc="card.open"/>
+                                    <span class="o_ems_qd_muted">records open</span>
+                                </button>
+                                <!-- Its figures are the rows underneath. -->
+                                <div class="o_ems_qd_bar" aria-hidden="true">
+                                    <t t-foreach="state.data.states" t-as="stage" t-key="stage.key">
+                                        <span t-if="card.states[stage.key]" t-attf-class="bg-{{stateColors[stage.key]}}"
+                                              t-attf-style="flex-grow: {{card.states[stage.key]}}"
+                                              t-attf-title="{{stage.label}}: {{card.states[stage.key]}}"/>
+                                    </t>
+                                </div>
+                                <button t-foreach="state.data.states" t-as="stage" t-key="stage.key" type="button"
+                                        class="o_ems_qd_row" t-att-data-state="stage.key" t-att-disabled="!card.states[stage.key]"
+                                        t-on-click="() => this.openRecords({ type: card.key, state: stage.key })">
+                                    <i t-attf-class="o_ems_qd_dot bg-{{stateColors[stage.key]}}"/>
+                                    <span class="o_ems_qd_row_label" t-esc="stage.label"/>
+                                    <span class="o_ems_qd_row_count" t-esc="card.states[stage.key]"/>
+                                </button>
+                                <footer>
+                                    <button type="button" class="o_ems_qd_link o_ems_qd_closed" t-att-disabled="!card.closed"
+                                            t-on-click="() => this.openRecords({ type: card.key, state: 'closed' })">
+                                        <i class="fa fa-check text-success me-1"/><t t-esc="card.closed"/> <span>records closed</span>
+                                    </button>
+                                    <button t-if="card.high" type="button" class="o_ems_qd_link o_ems_qd_high"
+                                            t-on-click="() => this.openRecords({ type: card.key, rating: 'high' })">
+                                        <span class="badge rounded-pill text-bg-danger"><t t-esc="card.high"/> with high rating</span>
+                                    </button>
+                                </footer>
+                            </article>
+                        </section>
+
+                        <section t-if="state.data.processes.length" class="o_ems_qd_panel">
+                            <h2>Open records by process</h2>
+                            <div class="o_ems_qd_scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Process</th>
+                                            <th t-foreach="state.data.types" t-as="card" t-key="card.key" class="text-center" t-esc="card.label"/>
+                                            <th class="o_ems_qd_total">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.processes" t-as="process" t-key="process.id">
+                                            <td>
+                                                <t t-if="process.id" t-esc="process.name"/>
+                                                <em t-else="">No process</em>
+                                            </td>
+                                            <td t-foreach="state.data.types" t-as="card" t-key="card.key" class="text-center">
+                                                <button t-if="process.types[card.key]" type="button" class="o_ems_qd_link"
+                                                        t-att-aria-label="card.label + ': ' + process.types[card.key]"
+                                                        t-on-click="() => this.openRecords({ type: card.key, process })">
+                                                    <span t-attf-class="badge rounded-pill text-bg-{{typeColors[card.key]}}" t-esc="process.types[card.key]"/>
+                                                </button>
+                                            </td>
+                                            <td class="o_ems_qd_total">
+                                                <button type="button" class="o_ems_qd_link" t-on-click="() => this.openRecords({ process })">
+                                                    <span class="o_ems_qd_track"><span class="o_ems_qd_total_bar" t-attf-style="width: {{share(process.open)}}%"/></span>
+                                                    <strong t-esc="process.open"/>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ems.QualityDashboardTile">
+        <button type="button" class="o_ems_qd_tile" t-att-data-tile="key" t-att-disabled="!count"
+                t-on-click="() => this.openRecords(target)">
+            <i t-attf-class="fa {{icon}} {{count ? 'text-' + color : 'text-muted'}}"/>
+            <span class="o_ems_qd_number" t-esc="count"/>
+            <span class="o_ems_qd_muted" t-out="label"/>
+        </button>
+    </t>
+</templates>

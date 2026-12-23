@@ -17,8 +17,8 @@
 
         <!-- Only for whoever manages them (MANAGER_GROUPS): the staff open the records they answer
              for from their action or their task, and their own from Meetings > My proposals. -->
-        <menuitem name="Records" sequence="10" id="menu_quality_issues"
-                  parent="menu_quality" action="action_quality_issue"
+        <menuitem name="All records" sequence="2" id="menu_quality_issues"
+                  parent="menu_quality_records" action="action_quality_issue"
                   groups="ems.group_quality,ems.group_director,ems.group_academic_admin"/>
     </data>
 </odoo>

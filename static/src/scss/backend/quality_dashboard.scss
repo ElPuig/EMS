@@ -1,0 +1,266 @@
+// Quality > Records > Dashboard (issue #889). The colours are Bootstrap's, the same as the labels of the
+// records list, set in the template; here, only the layout.
+
+.o_ems_quality_dashboard {
+    background: $gray-100;
+
+    .o_ems_qd_wrap {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+    }
+
+    button {
+        color: inherit;
+    }
+
+    .o_ems_qd_head,
+    .o_ems_qd_filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 20px;
+    }
+
+    .o_ems_qd_head {
+        justify-content: space-between;
+        margin-bottom: 16px;
+
+        h1 {
+            font-size: 1.6rem;
+            margin: 0;
+        }
+
+        .form-select {
+            width: auto;
+            max-width: 260px;
+        }
+    }
+
+    .o_ems_qd_tile,
+    .o_ems_qd_card,
+    .o_ems_qd_panel,
+    .o_ems_qd_empty {
+        background: $o-view-background-color;
+        border: 1px solid $border-color;
+        border-radius: 10px;
+    }
+
+    .o_ems_qd_number {
+        font-size: 2.1rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .o_ems_qd_muted {
+        color: $text-muted;
+    }
+
+    .o_ems_qd_empty {
+        padding: 48px 16px;
+        text-align: center;
+    }
+
+    .o_ems_qd_tiles,
+    .o_ems_qd_types {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 16px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        }
+    }
+
+    .o_ems_qd_tile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        text-align: left;
+
+        .fa {
+            font-size: 1.5rem;
+            width: 28px;
+            text-align: center;
+        }
+    }
+
+    .o_ems_qd_tile:not(:disabled):hover,
+    .o_ems_qd_row:not(:disabled):hover,
+    .o_ems_qd_card_head:not(:disabled):hover {
+        background: $gray-100;
+    }
+
+    .o_ems_qd_card {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 8px;
+        // The type's colour (its border-* class), only on top.
+        border-width: 5px 1px 1px;
+
+        &:not(:hover) {
+            border-right-color: $border-color !important;
+            border-bottom-color: $border-color !important;
+            border-left-color: $border-color !important;
+        }
+
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px;
+            margin-top: auto;
+            padding: 8px 8px 0;
+        }
+    }
+
+    .o_ems_qd_card_head,
+    .o_ems_qd_row,
+    .o_ems_qd_link {
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        text-align: left;
+    }
+
+    .o_ems_qd_card_head {
+        padding: 2px 8px;
+
+        .o_ems_qd_card_title {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .o_ems_qd_number {
+            margin-right: 6px;
+        }
+    }
+
+    .o_ems_qd_bar {
+        display: flex;
+        gap: 2px;
+        height: 12px;
+        margin: 10px 8px 6px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: $gray-200;
+
+        span {
+            flex-basis: 0;
+        }
+
+        &:has(span) {
+            background: none;
+        }
+    }
+
+    .o_ems_qd_row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 8px;
+
+        &:disabled {
+            opacity: 0.5;
+        }
+    }
+
+    // Bootstrap's grey is nearly the page's: too faint for a bar.
+    .o_ems_qd_dot,
+    .o_ems_qd_bar span {
+        &.bg-secondary {
+            background-color: $gray-500 !important;
+        }
+    }
+
+    .o_ems_qd_dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex: none;
+    }
+
+    .o_ems_qd_row_label {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_ems_qd_row_count {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_ems_qd_link {
+        padding: 2px 0;
+
+        &:not(:disabled):hover {
+            text-decoration: underline;
+        }
+    }
+
+    .o_ems_qd_panel {
+        padding: 14px 16px;
+
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .o_ems_qd_scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        th {
+            color: $text-muted;
+            font-weight: 500;
+        }
+
+        th,
+        td {
+            padding: 5px 8px;
+            border-bottom: 1px solid $gray-200;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .badge {
+            min-width: 2.2em;
+        }
+
+        .o_ems_qd_total {
+            width: 22%;
+            min-width: 130px;
+
+            .o_ems_qd_link {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+            }
+
+            strong {
+                flex: none;
+            }
+        }
+
+        .o_ems_qd_track {
+            flex: 1 1 auto;
+        }
+
+        .o_ems_qd_total_bar {
+            display: block;
+            height: 10px;
+            border-radius: 0 4px 4px 0;
+            background: $gray-600;
+        }
+    }
+}

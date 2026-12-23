@@ -124,6 +124,30 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
         self._capture(f'/odoo/action-{self.import_action.id}', '.modal-content', 'registres-03-importacio.png',
                       login=self.COORDINATION, wait_for=".modal-content button[name='action_import']", padding=0)
 
+    def test_capture_dashboard(self):
+        """Made-up records only: every other one is archived inside the test's transaction."""
+        Issue = self.env['ems.quality.issue'].with_context(tracking_disable=True)
+        Issue.search([]).active = False
+        processes = [self.env.ref(f'__import__.quality_process_{code}') for code in ('pc2', 'pc1', 'ps2')]
+        origins = [self.env.ref(f'__import__.quality_origin_{code}') for code in ('audit', 'survey')]
+        plan = {'risk': (0, 2, 3, 1, 4), 'nc': (1, 1, 4, 2, 6), 'om': (2, 3, 6, 3, 14), 'obs': (1, 0, 1, 0, 3), 'change': (0, 1, 2, 1, 2)}
+        for kind, counts in plan.items():
+            for state, count in zip(('new', 'analysed', 'in_progress', 'review', 'closed'), counts):
+                for number in range(count):
+                    issue = Issue.create({
+                        'type': kind, 'description': f'Registre de prova {number}', 'origin_id': origins[number % 2].id,
+                        'process_id': processes[(number + len(state)) % 3].id, 'impact': 3 + number % 3 if kind == 'risk' else 4 + 2 * (number % 3),
+                        'probability': 4 if kind == 'risk' else 0, 'opportunity': 0 if kind in ('risk', 'nc') else 8})
+                    if state != 'new':
+                        self.env['ems.quality.action'].create({
+                            'issue_id': issue.id, 'type': 'improvement', 'name': 'Acció de prova',
+                            'deadline_date': date(2026, 10, 1) if state == 'in_progress' and not number else False})
+                    if state not in ('new', 'analysed'):
+                        self.env['ems.quality.followup'].create({'issue_id': issue.id, 'state': state, 'date': date(2026, 11, 2), 'description': 'Feta'})
+        self.env['ems.quality.process'].browse([process.id for process in processes]).owner_role_id = self.env['ems.role'].search([('name', '=', 'Càrrec de prova')])
+        self._capture('/odoo/action-ems.action_quality_dashboard', '.o_ems_qd_wrap', 'registres-04-panell.png',
+                      login=self.COORDINATION, wait_for='.o_ems_qd_panel', padding=0, viewport_width=1500)
+
     def test_capture_proposal(self):
         self._capture(f'/odoo/action-ems.action_quality_issue_proposal/{self.proposal.id}', '.o_form_sheet',
                       'propostes-01-formulari.png', login=self.TEACHER, wait_for='.o_field_widget[name=links]',

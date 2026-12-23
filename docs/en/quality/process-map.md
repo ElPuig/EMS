@@ -14,8 +14,7 @@ management). Only quality coordination and management can change it.
 
 ## Viewing the map
 
-1. Click **Quality**: the process map is the first screen it opens. The document is shown inside the
-   screen.
+1. Open **Quality → Documentation → Process map**. The document is shown inside the screen.
 2. To work on it in Google Docs, click **Open document**: it opens in a new tab.
 
 The map is edited in Google Docs. EMS shows the document itself, so every change is seen straight away.

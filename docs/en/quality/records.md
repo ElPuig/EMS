@@ -13,9 +13,30 @@ them.
 
 ---
 
-## How the screen opens
+## Dashboard
 
-With the **My processes** and **Open** facets applied, and the records grouped by **type** and, within each type,
+The first screen that opens on clicking **Quality** (also **Quality → Records → Dashboard**). It shows how the records
+stand at a glance:
+
+- **At the top**, the open records, those still to be analysed, those in review, those with a high rating and the
+  overdue ones.
+- **One card per type** (risk, nonconformity, improvement opportunity, observation and change plan), with its open
+  records by state, the closed ones and the high-rated ones still open.
+- **Open records by process**, with how many there are of each type.
+
+Click any figure to open the list on those records. On going back, the dashboard keeps its filters.
+
+The three filters at the top right apply to the whole dashboard:
+
+- **My processes**: on when it opens, it shows only the processes your post answers for. Turn it off to see them all.
+- **Origin**: where the records were detected.
+- **Rating**: high, medium, low or not rated.
+
+![Dashboard of the quality records](../../assets/quality/registres-04-panell.png)
+
+## The list of records
+
+**Quality → Records → All records** opens with the **My processes** and **Open** facets applied, and the records grouped by **type** and, within each type,
 by **process**, with how many records each has. Click a process to see its records:
 
 - **My processes**: the records of the processes your post answers for. Quality coordination also gets those with
@@ -31,6 +52,7 @@ each process is set in the [process form](document-registry.md). Other useful fa
   [My proposals](../teachers/quality-proposals.md)).
 - **Overdue**: the open records with an action past its deadline. In the list they carry the red *Overdue* label.
   Only dates count: a deadline written in words has none.
+- By state (**To analyse**, **Analysed**, **In progress**, **In review**, **Closed**) and by rating.
 - **Current course**, and grouping by type, process, state, rating or course.
 
 ![List of records grouped by type and process](../../assets/quality/registres-01-llistat.png)
@@ -109,7 +131,7 @@ In the **Documents and links** block:
 To bring records from elsewhere into EMS (for instance, the registries kept up to now in spreadsheets), with
 their actions and their evolution:
 
-1. In **Quality → Records**, click **Import records**.
+1. In **Quality → Records → All records**, click **Import records**.
 2. **Download the template** and fill it in. It has a sheet with instructions, one for the records, one for
    their actions and one for their evolution, linked by the record's reference. The type, process, origin,
    action type, responsible post and state are chosen from drop-down lists, which carry what EMS has at that

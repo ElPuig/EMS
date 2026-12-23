@@ -85,10 +85,11 @@ class TestQualityIssueRules(TransactionCase):
         self.assertFalse(self.action.is_centre)
 
     def test_only_whoever_manages_the_records_has_their_menu(self):
-        menu = self.env.ref('ems.menu_quality_issues')
+        menus = self.env.ref('ems.menu_quality_issues') + self.env.ref('ems.menu_quality_dashboard')
         for user, sees in ((self.teacher, False), (self.chief, False), (self.secretary, False), (self.committee, True),
                            (self.coordination, True), (self.director, True), (self.administrator, True)):
-            self.assertEqual(menu.id in self.env['ir.ui.menu'].with_user(user)._visible_menu_ids(), sees, user.name)
+            visible = self.env['ir.ui.menu'].with_user(user)._visible_menu_ids()
+            self.assertEqual([menu.id in visible for menu in menus], [sees, sees], user.name)
 
     def test_my_processes_are_those_of_the_posts_the_user_holds(self):
         """The Records screen opens on them. A record with no process yet falls to quality coordination."""

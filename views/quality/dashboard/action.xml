@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- The state of the quality records at a glance, and what clicking Quality opens. A client action:
+         static/src/js/backend/quality_dashboard.js paints what ems.quality.issue.get_dashboard counts. -->
+    <record id="action_quality_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">ems.quality_dashboard</field>
+        <field name="path">quality-dashboard</field>
+    </record>
+
+    <menuitem name="Dashboard" sequence="1" id="menu_quality_dashboard"
+              parent="menu_quality_records" action="action_quality_dashboard"
+              groups="ems.group_quality,ems.group_director,ems.group_academic_admin"/>
+</odoo>

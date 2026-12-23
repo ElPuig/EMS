@@ -6263,6 +6263,7 @@ msgstr "Importar alumnos desde Esfera"
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__started
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__state__in_progress
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "In progress"
 msgstr "En proceso"
 
@@ -11066,6 +11067,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_grant_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__total
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Total"
 msgstr "Total"
 
@@ -23323,6 +23325,7 @@ msgid "Number of procedures"
 msgstr "Número de procedimientos"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__deadline_state
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__deadline_state__late
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__deadline_state
@@ -23333,6 +23336,7 @@ msgstr "Número de procedimientos"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__record_overdue
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Overdue"
 msgstr "Fuera de plazo"
 
@@ -23376,6 +23380,7 @@ msgid "Procedures"
 msgstr "Procedimientos"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__process_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_procedure__process_id
@@ -23384,6 +23389,7 @@ msgstr "Procedimientos"
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__process_id
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Process"
 msgstr "Proceso"
 
@@ -29145,6 +29151,7 @@ msgid "Check-in registered by"
 msgstr "Entrada registrada por"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__origin
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
@@ -29152,6 +29159,7 @@ msgstr "Entrada registrada por"
 #: model:ir.model.fields,field_description:ems.field_ems_db_backup__origin
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__origin_id
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Origin"
 msgstr "Origen"
 
@@ -37899,6 +37907,7 @@ msgid "Question of the call"
 msgstr "Pregunta de la convocatoria"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__rating
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment_answer__rating
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_self_assessment_wizard_line__rating
@@ -37906,6 +37915,7 @@ msgstr "Pregunta de la convocatoria"
 #: code:addons/ems/models/erasmus/call.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Rating"
 msgstr "Valoración"
 
@@ -69880,7 +69890,7 @@ msgstr "Referencia del registro"
 #. odoo-python
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.actions.act_window,name:ems.action_quality_issue
-#: model:ir.ui.menu,name:ems.menu_quality_issues
+#: model:ir.ui.menu,name:ems.menu_quality_records
 msgid "Records"
 msgstr "Registros"
 
@@ -70018,7 +70028,9 @@ msgstr ""
 "también lo será, y quien salga dejará de serlo."
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "To analyse"
 msgstr "Por analizar"
 
@@ -70099,8 +70111,10 @@ msgid "Process owner"
 msgstr "Responsable del proceso"
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__is_my_process
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "My processes"
 msgstr "Mis procesos"
 
@@ -70137,3 +70151,118 @@ msgstr "Búsqueda no admitida en \"Fuera de plazo\"."
 #: model:ir.model.fields,help:ems.field_ems_quality_deadline__deadline_state
 msgid "Overdue while it is open and its deadline, or that of any of its actions, has passed."
 msgstr "Fuera de plazo mientras está abierto y ha pasado su fecha límite, o la de alguna de sus acciones."
+
+#. module: ems
+#. odoo-javascript
+#: model:ir.ui.menu,name:ems.menu_quality_dashboard
+#: model:ir.actions.client,name:ems.action_quality_dashboard
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "Dashboard"
+msgstr "Panel de control"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_quality_issues
+msgid "All records"
+msgstr "Todos los registros"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Analysed"
+msgstr "Analizados"
+
+#. module: ems
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "In review"
+msgstr "En revisión"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Closed"
+msgstr "Cerrados"
+
+#. module: ems
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "High rating"
+msgstr "Valoración alta"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Medium rating"
+msgstr "Valoración media"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Low rating"
+msgstr "Valoración baja"
+
+#. module: ems
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "Not rated"
+msgstr "Sin valorar"
+
+#. module: ems
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "No process"
+msgstr "Sin proceso"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "All origins"
+msgstr "Todos los orígenes"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "All ratings"
+msgstr "Todas las valoraciones"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "Open records"
+msgstr "Registros abiertos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "records open"
+msgstr "registros abiertos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "records closed"
+msgstr "registros cerrados"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "with high rating"
+msgstr "con valoración alta"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "Open records by process"
+msgstr "Registros abiertos por proceso"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "No record matches these filters."
+msgstr "Ningún registro coincide con estos filtros."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
+msgid "See every process"
+msgstr "Ver todos los procesos"

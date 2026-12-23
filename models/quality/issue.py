@@ -4,7 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
 
-from .common import MANAGER_GROUPS, QUALITY_STATES
+from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES
 
 
 # The registries' own prefixes: improvements, observations and change plans share one registry
@@ -133,6 +133,60 @@ class EmsQualityIssue(models.Model):
             raise UserError(_("Unsupported search on \"My processes\"."))
         domain = self._ems_my_process_domain()
         return domain if (operator == '=') == bool(value) else ['!', *expression.normalize_domain(domain)]
+
+    @api.model
+    def get_dashboard(self, my_processes=True, origin_id=False, rating=False):
+        """What Quality > Records > Dashboard paints: how many records there are of each type in each
+        state, and how many open ones each process has, among those the user may read. `rating` is a
+        band, or 'none' for those not rated yet."""
+        domain = []
+        if my_processes:
+            domain.append(('is_my_process', '=', True))
+        if origin_id:
+            domain.append(('origin_id', '=', origin_id))
+        if rating:
+            domain.append(('rating', '=', False if rating == 'none' else rating))
+        open_domain = [*domain, ('state', '!=', QUALITY_STATE_CLOSED)]
+
+        states = self._fields['state']._description_selection(self.env)
+        types = {
+            key: {'key': key, 'label': label, 'open': 0, 'closed': 0, 'high': 0,
+                  'states': {state: 0 for state, _label in states if state != QUALITY_STATE_CLOSED}}
+            for key, label in self._fields['type']._description_selection(self.env)
+        }
+        for kind, state, band, count in self._read_group(domain, ['type', 'state', 'rating'], ['__count']):
+            card = types[kind]
+            if state == QUALITY_STATE_CLOSED:
+                card['closed'] += count
+                continue
+            card['open'] += count
+            card['states'][state] += count
+            if band == 'high':
+                card['high'] += count
+
+        processes = {}
+        for process, kind, count in self._read_group(open_domain, ['process_id', 'type'], ['__count']):
+            row = processes.setdefault(process.id, {'id': process.id, 'name': process.display_name or '', 'open': 0, 'types': {}})
+            row['open'] += count
+            row['types'][kind] = count
+
+        cards = list(types.values())
+        return {
+            'types': cards,
+            'states': [{'key': key, 'label': label} for key, label in states if key != QUALITY_STATE_CLOSED],
+            'totals': {
+                'open': sum(card['open'] for card in cards),
+                'new': sum(card['states']['new'] for card in cards),
+                'review': sum(card['states']['review'] for card in cards),
+                'high': sum(card['high'] for card in cards),
+                'late': self.search_count([*domain, ('deadline_state', '=', 'late')]),
+            },
+            'processes': sorted(processes.values(), key=lambda row: -row['open']),
+            # The origins in use, whatever the filters: choosing one must not empty the list of the rest.
+            'origins': [{'id': origin.id, 'name': origin.display_name}
+                        for origin, in self._read_group([('origin_id', '!=', False)], ['origin_id'])],
+            'ratings': [{'key': key, 'label': label} for key, label in self._fields['rating']._description_selection(self.env)],
+        }
 
     @api.depends('type')
     def _compute_proposal_type(self):

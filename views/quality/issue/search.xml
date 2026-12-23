@@ -12,6 +12,7 @@
                     <field name="origin_id"/>
                     <!-- What the screen opens on: the processes whose owner is a post the user holds. -->
                     <filter name="my_processes" string="My processes" domain="[('is_my_process', '=', True)]"/>
+                    <filter name="no_process" string="No process" domain="[('process_id', '=', False)]"/>
                     <separator/>
                     <!-- One facet per registry, in one group: together they read "this type or that one". -->
                     <filter name="risk" string="Risks" domain="[('type', '=', 'risk')]"/>
@@ -22,6 +23,15 @@
                     <separator/>
                     <filter name="open" string="Open" domain="[('state', '!=', 'closed')]"/>
                     <filter name="to_analyse" string="To analyse" domain="[('state', '=', 'new')]"/>
+                    <filter name="analysed" string="Analysed" domain="[('state', '=', 'analysed')]"/>
+                    <filter name="in_progress" string="In progress" domain="[('state', '=', 'in_progress')]"/>
+                    <filter name="review" string="In review" domain="[('state', '=', 'review')]"/>
+                    <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                    <separator/>
+                    <filter name="rating_high" string="High rating" domain="[('rating', '=', 'high')]"/>
+                    <filter name="rating_medium" string="Medium rating" domain="[('rating', '=', 'medium')]"/>
+                    <filter name="rating_low" string="Low rating" domain="[('rating', '=', 'low')]"/>
+                    <filter name="rating_none" string="Not rated" domain="[('rating', '=', False)]"/>
                     <separator/>
                     <filter name="late" string="Overdue" domain="[('deadline_state', '=', 'late')]"/>
                     <separator/>

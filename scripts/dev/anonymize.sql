@@ -243,7 +243,10 @@ UPDATE mail_message SET body = '<p>(anonymised)</p>', subject = NULL, email_from
 DELETE FROM ir_attachment WHERE store_fname IS NOT NULL OR db_datas IS NOT NULL;
 
 -- Credentials: logins keep working with one known development password; nothing talks to the
--- outside world with production's secrets.
+-- outside world with production's secrets. The outgoing mail servers are the exception, kept as they
+-- are (with the Gmail client they may sign in with): a development machine only ever delivers to the
+-- developer's own inbox and the allowed addresses (models/settings/mail_guard.py), and real deliveries
+-- have to be tried out.
 SELECT pg_temp.anon('res_users', 'password', quote_literal(:'dev_password_hash'), 'true');
 SELECT pg_temp.anon('res_users', 'oauth_access_token', 'NULL');
 SELECT pg_temp.anon('res_users', 'signature', 'NULL');
@@ -265,18 +268,12 @@ SELECT pg_temp.anon('res_company', 'backup_drive_folder_url', 'NULL');
 SELECT pg_temp.anon('res_company', 'minute_drive_folder_url', 'NULL');
 SELECT pg_temp.anon('res_company', 'google_ws_enabled', 'false');
 SELECT pg_temp.anon('res_company', 'google_ws_dry_run', 'true');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_pass', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_user', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'google_gmail_access_token', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'google_gmail_refresh_token', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_ssl_private_key', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'active', 'false');
 SELECT pg_temp.anon('fetchmail_server', 'password', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'user', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'google_gmail_access_token', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'google_gmail_refresh_token', 'NULL');
 DELETE FROM ir_config_parameter
- WHERE key IN ('google_gmail_client_secret', 'google_gmail_client_id', 'iap_vies.client_token',
+ WHERE key IN ('iap_vies.client_token',
                'mail.web_push_vapid_private_key', 'mail.web_push_vapid_public_key', 'auth_signup.reset_password')
     OR key LIKE 'ems.google%' OR key ~* '(password|api_key|credential)';
 

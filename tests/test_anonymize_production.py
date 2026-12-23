@@ -43,6 +43,8 @@ class TestAnonymizeProduction(TransactionCase):
         cls.env.cr.execute("UPDATE hr_employee SET identification_id = '99887766X', private_phone = '611000111' WHERE id = %s",
                            (cls.employee.id,))
         cls.teacher = create_role_user(cls, 'teacher', 'real.teacher@elpuig.example')
+        cls.mail_server = cls.env['ir.mail_server'].create(
+            {'name': 'Kept', 'smtp_host': 'smtp.example.com', 'smtp_user': 'relay-user', 'smtp_pass': 'relay-pass'})
         cls.partner.message_post(body=f"Call with the family of {REAL_NAME}")
         cls.env['ir.attachment'].create({'name': 'dni.pdf', 'res_model': 'res.partner', 'res_id': cls.partner.id,
                                          'raw': b'scan of the identity card'})
@@ -93,6 +95,11 @@ class TestAnonymizeProduction(TransactionCase):
         self.assertEqual(self.env.cr.fetchone()[0], 0)
         self.env.cr.execute("SELECT count(*) FROM ems_ex_officio_withdrawal_contact_wizard")
         self.assertEqual(self.env.cr.fetchone()[0], 0)
+
+    def test_outgoing_mail_servers_are_kept(self):
+        """So a delivery to the developer's own inbox can still be tried out (the dev mail guard stops the rest)."""
+        self.assertEqual(self._row('ir_mail_server', self.mail_server.id, 'smtp_user', 'smtp_pass', 'active'),
+                         ('relay-user', 'relay-pass', True))
 
     def test_logins(self):
         """Every user gets the development password and anonymous login, except the administrators."""

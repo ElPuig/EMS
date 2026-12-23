@@ -80,6 +80,6 @@ flowchart TD
 - It anonymises once per restored backup (`ems.anonymised` system parameter): a second run would take the made up values for the original ones.
 - `scripts/dev/leak_scan.py` collects the original values first and then searches the whole database for them. It reports table, column and kind, never the value. `--allow-leaks` goes on anyway.
 - `--keep-real-data` skips the anonymisation, only to investigate an incident that needs the real data.
-- Messages, attachments, the credentials of the integrations and of the mail servers are removed. Logins are kept only for administrators; every password becomes `EMS_DEV_PASSWORD` (default `ems-dev`).
+- Messages, attachments and the credentials of the integrations and of the incoming mail server are removed. The outgoing mail servers are kept, so a real delivery can be tried out: the development mail guard only lets it reach the developer and the allowed addresses. Logins are kept only for administrators; every password becomes `EMS_DEV_PASSWORD` (default `ems-dev`).
 
 Tests: `TestAnonymizeProduction`. Measured with a production dump of 34 MB: restore 52 s, anonymisation and scan 2 min 28 s.

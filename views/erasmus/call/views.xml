@@ -79,6 +79,7 @@
                             <!-- The issue-#682 review: the notice of the open call, by email. -->
                             <button name="action_announce" type="object" string="Notify who can apply"
                                     invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Emails the call to every person who can apply to it."/>
                             <!-- Issue #1045: also once the call has gone on and its card is about another step. -->
                             <button name="action_prepare_committee_minute" type="object" string="Prepare the committee's minute"
@@ -87,9 +88,11 @@
                                     help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
                             <button name="action_close" type="object" string="Close applications"
                                     invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     confirm="Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"/>
                             <button name="action_back_to_draft" type="object" string="Back to draft"
-                                    invisible="state != 'published'"/>
+                                    invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"/>
                             <!-- Issue #1045: what applicants read, corrected with a reason once it is published. -->
                             <button name="action_replace_rules" type="object" string="Replace the rules"
                                     invisible="state == 'draft'"
@@ -127,6 +130,7 @@
                                     help="Gives the admitted applicants consecutive interview slots, with their evaluators, and sends them the calls."/>
                             <button name="action_offer_place" type="object" string="Offer a free place"
                                     invisible="not has_final_resolution"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Offers a place left free by a renunciation to the next reserve of the modality."/>
                             <button name="action_export_participants" type="object" string="Export to spreadsheet"
                                     invisible="not has_final_resolution" groups="ems.group_erasmus,ems.group_academic_admin"

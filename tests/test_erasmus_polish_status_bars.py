@@ -54,9 +54,11 @@ class TestErasmusStatusBars(ErasmusMobilityCase):
 
     def test_status_bars_show_the_phases(self):
         """2.8, 4.11, 5.5, 5.7: the bars, and the two checkboxes gone. The team's mobility form
-        shows the path's blocks instead of the bar (issue #1002), and so does the call's (#1065)."""
-        for xmlid in ('view_erasmus_mobility_staff_form',):
-            self.assertTrue(view_arch(self.env, xmlid).xpath("//header/field[@name='phase'][@widget='statusbar']"), xmlid)
+        shows the path's blocks instead of the bar (issue #1002), and so do the call's and the
+        teacher's own mobility (#1065)."""
+        staff = view_arch(self.env, 'view_erasmus_mobility_staff_form')
+        self.assertFalse(staff.xpath("//field[@widget='statusbar']"))
+        self.assertTrue(staff.xpath("//field[@name='staff_rail_html']"))
         # Issue #1065: the call's form shows its six phases in the path's bar, and no second bar.
         call = view_arch(self.env, 'view_erasmus_call_form')
         self.assertFalse(call.xpath("//field[@widget='statusbar']"))

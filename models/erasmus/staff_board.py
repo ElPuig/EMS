@@ -150,3 +150,24 @@ class EmsErasmusApplication(models.Model):
         if not self._ems_identity_document():
             missing.append(_("Your DNI or NIE (or passport), in My Profile"))
         return missing
+
+
+class EmsErasmusMobility(models.Model):
+    _inherit = 'ems.erasmus.mobility'
+
+    staff_rail_html = fields.Html(string="My mobility's path", compute='_compute_staff_rail_html', sanitize=False)
+
+    @api.depends_context('lang')
+    @api.depends('phase')
+    def _compute_staff_rail_html(self):
+        """The phases of the mobility as the application's bar; a cancelled one has none."""
+        phases = [phase for phase in self._fields['phase']._description_selection(self.env) if phase[0] != 'cancelled']
+        keys = [key for key, _label in phases]
+        for mobility in self:
+            if mobility.phase not in keys:
+                mobility.staff_rail_html = False
+                continue
+            here = len(keys) if mobility.phase == 'done' else keys.index(mobility.phase)
+            mobility.staff_rail_html = self._ems_rail_html([
+                (key, label, 'past' if position < here else 'now' if position == here else 'next')
+                for position, (key, label) in enumerate(phases)])

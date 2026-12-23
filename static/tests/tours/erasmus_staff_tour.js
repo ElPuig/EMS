@@ -232,6 +232,15 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_ems_actions_toggle)):has(.o_ems_rail_now[data-block='choosing']) .o_ems_staff_line button[name='action_staff_renounce']",
+            content: "Issue #1065: the path on top, no Actions menu, and the place can be renounced",
+        },
+        {
+            trigger: ".o_form_view .o_ems_fold_documents > summary",
+            content: "Unfold the documents",
+            run: "click",
+        },
+        {
             // Issue #810: only what the teacher hands in, in words; no empty columns of the team.
             trigger: ".o_form_view .o_field_widget[name='staff_record_summary']:contains('You have handed in 0 of')",
             content: "The record says what the teacher has handed in",
@@ -240,7 +249,11 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] table:has(td[name='todo_state']):not(:has(th[data-name='review_comment'])):not(:has(th[data-name='prepared_attachment_ids']))",
             content: "No empty team columns",
         },
-        ...clickAction("action_staff_propose", "Send the activity proposal"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_staff_propose'].o_ems_path_primary:only-child",
+            content: "Send the activity proposal, the one thing to do now",
+            run: "click",
+        },
         {
             trigger: ".modal .o_field_widget[name='proposal_activity'] select:has(option:checked:contains('E.g.'))",
             content: "The activity has an example too (issue #810), greyed like the others",
@@ -290,7 +303,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='proposal_host']:contains('Tour Course Provider')",
+            trigger: "body:not(:has(.modal)) .o_form_view:not(:has(button[name='action_staff_propose'])) .o_ems_fold_activity > summary:contains('Tour Course Provider')",
             content: "The proposal waits for the Direction",
             run() {
                 window.location.href = "/odoo/action-ems.action_erasmus_my_applications";
@@ -354,12 +367,12 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_grant", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .o_notebook a[name='grant']",
-            content: "The grant tab",
+            trigger: ".o_form_view .o_ems_fold_grant > summary:contains('1,000.00')",
+            content: "The grant, folded, with what the teacher receives",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='grant_net']:contains('1,000.00')",
+            trigger: ".o_form_view .o_inner_group .o_field_widget[name='grant_net']:contains('1,000.00')",
             content: "What the teacher is due",
         },
         {

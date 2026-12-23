@@ -422,24 +422,12 @@
             <field name="model">ems.erasmus.mobility</field>
             <field name="priority">90</field>
             <field name="arch" type="xml">
-                <form string="My mobility" create="false" edit="false" delete="false">
-                    <header>
-                        <div name="ems_actions" string="Actions">
-                            <button name="action_staff_propose" type="object" string="Send the activity proposal" class="btn-primary"
-                                    invisible="not staff_can_propose"/>
-                            <button name="action_staff_commitment" type="object" string="Sign the commitment letter" class="btn-primary"
-                                    invisible="not commitment_pending"/>
-                            <button name="action_staff_self_assessment" type="object" string="Weekly self-assessment"
-                                    invisible="not staff_self_assessment_open"/>
-                            <button name="action_staff_eu_survey" type="object" string="I have answered the EU Survey"
-                                    invisible="not staff_eu_survey_open" confirm="Have you answered the EU Survey?"/>
-                            <button name="action_staff_renounce" type="object" string="Renounce the place"
-                                    invisible="not staff_can_renounce"/>
-                        </div>
-                        <field name="state" invisible="1"/>
-                        <field name="phase" widget="statusbar" statusbar_visible="choosing,preparing,stay,return,done"/>
-                    </header>
+                <!-- Issue #1065: as the application, the path, what comes now with its button and the rest folded. -->
+                <form string="My mobility" create="false" edit="false" delete="false"
+                      class="o_ems_erasmus_path o_ems_staff_follow_form">
                     <sheet>
+                        <field name="state" invisible="1"/>
+                        <field name="phase" invisible="1"/>
                         <field name="staff_can_propose" invisible="1"/>
                         <field name="record_has_team_files" invisible="1"/>
                         <field name="record_has_comments" invisible="1"/>
@@ -447,142 +435,157 @@
                         <field name="staff_self_assessment_open" invisible="1"/>
                         <field name="staff_eu_survey_open" invisible="1"/>
                         <field name="staff_can_renounce" invisible="1"/>
-                        <field name="staff_next_level" invisible="1"/>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1>My mobility</h1>
+                                <field name="call_id" readonly="1" options="{'no_open': True}" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
+                        </div>
+                        <field name="staff_rail_html" readonly="1" nolabel="1"/>
                         <!-- Issue #787 (P11, P14): what to do now, as on the application. -->
-                        <div class="alert alert-warning o_ems_erasmus_staff_next" role="alert"
-                             invisible="not staff_next_step or staff_next_level != 'warning'">
-                            <field name="staff_next_step" class="fw-bold"/>
-                            <span invisible="not staff_next_deadline"> Before <field name="staff_next_deadline" class="oe_inline"/>.</span>
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status">
+                            <div class="o_ems_call_now_words">
+                                <field name="staff_next_step" class="o_ems_path_now_title" nolabel="1"/>
+                                <div class="o_ems_path_now_text" invisible="not staff_next_deadline">Before <field name="staff_next_deadline" class="oe_inline"/></div>
+                            </div>
+                            <div class="o_ems_path_now_buttons">
+                                <button name="action_staff_commitment" type="object" string="Sign the commitment letter" class="o_ems_path_primary"
+                                        invisible="not commitment_pending"/>
+                                <button name="action_staff_self_assessment" type="object" string="Weekly self-assessment" class="o_ems_path_primary"
+                                        invisible="not staff_self_assessment_open"/>
+                                <button name="action_staff_eu_survey" type="object" string="I have answered the EU Survey" class="o_ems_path_primary"
+                                        invisible="not staff_eu_survey_open" confirm="Have you answered the EU Survey?"/>
+                                <button name="action_staff_propose" type="object" string="Send the activity proposal" class="o_ems_path_primary"
+                                        invisible="not staff_can_propose or state != 'choosing'"/>
+                                <!-- Once validated it can still be changed until it starts, and the Direction validates it again. -->
+                                <button name="action_staff_propose" type="object" string="Change the activity" class="o_ems_staff_secondary"
+                                        invisible="not staff_can_propose or state == 'choosing'"/>
+                            </div>
                         </div>
-                        <div class="alert alert-info o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level != 'info'">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="alert alert-success o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level != 'success'">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="alert alert-secondary o_ems_erasmus_staff_next" role="status"
-                             invisible="not staff_next_step or staff_next_level not in ('secondary', 'danger')">
-                            <field name="staff_next_step"/>
-                        </div>
-                        <div class="oe_title">
-                            <h1><field name="call_id" readonly="1" options="{'no_open': True}"/></h1>
-                        </div>
-                        <group>
-                            <!-- Issue #784 (P11): only what is filled in, not a page of empty fields before proposing. -->
-                            <group string="The activity">
-                                <field name="proposal_activity" invisible="not proposal_activity"/>
-                                <field name="proposal_host" invisible="not proposal_host"/>
-                                <field name="proposal_contact" invisible="not proposal_contact"/>
-                                <field name="proposal_country_id" options="{'no_open': True}" invisible="not proposal_country_id"/>
-                                <field name="proposal_city" invisible="not proposal_city"/>
-                                <field name="proposal_date_start" invisible="not proposal_date_start"/>
-                                <field name="proposal_date_end" invisible="not proposal_date_end"/>
-                                <field name="proposal_notes" invisible="not proposal_notes"/>
-                                <field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"
-                                       invisible="not proposal_attachment_ids"/>
+                        <details class="o_ems_path_fold o_ems_fold_documents">
+                            <summary><div class="o_ems_fold_title">Your documents</div>
+                                <div class="o_ems_fold_summary"><field name="staff_record_summary" nolabel="1"/></div></summary>
+                            <!-- Issue #810: only what the teacher hands in, in words. -->
+                            <span class="o_ems_fold_open d-none" invisible="phase not in ('preparing', 'stay', 'return')"/>
+                            <group invisible="not stay_over">
+                                <field name="stay_over" invisible="1"/>
+                                <field name="eu_survey_state" widget="badge" decoration-success="eu_survey_state == 'validated'"
+                                       decoration-info="eu_survey_state == 'done'"/>
+                                <field name="eu_survey_deadline"/>
                             </group>
-                            <group string="Validation by the Direction" invisible="not proposal_state">
-                                <field name="proposal_state" widget="badge" decoration-success="proposal_state == 'validated'"
-                                       decoration-warning="proposal_state == 'pending'" decoration-danger="proposal_state == 'rejected'"/>
-                                <field name="proposal_date" options="{'show_time': False}"/>
-                                <field name="decision_date" options="{'show_time': False}" invisible="not decision_date"/>
-                                <field name="decision_note" invisible="not decision_note"/>
-                                <field name="leave_declaration"/>
+                            <field name="document_ids">
+                                <list class="o_ems_list_text_buttons" create="false" delete="false" decoration-muted="file_state == 'not_applicable'">
+                                    <field name="name"/>
+                                    <field name="description" optional="hide"/>
+                                    <field name="deadline"/>
+                                    <!-- Issue #810: the team's columns only once there is something in them. -->
+                                    <field name="confidential" column_invisible="1"/>
+                                    <field name="prepared_attachment_ids" widget="ems_attachments" readonly="1" string="From the Erasmus team"
+                                           column_invisible="not parent.record_has_team_files"/>
+                                    <field name="attachment_ids" widget="ems_attachments" readonly="1" string="Handed in"/>
+                                    <field name="file_state" column_invisible="1"/>
+                                    <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
+                                           decoration-danger="todo_state in ('missing', 'needs_change')"
+                                           decoration-info="todo_state == 'to_review'"/>
+                                    <field name="review_comment" column_invisible="not parent.record_has_comments"/>
+                                    <field name="staff_can_upload" column_invisible="1"/>
+                                    <field name="staff_sign_url" column_invisible="1"/>
+                                    <button name="action_staff_upload" type="object" string="Hand in" icon="fa-upload"
+                                            invisible="not staff_can_upload"/>
+                                    <button name="action_staff_sign" type="object" string="Sign it here" icon="fa-pencil-square-o"
+                                            invisible="not staff_sign_url"/>
+                                </list>
+                            </field>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_activity">
+                            <summary><div class="o_ems_fold_title">The activity</div>
+                                <div class="o_ems_fold_summary"><field name="proposal_host" nolabel="1" invisible="not proposal_host"/><span invisible="proposal_host">Not sent yet</span></div></summary>
+                            <group>
+                                <!-- Issue #784 (P11): only what is filled in, not a page of empty fields before proposing. -->
+                                <group string="The activity">
+                                    <field name="proposal_activity" invisible="not proposal_activity"/>
+                                    <field name="proposal_host" invisible="not proposal_host"/>
+                                    <field name="proposal_contact" invisible="not proposal_contact"/>
+                                    <field name="proposal_country_id" options="{'no_open': True}" invisible="not proposal_country_id"/>
+                                    <field name="proposal_city" invisible="not proposal_city"/>
+                                    <field name="proposal_date_start" invisible="not proposal_date_start"/>
+                                    <field name="proposal_date_end" invisible="not proposal_date_end"/>
+                                    <field name="proposal_notes" invisible="not proposal_notes"/>
+                                    <field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"
+                                           invisible="not proposal_attachment_ids"/>
+                                </group>
+                                <group string="Validation by the Direction" invisible="not proposal_state">
+                                    <field name="proposal_state" widget="badge" decoration-success="proposal_state == 'validated'"
+                                           decoration-info="proposal_state == 'pending'" decoration-danger="proposal_state == 'rejected'"/>
+                                    <field name="proposal_date" options="{'show_time': False}"/>
+                                    <field name="decision_date" options="{'show_time': False}" invisible="not decision_date"/>
+                                    <field name="decision_note" invisible="not decision_note"/>
+                                    <field name="leave_declaration"/>
+                                </group>
                             </group>
-                        </group>
-                        <notebook>
-                            <page string="Record" name="documents">
-                                <group>
-                                    <group>
-                                        <!-- Issue #810: only what the teacher hands in, in words. -->
-                                        <field name="staff_record_summary" class="fw-bold"/>
-                                    </group>
-                                    <group>
-                                        <field name="stay_over" invisible="1"/>
-                                        <field name="eu_survey_state" widget="badge" decoration-success="eu_survey_state == 'validated'"
-                                               decoration-info="eu_survey_state == 'done'" invisible="not stay_over"/>
-                                        <field name="eu_survey_deadline" invisible="not stay_over"/>
-                                    </group>
+                        </details>
+                        <!-- Issue #787 (8.8): the steps of the mobility, the teacher ticks theirs. -->
+                        <details class="o_ems_path_fold o_ems_fold_steps" invisible="not task_ids">
+                            <summary><div class="o_ems_fold_title">Steps</div>
+                                <div class="o_ems_fold_summary">Tick yours as you do them</div></summary>
+                            <field name="task_ids">
+                                <list class="o_ems_list_text_buttons" create="false" delete="false">
+                                    <field name="stage"/>
+                                    <field name="name"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="is_required" optional="hide"/>
+                                    <field name="done"/>
+                                    <field name="staff_can_tick" column_invisible="1"/>
+                                    <field name="staff_can_untick" column_invisible="1"/>
+                                    <button name="action_staff_done" type="object" string="Done" icon="fa-check"
+                                            invisible="not staff_can_tick"/>
+                                    <button name="action_staff_undo" type="object" string="Undo" icon="fa-undo"
+                                            invisible="not staff_can_untick"/>
+                                </list>
+                            </field>
+                        </details>
+                        <!-- Issue #810: the teacher's grant, read only; the invoices and the centre's own
+                             figures stay with the Erasmus team and the Secretary. -->
+                        <details class="o_ems_path_fold o_ems_fold_grant" invisible="not grant_amount">
+                            <summary><div class="o_ems_fold_title">Grant</div>
+                                <div class="o_ems_fold_summary">You receive <field name="grant_net" nolabel="1"/></div></summary>
+                            <!-- Issue #790 (11.9): the same blocks and names as the team's form and the portal. -->
+                            <group>
+                                <group string="Grant">
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="grant_amount"/>
+                                    <field name="provision_amount"
+                                           help="Travel, accommodation, course fees... that the centre pays for you out of the grant."/>
+                                    <field name="grant_net" string="You receive" class="fw-bold"/>
                                 </group>
-                                <field name="document_ids">
-                                    <list class="o_ems_list_text_buttons" create="false" delete="false" decoration-muted="file_state == 'not_applicable'">
-                                        <field name="name"/>
-                                        <field name="description" optional="hide"/>
-                                        <field name="deadline"/>
-                                        <!-- Issue #810: the team's columns only once there is something in them. -->
-                                        <field name="confidential" column_invisible="1"/>
-                                        <field name="prepared_attachment_ids" widget="ems_attachments" readonly="1" string="From the Erasmus team"
-                                               column_invisible="not parent.record_has_team_files"/>
-                                        <field name="attachment_ids" widget="ems_attachments" readonly="1" string="Handed in"/>
-                                        <field name="file_state" column_invisible="1"/>
-                                        <field name="todo_state" widget="badge" decoration-success="todo_state == 'complete'"
-                                               decoration-danger="todo_state in ('missing', 'needs_change')"
-                                               decoration-warning="todo_state == 'to_review'"/>
-                                        <field name="review_comment" column_invisible="not parent.record_has_comments"/>
-                                        <field name="staff_can_upload" column_invisible="1"/>
-                                        <field name="staff_sign_url" column_invisible="1"/>
-                                        <button name="action_staff_upload" type="object" string="Hand in" icon="fa-upload"
-                                                invisible="not staff_can_upload"/>
-                                        <button name="action_staff_sign" type="object" string="Sign it here" icon="fa-pencil-square-o"
-                                                invisible="not staff_sign_url"/>
-                                    </list>
-                                </field>
-                            </page>
-                            <!-- Issue #787 (8.8): the steps of the mobility, the teacher ticks theirs. -->
-                            <page string="Steps" name="steps" invisible="not task_ids">
-                                <field name="task_ids">
-                                    <list class="o_ems_list_text_buttons" create="false" delete="false">
-                                        <field name="stage"/>
-                                        <field name="name"/>
-                                        <field name="description" optional="show"/>
-                                        <field name="is_required" optional="hide"/>
-                                        <field name="done"/>
-                                        <field name="staff_can_tick" column_invisible="1"/>
-                                        <field name="staff_can_untick" column_invisible="1"/>
-                                        <button name="action_staff_done" type="object" string="Done" icon="fa-check"
-                                                invisible="not staff_can_tick"/>
-                                        <button name="action_staff_undo" type="object" string="Undo" icon="fa-undo"
-                                                invisible="not staff_can_untick"/>
-                                    </list>
-                                </field>
-                            </page>
-                            <!-- Issue #810: the teacher's grant, read only; the invoices and the centre's own
-                                 figures stay with the Erasmus team and the Secretary. -->
-                            <page string="Grant" name="grant" invisible="not grant_amount">
-                                <!-- Issue #790 (11.9): the same blocks and names as the team's form and the portal. -->
-                                <group>
-                                    <group string="Grant">
-                                        <field name="currency_id" invisible="1"/>
-                                        <field name="grant_amount"/>
-                                        <field name="provision_amount"
-                                               help="Travel, accommodation, course fees... that the centre pays for you out of the grant."/>
-                                        <field name="grant_net" string="You receive" class="fw-bold"/>
-                                    </group>
-                                    <group string="Payments to you">
-                                        <field name="grant_paid"/>
-                                        <field name="grant_to_receive"/>
-                                    </group>
+                                <group string="Payments to you">
+                                    <field name="grant_paid"/>
+                                    <field name="grant_to_receive"/>
                                 </group>
-                            </page>
-                            <page string="Commitment letter" name="commitment" invisible="not commitment_signed_date">
-                                <group>
-                                    <field name="commitment_signed_date" options="{'show_time': False}"/>
-                                </group>
-                                <field name="commitment_signed_text"/>
-                            </page>
-                            <page string="Self-assessment" name="self_assessment" invisible="not self_assessment_ids">
-                                <field name="self_assessment_ids">
-                                    <list create="false" delete="false">
-                                        <field name="week"/>
-                                        <field name="date_from"/>
-                                        <field name="date_to"/>
-                                        <field name="rating"/>
-                                    </list>
-                                </field>
-                            </page>
-                        </notebook>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_commitment" invisible="not commitment_signed_date">
+                            <summary><div class="o_ems_fold_title">Commitment letter</div>
+                                <div class="o_ems_fold_summary">Signed on <field name="commitment_signed_date" options="{'show_time': False}" nolabel="1"/></div></summary>
+                            <field name="commitment_signed_text"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_self_assessment" invisible="not self_assessment_ids">
+                            <summary><div class="o_ems_fold_title">Self-assessment</div>
+                                <div class="o_ems_fold_summary">Your answers, week by week</div></summary>
+                            <field name="self_assessment_ids">
+                                <list create="false" delete="false">
+                                    <field name="week"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="rating"/>
+                                </list>
+                            </field>
+                        </details>
+                        <div class="o_ems_staff_line" invisible="not staff_can_renounce">
+                            <span class="o_ems_fold_title">If you cannot go</span>
+                            <button name="action_staff_renounce" type="object" string="Renounce the place" class="o_ems_staff_link"/>
+                        </div>
                     </sheet>
                 </form>
             </field>

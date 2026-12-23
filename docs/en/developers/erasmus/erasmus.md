@@ -782,7 +782,8 @@ and a date range never breaks in two lines (`_ems_date_range`).
   sets it for this field. Calls are grouped by course instead (above). Each model says when it is finished: a call, once its path has no step left (its phase
   alone is not enough: a free place, a project to assign or the destination choice may be left); a mobility, done
   or cancelled; a project, closed or archived.
-- **Projects** also show the support left and the money in the account, the same fields as the list and the form.
+- **Projects** have a screen of their own, with their money: see
+  [The projects' screen](economy.md#the-projects-screen-issue-1065).
 - **Cost.** No query per card (`test_no_query_per_card`). Measured: 7 calls 50 ms, 12 mobilities 110 ms, 15 groups
   180 ms, 5 projects 45 ms, cold.
 
@@ -1118,6 +1119,12 @@ A teacher applies once a year, so each screen shows one thing to do, in view, an
   *Your documents* unfolds by itself when something has to be handed in. *Your result* says the
   position and the points of the teacher's own published line, never how many applicants there are.
   Every computed field here is empty for anybody but the applicant (`staff_own`).
+- **My mobility** (`view_erasmus_mobility_staff_form`): the phases as a path (`staff_rail_html`; none once
+  cancelled), what comes now (`staff_next_step`, `staff_next_deadline`) with its button, and folded, each with a
+  line that says what it holds: *Your documents* (unfolded while preparing, away and back), *The activity*
+  (unfolded while the Direction validates it), *Steps*, *Grant*, *Commitment letter* and *Self-assessment*.
+  Renouncing is the last line. Fields, conditions and questions are the ones it had; only the look changed.
+  No *Actions* dropdown, as in the follow-up.
 
 ### Workflow fields and evidence (audit 2026-10-25)
 
@@ -2474,7 +2481,7 @@ flowchart LR
   complete): neither what the team uploads or prepares to sign nor the application's lines (the old
   `record_progress` "1 / 6" counted the identity document handed in with the application, which the
   teacher's list never shows). *From the Erasmus team* and *Comment for the applicant* are
-  `column_invisible` until `record_has_team_files`/`record_has_comments`. A read-only *Grant* tab
+  `column_invisible` until `record_has_team_files`/`record_has_comments`. A read-only *Grant* section
   shows `grant_net` (*Your grant*), `grant_paid` (paid payments) and `grant_to_receive`
   (`grant_net - grant_paid`, never below 0); these and `provision_amount`/`grant_net` are
   `compute_sudo`, since a teacher has no access to payments, provisions or invoices.

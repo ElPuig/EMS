@@ -67,6 +67,22 @@ class TestDocsScreenshotsErasmusTeacher(DocsScreenshotMixin, HttpCase, ErasmusSt
         application.offer_ids.action_accept()
         self._shot_follow(application, '3c-seguiment-acceptada.png')
 
+    def test_capture_mobility(self):
+        """"My mobility", the proposal to send, waiting for the Direction and once validated."""
+        mobility = self._accepted_staff()
+        self.staff_users = [mobility.partner_id.user_ids]
+        path = f'action_erasmus_my_mobilities/{mobility.id}'
+        self._shot(path, 'follow', '4c-meva-mobilitat-proposta.png')
+        self._send_proposal(mobility, proposal_host='Escola Profissional Exemplo')
+        self._shot(path, 'follow', '4c-meva-mobilitat-direccio.png',
+                   run="document.querySelector('details.o_ems_fold_activity').open = true;")
+        mobility.with_user(self.director_user).action_validate_proposal()
+        mobility.write({'project_id': self.staff_vet_project.id, 'grant_amount': 1200})
+        self._shot(path, 'follow', '4c-meva-mobilitat.png', max_height=1300)
+        self._shot(path, 'follow', '4c-meva-mobilitat-beca.png', max_height=1500,
+                   run="document.querySelectorAll('details.o_ems_path_fold').forEach((fold) => (fold.open = "
+                       "fold.matches('.o_ems_fold_grant, .o_ems_fold_steps')));")
+
     def _application(self, **answers):
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
             self.staff_call, self.staff_users[0].partner_id)

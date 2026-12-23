@@ -9,11 +9,11 @@ registry.category("web_tour.tours").add("ems_erasmus_warnings_teacher_steps", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .o_ems_erasmus_staff_next",
+            trigger: ".o_form_view .o_ems_path_now .o_field_widget[name='staff_next_step']",
             content: "What to do now, on top of the mobility",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='steps']",
+            trigger: ".o_form_view .o_ems_fold_steps > summary",
             content: "Open the steps",
             run: "click",
         },

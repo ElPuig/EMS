@@ -8,6 +8,8 @@ When the Erasmus team asks you to evaluate a candidate's interview, you score it
 
 **Who:** any member of the staff assigned as evaluator by the Erasmus team.
 
+Students see on their portal the four topics of the interview (**Motivation**, **Organisation**, **The unexpected** and **In English**), never the questions.
+
 ---
 
 ## 1. Find your interviews

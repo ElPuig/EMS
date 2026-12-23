@@ -4,7 +4,7 @@
 
 # Mobilitats de grup
 
-Les mobilitats de grup (KA121-VET) són estades d'un grup d'alumnes d'un o més grups del centre, amb dos docents acompanyants, un dels quals és el **docent responsable**. L'alumnat s'hi inscriu des del portal amb un sol clic, l'EMS fa la classificació en tancar la inscripció, el docent responsable prepara la proposta i la coordinació Erasmus l'aprova.
+Les mobilitats de grup (KA121-VET) són estades d'un grup d'alumnes d'un o més grups del centre, amb dos docents acompanyants, un dels quals és el **docent responsable**. L'alumnat s'hi inscriu des del portal (responent si té una situació de menys oportunitats), l'EMS fa la classificació en tancar la inscripció, el docent responsable prepara la proposta i la coordinació Erasmus l'aprova.
 
 **Rol necessari:** *Coordinador/a Erasmus* o *Tècnic/a de mobilitat Erasmus*. Només la coordinació aprova la selecció, les excepcions i les substitucions.
 

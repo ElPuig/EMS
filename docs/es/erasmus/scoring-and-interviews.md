@@ -73,6 +73,8 @@ Una entrevista solo se puede enviar a partir de su hora de inicio (ni las person
 
 Cada persona evaluadora puntúa en una sola pantalla: los botones 0, 1, 3 y 5 de cada uno de los 7 criterios de la rúbrica (anexo 4) y, al lado, la pregunta fija y los descriptores del criterio que puntúa (una pregunta por criterio general, tres para la conversación en inglés). Cada puntuación se guarda al momento, y **Enviar la puntuación** abre una revisión antes de enviarla. La puntuación de la entrevista es la media de las dos. Si por una causa justificada solo ha podido valorarla una persona, escríbelo en **Motivo de una sola valoración**.
 
+El alumnado ve en su portal los cuatro temas de la entrevista (**Motivación**, **Organización**, **Imprevistos** y **En inglés**), nunca las preguntas.
+
 En la lista de la línea **Entrevista**, las partes general y de inglés de una persona evaluadora salen vacías mientras no ha enviado su puntuación, y no cuentan para la media.
 
 En la convocatoria, el **Plazo de entrevistas** fija hasta cuándo las personas evaluadoras pueden reabrir y cambiar su valoración. Después, solo el equipo Erasmus puede reabrir una entrevista, desde el botón **Entrevistas** (línea **Solicitudes** de la convocatoria), escribiendo una **Nota de rectificación**.

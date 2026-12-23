@@ -4,7 +4,7 @@
 
 # Movilidades de grupo
 
-Las movilidades de grupo (KA121-VET) son estancias de un grupo de alumnos de uno o varios grupos del centro, con dos docentes acompañantes, uno de los cuales es el **docente responsable**. El alumnado se inscribe desde el portal con un solo clic, EMS hace la clasificación al cerrar la inscripción, el docente responsable prepara la propuesta y la coordinación Erasmus la aprueba.
+Las movilidades de grupo (KA121-VET) son estancias de un grupo de alumnos de uno o varios grupos del centro, con dos docentes acompañantes, uno de los cuales es el **docente responsable**. El alumnado se inscribe desde el portal (respondiendo si tiene una situación de menos oportunidades), EMS hace la clasificación al cerrar la inscripción, el docente responsable prepara la propuesta y la coordinación Erasmus la aprueba.
 
 **Rol necesario:** *Coordinador/a Erasmus* o *Técnico/a de movilidad Erasmus*. Solo la coordinación aprueba la selección, las excepciones y las sustituciones.
 

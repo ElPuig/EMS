@@ -73,6 +73,8 @@ An interview can only be submitted from its start time on (neither the evaluator
 
 Each evaluator scores on one screen: the 0, 1, 3 and 5 buttons of each of the rubric's 7 criteria (annex 4) and, beside them, the fixed question and the descriptors of the criterion being scored (one question per general criterion, three for the English conversation). Every score is saved at once, and **Submit the score** opens a review before sending it. The interview score is the mean of the two. If for a justified reason only one person could assess it, write it in **Reason for a single assessment**.
 
+Students see on their portal the four topics of the interview (**Motivation**, **Organisation**, **The unexpected** and **In English**), never the questions.
+
 In the **Interview** line's list, an evaluator's general and English parts show empty until they submit their score, and do not count for the mean.
 
 On the call, the **Interview deadline** sets until when the evaluators can reopen and change their own evaluation. After it, only the Erasmus team can reopen an interview, from the **Interviews** button (the call's **Applications** line) of the call, writing a **Rectification note**.

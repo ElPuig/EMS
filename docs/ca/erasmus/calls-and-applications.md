@@ -54,7 +54,7 @@ Pestanya **Documents**: una línia per a cada document que demana la convocatòr
 - *Obligatori*: la sol·licitud no es pot enviar sense aquest document.
 - *Opcional*.
 - *Obligatori per a menors d'edat*: només es demana a l'alumnat menor de 18 anys (per exemple, l'autorització familiar).
-- *Obligatori si es declaren menys oportunitats*: el portal el mostra just a sota de la casella de menys oportunitats, només quan l'alumne la marca, i llavors és obligatori.
+- *Obligatori si es declaren menys oportunitats*: el portal el mostra just a sota de la pregunta de menys oportunitats, només quan l'alumne respon **Sí**, i llavors és obligatori.
 - *Obligatori si es declara un nivell d'idioma*: el portal el mostra just a sota del nivell de llengua que tria l'alumne, només quan en tria un que no sigui *Cap*, i llavors és obligatori. El nivell compta per al criteri C quan marqueu el certificat *Vàlid*. Una convocatòria d'alumnat nova ja porta així els certificats de llengües.
 
 **Es lliura com a**: *Fitxers* (qualsevol), *Només PDF* (el currículum: es rebutgen els altres fitxers) o *Un enllaç* (el vídeo de presentació: l'alumne enganxa l'enllaç de Google Drive en lloc de pujar-lo). Les **Instruccions** i l'**Enllaç de les instruccions** (per exemple, l'editor d'Europass) es mostren a l'alumne amb el document. Una convocatòria d'alumnat nova ja porta el currículum (PDF), el vídeo (enllaç), els certificats de llengües i l'acreditació de menys oportunitats, amb les instruccions. Per sol·licitar no es demana autorització familiar: el justificant de la sol·licitud d'un menor també arriba a la família, i la família accepta la carta de compromís quan s'accepta la plaça, i amb això n'autoritza la participació.
@@ -69,7 +69,7 @@ Els documents per defecte, la llista de comprovació i les preguntes ja surten e
 
 > **Compte:** quan editis un d'aquests textos, revisa també les altres llengües amb el botó de llengua del camp (per exemple, **CA**). Si no, qui llegeix en castellà o en anglès continuarà veient el text antic.
 
-Pestanya **Informació per als sol·licitants**: el text que es mostra al portal a sobre del formulari. Fes clic dins del text i apareix la barra de l'editor. Per enganxar-hi una fitxa informativa preparada en un altre lloc (per exemple, amb els colors i els requadres del portal), fes servir el botó **`</>`** (vista de codi) del final de la barra (1), enganxa-hi el codi HTML i torna a prémer el botó per tornar a l'editor: la fitxa conserva el disseny. Si l'enganxes directament a l'editor, el perd.
+Pestanya **Informació per als sol·licitants**: el text que es mostra al portal dins de **Sobre la convocatòria**, al final del formulari. Fes clic dins del text i apareix la barra de l'editor. Per enganxar-hi una fitxa informativa preparada en un altre lloc (per exemple, amb els colors i els requadres del portal), fes servir el botó **`</>`** (vista de codi) del final de la barra (1), enganxa-hi el codi HTML i torna a prémer el botó per tornar a l'editor: la fitxa conserva el disseny. Si l'enganxes directament a l'editor, el perd.
 
 ![El botó de vista de codi a l'editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 

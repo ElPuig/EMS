@@ -153,6 +153,137 @@ registry.category("web_tour.tours").add("ems_erasmus_interview_saving", {
     },
 });
 
+const BACK = { trigger: ".o_breadcrumb .o_back_button a, .o_breadcrumb li.o_back_button a", content: "Leave", run: "click" };
+const CLOCK = `${INTERVIEW} .o_ems_interview_clock`;
+
+// Issue #1065: the 15 minutes only inform. The page's clock is moved forward instead of waiting.
+registry.category("web_tour.tours").add("ems_erasmus_interview_timer", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_my_interviews",
+    steps: () => {
+        const now = performance.now.bind(performance);
+        let ahead = 0;
+        let paused;
+        const forward = (minutes) => () => {
+            ahead += minutes * 60000;
+        };
+        return [
+            openStudent("Erasmus Test Student"),
+            {
+                trigger: `${CLOCK}:contains('15:00')`,
+                content: "Fifteen minutes, stopped",
+                run() {
+                    performance.now = () => now() + ahead;
+                },
+            },
+            { trigger: `${INTERVIEW} .o_ems_timer_start`, content: "Start", run: "click" },
+            { trigger: `${INTERVIEW}:has(.o_ems_timer_pause) .o_ems_interview_clock:contains('14:5')`, run: forward(5) },
+            {
+                trigger: `${CLOCK}:contains('09:5')`,
+                content: "Ten minutes left: no notice yet",
+                run() {
+                    if (document.querySelector(".o_ems_timer_notice").textContent.trim()) {
+                        throw new Error("The timer warns with ten minutes left");
+                    }
+                },
+            },
+            { trigger: `${INTERVIEW} .o_ems_timer_pause`, content: "Pause", run: "click" },
+            {
+                trigger: `${INTERVIEW}:has(.o_ems_timer_start) .o_ems_interview_clock`,
+                content: "Paused, the time that goes by does not count",
+                async run() {
+                    paused = this.anchor.textContent;
+                    ahead += 60000;
+                    await new Promise((resolve) => setTimeout(resolve, 1200));
+                    if (this.anchor.textContent !== paused) {
+                        throw new Error(`The paused timer went from ${paused} to ${this.anchor.textContent}`);
+                    }
+                },
+            },
+            { trigger: `${INTERVIEW} .o_ems_timer_start`, content: "Go on", run: "click" },
+            { trigger: `${CLOCK}:contains('09:')`, content: "From where it was", run: forward(8) },
+            { trigger: `${INTERVIEW} .o_ems_timer_notice:contains('Two minutes or less left')`, run: forward(3) },
+            { trigger: `${INTERVIEW} .o_ems_timer_notice:contains('Time is up')` },
+            { trigger: `${CLOCK}:contains('00:00')`, content: "It stops at zero" },
+            tap("motivation", 3),
+            { ...SAVED, content: "With no time left it can still be scored" },
+            {
+                trigger: `${INTERVIEW} .o_ems_interview_submit`,
+                content: "And nothing was submitted",
+                run() {
+                    delete performance.now;
+                },
+            },
+            BACK,
+            { trigger: ".o_ems_erasmus_scores .o_ems_scores_line" },
+        ];
+    },
+});
+
+// Issue #1065: leaving with a score that could not be saved asks first; left anyway, EMS goes on trying.
+registry.category("web_tour.tours").add("ems_erasmus_interview_leaving", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_my_interviews",
+    steps: () => {
+        const original = ORM.prototype.write;
+        return [
+            openStudent("Erasmus Test Student"),
+            {
+                trigger: score("motivation", 3),
+                content: "Cut the connection and score",
+                run() {
+                    ORM.prototype.write = () => Promise.reject(new ConnectionLostError("/web/dataset/call_kw"));
+                    this.anchor.click();
+                },
+            },
+            { trigger: `${INTERVIEW} .o_ems_save_offline` },
+            BACK,
+            { trigger: ".modal .modal-title:contains('A score is not saved yet')", content: "It warns" },
+            { trigger: ".modal .modal-footer .btn-secondary", content: "Stay", run: "click" },
+            { trigger: "body:not(:has(.modal))" },
+            chosen("motivation", 3),
+            BACK,
+            { trigger: ".modal .modal-footer .btn-primary:contains('Leave')", content: "Leave anyway", run: "click" },
+            {
+                trigger: ".o_ems_erasmus_scores .o_ems_scores_line",
+                content: "Out, and the connection is back",
+                run() {
+                    ORM.prototype.write = original;
+                },
+            },
+            openStudent("Erasmus Test Student"),
+            SAVED,
+            chosen("motivation", 3),
+        ];
+    },
+});
+
+// Issue #1065: a submitted interview is read only until its evaluator reopens it, changes a score and
+// submits it again.
+registry.category("web_tour.tours").add("ems_erasmus_interview_reopen", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_my_interviews",
+    steps: () => [
+        openStudent("Erasmus Test Student"),
+        {
+            trigger: `${INTERVIEW}:not(:has(.o_ems_interview_submit)):not(:has(.o_ems_score:enabled)) .o_ems_interview_state.o_ems_turn_done`,
+            content: "Submitted: nothing can be tapped nor submitted",
+        },
+        ...clickAction("action_reopen", "Reopen it"),
+        {
+            trigger: `${INTERVIEW}:has(.o_ems_interview_submit) .o_ems_interview_state.o_ems_turn_waiting`,
+            content: "It can be scored again, with the scores it had",
+        },
+        chosen("motivation", 3),
+        tap("motivation", 5),
+        SAVED,
+        { trigger: `${INTERVIEW} .o_ems_interview_submit`, run: "click" },
+        { trigger: ".modal .o_ems_review_total:contains('23')" },
+        { trigger: ".modal .o_ems_review_submit:enabled", content: "Submit again", run: "click" },
+        { trigger: ".o_ems_erasmus_scores .o_ems_scores_all_done", content: "Nothing left: back on the list" },
+    ],
+});
+
 // The Erasmus team records the manual criteria on the Scoring tab, then opens the interviews.
 registry.category("web_tour.tours").add("ems_erasmus_scoring", {
     test: true,

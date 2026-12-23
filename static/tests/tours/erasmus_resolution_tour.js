@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
+import { openFold, APPLICATIONS, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #685 - Erasmus+ resolutions, place offers and claims. Every tour runs against records
@@ -60,6 +60,39 @@ registry.category("web_tour.tours").add("ems_erasmus_resolution_publish", {
             trigger: ".o_form_view:not(:has(button[name='action_publish'])) .o_ems_rail li[data-block='provisional'][data-state='past']",
             content: "The resolution is published",
         },
+    ],
+});
+
+// Issue #1065: the ranking's button, to the end: the provisional resolution is prepared, never published.
+registry.category("web_tour.tours").add("ems_erasmus_resolution_from_ranking", {
+    test: true,
+    steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
+        { trigger: ".o_form_view button[name='action_view_ranking']", content: "Open the ranking", run: "click" },
+        {
+            trigger: ".o_ems_erasmus_ranking .o_ems_app_admit",
+            content: "Prepare the provisional resolution, pressed twice in a row",
+            run() {
+                this.anchor.click();
+                this.anchor.click();
+            },
+        },
+        {
+            trigger: ".o_form_view .o_ems_rail li[data-block='provisional'][data-state='now'][aria-current]",
+            content: "The provisional resolution opens",
+        },
+        {
+            trigger: ".o_form_view .o_ems_path_now:has(button[name='action_publish']):not(:has(button[name='action_prepare']))",
+            content: "Its list is ready, and publishing it still has to be decided",
+        },
+        openFold("o_ems_fold_selected", "The selected"),
+        { trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] .o_data_row", content: "The list has its people" },
+        {
+            trigger: ".o_breadcrumb .o_back_button a, .o_breadcrumb li.o_back_button a",
+            content: "Back to the ranking",
+            run: "click",
+        },
+        { trigger: ".o_ems_erasmus_ranking .o_ems_app_line", content: "The ranking again" },
     ],
 });
 

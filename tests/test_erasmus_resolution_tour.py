@@ -21,6 +21,17 @@ class TestErasmusResolutionTour(HttpCase, ErasmusResolutionCase):
                         login='test_erasmus_team')
         self.assertEqual(resolution.state, 'published')
 
+    def test_prepare_from_the_ranking_tour(self):
+        """Issue #1065: one draft list, however many times the button is pressed, and nothing published."""
+        self._scored_call()
+        self._publish('admission')
+        self.call.claims_deadline = fields.Datetime.now() + timedelta(days=7)
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_resolution_from_ranking',
+                        login='test_erasmus_team')
+        provisional = self.call.resolution_ids.filtered(lambda resolution: resolution.kind == 'provisional')
+        self.assertEqual((len(provisional), provisional.state), (1, 'draft'))
+        self.assertEqual(len(provisional.line_ids), 2)
+
     def test_rectification_tour(self):
         self._scored_call()
         self._publish_up_to_definitive()

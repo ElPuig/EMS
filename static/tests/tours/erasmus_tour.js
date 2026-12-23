@@ -8,6 +8,14 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // tests/test_erasmus_tour.py and uses structural selectors (field names, CSS classes), so the
 // logged-in user's language does not matter.
 
+// Attaches a PDF to a file field, as choosing it in the browser's dialog does.
+const attach = (input, name) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["%PDF-1.4 tour"], name, { type: "application/pdf" }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
 // A student applies from the portal: opens the call, answers, uploads the required document and
 // submits.
 registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
@@ -20,13 +28,22 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
             run: "click",
         },
         {
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_note > summary",
+            content: "Issue #1066: the optional note is folded",
+            run: "click",
+        },
+        {
             trigger: "form.o_ems_erasmus_form textarea[name='applicant_notes']",
             content: "Tell the Erasmus team anything else",
             run: "edit Summer",
         },
         {
+            trigger: "form.o_ems_erasmus_form.o_ems_ep_js .o_ems_erasmus_submit:disabled",
+            content: "Issue #1066: nothing to send yet, the required document is missing",
+        },
+        {
             // Issue #982: the certificate is only asked for once a level is chosen.
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language label:has(input[value='none']:checked)",
             content: "No certificate asked for while the level is None",
             run() {
                 const documents = document.querySelector(".o_ems_erasmus_language .o_ems_erasmus_language_documents");
@@ -36,34 +53,51 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language label:has(input[value='b2'])",
             content: "Declare a B2 certificate",
-            run: "select b2",
+            run: "click",
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language_documents .o_ems_erasmus_document input[type='file']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language_documents .o_ems_erasmus_document input[type='file']:not(:visible)",
             content: "Attach the certificate, now asked for",
             run() {
-                const transfer = new DataTransfer();
-                transfer.items.add(new File(["%PDF-1.4 tour"], "b2.pdf", { type: "application/pdf" }));
-                this.anchor.files = transfer.files;
-                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+                attach(this.anchor, "b2.pdf");
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']:not(:visible)",
             content: "Attach the required document",
             run() {
-                const transfer = new DataTransfer();
-                transfer.items.add(new File(["%PDF-1.4 tour"], "cv.pdf", { type: "application/pdf" }));
-                const input = document.querySelector(
-                    "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']");
-                input.files = transfer.files;
-                input.dispatchEvent(new Event("change", { bubbles: true }));
+                attach(this.anchor, "cv.pdf");
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form button[name='submit']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_required .o_ems_ep_chosen:contains('cv.pdf')",
+            content: "Its name is shown and it counts, without saving a draft",
+            run() {
+                if (document.querySelector(".o_ems_ep_done_count").textContent !== "1") {
+                    throw new Error("The required document chosen is not counted");
+                }
+            },
+        },
+        {
+            trigger: "body",
+            content: "No sideways scroll, on a phone either",
+            run() {
+                // The portal's wrapper clips what overflows, so the page's own width says nothing:
+                // look at where each element ends.
+                const width = document.documentElement.clientWidth;
+                const cut = [...document.querySelectorAll(".o_ems_portal_erasmus *")].filter((element) => {
+                    const box = element.getBoundingClientRect();
+                    return box.width > 1 && box.right > width + 1 && !element.closest(".o_ems_ep_art, .visually-hidden");
+                });
+                if (cut.length) {
+                    throw new Error(`${cut.length} elements run past the ${width}px window, e.g. ${cut[0].outerHTML.slice(0, 200)}`);
+                }
+            },
+        },
+        {
+            trigger: "form.o_ems_erasmus_form button[name='submit']:enabled",
             content: "Submit the application",
             run: "click",
         },

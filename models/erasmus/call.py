@@ -54,6 +54,10 @@ STAFF_LEVELS = ['ems.level_cfgb', 'ems.level_cfgm', 'ems.level_cfgs', 'ems.level
 # The reminder before a call closes is emailed from this hour on, in the centre's time.
 REMINDER_HOUR = 9
 
+# Issue #1066: what Drive's "General access" lists the centre's accounts as; the default video
+# instructions name it too. The company's own name ("INS ...") is not what Drive shows.
+DRIVE_ORGANISATION = 'Institut Puig Castellar'
+
 
 class EmsErasmusCall(models.Model):
     """Issue #683 - one Erasmus+ call: who can apply (its modalities' levels), when, and which

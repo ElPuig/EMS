@@ -1,0 +1,18 @@
+# What's new
+
+## English name of the studies:
+- A study can have its official English name (from the Europass certificate supplement), filled for the training cycles. Students see it where they are told to write their CV in English.
+
+# Changes
+
+## New look of the Erasmus+ application in the portal:
+- The Erasmus+ pages of the portal share the programme's blue, and each application shows what comes now over a drawing with an eight-step path.
+- The application form is built as cards: the required documents with their guidance and a count, the answers that can give points, and what is still missing beside the send button. Files can be chosen and sent without saving a draft first.
+
+## Drive permission for links:
+- Where a document is handed in as a Drive link, the page shows the four steps to give the centre permission to see it and how Drive's sharing row has to end up.
+
+# Fixes
+
+## Correction documents on fewer opportunities and languages:
+- A document asked again while its question is no longer editable can now be uploaded.

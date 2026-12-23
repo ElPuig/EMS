@@ -483,3 +483,4 @@ from . import test_portal_selected_student
 from . import test_erasmus_emails_lists
 from . import test_erasmus_resolution_form
 from . import test_docs_screenshots_erasmus_resolution
+from . import test_portal_erasmus_ep

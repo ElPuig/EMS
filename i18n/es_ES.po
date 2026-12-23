@@ -4303,6 +4303,7 @@ msgstr "Documentos"
 #: model:ir.model.fields.selection,name:ems.selection__ems_db_backup__state__done
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 msgid "Done"
 msgstr "Hecho"
 
@@ -20939,6 +20940,8 @@ msgstr "Cerrar la asistencia"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__state__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__phase__done
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__done
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "Closed"
 msgstr "Cerrada"
 
@@ -31741,20 +31744,10 @@ msgid "<i class=\"fa fa-folder-open me-1\"/>See my application"
 msgstr "<i class=\"fa fa-folder-open me-1\"/>Ver mi solicitud"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "<i class=\"fa fa-paper-plane me-1\"/>Submit application"
-msgstr "<i class=\"fa fa-paper-plane me-1\"/>Enviar la solicitud"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus
 msgid "<i class=\"fa fa-pencil me-1\"/>Apply"
 msgstr "<i class=\"fa fa-pencil me-1\"/>Solicitar"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "<i class=\"fa fa-save me-1\"/>Save draft"
-msgstr "<i class=\"fa fa-save me-1\"/>Guardar borrador"
 
 #. module: ems
 #. odoo-python
@@ -32232,6 +32225,7 @@ msgstr "Modalidad:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__needs_change
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_document_list
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 msgid "Needs changes"
 msgstr "Hay que corregir"
 
@@ -32454,6 +32448,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__submit_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__submit_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview__submit_date
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid "Submitted on"
 msgstr "Enviada el"
 
@@ -35290,6 +35285,7 @@ msgstr "Firmado por el participante"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_stamp__step_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__step
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
 msgid "Step"
 msgstr "Paso"
 
@@ -38862,6 +38858,8 @@ msgstr "Asistencia: quién ha faltado. Si no, de quién se trata."
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 #: code:addons/ems/static/src/xml/backend/erasmus_interview.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group
 msgid "Back"
 msgstr "Volver"
 
@@ -42079,11 +42077,6 @@ msgid "The call and my application"
 msgstr "La convocatoria y mi solicitud"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
-msgid "What to do now:"
-msgstr "Qué tienes que hacer ahora:"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 msgid "free place"
 msgstr "plaza libre"
@@ -42254,16 +42247,6 @@ msgstr ". Puedes modificarla hasta que se cierre la convocatoria: vuelve a envia
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 msgid ": if a place is left free, it is offered to the reserves in this order."
 msgstr ": si queda una plaza libre, se ofrece a las reservas en este orden."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "<i class=\"fa fa-camera me-1\"/>The use of your image in the project's dissemination follows your image rights authorisation of this course:"
-msgstr "<i class=\"fa fa-camera me-1\"/>El uso de tu imagen en la difusión del proyecto sigue tu autorización de derechos de imagen de este curso:"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "<i class=\"fa fa-check me-1\"/>Submitted on"
-msgstr "<i class=\"fa fa-check me-1\"/>Enviada el"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
@@ -42545,6 +42528,7 @@ msgstr "no autorizado"
 #: model_terms:ir.ui.view,arch_db:ems.portal_student_walkout
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
 msgid "of"
 msgstr "de"
 
@@ -43398,11 +43382,6 @@ msgid "A link: the applicant pastes it on the portal instead of uploading a file
 msgstr "Un enlace: la persona solicitante lo pega en el portal en lugar de subir un fichero."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "A student has fewer opportunities when they face obstacles to take part for socio-economic reasons (for instance a general grant of the Ministry of Education, the Minimum Living Income or the Guaranteed Citizenship Income, a large or single-parent family, social services' report), a disability of 33 % or more, health, educational needs (report of the guidance service), cultural differences (refugee or international protection), discrimination or geography. Annex 2 of the call lists the documents that prove each one."
-msgstr "Tiene menos oportunidades el alumnado que encuentra obstáculos para participar por motivos socioeconómicos (por ejemplo, una beca general del Ministerio de Educación, el ingreso mínimo vital o la renta garantizada de ciudadanía, familia numerosa o monoparental, un informe de servicios sociales), una discapacidad igual o superior al 33 %, de salud, educativos (informe del servicio de orientación), de diferencias culturales (persona refugiada o con protección internacional), de discriminación o geográficos. El anexo 2 de la convocatoria dice qué documentos acreditan cada uno."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "About one minute: why would you like to take part in Erasmus+ and what tasks would you like to do in your host company? Save it in Google Drive with your school account, click Share and, under General access, choose Institut Puig Castellar as Viewer. Copy the link and paste it here."
@@ -43435,25 +43414,10 @@ msgid "Evidence of fewer opportunities"
 msgstr "Acreditación de menos oportunidades"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "Fewer opportunities"
-msgstr "Menos oportunidades"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__upload_kind
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_document_wizard__upload_kind
 msgid "Handed in as"
 msgstr "Se entrega como"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "I can prove a situation of fewer opportunities"
-msgstr "Puedo acreditar una situación de menos oportunidades"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "If you prove it, you get 10 extra points and a top-up of the grant. The documents are confidential: only the Erasmus team sees them."
-msgstr "Si la acreditas, tienes 10 puntos más y un complemento de la beca. La documentación es confidencial: solo la ve el equipo Erasmus."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__help_url
@@ -43498,11 +43462,6 @@ msgstr "Obligatorio para la formación en empresa curricular: cuando la estancia
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__requirement__fewer_opportunities
 msgid "Required if fewer opportunities are declared"
 msgstr "Obligatorio si se declaran menos oportunidades"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
-msgid "Required if you tick the box"
-msgstr "Obligatorio si marcas la casilla"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_document__help_url
@@ -44504,6 +44463,7 @@ msgstr ""
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_staff_application_wizard__step__about
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 msgid "About you"
 msgstr "Sobre ti"
 
@@ -56114,6 +56074,7 @@ msgstr "Motivo de la reserva"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__now
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__now
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__now
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "Now"
 msgstr "Ahora"
 
@@ -61895,34 +61856,14 @@ msgstr ""
 "            "
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "B1 2.5 points, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, attach the certificate: it only counts once the Erasmus team validates it."
-msgstr "B1 2,5 puntos, B2 5, C1 7,5, C2 10 (criterio C de la convocatoria). Si eliges un nivel, adjunta el certificado: solo cuenta cuando el equipo Erasmus lo valida."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__fewer_opportunities_check
 msgid "Empty: EMS works it out (yes once the declared situation's evidence is valid, no when nothing is declared)."
 msgstr "Vacío: lo calcula el EMS (sí cuando la acreditación de la situación declarada es válida, no si no se declara ninguna)."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "Level of your highest official foreign-language certificate"
-msgstr "Nivel de tu certificado oficial de lengua extranjera más alto"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-msgid "Official language certificate"
-msgstr "Certificado oficial de idiomas"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__requirement__language_declared
 msgid "Required if a language level is declared"
 msgstr "Obligatorio si se declara un nivel de idioma"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
-msgid "Required if you choose a level"
-msgstr "Obligatorio si eliges un nivel"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__is_reinforcement
@@ -64253,6 +64194,7 @@ msgstr "Tarea «%s» recuperada."
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_kanban
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "Until"
 msgstr "Hasta el"
 
@@ -64267,6 +64209,7 @@ msgstr "En espera"
 #. odoo-python
 #: code:addons/ems/models/erasmus/mobility_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "Your turn"
 msgstr "Te toca"
 
@@ -71100,6 +71043,7 @@ msgstr "Das clase unos días en un centro de otro país."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/staff_board.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
 msgid "Your application"
 msgstr "Tu solicitud"
 
@@ -72171,3 +72115,374 @@ msgstr "Sí, valídala"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form_satisfaction
 msgid "Open the survey"
 msgstr "Abre la encuesta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/portal_erasmus.py:0
+msgid "%(most)s and %(last)s"
+msgstr "%(most)s y %(last)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
+msgid "(current step)"
+msgstr "(paso actual)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
+msgid "(done)"
+msgstr "(hecho)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_hero
+msgid "(not passed)"
+msgstr "(no superado)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<small>Your cycle in English. Don't write the acronym: abroad they don't know it.</small>"
+msgstr "<small>Tu ciclo en inglés. No pongas las siglas: fuera no las conocen.</small>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<span><strong>What you study now</strong><span>The cycle's name and a short description of what you learn there</span></span>"
+msgstr "<span><strong>Qué estudias ahora</strong><span>El nombre del ciclo y una descripción corta de lo que aprendes en él</span></span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "<span>About the call</span>"
+msgstr "<span>Sobre la convocatoria</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid ""
+"<span>Anything else you want to say?</span>\n"
+"                                    <span class=\"o_ems_fold_summary\">Optional</span>"
+msgstr ""
+"<span>¿Quieres decir algo más?</span>\n"
+"                                    <span class=\"o_ems_fold_summary\">Opcional</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_yesno
+msgid "<span>No</span>"
+msgstr "<span>No</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_yesno
+msgid "<span>Yes</span>"
+msgstr "<span>Sí</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+msgid "All good"
+msgstr "Todo bien"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "All the situations that count"
+msgstr "Todas las situaciones que cuentan"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Attach the certificate: it only counts once the Erasmus team validates it."
+msgstr "Adjunta el certificado: solo cuenta cuando el equipo Erasmus lo valida."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Disability of 33 % or more"
+msgstr "Discapacidad del 33 % o más"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Do you have a situation of fewer opportunities?"
+msgstr "¿Tienes una situación de menos oportunidades?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Do you have an official language certificate?"
+msgstr "¿Tienes un certificado oficial de idiomas?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_study__name_en
+msgid "English name"
+msgstr "Nombre en inglés"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "For example:"
+msgstr "Por ejemplo:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "From what you have learnt in the cycle"
+msgstr "De lo que has aprendido en el ciclo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Full instructions"
+msgstr "Instrucciones completas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "General study grant"
+msgstr "Beca general de estudios"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "If it is valid:"
+msgstr "Si es válido:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "In PDF, brief and with a photo"
+msgstr "En PDF, breve y con foto"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "It can give you points"
+msgstr "Te puede dar puntos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Large or single-parent family"
+msgstr "Familia numerosa o monoparental"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/portal_erasmus.py:0
+msgid "Missing: %s"
+msgstr "Te falta %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Only the team sees it"
+msgstr "Solo lo ve el equipo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Open the Europass editor"
+msgstr "Abre el editor de Europass"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Paste another link"
+msgstr "Pega otro enlace"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Paste the Drive link"
+msgstr "Pega el enlace de Drive"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Required:"
+msgstr "Obligatorio:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Save draft"
+msgstr "Guardar borrador"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/portal_erasmus.py:0
+msgid "Several missing: %s"
+msgstr "Te faltan %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "Social services report"
+msgstr "Informe de servicios sociales"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Tell it in your own words"
+msgstr "Cuéntanoslo con tus palabras"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "The company where you will do your internship will read it"
+msgstr "Lo leerá la empresa donde harás las prácticas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "The internship"
+msgstr "Las prácticas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_study__name_en
+msgid "The official name of the studies in English, as in the Europass certificate supplement. Students see it where they write their CV in English."
+msgstr "El nombre oficial de los estudios en inglés, como en el suplemento al certificado Europass. El alumnado lo ve donde escribe su CV en inglés."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Upload another file"
+msgstr "Sube otro archivo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Upload the CV"
+msgstr "Sube el CV"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Upload the document"
+msgstr "Sube el documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Upload the document that proves it"
+msgstr "Sube el documento que lo acredita"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Upload the file"
+msgstr "Sube el archivo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "What you can already do"
+msgstr "Lo que ya sabes hacer"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "What you do best"
+msgstr "Lo que se te da mejor"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "What you would like to do at the company"
+msgstr "Qué te gustaría hacer en la empresa"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Which you speak and at what level"
+msgstr "Cuáles hablas y con qué nivel"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Who you are, in three lines"
+msgstr "Quién eres, en tres líneas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Why you want to go"
+msgstr "Por qué quieres ir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Your languages"
+msgstr "Tus idiomas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Your motivation"
+msgstr "Tu motivación"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Your skills"
+msgstr "Tus habilidades"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "done"
+msgstr "hechos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "more points and a top-up of the grant."
+msgstr "puntos más y un complemento de beca."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "points"
+msgstr "puntos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "the CV"
+msgstr "el CV"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "the certificate"
+msgstr "el certificado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "the document"
+msgstr "el documento"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/application.py:0
+msgid "the video"
+msgstr "el vídeo"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "A student has fewer opportunities when they face obstacles to take part for socio-economic reasons (for instance a general study grant, the Minimum Living Income or the Guaranteed Citizenship Income, a large or single-parent family, social services' report), a disability of 33 % or more, health, educational needs (report of the guidance service), cultural differences (refugee or international protection), discrimination or geography. Annex 2 of the call lists the documents that prove each one."
+msgstr "Tiene menos oportunidades el alumnado que encuentra obstáculos para participar por motivos socioeconómicos (por ejemplo, la beca general de estudios, el ingreso mínimo vital o la renta garantizada de ciudadanía, familia numerosa o monoparental, un informe de servicios sociales), una discapacidad igual o superior al 33 %, de salud, educativos (informe del servicio de orientación), de diferencias culturales (persona refugiada o con protección internacional), de discriminación o geográficos. El anexo 2 de la convocatoria dice qué documentos acreditan cada uno."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+msgid "The use of your image in the project's dissemination follows your image rights authorisation of this course:"
+msgstr "El uso de tu imagen en la difusión del proyecto sigue tu autorización de derechos de imagen de este curso:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<i aria-hidden=\"true\">▾</i>"
+msgstr "<i aria-hidden=\"true\">▾</i>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<small>General access. It has to end up like this:</small>"
+msgstr "<small>Acceso general. Tiene que quedar así:</small>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<span class=\"o_ems_ep_drive_value\"><span>Viewer</span> <i aria-hidden=\"true\">▾</i></span>"
+msgstr "<span class=\"o_ems_ep_drive_value\"><span>Lector</span> <i aria-hidden=\"true\">▾</i></span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<strong>Copy the link</strong><span>And paste it below</span>"
+msgstr "<strong>Copia el enlace</strong><span>Y pégalo aquí debajo</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<strong>General access</strong>"
+msgstr "<strong>Acceso general</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<strong>Give us permission to see it</strong>"
+msgstr "<strong>Danos permiso para verlo</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<strong>Share</strong><span>Open it in Drive and click it</span>"
+msgstr "<strong>Compartir</strong><span>Ábrelo en Drive y haz clic</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "<strong>Viewer</strong><span>Keep this role</span>"
+msgstr "<strong>Lector</strong><span>Deja este rol</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "Choose"
+msgstr "Elige"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "If you don't, we will not be able to open it."
+msgstr "Si no lo haces, no podremos abrirlo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+msgid "With your school account"
+msgstr "Con la cuenta del instituto"

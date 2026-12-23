@@ -158,28 +158,35 @@
         </div>
     </template>
 
-    <!-- The issue-#682 review: where an application is in the call's process, and what to do now. -->
+    <!-- The issue-#682 review: where an application is in the call's process, and what to do now.
+         Issue #1066: as the hero with the eight steps (portal_erasmus_ui.xml). -->
     <template id="portal_erasmus_progress" name="Erasmus+ application progress">
-        <!-- Issue #785 (A06): eight steps don't fit a phone's width; there, only the current one. -->
-        <p class="d-sm-none small mb-2 o_ems_erasmus_steps_position">
-            <span class="text-muted">Step <t t-esc="progress['position']['number']"/> of <t t-esc="progress['position']['total']"/>:</span>
-            <strong class="ms-1" t-esc="progress['position']['label']"/>
-        </p>
-        <ol class="o_ems_erasmus_steps d-none d-sm-flex">
-            <li t-foreach="progress['steps']" t-as="step" t-attf-class="o_ems_erasmus_step o_ems_erasmus_step_#{step[1]}"
-                t-att-aria-current="'step' if step[1] == 'current' else None" t-esc="step[0]"/>
-        </ol>
         <t t-set="next_step" t-value="progress['next']"/>
-        <div t-attf-class="alert alert-#{next_step['level']} py-2 mb-3 o_ems_erasmus_next o_ems_erasmus_next_#{next_step['level']} #{'o_ems_erasmus_' + next_step['key'] if next_step['key'] else ''}">
-            <i t-attf-class="fa #{'fa-hand-o-right' if next_step['level'] == 'warning' else 'fa-info-circle'} me-1"/>
-            <strong t-if="next_step['level'] == 'warning'">What to do now:</strong>
-            <t t-esc="next_step['text']"/>
-            <span t-if="next_step['deadline']" class="text-nowrap">
-                <i class="fa fa-calendar ms-1 me-1"/>
-                <strong t-if="next_step['is_date']" t-out="next_step['deadline']" t-options="{'widget': 'date', 'format': 'd MMMM yyyy'}"/>
-                <strong t-else="" t-out="next_step['deadline']" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>
-            </span>
-        </div>
+        <t t-set="step_status" t-value="progress['steps'][progress['position']['number'] - 1][1]"/>
+        <t t-set="drafting" t-value="progress['position']['number'] == 1 and step_status == 'current' and next_step['level'] == 'warning'"/>
+        <t t-call="ems.portal_erasmus_hero">
+            <t t-set="hero_steps" t-value="progress['steps']"/>
+            <t t-set="hero_step" t-value="progress['position']['number'] - 1"/>
+            <t t-set="hero_waiting" t-value="next_step['level'] != 'warning'"/>
+            <t t-if="step_status == 'failed'" t-set="hero_kicker">Closed</t>
+            <t t-elif="next_step['level'] == 'warning'" t-set="hero_kicker">Your turn</t>
+            <t t-elif="next_step['level'] == 'success'" t-set="hero_kicker">All good</t>
+            <t t-else="" t-set="hero_kicker">Now</t>
+            <t t-if="drafting" t-set="hero_title">Your application</t>
+            <t t-else="" t-set="hero_title" t-value="progress['position']['label']"/>
+            <div t-attf-class="o_ems_erasmus_next o_ems_erasmus_next_#{next_step['level']} #{'o_ems_erasmus_' + next_step['key'] if next_step['key'] else ''}">
+                <!-- While writing the application the page itself says what to do: there, only for screen readers. -->
+                <p t-attf-class="o_ems_ep_next_text #{'visually-hidden' if drafting else ''}" t-esc="next_step['text']"/>
+                <p t-if="next_step['deadline']" class="o_ems_ep_deadline">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'calendar'"/></t>
+                    <span>
+                        <t t-if="drafting">Until</t>
+                        <t t-if="next_step['is_date']" t-out="next_step['deadline']" t-options="{'widget': 'date', 'format': 'd MMMM yyyy'}"/>
+                        <t t-else="" t-out="next_step['deadline']" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>
+                    </span>
+                </p>
+            </div>
+        </t>
     </template>
 
     <template id="portal_erasmus_application" name="Erasmus+ application">
@@ -187,24 +194,22 @@
             <div id="erasmus_application_content" class="container mt-4 o_ems_portal_erasmus">
                 <t t-call="ems.portal_loading_overlay"/>
 
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
-                    <h3 class="mb-0" t-esc="call.name"/>
+                <!-- Issue #1066: the title, then the hero with the path; the state badge only once there is
+                     something to say (a draft is what the hero already shows). -->
+                <div class="o_ems_ep_title">
+                    <h1 t-esc="call.name"/>
+                    <!-- Staff never see the modality: places and periods are the Erasmus team's own planning. -->
+                    <span t-if="modality and call.audience == 'student'" class="o_ems_ep_muted" t-esc="modality.name"/>
                     <!-- The issue-#682 review: while admitted, the newest provisional result is what the
                          applicant is (it said "Admitted" next to a "Reserve" result). -->
                     <t t-set="provisional" t-value="application and application.state == 'admitted' and result_lines[:1].filtered(lambda line: line.kind == 'provisional')"/>
-                    <span t-if="provisional" t-attf-class="badge fs-6 text-bg-#{state_badges.get(provisional.result, 'secondary')} o_ems_erasmus_application_state">
+                    <span t-if="provisional" t-attf-class="badge text-bg-#{state_badges.get(provisional.result, 'secondary')} o_ems_erasmus_application_state">
                         <t t-esc="result_labels.get(provisional.result)"/> (provisional)
                     </span>
-                    <span t-elif="application" t-attf-class="badge fs-6 text-bg-#{state_badges.get(application.state, 'secondary')} o_ems_erasmus_application_state"
+                    <span t-elif="application and application.state != 'draft'" t-attf-class="badge text-bg-#{state_badges.get(application.state, 'secondary')} o_ems_erasmus_application_state"
                           t-esc="state_labels.get(application.state)"/>
                 </div>
-                <!-- Staff never see the modality: places and periods are the Erasmus team's own planning. -->
-                <p t-if="modality and call.audience == 'student'" class="text-muted small mb-3">Modality: <t t-esc="modality.name"/></p>
-                <div t-else="" class="mb-3"/>
                 <t t-if="progress" t-call="ems.portal_erasmus_progress"/>
-                <p t-if="call.rules_document" class="small mb-3 o_ems_erasmus_rules">
-                    <a t-attf-href="/my/erasmus/call/#{call.id}/rules" target="_blank"><i class="fa fa-file-pdf-o me-1"/>Read the call</a>
-                </p>
 
                 <div t-if="saved" class="alert alert-success mb-3 o_ems_erasmus_saved">
                     <i class="fa fa-check-circle me-1"/>
@@ -366,13 +371,19 @@
 
                 <!-- The issue-#682 review: once nothing in it can change, the call's text and the
                      application as it was sent fold away below what matters now. -->
-                <details t-att-open="'open' if editable or correctable else None" class="mb-4 o_ems_erasmus_form_details">
+                <details class="mb-4 o_ems_erasmus_form_details" t-att-open="'open' if editable or correctable else None"
+                         t-att-data-ems-editable="'1' if editable or correctable else None">
                     <summary class="h5 mb-3">The call and my application</summary>
-                    <div t-if="call.description" class="mb-3" t-out="call.description"/>
+                    <t t-set="student" t-value="call.audience == 'student'"/>
 
                     <form t-attf-action="/my/erasmus/call/#{call.id}/save" method="post" enctype="multipart/form-data"
-                          class="ems-loading-form o_ems_erasmus_form">
+                          class="ems-loading-form o_ems_erasmus_form"
+                          t-att-data-ems-missing-one="missing_formats['one']" t-att-data-ems-missing-many="missing_formats['many']"
+                          t-att-data-ems-missing-and="missing_formats['and']">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <!-- Enter in a field saves the draft, never sends the application: the first submit button. -->
+                        <button t-if="editable and application.state != 'submitted'" type="submit" class="visually-hidden"
+                                tabindex="-1" aria-hidden="true">Save draft</button>
 
                         <!-- Issue #686: the staff application form (art. 8 and annex 1 of the staff call). -->
                         <!-- Issue #686, made friendlier in the 2026-11-03 review (adriamt): four short blocks.
@@ -464,84 +475,124 @@
                             </details>
                         </fieldset>
 
-                        <!-- The 2026-11-03 review: a student hands in the documents first, each with what it must
-                             contain; then, only if they can prove fewer opportunities, the evidence; and anything
-                             else at the end. Staff: their form above, then the documents. -->
-                        <h5 class="mb-2">Documents</h5>
-                        <t t-foreach="documents.filtered(lambda document: document.requirement != 'fewer_opportunities' and (call.audience != 'student' or document.requirement != 'language_declared'))" t-as="document">
-                            <t t-if="document.requirement != 'minor' or is_minor" t-call="ems.portal_erasmus_document_card"/>
+                        <!-- The 2026-11-03 review, redesigned in issue #1066: a student sees what is required first,
+                             then what can give points, then the optional. Staff: their form above, then the
+                             documents. -->
+                        <h2 t-if="student" class="o_ems_ep_section o_ems_ep_required_title">Required: <span class="o_ems_ep_done_count" t-esc="required_done"/> of <t t-esc="required_total"/> done</h2>
+                        <h2 t-else="" class="o_ems_ep_section">Documents</h2>
+                        <t t-foreach="documents" t-as="document">
+                            <t t-if="(document.requirement == 'required' or (document.requirement == 'minor' and is_minor))
+                                     or (not student and document.requirement != 'fewer_opportunities' and document.requirement != 'minor')"
+                               t-call="ems.portal_erasmus_document_card"/>
                         </t>
 
-                        <!-- Issue #982: the level scores criterion C once the certificate, asked for only then, is valid. -->
-                        <fieldset t-if="call.audience == 'student'" t-att-disabled="None if editable else 'disabled'"
-                                  class="card shadow-sm mt-4 mb-4 o_ems_erasmus_language">
-                            <div class="card-body">
-                                <h5 class="mb-2">Official language certificate</h5>
-                                <label class="form-label" for="declared_language_level">Level of your highest official foreign-language certificate</label>
-                                <select class="form-select" name="declared_language_level" id="declared_language_level">
-                                    <t t-foreach="language_labels.items()" t-as="level">
-                                        <option t-att-value="level[0]" t-att-selected="application.declared_language_level == level[0] or None"
-                                                t-esc="level[1]"/>
-                                    </t>
-                                </select>
-                                <div class="form-text">B1 2.5 points, B2 5, C1 7.5, C2 10 (criterion C of the call). If you choose a level, attach the certificate: it only counts once the Erasmus team validates it.</div>
-                                <!-- Shown once a level is chosen (frontend/portal_custom.scss), without a reload. -->
-                                <div class="o_ems_erasmus_language_documents mt-3">
+                        <t t-if="student">
+                            <h2 class="o_ems_ep_section">It can give you points</h2>
+                            <!-- Issue #982: the level scores criterion C once the certificate, asked for only then, is valid. -->
+                            <div class="o_ems_ep_card o_ems_erasmus_language">
+                                <t t-call="ems.portal_erasmus_card_head">
+                                    <t t-set="icon" t-value="'languages'"/>
+                                    <t t-set="head_title">Do you have an official language certificate?</t>
+                                    <t t-set="head_id" t-value="'ems_ep_language_question'"/>
+                                </t>
+                                <div class="o_ems_ep_levels" role="radiogroup" aria-labelledby="ems_ep_language_question">
+                                    <label t-foreach="language_labels.items()" t-as="level" class="o_ems_ep_choice">
+                                        <input type="radio" name="declared_language_level" t-attf-id="declared_language_level_#{level[0]}"
+                                               t-att-value="level[0]" t-att-disabled="None if editable else 'disabled'"
+                                               t-att-checked="'checked' if (application.declared_language_level or 'none') == level[0] else None"/>
+                                        <span>
+                                            <strong t-esc="level[1]"/>
+                                            <small t-if="level[0] in language_points"><t t-esc="language_points[level[0]]"/> points</small>
+                                        </span>
+                                    </label>
+                                </div>
+                                <!-- Shown once a level is chosen (frontend/erasmus_portal.scss), without a reload. -->
+                                <div class="o_ems_erasmus_language_documents">
+                                    <p class="o_ems_ep_muted">Attach the certificate: it only counts once the Erasmus team validates it.</p>
                                     <t t-foreach="documents.filtered(lambda document: document.requirement == 'language_declared')" t-as="document">
-                                        <t t-call="ems.portal_erasmus_document_card"/>
+                                        <t t-call="ems.portal_erasmus_document_card"><t t-set="box" t-value="True"/></t>
                                     </t>
                                 </div>
                             </div>
-                        </fieldset>
 
-                        <fieldset t-if="call.audience == 'student'" t-att-disabled="None if editable else 'disabled'"
-                                  class="card shadow-sm mt-4 mb-4 o_ems_erasmus_fewer">
-                            <div class="card-body">
-                                <h5 class="mb-2">Fewer opportunities</h5>
-                                <p class="small mb-2">A student has fewer opportunities when they face obstacles to take part for socio-economic reasons (for instance a general grant of the Ministry of Education, the Minimum Living Income or the Guaranteed Citizenship Income, a large or single-parent family, social services' report), a disability of 33 % or more, health, educational needs (report of the guidance service), cultural differences (refugee or international protection), discrimination or geography. Annex 2 of the call lists the documents that prove each one.</p>
-                                <p class="small text-muted mb-3">If you prove it, you get 10 extra points and a top-up of the grant. The documents are confidential: only the Erasmus team sees them.</p>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" name="fewer_opportunities" id="fewer_opportunities"
-                                           t-att-checked="application.fewer_opportunities or None"/>
-                                    <label class="form-check-label" for="fewer_opportunities">I can prove a situation of fewer opportunities</label>
-                                </div>
-                                <!-- Shown once the box is ticked (frontend/portal_custom.scss), without a reload. -->
-                                <div class="o_ems_erasmus_fewer_documents mt-3">
+                            <div class="o_ems_ep_card o_ems_erasmus_fewer">
+                                <t t-call="ems.portal_erasmus_card_head">
+                                    <t t-set="icon" t-value="'heart'"/>
+                                    <t t-set="head_title">Do you have a situation of fewer opportunities?</t>
+                                    <t t-set="head_id" t-value="'ems_ep_fewer_question'"/>
+                                </t>
+                                <p class="o_ems_ep_muted mb-2">For example:</p>
+                                <ul class="o_ems_ep_chips">
+                                    <li>General study grant</li>
+                                    <li>Large or single-parent family</li>
+                                    <li>Disability of 33 % or more</li>
+                                    <li>Social services report</li>
+                                </ul>
+                                <t t-call="ems.portal_erasmus_yesno">
+                                    <t t-set="yn_name" t-value="'fewer_opportunities'"/>
+                                    <t t-set="yn_value" t-value="application.fewer_opportunities"/>
+                                    <t t-set="yn_label_id" t-value="'ems_ep_fewer_question'"/>
+                                    <t t-set="yn_disabled" t-value="not editable"/>
+                                </t>
+                                <!-- Shown once "Yes" is chosen (frontend/erasmus_portal.scss), without a reload. -->
+                                <div class="o_ems_erasmus_fewer_documents">
                                     <t t-foreach="documents.filtered(lambda document: document.requirement == 'fewer_opportunities')" t-as="document">
-                                        <t t-call="ems.portal_erasmus_document_card"/>
+                                        <t t-call="ems.portal_erasmus_document_card"><t t-set="box" t-value="True"/></t>
                                     </t>
                                 </div>
+                                <details class="o_ems_ep_more">
+                                    <summary>All the situations that count</summary>
+                                    <p>A student has fewer opportunities when they face obstacles to take part for socio-economic reasons (for instance a general study grant, the Minimum Living Income or the Guaranteed Citizenship Income, a large or single-parent family, social services' report), a disability of 33 % or more, health, educational needs (report of the guidance service), cultural differences (refugee or international protection), discrimination or geography. Annex 2 of the call lists the documents that prove each one.</p>
+                                </details>
                             </div>
-                        </fieldset>
-                        <fieldset t-if="call.audience == 'student'" t-att-disabled="None if editable else 'disabled'" class="card shadow-sm mb-4">
-                            <div class="card-body">
-                                <p class="small text-muted mb-3 o_ems_erasmus_image_rights">
-                                    <i class="fa fa-camera me-1"/>The use of your image in the project's dissemination follows your image rights authorisation of this course:
-                                    <strong><t t-if="request.env.user.partner_id.auth_image">authorised</t><t t-else="">not authorised</t></strong>.
-                                </p>
-                                <div class="mb-0">
-                                    <label class="form-label" for="applicant_notes">Anything else you want the Erasmus team to know</label>
-                                    <textarea class="form-control" name="applicant_notes" id="applicant_notes" rows="2"
-                                              t-esc="application.applicant_notes or ''"/>
-                                </div>
-                            </div>
-                        </fieldset>
+                        </t>
+
+                        <t t-set="optional_documents" t-value="documents.filtered(lambda document: document.requirement in ('optional', 'curricular', 'short_blended'))"/>
+                        <t t-if="student and optional_documents">
+                            <h2 class="o_ems_ep_section">Optional</h2>
+                            <t t-foreach="optional_documents" t-as="document" t-call="ems.portal_erasmus_document_card"/>
+                        </t>
+
+                        <t t-if="student">
+                            <details class="o_ems_ep_fold o_ems_erasmus_note" t-att-open="'open' if application.applicant_notes else None">
+                                <summary>
+                                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'message'"/></t>
+                                    <span>Anything else you want to say?</span>
+                                    <span class="o_ems_fold_summary">Optional</span>
+                                </summary>
+                                <label class="visually-hidden" for="applicant_notes">Anything else you want the Erasmus team to know</label>
+                                <textarea class="form-control mb-3" name="applicant_notes" id="applicant_notes" rows="3"
+                                          t-att-disabled="None if editable else 'disabled'" t-esc="application.applicant_notes or ''"/>
+                            </details>
+                        </t>
+                        <details t-if="call.description or call.rules_document" class="o_ems_ep_fold o_ems_ep_about">
+                            <summary>
+                                <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'document'"/></t>
+                                <span>About the call</span>
+                            </summary>
+                            <div t-if="call.description" class="mb-3" t-out="call.description"/>
+                            <p t-if="call.rules_document" class="o_ems_erasmus_rules">
+                                <a t-attf-href="/my/erasmus/call/#{call.id}/rules" target="_blank"><i class="fa fa-file-pdf-o me-1"/>Read the call</a>
+                            </p>
+                        </details>
+                        <p t-if="student" class="o_ems_ep_muted o_ems_erasmus_image_rights">
+                            The use of your image in the project's dissemination follows your image rights authorisation of this course:
+                            <strong><t t-if="request.env.user.partner_id.auth_image">authorised</t><t t-else="">not authorised</t></strong>.
+                        </p>
 
                         <!-- The issue-#682 review: the buttons say what they do at each moment. -->
                         <t t-set="sent" t-value="application and application.state == 'submitted'"/>
-                        <p t-if="sent and editable" class="small text-muted mt-3 mb-1 o_ems_erasmus_sent_on">
-                            <i class="fa fa-check me-1"/>Submitted on <t t-out="application.submit_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>. You can change it until the call closes: send it again to keep the changes.
+                        <p t-if="sent and editable" class="o_ems_ep_muted o_ems_erasmus_sent_on">
+                            Submitted on <t t-out="application.submit_date" t-options="{'widget': 'datetime', 'format': 'd MMMM yyyy, HH:mm', 'tz_name': tz}"/>. You can change it until the call closes: send it again to keep the changes.
                         </p>
-                        <div t-if="editable or correctable" class="d-flex gap-2 mt-3 mb-5">
-                            <button t-if="editable and not sent" type="submit" class="btn btn-secondary">
-                                <i class="fa fa-save me-1"/>Save draft
-                            </button>
-                            <button type="submit" name="submit" value="1" class="btn btn-primary o_ems_erasmus_submit">
-                                <i class="fa fa-paper-plane me-1"/>
+                        <div t-if="editable or correctable" class="o_ems_ep_send">
+                            <button type="submit" name="submit" value="1" class="btn btn-primary o_ems_erasmus_submit" aria-describedby="ems_ep_missing">
                                 <t t-if="not editable">Send the corrections</t>
                                 <t t-elif="sent">Send the changes</t>
                                 <t t-else="">Submit application</t>
                             </button>
+                            <button t-if="editable and not sent" type="submit" class="btn btn-secondary o_ems_erasmus_save">Save draft</button>
+                            <p id="ems_ep_missing" class="o_ems_ep_missing" role="status" t-esc="missing_text"/>
                         </div>
                     </form>
                 </details>
@@ -549,62 +600,179 @@
         </t>
     </template>
 
-    <!-- One document of the application form: its instructions, what is already handed in and the
-         field to hand it in (files, a PDF or a link, ems.erasmus.call.document.upload_kind). -->
+    <!-- One document of the application form: its guidance or instructions, what is already handed in and
+         the control to hand it in (files, a PDF or a link, ems.erasmus.call.document.upload_kind).
+         Issue #1066: a card of its own, or, with box, a tinted block inside a question's card. -->
     <template id="portal_erasmus_document_card" name="Erasmus+ application document">
         <t t-set="line" t-value="lines.get(document)"/>
+        <t t-set="item" t-value="checklist.get(document)"/>
         <t t-set="required" t-value="document.requirement == 'required' or (document.requirement == 'minor' and is_minor)"/>
         <t t-set="can_upload" t-value="editable or (line and line in correctable)"/>
-        <div t-attf-class="card mb-2 o_ems_erasmus_document #{'o_ems_erasmus_required' if required else ''}">
-            <div class="card-body py-2">
-                <div class="d-flex justify-content-between gap-2">
-                    <strong t-esc="document.name"/>
-                    <span t-if="required" class="badge text-bg-warning">Required</span>
-                    <span t-elif="document.requirement == 'fewer_opportunities'" class="badge text-bg-warning">Required if you tick the box</span>
-                    <span t-elif="document.requirement == 'language_declared'" class="badge text-bg-warning">Required if you choose a level</span>
-                    <span t-else="" class="badge text-bg-light">Optional</span>
-                </div>
-                <p t-if="document.description" class="small text-muted mb-1" style="white-space: pre-line;" t-esc="document.description"/>
-                <p t-if="document.help_url" class="small mb-1">
-                    <a t-att-href="document.help_url" target="_blank" rel="noopener"><i class="fa fa-external-link me-1"/><t t-esc="document.help_url"/></a>
-                </p>
-                <p t-if="document.template_filename" class="small mb-1">
-                    <a t-attf-href="/my/erasmus/call/#{call.id}/template/#{document.id}" class="o_ems_erasmus_template">
-                        <i class="fa fa-download me-1"/>Download the model: <t t-esc="document.template_filename"/>
-                    </a>
-                </p>
-                <!-- The 2026-11-04 usage test: each file with its date, the earlier versions of a
-                     document handed in as one file marked as such, and, while the application is a
-                     draft, a button to remove one uploaded by mistake. -->
-                <div t-if="line and line.attachment_ids" class="small mb-1 o_ems_erasmus_files">
-                    <t t-set="current" t-value="line._ems_current_files()"/>
-                    <t t-set="removable" t-value="editable and application.state == 'draft'"/>
-                    <div t-foreach="line.attachment_ids.sorted('id', reverse=True)" t-as="attachment"
-                         t-attf-class="#{'' if attachment in current else 'text-muted'}">
-                        <i class="fa fa-paperclip me-1"/>
-                        <a t-if="attachment.type == 'url'" t-att-href="attachment.url" target="_blank" rel="noopener" t-esc="attachment.url"/>
-                        <span t-else="" t-esc="attachment.name"/>
-                        <span class="text-muted">(<t t-out="attachment.create_date" t-options="{'widget': 'date'}"/>)</span>
-                        <span t-if="attachment not in current" class="badge text-bg-light o_ems_erasmus_earlier_version">Earlier version</span>
-                        <button t-if="removable" type="submit" formnovalidate="formnovalidate"
-                                t-attf-formaction="/my/erasmus/call/#{call.id}/file/#{attachment.id}/remove"
-                                class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline o_ems_erasmus_remove_file">
-                            <i class="fa fa-times me-1"/>Remove
-                        </button>
+        <t t-set="guide" t-value="not box and guides.get(document)"/>
+        <t t-set="input_id" t-value="'ems_ep_document_%s' % document.id"/>
+        <div t-attf-class="o_ems_erasmus_document #{'o_ems_ep_box' if box else 'o_ems_ep_card'} #{'o_ems_erasmus_required' if required else ''}"
+             t-att-data-ems-when="item and item['when']" t-att-data-ems-label="item and item['label']"
+             t-att-data-ems-has-file="'1' if item and item['has_file'] else None"
+             t-att-data-ems-done="'1' if item and item['done'] else None">
+            <t t-if="box">
+                <div class="o_ems_ep_box_head">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'upload'"/></t>
+                    <div>
+                        <strong t-if="document.requirement == 'fewer_opportunities'">Upload the document that proves it</strong>
+                        <strong t-else="" t-esc="document.name"/>
+                        <p t-if="document.requirement == 'fewer_opportunities'">If it is valid: <t t-esc="fewer_points"/> more points and a top-up of the grant.</p>
+                        <p t-if="document.description and document.requirement != 'fewer_opportunities'" style="white-space: pre-line;" t-esc="document.description"/>
+                        <p t-if="document.confidential" class="o_ems_ep_private">
+                            <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'lock'"/></t>Only the team sees it
+                        </p>
                     </div>
                 </div>
-                <p t-if="line and (line.correction_requested or line.review_state == 'needs_change')" class="small text-danger mb-1 o_ems_erasmus_needs_change">
-                    <i class="fa fa-exclamation-circle me-1"/>Needs changes<t t-if="line.review_comment">: <t t-esc="line.review_comment"/></t>
-                </p>
-                <t t-if="can_upload">
-                    <input t-if="document.upload_kind == 'link'" type="url" class="form-control form-control-sm o_ems_erasmus_link"
-                           t-attf-name="link_#{document.id}" placeholder="https://drive.google.com/..."/>
-                    <input t-elif="document.upload_kind == 'pdf'" type="file" class="form-control form-control-sm" multiple="multiple"
-                           accept=".pdf,application/pdf" t-attf-name="document_#{document.id}"/>
-                    <input t-else="" type="file" class="form-control form-control-sm" multiple="multiple"
-                           t-attf-name="document_#{document.id}"/>
+            </t>
+            <t t-else="">
+                <t t-call="ems.portal_erasmus_card_head">
+                    <t t-set="icon" t-value="guide or 'document'"/>
+                    <t t-set="head_title" t-value="document.name"/>
+                    <t t-if="guide == 'cv'" t-set="head_sub">The company where you will do your internship will read it</t>
+                    <t t-elif="guide == 'video'" t-set="head_sub">Tell it in your own words</t>
+                    <t t-elif="not required" t-set="head_sub">Optional</t>
+                    <t t-else="" t-set="head_sub" t-value="False"/>
+                    <span t-if="line and (line.correction_requested or line.review_state == 'needs_change')" class="o_ems_ep_state o_ems_ep_state_change">
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'alert'"/></t>Needs changes
+                    </span>
+                    <span t-elif="item and item['done']" class="o_ems_ep_state o_ems_ep_state_done">
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'check'"/></t>Done
+                    </span>
                 </t>
+            </t>
+            <t t-if="guide == 'cv'">
+                <ul class="o_ems_ep_advices">
+                    <t t-call="ems.portal_erasmus_guide_item">
+                        <t t-set="icon" t-value="'person'"/><t t-set="item_title">About you</t><t t-set="item_text">Who you are, in three lines</t>
+                    </t>
+                    <t t-call="ems.portal_erasmus_guide_item">
+                        <t t-set="icon" t-value="'tool'"/><t t-set="item_title">Your skills</t><t t-set="item_text">What you can already do</t>
+                    </t>
+                    <t t-call="ems.portal_erasmus_guide_item">
+                        <t t-set="icon" t-value="'star'"/><t t-set="item_title">What you do best</t><t t-set="item_text">From what you have learnt in the cycle</t>
+                    </t>
+                    <t t-call="ems.portal_erasmus_guide_item">
+                        <t t-set="icon" t-value="'languages'"/><t t-set="item_title">Your languages</t><t t-set="item_text">Which you speak and at what level</t>
+                    </t>
+                </ul>
+                <div class="o_ems_ep_studying">
+                    <div class="o_ems_ep_advice">
+                        <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'study'"/></t>
+                        <span><strong>What you study now</strong><span>The cycle's name and a short description of what you learn there</span></span>
+                    </div>
+                    <div t-if="cycle and cycle.name_en" class="o_ems_ep_cycle">
+                        <s class="o_ems_ep_acronym" aria-hidden="true" t-esc="cycle.acronym"/>
+                        <div>
+                            <small>Your cycle in English. Don't write the acronym: abroad they don't know it.</small>
+                            <strong lang="en" t-esc="cycle.name_en"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <ul t-elif="guide == 'video'" class="o_ems_ep_advices">
+                <t t-call="ems.portal_erasmus_guide_item">
+                    <t t-set="icon" t-value="'heart'"/><t t-set="item_title">Your motivation</t><t t-set="item_text">Why you want to go</t>
+                </t>
+                <t t-call="ems.portal_erasmus_guide_item">
+                    <t t-set="icon" t-value="'briefcase'"/><t t-set="item_title">The internship</t><t t-set="item_text">What you would like to do at the company</t>
+                </t>
+            </ul>
+            <t t-if="not guide and not box">
+                <p t-if="document.description" class="o_ems_ep_muted" style="white-space: pre-line;" t-esc="document.description"/>
+            </t>
+            <p t-if="document.help_url and guide != 'cv'">
+                <a t-att-href="document.help_url" target="_blank" rel="noopener"><i class="fa fa-external-link me-1"/><t t-esc="document.help_url"/></a>
+            </p>
+            <p t-if="document.template_filename">
+                <a t-attf-href="/my/erasmus/call/#{call.id}/template/#{document.id}" class="o_ems_erasmus_template">
+                    <i class="fa fa-download me-1"/>Download the model: <t t-esc="document.template_filename"/>
+                </a>
+            </p>
+            <!-- The 2026-11-04 usage test: each file with its date, the earlier versions of a
+                 document handed in as one file marked as such, and, while the application is a
+                 draft, a button to remove one uploaded by mistake. -->
+            <ul t-if="line and line.attachment_ids" class="o_ems_erasmus_files">
+                <t t-set="current" t-value="line._ems_current_files()"/>
+                <t t-set="removable" t-value="editable and application.state == 'draft'"/>
+                <li t-foreach="line.attachment_ids.sorted('id', reverse=True)" t-as="attachment"
+                    t-attf-class="#{'' if attachment in current else 'text-muted'}">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'clip'"/></t>
+                    <a t-if="attachment.type == 'url'" t-att-href="attachment.url" target="_blank" rel="noopener" t-esc="attachment.url"/>
+                    <span t-else="" t-esc="attachment.name"/>
+                    <span class="text-muted">(<t t-out="attachment.create_date" t-options="{'widget': 'date'}"/>)</span>
+                    <span t-if="attachment not in current" class="badge text-bg-light o_ems_erasmus_earlier_version">Earlier version</span>
+                    <button t-if="removable" type="submit" formnovalidate="formnovalidate"
+                            t-attf-formaction="/my/erasmus/call/#{call.id}/file/#{attachment.id}/remove"
+                            class="btn btn-link btn-sm text-danger p-0 ms-1 align-baseline o_ems_erasmus_remove_file">
+                        <i class="fa fa-times me-1"/>Remove
+                    </button>
+                </li>
+            </ul>
+            <p t-if="line and (line.correction_requested or line.review_state == 'needs_change')" class="o_ems_erasmus_needs_change">
+                <i class="fa fa-exclamation-circle me-1"/>Needs changes<t t-if="line.review_comment">: <t t-esc="line.review_comment"/></t>
+            </p>
+            <!-- Issue #1066: many students handed in a video nobody could open. Always in sight. -->
+            <div t-if="document.upload_kind == 'link'" class="o_ems_ep_permission">
+                <p class="o_ems_ep_permission_title">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'lock'"/></t>
+                    <strong>Give us permission to see it</strong>
+                </p>
+                <p class="o_ems_ep_muted">If you don't, we will not be able to open it.</p>
+                <ol class="o_ems_ep_permission_steps">
+                    <li><strong>Share</strong><span>Open it in Drive and click it</span></li>
+                    <li><strong>General access</strong><span>Choose <t t-esc="drive_organisation"/></span></li>
+                    <li><strong>Viewer</strong><span>Keep this role</span></li>
+                    <li><strong>Copy the link</strong><span>And paste it below</span></li>
+                </ol>
+                <!-- A picture of Drive's sharing row, not controls. -->
+                <div class="o_ems_ep_drive">
+                    <t t-call="ems.portal_erasmus_icon"><t t-set="icon" t-value="'person'"/></t>
+                    <div>
+                        <small>General access. It has to end up like this:</small>
+                        <span class="o_ems_ep_drive_value"><t t-esc="drive_organisation"/> <i aria-hidden="true">▾</i></span>
+                    </div>
+                    <span class="o_ems_ep_drive_value"><span>Viewer</span> <i aria-hidden="true">▾</i></span>
+                </div>
             </div>
+            <div t-if="can_upload or guide" class="o_ems_ep_actions">
+                <t t-if="can_upload">
+                    <!-- A link: a native fold that looks like the button, so it needs no script. -->
+                    <details t-if="document.upload_kind == 'link'" class="o_ems_ep_link">
+                        <summary t-attf-class="btn #{'btn-secondary' if line and line.attachment_ids else 'btn-primary'}">
+                            <t t-if="line and line.attachment_ids">Paste another link</t>
+                            <t t-else="">Paste the Drive link</t>
+                        </summary>
+                        <label class="visually-hidden" t-att-for="input_id" t-esc="document.name"/>
+                        <input type="url" class="form-control o_ems_erasmus_link" t-att-id="input_id" t-attf-name="link_#{document.id}"
+                               placeholder="https://drive.google.com/..."/>
+                    </details>
+                    <!-- The native file field, laid over a button; without script it shows as itself. -->
+                    <span t-else="" class="o_ems_ep_file">
+                        <span t-attf-class="btn #{'btn-secondary' if box or (line and line.attachment_ids) else 'btn-primary'}" aria-hidden="true">
+                            <t t-if="line and line.attachment_ids">Upload another file</t>
+                            <t t-elif="guide == 'cv'">Upload the CV</t>
+                            <t t-elif="box">Upload the document</t>
+                            <t t-else="">Upload the file</t>
+                        </span>
+                        <input type="file" class="form-control" t-att-id="input_id" t-attf-name="document_#{document.id}"
+                               t-att-aria-label="document.name" t-att-accept="'.pdf' if document.upload_kind == 'pdf' else None"
+                               t-att-multiple="'multiple' if not document.single_file else None"/>
+                    </span>
+                </t>
+                <a t-if="guide == 'cv' and document.help_url" class="btn btn-secondary" t-att-href="document.help_url"
+                   target="_blank" rel="noopener">Open the Europass editor</a>
+                <span t-if="guide == 'cv'" class="o_ems_ep_muted">In PDF, brief and with a photo</span>
+                <span t-elif="document.upload_kind == 'link'" class="o_ems_ep_muted">With your school account</span>
+                <span class="o_ems_ep_chosen o_ems_ep_muted" role="status"/>
+            </div>
+            <details t-if="document.description and (guide or (box and document.requirement == 'fewer_opportunities'))" class="o_ems_ep_more">
+                <summary>Full instructions</summary>
+                <p style="white-space: pre-line;" t-esc="document.description"/>
+            </details>
         </div>
     </template>
 

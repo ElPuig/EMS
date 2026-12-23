@@ -21,6 +21,8 @@ TEAM = 'ems.group_erasmus,ems.group_academic_admin'
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
+# Criterion D (art. 12): fewer opportunities, once proved.
+FEWER_OPPORTUNITIES_SCORE = 10.0
 # Issue #982: levels only a student declares (the staff call scores from B2).
 STUDENT_ONLY_LEVELS = ('b1',)
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
@@ -438,7 +440,7 @@ class EmsErasmusApplication(models.Model):
             application.score_b = application.interview_general + application.interview_english
             criteria = application._ems_team_criteria()
             application.score_c = LANGUAGE_SCORES.get(criteria['language_level'], 0.0)
-            application.score_d = 10.0 if criteria['fewer_opportunities_check'] == 'yes' else 0.0
+            application.score_d = FEWER_OPPORTUNITIES_SCORE if criteria['fewer_opportunities_check'] == 'yes' else 0.0
             application.score_e = 5.0 if criteria['first_mobility'] == 'yes' else 0.0
             application.score_f = -min(3 * application.strike_count, 9)
             application.score_total = sum(application[f'score_{criterion}'] for criterion in 'abcdef')
@@ -1276,6 +1278,46 @@ class EmsErasmusApplication(models.Model):
                 refused.append(error.args[0])
         if refused:
             raise UserError("\n".join(refused))
+
+    @api.model
+    def _ems_portal_document_guide(self, document):
+        """Issue #1066: which of the portal's guides a call document gets, from how it is configured
+        (the call's default documents): 'cv' (PDF only, with the Europass editor), 'video' (the
+        required link) or False, the document's own instructions."""
+        if document.upload_kind == 'pdf' and 'europass' in (document.help_url or ''):
+            return 'cv'
+        if document.upload_kind == 'link' and document.requirement == 'required':
+            return 'video'
+        return False
+
+    @api.model
+    def _ems_portal_checklist(self, call, lines, is_minor, fewer, language_level):
+        """Issue #1066: the documents the applicant has to hand in, for the portal's count and "what is
+        missing": [{'document', 'when', 'label', 'has_file', 'done', 'active'}], in the call's order.
+        `lines`: {call document: application document}. `when`: 'always', or 'fewer' / 'language' for one
+        asked for only with that answer (`fewer`, `language_level`), `active` saying whether it is now.
+        `has_file` is what sending needs (action_submit); `done` is false too while a change is asked."""
+        checklist = []
+        for document in call.document_ids:
+            requirement = document.requirement
+            when = ('fewer' if requirement == 'fewer_opportunities' else
+                    'language' if requirement == 'language_declared' else
+                    'always' if requirement == 'required' or (requirement == 'minor' and is_minor) else None)
+            if not when:
+                continue
+            line = lines.get(document)
+            guide = self._ems_portal_document_guide(document)
+            label = (_("the CV") if guide == 'cv' else _("the video") if guide == 'video'
+                     else _("the document") if when == 'fewer' else _("the certificate") if when == 'language'
+                     else document.name)
+            has_file = bool(line and line.attachment_ids)
+            checklist.append({
+                'document': document, 'when': when, 'label': label, 'has_file': has_file,
+                'done': has_file and not (line.correction_requested or line.review_state == 'needs_change'),
+                'active': bool(when == 'always' or (when == 'fewer' and fewer)
+                               or (when == 'language' and language_level not in (False, None, 'none'))),
+            })
+        return checklist
 
     def _ems_portal_editable(self):
         """The applicant can change answers and every document: before the closing date."""

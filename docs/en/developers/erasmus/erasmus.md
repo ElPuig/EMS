@@ -639,7 +639,7 @@ with another id, so that one names its section in its context (`ems_erasmus_sect
 
 ## Colours and shared pieces (issue #1065)
 
-`static/src/scss/backend/erasmus_colors.scss` holds the palette (blue `#003399`, links `#0D5BD7`, text `#14213D`,
+`static/src/scss/shared/erasmus_palette.scss` holds the palette (blue `#003399`, links `#0D5BD7`, text `#14213D`,
 soft surface `#EDF5FF`, background `#F8FBFF`, lines `#DBE6F4`; no yellow) and the pieces every Erasmus+ screen
 includes under its own classes, as SCSS mixins: `ems-ep-card`, `ems-ep-icon-box`, `ems-ep-segment` and its states
 (the path's bar), `ems-ep-now` (the blue "what comes now" block, or its soft variant), `ems-ep-fold` (a folded
@@ -774,7 +774,7 @@ and a date range never breaks in two lines (`_ems_date_range`).
   phase and "Step 4 of 6". An earlier course's call (`card_past`) is one line: "Students 2025-2026", its type and
   "Call finished" or its phase. The fields are non-stored (`_compute_card`, `_compute_card_path`): they depend on the
   current course and the reader's language; the path is read for the large cards only. The head, count and bar
-  share their SCSS with "Inici" (`ems-ep-call-parts`, `erasmus_colors.scss`; the icon is a CSS mask) and their texts
+  share their SCSS with "Inici" (`ems-ep-call-parts`, `erasmus_palette.scss`; the icon is a CSS mask) and their texts
   with `ems.erasmus.pending`. The call's own name is also on the card for screen readers. Cost, with 34 student and 7 staff applications and two earlier courses: 57 queries and 40 ms (38 and 38 ms
   before): a fixed number per course group, none per card (the earlier courses' calls were not loaded while folded).
 - **Finished ones folded.** `card_group` (stored, `active`/`finished`) groups the cards. Odoo only folds a kanban
@@ -930,19 +930,56 @@ sees neither.
 
 The page lists the person's own applications first (*My applications*), then the calls they can
 apply to now (*Open calls*), and folds the rest (not open yet, or closed) under *Other calls*. Each
-application, on that page and on its own, shows a step bar and a "what to do now" box, both from
-`ems.erasmus.application._ems_portal_progress()`: eight steps (application, document check,
-interview or plan rating, resolution, place, preparation, stay, return), each `done`, `current`,
-`todo` or `failed` (where an excluded, not submitted, not selected or renounced application ended),
-and the next action with its deadline and colour (`warning` when the person has something to do).
-On a phone (below Bootstrap's `sm` breakpoint) the bar is hidden and its `position` is shown
-instead, "Step N of 8" and the step's name (issue #785: eight steps broke into two lines).
+application, on that page and on its own, shows a "what comes now" hero with the step path (see
+"The portal's look" below), both from `ems.erasmus.application._ems_portal_progress()`: eight
+steps (application, document check, interview or plan rating, resolution, place, preparation,
+stay, return), each `done`, `current`, `todo` or `failed` (where an excluded, not submitted, not
+selected or renounced application ended), and the next action with its deadline and level
+(`warning` when the person has something to do).
 The state badge is coloured by `PORTAL_STATE_BADGES`. The corrections asked for and the interview
 are in that box (its class keeps `o_ems_erasmus_subsanation` / `o_ems_erasmus_interview`). Once the
 application can no longer change, the call's text and the form fold under *The call and my
 application*; of the published results, the newest is open and the earlier ones folded. A defined
 mobility (preparing or closed) is split into tabs (Summary, My record, Steps, During the stay, On
 return), opened on the one with something to do.
+
+### The portal's look (issue #1066)
+
+All the Erasmus+ pages of the portal, and no other page, share one look, styled by
+`static/src/scss/frontend/erasmus_portal.scss` under `.o_ems_portal_erasmus`. Colours, radius and
+mixins are `static/src/scss/shared/erasmus_palette.scss`, loaded before both the backend and the
+frontend styles, so there is one set of values. The pieces are QWeb templates in
+`views/portal/portal_erasmus_ui.xml`, called with `t-call` after setting their variables (an icon
+or id name goes in `t-value="'name'"`: text inside a `t-set` body is translated):
+
+| Template | Variables | What |
+|---|---|---|
+| `portal_erasmus_hero` | `hero_title`, `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`; its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
+| `portal_erasmus_card_head` | `icon`, `head_title`, `head_sub`, `head_id`; body on the right | The heading of a `.o_ems_ep_card`. |
+| `portal_erasmus_guide_item` | `icon`, `item_title`, `item_text` | One advice of `.o_ems_ep_advices`. |
+| `portal_erasmus_yesno` | `yn_name` (the *Yes* input's id; *No* is `<name>_no`), `yn_value`, `yn_label_id`, `yn_disabled` | A Yes/No question. |
+| `portal_erasmus_icon` | `icon` | A line icon. |
+
+Classes: `.o_ems_ep_box` (tinted box), `details.o_ems_ep_fold` (a folded line, with an icon and an
+optional `.o_ems_fold_summary`), `details.o_ems_ep_more` (a small "more" line), `.o_ems_ep_chips`,
+`.o_ems_ep_section`, `.o_ems_ep_muted`, `.o_ems_ep_actions`. `.btn-primary` is filled blue (the
+person's turn) and `.btn-secondary`/outline otherwise.
+
+### The application form
+
+A document handed in as a link always shows how to give the centre permission to see it in Drive
+(the organisation's name is `DRIVE_ORGANISATION`, as Drive lists it, not the company's). EMS does
+not check the permission.
+
+Built from the call's documents, so it follows whatever each call asks for:
+`_ems_portal_document_guide()` attaches the CV guidance to a PDF document whose help link is
+Europass's, and the video guidance to a required link document; any other shows its own
+instructions. `_ems_portal_checklist()` counts the required ones and names what is missing.
+`static/src/js/frontend/erasmus_application_form.js` recounts as files are chosen, so the person
+sends without saving a draft first; without it the button stays enabled and the server refuses as
+before. The student's own cycle's English name (`ems.study.name_en`) is offered for the CV; a
+cycle without one shows only the advice. A disabled fieldset never holds the uploads, so
+documents asked for in a correction can be sent.
 
 The form never asks whether the student took part in Erasmus+ before: *First
 mobility* (criterion E) is the Erasmus team's, checked against the person's history below.
@@ -2040,7 +2077,7 @@ flowchart LR
 - **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
 - **The Secretary** opens the same form from a payment or an expense: the `groups=` of *Record*, *Checklist* and *Self-assessment* leave out what they do not read, and the banner and the kind of project are computed as superuser.
 - **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
-- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Inici" in `erasmus_colors.scss`.
+- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Inici" in `erasmus_palette.scss`.
 
 ### Destination choice (students, art. 15)
 

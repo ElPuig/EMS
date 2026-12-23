@@ -90,7 +90,8 @@ also logs a `WARNING` once per server start (`res.company._ems_check_environment
 next to the warning for a database that never declared its environment): running `devel.sh` again
 sets the role and turns the recipient check on.
 
-Production and CI never set `ems_server_role`, so nothing changes there. Tests that mock
+CI never sets `ems_server_role` and production sets it to `production` (`deploy.sh`), so nothing
+changes there. Tests that mock
 `IrMailServer.send_email` (see CLAUDE.md, "Email safety in tests") never reach
 `_prepare_email_message`, so the guard does not interfere with them; `tests/test_dev_mail_guard.py`
 covers it.

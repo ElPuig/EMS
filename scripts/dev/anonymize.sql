@@ -1,7 +1,7 @@
 -- Anonymises a database restored from a production backup, for a development machine.
--- Run by scripts/dev/import_production.sh on the temporary copy only, as the postgres superuser:
---   psql -d <copy> -v ON_ERROR_STOP=1 -v dev_password_hash='<hash>' -f anonymize.sql
--- Never run it on a database somebody uses.
+-- Run by scripts/dev/anonymize.sh (which devel.sh calls), as the postgres superuser:
+--   psql -d <database> -v ON_ERROR_STOP=1 -v dev_password_hash='<hash>' -f anonymize.sql
+-- Never run it on a production database: it cannot be undone.
 --
 -- A column or table the dump's version does not have is skipped (pg_temp.anon checks first), so a
 -- backup older than this code still goes through. What is not listed here is caught afterwards by
@@ -160,6 +160,28 @@ SELECT pg_temp.anon('account_move', 'invoice_partner_display_name', $$'Partner '
 SELECT pg_temp.anon('account_move_line', 'name', $$'Line ' || id$$, 'name IS NOT NULL');
 SELECT pg_temp.anon('sale_order_line', 'name', $$'Line ' || id$$);
 DELETE FROM queue_job;
+SELECT pg_temp.anon('ems_strike', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
+SELECT pg_temp.anon('mail_notification', 'failure_reason', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'email', $$'contact' || id || '@example.com'$$, 'email IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'email_normalized', $$'contact' || id || '@example.com'$$, 'email_normalized IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'name', $$'Contact ' || id$$, 'name IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'first_name', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'last_name', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'company_name', 'NULL');
+
+-- Live messages still queued for the browsers, and whatever a wizard was holding when the backup was
+-- taken: both quote people, and neither is worth keeping.
+DO $$
+DECLARE wizard record;
+BEGIN
+    IF to_regclass('bus_bus') IS NOT NULL THEN DELETE FROM bus_bus; END IF;
+    FOR wizard IN SELECT replace(model, '.', '_') AS tbl FROM ir_model WHERE transient LOOP
+        IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = wizard.tbl) THEN
+            EXECUTE format('DELETE FROM %I', wizard.tbl);
+        END IF;
+    END LOOP;
+END $$;
+
 SELECT pg_temp.anon('ems_attendance_issue_status', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
 SELECT pg_temp.anon('ems_student_year_record', 'tutor_name', $$'Tutor'$$, 'tutor_name IS NOT NULL');

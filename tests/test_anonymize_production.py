@@ -25,10 +25,10 @@ def _load_leak_scan():
 
 @tagged('post_install', '-at_install')
 class TestAnonymizeProduction(TransactionCase):
-    """scripts/dev/anonymize.sql, run by import_production.sh on a copy of a production backup.
+    """scripts/dev/anonymize.sql, run by devel.sh on a restored production backup.
     Executed here inside the test transaction (rolled back at the end), without the BEGIN/COMMIT
-    the script carries for psql. What it cannot see is caught in the import by scripts/dev/leak_scan.py,
-    which searches the whole copy for the original values."""
+    the script carries for psql. What it cannot see is caught afterwards by scripts/dev/leak_scan.py,
+    which searches the whole database for the original values."""
 
     @classmethod
     def setUpClass(cls):
@@ -85,6 +85,13 @@ class TestAnonymizeProduction(TransactionCase):
         self.env.cr.execute("SELECT body FROM mail_message WHERE model = 'res.partner' AND res_id = %s", (self.partner.id,))
         self.assertTrue(all('Marta' not in str(body) for (body,) in self.env.cr.fetchall()))
         self.env.cr.execute("SELECT count(*) FROM ir_attachment WHERE res_model = 'res.partner' AND res_id = %s", (self.partner.id,))
+        self.assertEqual(self.env.cr.fetchone()[0], 0)
+
+    def test_leftovers_quoting_people_are_gone(self):
+        """The live messages queue and the wizards' temporary rows."""
+        self.env.cr.execute("SELECT count(*) FROM bus_bus")
+        self.assertEqual(self.env.cr.fetchone()[0], 0)
+        self.env.cr.execute("SELECT count(*) FROM ems_ex_officio_withdrawal_contact_wizard")
         self.assertEqual(self.env.cr.fetchone()[0], 0)
 
     def test_logins(self):

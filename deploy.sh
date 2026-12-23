@@ -172,6 +172,10 @@ fi
 # initial answer was ever wrong.
 sudo -u odoo psql -d ems -c "INSERT INTO ir_config_parameter (key, value) VALUES ('ems.environment_type', 'production') ON CONFLICT (key) DO UPDATE SET value = 'production';"
 
+# And the machine itself, so devel.sh (which anonymises the data) refuses to run on it.
+source scripts/odoo_conf.sh
+odoo_conf_set /etc/odoo/odoo.conf ems_server_role production
+
 register_backup
 
 echo ">> Deployment completed for $1"

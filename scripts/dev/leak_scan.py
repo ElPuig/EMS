@@ -126,6 +126,12 @@ def extract(db, out):
             for value in row:
                 for variant in variants('phone', str(value or '')):
                     tokens.pop(variant, None)
+        # Administrators keep their login, so a developer still finds their own: not a leak.
+        cursor.execute("SELECT u.login FROM res_users u JOIN res_groups_users_rel r ON r.uid = u.id "
+                       "JOIN ir_model_data g ON g.res_id = r.gid AND g.model = 'res.groups' "
+                       "AND g.module = 'base' AND g.name = 'group_system'")
+        for (login,) in cursor.fetchall():
+            tokens.pop(login.lower(), None)
         for table, column in CATALOGUE:
             if has_column(cursor, table, column):
                 cursor.execute(f'SELECT lower("{column}"::text) FROM "{table}" WHERE "{column}" IS NOT NULL')

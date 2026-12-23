@@ -72,7 +72,9 @@ class TestErasmusStaffSelectionLists(TransactionCase):
 
     def test_staff_ranking_goes_by_position_alone(self):
         action = self.staff_call.action_view_ranking()
-        self.assertEqual(action['views'][0][0], self.env.ref('ems.view_erasmus_staff_ranking_list').id)
+        self.assertEqual(action['views'][:2], [
+            (self.env.ref('ems.view_erasmus_ranking_kanban').id, 'kanban'),
+            (self.env.ref('ems.view_erasmus_staff_ranking_list').id, 'list')])
         self.assertFalse(action['context'].get('group_by'))
         arch = etree.fromstring(self.env.ref('ems.view_erasmus_staff_ranking_list').arch_db)
         self.assertTrue(arch.get('default_order').startswith('rank'))

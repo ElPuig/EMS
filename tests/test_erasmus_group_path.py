@@ -134,6 +134,8 @@ class TestErasmusGroupPath(GroupPathMixin, ErasmusGroupMobilityCase):
         self.assertEqual(self._as(self.technician_user).documents_pending, 1)
         rows = self.mobility._ems_document_rows()
         self.assertEqual([name for name, words, _css in rows if words == "Pending: 1"], [participant.partner_id.name])
+        project_form = self.env.ref('ems.view_erasmus_project_form').arch
+        self.assertNotIn('documents_missing', project_form, "The project's list says the same count")
 
     def test_whose_the_next_steps_are(self):
         """Issue #1065: under what comes now, the reader's own next steps and the leader's (for the leader,

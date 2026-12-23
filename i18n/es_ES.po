@@ -23219,6 +23219,7 @@ msgstr "Correctivas y preventivas"
 
 #. module: ems
 #. odoo-python
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__deadline_state
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__deadline_date
@@ -23323,12 +23324,14 @@ msgid "Number of procedures"
 msgstr "Número de procedimientos"
 
 #. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue__deadline_state__late
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__is_late
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__record_overdue
 msgid "Overdue"
-msgstr "De retraso"
+msgstr "Fuera de plazo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_process_form
@@ -70118,3 +70121,15 @@ msgstr "Ningún registro abierto en vuestros procesos"
 #: model_terms:ir.actions.act_window,help:ems.action_quality_issue
 msgid "Remove the \"My processes\" filter from the search bar to see the records of every process."
 msgstr "Quitad el filtro \"Mis procesos\" de la barra de búsqueda para ver los registros de todos los procesos."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/action.py:0
+#: code:addons/ems/models/quality/issue.py:0
+msgid "Unsupported search on \"Overdue\"."
+msgstr "Búsqueda no admitida en \"Fuera de plazo\"."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_quality_issue__deadline_state
+msgid "Overdue while it is open and the deadline of any of its actions has passed."
+msgstr "Fuera de plazo mientras está abierto y ha pasado la fecha límite de alguna de sus acciones."

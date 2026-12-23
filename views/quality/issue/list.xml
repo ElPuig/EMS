@@ -6,7 +6,7 @@
             <field name="model">ems.quality.issue</field>
             <field name="arch" type="xml">
                 <!-- expand opens the first level only: every type with its processes and how many records each has. -->
-                <list expand="1" decoration-muted="state == 'closed'" decoration-danger="rating == 'high' and state != 'closed'">
+                <list expand="1" decoration-muted="state == 'closed'">
                     <!-- Always shown: an action bound to the list only appears once rows are selected, and
                          importing has nothing to do with a selection. -->
                     <header>
@@ -19,10 +19,11 @@
                     <field name="process_id"/>
                     <field name="description"/>
                     <field name="origin_id" optional="show"/>
-                    <field name="rating"/>
+                    <field name="rating" widget="badge" decoration-success="rating == 'low'" decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
                     <field name="total" optional="hide"/>
                     <!-- The colours of the evolution inside the record. -->
                     <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
+                    <field name="deadline_state" width="130px" widget="badge" decoration-danger="deadline_state"/>
                     <field name="course_id" optional="hide"/>
                 </list>
             </field>

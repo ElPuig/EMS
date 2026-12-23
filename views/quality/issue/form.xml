@@ -23,6 +23,7 @@
                             <field name="type" widget="badge" readonly="1" invisible="not id" class="fs-5"
                                    decoration-danger="type == 'nc'" decoration-warning="type == 'risk'"
                                    decoration-success="type == 'om'" decoration-info="type in ('obs', 'change')"/>
+                            <field name="deadline_state" widget="badge" class="fs-5" invisible="not deadline_state" decoration-danger="deadline_state"/>
                         </div>
                         <div class="o_ems_issue_lead">
                             <label for="description" string="What was detected"/>

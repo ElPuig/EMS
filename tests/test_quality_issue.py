@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
-from datetime import date
+from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
@@ -138,6 +139,34 @@ class TestQualityIssue(TransactionCase):
             self.env['ems.quality.followup'].create({'description': 'Of nothing'})
         with self.assertRaises(ValidationError):
             self.env['ems.quality.followup'].create({'description': 'Of both', 'issue_id': issue.id, 'action_id': agreement.id})
+
+    def test_overdue_once_a_deadline_passes_until_it_closes(self):
+        """By the date alone: nothing is written the day a deadline passes."""
+        today = self.env['ems.datetime_utils'].get_local_today()
+        late, on_time, undated = self._issue(), self._issue(), self._issue()
+        overdue_action = self._action(late, deadline_date=today)
+        self._action(late, deadline_date=today + timedelta(days=30))
+        self._action(on_time, deadline_date=today + timedelta(days=30))
+        self._action(undated, deadline_text='June')
+        issues = late | on_time | undated
+        Issue, Action = self.env['ems.quality.issue'], self.env['ems.quality.action']
+
+        def overdue():
+            issues.invalidate_recordset()
+            overdue_action.invalidate_recordset()
+            found = Issue.search([('id', 'in', issues.ids), ('deadline_state', '=', 'late')])
+            self.assertEqual(issues.filtered(lambda issue: issue.deadline_state == 'late'), found)
+            self.assertEqual(Issue.search([('id', 'in', issues.ids), ('deadline_state', '=', False)]), issues - found)
+            self.assertEqual(Action.search([('id', 'in', issues.action_ids.ids), ('is_late', '=', True)]),
+                             issues.action_ids.filtered('is_late'))
+            return found
+
+        self.assertFalse(overdue(), "the deadline itself is still in time")
+        with patch.object(type(self.env['ems.datetime_utils']), 'get_local_today', return_value=today + timedelta(days=1)):
+            self.assertEqual(overdue(), late)
+            self.assertTrue(overdue_action.is_late)
+            self._entry(late, 'closed', today)
+            self.assertFalse(overdue())
 
     def test_a_change_plan_may_derive_from_another_record(self):
         observation = self._issue(type='obs')

@@ -23,6 +23,8 @@
                     <filter name="open" string="Open" domain="[('state', '!=', 'closed')]"/>
                     <filter name="to_analyse" string="To analyse" domain="[('state', '=', 'new')]"/>
                     <separator/>
+                    <filter name="late" string="Overdue" domain="[('deadline_state', '=', 'late')]"/>
+                    <separator/>
                     <filter name="current_course" string="Current course" domain="[('course_id.is_current', '=', True)]"/>
                     <separator/>
                     <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>

@@ -29,6 +29,8 @@ responde de cada proceso se pone en la [ficha del proceso](document-registry.md)
   **Planificación de cambios**.
 - **Por analizar**: los registros todavía en estado *Nuevo*, como las propuestas que envía el profesorado
   (ver [Mis propuestas](../teachers/quality-proposals.md)).
+- **Fuera de plazo**: los registros abiertos con alguna acción que ha pasado su fecha límite. En la lista llevan
+  la etiqueta roja *Fuera de plazo*. Solo cuentan las fechas: un plazo escrito con palabras no la tiene.
 - **Curso actual**, y agrupar por tipo, proceso, estado, valoración o curso.
 
 ![Lista de registros agrupada por tipo y proceso](../../assets/quality/registres-01-llistat.png)

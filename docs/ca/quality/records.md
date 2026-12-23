@@ -29,6 +29,8 @@ que respon de cada procés es posa a la [fitxa del procés](document-registry.md
   **Planificació de canvis**.
 - **Per analitzar**: els registres encara en estat *Nou*, com ara les propostes que envia el professorat
   (vegeu [Les meves propostes](../teachers/quality-proposals.md)).
+- **Fora de termini**: els registres oberts amb alguna acció que ha passat la seva data límit. A la llista porten
+  l'etiqueta vermella *Fora de termini*. Només compten les dates: un termini escrit amb paraules no en té.
 - **Curs actual**, i agrupar per tipus, procés, estat, valoració o curs.
 
 ![Llista de registres agrupada per tipus i procés](../../assets/quality/registres-01-llistat.png)

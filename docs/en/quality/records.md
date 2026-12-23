@@ -29,6 +29,8 @@ each process is set in the [process form](document-registry.md). Other useful fa
   plans**.
 - **To analyse**: the records still *New*, such as the proposals teachers send (see
   [My proposals](../teachers/quality-proposals.md)).
+- **Overdue**: the open records with an action past its deadline. In the list they carry the red *Overdue* label.
+  Only dates count: a deadline written in words has none.
 - **Current course**, and grouping by type, process, state, rating or course.
 
 ![List of records grouped by type and process](../../assets/quality/registres-01-llistat.png)

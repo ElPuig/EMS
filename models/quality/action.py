@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools.safe_eval import safe_eval
 
 from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, scope_code
@@ -126,7 +126,7 @@ class EmsQualityAction(models.Model):
         tracking=True,
         help="Derived from the latest follow-up entry: to move it forward, add one.",
     )
-    is_late = fields.Boolean(string="Overdue", compute="_compute_is_late", store=True)
+    is_late = fields.Boolean(string="Overdue", compute="_compute_is_late", search="_search_is_late")
     can_manage_content = fields.Boolean(
         string="Can manage the content", compute="_compute_can_manage_content",
         help="Whether the current user may change what was agreed, and not only its description and follow-up.")
@@ -209,9 +209,17 @@ class EmsQualityAction(models.Model):
 
     @api.depends('deadline_date', 'state')
     def _compute_is_late(self):
-        today = fields.Date.context_today(self)
+        # Not stored: it becomes true by the mere passing of a day, with nothing written.
+        today = self.env['ems.datetime_utils'].get_local_today()
         for action in self:
             action.is_late = bool(action.deadline_date) and action.state != QUALITY_STATE_CLOSED and action.deadline_date < today
+
+    def _search_is_late(self, operator, value):
+        if operator not in ('=', '!='):
+            raise UserError(_("Unsupported search on \"Overdue\"."))
+        today = self.env['ems.datetime_utils'].get_local_today()
+        domain = ['&', ('state', '!=', QUALITY_STATE_CLOSED), ('deadline_date', '<', today)]
+        return domain if (operator == '=') == bool(value) else ['!', *domain]
 
     @api.model
     def _ems_department_chiefs(self, department):

@@ -70946,8 +70946,8 @@ msgstr "La meva sol·licitud"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
-msgid "Official and of a foreign language, B2 or higher."
-msgstr "Oficial i de llengua estrangera, B2 o més."
+msgid "Official and of a foreign language, B2 or higher. If you choose a level, you have to hand in the certificate in the last step."
+msgstr "Oficial i de llengua estrangera, B2 o més. Si tries un nivell, has de lliurar el certificat a l'últim pas."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form

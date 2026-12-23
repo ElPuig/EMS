@@ -1691,7 +1691,7 @@ what differs:
 |---|---|---|
 | Who sees the call on the portal | A student whose main group's level is in a modality | An internal user with an employee file (`res.partner._ems_erasmus_employee`) |
 | Modality | Computed from the level when applying; required to publish | Not needed to publish (the places may change), but publishing without places warns the team (`action_publish()` returns a notification); required before preparing the provisional resolution; the team assigns each selected person's project and period |
-| Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the optional language certificates (`_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
+| Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the language certificates, required of whoever declares a level (`language_declared`, `_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
 | Admission checks | Still a student of one of its levels (automatic); a serious conduct record this course is pointed out, the team may exclude | Still meets art. 6 (automatic) |
 | Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (first mobility, seniority, language) and the merits the team records |
 | Ranking | Per modality | One list for the whole call |
@@ -1737,7 +1737,7 @@ notes. Once submitted and still changeable, the application's button says *Modif
 proposals in its notes and the country named in A (`_ems_create_for`, `_ems_country_in`); the
 participant writes the exact entity and dates there and the Direction validates them as any
 proposal. A staff call asks for no CV and no identity document at application time
-(`_ems_staff_documents`: only the optional language certificates, so publishing a staff call needs
+(`_ems_staff_documents`: only the language certificates, required once a level is declared, so publishing a staff call needs
 no required document); the identity document is a staff preparation document. Support needs
 (confidential: `groups` Erasmus team and administrator), the declared language certificate
 (`declared_language_level`), image consent, notes. The controller saves only the answers of the call's audience;
@@ -1828,7 +1828,10 @@ value (`YYYY-MM`, stored as the 1st).
 
 `score_complete` needs the plan complete, criteria 2 and 5 (worked out or corrected) and
 `merits_checked` (stamped like every manual criterion, so "no merits" is an explicit answer).
-Criterion 4 never blocks: no declared certificate counts as none (`_ems_staff_language_level`).
+Criterion 4 never blocks: no declared certificate counts as none (`_ems_staff_language_level`). A
+declared level needs its certificate to submit (requirement `language_declared`). The upgrade gives
+that requirement to the staff calls that already existed, except the closed ones with applications
+still under review, whose applicants were not asked for it.
 
 **Ranking** (`_compute_rank`, `_ems_rank_key`): one list per call, once every admitted application
 is complete. Tie-breaks (art. 11 of the staff call): plan score, then more seniority at the centre by

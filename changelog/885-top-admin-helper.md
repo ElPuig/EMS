@@ -1,5 +1,8 @@
 # Fixes:
 
+## Student Google accounts (server-side permission checks):
+- Every action on a student's Google account checks on the server that the user is allowed to run it, not just the button's visibility.
+
 ## Google password of a student (system administrator):
 - A system administrator without the academic administrator group can now create a student's Google account and reset its password, like every other administrator.
 

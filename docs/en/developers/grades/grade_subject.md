@@ -138,6 +138,21 @@ The same kind of exception covers `is_convalidated`/`convalidation_grade`, throu
 convalidation is completed whenever its resolution arrives, which can be after the session is
 finalised.
 
+### What no client can write
+
+`readonly` fields and stored computes are presentation only, so the server refuses the rest (only
+sudo code and the academic administrator pass):
+
+| Model | Writable by a user | Refused |
+|---|---|---|
+| `ems.grade_outcome_line` | `score`, `is_scored`, `is_pdac` | everything else (student, outcome, session, ponderation, lock release) |
+| `ems.grade_subject_line` | `external_score`, `external_is_scored`, `internal_score`, `is_overridden`, `notes` | everything else (final and computed grade, convalidation, student, session) |
+| `ems.grade_subject` | see the state rules above | `group_id`, `subject_id`, `round`, `teacher_id`, `planning_id`, `has_planning` |
+
+Every context flag that lifts one of these rules (`ems_em_grading`, `ems_convalidation_sync`,
+`ems_grade_import_bypass_lock`) is read with `server_flag()` (`models/shared/server_flag.py`):
+only sudo code or the server's own flag value raises it.
+
 ---
 
 ## `ems.grade_outcome_line`: the cross-round lock

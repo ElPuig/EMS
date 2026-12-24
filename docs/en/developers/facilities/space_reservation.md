@@ -185,6 +185,9 @@ install has no meetings, so it needs nothing in `post_init_hook`.
 `security/ir.model.access.csv` gives the CRUD rows; `security/rules/facilities.xml` narrows the
 teacher's write rights to `user_id = user.id` and `minute_id = False`.
 
+`user_id` and `minute_id` are read only on the form, and `write` refuses to change them outside
+`sudo()` (the record rules are only checked on the record as it was before the write).
+
 The form never offers what the rules will refuse: `can_edit` (non-stored, `depends_context('uid')`)
 asks the record rules themselves (`_filtered_access('write')`, once for the whole batch) and is false
 for a meeting's reservation, and the form's fields are `readonly="not can_edit"`, so someone else's

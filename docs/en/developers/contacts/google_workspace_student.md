@@ -101,7 +101,7 @@ ou = company.google_ws_ou_adult if self.is_adult else company.google_ws_ou_minor
 `birth_date` is **deliberately not** in `_gw_missing_fields()` — the account must be
 created as soon as the student is admitted (matriculation), even from GEDAC data that has
 no birth date yet. Without it, `is_adult` is `False` and the student starts in the minors
-OU. **`action_relocate_google_account`** is the catch-up step: triggered by
+OU. **`_gw_relocate_account`** is the catch-up step: triggered by
 `contact.py`'s `write()` whenever `birth_date` changes (`_gw_enqueue_relocate`), it
 re-derives the OU and `users().patch()`es it — a no-op on Google's side if the OU turns
 out unchanged. Skips suspended accounts (they live in the suspended OU; reactivation
@@ -113,7 +113,7 @@ no write on the record, so this integration extends the coming-of-age hook
 (`_ems_on_coming_of_age`, see [Students coming of age](coming_of_age.md)) to enqueue it; the
 relocation's own guard skips students without an account or with a suspended one.
 
-**Bug found and fixed in this pass (2026-07-28):** `action_relocate_google_account` called
+**Bug found and fixed in this pass (2026-07-28):** `_gw_relocate_account` called
 `self._gw_get_service()` directly — a method that does not exist on this model (it lives
 on the `google.workspace.mixin`, reached everywhere else via `self._gw()._gw_get_service()`).
 This raised `AttributeError` on every real (non-dry-run) relocation, i.e. whenever a
@@ -125,23 +125,35 @@ line, and no test previously exercised the non-dry-run path. Fixed, with a regre
 from the staff suite cannot catch this class of bug, worth remembering for any future
 method added to either integration.
 
-## Renaming (`action_sync_google_account_name`)
+## Who may act on an account
+
+A button's `groups` only hides it, so the public methods re-check the caller and then run as
+`sudo()` (`_gw_as_account_manager()`); EMS's own code and its queue jobs call the private ones,
+since a job runs as whoever triggered it.
+
+| Action | Who (besides the administrators) |
+|---|---|
+| `action_suspend_google_account` | secretary, TAC |
+| `action_reactivate_google_account`, `action_delete_google_account` | secretary |
+| Relocating to another OU, renaming, saving the IDALU | no button: EMS only |
+
+## Renaming (`_gw_rename_account`)
 
 Writing `name`, `firstname` or `lastname` on a student with a `student_email` enqueues
-`action_sync_google_account_name()` (`_gw_enqueue_rename`, deduplicated by `identity_key`),
+`_gw_rename_account()` (`_gw_enqueue_rename`, deduplicated by `identity_key`),
 which copies `firstname`/`lastname` onto the Google user's `givenName`/`familyName` through
 the mixin's `_gw_sync_account_name()` - the same helper the staff side uses, see
-[its own section](../employees/google_workspace_staff.md#renaming-action_sync_google_account_name)
+[its own section](../employees/google_workspace_staff.md#renaming-_gw_rename_account)
 for the error handling. Suspended accounts are renamed too. The portal user needs nothing:
 it shares the student's partner, so its name is already the student's.
 
-## IDALU as the Employee ID (`action_sync_google_account_idalu`)
+## IDALU as the Employee ID (`_gw_sync_idalu`)
 
 The IDALU is the Google account's **Employee ID**: an `externalIds` entry of type
 `organization` (`_gw_idalu_external_ids()`), the field Google Admin shows and exports as
 "Employee ID" and the one the centre's accounts created outside EMS already use. It is sent
 on `users().insert()` and kept in sync afterwards: writing `student_id` on a student with a
-`student_email` enqueues `action_sync_google_account_idalu()` (`_gw_enqueue_sync_idalu`,
+`student_email` enqueues `_gw_sync_idalu()` (`_gw_enqueue_sync_idalu`,
 deduplicated by `identity_key`), which patches it through the mixin's `_gw_patch_account()`
 (the same helper as the rename: dry-run only logs, a 403/404 leaves a chatter note instead
 of failing the job). Suspended accounts are synced too; deleted ones are skipped.
@@ -204,7 +216,7 @@ only add a way to get it wrong.
 `ems.ir_cron_gw_student_lifecycle` (`data/main/ir_cron_google_workspace.csv`) runs
 `res.partner._gw_cron_process_lifecycle()` once a day. It does no Google API call itself:
 it only finds the partners whose scheduled date has arrived and enqueues the existing
-`action_suspend_google_account` / `action_delete_google_account` jobs, so a slow or failing
+`_gw_suspend_account` / `_gw_delete_account` jobs, so a slow or failing
 Directory API call never blocks the cron.
 
 Every search is restricted to `_gw_gone_domain()`, the contacts no longer at the centre: the

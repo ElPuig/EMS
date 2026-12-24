@@ -69278,3 +69278,9 @@ msgstr "Se perderán sus cambios en la hoja de estilo. ¿Restaurar la que trae E
 #: code:addons/ems/models/facilities/space_reservation.py:0
 msgid "Who made a reservation, and its meeting, cannot be changed."
 msgstr "No se puede cambiar quién ha hecho una reserva ni su reunión."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/google_workspace_integration.py:0
+msgid "You are not allowed to do this with a student's Google account."
+msgstr "No tiene permiso para hacer esto con la cuenta de Google de un alumno."

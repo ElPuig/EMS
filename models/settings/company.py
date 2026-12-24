@@ -669,7 +669,7 @@ class ems_company(models.Model):
         """Whether the current user is kept out of the enrollment proposals right now: the
         pre-enrollment period is closed and they are not among the staff who see every student
         (academic admin, secretary, Head of Studies/Deputy and Director) or a system admin."""
-        if self.env.user.has_group('base.group_system') or base.EmsBase.get_user_sees_every_student(self):
+        if self.env.user._ems_is_top_admin() or base.EmsBase.get_user_sees_every_student(self):
             return False
         return not self._ems_preenrollment_period_open()
 

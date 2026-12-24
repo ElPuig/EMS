@@ -1658,8 +1658,7 @@ class EmsAbsenceLeave(models.Model):
     def _ems_is_absence_admin(self):
         """The administrator is above Direction for every permission, though outside the
         employees' hierarchy."""
-        return self.env.su or self.env.user.has_group('base.group_system') \
-            or self.env.user.has_group('ems.group_academic_admin')
+        return self.env['ems.base'].get_user_is_top_admin()
 
     def _ems_last_decision_is_directions(self):
         """Whose decision an undo would take back: Direction's own (its validation, its refusal,

@@ -3371,6 +3371,10 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3578,6 +3582,10 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4127,6 +4135,10 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5856,6 +5868,10 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__id
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__id
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__id
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__id
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -6674,6 +6690,10 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -6881,6 +6901,10 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_db_backup__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -9653,6 +9677,7 @@ msgstr "Compartir con la familia"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__shift
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__shift
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
+#: model:ir.model.fields,field_description:ems.field_res_users__shift
 msgid "Shift"
 msgstr "Turno"
 
@@ -14368,6 +14393,7 @@ msgstr "Línea de sesión"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__preinscription_study_id
+#: model:ir.model.fields,field_description:ems.field_res_users__preinscription_study_id
 msgid "Preinscription study"
 msgstr "Estudio de preinscripción"
 
@@ -22859,12 +22885,14 @@ msgstr "Nombre del fichero de resumen"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_employee__archived_reason_color
 #: model:ir.model.fields,field_description:ems.field_res_partner__archived_reason_color
+#: model:ir.model.fields,field_description:ems.field_res_users__archived_reason_color
 msgid "Archived reason color"
 msgstr "Color del motivo de archivado"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_employee__archived_reason_label
 #: model:ir.model.fields,field_description:ems.field_res_partner__archived_reason_label
+#: model:ir.model.fields,field_description:ems.field_res_users__archived_reason_label
 msgid "Archived reason"
 msgstr "Motivo de archivado"
 
@@ -22887,6 +22915,7 @@ msgstr "Aviso de cuenta de Google inexistente enviado"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__main_group_pending_change
+#: model:ir.model.fields,field_description:ems.field_res_users__main_group_pending_change
 msgid "Main Group Pending Change"
 msgstr "Cambio de grupo principal pendiente"
 
@@ -55579,6 +55608,7 @@ msgstr "Ahora no"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__portal_email_decision
+#: model:ir.model.fields,field_description:ems.field_res_users__portal_email_decision
 msgid "Portal access decision"
 msgstr "Decisión sobre el acceso al portal"
 

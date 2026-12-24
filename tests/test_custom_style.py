@@ -2,7 +2,7 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_role_user
+from .common import ROLE_GROUP_XMLIDS, create_role_user
 
 
 @tagged('post_install', '-at_install')
@@ -39,7 +39,10 @@ class TestCustomStyle(HttpCase):
         self.assertNotIn(self.LINK, self.url_open('/web/login?ems_nocss=1').text)
 
     def test_only_the_administrator_changes_it(self):
-        for role in ('teacher', 'secretary', 'head_of_studies', 'director'):
-            user = create_role_user(self, role, login=f'style_{role}')
-            with self.assertRaises(AccessError, msg=role):
-                self.env.company.with_user(user).write({'ems_custom_style_css': 'body {}'})
+        users = [create_role_user(self, role, login=f'style_{role}') for role in ROLE_GROUP_XMLIDS]
+        users.append(self.env.ref('base.public_user'))
+        for user in users:
+            # Odoo's "Access Rights" level writes the company, and can give itself any other right.
+            if not user.has_group('base.group_erp_manager'):
+                with self.assertRaises(AccessError, msg=user.login):
+                    self.env.company.with_user(user).write({'ems_custom_style_css': 'body {}'})

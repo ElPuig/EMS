@@ -358,7 +358,7 @@
                             <setting string="Custom style" help="Changes how EMS looks with your own style sheet, without updating the module. If it leaves a screen unusable, add ?ems_nocss=1 to the address to load it without the style." id="ems_custom_style">
                                 <field name="ems_custom_style_enabled"/>
                                 <details invisible="not ems_custom_style_enabled" class="mt8">
-                                    <summary class="btn btn-link px-0">Style sheet (CSS)</summary>
+                                    <summary class="text-primary">Style sheet (CSS)</summary>
                                     <field name="ems_custom_style_css" widget="code" options="{'mode': 'scss'}" class="w-100"/>
                                 </details>
                             </setting>

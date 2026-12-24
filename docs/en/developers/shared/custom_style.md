@@ -14,8 +14,9 @@ flowchart LR
 
 - The sheet goes after every asset bundle, so it wins over them.
 - The browser asks for it on every page and gets a 304 while it has not changed (`ETag`).
-- Only the administrator can change it (writing `res.company`); the route is public because the
-  login page is styled too, and it returns nothing but the sheet.
+- Changing it means writing `res.company`: the administrator from Settings, and by RPC also
+  Odoo's "Access Rights" level (`ems.group_settings`), which can give itself any right anyway. The
+  route is public because the login page is styled too, and it returns nothing but the sheet.
 - Why not `ir.asset` or SCSS variables: both need a change in the module or a bundle rebuild, and
   Community has no theme setting. A centre has to be able to change its look on its own.
 - `?ems_nocss=1` in the address skips it, to recover from a sheet that leaves the settings unusable.

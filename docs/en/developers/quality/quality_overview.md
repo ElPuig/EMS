@@ -700,7 +700,7 @@ else, and the import reports it). Another plan is another record that derives fr
 only the ones missing have a button to add them. Its `hide_empty` option leaves the blank facts out for whoever only reads them, as
 in *My proposals*, which follows the same layout.
 
-**The dashboard** (`Quality > Records > Dashboard`, the first entry of the app and so what clicking *Quality* opens) is a
+**The dashboard** (`Quality > Records > Dashboard`, what clicking *Quality* opens: the root menu carries its action, as Documentation is the first entry) is a
 client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard.js`), painting what
 `ems.quality.issue.get_dashboard(my_processes, origin_id, rating)` counts: open records by type and state, closed and
 high-rated ones per type, open ones by process, and the overdue ones. Grouped queries under the user's own access rules

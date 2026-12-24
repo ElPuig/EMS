@@ -70,8 +70,13 @@ class TestQualityDashboard(TransactionCase):
         self.assertEqual(self._dashboard(self.teacher)[0]['totals']['open'], 0)
 
     def test_clicking_quality_opens_it(self):
-        menus = self.env['ir.ui.menu'].with_user(self.director).load_menus(False)
+        menus = self.env['ir.ui.menu'].with_user(self.director).load_web_menus(False)
         menu = menus[self.env.ref('ems.menu_quality').id]
-        while menu['children']:
-            menu = menus[menu['children'][0]]
-        self.assertEqual(menu['id'], self.env.ref('ems.menu_quality_dashboard').id)
+        self.assertEqual(menu['actionID'], self.env.ref('ems.action_quality_dashboard').id)
+
+    def test_menu_order(self):
+        menus = self.env['ir.ui.menu'].with_user(self.env.ref('base.user_admin')).load_menus(False)
+        self.assertEqual(
+            [menus[child]['xmlid'] for child in menus[self.env.ref('ems.menu_quality').id]['children']],
+            ['ems.menu_quality_documentation', 'ems.menu_quality_records', 'ems.menu_quality_actions',
+             'ems.menu_quality_origins'])

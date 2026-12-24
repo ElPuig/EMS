@@ -11,4 +11,10 @@
     <menuitem name="Dashboard" sequence="1" id="menu_quality_dashboard"
               parent="menu_quality_records" action="action_quality_dashboard"
               groups="ems.group_quality,ems.group_director,ems.group_academic_admin"/>
+
+    <!-- Without its own action, the app would open its first entry, Documentation. Set here because
+         views/quality/menu.xml loads before the action exists. -->
+    <record id="menu_quality" model="ir.ui.menu">
+        <field name="action" eval="'ir.actions.client,%d' % ref('action_quality_dashboard')"/>
+    </record>
 </odoo>

@@ -185,11 +185,15 @@ class EmsErasmusExport(models.Model):
         self.ensure_one()
         if self.scope == 'record':
             mobility = self.sudo().mobility_id
-            return self._ems_record_entries(mobility, '', shared_paths={})
+            return self._ems_record_entries(mobility, '', {}, self._ems_self_assessment_pdfs(mobility))
         if self.scope == 'group':
             return self._ems_group_entries(self.sudo().group_mobility_id, '')
         project = self.sudo().project_id
         entries, shared_paths = [], {}
+        mobilities, cancelled = self._ems_project_mobilities(project), self._ems_project_cancelled(project)
+        groups, cancelled_groups = self._ems_project_group_mobilities(project), self._ems_project_cancelled_groups(project)
+        self_assessments = self._ems_self_assessment_pdfs(mobilities | cancelled)
+        (project.mobility_ids.call_id.resolution_ids | (groups | cancelled_groups).resolution_ids)._ems_store_pdfs()
         for document in project.document_ids:
             if document.confidential and not self.include_confidential:
                 continue
@@ -210,26 +214,23 @@ class EmsErasmusExport(models.Model):
                 attachments |= resolution._ems_stored_pdf() or attachments.browse()
             for entry in self._ems_files(folder, attachments, versions=False, names=names):
                 entries.append({**entry, 'category': '01_Projecte', 'document': call.name, 'status': _("Complete")})
-        for mobility in self._ems_project_mobilities(project):
+        for mobility in mobilities:
             entries += self._ems_record_entries(mobility, f"02_Mobilitats/{self._ems_record_folder(mobility)}/",
-                                                shared_paths)
-        for group in self._ems_project_group_mobilities(project):
+                                                shared_paths, self_assessments)
+        for group in groups:
             entries += self._ems_group_entries(group, f"02_Mobilitats/{self._ems_group_folder(group)}/")
-        cancelled = self._ems_project_cancelled(project)
         for mobility in cancelled:
             entries += self._ems_cancelled(mobility, self._ems_record_entries(
-                mobility, f"02_Mobilitats/{CANCELLED_FOLDER}/{self._ems_record_folder(mobility)}/", shared_paths))
-        cancelled_groups = self._ems_project_cancelled_groups(project)
+                mobility, f"02_Mobilitats/{CANCELLED_FOLDER}/{self._ems_record_folder(mobility)}/", shared_paths,
+                self_assessments))
         for group in cancelled_groups:
             entries += self._ems_cancelled(group, self._ems_group_entries(
                 group, f"02_Mobilitats/{CANCELLED_FOLDER}/{self._ems_group_folder(group)}/"))
-        excluded = project.with_context(active_test=False).mobility_ids - self._ems_project_mobilities(project) \
-            - cancelled
+        excluded = project.with_context(active_test=False).mobility_ids - mobilities - cancelled
         entries += [self._ems_excluded(mobility, mobility.partner_id.name, mobility.id) for mobility in excluded]
         entries += [self._ems_excluded(group, group.name, f"GRUP{group.id:05d}") for group in
                     self.env['ems.erasmus.group.mobility'].sudo().with_context(active_test=False).search([
-                        ('project_id', '=', project.id)]) - self._ems_project_group_mobilities(project)
-                    - cancelled_groups]
+                        ('project_id', '=', project.id)]) - groups - cancelled_groups]
         # The participants' invoices too, with or without a project of their own (issue #1047).
         invoices = project.with_context(active_test=False)._ems_invoices()
         invoice_files = self._ems_field_attachments(invoices, 'document')
@@ -324,21 +325,32 @@ class EmsErasmusExport(models.Model):
                 entry['notes'] = ". ".join(filter(None, [_("Archived"), entry.get('notes')]))
         return entries
 
-    def _ems_record_entries(self, mobility, prefix, shared_paths):
+    def _ems_self_assessment_pdfs(self, mobilities):
+        """{mobility id: the PDF of its weekly self-assessments}, all made in one go: each start of
+        wkhtmltopdf takes about two seconds, whatever the number of participants. Odoo separates them
+        by record; if it cannot, one by one."""
+        ids = mobilities.filtered('self_assessment_ids').ids
+        Report, name = self.env['ir.actions.report'].sudo(), 'ems.action_report_erasmus_self_assessment'
+        if len(ids) > 1:
+            streams, report_type = Report._pre_render_qweb_pdf(name, ids)
+            # Under tests Odoo renders HTML instead, not separated.
+            if report_type == 'pdf' and set(streams) == set(ids):
+                return {mobility_id: stream['stream'].getvalue() for mobility_id, stream in streams.items()}
+        return {mobility_id: Report._render_qweb_pdf(name, [mobility_id])[0] for mobility_id in ids}
+
+    def _ems_record_entries(self, mobility, prefix, shared_paths, self_assessments):
         """The record of one participant in one mobility, in the four categories: the call's
         documents that apply (every version uploaded), the commitment letter signed in EMS, the
         weekly self-assessments, the project's documents about them and their transfer receipts.
         In a project export a document shared with others is referenced from the index (its path
-        in the common folder), not copied again."""
+        in the common folder), not copied again. `self_assessments`: _ems_self_assessment_pdfs()."""
         self.ensure_one()
         participant = mobility.partner_id.name
         entries = self._ems_line_entries(mobility._ems_record_lines(), prefix)
         entries += self._ems_commitment_entries(mobility, prefix)
         if mobility.self_assessment_ids:
-            pdf, _type = self.env['ir.actions.report'].sudo()._render_qweb_pdf(
-                'ems.action_report_erasmus_self_assessment', mobility.ids)
             entries.append({'path': f"{prefix}03_Durant_la_mobilitat/{safe_name(_('Weekly self-assessment'))}.pdf",
-                            'content': pdf, 'category': '03_Durant_la_mobilitat',
+                            'content': self_assessments[mobility.id], 'category': '03_Durant_la_mobilitat',
                             'document': _("Weekly self-assessment"), 'status': mobility.self_assessment_progress})
         for document in mobility.project_document_ids:
             if document.confidential and not self.include_confidential:

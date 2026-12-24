@@ -580,7 +580,7 @@ a case each time a student reaches `res.company.strike_escalation_threshold` war
 default). That number rules nobody out (adriamt, 2026-11-03): art. 6 says the Erasmus team *may*
 exclude, with a reason and having heard the teaching team and the coexistence team, a student with
 disciplinary records or serious coexistence incidents this course. EMS only points them out:
-`call._ems_course_strike_count(partner)` counts their warnings since 1 September of the call's
+`call._ems_course_strike_counts(partners)` counts everyone's warnings, in one query, since 1 September of the call's
 course (`ems.course.date_range()`, centre's timezone), shown on the application as
 `course_strike_count` and `conduct_review` (non-stored, true at the threshold or above, via
 `_ems_conduct_blocked_count()`; a threshold of 0 disables it; staff calls never). The form warns

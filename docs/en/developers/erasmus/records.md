@@ -66,6 +66,8 @@ A participant's record for a mobility (`_ems_record_lines()`) is the application
 required" (as `record_done` / `record_total`, the progress bar of the form and the portal, issue #784),
 and `record_overdue` the required lines not complete past their `deadline` (the only case shown in
 red); the project sums them (`record_count`, `record_complete_count`, `record_missing_count`).
+`_compute_record()` reads and computes the documents of every mobility together, so the list's
+queries do not grow with its rows (19 with 12 mobilities, `tests/test_erasmus_speed.py`).
 
 **Project documents** (`ems.erasmus.project.document`) hold what no call document does: the grant
 agreement with SEPIE, budget follow-up, dissemination, the final report... in a project `category`.
@@ -167,6 +169,11 @@ sequenceDiagram
   own record's export.
 - Files are copied from the file store in 1 MB chunks into a temporary, uncompressed ZIP (PDFs,
   photos and videos hardly shrink) and streamed: a large project never sits in memory.
+- **PDFs made on the way** are made together, because each start of wkhtmltopdf takes about two
+  seconds: the published lists not kept yet (`ems.erasmus.resolution._ems_store_pdfs()`, kept for the
+  next export) and the weekly self-assessments (`_ems_self_assessment_pdfs()`, made in each export).
+  Odoo separates them by record, which needs `o` set in the report's template. Measured on the dev
+  database, a project with 22 published lists and 3 self-assessments: 10 s the first time, 5 s after.
 - Names go through `safe_name()`: no separators, control or reserved characters, no `..`, so no path
   can climb out of the ZIP's root.
 

@@ -255,9 +255,20 @@ class EmsErasmusResolution(models.Model):
         domain = [('res_model', '=', self._name), ('res_id', '=', self.id), ('mimetype', '=', 'application/pdf')]
         pdf = Attachment.search(domain, order='id desc', limit=1)
         if not pdf and self.state == 'published':
-            self.env['ir.actions.report'].sudo()._render_qweb_pdf('ems.report_erasmus_resolution', self.ids)
+            self._ems_store_pdfs()
             pdf = Attachment.search(domain, order='id desc', limit=1)
         return pdf
+
+    def _ems_store_pdfs(self):
+        """Make and keep the PDFs these published lists still lack, all in one go: each start of
+        wkhtmltopdf takes about two seconds, whatever the number of lists."""
+        published = self.filtered(lambda resolution: resolution.state == 'published')
+        stored = self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', self._name), ('res_id', 'in', published.ids),
+            ('mimetype', '=', 'application/pdf')]).mapped('res_id')
+        missing = published.filtered(lambda resolution: resolution.id not in stored)
+        if missing:
+            self.env['ir.actions.report'].sudo()._render_qweb_pdf('ems.report_erasmus_resolution', missing.ids)
 
     def _ems_check_can_prepare(self):
         self.ensure_one()

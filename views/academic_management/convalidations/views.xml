@@ -77,9 +77,11 @@
                                     groups="ems.group_head_of_studies,ems.group_academic_admin"
                                     help="The documentation arrived some other way (on paper, by email): the request goes back under review."/>
                             <button name="action_cancel" type="object" string="Cancel request"
-                                    invisible="state != 'pending' and (state != 'documentation' or resolved_by_ministry)"/>
+                                    invisible="state != 'pending' and (state != 'documentation' or resolved_by_ministry)"
+                                    groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"/>
                             <button name="action_reopen" type="object" string="Reopen"
-                                    invisible="state != 'cancelled'"/>
+                                    invisible="state != 'cancelled'"
+                                    groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"/>
                         </div>
                         <field name="state" widget="statusbar" statusbar_visible="pending,direction,in_progress,completed"/>
                     </header>

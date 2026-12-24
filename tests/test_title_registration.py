@@ -116,6 +116,12 @@ class TestTitleRegistration(TransactionCase):
         self.assertEqual(student.contact_type, 'student')
         self.assertFalse(student.has_graduated)
 
+    def test_the_title_effects_cannot_be_skipped_by_rpc(self):
+        """Issue #1069: only server code may skip them."""
+        student, record = self._student('Title Forged Context', with_group=True)
+        record.with_user(self.secretary).with_context(ems_skip_title_effects=True).write({'title_obtained': True})
+        self.assertTrue(student.has_graduated)
+
     # --- import --------------------------------------------------------------
 
     def test_import_esfera_csv(self):

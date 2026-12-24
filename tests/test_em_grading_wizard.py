@@ -407,6 +407,32 @@ class TestEmGradingWizard(TransactionCase):
         with self.assertRaises(UserError):
             wizard.action_apply()
 
+    def test_tutor_cannot_apply_a_module_the_wizard_does_not_offer(self):
+        """Issue #1069: the lines come back from the client, so only what the grid offers is
+        written - never a module whose final is already closed, nor an earlier evaluation."""
+        student = self._student('EM Closed By Rpc')
+        self._enroll(student, self.subject1)
+        closed = self._archived_subject(student)
+        closed.apply_external_grade(7)
+        wizard = self.env['ems.em_grading_wizard'].with_user(self.tutor_user).create({
+            'group_id': self.group.id,
+            'student_line_ids': [(0, 0, {'student_id': student.id, 'score': 10, 'to_apply': True})],
+            'line_ids': [(0, 0, {'student_id': student.id, 'subject_record_id': closed.id})]})
+        with self.assertRaises(UserError):
+            wizard.action_apply()
+        self.assertEqual(closed.external_grade, 7)
+
+        other = self._live_student('EM Earlier Round By Rpc')
+        earlier = self._subject_line(other, self.subject1)
+        self._session(self.subject1, grade_round="2")
+        wizard = self.env['ems.em_grading_wizard'].with_user(self.tutor_user).create({
+            'group_id': self.group.id,
+            'student_line_ids': [(0, 0, {'student_id': other.id, 'score': 10, 'to_apply': True})],
+            'line_ids': [(0, 0, {'student_id': other.id, 'subject_line_id': earlier.id})]})
+        with self.assertRaises(UserError):
+            wizard.action_apply()
+        self.assertFalse(earlier.external_is_scored)
+
     def test_apply_without_grades_raises(self):
         self._live_student()
         with self.assertRaises(UserError):

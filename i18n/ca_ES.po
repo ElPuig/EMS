@@ -72872,3 +72872,21 @@ msgstr "Torna a Erasmus+"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_call_card
 msgid "Apply now"
 msgstr "Fes la sol·licitud"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_outcome_line.py:0
+msgid "Only the grades and comments of a grade line can be changed."
+msgstr "D'una línia de qualificació només es poden canviar les notes i els comentaris."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "Only an administrator can change the group, subject, evaluation or teacher of an evaluation session."
+msgstr "Només un administrador pot canviar el grup, el mòdul, l'avaluació o el docent d'una sessió d'avaluació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "Only the Head of Studies or the secretariat can reopen a request."
+msgstr "Només el cap d'estudis o la secretaria poden reobrir una sol·licitud."

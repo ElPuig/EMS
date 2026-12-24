@@ -56,7 +56,9 @@ Each role in the catalog has a color, shown as a badge wherever a teacher's role
 2. Open the role and click its color swatch — pick any color you like, there is no fixed list to choose from.
 3. Click **Save**.
 
-The badge automatically shows the color you picked with readable text, whatever shade you choose.
+The badge shows the color you picked with readable text, whatever shade you choose.
+
+> **With the institute style enabled** (the default), the teacher's form and card show every role badge in the institute's color, not in the color you picked.
 
 ---
 
@@ -79,7 +81,7 @@ You can only **Delete** a role that nothing uses yet (for example, one created b
 2. In the **Roles** field, add the role that matches the permission level to grant (e.g. **Department chieff**).
 3. Click **Save** (or navigate away — Odoo saves automatically).
 
-![Roles field on a teacher's record, with two roles assigned shown as colored badges](../../assets/admin/admin-teacher-roles-employee.png)
+![Roles field on a teacher's record, with two roles assigned shown as badges](../../assets/admin/admin-teacher-roles-employee.png)
 
 The teacher's user account is updated immediately: the security group tied to the role is granted, together with everything it implies (e.g. assigning **Department chieff** also grants Tutor and Teacher access).
 

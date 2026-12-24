@@ -56,7 +56,9 @@ Cada rol del catàleg té un color, que es mostra com a insígnia allà on es mo
 2. Obriu el rol i feu clic al seu quadradet de color — trieu el color que vulgueu, no hi ha cap llista tancada d'on escollir.
 3. Feu clic a **Desar**.
 
-La insígnia mostra automàticament el color triat amb un text llegible, sigui quin sigui el to escollit.
+La insígnia mostra el color triat amb un text llegible, sigui quin sigui el to escollit.
+
+> **Amb l'estil de l'institut activat** (és el que ve per defecte), la fitxa i la targeta del professorat mostren totes les insígnies de rol amb el color de l'institut, i no amb el color triat.
 
 ---
 
@@ -79,7 +81,7 @@ Només pots **Suprimir** un rol que encara no faci servir res (per exemple, un d
 2. Al camp **Rols**, afegiu el rol que correspongui al nivell de permisos a concedir (p. ex. **Cap de departament**).
 3. Feu clic a **Desar** (o navegueu fora de la fitxa — l'Odoo desa automàticament).
 
-![Camp Rols a la fitxa d'un docent, amb dos rols assignats en forma d'etiquetes de colors](../../assets/admin/admin-teacher-roles-employee.png)
+![Camp Rols a la fitxa d'un docent, amb dos rols assignats en forma d'etiquetes](../../assets/admin/admin-teacher-roles-employee.png)
 
 El compte d'usuari del professor s'actualitza immediatament: es concedeix el grup de seguretat vinculat al rol, juntament amb tot allò que implica (p. ex. assignar **Cap de departament** també concedeix l'accés de Tutor i de professor).
 

@@ -56,7 +56,9 @@ Cada rol del catálogo tiene un color, que se muestra como insignia allá donde 
 2. Abrir el rol y hacer clic en su cuadradito de color — elige el color que quieras, no hay ninguna lista cerrada de la que elegir.
 3. Hacer clic en **Guardar**.
 
-La insignia muestra automáticamente el color elegido con un texto legible, sea cual sea el tono escogido.
+La insignia muestra el color elegido con un texto legible, sea cual sea el tono escogido.
+
+> **Con el estilo del instituto activado** (es el que viene por defecto), la ficha y la tarjeta del profesorado muestran todas las insignias de rol con el color del instituto, y no con el color elegido.
 
 ---
 
@@ -79,7 +81,7 @@ Solo puedes **Eliminar** un rol que todavía no use nada (por ejemplo, uno cread
 2. En el campo **Roles**, añadir el rol que corresponda al nivel de permisos a conceder (p. ej. **Jefe de departamento**).
 3. Hacer clic en **Guardar** (o navegar fuera de la ficha — Odoo guarda automáticamente).
 
-![Campo Roles en la ficha de un docente, con dos roles asignados en forma de etiquetas de colores](../../assets/admin/admin-teacher-roles-employee.png)
+![Campo Roles en la ficha de un docente, con dos roles asignados en forma de etiquetas](../../assets/admin/admin-teacher-roles-employee.png)
 
 La cuenta de usuario del profesor se actualiza de inmediato: se concede el grupo de seguridad vinculado al rol, junto con todo lo que implica (p. ej. asignar **Jefe de departamento** también concede el acceso de Tutor y de Profesor).
 

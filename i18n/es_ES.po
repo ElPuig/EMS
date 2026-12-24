@@ -2530,6 +2530,14 @@ msgstr "Puede cancelarse"
 #: model:ir.model.fields,field_description:ems.field_resource_calendar__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_edit_mode__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_procedure__can_edit model:ir.model.fields,field_description:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_edit
+#: model:ir.model.fields,field_description:ems.field_res_partner__can_edit
+#: model:ir.model.fields,field_description:ems.field_hr_employee__can_edit
+#: model:ir.model.fields,field_description:ems.field_hr_employee_public__can_edit
+#: model:ir.model.fields,field_description:ems.field_res_users__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__can_edit
+#: model:ir.model.fields,field_description:ems.field_hr_employee_base__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
 msgid "Can edit"
 msgstr "Puede editar"

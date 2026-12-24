@@ -1,4 +1,5 @@
 from odoo.exceptions import AccessError
+from odoo.tools.misc import formatLang
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from .common import create_role_user
@@ -44,9 +45,11 @@ class TestErasmusConfiguration(ErasmusConfigurationCase):
             ('Earlier course indicators', 'Since 2022-2023')])
         self.assertEqual([(row['name'], row['detail']) for row in sections['hosts']['rows']], [
             ('Exemple Training', 'Dublin, Ireland'), ('Mostra GmbH', ''), ('Prova College', 'Limassol, Cyprus')])
+        # In the company's own currency, whatever it is (a clean install's is not the euro).
+        money = lambda amount: formatLang(self.env(context={'lang': 'en_US'}), amount, currency_obj=self.env.company.currency_id)
         self.assertEqual([(row['heading'], row['detail'], row['value']) for row in sections['rates']['rows']], [
-            ('KA121-VET', 'Participants 1 to 100', '350.00\xa0€'), ('KA121-VET', 'From participant 101 on', '200.50\xa0€'),
-            ('KA131-HED', 'Every participant · 2 days or more · Test note', '400.00\xa0€')])
+            ('KA121-VET', 'Participants 1 to 100', money(350)), ('KA121-VET', 'From participant 101 on', money(200.5)),
+            ('KA131-HED', 'Every participant · 2 days or more · Test note', money(400))])
         self.assertEqual([(row['name'], row['detail']) for row in sections['history']['rows']], [
             ('2023-2024', 'Student interest: 6,9 % · Satisfaction: -'),
             ('2022-2023', 'Student interest: 6,0 % · Satisfaction: 9,3')])

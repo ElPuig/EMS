@@ -81,6 +81,9 @@ class ems_student_schedule(models.Model):
             student.schedule_attendance_ids = student._ems_teaching_attendances() | student._get_break_entries()
 
     def _compute_enrollment_slot_broken_count(self):
+        if not self.env['ems.enrollment.slot'].has_access('read'):
+            self.enrollment_slot_broken_count = 0
+            return
         for student in self:
             student.enrollment_slot_broken_count = len(
                 student.enrollment_slot_ids.filtered(lambda slot: slot.state == 'broken'))

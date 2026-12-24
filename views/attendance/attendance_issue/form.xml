@@ -4,7 +4,8 @@
             <field name="name">ems.attendance_issue_tutor.form</field>
             <field name="model">ems.attendance_issue_tutor</field>
             <field name="arch" type="xml">
-                <form string="notification">                    
+                <form string="notification" js_class="ems_can_edit_form">
+                    <field name="can_edit" invisible="1"/>                    
                     <sheet>     
                          <group string="Daily report data" col="3">   
                             <group>

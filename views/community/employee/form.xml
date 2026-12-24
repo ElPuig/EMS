@@ -6,6 +6,14 @@
             <field name="inherit_id" ref="hr.view_employee_form"/> 
             <field name="arch" type="xml">
 
+                <xpath expr="//form" position="attributes">
+                    <attribute name="js_class">ems_hr_employee_form</attribute>
+                </xpath>
+
+                <xpath expr="//sheet" position="inside">
+                    <field name="can_edit" invisible="1"/>
+                </xpath>
+
                 <xpath expr="//header/button" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>

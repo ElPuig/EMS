@@ -1,4 +1,6 @@
+import importlib.util
 from datetime import date, timedelta
+from pathlib import Path
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
@@ -80,6 +82,45 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         self.assertEqual(application.state, 'submitted')
         self.assertEqual(env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()['res_id'],
                          application.id, "Submitted: the application itself opens.")
+
+    def test_a_declared_level_needs_its_certificate_to_submit(self):
+        """adriamt, 2026-12-23: with the documents a new staff call brings, no certificate, no submitting."""
+        self.staff_call.document_ids.unlink()
+        self.staff_call.document_ids = self.staff_call._ems_staff_documents()
+        application = self._apply_in_backend()
+        wizard = self._wizard(self._as(), 'ems.erasmus.staff.application.wizard', application_id=application.id)
+        wizard.write({**STAFF_PLAN, 'declared_centre_start_date': date(2015, 9, 17)})
+        certificate = application.document_ids
+        for level, required in ((False, False), ('none', False), ('b2', True), ('c1', True), ('c2', True)):
+            wizard.declared_language_level = level
+            self.assertEqual((certificate.is_required, certificate.name in (wizard.missing_html or '')),
+                             (required, required), level)
+        with self.assertRaisesRegex(UserError, certificate.name):
+            wizard.action_save_submit()
+        self.assertEqual(application.state, 'draft')
+        certificate.sudo()._ems_add_files([('c2.pdf', PDF)])
+        wizard.action_save_submit()
+        self.assertEqual(application.state, 'submitted')
+
+    def test_the_upgrade_requires_the_certificate_in_existing_staff_calls(self):
+        path = Path(__file__).parent.parent / 'migrations' / '18.0.0.59.1' / 'pre-migrate.py'
+        spec = importlib.util.spec_from_file_location('ems_migration_1066', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        application = self._apply_in_backend()
+        document = self.staff_certificate
+        document.name = 'Language certificates'
+        for call_state, state, expected in (('published', 'submitted', 'language_declared'),
+                                            ('closed', 'submitted', 'optional'),
+                                            ('closed', 'admitted', 'language_declared')):
+            document.requirement = 'optional'
+            application.sudo().state = state
+            self.staff_call.state = call_state
+            self.env.flush_all()
+            migration._require_staff_language_certificate(self.env.cr)
+            self.env.invalidate_all()
+            self.assertEqual(document.requirement, expected, (call_state, state))
+        self.assertEqual(self.id_document.requirement, 'required')
 
     def test_a_form_half_written_is_only_its_authors(self):
         """Issue #1065: the form keeps the answers while they are written: nobody else opens it by RPC."""

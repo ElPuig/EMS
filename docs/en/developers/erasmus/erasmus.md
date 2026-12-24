@@ -641,7 +641,7 @@ with another id, so that one names its section in its context (`ems_erasmus_sect
 
 ## Colours and shared pieces (issue #1065)
 
-`static/src/scss/backend/erasmus_colors.scss` holds the palette (blue `#003399`, links `#0D5BD7`, text `#14213D`,
+`static/src/scss/shared/erasmus_palette.scss` holds the palette (blue `#003399`, links `#0D5BD7`, text `#14213D`,
 soft surface `#EDF5FF`, background `#F8FBFF`, lines `#DBE6F4`; no yellow) and the pieces every Erasmus+ screen
 includes under its own classes, as SCSS mixins: `ems-ep-card`, `ems-ep-icon-box`, `ems-ep-segment` and its states
 (the path's bar), `ems-ep-now` (the blue "what comes now" block, or its soft variant), `ems-ep-fold` (a folded
@@ -776,7 +776,7 @@ and a date range never breaks in two lines (`_ems_date_range`).
   phase and "Step 4 of 6". An earlier course's call (`card_past`) is one line: "Students 2025-2026", its type and
   "Call finished" or its phase. The fields are non-stored (`_compute_card`, `_compute_card_path`): they depend on the
   current course and the reader's language; the path is read for the large cards only. The head, count and bar
-  share their SCSS with "Inici" (`ems-ep-call-parts`, `erasmus_colors.scss`; the icon is a CSS mask) and their texts
+  share their SCSS with "Inici" (`ems-ep-call-parts`, `erasmus_palette.scss`; the icon is a CSS mask) and their texts
   with `ems.erasmus.pending`. The call's own name is also on the card for screen readers. Cost, with 34 student and 7 staff applications and two earlier courses: 57 queries and 40 ms (38 and 38 ms
   before): a fixed number per course group, none per card (the earlier courses' calls were not loaded while folded).
 - **Finished ones folded.** `card_group` (stored, `active`/`finished`) groups the cards. Odoo only folds a kanban
@@ -932,19 +932,75 @@ sees neither.
 
 The page lists the person's own applications first (*My applications*), then the calls they can
 apply to now (*Open calls*), and folds the rest (not open yet, or closed) under *Other calls*. Each
-application, on that page and on its own, shows a step bar and a "what to do now" box, both from
-`ems.erasmus.application._ems_portal_progress()`: eight steps (application, document check,
-interview or plan rating, resolution, place, preparation, stay, return), each `done`, `current`,
-`todo` or `failed` (where an excluded, not submitted, not selected or renounced application ended),
-and the next action with its deadline and colour (`warning` when the person has something to do).
-On a phone (below Bootstrap's `sm` breakpoint) the bar is hidden and its `position` is shown
-instead, "Step N of 8" and the step's name (issue #785: eight steps broke into two lines).
-The state badge is coloured by `PORTAL_STATE_BADGES`. The corrections asked for and the interview
-are in that box (its class keeps `o_ems_erasmus_subsanation` / `o_ems_erasmus_interview`). Once the
-application can no longer change, the call's text and the form fold under *The call and my
-application*; of the published results, the newest is open and the earlier ones folded. A defined
-mobility (preparing or closed) is split into tabs (Summary, My record, Steps, During the stay, On
-return), opened on the one with something to do.
+application, on that page and on its own, shows a "what comes now" hero with the step path (see
+"The portal's look" below), both from `ems.erasmus.application._ems_portal_progress()`: eight
+steps (application, document check, interview or plan rating, resolution, place, preparation,
+stay, return), each `done`, `current`, `todo` or `failed` (where an excluded, not submitted, not
+selected or renounced application ended), and the next action with its deadline and level
+(`warning` when the person has something to do).
+The state badge is coloured by `PORTAL_STATE_BADGES`. The corrections asked for stay open and first
+(class `o_ems_erasmus_subsanation`). A defined mobility (preparing or closed) is split into tabs
+(Summary, My record, Steps, During the stay, On return), opened on the one with something to do.
+
+### The application page after sending
+
+One hero with what comes now, then only what needs an answer as cards; the rest are folded lines that
+say their state in words.
+
+| Situation | Hero | Below |
+|---|---|---|
+| Interview scheduled (`progress['interview']`) | the day large, time and room as chips (no room: time only), "arrive 15 minutes early" | the four topics to prepare (topics only: no question or criterion of the interview's rubric reaches the portal, and a test checks it) |
+| Interview held | "your interview is done" | |
+| Place offered | the deadline and the accept button | the offer card: destinations, position, the folded renouncement |
+| Result to claim or with a score | | the *Results* card, newest open |
+| Only the admission list, or a mobility exists | | *Results* as a folded line |
+
+Then, in this order: *Your application* (open when it can be edited as a draft or has corrections),
+the fewer opportunities line (only the student's own page, only after a Yes: accredited, not
+accredited or pending) and *What comes next* (`progress['upcoming']`, from
+`_ems_portal_upcoming()`; absent for a draft or a closed path).
+
+On `/my/erasmus`, each of the person's applications is its title, state badge and hero; open calls
+are cards, the others fold. The heading of that page must stay an `h3` with no wrapper around it:
+`portal_erasmus_group.xml` inserts the group mobilities right after it.
+
+### The portal's look (issue #1066)
+
+All the Erasmus+ pages of the portal, and no other page, share one look, styled by
+`static/src/scss/frontend/erasmus_portal.scss` under `.o_ems_portal_erasmus`. Colours, radius and
+mixins are `static/src/scss/shared/erasmus_palette.scss`, loaded before both the backend and the
+frontend styles, so there is one set of values. The pieces are QWeb templates in
+`views/portal/portal_erasmus_ui.xml`, called with `t-call` after setting their variables (an icon
+or id name goes in `t-value="'name'"`: text inside a `t-set` body is translated):
+
+| Template | Variables | What |
+|---|---|---|
+| `portal_erasmus_hero` | `hero_title` (empty when the body brings its own heading), `hero_kicker`, `hero_step` (0-7), `hero_steps` (`[(label, status)]` or `False`), `hero_waiting`, `hero_strip` (`[(icon, label, value)]`, facts under the drawing); its body are the details | The city drawing (`static/src/img/erasmus_city.svg`, decorative), the text, and the eight-step path with the plane on the current step. On a phone: drawing, text, "Step X of Y" and a short bar. |
+| `portal_erasmus_card_head` | `icon`, `head_title`, `head_sub`, `head_id`; body on the right | The heading of a `.o_ems_ep_card`. |
+| `portal_erasmus_guide_item` | `icon`, `item_title`, `item_text` | One advice of `.o_ems_ep_advices`. |
+| `portal_erasmus_yesno` | `yn_name` (the *Yes* input's id; *No* is `<name>_no`), `yn_value`, `yn_label_id`, `yn_disabled`, `yn_id`, `yn_blank` (required, nothing checked beforehand) | A Yes/No question. |
+| `portal_erasmus_icon` | `icon` | A line icon. |
+
+Classes: `.o_ems_ep_box` (tinted box), `details.o_ems_ep_fold` (a folded line, with an icon and an
+optional `.o_ems_fold_summary`), `details.o_ems_ep_more` (a small "more" line), `.o_ems_ep_chips`,
+`.o_ems_ep_section`, `.o_ems_ep_muted`, `.o_ems_ep_actions`. `.btn-primary` is filled blue (the
+person's turn) and `.btn-secondary`/outline otherwise.
+
+### The application form
+
+A document handed in as a link always shows how to give the centre permission to see it in Drive
+(the organisation's name is `DRIVE_ORGANISATION`, as Drive lists it, not the company's). EMS does
+not check the permission.
+
+Built from the call's documents, so it follows whatever each call asks for:
+`_ems_portal_document_guide()` attaches the CV guidance to a PDF document whose help link is
+Europass's, and the video guidance to a required link document; any other shows its own
+instructions. `_ems_portal_checklist()` counts the required ones and names what is missing.
+`static/src/js/frontend/erasmus_application_form.js` recounts as files are chosen, so the person
+sends without saving a draft first; without it the button stays enabled and the server refuses as
+before. The student's own cycle's English name (`ems.study.name_en`) is offered for the CV; a
+cycle without one shows only the advice. A disabled fieldset never holds the uploads, so
+documents asked for in a correction can be sent.
 
 The form never asks whether the student took part in Erasmus+ before: *First
 mobility* (criterion E) is the Erasmus team's, checked against the person's history below.
@@ -1637,7 +1693,7 @@ what differs:
 |---|---|---|
 | Who sees the call on the portal | A student whose main group's level is in a modality | An internal user with an employee file (`res.partner._ems_erasmus_employee`) |
 | Modality | Computed from the level when applying; required to publish | Not needed to publish (the places may change), but publishing without places warns the team (`action_publish()` returns a notification); required before preparing the provisional resolution; the team assigns each selected person's project and period |
-| Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the optional language certificates (`_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
+| Documents | Configured per call; a new call brings the five of art. 8 (`_ems_student_documents`, on create) | Only the language certificates, required of whoever declares a level (`language_declared`, `_ems_staff_documents`, on create and on the `audience` onchange); the plan is written in the form (`PLAN_FIELDS`) |
 | Admission checks | Still a student of one of its levels (automatic); a serious conduct record this course is pointed out, the team may exclude | Still meets art. 6 (automatic) |
 | Scoring | Art. 12 (A-F), A and F frozen at closing | Art. 11 of the staff call (1-5): the panel, what the applicant declares (first mobility, seniority, language) and the merits the team records |
 | Ranking | Per modality | One list for the whole call |
@@ -1683,7 +1739,7 @@ notes. Once submitted and still changeable, the application's button says *Modif
 proposals in its notes and the country named in A (`_ems_create_for`, `_ems_country_in`); the
 participant writes the exact entity and dates there and the Direction validates them as any
 proposal. A staff call asks for no CV and no identity document at application time
-(`_ems_staff_documents`: only the optional language certificates, so publishing a staff call needs
+(`_ems_staff_documents`: only the language certificates, required once a level is declared, so publishing a staff call needs
 no required document); the identity document is a staff preparation document. Support needs
 (confidential: `groups` Erasmus team and administrator), the declared language certificate
 (`declared_language_level`), image consent, notes. The controller saves only the answers of the call's audience;
@@ -1774,7 +1830,10 @@ value (`YYYY-MM`, stored as the 1st).
 
 `score_complete` needs the plan complete, criteria 2 and 5 (worked out or corrected) and
 `merits_checked` (stamped like every manual criterion, so "no merits" is an explicit answer).
-Criterion 4 never blocks: no declared certificate counts as none (`_ems_staff_language_level`).
+Criterion 4 never blocks: no declared certificate counts as none (`_ems_staff_language_level`). A
+declared level needs its certificate to submit (requirement `language_declared`). The upgrade gives
+that requirement to the staff calls that already existed, except the closed ones with applications
+still under review, whose applicants were not asked for it.
 
 **Ranking** (`_compute_rank`, `_ems_rank_key`): one list per call, once every admitted application
 is complete. Tie-breaks (art. 11 of the staff call): plan score, then more seniority at the centre by
@@ -2042,7 +2101,7 @@ flowchart LR
 - **Cost.** One read of the documents, signatures, payments and surveys of the mobilities shown, whatever their number (`_ems_steps_by_record` prefetches them); then Python per mobility. Tested: two mobilities cost at most a few queries more than one.
 - **The Secretary** opens the same form from a payment or an expense: the `groups=` of *Record*, *Checklist* and *Self-assessment* leave out what they do not read, and the banner and the kind of project are computed as superuser.
 - **Short host entity form** (`view_partner_erasmus_host_form`): name, OID, address, email, phone, website, contact people and notes, from Host entities and from the mobility's host field. The contact form keeps everything else.
-- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Inici" in `erasmus_colors.scss`.
+- **Why not native.** Odoo has no per-record path of steps with who has each one (see the mixin's docstring); the status bar shows one selection value. The banner, rail and card are the form's own HTML with the SCSS in `erasmus_path.scss`; the colours are shared with "Inici" in `erasmus_palette.scss`.
 
 ### Destination choice (students, art. 15)
 
@@ -2150,9 +2209,54 @@ mobility left, as the transition would have (`res.partner._ems_retire_graduate`,
 `POST /my/erasmus/call/<id>/mobility/<step>` acts on the logged-in user's own mobility of that
 call: `choose` (`destination_id`), `propose` (the `proposal_*` fields and
 `proposal_files`), `upload` (`document_<call document id>`) and `renounce` (`reason`). The call page
-shows the *Your mobility* card (`ems.portal_erasmus_mobility`).
+shows the mobility (`ems.portal_erasmus_mobility`).
 `GET /my/erasmus/call/<id>/mobility/file/<attachment id>` downloads a file to sign of their own
 mobility (`prepared_attachment_ids`).
+
+#### What the page asks for (issue #1066)
+
+`models/erasmus/mobility_portal.py` builds one list, so the hero and what is open below it always
+speak of the same thing. Whose turn it is comes from EMS's own states (the commitment pending, the
+document's `todo_state`, the electronic signature, the open self-assessment weeks, the EU Survey,
+the satisfaction survey).
+
+- `_ems_portal_phase()`: `before`, `stay` or `after` while preparing, by the stay's dates.
+- `_ems_portal_tasks()`: what the participant has to do, first thing first. Before leaving the
+  commitment letter and the documents; during the stay the weekly self-assessment comes first;
+  after it the EU Survey.
+- `_ems_portal_next(tasks)` (the progress's sentence and `data-ems-task`) and `_ems_portal_hero(tasks)`
+  (city, dates and title) read that list.
+- The list is worked out once per page: `ems.erasmus.application._ems_portal_progress()` returns it as
+  `tasks`, and the page's cards read it from there.
+
+```mermaid
+flowchart TD
+    T[_ems_portal_tasks] --> H[Hero: city, dates or the first task]
+    T --> B[Over to you: cards]
+    T --> W[Self-assessment weeks, before the cards when they are first]
+    T --> F[Folded lines: team, your documents, return, inclusion, destination and results]
+```
+
+Documents are folded by who acts on them, and confidential optional ones (inclusion) show only to a
+participant who has them. After the return the whole record is one line, *My record*.
+
+#### Group mobilities and the "Erasmus+" list
+
+`models/erasmus/group_portal.py` is the same idea for a group mobility:
+
+- `ems.erasmus.group.mobility._ems_portal_view(partner)`: status, sentence, strip (dates, places,
+  enrolment deadline), published lists, claim and tasks. The student is never given the project's
+  name or number; they appear only in the commitment letter's text.
+- `ems.erasmus.group.participant._ems_portal_tasks()`: commitment letter, documents to hand in or
+  sign (`ems.erasmus.application.document._ems_portal_tasks`, shared with the individual mobility),
+  bank account for the pocket money, satisfaction survey.
+
+`/my/erasmus` orders calls and group mobilities by `rank` (0: asks something now, 1: can be enrolled
+in, 2: the rest): only the first one gets the large drawing, the others a compact card.
+
+A variable set directly inside `t-call="portal.portal_layout"`, loop variables included, is seen by
+the layout's breadcrumbs (the native project ones read `task`), so the group page's body is its own
+template, `portal_erasmus_group_page`.
 
 ### Access (phase 5)
 

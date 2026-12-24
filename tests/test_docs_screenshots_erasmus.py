@@ -172,8 +172,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         card = '.o_ems_erasmus_language'
         self._capture(f'/my/erasmus/call/{self.call.id}', card, 'portal-certificat-idiomes.png',
                       login=self.student_user.login, wait_for=card,
-                      run=["const select = document.querySelector('#declared_language_level');"
-                           " select.value = 'b2'; select.dispatchEvent(new Event('change', {bubbles: true}));"],
+                      run=["document.querySelector('#declared_language_level_b2').click();"],
                       wait_after=['.o_ems_erasmus_language_documents .o_ems_erasmus_document'])
 
     def test_capture_application_header(self):

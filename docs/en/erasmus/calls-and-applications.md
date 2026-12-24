@@ -54,7 +54,7 @@ A new call already brings what the mobility tabs need. The buttons **Application
 - *Required*: the application cannot be submitted without it.
 - *Optional*.
 - *Required for minors*: only asked to students under 18 (for example the family authorization).
-- *Required if fewer opportunities are declared*: the portal shows it right below the fewer opportunities box, only once the student ticks it, and then it is required.
+- *Required if fewer opportunities are declared*: the portal shows it right below the fewer opportunities question, only once the student answers **Yes**, and then it is required.
 - *Required if a language level is declared*: the portal shows it right below the language level the student chooses, only once they choose one other than *None*, and then it is required. The level counts for criterion C once you mark the certificate *Valid*. A new students' call brings its language certificates like this.
 
 **Handed in as**: *Files* (any), *PDF only* (the CV: other files are refused) or *A link* (the presentation video: the student pastes the Google Drive link instead of uploading it). **Instructions** and **Instructions link** (e.g. the Europass editor) are shown to the student with the document. A new students' call already brings the CV (PDF), the video (link), the language certificates, and the evidence of fewer opportunities, with their instructions. No family authorisation is asked for to apply: the receipt of a minor's application goes to the family too, and the family accepts the commitment letter once the place is accepted, which authorises taking part.
@@ -69,7 +69,7 @@ The default documents, the checklist and the questions are already on a new call
 
 > **Watch out:** when you edit one of these texts, check the other languages too with the field's language button (e.g. **CA**). Otherwise whoever reads in another language keeps seeing the old text.
 
-**Information for applicants** tab: the text shown on the portal above the form. Click in the text and the editor's toolbar appears. To paste an information card prepared elsewhere (for example with the portal's colours and boxes), use the **`</>`** button (code view) at the end of the toolbar (1), paste its HTML code there and press the button again to go back to the editor: the card keeps its design. Pasting the card directly into the editor loses it.
+**Information for applicants** tab: the text shown on the portal under **About the call**, at the end of the form. Click in the text and the editor's toolbar appears. To paste an information card prepared elsewhere (for example with the portal's colours and boxes), use the **`</>`** button (code view) at the end of the toolbar (1), paste its HTML code there and press the button again to go back to the editor: the card keeps its design. Pasting the card directly into the editor loses it.
 
 ![The code view button in the editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 

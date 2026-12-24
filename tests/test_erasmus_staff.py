@@ -163,7 +163,7 @@ class TestErasmusStaffCall(ErasmusStaffCase):
         call = self.env['ems.erasmus.call'].create({
             'name': 'Staff call without places', 'audience': 'staff', 'date_open': self.staff_call.date_open,
             'date_close': self.staff_call.date_close})
-        self.assertEqual(call.document_ids.mapped('requirement'), ['optional'],
+        self.assertEqual(call.document_ids.mapped('requirement'), ['language_declared'],
                          "Only the language certificates: no CV, and the identity document only of whoever goes.")
         self.assertFalse(call.modality_ids, "Staff compete in one list: places per project instead (issue #772).")
         self.assertFalse(call.document_ids.filtered('panel_visible'), "The mobility plan is written in the form.")

@@ -8,6 +8,8 @@ Quan l'equip Erasmus et demana que valoris l'entrevista d'un candidat, la puntue
 
 **Qui:** qualsevol membre del personal que l'equip Erasmus hagi assignat com a avaluador.
 
+L'alumnat veu al seu portal els quatre temes de l'entrevista (**Motivació**, **Organització**, **Imprevistos** i **En anglès**), mai les preguntes.
+
 ---
 
 ## 1. Trobar les teves entrevistes

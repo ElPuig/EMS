@@ -205,28 +205,37 @@ registry.category("web_tour.tours").add("ems_erasmus_portal_choose", {
             expectUnloadPage: true,
         },
         {
-            trigger: ".o_ems_erasmus_mobility .o_ems_erasmus_mobility_preparing",
+            trigger: ".o_ems_erasmus_mobility.o_ems_erasmus_mobility_preparing",
             content: "The mobility is in preparation",
         },
         {
-            trigger: ".o_ems_erasmus_next.o_ems_erasmus_next_warning",
-            content: "The box on top says what to do now",
+            trigger: ".o_ems_erasmus_next.o_ems_erasmus_next_warning[data-ems-task='commitment']",
+            content: "The hero knows what is asked first",
         },
         {
             trigger: ".o_ems_erasmus_steps .o_ems_erasmus_step_current",
             content: "The step bar shows where the application is",
         },
         {
-            trigger: ".o_ems_erasmus_tab_record.active .o_ems_erasmus_mobility_documents .o_ems_erasmus_mobility_document",
-            content: "The preparation opens on the record, with the documents to hand in",
+            trigger: ".o_ems_erasmus_todo .o_ems_ep_task[data-ems-task='commitment']:first-child summary",
+            content: "The first card is that one",
         },
         {
-            trigger: ".o_ems_erasmus_tab_button_steps",
-            content: "Open the steps tab",
+            trigger: ".o_ems_erasmus_todo .o_ems_erasmus_mobility_document summary",
+            content: "Then the documents to hand in, one card each: open the first",
             run: "click",
         },
         {
-            trigger: ".o_ems_erasmus_tab_steps.active .o_ems_erasmus_mobility_tasks li",
+            trigger: ".o_ems_erasmus_todo .o_ems_erasmus_mobility_document details[open] input[type='file']",
+            content: "Its file is asked for right there",
+        },
+        {
+            trigger: ".o_ems_erasmus_destination > summary",
+            content: "Open the destination, steps and results",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_erasmus_destination[open] .o_ems_erasmus_mobility_tasks li",
             content: "And the steps to follow",
         },
     ],

@@ -73,6 +73,8 @@ Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les per
 
 Cada persona avaluadora puntua en una sola pantalla: els botons 0, 1, 3 i 5 de cada un dels 7 criteris de la rúbrica (annex 4) i, al costat, la pregunta fixa i els descriptors del criteri que puntua (una pregunta per criteri general, tres per a la conversa en anglès). Cada puntuació es desa al moment, i **Envia la puntuació** obre una revisió abans d'enviar-la. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
 
+L'alumnat veu al seu portal els quatre temes de l'entrevista (**Motivació**, **Organització**, **Imprevistos** i **En anglès**), mai les preguntes.
+
 A la llista de la línia **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
 
 A la convocatòria, el **Termini d'entrevistes** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** (línia **Sol·licituds** de la convocatòria), escrivint una **Nota de rectificació**.

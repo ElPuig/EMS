@@ -8,6 +8,8 @@ Cuando el equipo Erasmus te pide que valores la entrevista de un candidato, la p
 
 **Quién:** cualquier miembro del personal que el equipo Erasmus haya asignado como evaluador.
 
+El alumnado ve en su portal los cuatro temas de la entrevista (**Motivación**, **Organización**, **Imprevistos** y **En inglés**), nunca las preguntas.
+
 ---
 
 ## 1. Encontrar tus entrevistas

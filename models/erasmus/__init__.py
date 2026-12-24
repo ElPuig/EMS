@@ -36,6 +36,8 @@ from . import mobility_wizards
 # first.
 from . import path_shared
 from . import mobility_path, group_path, project_path
+# The portal's task list for a mobility (issue #1066).
+from . import mobility_portal, group_portal
 from . import group_wizard
 # What a change on the path comes from, after every model it extends.
 from . import step_sources

@@ -1,6 +1,6 @@
 // Issue #1002: the top bar inside Erasmus+, as the V13 prototype's: the programme's blue, with the
 // current section underlined in white. The classes come from navbar_current.js; the colours,
-// from erasmus_colors.scss.
+// from shared/erasmus_palette.scss.
 .o_ems_erasmus_bar .o_main_navbar {
     --o-navbar-height: 51px;
     --NavBar-entry-backgroundColor: transparent;

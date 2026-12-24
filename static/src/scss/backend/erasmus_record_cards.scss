@@ -1,6 +1,6 @@
 // Issue #1056: the Erasmus+ cards (calls, projects, mobilities and "My participation"), one shape for all
 // of them, two per row on a computer, and the shared look of the long lists. The colours and shared
-// pieces are in erasmus_colors.scss, which has to come first by name.
+// pieces are in shared/erasmus_palette.scss, which the bundle loads first (__manifest__.py).
 .o_ems_erasmus_cards {
     .o_kanban_renderer {
         --KanbanRecord-width: 100%;

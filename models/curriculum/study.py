@@ -16,6 +16,10 @@ class EmsStudy(models.Model):
     code = fields.Char(string="Code", required=True)
     acronym = fields.Char(string="Acronym", required=True)
     name = fields.Char(string="Name", required=True)
+    # Issue #1066: the cycle's official name in English (the Europass certificate supplement), part of EMS's catalog.
+    name_en = fields.Char(string="English name",
+                          help="The official name of the studies in English, as in the Europass certificate "
+                               "supplement. Students see it where they write their CV in English.")
     date = fields.Date(string="Release Date", required=True)
     deprecated = fields.Boolean(string="Deprecated", required=True, default=False)
     notes = fields.Text(string="Notes")

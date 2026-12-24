@@ -1,7 +1,7 @@
 // "Inici" (issues #1001, #1056 and #1065): about 1024 px of content. The team's cards of the calls, two
 // per row, each with one button (filled: the reader's turn; outlined: somebody else's), and the rest
 // folded in one line each. The bars: light blue, done; blue, the reader's turn; outlined, waiting for
-// somebody else; pale, not reached; red, late. The colours and shared pieces are in erasmus_colors.scss.
+// somebody else; pale, not reached; red, late. The colours and shared pieces are in shared/erasmus_palette.scss.
 
 .o_ems_erasmus_pending {
     background: $ems-ep-background;

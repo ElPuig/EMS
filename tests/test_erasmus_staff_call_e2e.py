@@ -156,7 +156,7 @@ class TestErasmusStaffCallEndToEnd(StaffCallJourney):
         # The 2026-11-03 review: only the language certificates; no CV, and the identity document
         # only of whoever goes (a mobility document).
         self.certificate = call.document_ids
-        self.assertEqual(self.certificate.mapped('requirement'), ['optional'])
+        self.assertEqual(self.certificate.mapped('requirement'), ['language_declared'])
         self.assertIn('Identity document', call.preparation_document_ids.mapped('name'))
         call.with_user(self.technician).write({'panel_ids': [(5, 0, 0)] + [
             (0, 0, {'user_id': user.id, 'post': post}) for user, post in (

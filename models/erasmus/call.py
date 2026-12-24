@@ -54,6 +54,10 @@ STAFF_LEVELS = ['ems.level_cfgb', 'ems.level_cfgm', 'ems.level_cfgs', 'ems.level
 # The reminder before a call closes is emailed from this hour on, in the centre's time.
 REMINDER_HOUR = 9
 
+# Issue #1066: what Drive's "General access" lists the centre's accounts as; the default video
+# instructions name it too. The company's own name ("INS ...") is not what Drive shows.
+DRIVE_ORGANISATION = 'Institut Puig Castellar'
+
 
 class EmsErasmusCall(models.Model):
     """Issue #683 - one Erasmus+ call: who can apply (its modalities' levels), when, and which
@@ -720,10 +724,11 @@ class EmsErasmusCall(models.Model):
 
     @api.model
     def _ems_staff_documents(self):
-        """The documents art. 8 of the staff call asks for: only the language certificates. The
-        mobility plan is written in the form (issue #697); the CV is no longer asked for and the
-        identity document only of whoever goes (a mobility document, the 2026-11-03 review)."""
-        return [(0, 0, {'sequence': 1, 'name': _("Language certificates"), 'requirement': 'optional',
+        """The documents art. 8 of the staff call asks for: only the language certificates,
+        required of whoever declares a level (adriamt, 2026-12-23). The mobility plan is written
+        in the form (issue #697); the CV is no longer asked for and the identity document only of
+        whoever goes (a mobility document, the 2026-11-03 review)."""
+        return [(0, 0, {'sequence': 1, 'name': _("Language certificates"), 'requirement': 'language_declared',
                          'single_file': False, 'description': _("Official, B2 or higher.")})]
 
     @api.model

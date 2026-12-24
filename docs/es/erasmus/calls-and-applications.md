@@ -54,7 +54,7 @@ Pestaña **Documentos**: una línea por cada documento que pide la convocatoria,
 - *Obligatorio*: la solicitud no se puede enviar sin él.
 - *Opcional*.
 - *Obligatorio para menores de edad*: solo se pide al alumnado menor de 18 años (por ejemplo, la autorización familiar).
-- *Obligatorio si se declaran menos oportunidades*: el portal lo muestra justo debajo de la casilla de menos oportunidades, solo cuando el alumno la marca, y entonces es obligatorio.
+- *Obligatorio si se declaran menos oportunidades*: el portal lo muestra justo debajo de la pregunta de menos oportunidades, solo cuando el alumno responde **Sí**, y entonces es obligatorio.
 - *Obligatorio si se declara un nivel de idioma*: el portal lo muestra justo debajo del nivel de idioma que elige el alumno, solo cuando elige uno que no sea *Ninguno*, y entonces es obligatorio. El nivel cuenta para el criterio C cuando marcáis el certificado *Válido*. Una convocatoria de alumnado nueva ya trae así los certificados de idiomas.
 
 **Se entrega como**: *Ficheros* (cualquiera), *Solo PDF* (el currículum: se rechazan los demás ficheros) o *Un enlace* (el vídeo de presentación: el alumno pega el enlace de Google Drive en lugar de subirlo). Las **Instrucciones** y el **Enlace de las instrucciones** (por ejemplo, el editor de Europass) se muestran al alumno con el documento. Una convocatoria de alumnado nueva ya trae el currículum (PDF), el vídeo (enlace), los certificados de idiomas y la acreditación de menos oportunidades, con sus instrucciones. Para solicitar no se pide autorización familiar: el justificante de la solicitud de un menor también llega a la familia, y la familia acepta la carta de compromiso cuando se acepta la plaza, y con ello autoriza su participación.
@@ -69,7 +69,7 @@ Los documentos por defecto, la lista de comprobación y las preguntas ya aparece
 
 > **Atención:** cuando edites uno de estos textos, revisa también los otros idiomas con el botón de idioma del campo (por ejemplo, **CA**). Si no, quien lee en catalán o en inglés seguirá viendo el texto antiguo.
 
-Pestaña **Información para los solicitantes**: el texto que se muestra en el portal encima del formulario. Haz clic dentro del texto y aparece la barra del editor. Para pegar una ficha informativa preparada en otro sitio (por ejemplo, con los colores y los recuadros del portal), usa el botón **`</>`** (vista de código) del final de la barra (1), pega ahí el código HTML y vuelve a pulsar el botón para volver al editor: la ficha conserva el diseño. Si la pegas directamente en el editor, lo pierde.
+Pestaña **Información para los solicitantes**: el texto que se muestra en el portal dentro de **Sobre la convocatoria**, al final del formulario. Haz clic dentro del texto y aparece la barra del editor. Para pegar una ficha informativa preparada en otro sitio (por ejemplo, con los colores y los recuadros del portal), usa el botón **`</>`** (vista de código) del final de la barra (1), pega ahí el código HTML y vuelve a pulsar el botón para volver al editor: la ficha conserva el diseño. Si la pegas directamente en el editor, lo pierde.
 
 ![El botón de vista de código en el editor](../../assets/erasmus/convocatoria-informacio-codi.png)
 

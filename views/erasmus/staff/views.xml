@@ -655,7 +655,7 @@
                                     </div>
                                     <div class="o_ems_staff_question">
                                         <label for="declared_language_level" string="Which is your highest language certificate?"/>
-                                        <p>Official and of a foreign language, B2 or higher.</p>
+                                        <p>Official and of a foreign language, B2 or higher. If you choose a level, you have to hand in the certificate in the last step.</p>
                                         <field name="declared_language_level"/>
                                     </div>
                                     <div class="o_ems_staff_question">

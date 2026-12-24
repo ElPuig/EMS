@@ -4,7 +4,7 @@
 
 # Group mobilities
 
-Group mobilities (KA121-VET) are stays of a group of students of one or more of the centre's groups, with two accompanying teachers, one of them the **leader teacher**. Students enrol from the portal with one click, EMS ranks them when the enrolment closes, the leader teacher prepares the proposal and the Erasmus coordination approves it.
+Group mobilities (KA121-VET) are stays of a group of students of one or more of the centre's groups, with two accompanying teachers, one of them the **leader teacher**. Students enrol from the portal (answering whether they have a situation of fewer opportunities), EMS ranks them when the enrolment closes, the leader teacher prepares the proposal and the Erasmus coordination approves it.
 
 **Required role:** *Erasmus coordinator* or *Erasmus mobility technician*. Only the coordination approves the selection, exceptions and substitutions.
 

@@ -132,7 +132,7 @@ Des del primer dia de l'estada, cada setmana el participant respon al portal les
 
 ## 6. Tornada i tancament
 
-Quan s'acaba l'estada, el participant veu al portal que ha de respondre l'**EU Survey** (per defecte en 30 dies, **Termini de l'EU Survey**) i fa clic a **Ja l'he resposta**. Rebeu una tasca: comproveu-ho i feu clic a **Accions > Valida l'EU Survey** (si el participant us ho diu d'una altra manera, **Accions > Marca l'EU Survey com a resposta**).
+Quan s'acaba l'estada, el participant veu al portal que ha de respondre l'**EU Survey** (per defecte en 30 dies, **Termini de l'EU Survey**) i fa clic a **Ja l'he respost**. Rebeu una tasca: comproveu-ho i feu clic a **Accions > Valida l'EU Survey** (si el participant us ho diu d'una altra manera, **Accions > Marca l'EU Survey com a resposta**).
 
 Un cop acabada l'estada (fase *Tornada*), feu clic a **Accions > Tanca la mobilitat** quan tot estigui fet: tots els documents i passos obligatoris d'abans de marxar i de tornada, la mobilitat al seu **Projecte**, l'EU Survey validada i res per pagar: tots els pagaments sol·licitats i transferits, també el final, i totes les factures del participant pagades. Tampoc es pot tancar mentre el participant hagi de retornar diners. Tancar també treu l'accés al portal a un graduat, per això cal esperar l'últim pagament.
 

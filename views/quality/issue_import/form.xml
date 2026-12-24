@@ -19,6 +19,10 @@
                     <div invisible="state == 'upload'">
                         <field name="summary" readonly="1"/>
                         <field name="issues_html" readonly="1" invisible="not has_errors"/>
+                        <div class="alert alert-warning" role="alert" invisible="not warnings_html">
+                            <p>Check these dates: the file can be imported as it is, but they look wrong.</p>
+                            <field name="warnings_html" readonly="1"/>
+                        </div>
                     </div>
                     <footer>
                         <button name="action_check" type="object" string="Check" class="btn-primary" invisible="state != 'upload'"/>

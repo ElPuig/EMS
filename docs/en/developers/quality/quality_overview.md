@@ -742,6 +742,10 @@ flowchart LR
   no description or type, a value EMS does not know, a rating outside its type's scale (`_check_scale`), an
   action or entry whose reference is not in *Records*, an entry without date or state, a date or number that is
   not one. With any error, nothing can be imported.
+- **Warnings** (`warnings_html`), which do not stop the import, for dates that look mistyped, since the evolution
+  is ordered by date and its latest entry sets the state: a date before 2000 (`EARLIEST_YEAR`), an entry,
+  proposal or evolution date in the future (a deadline may be), and a closed record whose latest entry leaves it
+  open (reopened, or a wrong date). None for records already imported.
 - **Importing.** The file is read and checked again, then each record is created with its course from the entry
   date (September to August), its evolution first (sorted by date, then file order: an action of a record
   already closed never gets a task), then its actions; *Derives from* is linked at the end. Context

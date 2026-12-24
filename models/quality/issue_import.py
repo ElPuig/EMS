@@ -14,6 +14,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared.spreadsheet import cell_text
+from .common import QUALITY_STATE_CLOSED
 
 # The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
 # reads the columns by them, so a translated or renamed header or sheet changes nothing.
@@ -31,6 +32,7 @@ MEDIUM_COLUMNS = {'workgroups', 'people', 'role', 'origin', 'process', 'indicato
 # The action types a record's plan may use: an agreement belongs to a minute.
 RECORD_ACTION_TYPES = ('immediate', 'repair', 'corrective', 'preventive', 'improvement', 'change')
 FIRST_ROW = 3  # 1: hidden keys, 2: headers
+EARLIEST_YEAR = 2000  # an earlier date is a typing mistake (0204 for 2024)
 TEMPLATE_ROWS = 1000  # rows offered with drop-down lists
 URL = re.compile(r"(https?://[^\s<>\"']+)")
 SEPARATOR = re.compile(r"\s*;\s*")
@@ -79,6 +81,7 @@ class EmsQualityIssueImport(models.TransientModel):
     summary = fields.Text(string="Summary", readonly=True)
     issues_html = fields.Html(string="Errors", readonly=True)
     has_errors = fields.Boolean(string="Has errors", readonly=True)
+    warnings_html = fields.Html(string="Warnings", readonly=True)
 
     # --- Steps ----------------------------------------------------------------------------------
 
@@ -107,13 +110,15 @@ class EmsQualityIssueImport(models.TransientModel):
             skipped = len(data['records']) - len(new)
             if skipped:
                 summary += " " + _("%s record(s) were already imported and will be left as they are.", skipped)
+        build_html_list = self.env['ems.base'].build_html_list
         self.write({'state': 'check', 'summary': summary, 'has_errors': bool(data['errors']),
-                    'issues_html': self.env['ems.base'].build_html_list(data['errors'])})
+                    'issues_html': build_html_list(data['errors']),
+                    'warnings_html': build_html_list(data['warnings'])})
         return self._ems_reopen()
 
     def action_back(self):
         self.ensure_one()
-        self.write({'state': 'upload', 'summary': False, 'issues_html': False, 'has_errors': False})
+        self.write({'state': 'upload', 'summary': False, 'issues_html': False, 'warnings_html': False, 'has_errors': False})
         return self._ems_reopen()
 
     def action_import(self):
@@ -141,7 +146,7 @@ class EmsQualityIssueImport(models.TransientModel):
         skipped = len(data['records']) - len(created)
         if skipped:
             lines.append(_("%s record(s) were already imported and were left as they are.", skipped))
-        self.write({'state': 'done', 'summary': "\n".join(lines), 'issues_html': False})
+        self.write({'state': 'done', 'summary': "\n".join(lines), 'issues_html': False, 'warnings_html': False})
         return self._ems_reopen()
 
     def _ems_reopen(self):
@@ -255,8 +260,9 @@ class EmsQualityIssueImport(models.TransientModel):
     # --- Reading the file -----------------------------------------------------------------------
 
     def _ems_read_file(self):
-        """{'records': [...], 'errors': [...]}: every record with its actions and evolution, resolved
-        to EMS values, and every error found, each with its sheet and row."""
+        """{'records': [...], 'errors': [...], 'warnings': [...]}: every record with its actions and
+        evolution, resolved to EMS values, every error found and every date that looks mistyped, which
+        does not stop the import, each with its sheet and row."""
         self.ensure_one()
         if not self.file:
             raise UserError(_("Upload the filled template first."))
@@ -285,7 +291,8 @@ class EmsQualityIssueImport(models.TransientModel):
         return self._ems_resolve(rows)
 
     def _ems_resolve(self, rows):
-        errors, records = [], {}
+        errors, warnings, records = [], [], {}
+        today = self.env['ems.datetime_utils'].get_local_today()
         lookup = self._ems_lookups()
         headers = self._ems_headers()
         refs = [self._ems_text(cells.get('ref')) for _where, cells in rows['records']]
@@ -306,6 +313,17 @@ class EmsQualityIssueImport(models.TransientModel):
                                 where=where, label=headers[sheet][key], value=text))
             return value or False
 
+        def read_date(where, cells, sheet, key, done, future=False):
+            """The date of a cell, with a warning if it is too old or, unless `future`, still to come."""
+            day = self._ems_date(where, cells.get(key), errors)
+            if day and not done:
+                values = {'where': where, 'label': headers[sheet][key], 'date': self._ems_format_date(day)}
+                if day.year < EARLIEST_YEAR:
+                    warnings.append(_("%(where)s: %(label)s %(date)s is too long ago.", **values))
+                elif day > today and not future:
+                    warnings.append(_("%(where)s: %(label)s %(date)s is in the future.", **values))
+            return day
+
         for where, cells in rows['records']:
             ref = self._ems_text(cells.get('ref'))
             if not ref:
@@ -320,7 +338,7 @@ class EmsQualityIssueImport(models.TransientModel):
             vals = {
                 'type': pick(where, cells, 'records', 'type', 'type', _("%s: the record has no type.", where)),
                 'description': description,
-                'entry_date': self._ems_date(where, cells.get('entry_date'), errors),
+                'entry_date': read_date(where, cells, 'records', 'entry_date', ref in already),
                 'process_id': pick(where, cells, 'records', 'process', 'process'),
                 'origin_id': pick(where, cells, 'records', 'origin', 'origin'),
                 'impact': self._ems_int(where, cells.get('impact'), errors),
@@ -328,7 +346,7 @@ class EmsQualityIssueImport(models.TransientModel):
                 'opportunity': self._ems_int(where, cells.get('opportunity'), errors),
                 'indicators': self._ems_text(cells.get('indicators')) or False,
                 'links': self._ems_links(cells.get('links')) or False,
-                'proposal_date': self._ems_date(where, cells.get('proposal_date'), errors),
+                'proposal_date': read_date(where, cells, 'records', 'proposal_date', ref in already),
                 'analysis': self._ems_text(cells.get('analysis')) or False,
                 'completion_criteria': self._ems_text(cells.get('completion')) or False,
                 'efficacy_criteria': self._ems_text(cells.get('efficacy')) or False,
@@ -360,14 +378,14 @@ class EmsQualityIssueImport(models.TransientModel):
                 'responsible_workgroup_ids': [(6, 0, self._ems_many(where, cells, 'workgroups', lookup['workgroup'], headers, errors))],
                 'responsible_employee_ids': [(6, 0, self._ems_many(where, cells, 'people', lookup['person'], headers, errors))],
                 'resources': self._ems_text(cells.get('resources')) or False,
-                'deadline_date': self._ems_date(where, cells.get('deadline'), errors),
+                'deadline_date': read_date(where, cells, 'actions', 'deadline', record and record['done'], future=True),
             }
             if record:
                 record['actions'].append(vals)
 
         for index, (where, cells) in enumerate(rows['evolution']):
             record = self._ems_owner(where, cells, records, errors)
-            entry_date = self._ems_date(where, cells.get('date'), errors)
+            entry_date = read_date(where, cells, 'evolution', 'date', record and record['done'])
             if not entry_date and not self._ems_text(cells.get('date')):
                 errors.append(_("%s: the evolution entry has no date.", where))
             state = pick(where, cells, 'evolution', 'state', 'state', _("%s: the evolution entry has no state.", where))
@@ -379,7 +397,24 @@ class EmsQualityIssueImport(models.TransientModel):
             if record['parent'] and record['parent'] not in records and not self._ems_existing(record['parent']):
                 errors.append(_("%(ref)s derives from %(parent)s, which is neither in the file nor in EMS.",
                                 ref=record['ref'], parent=record['parent']))
-        return {'records': list(records.values()), 'errors': errors}
+            if not record['done']:
+                warnings += self._ems_reopened_warning(record)
+        return {'records': list(records.values()), 'errors': errors, 'warnings': warnings}
+
+    @api.model
+    def _ems_reopened_warning(self, record):
+        """[warning] if the record was closed but its latest entry says otherwise: it was opened again, or
+        one of the dates is wrong."""
+        entries = [entry[2] for entry in sorted(record['entries'], key=lambda entry: entry[:2])]
+        closed = [entry for entry in entries if entry['state'] == QUALITY_STATE_CLOSED]
+        if not closed or entries[-1]['state'] == QUALITY_STATE_CLOSED or not (closed[-1]['date'] and entries[-1]['date']):
+            return []
+        return [_("%(ref)s: closed on %(closed)s, but its latest entry, of %(latest)s, leaves it open.", ref=record['ref'],
+                  closed=self._ems_format_date(closed[-1]['date']), latest=self._ems_format_date(entries[-1]['date']))]
+
+    @api.model
+    def _ems_format_date(self, day):
+        return f"{day:%d/%m}/{day.year:04d}"
 
     def _ems_lookups(self):
         """{list: {normalized label or value: value}}. Labels in the user's language and in English

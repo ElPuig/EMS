@@ -146,7 +146,10 @@ their actions and their evolution:
    actions and evolution entries it will create and, if there is any, every error with its sheet and row.
    Nothing is written yet.
 4. If there are errors, correct them in the spreadsheet, click **Upload another file** and check it again.
-5. With no errors, click **Import** and confirm.
+5. If there are warnings, review the dates they point at: a date too long ago or in the future, or a closed
+   record with a later evolution entry that leaves it open. A mistyped year changes the order of the evolution
+   and so the record's state. Warnings do not prevent importing.
+6. With no errors, click **Import** and confirm.
 
 ![Import records: the summary after checking the template](../../assets/quality/registres-03-importacio.png)
 

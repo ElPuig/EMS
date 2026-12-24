@@ -149,7 +149,10 @@ càlcul), amb les seves accions i la seva evolució:
    fila. Encara no s'escriu res.
 4. Si hi ha errors, corregiu-los al full de càlcul, feu clic a **Pujar un altre fitxer** i torneu-lo a
    comprovar.
-5. Sense errors, feu clic a **Importa** i confirmeu.
+5. Si hi ha avisos, reviseu les dates que indiquen: una data massa antiga o posterior a avui, o un registre
+   tancat amb una entrada d'evolució posterior que el deixa obert. Un any mal escrit canvia l'ordre de
+   l'evolució i, per tant, l'estat del registre. Els avisos no impedeixen importar.
+6. Sense errors, feu clic a **Importa** i confirmeu.
 
 ![Importar registres: el resum després de comprovar la plantilla](../../assets/quality/registres-03-importacio.png)
 

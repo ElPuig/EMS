@@ -149,7 +149,10 @@ cálculo), con sus acciones y su evolución:
    pestaña y fila. Todavía no se escribe nada.
 4. Si hay errores, corregidlos en la hoja de cálculo, haced clic en **Subir otro archivo** y volved a
    comprobarlo.
-5. Sin errores, haced clic en **Importar** y confirmad.
+5. Si hay avisos, revisad las fechas que indican: una fecha demasiado antigua o posterior a hoy, o un registro
+   cerrado con una entrada de evolución posterior que lo deja abierto. Un año mal escrito cambia el orden de
+   la evolución y, por tanto, el estado del registro. Los avisos no impiden importar.
+6. Sin errores, haced clic en **Importar** y confirmad.
 
 ![Importar registros: el resumen después de comprobar la plantilla](../../assets/quality/registres-03-importacio.png)
 

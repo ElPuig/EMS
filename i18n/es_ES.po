@@ -13269,6 +13269,7 @@ msgstr "El fichero abarca varios grupos: %s."
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__warning_html
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__economy_warnings
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model:ir.model.fields,field_description:ems.field_ems_quality_issue_import__warnings_html
 msgid "Warnings"
 msgstr "Avisos"
 
@@ -73991,3 +73992,26 @@ msgstr "Valoración más alta"
 #: code:addons/ems/static/src/xml/backend/quality_issue_kanban.xml:0
 msgid "Sort by"
 msgstr "Ordenar por"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: %(label)s %(date)s is too long ago."
+msgstr "%(where)s: %(label)s %(date)s es demasiado antigua."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(where)s: %(label)s %(date)s is in the future."
+msgstr "%(where)s: %(label)s %(date)s es posterior a hoy."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue_import.py:0
+msgid "%(ref)s: closed on %(closed)s, but its latest entry, of %(latest)s, leaves it open."
+msgstr "%(ref)s: cerrado el %(closed)s, pero la última entrada, del %(latest)s, lo deja abierto."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
+msgid "Check these dates: the file can be imported as it is, but they look wrong."
+msgstr "Revisad estas fechas: el archivo se puede importar tal como está, pero no parecen correctas."

@@ -2,7 +2,7 @@
 
 import base64
 import io
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import openpyxl
 
@@ -144,6 +144,39 @@ class TestQualityIssueImport(TransactionCase):
         with self.assertRaises(UserError):
             wizard.action_import()
         self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
+
+    def test_suspicious_dates_are_warned_about_without_stopping_the_import(self):
+        """A mistyped date (0204 for 2024, a year still to come) sends an entry to the wrong place of the
+        evolution, so the record's state is not the one its registry says."""
+        tomorrow = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
+        records = [{'ref': ref, 'type': 'Observation', 'description': f'Zeta: {ref}', 'entry_date': '01/02/2024'}
+                   for ref in ('Z-OLD', 'Z-FUTURE', 'Z-TIE', 'Z-FINE')]
+        records[3]['proposal_date'] = tomorrow
+        actions = [{'ref': 'Z-FINE', 'type': 'Improvement action', 'name': 'Do it', 'deadline': tomorrow}]
+        in_progress = 'In progress (implementation)'
+        evolution = [
+            {'ref': 'Z-OLD', 'date': '20/03/2024', 'state': in_progress, 'description': 'First'},
+            {'ref': 'Z-OLD', 'date': '30/06/0204', 'state': 'Closed', 'description': 'Meant 2024'},
+            {'ref': 'Z-FUTURE', 'date': tomorrow, 'state': 'Closed', 'description': 'Still to come'},
+            {'ref': 'Z-TIE', 'date': '02/11/2024', 'state': 'Closed', 'description': 'Closed'},
+            {'ref': 'Z-TIE', 'date': '02/11/2024', 'state': in_progress, 'description': 'Written after it'},
+            {'ref': 'Z-FINE', 'date': '01/03/2024', 'state': in_progress, 'description': 'First'},
+            {'ref': 'Z-FINE', 'date': '01/04/2024', 'state': 'Closed', 'description': 'Closed last'},
+        ]
+        wizard = self._upload(records, actions, evolution)
+        self.assertFalse(wizard.has_errors, wizard.issues_html)
+        warnings = wizard.warnings_html
+        self.assertEqual(warnings.count('<li>'), 5, warnings)
+        self.assertIn('30/06/0204', warnings)
+        self.assertEqual(warnings.count(f'{tomorrow:%d/%m/%Y}'), 2, "The entry and the proposal; a deadline may be to come.")
+        self.assertIn('Z-OLD', warnings)
+        self.assertIn('Z-TIE', warnings)
+        self.assertNotIn('Z-FINE', warnings, "Its evolution ends closed.")
+        wizard.action_import()
+        self.assertFalse(wizard.warnings_html)
+        self.assertEqual(self.env['ems.quality.issue'].search_count([('legacy_ref', 'like', 'Z-')]), 4)
+        again = self._upload(records, actions, evolution)
+        self.assertFalse(again.warnings_html, "Records already imported are left as they are: nothing to warn about.")
 
     def test_posts_people_and_processes_are_found_as_people_write_them(self):
         """A post by its other spellings, a process by its code alone, a person by name."""

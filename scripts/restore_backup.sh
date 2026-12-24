@@ -6,17 +6,24 @@
 #
 #   scripts/restore_backup.sh <backup.zip.gpg | backup.dump.gpg | backup.zip | backup.dump> [options]
 #
-#   --db NAME    database to create (default: ems_restored). With a name other than "ems" the copy
-#                is locked away from the Odoo service (nobody but postgres can connect), so it can
-#                be inspected without the service running its jobs or sending its emails.
+#   --db NAME    database to create (default: ems_restored). With a name other than "ems", and always
+#                on a development machine (ems_server_role = dev), it is locked away from the Odoo
+#                service (nobody but postgres can connect) before anything is loaded, so the service
+#                never runs its jobs or sends its emails.
 #   --replace    allow replacing an existing database of that name (asks nothing: you asked for it)
 #
 # To put a backup in production: stop the service, --db ems --replace, then ./upgrade.sh to bring
 # the schema up to date with the code installed, then start the service. The odoo.conf is not part
 # of a backup: keep the one of the lost server (or at least its `secret` value, which protects the
 # integration passwords stored in the database) somewhere safe.
+#
+# On a development machine: --db ems --replace, then ./devel.sh, which anonymises it, upgrades it and
+# opens it to the service. The attachments of a .zip are not restored there: devel.sh would delete
+# them.
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/odoo_modules.sh"
+CONF="${EMS_ODOO_CONF:-/etc/odoo/odoo.conf}"
 FILESTORE_ROOT="${FILESTORE_ROOT:-/var/lib/odoo/.local/share/Odoo/filestore}"
 DB="ems_restored"
 REPLACE=0
@@ -25,7 +32,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --db) DB="$2"; shift 2 ;;
         --replace) REPLACE=1; shift ;;
-        -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
         *) BACKUP="$1"; shift ;;
     esac
 done
@@ -65,25 +72,30 @@ if as_odoo psql -lqt | cut -d'|' -f1 | grep -qw "$DB"; then
 fi
 as_odoo createdb "$DB"
 
-# A restored production copy must never be reachable by the Odoo service, not even while it loads:
-# its jobs and crons would run against it and send real email (CLAUDE.md, "Lock a restored
-# production copy"). So it is locked while still empty, and loaded by postgres acting as odoo.
-load_as=(as_odoo)
-role=()
-if [ "$DB" != "ems" ]; then
+DEV_MACHINE=0
+[ "$(odoo_conf_get "$CONF" ems_server_role)" = "dev" ] && DEV_MACHINE=1
+LOCKED=0
+if [ "$DEV_MACHINE" = 1 ] || [ "$DB" != "ems" ]; then
+    # A restored production copy must not be reachable by the Odoo service: its jobs and crons
+    # would run against it and send real email (CLAUDE.md, "Lock a restored production copy").
+    # Locked while still empty, so there is no moment with data and the service able to see it.
+    LOCKED=1
     as_postgres psql -qc "REVOKE CONNECT ON DATABASE $DB FROM PUBLIC, odoo;"
-    load_as=(as_postgres)
-    role=(--role=odoo)
 fi
 
-# The files are read here and piped in: postgres cannot enter the work folder.
+# Loaded by the postgres superuser, which the lock does not stop, as the odoo role so it owns
+# everything. The files are read here by the odoo user: postgres cannot enter the work folder.
 echo ">> Loading the database..."
 if [ "$FORMAT" = dump ]; then
-    "${load_as[@]}" pg_restore --no-owner "${role[@]}" -d "$DB" < "$SOURCE"
+    as_odoo cat "$SOURCE" | as_postgres pg_restore --no-owner --role=odoo -d "$DB"
 else
-    as_odoo python3 -m zipfile -e "$SOURCE" "$WORK/unzipped"
-    { [ "$DB" = "ems" ] || echo "SET ROLE odoo;"; cat "$WORK/unzipped/dump.sql"; } \
-        | "${load_as[@]}" psql -q -v ON_ERROR_STOP=1 -d "$DB" > /dev/null
+    if [ "$DEV_MACHINE" = 1 ]; then
+        as_odoo unzip -q "$SOURCE" dump.sql -d "$WORK/unzipped"
+    else
+        as_odoo python3 -m zipfile -e "$SOURCE" "$WORK/unzipped"
+    fi
+    { echo "SET ROLE odoo;"; as_odoo cat "$WORK/unzipped/dump.sql"; } \
+        | as_postgres psql -q -v ON_ERROR_STOP=1 -d "$DB" -o /dev/null
     if [ -d "$WORK/unzipped/filestore" ]; then
         echo ">> Putting the files back..."
         as_odoo rm -rf "$FILESTORE_ROOT/$DB"
@@ -92,7 +104,9 @@ else
     fi
 fi
 
-if [ "$DB" != "ems" ]; then
+if [ "$DEV_MACHINE" = 1 ] && [ "$DB" = "ems" ]; then
+    echo ">> Restored as ems, locked away from the Odoo service. Next: ./devel.sh"
+elif [ "$LOCKED" = 1 ]; then
     echo ">> $DB is locked away from the Odoo service: query it with 'sudo -u postgres psql -d $DB', drop it when done."
 else
     echo ">> Restored as ems. Next: ./upgrade.sh, then start the service."

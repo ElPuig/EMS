@@ -167,8 +167,13 @@ If the EMS is already installed and you want to upgrade it to the last version, 
 ```
 
 ### Development only
-If you're an EMS developer, first of all: THANK YOU! Also, you can run the following script to fix the debugger after an Odoo update, and also perform additional operations (like changing the customer's emails, disabling the pending tasks, etc.).
+If you're an EMS developer, first of all: THANK YOU! Also, you can run the following script to fix the debugger after an Odoo update, and also perform additional operations (like anonymising the personal data, changing the customer's emails, disabling the pending tasks, etc.). It never runs on a production server.
 ```
+./devel.sh
+```
+To work with a copy of production, restore its backup first and then run `devel.sh`:
+```
+./scripts/restore_backup.sh <backup> --db ems --replace
 ./devel.sh
 ```
 

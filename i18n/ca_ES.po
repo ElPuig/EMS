@@ -69194,11 +69194,13 @@ msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer le
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_enabled model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_enabled
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Custom style"
 msgstr "Estil personalitzat"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_css model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_css
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Style sheet (CSS)"
 msgstr "Full d'estil (CSS)"
 
@@ -69212,3 +69214,13 @@ msgstr "Mostra o amaga tots els càrrecs"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__status_color
 msgid "Status color"
 msgstr "Color de l'estat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Appearance Settings"
+msgstr "Aparença"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Changes how EMS looks with your own style sheet, without updating the module. If it leaves a screen unusable, add ?ems_nocss=1 to the address to load it without the style."
+msgstr "Canvia l'aspecte de l'EMS amb un full d'estil propi, sense actualitzar el mòdul. Si deixa alguna pantalla inservible, afegiu ?ems_nocss=1 a l'adreça per carregar-la sense l'estil."

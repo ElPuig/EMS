@@ -69232,11 +69232,13 @@ msgstr "El lugar donde se guardan las copias se cambia en Ajustes, que antes las
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_enabled model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_enabled
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Custom style"
 msgstr "Estilo personalizado"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_css model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_css
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Style sheet (CSS)"
 msgstr "Hoja de estilo (CSS)"
 
@@ -69250,3 +69252,13 @@ msgstr "Mostrar u ocultar todos los cargos"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__status_color
 msgid "Status color"
 msgstr "Color del estado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Appearance Settings"
+msgstr "Apariencia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Changes how EMS looks with your own style sheet, without updating the module. If it leaves a screen unusable, add ?ems_nocss=1 to the address to load it without the style."
+msgstr "Cambia el aspecto de EMS con una hoja de estilo propia, sin actualizar el módulo. Si deja alguna pantalla inservible, añada ?ems_nocss=1 a la dirección para cargarla sin el estilo."

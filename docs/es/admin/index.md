@@ -23,6 +23,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Copias de seguridad de la base de datos](backups.md) — Hacer una copia cifrada desde Ajustes, a Drive, a una descarga o a ambas.
 - [Compresión de los ficheros subidos](uploaded-files-compression.md) — Los PDF y las imágenes se hacen más ligeros automáticamente tras subirlos.
 - [Aspecto de los correos de EMS](email-appearance.md) — Cómo son los correos que envía EMS y dónde se cambian sus colores.
+- [Estilo personalizado (colores del centro)](custom-style.md) — Mostrar EMS con los colores del centro mediante una hoja de estilo.
 - [Grupos de trabajo](workgroups.md) — Agrupaciones libres de empleados (equipos de proyecto, comisiones).
 - [Espacios y tipos de espacio](facilities.md) — Aulas físicas y sus tipos, usados en sesiones/grupos/actas/horarios.
 - [Roles de profesorado y niveles de permisos](teacher-roles.md) — Cómo asignar roles (Tutor, jefe de departamento, jefe de estudios, director...) para conceder niveles de permisos.

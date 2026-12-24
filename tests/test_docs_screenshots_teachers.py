@@ -1842,13 +1842,16 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with
-        # Employee Attendances - where absences live - marked.
+        # Employee Attendances - where absences live - marked and under the pointer.
+        item = ".o-dropdown--menu [data-menu-xmlid='hr_attendance.menu_hr_attendance_root']"
+        # The other manual screenshots show Odoo's own look, whatever this database has set.
+        self.env.company.ems_custom_style_enabled = False
         self._capture(
             '/odoo', '.o_web_client', 'teachers-06-menu-absencies.png', login='doc_shot_teacher',
-            wait_for='.o_navbar_apps_menu button', max_height=220,
-            click='mouse:.o_navbar_apps_menu button', wait_after='.o-dropdown--menu .dropdown-item',
-            marks=[('.o_navbar_apps_menu button', '1', 'right'),
-                   (".o-dropdown--menu [data-menu-xmlid='hr_attendance.menu_hr_attendance_root']", '2', 'text-right')],
+            wait_for='.o_action_manager .o_list_renderer .o_data_row, .o_action_manager .o_view_nocontent', max_height=220, beyond_viewport=False,
+            click=['mouse:.o_navbar_apps_menu button', 'hover:' + item],
+            wait_after=['.o-dropdown--menu .dropdown-item', item + '.focus'],
+            marks=[('.o_navbar_apps_menu button', '1', 'right'), (item, '2', 'text-right')],
         )
 
     def test_capture_planning(self):

@@ -1,3 +1,10 @@
+# What's new
+
+## Custom style:
+
+- The administrator can give EMS, the login page and the portal the centre's own look with a style sheet set in Settings, and turn it off at any time; the address parameter ?ems_nocss=1 loads a page without it. Institut Puig Castellar's sheet is included in the repository.
+- Graph views take their series colours from the sheet.
+
 # Changes
 
 ## Student form (educational support needs):
@@ -40,6 +47,6 @@
 
 - With the custom style sheet on, each absence stays on one line and the table takes the width its content needs.
 
-## Charts:
+## Manual screenshots:
 
-- Graph views take their series colours from the custom style sheet (--ems-chart-color-1, -2...), in the institute colours; without it they keep the Odoo ones.
+- The numbered markers are now orange, and the staff absences menu screenshot highlights the right entry.

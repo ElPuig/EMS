@@ -850,7 +850,7 @@ class DocsScreenshotMixin:
                 % (json.dumps(element_id), json.dumps(list(selectors)), json.dumps(element_id)))
 
     @staticmethod
-    def _mouse_click(browser, selector):
+    def _mouse_click(browser, selector, events=('mouseMoved', 'mousePressed', 'mouseReleased')):
         box = json.loads(browser._websocket_request('Runtime.evaluate', params={
             'expression': """JSON.stringify((function () {
                 var r = document.querySelector(%s).getBoundingClientRect();
@@ -858,7 +858,7 @@ class DocsScreenshotMixin:
             })())""" % json.dumps(selector),
             'returnByValue': True,
         })['result']['value'])
-        for event in ('mouseMoved', 'mousePressed', 'mouseReleased'):
+        for event in events:
             browser._websocket_request('Input.dispatchMouseEvent', params={
                 'type': event, 'x': box['x'], 'y': box['y'], 'button': 'left', 'clickCount': 1,
             })
@@ -917,7 +917,7 @@ class DocsScreenshotMixin:
             cx = min(max(centre[0], radius + 1), image.width - radius - 2)
             cy = min(max(centre[1], radius + 1), image.height - radius - 2)
             draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
-                         fill=(0, 229, 238), outline=(0, 0, 0), width=2)
+                         fill=(239, 144, 42), outline=(0, 0, 0), width=2)
             draw.text((cx, cy), str(label), fill=(0, 0, 0), font=font, anchor='mm')
         image.save(path)
 
@@ -1035,6 +1035,9 @@ class DocsScreenshotMixin:
                         # A real (trusted) mouse click at the element's centre, for a control
                         # that ignores a synthetic .click() - e.g. the navbar's section dropdowns.
                         self._mouse_click(browser, step[len('mouse:'):])
+                    elif not run and step.startswith('hover:'):
+                        # Only moves the pointer there, so that element is the highlighted one.
+                        self._mouse_click(browser, step[len('hover:'):], events=('mouseMoved',))
                     else:
                         expression = step if run else 'document.querySelector(%s).click()' % json.dumps(step)
                         browser._websocket_request('Runtime.evaluate', params={'expression': expression})

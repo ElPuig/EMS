@@ -24,7 +24,8 @@ class TestSpaceScheduleTour(HttpCase):
             'study_ids': [(6, 0, [study.id])],
         })
         space = self.env['ems.space'].create({
-            'code': 'TSPT-A', 'name': 'Tour Schedule Space',
+            # The list is sorted by code and paged: this one must stay on the first page.
+            'code': '000TSPT', 'name': 'Tour Schedule Space',
             'space_type_id': self.env.ref('ems.space_type_classroom').id,
             'work_location_id': self.env.ref('ems.work_location_main').id,
         })

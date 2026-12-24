@@ -88,6 +88,15 @@ class EmsSpaceReservation(models.Model):
             if message:
                 raise ValidationError(message)
 
+    def write(self, vals):
+        # Who reserved it and which meeting made it are read only on the form: only EMS's own flows
+        # (under sudo()) set them.
+        if not self.env.su and any(
+                reservation[name].id != (vals[name] or False)
+                for reservation in self for name in ('user_id', 'minute_id') if name in vals):
+            raise UserError(_("Who made a reservation, and its meeting, cannot be changed."))
+        return super().write(vals)
+
     def unlink(self):
         # Clear messages instead of the record rules' generic access error. The minute removes its
         # own reservation under sudo() when its room goes.

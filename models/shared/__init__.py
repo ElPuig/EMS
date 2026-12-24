@@ -2,6 +2,7 @@
 
 # Before course, which inherits it.
 from . import in_use_guard_mixin
+from . import dialog_form_mixin
 # Before employees, whose working schedules inherit it.
 from . import can_edit_mixin
 from ..settings import course

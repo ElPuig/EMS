@@ -74,11 +74,11 @@ class EmsStudy(models.Model):
         just changed - instead of duplicating its logic."""
         self.subject_ids._check_code_unique_per_study()
 
-    @api.depends('acronym', 'name')
+    @api.depends('acronym', 'name', 'date')
     def _compute_display_name(self):
         for study in self:
-            year = self.env['ems.datetime_utils'].get_local_today().year if study.date is False else study.date.year
-            study.display_name = "%s (%s): %s" % (study.acronym, year, study.name)
+            year = (study.date or self.env['ems.datetime_utils'].get_local_today()).year
+            study.display_name = f"{study.acronym} ({year}): {study.name}"
 
     @api.model
     def find_by_code_token(self, token):
@@ -107,23 +107,16 @@ class EmsStudy(models.Model):
         return self.subject_ids.filtered(lambda subject: not subject.is_tutorship)
 
     def _subjects_common_to_all(self):
-        """Subjects taught in EVERY study in 'self' - the intersection (an empty recordset if
-        'self' itself is empty, or once any one study in it teaches nothing at all). Shared by
-        'ems.attendance_template.allowed_subject_ids' and the working-schedule import wizard's
-        'subject_line' (both need exactly this same "valid across ALL these studies at once"
-        rule) - extracted here rather than duplicated once the wizard needed the identical check.
-        Uses 'search()' on ids (not a direct '.subject_ids' traversal) to preserve the exact,
-        already-tested behavior 'allowed_subject_ids' had before this extraction, including
-        working correctly against a still-unsaved form's NewId-wrapped study records, whose own
-        '.id' is a placeholder object a search domain can't use directly - '.ids' resolves each
-        one back to its real origin id regardless."""
-        study_ids = self.ids
-        if not study_ids:
+        """Subjects taught in EVERY study in 'self' - the intersection (an empty recordset when
+        'self' is empty). Shared by 'ems.attendance_template.allowed_subject_ids' and the
+        working-schedule import wizard's 'subject_line'.
+
+        Domains on 'self.ids' rather than a '.subject_ids' traversal, so it also works on an
+        unsaved attendance template, whose studies are NewId-wrapped records."""
+        if not self.ids:
             return self.env['ems.subject']
-        subjects = self.env['ems.subject'].search([('study_ids', 'in', study_ids[0])])
-        for study_id in study_ids[1:]:
-            subjects &= self.env['ems.subject'].search([('study_ids', 'in', study_id)])
-        return subjects
+        # One leaf per study: each one is its own subquery, so ANDing them intersects.
+        return self.env['ems.subject'].search([('study_ids', 'in', study_id) for study_id in self.ids])
 
     def _ems_subject_course(self, product):
         """The single course (study_year) this study's own templates sell `product`
@@ -140,10 +133,10 @@ class EmsStudy(models.Model):
         return years.pop() if len(years) == 1 else False
 
     def _compute_uses_enrollment_flow(self):
-        Template = self.env['sale.order.template']
+        with_flow = self.env['sale.order.template'].search([
+            ('ems_study_id', 'in', self.ids), ('active', '=', True)]).ems_study_id
         for study in self:
-            study.uses_enrollment_flow = bool(Template.search_count([
-                ('ems_study_id', '=', study.id), ('active', '=', True)]))
+            study.uses_enrollment_flow = study._origin in with_flow
 
     def _search_uses_enrollment_flow(self, operator, value):
         if operator not in ('=', '!=') or not isinstance(value, bool):

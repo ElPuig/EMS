@@ -10646,7 +10646,7 @@ msgstr "El código debe empezar como el código del padre."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/curriculum/content.py:0 code:addons/ems/models/curriculum/criteria.py:0 code:addons/ems/models/curriculum/outcome.py:0
+#: code:addons/ems/models/shared/dialog_form_mixin.py:0
 msgid "%s Edit"
 msgstr "Editar %s"
 
@@ -69272,3 +69272,9 @@ msgstr "Restaurar predeterminado"
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Your changes to the style sheet will be lost. Restore the one that comes with EMS?"
 msgstr "Se perderán sus cambios en la hoja de estilo. ¿Restaurar la que trae EMS?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/facilities/space_reservation.py:0
+msgid "Who made a reservation, and its meeting, cannot be changed."
+msgstr "No se puede cambiar quién ha hecho una reserva ni su reunión."

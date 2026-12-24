@@ -136,6 +136,12 @@ class TestPlanningAccess(TransactionCase):
         ])
         self.assertEqual(found, self.planning_taught)
 
+    def test_is_own_subject_negated_search(self):
+        Planning = self.env['ems.planning'].with_user(self.hos_teaching_user)
+        both = [('id', 'in', [self.planning_taught.id, self.planning_other.id])]
+        for leaf in (('is_own_subject', '!=', True), ('is_own_subject', '=', False)):
+            self.assertEqual(Planning.search(both + [leaf]), self.planning_other)
+
 
 class TestPlanningLogic(TransactionCase):
     """The model's own business logic: check_ponderation's two sum-to-100 rules
@@ -347,3 +353,22 @@ class TestPlanningLogic(TransactionCase):
                 [15.0, 15.0, 15.0, 15.0, 20.0, 20.0])
             self.assertLessEqual(planning_csv_line_ids, set(planning.planning_outcome_ids.ids),
                                  "a CSV-owned line was deleted: the CSV would recreate it next upgrade")
+
+
+class TestPlanningName(TransactionCase):
+
+    def test_name_follows_the_study_the_subject_and_the_course(self):
+        """Issue #671: the stored name is what lists, searches and messages show."""
+        _level, study = create_level_study(self, 'TPLN', study={'code': 'TPLN01', 'acronym': 'TPLNA', 'name': 'Name'})
+        subject = self.env['ems.subject'].create({
+            'code': 'TPLN_SUB', 'acronym': 'TPLNS', 'name': 'Old name', 'study_ids': [(4, study.id)]})
+        outcome = self.env['ems.outcome'].create({
+            'code': 'TPLN_SUB_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        course = self.env['ems.course'].create({'start': 2090, 'end': 2091})
+        planning = self.env['ems.planning'].create({
+            'study_id': study.id, 'subject_id': subject.id, 'course_id': course.id,
+            'planning_outcome_ids': [(0, 0, {'outcome_id': outcome.id, 'ponderation': 100.0})]})
+        subject.name = 'New name'
+        study.acronym = 'TPLNB'
+        course.write({'start': 2092, 'end': 2093})
+        self.assertEqual(planning.name, f'TPLNB  TPLNS: New name ({course.name})')

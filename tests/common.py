@@ -824,10 +824,17 @@ class DocsScreenshotMixin:
         from PIL import Image, ImageChops
         image = Image.open(path).convert('RGB')
         background = Image.new('RGB', image.size, image.getpixel((image.width - 1, image.height - 1)))
-        box = ImageChops.difference(image, background).getbbox()
+        difference = ImageChops.difference(image, background)
+        box = difference.getbbox()
         if not box:
             return
         left, top, right, bottom = box
+        # A screen's scrollbar gutter runs the whole height along the right edge and is not content:
+        # without it, the empty bottom of the screen would be kept.
+        gutter = 8
+        inner = image.width > gutter and difference.crop((0, 0, image.width - gutter, image.height)).getbbox()
+        if inner:
+            bottom = inner[3]
         image.crop((
             max(left - margin, 0), max(top - margin, 0),
             min(right + margin, image.width), min(bottom + margin, image.height),

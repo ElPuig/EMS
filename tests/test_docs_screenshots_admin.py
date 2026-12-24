@@ -672,6 +672,8 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
         self._capture(
             '/odoo/action-ems.action_ems_db_backup', '.o_list_table', 'admin-backups-list.png',
             login='doc_shot_admin', wait_for='.o_data_row')
+        # This database's own public key must not end up in the manual.
+        self.env.company.sudo().backup_gpg_public_key = False
         self._capture(
             '/odoo/action-base_setup.action_general_configuration',
             '.o_settings_container:has(#backup_mode)', 'admin-backups-settings.png',

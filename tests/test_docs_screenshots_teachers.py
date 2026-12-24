@@ -1455,7 +1455,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # same flex-stretch-style situation as every other big-widget capture in this plan.
         self._capture(
             '/odoo', ".o_field_widget[name='schedule_attendance_ids']", 'horari-01-setmanal.png',
-            login='doc_shot_teacher', tour='ems_doc_shot_working_schedule', max_height=260,
+            login='doc_shot_teacher', tour='ems_doc_shot_working_schedule', max_height=420,
         )
 
     def test_capture_student_notes(self):

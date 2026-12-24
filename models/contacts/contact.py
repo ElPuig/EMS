@@ -93,7 +93,8 @@ NAME_PARTICLES = frozenset({'de', 'del', 'la', 'las', 'les', 'los', 'i', 'y', 'd
                             'di', 'du', 'van', 'von', 'der'})
 
 class ResPartner(models.Model):
-    _inherit = ['res.partner'] # NOTE: unable to inherit also from ems.base, I got an error like 'TypeError: Many2many fields ResPartner.channel_ids and res.partner.channel_ids use the same table and columns'.
+    _name = 'res.partner'
+    _inherit = ['res.partner', 'ems.quality.can.edit'] # NOTE: unable to inherit also from ems.base, I got an error like 'TypeError: Many2many fields ResPartner.channel_ids and res.partner.channel_ids use the same table and columns'.
     # Database backstop for _ems_check_student_id_available() (issue #460). NULLs never
     # collide, so contacts without an IDALU (families, providers, legacy students) are fine.
     _sql_constraints = [
@@ -2065,6 +2066,14 @@ class ResPartner(models.Model):
                 PrivateNote.create({'partner_id': partner.id, 'notes': notes})
         # Stored outside res.partner, so nothing else tells the ORM this compute is stale.
         self.invalidate_recordset(['private_notes'])
+
+    @api.depends_context('uid')
+    def _compute_can_edit(self):
+        # The private notes are written on their own path (_ems_store_private_notes), which needs
+        # no write access on the student: keep the form editable for whoever may change them.
+        super()._compute_can_edit()
+        for partner in self.filtered(lambda p: not p.can_edit and p.id and p.contact_type == 'student'):
+            partner.can_edit = partner._ems_can_access_private_notes()
 
     def _get_special_needs_readonly(self):
         return self._get_read_only_user() and not self.env.user.has_group('ems.group_orientation')

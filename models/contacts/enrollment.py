@@ -11,7 +11,7 @@ class EmsEnrollment(models.Model):
     _name = "ems.enrollment"
     _description = "Enrollment: ternary relation between student-group-uf."
     _order = 'student_id, subject_id, group_id'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.quality.can.edit']
     _sql_constraints = [
         ('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id)',
          'This student is already enrolled in this subject for this group.'),
@@ -48,11 +48,18 @@ class EmsEnrollment(models.Model):
         # the request (the student confirming from the portal, the secretary confirming from
         # the backend) and the guard fired on them. env.su is what tells the two apart: a form
         # opened from the UI never carries it, a placement running on their behalf always does.
-        if not self.env.su and "user_is_admin" in fields_list:
+        if not self.env.su and {"user_is_admin", "can_edit"} & set(fields_list):
             # This happens when opening the form, when storing fires again but field per field
             if not self.get_user_can_edit_enrollments():
                 raise UserError(_("Only admins and secretary staff can create manual enrollments."))
         return res
+
+    @api.depends_context('uid')
+    def _compute_can_edit(self):
+        # write() refuses everyone else, whatever the record rules say.
+        super()._compute_can_edit()
+        if not self.get_user_can_edit_enrollments():
+            self.can_edit = False
 
     @api.depends('student_id')
     def _compute_inuse_subject_ids(self):

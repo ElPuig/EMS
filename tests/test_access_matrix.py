@@ -54,7 +54,7 @@ ACCESS_MATRIX = {
     # set_state(), which checks the class and the student and writes with sudo().
     'ems.student_phone_check': {
         'teacher': 'r', 'department_chief': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
-    'ems.content': {'teacher': 'r', 'secretary': 'r'},
+    'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
     'ems.history_record_delete_wizard': {
@@ -225,10 +225,10 @@ ACCESS_MATRIX = {
     'ems.erasmus.self_assessment.answer': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'erasmus': 'rwcu'},
     # The administrator reads them too: they are above Direction (issue #853).
     'ems.group': {'teacher': 'r', 'secretary': 'r', 'department_chief': 'rwcu', 'head_of_studies': 'rwcu', 'settings_admin': 'r', 'quality': 'r'},
-    'ems.level': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r'},
+    'ems.level': {'teacher': 'r', 'secretary': 'r', 'erasmus': 'r', 'quality': 'r'},
     # The administrator configures them too: they are above Direction (issue #723).
     'ems.non_teaching_type': {'teacher': 'r', 'department_chief': 'rwcu', 'settings_admin': 'rwcu'},
-    'ems.outcome': {'teacher': 'r', 'secretary': 'r'},
+    'ems.outcome': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # Issue #720: whoever handles convalidation requests in the backend cancels them saying why.
     'ems.convalidation.cancel_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
@@ -244,7 +244,7 @@ ACCESS_MATRIX = {
     # through the import wizard (sudo) or corrected by the secretariat and the administration.
     'ems.student.previous_curriculum_record': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.student.previous_curriculum_record.line': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
-    'ems.study': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
+    'ems.study': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'erasmus': 'r'},
     'ems.subject': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     'ems.teaching': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc'},
     'ems.teaching_reduction_type': {'teacher': 'r', 'department_chief': 'rwcu'},

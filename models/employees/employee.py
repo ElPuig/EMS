@@ -99,7 +99,8 @@ def write_photo(record, value):
 
 
 class ems_employee_base(models.AbstractModel):
-    _inherit = ["hr.employee.base"]
+    _name = "hr.employee.base"
+    _inherit = ["hr.employee.base", "ems.quality.can.edit"]
     
     notes = fields.Text(string="Notes")
     employee_type = fields.Selection(string="Employee Type", selection="_get_new_employee_type")

@@ -46,7 +46,7 @@
                         </group>
                         
                         <notebook>      
-                            <page string="Subjects">
+                            <page string="Subjects" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_quality">
                                 <field name="subject_ids">
                                      <list expand="True" default_order="code asc, acronym asc">                                        
                                         <field name="code" column_invisible="True"/>

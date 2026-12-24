@@ -1,12 +1,12 @@
 /** @odoo-module **/
 
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from '@web/core/registry';
+import { EmsCanEditFormController } from "./can_edit_form";
 
-export class StudentPopupFormController extends FormController {
+export class StudentPopupFormController extends EmsCanEditFormController {
     setup() {
         this.action = useService("action");
         super.setup();

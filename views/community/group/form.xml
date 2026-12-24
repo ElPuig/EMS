@@ -150,7 +150,7 @@
                                 </field>
                             </page>
 
-                             <page string="Enrolled">
+                             <page string="Enrolled" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader">
                                 <field name="enrollment_view_ids" widget="many2many">
                                     <list default_order="student_id asc">
                                         <field name="image_1920" widget="image" />

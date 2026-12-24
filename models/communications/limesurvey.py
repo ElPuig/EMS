@@ -642,7 +642,7 @@ class EmsLimesurveyHeader(models.Model):
     _name = "ems.limesurvey_header"
     _description = "LimeSurvey header: contains the survey's header and its content."
     _order = "create_date desc"
-    _inherit = ['ems.base', 'ems.multithreading']
+    _inherit = ['ems.base', 'ems.multithreading', 'ems.quality.can.edit']
 
     # NOTE: this field is used to track the wizard progress.
     state = fields.Selection(string='State', selection=[

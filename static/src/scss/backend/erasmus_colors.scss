@@ -1,23 +1,5 @@
-// Issue #1002: the V13 prototype's colours, shared by "Pendent" (erasmus_pending.scss), the top bar
-// (erasmus_navbar.scss) and the mobility forms (erasmus_path.scss). The bundle compiles its SCSS files
-// together, in name order, so this file comes before them.
-$ems-ep-blue: #003399;
-$ems-ep-blue-dark: #002979;
-$ems-ep-yellow: #FFCC00;
-$ems-ep-ink: #1c2434;
-$ems-ep-muted: #5b6577;
-$ems-ep-background: #F3F7FD;
-$ems-ep-line: #e1e8f5;
-$ems-ep-late-on-dark: #ffd6d6;
-// What is done or under way (issue #1048).
-$ems-ep-done: #e3f5ec;
-$ems-ep-done-ink: #176640;
-// Issue #1056: the thin bar of "Inici" and the cards, and whose turn it is.
-$ems-ep-late: #b3261e;
-$ems-bar-next: #dde5f3;
-$ems-bar-waiting: #e09b1a;
-$ems-ep-waiting-ink: #704800;
-
+// Issue #1065: the backend's "whose turn" badge, the one shared piece that writes CSS. Colours and mixins:
+// static/src/scss/shared/erasmus_palette.scss, which the portal's Erasmus+ pages use too.
 .o_ems_turn {
     display: inline-block;
     border-radius: 8px;
@@ -25,8 +7,8 @@ $ems-ep-waiting-ink: #704800;
     font-size: 0.85rem;
     font-weight: 600;
 
-    &.o_ems_turn_mine { background: #fff4c2; color: #5c4700; }
+    &.o_ems_turn_mine { background: $ems-ep-blue; color: #fff; }
     &.o_ems_turn_late { background: #fbe4e2; color: $ems-ep-late; }
-    &.o_ems_turn_waiting { background: #fdf0d5; color: $ems-ep-waiting-ink; }
+    &.o_ems_turn_waiting { box-shadow: inset 0 0 0 1px $ems-ep-blue; color: $ems-ep-blue; }
     &.o_ems_turn_done { background: $ems-ep-done; color: $ems-ep-done-ink; }
 }

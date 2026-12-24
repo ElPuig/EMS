@@ -29,7 +29,7 @@ Si una tasca s'ha de fer més endavant, **•••** > **Ajorna**. Tria un dia 
 
 ## La meva participació
 
-Les pantalles de **La meva participació** (les convocatòries de personal, les teves sol·licituds i mobilitats, les teves mobilitats de grup, les entrevistes per puntuar i els plans per valorar) s'obren com a targetes: cada una diu què toca ara i, si en té, la data. Fes clic a la targeta per obrir-la.
+A **La meva participació**, les convocatòries de personal, les teves sol·licituds i mobilitats i les teves mobilitats de grup s'obren com a targetes: cada una diu què toca ara i, si en té, la data. Fes clic a la targeta per obrir-la. **Entrevistes per puntuar** i **Plans per valorar** són una llista per convocatòria, amb les fetes i les pendents.
 
 ---
 

@@ -55,7 +55,13 @@ States of the mobility: `draft` → `enrolment` → `selection` → `validation`
 
 ## The path (issue #1002)
 
-The form shows a group mobility as a path of six blocks, with the same mixin (`ems.erasmus.steps.mixin`), card and styles as the individual mobility's ([erasmus.md](erasmus.md)): banner, rail, "Ara toca" with **one** step and **one** button, the step's work open under it, every step folded, and the record (the tabs) folded below. `group_path.py` holds it. Every other action stays in the **Actions** dropdown.
+The form (`o_ems_group_form`) shows a group mobility as a path of six blocks, with the same mixin (`ems.erasmus.steps.mixin`) as the individual mobility's ([erasmus.md](erasmus.md)) and the look of the call's form (issue #1065). `group_path.py` holds it. From top to bottom:
+
+- **Head**: the group's name, its city, country and dates, and the **Actions** dropdown with every other action.
+- **Rail** of the six blocks, and the **blue block** with **one** step, **one** button and every step folded.
+- **The step's work**, open in a card right under it.
+- **Two cards** (`turns_html`, `_compute_turns_html`): what will be the reader's turn next, and what is in the hands of the other side (the leader, by name, or the Erasmus+ team; `LEADER_STEPS` says which steps are the leader's). At most three steps each; the full list is under "All the steps".
+- **Folds** whose line says what they hold: participants (`participants_summary`), money (`money_summary`), the group's record (its data and the *Enrolment*, *Selection*, *Documents*, *Programme and stay* and *Return and closure* tabs) and the history.
 
 ```mermaid
 flowchart LR
@@ -76,7 +82,7 @@ flowchart LR
 - **Tasks.** One of type `mail_activity_erasmus_group_step` for each holder (`_ems_step_users`) of the current step and of the parallel ones, synced when the transaction ends as on the individual path, and hourly by `_cron_group_path` for what the dates change. They replace the group's own to-dos, except the leader's exception request. A step with its own task (the Secretary's transfer, a claim) gives none. "Inici" shows each group on its own row, with whose turn it is.
 - **New group** (`ems.erasmus.group.new.wizard`): the lists' *New group* asks for the project, eligible groups, places, teachers, who pays (`travel_paid_by`, no default) and where the averages come from (`grade_source`). With `manual`, closing the enrolment reads no grade: every student is a `grade_incident` until the team writes the average, whose reason is prefilled with `grade_source_note`.
 - **The averages list** (`view_erasmus_group_registration_path_list`, opened from its step) uses the `ems_ranking_list` view class (`static/src/js/backend/ranking_list.js`): saving a row reads the other ones again in one request and refreshes them where they are, because one average moves everybody's position. Odoo alone only refreshes the row saved.
-- **Pending documents** (`documents_missing`, of the group and of each participant) count only the stage the path is checking (`_ems_path_stage()`): a document of the way back is not pending before leaving.
+- **Pending documents** (`documents_pending`, of the group and of each participant) are the required documents of the stage the path is checking (`_ems_path_stage()`) that are not complete, whatever they lack: the file, the review, a signature or a change. One definition for every count, `_ems_pending()` on `ems.erasmus.application.document`; a document of the way back is not pending before leaving. `documents_missing` ("Documents missing", shown next to "Documents to review") keeps its own meaning: only the ones with no file or needing changes.
 - **Dates shown** in the banner, the list and the cards: `stay_start`/`stay_end` (stored), the final dates or, until they are set, the planned ones.
 - **Substitution only by resolution.** Approving the leader's proposal (`action_approve_substitution`) publishes a `rectification` resolution with the corrected list; nobody writes `result` by hand.
 - **Who leaves.** An unpaid payment of a withdrawn participant is deleted, with a note. What was already transferred is theirs to give back: `refund_pending` on the participant (`ems.erasmus.refund`, shared with the individual mobility) and its sum on the group, recorded with the same *Record a refund* dialog. A participant who stays owes nothing when the shares change. The group is not closed while something is owed; a cancelled group keeps only this step.
@@ -231,7 +237,7 @@ reorganises the documents free of conflicts):
 | Is it a shared document of the mobility? | `group_mobility_id` set and `group_participant_id` empty: **one line per mobility** (e.g. the group learning agreement). Individual files reference it through the mobility; no copy is ever made. |
 | Document type and requirement | `call_document_id` → `ems.erasmus.call.document`, which for a group belongs to the mobility (`group_mobility_id`, no `call_id`) and says who it is for (`group_audience`: `collective`, `student`, `teacher`, `participant`), `requirement` (required, optional, minors), `stage`, signers (`sign_*`), `handled_by`, `confidential`, `file_category` (the record's category), deadline rule. |
 | Validation and signature | The same fields and rules as every line ([records.md](records.md)): `review_state`, `review_comment`, files (every version kept, never removed from a valid line or a closed group mobility) and the team's prepared files; the record status `file_state` (a document someone signs is complete only once the team marks it valid) and `file_category`. There is no electronic signature workflow (see records.md, "Signatures"). |
-| Read and write permissions | Record rules on `ems.erasmus.application.document` and `ems.erasmus.call.document` for `ems.group_erasmus_group_teacher` (below); the review (`review_state`) only by the team or the leader (`write` override). Attachments follow the line's access. |
+| Read and write permissions | Record rules on `ems.erasmus.application.document` and `ems.erasmus.call.document` for `ems.group_erasmus_group_teacher` (below); the review (`review_state`) only by the team or the leader (`write` override), and only they are offered its buttons (`user_role`, on the participant related to the group's). Attachments follow the line's access. |
 
 Constraints: a line has an application **or** a group mobility (SQL `CHECK`), and a participant's
 line belongs to the participant's own mobility; a call document has a call **or** a group

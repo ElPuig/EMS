@@ -46,6 +46,11 @@ if [ $EXIT_CODE -eq 0 ]; then
     fi
     value=$([[ "$environment_type" == "prod" ]] && echo "production" || echo "dev")
     sudo -u odoo bash -c "psql -d ems -c \"INSERT INTO ir_config_parameter (key, value) VALUES ('ems.environment_type', '${value}') ON CONFLICT (key) DO UPDATE SET value = '${value}';\""
+    # A production machine says so itself too, so devel.sh (which anonymises the data) refuses to
+    # run on it. A development one is declared by devel.sh.
+    if [[ "$value" == "production" ]]; then
+        odoo_conf_set /etc/odoo/odoo.conf ems_server_role production
+    fi
 fi
 
 sudo service odoo start || true

@@ -49,6 +49,10 @@ The field widget itself is Odoo core's own `widget="color"` (`web/static/src/vie
 
 `ems.role` records are also shown as colored badges on `hr.employee`'s form and kanban (`role_ids`, a `many2many`). Odoo's built-in `many2many_tags` widget can only color a tag via one of the same fixed `o_tag_color_0..11` CSS classes — it cannot render an arbitrary hex background. A custom field widget, `role_color_tags` (`RoleColorTagsField`, extending `Many2ManyTagsField`), swaps in `HexColorTagsList` — a **standalone** copy of core's `TagsList` template (`ems.HexColorTagsList`, not a `t-inherit` of `web.TagsList`) that paints each tag with an inline `background-color`/`color` instead of the class. (An earlier attempt used `t-inherit-mode="extension"` on `web.TagsList` directly — that patches the *global* template Odoo uses for every tag list in the app, not just this one; see the "Missing template" incident this replaced.) The text color is computed per-tag from the background's relative luminance (WCAG formula, `contrastTextColor()` in `role_color_tags_field.js`), so any freely-picked color — including a very light or very dark one — always keeps legible text; this generalizes the old "don't let index 0 render invisible" fix to *every* color, not just one excluded palette entry.
 
+### Folding the roles on the teacher cards
+
+`ems.RoleColorTagsField` (a primary copy of `web.Many2ManyTagsField`) adds a `o_ems_roles_toggle` button when there is more than one role. The button is hidden by default: the institute style sheet (`static/src/custom_style/institute.css`, issue #597) shows it on the cards and, while it is collapsed (`aria-expanded="false"`), hides every tag but the first. So with the custom style off, and on the forms, every role is listed as before. The click is stopped there, so it unfolds the card instead of opening the record. That style sheet paints every role badge in the house colour, over the role's own color.
+
 ```mermaid
 flowchart LR
     A["ems.role.color (hex)"] --> B["role_ids many2many_tags on hr.employee"]

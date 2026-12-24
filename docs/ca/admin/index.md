@@ -23,6 +23,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Còpies de seguretat de la base de dades](backups.md) — Fer una còpia xifrada des de Configuració, a Drive, a una descàrrega o a totes dues.
 - [Compressió dels fitxers pujats](uploaded-files-compression.md) — Els PDF i les imatges es fan més lleugers automàticament després de pujar-los.
 - [Aparença dels correus de l'EMS](email-appearance.md) — Com són els correus que envia l'EMS i on se'n canvien els colors.
+- [Estil personalitzat (colors del centre)](custom-style.md) — Mostrar l'EMS amb els colors del centre mitjançant un full d'estil.
 - [Grups de treball](workgroups.md) — Agrupacions lliures d'empleats (equips de projecte, comissions).
 - [Espais i tipus d'espai](facilities.md) — Aules físiques i els seus tipus, usats en sessions/grups/actes/horaris.
 - [Rols de professorat i nivells de permisos](teacher-roles.md) — Com assignar rols (Tutor, cap de departament, cap d'estudis, director...) per concedir nivells de permisos.

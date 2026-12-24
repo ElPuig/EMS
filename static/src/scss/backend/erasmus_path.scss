@@ -1,7 +1,7 @@
 // Issue #1002: an individual (and group) mobility's form with the V13 prototype's look ("Bruna
 // Vidal", "Jan Costa Martí", "Lió · SMX2"): a blue banner, the path's blocks in a row, the "Ara
-// toca" card in the programme's blue with its one yellow button and the step's work open under it,
-// and the rest folded. The colours are in erasmus_colors.scss.
+// toca" card in the programme's blue with its one button (white on the blue) and the step's work open
+// under it, and the rest folded. The colours and shared pieces are in erasmus_colors.scss.
 .o_ems_erasmus_path {
     .o_form_sheet_bg {
         background: $ems-ep-background;
@@ -20,7 +20,7 @@
         overflow: hidden;
         background: $ems-ep-blue url("/ems/static/src/img/erasmus/banner_art.svg") no-repeat right bottom / auto 100%;
         color: #fff;
-        border-radius: 20px;
+        border-radius: $ems-ep-radius;
         padding: 28px 30px;
         margin-bottom: 16px;
 
@@ -42,39 +42,34 @@
         font-size: 1.05rem;
     }
 
+    // The blocks as a path bar: one segment each, with its number or tick and name under it.
     .o_ems_rail {
         display: flex;
-        justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         list-style: none;
-        margin: 0 0 16px;
-        padding: 14px 24px;
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
+        margin: 0 0 20px;
+        padding: 0;
 
         li {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            flex: 1 1 0;
+            min-width: 0;
             color: $ems-ep-muted;
-            font-weight: 600;
+            font-size: 0.9rem;
+
+            &::before {
+                content: "";
+                display: block;
+                margin-bottom: 8px;
+                @include ems-ep-segment;
+            }
         }
 
         .o_ems_rail_mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #eef2fa;
-            font-size: 0.85rem;
+            margin-right: 6px;
         }
 
-        .o_ems_rail_past .o_ems_rail_mark {
-            background: #e3f5ec;
-            color: #1e7a4c;
+        .o_ems_rail_past::before {
+            @include ems-ep-segment-done;
         }
 
         .o_ems_rail_skip {
@@ -83,25 +78,22 @@
 
         .o_ems_rail_now {
             color: $ems-ep-blue;
+            font-weight: 700;
 
-            .o_ems_rail_mark {
-                background: $ems-ep-blue;
-                color: #fff;
+            &::before {
+                @include ems-ep-segment-current;
             }
         }
     }
 
     .o_ems_path_card {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 20px;
+        @include ems-ep-card;
         overflow: hidden;
         margin-bottom: 16px;
     }
 
     .o_ems_path_now {
-        background: $ems-ep-blue;
-        color: #fff;
+        @include ems-ep-now;
         padding: 24px;
 
         .o_ems_path_now_eyebrow {
@@ -133,49 +125,39 @@
             color: $ems-ep-late-on-dark;
         }
 
-        .o_ems_path_waiting {
-            color: $ems-ep-yellow;
-        }
-
         .o_ems_path_now_buttons {
             margin-top: 16px;
         }
 
         .o_ems_path_primary {
-            background: $ems-ep-yellow;
-            border-color: $ems-ep-yellow;
-            color: $ems-ep-ink;
-            font-weight: 700;
-            border-radius: 10px;
-            padding: 10px 20px;
-
-            &:hover {
-                background: darken($ems-ep-yellow, 6%);
-                color: $ems-ep-ink;
-            }
+            @include ems-ep-button(#fff, $ems-ep-blue);
         }
     }
 
     .o_ems_path_work {
         padding: 16px 24px;
 
+        .badge.text-bg-success {
+            background: $ems-ep-done !important;
+            color: $ems-ep-done-ink !important;
+        }
+
+        .btn-link { color: $ems-ep-link; }
+
         .o_ems_path_documents {
             margin-bottom: 8px;
+
+            // What the team has to review is filled, anything else still open is outlined.
+            li[data-state='to_review'] .badge.text-bg-warning {
+                background: $ems-ep-blue !important;
+                color: #fff !important;
+            }
         }
     }
 
     .o_ems_path_fold {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
-        padding: 14px 24px;
-        margin-bottom: 12px;
-
-        > summary {
-            color: $ems-ep-blue;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        @include ems-ep-fold;
+        padding: 0 4px;
     }
 
     // Issue #1017: the six figures of a project's budget, in two rows of three.
@@ -207,9 +189,7 @@
     .o_ems_money_tile {
         display: flex;
         flex-direction: column;
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 20px;
+        @include ems-ep-card;
         padding: 20px;
 
         h2 {
@@ -244,7 +224,7 @@
     .o_ems_money_meter {
         height: 10px;
         border-radius: 5px;
-        background: #dbe4f6;
+        background: $ems-ep-step-next;
         margin-top: 12px;
         overflow: hidden;
 
@@ -264,30 +244,12 @@
         }
     }
 
-    .o_ems_money_tile .o_ems_path_primary, .o_ems_money_tile .o_ems_path_secondary {
-        font-weight: 700;
-        border-radius: 10px;
-        padding: 10px 20px;
-    }
-
     .o_ems_money_tile .o_ems_path_primary {
-        background: $ems-ep-yellow;
-        border-color: $ems-ep-yellow;
-        color: $ems-ep-ink;
-
-        &:hover {
-            background: darken($ems-ep-yellow, 6%);
-        }
+        @include ems-ep-button;
     }
 
     .o_ems_money_tile .o_ems_path_secondary {
-        background: #fff;
-        border: 1px solid $ems-ep-blue;
-        color: $ems-ep-blue;
-
-        &:hover {
-            background: $ems-ep-background;
-        }
+        @include ems-ep-button-outlined;
     }
 
     .o_ems_money_partners {
@@ -310,7 +272,7 @@
     }
 
     .o_ems_money_link {
-        color: $ems-ep-blue;
+        color: $ems-ep-link;
         font-weight: 700;
         min-height: 44px;
         padding: 0;
@@ -340,7 +302,7 @@
         font-weight: 700;
         border-radius: 8px;
         padding: 3px 8px;
-        background: #eef2fa;
+        background: $ems-ep-surface;
         white-space: nowrap;
     }
 
@@ -350,8 +312,9 @@
     }
 
     .o_ems_money_to_pay {
-        background: #fff3c4;
-        color: #5b4700;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px $ems-ep-blue;
+        color: $ems-ep-blue;
     }
 
     .o_ems_project_tag {
@@ -441,7 +404,7 @@
 
 // Issue #1048: a project's state, on its form and on the list: the green of what is under way.
 .o_ems_project_state .badge {
-    background-color: #eef2fa !important;
+    background-color: $ems-ep-surface !important;
     color: $ems-ep-ink !important;
     border-radius: 8px !important;
     font-weight: 700;
@@ -453,7 +416,565 @@
 }
 
 .o_ems_money_dialog summary {
-    color: $ems-ep-blue;
+    color: $ems-ep-link;
     font-weight: 700;
     cursor: pointer;
+}
+
+// Issue #1065: a call's form, an application's, a resolution's, a plan rating's and the
+// teacher's own ones (erasmus_staff.scss), and what the Direction validates of a mobility, on the same shared pieces as the mobility's.
+.o_ems_call_form,
+.o_ems_application_form,
+.o_ems_resolution_form,
+.o_ems_group_form,
+.o_ems_plan_rating_form,
+.o_ems_erasmus_quality,
+.o_ems_decision,
+.o_ems_staff_call_form,
+.o_ems_staff_application_form,
+.o_ems_staff_follow_form {
+    // "Actions" on the title's line, at its right.
+    .o_form_statusbar {
+        position: relative;
+        z-index: 2;
+        // Not 0: an element without height counts as hidden (the tours wait for the header).
+        height: 1px;
+        min-height: 0;
+        max-width: 1064px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+
+        .o_statusbar_buttons {
+            position: absolute;
+            right: 20px;
+            top: 36px;
+        }
+
+        .o_statusbar_buttons > .dropdown-toggle,
+        .o_statusbar_buttons > .btn {
+            @include ems-ep-button-outlined;
+            border-color: $ems-ep-step-done;
+            border-radius: 12px;
+        }
+    }
+
+    .o_form_sheet_bg .o_form_sheet {
+        max-width: 1064px;
+        padding: 24px 20px;
+    }
+
+    @include ems-ep-call-parts;
+
+    .o_ems_call_head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-right: 180px;
+        margin-bottom: 28px;
+
+        h1 {
+            margin: 0;
+            color: $ems-ep-ink;
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+    }
+
+    // The six phases by their names; the current one in bold, a skipped one with its mark.
+    .o_ems_rail .o_ems_rail_past .o_ems_rail_mark,
+    .o_ems_rail .o_ems_rail_now .o_ems_rail_mark,
+    .o_ems_rail .o_ems_rail_next .o_ems_rail_mark {
+        display: none;
+    }
+
+    .o_ems_call_next_step {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        border-radius: $ems-ep-radius;
+        padding: 28px 34px;
+        margin-bottom: 20px;
+
+        .o_ems_call_now_words {
+            flex: 1 1 24rem;
+            min-width: 0;
+        }
+
+        .o_ems_path_now_buttons {
+            margin: 0;
+        }
+    }
+
+    .o_ems_call_all_steps {
+        flex: 1 1 100%;
+
+        > summary {
+            width: fit-content;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .o_ems_call_path {
+            background: #fff;
+            color: $ems-ep-ink;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 10px;
+        }
+    }
+
+    .o_ems_path_fold {
+        padding: 0;
+    }
+
+    .o_ems_fold_title {
+        flex: 0 0 40%;
+    }
+
+    .o_ems_fold_summary .o_field_widget {
+        display: inline;
+        margin: 0;
+    }
+
+    .o_ems_call_links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 16px;
+
+        .o_ems_call_link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid $ems-ep-line;
+            border-radius: 12px;
+            color: $ems-ep-ink;
+            padding: 8px 16px;
+            text-align: left;
+
+            > .o_button_icon {
+                color: $ems-ep-blue;
+                font-size: 1.2rem;
+            }
+
+            .o_field_widget {
+                margin: 0;
+            }
+
+            .o_stat_info {
+                display: flex;
+                gap: 6px;
+
+                .o_stat_value {
+                    order: -1;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+
+    .o_ems_call_config > .oe_title {
+        margin-top: 8px;
+    }
+
+    .o_ems_fold_notes textarea.o_input {
+        background: #fff;
+        border: 1px solid $ems-ep-line;
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_form_statusbar {
+            height: auto;
+
+            .o_statusbar_buttons {
+                position: static;
+            }
+        }
+
+        .o_ems_call_head {
+            padding-right: 0;
+        }
+
+        .o_ems_fold_title {
+            flex-basis: auto;
+        }
+    }
+}
+
+// Issue #1065: an application's documents, a white card with one line each.
+.o_ems_application_form {
+    .o_ems_application_card {
+        @include ems-ep-card;
+        padding: 8px 20px;
+        margin-bottom: 20px;
+    }
+
+    .o_ems_application_documents {
+        margin: 0;
+
+        @include ems-ep-fitted-list;
+
+        .o_list_table {
+            --table-bg: transparent;
+            // By content, not Odoo's fixed widths: the buttons and the state were cut.
+            table-layout: auto !important;
+
+            th, td {
+                width: auto !important;
+                max-width: none !important;
+            }
+
+            thead th {
+                background: transparent;
+                color: $ems-ep-muted;
+                font-size: 0.8rem;
+                font-weight: 400;
+            }
+
+            tbody td {
+                padding-top: 14px;
+                padding-bottom: 14px;
+                border-color: $ems-ep-line;
+                vertical-align: middle;
+            }
+
+            tbody td[name='name'] {
+                color: $ems-ep-ink;
+                font-weight: 600;
+            }
+
+            @include ems-ep-no-empty-rows;
+        }
+
+        // The state in words, not as a coloured tag.
+        td[name='check_state'] .badge {
+            background: transparent !important;
+            color: $ems-ep-muted !important;
+            font-size: inherit;
+            font-weight: 400;
+            padding: 0;
+            // No pill: its round corners cut the first and last letters, and its short line raised it.
+            border-radius: 0;
+            line-height: 1.5;
+            overflow: visible;
+            box-shadow: none !important;
+            vertical-align: middle;
+        }
+
+        // The answer to a file on one line, however Odoo sizes the column.
+        td.o_list_button {
+            white-space: nowrap;
+            text-align: right;
+            width: 1%;
+        }
+
+        td[name='check_state'] {
+            white-space: nowrap;
+            overflow: visible;
+        }
+
+        // Real buttons, over the list's own small ones.
+        td.o_list_button button.o_ems_doc_valid {
+            @include ems-ep-button;
+            min-height: 36px;
+            border-radius: 10px !important;
+            padding: 6px 16px !important;
+        }
+
+        td.o_list_button button.o_ems_doc_return {
+            @include ems-ep-button-outlined;
+            border-color: $ems-ep-step-done;
+            min-height: 36px;
+            border-radius: 10px !important;
+            padding: 6px 16px !important;
+        }
+
+        .o_ems_doc_return_quiet {
+            color: $ems-ep-link;
+            padding: 0;
+        }
+    }
+
+    // The name in ink, not as a link's colour.
+    .o_ems_call_head h1 a,
+    .o_ems_call_head h1 a span {
+        color: $ems-ep-ink !important;
+    }
+
+    .o_ems_path_now_text:empty {
+        display: none;
+    }
+
+    // What a folded line opens: a white card under it.
+    .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
+        margin-bottom: 16px;
+    }
+}
+
+// Issue #1065: a resolution's lines, one white card per result under its folded line.
+.o_ems_resolution_form {
+    // The one on screen in bold, whatever its state (a published list is done and still the one read).
+    .o_ems_rail li[aria-current] {
+        color: $ems-ep-blue;
+        font-weight: 700;
+    }
+
+    .o_ems_path_fold > :not(summary):not(.o_ems_fold_open) {
+        margin-bottom: 16px;
+    }
+
+    .o_ems_resolution_lines {
+        @include ems-ep-card;
+        display: block;
+        width: 100%;
+        padding: 8px 20px;
+
+        @include ems-ep-fitted-list;
+
+        .o_list_table {
+            --table-bg: transparent;
+
+            thead th {
+                background: transparent;
+                color: $ems-ep-muted;
+                font-weight: 400;
+            }
+
+            @include ems-ep-no-empty-rows;
+        }
+    }
+
+    .o_ems_resolution_public {
+        color: $ems-ep-muted;
+        margin: 20px 0 0;
+    }
+}
+
+// Issue #1065: a plan's rating, the proposals beside the questions and the points always in view.
+.o_ems_plan_rating_form {
+    // Only while it is still to submit, when "Actions" has nothing to offer on its right.
+    .o_ems_call_head:has(.o_ems_plan_conflict) {
+        flex-wrap: wrap;
+        padding-right: 0;
+    }
+
+    .o_ems_plan_conflict {
+        color: $ems-ep-muted;
+        margin: 0 0 0 auto;
+    }
+
+    .o_ems_plan_columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 24px;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .o_ems_plan_card {
+        @include ems-ep-card;
+        padding: 24px 28px;
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: $ems-ep-ink;
+        }
+
+        .o_field_widget {
+            display: block;
+            width: 100%;
+            margin: 0 0 20px;
+        }
+
+        > :last-child, > :last-child .o_field_widget {
+            margin-bottom: 0;
+        }
+    }
+
+    // The native radio, each option a large row; the chosen one filled.
+    .o_field_radio .o_radio_item {
+        position: relative;
+        margin: 0 0 8px;
+        padding: 0;
+        min-height: 0;
+
+        .o_radio_input {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            margin: 0;
+            transform: translateY(-50%);
+        }
+
+        label {
+            display: block;
+            margin: 0;
+            padding: 10px 16px 10px 46px;
+            border: 1px solid $ems-ep-line;
+            border-radius: 12px;
+            color: $ems-ep-ink;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .o_radio_input:not(:disabled) + label:hover {
+            background: $ems-ep-surface;
+        }
+
+        .o_radio_input:focus-visible + label {
+            outline: 2px solid $ems-ep-blue;
+            outline-offset: 2px;
+        }
+
+        .o_radio_input:checked {
+            background-color: #fff;
+            border-color: #fff;
+            background-image: radial-gradient(circle, #{$ems-ep-blue} 45%, transparent 50%);
+            opacity: 1;
+
+            + label, + label:hover {
+                background: $ems-ep-blue;
+                border-color: $ems-ep-blue;
+                color: #fff;
+                opacity: 1;
+            }
+        }
+
+        .o_radio_input:disabled + label {
+            cursor: default;
+        }
+    }
+
+    .o_ems_plan_bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        min-height: 76px;
+        margin: 24px 0 8px;
+        padding: 14px 20px;
+        border-radius: 14px;
+        background: $ems-ep-surface;
+
+        .o_field_widget {
+            width: auto;
+            margin: 0;
+            color: $ems-ep-ink;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .o_ems_path_primary {
+            @include ems-ep-button;
+        }
+    }
+}
+
+// Issue #1065: the history, the chatter after its line, shown only while that line is open.
+.o_ems_erasmus_path .o_ems_call_history:not([open]) ~ .o-mail-ChatterContainer {
+    display: none;
+}
+
+// Issue #1065: no yellow on an Erasmus+ screen, its lists and dialogs included; a warning says its
+// state in words.
+.o_ems_erasmus_path,
+body:has(> .o_navbar.o_ems_erasmus_bar) {
+    .alert-warning {
+        background-color: #fff;
+        border: 1px solid $ems-ep-line;
+        border-left: 4px solid $ems-ep-blue;
+        border-radius: 14px;
+        color: $ems-ep-ink;
+    }
+
+    .badge.text-bg-warning {
+        background: #fff !important;
+        box-shadow: inset 0 0 0 1px $ems-ep-blue;
+        color: $ems-ep-blue !important;
+    }
+
+    .text-warning { color: $ems-ep-link !important; }
+
+    .o_notification_bar.bg-warning { background-color: $ems-ep-blue !important; }
+}
+
+// Issue #1065: the call's tabs as one card of the column's width (Odoo lets them stick out of the
+// sheet), without the empty rows that pad a short list.
+.o_ems_call_form .o_ems_call_config .o_notebook {
+    margin: 16px 0;
+    background: #fff;
+    border: 1px solid $ems-ep-line;
+    border-radius: 14px;
+    overflow: hidden;
+
+    .o_notebook_headers {
+        margin: 0;
+        padding: 8px 0 0;
+    }
+
+    .tab-content {
+        padding: 0 16px 8px;
+    }
+
+    @include ems-ep-fitted-list;
+
+    .o_list_table tbody tr:not(.o_data_row):not(:has(a)) {
+        display: none;
+    }
+}
+
+// Issue #1065: a group mobility's next steps, the reader's and somebody else's, side by side.
+.o_ems_group_form .o_field_widget[name='turns_html'] > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.o_ems_group_turns {
+    @include ems-ep-card;
+    padding: 24px 28px 12px;
+
+    h2 {
+        margin: 0 0 6px;
+        color: $ems-ep-ink;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 0;
+        color: $ems-ep-ink;
+        font-weight: 600;
+
+        + li { border-top: 1px solid $ems-ep-line; }
+        small { color: $ems-ep-muted; font-size: inherit; font-weight: 400; }
+    }
 }

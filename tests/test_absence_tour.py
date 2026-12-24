@@ -45,7 +45,10 @@ class TestAbsenceTour(HttpCase):
             course = cls.env['ems.course'].create({'start': 1999, 'end': 2000})
         cls.env.company.current_course_id = course
         window = course.date_range()
-        day = window[0] + timedelta(days=30)
+        # Late in the course: the list is paged and sorted by date, newest first, so on a database
+        # already full of absences an early date left these off the first page (the latest offset
+        # used below is +91 days).
+        day = window[1] - timedelta(days=120)
         while day.weekday() != 0:
             day += timedelta(days=1)
         cls.absent_employee, cls.day = employee, day

@@ -78,8 +78,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
 
     def test_capture_shared_email(self):
         """Issue #833: the warning on the form of a student whose main email is the family's."""
-        student = self._student('Pau Exemple Roca', email='familia.roca@example.com',
-                                student_email='proca@elpuig.xeill.net')
+        student = self._student('Pau Exemple Roca', student_email='proca@elpuig.xeill.net')
         family = self.env['res.partner'].create({
             'name': 'Marta Roca Vila', 'contact_type': 'family', 'email': 'familia.roca@example.com',
         })
@@ -87,6 +86,12 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             'left_partner_id': family.id, 'type_id': self.env.ref('ems.relation_type_mother').id,
             'right_partner_id': student.id,
         })
+        # A shared pair can no longer be typed (issue #842): the warning is for those from before,
+        # so it is written straight to the database.
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE res_partner SET email = %s, email_normalized = %s WHERE id = %s",
+                            ('familia.roca@example.com', 'familia.roca@example.com', student.id))
+        self.env.invalidate_all()
         action = self.env['ir.actions.act_window'].create({
             'name': 'Alumnes', 'res_model': 'res.partner', 'view_mode': 'form',
             'domain': [('id', '=', student.id)],
@@ -352,9 +357,11 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         banner = ".o_form_view .alert-warning:has([name='enrollment_slot_broken_count'])"
         self._capture(url, banner, 'horari-personalitzat-02-avis.png',
                       login='doc_shot_tutor', wait_for=banner)
+        # Below the fold: brought into view first, or it comes out blank.
         self._capture(url, "div[name='enrollment_slot_ids']", 'horari-personalitzat-03-franja-no-impartida.png',
-                      login='doc_shot_tutor', wait_for='.o_notebook', run=open_tab,
-                      wait_after=slots + '.text-danger')
+                      login='doc_shot_tutor', wait_for='.o_notebook',
+                      run=[open_tab, "document.querySelector(\"div[name='enrollment_slot_ids']\").scrollIntoView({block: 'center'})"],
+                      wait_after=[slots + '.text-danger', slots + '.text-danger'], beyond_viewport=False)
 
     def test_capture_family_contacts(self):
         mother = self.env['res.partner'].create({
@@ -466,7 +473,8 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                    ".o_list_selection_container .o_ems_actions_toggle"],
             wait_after=['.o_data_row.o_data_row_selected',
                         '.o_data_row.o_data_row_selected + .o_data_row.o_data_row_selected',
-                        "button[name='action_enrollment_proposal']"],
+                        '.o_list_selection_container .o_ems_actions_toggle',
+                        ".o_ems_actions_menu button[name='action_enrollment_proposal']"],
             # (1) is the group in the left panel, as the manual's text says.
             marks=[('.o_search_panel .o_search_panel_category_value:last-child .o_search_panel_label_title', '1', 'right'),
                    (".o_list_selection_container .o_ems_actions_toggle", '2', 'top')],

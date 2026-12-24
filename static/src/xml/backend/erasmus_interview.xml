@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Issue #1065: the interview on one screen. -->
+    <t t-name="ems.ErasmusInterviewScoring">
+        <div class="o_ems_interview_scoring" t-att-data-tick="state.tick">
+            <div class="o_ems_interview_head">
+                <span class="o_ems_ep_call_icon" aria-hidden="true"/>
+                <div class="o_ems_interview_who">
+                    <h1 t-out="data.partner_id[1]"/>
+                    <div class="o_ems_interview_context" t-out="context"/>
+                </div>
+                <span class="o_ems_turn o_ems_interview_state" t-att-class="editable ? 'o_ems_turn_waiting' : 'o_ems_turn_done'">
+                    <t t-if="editable">To score</t><t t-else="">Submitted</t>
+                </span>
+                <button t-if="editable" type="button" class="o_ems_interview_submit" t-on-click="review">Submit the score</button>
+            </div>
+            <div class="o_ems_interview_bar">
+                <div class="o_ems_interview_overall"><strong t-out="total"/> <span class="o_ems_interview_left" t-out="left"/></div>
+                <div class="o_ems_interview_save" t-att-class="'o_ems_save_' + saver.status" role="status" t-out="saveText"/>
+                <div class="o_ems_interview_timer" t-if="editable">
+                    <span class="o_ems_interview_clock" t-out="clock"/>
+                    <button type="button" t-if="!state.running" class="o_ems_timer_start" t-on-click="start">Start timer</button>
+                    <button type="button" t-else="" class="o_ems_timer_pause" t-on-click="pause">Pause</button>
+                    <strong class="o_ems_timer_notice" role="status" t-out="timerNotice"/>
+                </div>
+            </div>
+            <div class="o_ems_interview_columns">
+                <div class="o_ems_interview_card o_ems_interview_criteria">
+                    <section t-foreach="parts" t-as="part" t-key="part.key" t-att-data-part="part.key">
+                        <h2 t-out="part.title"/>
+                        <div t-foreach="part.criteria" t-as="criterion" t-key="criterion.name"
+                             class="o_ems_criterion" t-att-data-criterion="criterion.name"
+                             t-att-class="{ o_ems_criterion_current: criterion.name === current }">
+                            <button type="button" class="o_ems_criterion_name" t-on-click="() => this.state.current = criterion.name">
+                                <span t-out="criterion.label"/>
+                                <small t-if="!criterion.score">Not scored</small>
+                            </button>
+                            <div class="o_ems_scores" role="group" t-att-aria-label="criterion.label">
+                                <button t-foreach="options" t-as="option" t-key="option[0]" type="button"
+                                        class="o_ems_score" t-att-data-score="option[0]"
+                                        t-att-class="{ o_ems_score_on: criterion.score === option[0] }"
+                                        t-att-aria-pressed="criterion.score === option[0] ? 'true' : 'false'"
+                                        t-att-disabled="!editable"
+                                        t-on-click="() => this.pick(criterion.name, option[0])" t-out="option[1]"/>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <aside class="o_ems_interview_card o_ems_interview_help">
+                    <h2 t-out="label(current)"/>
+                    <p t-if="question" class="o_ems_interview_question" t-out="question"/>
+                    <ol t-else="" class="o_ems_interview_question">
+                        <li t-foreach="englishQuestions" t-as="english" t-key="english_index" t-out="english"/>
+                    </ol>
+                    <ul class="o_ems_interview_levels">
+                        <li t-foreach="levels" t-as="level" t-key="level_index" t-out="level"/>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ems.ErasmusInterviewReview">
+        <Dialog title="props.title" size="'md'">
+            <div class="o_ems_interview_review">
+                <t t-foreach="props.parts" t-as="part" t-key="part.key">
+                    <h5 t-out="part.title"/>
+                    <dl>
+                        <t t-foreach="part.criteria" t-as="criterion" t-key="criterion.name">
+                            <dt t-out="criterion.label"/>
+                            <dd t-att-data-criterion="criterion.name">
+                                <t t-if="criterion.score" t-out="criterion.score"/>
+                                <t t-else="">Not scored</t>
+                            </dd>
+                        </t>
+                    </dl>
+                </t>
+                <p class="o_ems_review_total"><strong t-out="props.total"/></p>
+                <p t-if="props.warning" class="o_ems_review_warning" role="alert" t-out="props.warning"/>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_ems_review_submit" t-att-disabled="props.warning ? true : false" t-on-click="submit">Submit</button>
+                <button type="button" class="btn btn-secondary o_ems_review_back" t-on-click="props.close">Back</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

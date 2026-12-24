@@ -22,7 +22,7 @@ flowchart TD
 
 - **Encrypted by default** to the OpenPGP **public** key in `res.company.backup_gpg_public_key` (a private key is refused). `res.company.backup_encrypt` (default on) can turn it off: the dump is then kept as it is, with no `.gpg` ending, in the same places. With it on, no backup starts without a key and the Settings screen refuses to save without a key or without unticking the option (`set_values`, the same pattern as the Drive test); it is checked there and not as a constraint so a clean install, which has no key yet, still loads. The server cannot read what it makes.
 - **Drive never loses a backup**: the encrypted file is written on the server first; the upload only deletes it after it succeeded. A failure leaves it as `outbox` and `_cron_retry_outbox` (hourly) uploads it later. Pending uploads above `backup_outbox_max_mb` warn the administrators.
-- **Changing the place** (`_request_mode` from Settings) is a `queue_job` that moves every backup (upload and delete the local file, or check free space, download, compare the size and send the Drive copy to the bin) and only then writes the new `backup_mode`; a failure leaves mode and backups as they were and shows the reason (`backup_mode_error`). Choosing Drive runs `_test_drive` first (upload a probe, find it, delete it) and refuses the change with the reason if it fails; the last error is kept in `backup_drive_error`, and `_cron_test_drive` repeats the test daily in drive mode.
+- **Changing the place** (`_request_mode` from Settings) is a `queue_job` that moves every backup (upload and delete the local file, or check free space, download, compare the size and send the Drive copy to the bin) and only then writes the new `backup_mode`; a failure leaves mode and backups as they were and shows the reason (`backup_mode_error`). Choosing Drive runs `_test_drive` first (upload a probe, find it, bin it) and refuses the change with the reason if it fails; the last error is kept in `backup_drive_error`, and `_cron_test_drive` repeats the test daily in drive mode.
 - **Disk space**: `_check_can_start` also refuses to create a backup when the free space in the backups folder is below `BACKUP_DISK_FACTOR` (2) times the database size, because the dump, the zip and the encrypted file can exist together. Moving backups from Drive to the server has its own check (`DISK_MARGIN`).
 - **Rotation** (`_cron_rotate`, daily): `none`, `age` (days) or `space` (MB), always keeping the newest `backup_keep_last`. In Drive it sends files to Drive's bin (recoverable 30 days). Deleting a record deletes the file where it is kept (`unlink`).
 - **Download**: `/ems/db_backup/<id>/download` streams the encrypted file a chunk at a time from the server's disk or from Drive (never the whole file in memory), as often as needed while it exists.
@@ -52,8 +52,34 @@ A backup is one dump (the filestore goes into the zip file by file, no temporary
 
 ## Restoring
 
-`scripts/restore_backup.sh` restores a `.gpg`, `.zip` or `.dump` backup without Odoo's web interface (it needs the private key in the user's gpg keyring). By default into a new database, locked away from the Odoo service from the moment it is created, before loading it; `--db ems --replace` for production, followed by `./upgrade.sh`. Tested with both formats on throwaway databases. A backup does not contain `odoo.conf`: keep its `secret` separately. User manual: [`docs/en/admin/backups.md`](../../admin/backups.md).
+`scripts/restore_backup.sh` restores a `.gpg`, `.zip` or `.dump` backup without Odoo's web interface (it needs the private key in the user's gpg keyring). It only restores: nothing is changed in the data.
 
-## Production to development import
+| Machine / target | Locked away from the Odoo service | Attachments of a `.zip` |
+|------------------|-----------------------------------|-------------------------|
+| any, a database other than `ems` (default `ems_restored`) | yes | restored unless it is a development machine |
+| production, `--db ems --replace` | no; then `./upgrade.sh` | restored |
+| development (`ems_server_role = dev`), `--db ems --replace` | yes, until `devel.sh` | not restored |
 
-`scripts/dev/import_production.sh <backup> [<google_account> [<domain>]]` restores a backup (`.zip`, `.dump`, `.sql`, or `.gpg` of those) into a throwaway database locked away from the service, anonymises it (`scripts/dev/anonymize.sql`), scans the whole copy for any original sensitive value (`scripts/dev/leak_scan.py`: it reports table, column and kind, never the value), swaps it in as `ems` and runs `devel.sh`. It refuses to run unless the machine declares `ems_server_role = dev`. `--no-swap` leaves the anonymised copy aside; `--allow-leaks` continues past a scan finding. The filestore is not restored and every attachment row with a file is deleted. Logins are kept only for administrators; the development password is `EMS_DEV_PASSWORD` (default `ems-dev`). Tests: `TestAnonymizeProduction`. Measured on the dev database: restore + anonymise + scan about 3 min 18 s (scan about 2 min 20 s).
+The lock is set while the database is still empty, and the dump is loaded by the `postgres` superuser as the `odoo` role. A backup does not contain `odoo.conf`: keep its `secret` separately. User manual: [`docs/en/admin/backups.md`](../../admin/backups.md).
+
+## A development database from production
+
+```mermaid
+flowchart TD
+    A["restore_backup.sh backup --db ems --replace"] --> B["devel.sh"]
+    B --> C{"ems_server_role = production?"}
+    C -->|yes| X[stops: nothing changed]
+    C -->|no| D["lock ems, cancel pending jobs and emails"]
+    D --> E["scripts/dev/anonymize.sh: collect values, anonymize.sql, leak_scan.py"]
+    E -->|a value is left| Y["stops: service stopped, ems locked"]
+    E --> F["delete the filestore, redirect emails, neutralise integrations"]
+    F --> G["upgrade.sh"]
+```
+
+- Before anonymising, `devel.sh` asks to write `ANONIMIZAR`. It never runs where `odoo.conf` says `ems_server_role = production` (`install.sh` writes it on a production installation, `deploy.sh` on every deploy).
+- It anonymises once per restored backup (`ems.anonymised` system parameter): a second run would take the made up values for the original ones.
+- `scripts/dev/leak_scan.py` collects the original values first and then searches the whole database for them. It reports table, column and kind, never the value. `--allow-leaks` goes on anyway.
+- `--keep-real-data` skips the anonymisation, only to investigate an incident that needs the real data.
+- Messages, attachments and the credentials of the integrations and of the incoming mail server are removed. The outgoing mail servers are kept, so a real delivery can be tried out: the development mail guard only lets it reach the developer and the allowed addresses. Logins are kept only for administrators; every password becomes `EMS_DEV_PASSWORD` (default `ems-dev`).
+
+Tests: `TestAnonymizeProduction`. Measured with a production dump of 34 MB: restore 52 s, anonymisation and scan 2 min 28 s.

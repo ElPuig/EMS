@@ -148,13 +148,14 @@ Technical reference for developers working on the EMS module.
 | Topic | Description |
 |-------|-------------|
 | [Free-pick color widget](shared/color_widget.md) | `widget="color"` + the `ems_color_swatch` styling, the `role_color_tags` badge widget, and `ems.hex_color_mixin` — used by `ems.role`, `ems.attendance_template`, and `hr.department`'s `custom_color` |
+| [Custom style sheet](shared/custom_style.md) | The CSS sheet set in the settings, and `--ems-chart-color-N`, the graph views' colours |
 | [A record's own files](shared/attachments.md) | `ems.attachment_mixin` + the `ems_attachments` widget: direct upload, preview/download/delete, files tied to their record and deleted when removed - used by `ems.attendance_justification` and `ems.study` |
 | [Form "Actions" dropdown](shared/actions_dropdown.md) | One header button listing a form's actions on its record, each entry keeping its own `invisible=`/`groups=`/`confirm=` - used instead of loose header buttons or the cog menu on the contact form |
 | [Archive instead of delete](shared/in_use_guard.md) | `ems.in_use_guard.mixin`: a record can only be deleted while nothing points at it; the academic catalog is archived instead (issue #52) |
 | [Own records first in dropdowns](shared/mine_first_mixin.md) | `ems.mine_first_mixin`: departments, workgroups and groups offer the user's own first; departments shown in the reader's language |
 | [Upgrades reload every module](shared/upgrades.md) | `-u all` on every upgrade and deploy, and what EMS sets again after native data reloads (issue #902) |
 | [Backups in Drive](shared/backup_drive.md) | The Drive side of the backups: upload, list, stream, bin and the connection test (issues #962, #1050) |
-| [Database backups](settings/db_backup.md) | Administrator-only encrypted backups (zip or pg_dump) kept on the server or in Drive, with an outbox for a Drive that does not answer, rotation, the deploy's own backup through the same system, `scripts/restore_backup.sh`, and the production to development import with anonymisation (`scripts/dev/import_production.sh`) |
+| [Database backups](settings/db_backup.md) | Administrator-only encrypted backups (zip or pg_dump) kept on the server or in Drive, with an outbox for a Drive that does not answer, rotation, the deploy's own backup through the same system, `scripts/restore_backup.sh`, and the anonymisation of a restored database by `devel.sh` |
 | [Task assignment](shared/task_assignment.md) | `mail.activity.type`'s `ems_task_assignment`/`ems_assignee_ids` — an explicit, config-driven recipient list decoupled from security groups |
 | [Daily summary](shared/daily_summary.md) | One message per person at the moment chosen in their profile: pending tasks, a tutor's attendance issues and queued informative notices (`ems.info_notice`); by email or in the EMS inbox |
 | [Chatter conversations and their answers by email](shared/chatter_email_answers.md) | Who follows a contact (nobody for creating it), how an emailed answer is filed on the chatter (answers address, incoming mail server), and why a development machine reads no mailbox |

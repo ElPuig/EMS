@@ -11,6 +11,7 @@ from odoo.exceptions import UserError
 
 from ..shared.spreadsheet import cell_text
 from .year_record import TITLE_EFFECTS
+from ..shared.server_flag import SERVER_FLAG
 
 
 def _normalize_header(value):
@@ -47,7 +48,7 @@ def _register_titles(records):
     (records registered, summary of _ems_register_title()). The write skips the automatic effects
     so they run once, here, where their summary is kept."""
     records = records.filtered(lambda record: not record.title_obtained)
-    records.with_context(ems_skip_title_effects=True).write({'title_obtained': True})
+    records.with_context(ems_skip_title_effects=SERVER_FLAG).write({'title_obtained': True})
     return records, records._ems_register_title()
 
 

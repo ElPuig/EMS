@@ -38,6 +38,8 @@ class TestDocsScreenshotsErasmusMobilityPath(DocsScreenshotMixin, HttpCase, Eras
         self.call.name = 'Pràctiques a Europa 2026-2027'
         mobility, _second = self._accepted()
         mobility.partner_id.name = STUDENTS[0]
+        mobility.partner_id.main_group_id.name = 'SMX2A'
+        mobility.level_id.acronym = 'GM'
         host = self.env['res.partner'].create({
             'name': 'Musterschule Reutlingen', 'is_company': True, 'is_erasmus_host': True, 'city': 'Reutlingen',
             'country_id': self.env.ref('base.de').id})
@@ -117,13 +119,13 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
         """The leader teacher's own step, as they see it."""
         self._ranked()
         self._capture(self.url, '.o_form_sheet', 'mobilitat-grup-responsable.png', login=self.leader_user.login,
-                      wait_for='.o_ems_path_card button[name=action_submit_proposal]')
+                      wait_for='.o_ems_call_next_step button[name=action_submit_proposal]')
 
     def test_capture_path(self):
         """The team's step once the selection is approved."""
         self._approved()
         self._capture(self.url, '.o_form_sheet', 'mobilitat-grup-cami.png', login=self.technician_user.login,
-                      wait_for='.o_ems_path_card button[name=action_ems_confirm_destination]')
+                      wait_for='.o_ems_call_next_step button[name=action_ems_confirm_destination]')
 
     def test_capture_refund(self):
         """The Secretary records what a student who withdrew gives back."""
@@ -131,8 +133,9 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
         for payment in self._request():
             self._pay(payment, self.secretary_user)
         self.students[0].sudo().state = 'withdrawn'
-        button = '.o_ems_path_card button[name=action_open_refund_wizard]'
-        self._capture(self.url, '.modal-content', 'mobilitat-devolucio.png', login=self.secretary_user.login,
+        button = '.o_ems_call_next_step button[name=action_open_refund_wizard]'
+        # From the start screen, as the Secretary does: a link straight to the record opens outside the app.
+        self._capture(self.url.replace('/odoo/', '/odoo/erasmus-pending/'), '.modal-content', 'mobilitat-devolucio.png', login=self.secretary_user.login,
                       wait_for=button, click=[button], wait_after=['.modal-content footer button'])
 
     def test_capture_new_group_and_cards(self):
@@ -146,7 +149,7 @@ class TestDocsScreenshotsErasmusGroupPath(DocsScreenshotMixin, HttpCase, Erasmus
             'name': "Only the groups of the shot", 'domain_force': [('id', 'in', groups.ids)],
             'model_id': self.env['ir.model']._get_id('ems.erasmus.group.mobility')})
         button = '.o_control_panel button.btn-primary'
-        action = '/odoo/action-ems.action_erasmus_group_mobility'
+        action = '/odoo/erasmus-pending/action-ems.action_erasmus_group_mobility'
         self._capture(action, '.o_kanban_renderer', 'mobilitats-grup-targetes.png', login=self.technician_user.login,
                       wait_for='.o_kanban_record .o_ems_bar', max_height=520)
         self._capture(action, '.modal-content', 'mobilitat-grup-nou.png', login=self.technician_user.login,

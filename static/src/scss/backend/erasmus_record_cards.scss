@@ -1,6 +1,6 @@
 // Issue #1056: the Erasmus+ cards (calls, projects, mobilities and "My participation"), one shape for all
-// of them, two per row on a computer, and the shared look of the long lists. The colours are in
-// erasmus_colors.scss, which has to come first by name.
+// of them, two per row on a computer, and the shared look of the long lists. The colours and shared
+// pieces are in shared/erasmus_palette.scss, which the bundle loads first (__manifest__.py).
 .o_ems_erasmus_cards {
     .o_kanban_renderer {
         --KanbanRecord-width: 100%;
@@ -89,8 +89,7 @@
         width: 100% !important;
         margin: 0 !important;
         padding: 18px 20px !important;
-        border: 1px solid #d6e0f2;
-        border-radius: 12px;
+        @include ems-ep-card;
 
         &:hover,
         &:focus-visible {
@@ -119,12 +118,7 @@
     }
 
     .o_ems_card_icon {
-        color: $ems-ep-blue;
-        font-size: 1.5rem;
-        width: 28px;
-        flex: none;
-        text-align: center;
-        padding-top: 2px;
+        @include ems-ep-icon-box;
     }
 
     .o_ems_card_name {
@@ -149,16 +143,8 @@
         font-weight: 600;
     }
 
-    .o_ems_card_figures {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 20px;
-        margin-top: 12px;
-    }
-
     .o_ems_card_next {
-        background: $ems-ep-background;
-        border-radius: 8px;
+        @include ems-ep-now($soft: true);
         padding: 12px 14px;
         margin: 14px 0 0;
     }
@@ -176,16 +162,14 @@
 
         span {
             flex: 1 1 0;
-            height: 6px;
-            border-radius: 3px;
-            background: $ems-bar-next;
+            @include ems-ep-segment;
         }
 
         .o_ems_bar_past,
-        .o_ems_bar_done { background: $ems-ep-blue; }
-        .o_ems_bar_mine { background: $ems-ep-yellow; }
-        .o_ems_bar_late { background: $ems-ep-late; }
-        .o_ems_bar_waiting { background: $ems-bar-waiting; }
+        .o_ems_bar_done { @include ems-ep-segment-done; }
+        .o_ems_bar_mine { @include ems-ep-segment-current; }
+        .o_ems_bar_late { @include ems-ep-segment-late; }
+        .o_ems_bar_waiting { @include ems-ep-segment-waiting; }
         .o_ems_bar_skip { opacity: 0.5; }
     }
 
@@ -208,6 +192,72 @@
             .o_kanban_group:not(.o_column_folded) {
                 grid-template-columns: minmax(0, 1fr);
             }
+        }
+    }
+}
+
+// "Calls" (issue #1065): the course under way's cards as "Inici"'s, about 1024 px wide, and the earlier
+// courses' calls one line each.
+.o_ems_erasmus_calls {
+    @include ems-ep-call-parts;
+
+    .o_kanban_group {
+        max-width: 1024px !important;
+    }
+
+    .o_kanban_header .o_column_title {
+        color: $ems-ep-ink !important;
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+
+        // No count after "Course 2026-2027".
+        span:not(.text-truncate) {
+            display: none;
+        }
+    }
+
+    .o_kanban_renderer .o_kanban_group:not(.o_column_folded) {
+        column-gap: 24px;
+    }
+
+    .o_kanban_renderer .o_kanban_group .o_kanban_record {
+        padding: 28px !important;
+        font-size: 1rem;
+    }
+
+    .o_kanban_renderer .o_kanban_group:has(.o_ems_call_line):not(.o_column_folded) {
+        row-gap: 0;
+    }
+
+    .o_kanban_renderer .o_kanban_group .o_kanban_record:has(.o_ems_call_line) {
+        grid-column: 1 / -1;
+        padding: 16px 0 !important;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid $ems-ep-line;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .o_ems_call_line {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr) auto;
+        gap: 4px 16px;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_call_line_name {
+        color: $ems-ep-ink;
+        font-weight: 600;
+    }
+
+    @media (max-width: 767.98px) {
+        .o_kanban_renderer .o_kanban_group .o_kanban_record:not(:has(.o_ems_call_line)) {
+            padding: 18px !important;
+        }
+
+        .o_ems_call_line {
+            grid-template-columns: minmax(0, 1fr) auto;
         }
     }
 }

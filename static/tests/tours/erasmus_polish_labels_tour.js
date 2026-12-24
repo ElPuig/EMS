@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, SCORING, STAFF_SCORING } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openActions } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #779 - labels with some behaviour of their own. Records seeded by
@@ -17,11 +18,7 @@ function assertDeclaredPlaceholder() {
 registry.category("web_tour.tours").add("ems_erasmus_student_points", {
     test: true,
     steps: () => [
-        {
-            trigger: ".o_notebook a.nav-link[name='scoring']",
-            content: "Open the scoring",
-            run: "click",
-        },
+        openFold(SCORING, "Open the scoring"),
         {
             trigger: ".o_field_widget[name='score_d']:contains('10 / 10')",
             content: "Fewer opportunities, over its maximum",
@@ -42,11 +39,7 @@ registry.category("web_tour.tours").add("ems_erasmus_student_points", {
 registry.category("web_tour.tours").add("ems_erasmus_staff_labels", {
     test: true,
     steps: () => [
-        {
-            trigger: ".o_notebook a.nav-link[name='staff_scoring']",
-            content: "Open the scoring",
-            run: "click",
-        },
+        openFold(STAFF_SCORING, "Open the scoring"),
         {
             trigger: ".o_field_widget[name='seniority'] select",
             content: "Empty means the declaration is right",

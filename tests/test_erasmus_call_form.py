@@ -79,6 +79,56 @@ class TestErasmusCallSettings(TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+class TestErasmusCallFormLines(TransactionCase):
+    """Issue #1065 - the call form's head and folded lines say in words what there is."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        create_erasmus_fixtures(cls)
+        cls.team_call = cls.call.with_user(cls.erasmus_user).with_context(lang='en_US')
+
+    def _fresh(self):
+        self.team_call.invalidate_recordset()
+        return self.team_call
+
+    def test_the_applications_line(self):
+        self.call.modality_ids.places = 16
+        self.assertEqual(self._fresh().applications_summary, '0 received for 16 places')
+        self.call.modality_ids.places = 1
+        self.assertEqual(self._fresh().applications_summary, '0 received for 1 place')
+        self.call.modality_ids.places = 0
+        self.assertEqual(self._fresh().applications_summary, '0 received')
+
+    def test_the_configuration_line_follows_the_dates(self):
+        utils = self.env['ems.datetime_utils']
+        now = fields.Datetime.now()
+        self.call.write({'date_open': now - timedelta(days=1), 'date_close': now + timedelta(days=3)})
+        self.assertTrue(self._fresh().config_summary.startswith('Open until '))
+        self.call.date_open = now + timedelta(days=1)
+        self.assertTrue(self._fresh().config_summary.startswith('Opens on '))
+        self.call.date_close = utils.datetime_to_odoo(utils.time_float_to_utc_datetime(date(2030, 11, 13), 14.0))
+        self.call.action_close()
+        self.assertEqual(self._fresh().config_summary, 'Closed on 11/13/2030')
+        draft = self.call.copy().with_user(self.erasmus_user).with_context(lang='en_US')
+        self.assertEqual(draft.config_summary, 'Draft, not published yet')
+
+    def test_the_head(self):
+        # Its name instead when another call of the course has the same audience (the dev database).
+        self.assertIn(self._fresh().card_context, (f'Internships {self.call.course_id.name}', self.call.name))
+        self.assertEqual(self.team_call.step_title, self.team_call._ems_step_title(
+            self.team_call.sudo()._ems_current_steps()[self.team_call.sudo()][1]))
+
+    def test_a_teacher_keeps_the_limits(self):
+        teacher = create_role_user(self, 'teacher', 'test_call_lines_teacher')
+        shown = self.env['ems.erasmus.call'].with_user(teacher).fields_get()
+        self.assertIn('card_context', shown)
+        for name in ('step_title', 'applications_summary'):
+            self.assertNotIn(name, shown)
+
+
+@tagged('post_install', '-at_install')
 class TestErasmusCallCalendar(TransactionCase):
     """Issue #1003 - moving a deadline moves the ones after it; one hour for all; a call reused."""
 

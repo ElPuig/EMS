@@ -223,8 +223,8 @@
                                         <field name="date_start"/>
                                         <field name="date_end"/>
                                         <field name="selected_count" string="Selected"/>
-                                        <field name="documents_missing" string="Pending" decoration-danger="documents_missing"
-                                               decoration-success="not documents_missing"/>
+                                        <field name="documents_pending" string="Pending" decoration-danger="documents_pending"
+                                               decoration-success="not documents_pending"/>
                                         <field name="documents_to_review" string="To review"/>
                                         <field name="state" widget="badge"/>
                                     </list>

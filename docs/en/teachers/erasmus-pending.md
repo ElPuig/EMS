@@ -31,7 +31,7 @@ If a task has to be done later, **•••** > **Postpone**. Pick a later day u
 
 ## My participation
 
-The screens of **My participation** (the staff calls, your applications and mobilities, your group mobilities, the interviews to score and the plans to rate) open as cards: each one says what to do now and, if there is one, the date. Click the card to open it.
+Under **My participation**, the staff calls, your applications and mobilities and your group mobilities open as cards: each says what comes now and, if it has one, the date. Click the card to open it. **Interviews to score** and **Plans to rate** are a list per call, with the done and pending ones.
 
 ---
 

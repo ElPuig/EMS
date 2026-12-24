@@ -20,10 +20,10 @@ cancellation fails, or anything is still pending, it stops there with the servic
 production dump of 2026-10-06 restored as `ems` the next day carried 366 pending jobs, all
 cancelled by this step.
 
-The restore itself, in order: check the dump reads end to end (`pg_restore -f /dev/null`), stop
-the service, rename the old `ems`, `createdb -O odoo ems` + `pg_restore --no-owner --role=odoo`,
-`REVOKE CONNECT ON DATABASE ems FROM PUBLIC, odoo`, then `./devel.sh <account> <domain>` and only
-then `./upgrade.sh`.
+The restore itself, in order: check the dump reads end to end (`pg_restore -f /dev/null`),
+`scripts/restore_backup.sh <backup> --db ems --replace` (it locks the database before loading it),
+then `./devel.sh <account> <domain>`, which upgrades it at the end. See
+[Database backups](../settings/db_backup.md#a-development-database-from-production).
 
 ## 1. The Odoo service only serves `ems`
 
@@ -90,7 +90,8 @@ also logs a `WARNING` once per server start (`res.company._ems_check_environment
 next to the warning for a database that never declared its environment): running `devel.sh` again
 sets the role and turns the recipient check on.
 
-Production and CI never set `ems_server_role`, so nothing changes there. Tests that mock
+CI never sets `ems_server_role` and production sets it to `production` (`install.sh`, `deploy.sh`), so
+nothing changes there. Tests that mock
 `IrMailServer.send_email` (see CLAUDE.md, "Email safety in tests") never reach
 `_prepare_email_message`, so the guard does not interfere with them; `tests/test_dev_mail_guard.py`
 covers it.

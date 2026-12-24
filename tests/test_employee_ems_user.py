@@ -171,7 +171,7 @@ class TestEmployeeEmsUser(TransactionCase):
     def test_action_create_ems_user_links_user_without_touching_google(self):
         teacher = self._new_employee(work_email='berta.button@elpuig.xeill.net')
         with patch.object(type(teacher), '_gw_deliver_credentials') as deliver, \
-                patch.object(type(teacher), 'action_create_google_account') as create_account:
+                patch.object(type(teacher), '_gw_create_account') as create_account:
             teacher.action_create_ems_user()
         deliver.assert_not_called()
         create_account.assert_not_called()
@@ -287,7 +287,7 @@ class TestEmployeeEmsUser(TransactionCase):
         teacher = self._linked_teacher('berta.relink2@elpuig.xeill.net')
         with patch.object(type(teacher), '_gw_google_user_id',
                           return_value='103000000000000000012'), \
-                patch.object(type(teacher), 'action_create_google_account') as create_account, \
+                patch.object(type(teacher), '_gw_create_account') as create_account, \
                 patch.object(type(teacher), '_gw_deliver_credentials') as deliver:
             teacher.action_relink_google_signin()
         create_account.assert_not_called()

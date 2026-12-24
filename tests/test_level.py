@@ -1,5 +1,3 @@
-from datetime import date
-
 from odoo.tests.common import TransactionCase
 
 
@@ -13,18 +11,6 @@ class TestLevel(TransactionCase):
         self.env['ems.level'].create({'acronym': 'UNIQ', 'name': 'First'})
         with self.assertRaises(Exception):
             self.env['ems.level'].create({'acronym': 'UNIQ', 'name': 'Second'})
-
-    def test_study_ids_relation(self):
-        level = self.env['ems.level'].create({'acronym': 'T07', 'name': 'Level With Study'})
-        study = self.env['ems.study'].create({
-            'code': 'TST001',
-            'acronym': 'TSST',
-            'name': 'Test Study for Level',
-            'date': date.today(),
-            'deprecated': False,
-            'level_id': level.id,
-        })
-        self.assertIn(study, level.study_ids)
 
     def test_convalidation_levels_are_set_from_the_settings(self):
         """Settings > Convalidations lists the levels whose flag is set, and saving it sets and

@@ -92,6 +92,19 @@ flowchart LR
 
 No new record rules or views were needed for `group_department_chief`: because it implies `group_tutor`, every rule/view gated on `group_teacher` (with a `tutor_id` domain) or on `group_tutor` directly is automatically satisfied.
 
+### The administrator
+
+The administrator (`base.group_system` or `ems.group_academic_admin`) is above every position, and
+appears nowhere in the `parent_id` chain, so hierarchy-resolved checks add them explicitly:
+
+- `ems.base.get_user_is_top_admin()`: true too for `sudo()` code.
+- `res.users._ems_is_top_admin()`: judges the user alone. Use it where the check may run in
+  `sudo` (a `compute_sudo` compute, a method that reads as superuser but decides for the user).
+
+`ems.base.get_user_is_admin()` means the academic administrator only: the access rights and record
+rules on EMS's records are theirs. A system administrator without it has none on most EMS models,
+so a check that just guards an ordinary operation on those records uses this one.
+
 ## Transversal read-only access to student data (issue #393)
 
 Two posts sit outside the teacher → tutor → department chief → Head of Studies chain but still
@@ -139,10 +152,10 @@ Odoo ORs record rules across the groups a user belongs to, so a domain of `[]` o
 already allow, rather than fighting them. Nothing narrows: every rule below is `perm_read` only,
 with write/create/unlink left to the groups that already own them.
 
-### Guidance edits a student's special educational needs (issue #465)
+### Guidance edits a student's specific educational support needs (issue #465)
 
 The one exception to "read only" above, and only for `group_orientation` (coexistence still
-cannot even read it): the special educational needs typology (`res.partner.special_needs`,
+cannot even read it): the specific educational support needs typology (`res.partner.special_needs`,
 NEE-A/NEE-B) is the guidance team's own subject, so they read **and edit** it on every student
 and applicant, not only their tutees'.
 

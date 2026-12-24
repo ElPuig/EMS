@@ -28,13 +28,13 @@ Quan us arriba la factura del vol, l'allotjament o el curs d'algú, registreu-la
 
 Mentre no està pagada, la podeu canviar. Un cop pagada, només la coordinació Erasmus la pot corregir, i el motiu queda a l'historial. Si la corregeix a l'alça, la diferència apareix com una despesa nova perquè la pagueu. Si la corregeix a la baixa, el pagament queda com el vau registrar: la coordinació anota si els diners tornen o si s'accepten com a cost. Una despesa ja regularitzada no admet desfer-ne la transferència.
 
-També ho podeu fer des del projecte: **Afegeix una despesa**, a la targeta *Suport que queda*, obre un diàleg curt amb el projecte, el concepte, l'import, la data i la factura.
+També ho podeu fer des d'**Erasmus+ > Projectes** (a dalt, **Afegeix una despesa**) o des d'un projecte, a la targeta *Suport que queda*: s'obre un diàleg curt amb el projecte, el concepte, l'import, la data i la factura.
 
 **Una despesa de suport organitzatiu es pot carregar a un projecte tancat** mentre li quedi suport. En triar el projecte, l'EMS diu quant n'hi queda; si us passeu, avisa però deixa desar. Es paga com qualsevol altra, sense reobrir res.
 
 ## Pagar-la
 
-Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir **Accions > Registra la transferència**). Introduïu la data de la transferència i la **referència** del banc, que és obligatòria, i adjunteu el justificant. La referència queda al pagament i a l'Excel del projecte. Si l'heu registrada per error, **Accions > Desfer la transferència** i escriviu el motiu. Si seleccioneu pagaments de beques o factures que ja estan pagats, la finestra els deixa fora: el que hi surt i el **Total** són exactament el que registreu. Amb les despeses de projecte, seleccioneu només les que queden per pagar: si no, l'EMS no obre la finestra.
+Pagueu-la com una beca o una factura: seleccioneu una o més despeses de la llista i feu clic a **Registra la transferència** (o obriu-ne una i feu servir el botó **Registra la transferència**, a dalt). Introduïu la data de la transferència i la **referència** del banc, que és obligatòria, i adjunteu el justificant. La referència queda al pagament i a l'Excel del projecte. Si l'heu registrada per error, feu clic a **Desfer la transferència** (a una beca o una factura, **Desfés: encara no s'ha pagat**) i escriviu el motiu. Si seleccioneu pagaments de beques o factures que ja estan pagats, la finestra els deixa fora: el que hi surt i el **Total** són exactament el que registreu. Amb les despeses de projecte, seleccioneu només les que queden per pagar: si no, l'EMS no obre la finestra.
 
 ![Registrar una transferència amb la referència](../../assets/erasmus/transferencia-referencia.png)
 
@@ -53,7 +53,7 @@ Cada participant d'una mobilitat de grup Erasmus+ (alumnes i docents acompanyant
 2. Seleccioneu els pagaments del grup i feu clic a **Registra la transferència**, o obriu-ne un i feu servir **Accions > Registra la transferència de tot el grup**.
 3. Introduïu la data de la transferència i la referència del banc, i adjunteu el justificant. La tasca es dona per feta quan no queda res del grup per pagar; si només en pagueu una part, continua amb el nombre i l'import que falten.
 
-Cada pagament mostra l'**IBAN** i el **titular** que ha indicat el participant (un alumne que no n'ha indicat usa el compte de la seva matrícula). Si heu registrat una transferència per error, **Desfer la transferència** funciona com en qualsevol altre pagament i la tasca del grup torna.
+Cada pagament mostra l'**IBAN** i el **titular** que ha indicat el participant (un alumne que no n'ha indicat usa el compte de la seva matrícula). Si heu registrat una transferència per error, **Desfés: encara no s'ha pagat** funciona com en qualsevol altra beca i la tasca del grup torna.
 
 ## Registrar una devolució d'una mobilitat de grup
 
@@ -67,7 +67,7 @@ Si un participant es retira després d'haver cobrat, o el grup es cancel·la, ha
 
 ## Consultar el pressupost d'un projecte
 
-**Erasmus+ > Projectes** mostra una targeta per projecte, amb el que ve ara, el suport que queda i el que hi ha al compte. La vista de **llista** mostra, per projecte i en total, el suport organitzatiu generat, gastat i que queda, i el que hi ha d'haver **al compte**, per comparar-ho amb el banc. Obriu un projecte per veure en quin pas està, què queda per a beques, què queda de suport i què hi ha al compte; les altres xifres són a **Pressupost**, plegat. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura, tret de les seves despeses de suport organitzatiu.
+**Erasmus+ > Projectes** mostra a dalt el suport organitzatiu per gastar, una targeta per projecte en marxa (disponible per a beques, suport que queda, al compte i el que ve ara) i una línia per cada projecte tancat. La vista de **llista** mostra, per projecte i en total, el suport organitzatiu generat, gastat i que queda, i el que hi ha d'haver **al compte**, per comparar-ho amb el banc. Obriu un projecte per veure en quin pas està, què queda per a beques, què queda de suport i què hi ha al compte; les altres xifres són a **Pressupost**, plegat. Quan el pas és **La secretaria paga**, llista el que heu de transferir. La resta és a l'**Expedient**, plegat a sota, amb la pestanya **Economia**. Feu servir **Accions > Descarrega l'economia (Excel)** per descarregar-ne l'informe econòmic (resum, beques i pagaments, despeses, suport organitzatiu i transferències del SEPIE). Els avisos i l'Excel mostren el nom i la beca de cada participant, perquè els pagueu. Cada descàrrega queda registrada. Un projecte tancat és només de lectura, tret de les seves despeses de suport organitzatiu.
 
 ---
 

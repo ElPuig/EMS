@@ -1,7 +1,7 @@
 -- Anonymises a database restored from a production backup, for a development machine.
--- Run by scripts/dev/import_production.sh on the temporary copy only, as the postgres superuser:
---   psql -d <copy> -v ON_ERROR_STOP=1 -v dev_password_hash='<hash>' -f anonymize.sql
--- Never run it on a database somebody uses.
+-- Run by scripts/dev/anonymize.sh (which devel.sh calls), as the postgres superuser:
+--   psql -d <database> -v ON_ERROR_STOP=1 -v dev_password_hash='<hash>' -f anonymize.sql
+-- Never run it on a production database: it cannot be undone.
 --
 -- A column or table the dump's version does not have is skipped (pg_temp.anon checks first), so a
 -- backup older than this code still goes through. What is not listed here is caught afterwards by
@@ -160,6 +160,37 @@ SELECT pg_temp.anon('account_move', 'invoice_partner_display_name', $$'Partner '
 SELECT pg_temp.anon('account_move_line', 'name', $$'Line ' || id$$, 'name IS NOT NULL');
 SELECT pg_temp.anon('sale_order_line', 'name', $$'Line ' || id$$);
 DELETE FROM queue_job;
+SELECT pg_temp.anon('ems_strike', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
+SELECT pg_temp.anon('mail_notification', 'failure_reason', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'email', $$'contact' || id || '@example.com'$$, 'email IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'email_normalized', $$'contact' || id || '@example.com'$$, 'email_normalized IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'name', $$'Contact ' || id$$, 'name IS NOT NULL');
+SELECT pg_temp.anon('mailing_contact', 'first_name', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'last_name', 'NULL');
+SELECT pg_temp.anon('mailing_contact', 'company_name', 'NULL');
+
+-- Live messages still queued for the browsers, and whatever a wizard was holding when the backup was
+-- taken: both quote people, and neither is worth keeping.
+DO $$
+DECLARE wizard record;
+BEGIN
+    IF to_regclass('bus_bus') IS NOT NULL THEN DELETE FROM bus_bus; END IF;
+    FOR wizard IN SELECT replace(model, '.', '_') AS tbl FROM ir_model WHERE transient LOOP
+        IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = wizard.tbl) THEN
+            EXECUTE format('DELETE FROM %I', wizard.tbl);
+        END IF;
+    END LOOP;
+END $$;
+
+SELECT pg_temp.anon('ems_grade_claim', 'reason', $$'(anonymised)'$$, 'reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'teacher_details', $$'(anonymised)'$$, 'teacher_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'escalation_reason', $$'(anonymised)'$$, 'escalation_reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'tutor_details', $$'(anonymised)'$$, 'tutor_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'review_message', $$'(anonymised)'$$, 'review_message IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'review_details', $$'(anonymised)'$$, 'review_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_escalation_reason', $$'(anonymised)'$$, 'head_escalation_reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_details', $$'(anonymised)'$$, 'head_details IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_claim', 'head_talk_note', $$'(anonymised)'$$, 'head_talk_note IS NOT NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
 SELECT pg_temp.anon('ems_student_year_record', 'tutor_name', $$'Tutor'$$, 'tutor_name IS NOT NULL');
@@ -221,7 +252,10 @@ UPDATE mail_message SET body = '<p>(anonymised)</p>', subject = NULL, email_from
 DELETE FROM ir_attachment WHERE store_fname IS NOT NULL OR db_datas IS NOT NULL;
 
 -- Credentials: logins keep working with one known development password; nothing talks to the
--- outside world with production's secrets.
+-- outside world with production's secrets. The outgoing mail servers are the exception, kept as they
+-- are (with the Gmail client they may sign in with): a development machine only ever delivers to the
+-- developer's own inbox and the allowed addresses (models/settings/mail_guard.py), and real deliveries
+-- have to be tried out.
 SELECT pg_temp.anon('res_users', 'password', quote_literal(:'dev_password_hash'), 'true');
 SELECT pg_temp.anon('res_users', 'oauth_access_token', 'NULL');
 SELECT pg_temp.anon('res_users', 'signature', 'NULL');
@@ -243,18 +277,12 @@ SELECT pg_temp.anon('res_company', 'backup_drive_folder_url', 'NULL');
 SELECT pg_temp.anon('res_company', 'minute_drive_folder_url', 'NULL');
 SELECT pg_temp.anon('res_company', 'google_ws_enabled', 'false');
 SELECT pg_temp.anon('res_company', 'google_ws_dry_run', 'true');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_pass', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_user', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'google_gmail_access_token', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'google_gmail_refresh_token', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'smtp_ssl_private_key', 'NULL');
-SELECT pg_temp.anon('ir_mail_server', 'active', 'false');
 SELECT pg_temp.anon('fetchmail_server', 'password', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'user', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'google_gmail_access_token', 'NULL');
 SELECT pg_temp.anon('fetchmail_server', 'google_gmail_refresh_token', 'NULL');
 DELETE FROM ir_config_parameter
- WHERE key IN ('google_gmail_client_secret', 'google_gmail_client_id', 'iap_vies.client_token',
+ WHERE key IN ('iap_vies.client_token',
                'mail.web_push_vapid_private_key', 'mail.web_push_vapid_public_key', 'auth_signup.reset_password')
     OR key LIKE 'ems.google%' OR key ~* '(password|api_key|credential)';
 

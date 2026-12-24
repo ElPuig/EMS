@@ -4,13 +4,14 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
 from .enrollment_slot import EMS_SKIP_SLOT_RESYNC
+from ..shared.server_flag import server_flag
 
 
 class EmsEnrollment(models.Model):
     _name = "ems.enrollment"
     _description = "Enrollment: ternary relation between student-group-uf."
     _order = 'student_id, subject_id, group_id'
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.quality.can.edit']
     _sql_constraints = [
         ('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id)',
          'This student is already enrolled in this subject for this group.'),
@@ -47,11 +48,18 @@ class EmsEnrollment(models.Model):
         # the request (the student confirming from the portal, the secretary confirming from
         # the backend) and the guard fired on them. env.su is what tells the two apart: a form
         # opened from the UI never carries it, a placement running on their behalf always does.
-        if not self.env.su and "user_is_admin" in fields_list:
+        if not self.env.su and {"user_is_admin", "can_edit"} & set(fields_list):
             # This happens when opening the form, when storing fires again but field per field
             if not self.get_user_can_edit_enrollments():
                 raise UserError(_("Only admins and secretary staff can create manual enrollments."))
         return res
+
+    @api.depends_context('uid')
+    def _compute_can_edit(self):
+        # write() refuses everyone else, whatever the record rules say.
+        super()._compute_can_edit()
+        if not self.get_user_can_edit_enrollments():
+            self.can_edit = False
 
     @api.depends('student_id')
     def _compute_inuse_subject_ids(self):
@@ -105,7 +113,7 @@ class EmsEnrollment(models.Model):
         return res
 
     def unlink(self):
-        if not self.env.context.get('ems_bypass_grade_guard'):
+        if not server_flag(self.env, 'ems_bypass_grade_guard'):
             for enrollment in self:
                 if self.env['ems.grade_subject']._ems_has_scored_grades(
                     enrollment.student_id.id, enrollment.group_id.id, enrollment.subject_id.id

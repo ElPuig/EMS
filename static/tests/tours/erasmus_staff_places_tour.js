@@ -1,6 +1,8 @@
 /** @odoo-module **/
 
+import { openMobility } from "@ems/../tests/tours/erasmus_path_helpers";
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, APPLICATIONS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #772. Records seeded by tests/test_erasmus_staff_places_tour.py.
 
@@ -11,6 +13,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             trigger: ".o_form_view .alert-warning:contains('places accepted without a project')",
             content: "Note 7.1: an accepted place without a project is warned",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='modalities'])):not(:has(a.nav-link[name='project_places'])) a.nav-link[name='resolutions']",
             content: "After the definitive resolution, the places per project are with the resolutions",
@@ -20,6 +23,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             trigger: ".o_field_widget[name='project_place_ids'] .o_data_row:contains('2096-VET') td[name='assigned_count']:contains('1')",
             content: "Each project's places and how many are assigned",
         },
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_mobilities']",
             content: "The call's mobilities",
@@ -39,11 +43,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_places_per_project", 
             content: "The kanban too",
             run: "click",
         },
-        {
-            trigger: ".o_kanban_record:contains('Erasmus Staff 1')",
-            content: "Open the mobility with a project",
-            run: "click",
-        },
+        ...openMobility("Erasmus Staff 1"),
         {
             trigger: ".o_form_view details.o_ems_path_summary > summary",
             content: "Open the mobility's summary",

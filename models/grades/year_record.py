@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..shared.server_flag import server_flag
+
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
 TITLE_EFFECTS = [
@@ -200,7 +202,7 @@ class EmsStudentYearRecord(models.Model):
         Returns {'graduated': int, 'alumni': int, 'revoked': int, 'skipped': int, 'issues': [str]}.
         """
         summary = {'graduated': 0, 'alumni': 0, 'revoked': 0, 'skipped': 0, 'issues': []}
-        if self.env.context.get('ems_skip_title_effects'):
+        if server_flag(self.env, 'ems_skip_title_effects'):
             return summary
         today = self.env['ems.datetime_utils'].get_local_today()
         # A record without modules (issue #983) is kept for consultation only: its title has no effect.

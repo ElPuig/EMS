@@ -51,10 +51,10 @@ sequenceDiagram
     participant E as hr.employee
     participant Q as queue_job
     participant G as Google
-    E->>Q: action_suspend_google_account() -> _gw_enqueue_groups()
+    E->>Q: _gw_suspend_account() -> _gw_enqueue_groups()
     Q->>G: members.delete on every catalog group ("not a member" = nothing to do)
     Q->>E: google_ws_removed_group_ids
-    E->>Q: action_reactivate_google_account() -> _gw_enqueue_groups()
+    E->>Q: _gw_reactivate_account() -> _gw_enqueue_groups()
     Q->>G: members.insert for each removed group
     Q->>E: managed account: then _gw_sync_groups()
 ```

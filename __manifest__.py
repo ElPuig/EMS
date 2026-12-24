@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.59.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.60.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -136,6 +136,7 @@
         'views/settings/menu.xml',
         'views/settings/walkout_levels.xml',
         'views/settings/form.xml',
+        'views/shared/custom_style.xml',
         'views/settings/hr_attendance_form.xml',
         'views/settings/hr_employees_form.xml',
         'views/settings/res_users_form.xml',
@@ -461,6 +462,7 @@
         'views/erasmus/staff/views.xml',
         'views/erasmus/quality/views.xml',
         'views/erasmus/pending/action.xml',
+        'views/erasmus/configuration/action.xml',
         'views/erasmus/menu.xml',
 
         'views/sales/product_view.xml',
@@ -483,6 +485,7 @@
             'views/portal/portal_documentation.xml',
             'views/portal/portal_convalidations.xml',
             'views/portal/portal_certificates.xml',
+            'views/portal/portal_erasmus_ui.xml',
             'views/portal/portal_erasmus.xml',
             'views/portal/portal_erasmus_group.xml',
             'views/portal/portal_student_walkout.xml',
@@ -710,6 +713,7 @@
         'web.assets_backend': [
             'ems/static/src/xml/backend/**/*',
             'ems/static/src/css/backend/**/*',
+            'ems/static/src/scss/shared/erasmus_palette.scss',  # variables and mixins only: before both
             'ems/static/src/scss/backend/**/*',
             'ems/static/src/js/shared/**/*',
             'ems/static/src/js/backend/**/*',
@@ -720,6 +724,7 @@
         ],
         'web.assets_frontend': [
            'ems/static/src/css/frontend/**/*',
+           'ems/static/src/scss/shared/erasmus_palette.scss',  # variables and mixins only: before both
            'ems/static/src/scss/frontend/**/*',
            'ems/static/src/js/shared/**/*',
            'ems/static/src/js/frontend/**/*',
@@ -733,8 +738,13 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/server_action_confirmation.js',
+            'ems/static/tests/tours/permission_forms_tour.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/db_backup_tour.js',
+            'ems/static/tests/tours/navbar_current_tour.js',
+            'ems/static/tests/tours/teacher_roles_fold_tour.js',
+            'ems/static/tests/tours/graph_css_colors_tour.js',
+            'ems/static/tests/tours/custom_style_reset_tour.js',
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',

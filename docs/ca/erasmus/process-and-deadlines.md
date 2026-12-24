@@ -26,7 +26,7 @@ Aquesta guia explica com avança una convocatòria Erasmus+ des que es tanquen l
 
 ## Accés
 
-**Erasmus+ → Convocatòries → Convocatòries**, i obre la convocatòria. Els terminis són al bloc **Calendari**, plegats a **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los.
+**Erasmus+ → Convocatòries**, i obre la convocatòria. Els terminis són a la línia plegada **Configuració**, al bloc **Calendari**, sota **Terminis després del tancament**: fes-hi clic per veure'ls o canviar-los.
 
 ---
 
@@ -34,18 +34,19 @@ Aquesta guia explica com avança una convocatòria Erasmus+ des que es tanquen l
 
 Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licituds, classificació, resolucions, ofertes) i l'ordre només era en aquest manual. Per això la convocatòria mostra, a dalt de tot, **el seu camí**: l'obres i veus on és i què toca ara, com l'alumnat i el personal veuen el seu progrés al portal.
 
-![El camí de la convocatòria: el pas que toca ara, amb el seu botó, i els passos per blocs](../../assets/erasmus/convocatoria-cami.png)
+![El camí de la convocatòria: les sis fases i el bloc blau amb el que ve ara i el seu botó](../../assets/erasmus/convocatoria-cami.png)
 
-- **Ara toca:** el pas que toca ara, per què, fins quan i **un botó** per fer-lo. És la mateixa acció que hi ha a **Accions**, amb la mateixa confirmació: el camí només te la posa a mà. Quan el pas depèn d'algú altre (les persones que esmenen, la comissió que valora, la secretaria que ha de registrar un document d'identitat), diu de qui, i no hi ha botó.
-- **Els passos, per blocs** (*Preparar*, *Oberta*, *Admissió*, *Baremació* o *Valoració*, *Resolucions*, *Places*): els blocs acabats queden plegats amb una ✓, l'actual queda obert i els següents, en gris. Cada pas mostra quants registres té fets (per exemple, *3 de 28*) i el seu termini. Una llegenda sota els blocs recorda els colors: **vermell** vol dir que va tard i et toca a tu; **taronja**, que espera una altra persona (també ho diu si hi passes el ratolí).
-- Mentre la convocatòria és oberta, **Ara toca** diu *Esperar el tancament* amb la data, en taronja: fins aleshores no hi ha res a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt al camí, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
+- **Les sis fases**, a dalt: *Preparar*, *Oberta*, *Admissió*, *Baremació* (al personal, *Valoració*), *Resolucions* i *Places*, amb l'actual ressaltada.
+- **El bloc blau:** el pas que toca ara, amb el seu recompte (per exemple, *Entrevistes: 18 de 34*), què s'ha de fer, fins quan i **un botó** per fer-lo, amb la mateixa confirmació que a **Accions** quan l'acció també hi és. Quan el pas depèn d'algú altre (les persones que esmenen, la comissió que valora, la secretaria que ha de registrar un document d'identitat), diu de qui, i no hi ha botó.
+- **Tots els passos**, plegat dins del bloc blau: els blocs acabats queden plegats amb una ✓, l'actual queda obert i els següents, en gris. Cada pas mostra quants registres té fets (per exemple, *3 de 28*) i el seu termini. Una llegenda sota els blocs recorda els colors: **vermell** vol dir que va tard i et toca a tu; **blau**, que espera una altra persona (també ho diu si hi passes el ratolí).
+- Mentre la convocatòria és oberta, el bloc blau et recorda primer l'acta de la [comissió avaluadora](#la-comissió-avaluadora-i-la-seva-acta) i després diu *Esperar el tancament* amb la data: fins aleshores no hi ha res més a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt a **Tots els passos**, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
 - Els passos que no toquen en aquesta convocatòria no surten: no hi ha pas d'esmena si no s'ha d'esmenar res, ni sorteig sense empats, ni pas de plaça lliure si no n'hi ha cap.
 - L'**?** del costat de cada pas obre la seva explicació en aquest manual.
-- La pantalla **Convocatòries** té una targeta per convocatòria, amb el pas que ve ara, la data, de qui és el torn i la barra dels sis blocs: veus on és cadascuna sense obrir-la. Les que no tenen cap pas més per fer són a **Acabades**, plegades. La vista de llista té una columna **Ara toca**.
+- La pantalla **Convocatòries** té una targeta per convocatòria, agrupades per curs. Les del curs actual mostren quantes sol·licituds hi ha per a quantes places, la barra de les sis fases, la fase i el pas (per exemple, **Pas 4 de 6**): veus on és cadascuna sense obrir-la. Les de cursos anteriors ocupen una línia. La vista de llista té una columna **Ara toca**.
 
 ![Les convocatòries com a targetes](../../assets/erasmus/convocatories-targetes.png)
 
-![Una convocatòria oberta: Ara toca espera la data de tancament, en taronja; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
+![Una convocatòria oberta amb l'acta de la comissió enviada: tot espera el tancament; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Per què un pas i no un altre:** el camí segueix l'ordre del procés. Un pas posterior amb el termini passat surt en vermell, però no es queda el botó: el pas que va abans continua sent el que toca (per exemple, el termini de reclamacions no vol dir res mentre no hi ha resolució provisional).
 
@@ -61,7 +62,7 @@ Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licit
 
 ## La regla d'or: l'EMS no canvia mai de fase sol
 
-Les dates **obren i tanquen portes** (què pot fer l'alumnat, el personal o les persones avaluadores), però **no fan avançar la convocatòria**. Cada canvi de fase el fas tu amb un botó d'**Accions** (o amb el botó del camí de la convocatòria), **excepte un: el tancament de les sol·licituds**, que no té cap decisió.
+Les dates **obren i tanquen portes** (què pot fer l'alumnat, el personal o les persones avaluadores), però **no fan avançar la convocatòria**. Cada canvi de fase el fas tu amb el botó del bloc blau de la convocatòria (moltes accions també són a **Accions**), **excepte un: el tancament de les sol·licituds**, que no té cap decisió.
 
 <a id="step-applications"></a>**El tancament és automàtic:** dins de l'hora següent a la data de tancament, l'EMS tanca sol les sol·licituds, tal com feia **Tanca les sol·licituds** (els esborranys queden com a *No presentada* i es desen la mitjana i les amonestacions), i ho anota a l'historial de la convocatòria. **Accions > Tanca les sol·licituds** continua disponible, per tancar abans: primer demana confirmació, perquè després ningú més s'hi pot presentar.
 
@@ -95,22 +96,46 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 
 ## Convocatòria d'alumnat, pas a pas
 
-<a id="step-publish"></a><a id="step-announce"></a>Abans que s'obri, **publica** la convocatòria i, si vols, **avisa qui s'hi pot presentar** (no cal per continuar).
+<a id="step-publish"></a><a id="step-announce"></a>Abans que s'obri, **publica** la convocatòria i, si vols, **avisa qui s'hi pot presentar** (no cal per continuar). Un cop publicada, prepara l'[acta de la comissió avaluadora](#la-comissió-avaluadora-i-la-seva-acta).
 
 1. **Les sol·licituds es tanquen** soles en arribar la data de tancament. Les no enviades queden com a *No presentada* i l'EMS desa la mitjana i les amonestacions. <a id="step-average"></a>La mitjana la pots tornar a calcular més endavant (per exemple, després de la 1a avaluació) amb **Recalcula la mitjana de l'expedient**, fins a la resolució provisional.
-2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents. (Mentre la convocatòria és oberta, **Avisa l'alumne del que ha de corregir** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
+2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. La pestanya **Per revisar** de la llista te les mostra. (Mentre la convocatòria és oberta, **Avisa l'alumne del que ha de corregir** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
 3. <a id="step-corrections"></a>**Demana l'esmena** des de la convocatòria (Accions), quan ho hagis revisat tot: totes les sol·licituds amb documents per esmenar reben el correu, amb el mateix termini per a tothom. El filtre *Amb documents per esmenar* te les mostra.
 4. Quan l'alumne torna a enviar la sol·licitud, reps una tasca: revisa els fitxers nous.
 5. <a id="step-admit"></a>**Admet** o **Exclou** cada sol·licitud (**Admet les sol·licituds a punt**, del camí, admet de cop totes les que pot i et diu per què no ha pogut admetre les altres). Per admetre-la, tots els documents obligatoris han de ser vàlids (els requisits, els comprova EMS). En passar el termini d'esmena, **exclou** qui no ha corregit: és a *Esmena requerida*, i **Omple el motiu** t'escriu el motiu perquè el revisis.
 6. <a id="step-admission_list"></a>**Llista d'admesos:** quan totes estan admeses o excloses, el camí te l'obre ja preparada; la publica el coordinador. Cada persona sol·licitant ha de tenir registrat el document d'identitat (les llistes en mostren quatre xifres): si en falta algun, el camí diu quants i espera la secretaria.
-7. <a id="step-score"></a>**Criteris de l'equip:** a la pestanya **Baremació** de cada admesa, omple **Certificat de llengua**, **Menys oportunitats acreditades** i **Primera mobilitat**. Un criteri buit deixa la sol·licitud fora de la classificació.
+7. <a id="step-score"></a>**Criteris de l'equip:** a la línia **Baremació** de cada admesa, mira el bloc **Comprovat per l'equip Erasmus** i omple **Corregeix** només quan el que calcula l'EMS no és correcte (vegeu [Baremació i entrevistes](scoring-and-interviews.md)). Un criteri pendent deixa la sol·licitud fora de la classificació.
 8. <a id="step-interviews"></a>**Entrevistes:** programa-les i envia les convocatòries (com a mínim 24 hores abans). Vegeu [Organitzar les entrevistes amb dues persones](#organitzar-les-entrevistes-amb-dues-persones).
 9. <a id="step-draw"></a><a id="step-provisional"></a>**Classificació i resolució provisional:** quan totes les admeses tenen la puntuació completa, el coordinador sorteja els empats (si n'hi ha) i publica la resolució provisional. Les entrevistes queden bloquejades.
 10. <a id="step-claims"></a><a id="step-definitive"></a>**Reclamacions:** respon-les. Passat el termini de reclamacions, publica la **resolució definitiva**: l'alumnat seleccionat rep l'oferta de plaça.
 11. <a id="step-offers"></a><a id="step-free_place"></a>**Ofertes:** quan algú renuncia o no respon, l'EMS t'avisa i tu ofereixes la plaça a la següent persona de reserva.
-12. <a id="step-destinations"></a>**Destinacions:** afegeix-les i obre l'elecció de destinació: les persones seleccionades que han acceptat trien la seva al portal, per torns.
+12. <a id="step-destinations"></a>**Destinacions:** afegeix-les (a **Configuració**, pestanya **Destinacions**) i obre l'elecció de destinació: les persones seleccionades que han acceptat trien la seva al portal, per torns.
 
-> **Consell:** la barra de dalt de la convocatòria et diu en quina fase és (*Baremació*, *Resolució*, *Ofertes*, *Places assignades*), i [el camí de la convocatòria](#el-camí-de-la-convocatòria-on-és-i-què-toca-ara) et diu quin pas toca ara.
+> **Consell:** les sis fases de dalt de la convocatòria et diuen on és, i [el bloc blau](#el-camí-de-la-convocatòria-on-és-i-què-toca-ara) et diu quin pas toca ara.
+
+---
+
+## La comissió avaluadora i la seva acta
+
+<a id="step-committee"></a>La **comissió avaluadora** són les persones que entrevisten l'alumnat o, en una convocatòria de personal, les que valoren els plans de mobilitat. És a la pestanya **Comissió avaluadora** (dins de **Configuració**) des que publiques la convocatòria. Una convocatòria nova o duplicada comença amb la comissió de l'última, sense qui ja no és al centre: revisa-la i afegeix o treu qui calgui.
+
+Just després de publicar, el camí et recorda que cal l'**acta que nomena la comissió**. És una reunió per correu, sense trobar-se:
+
+![El pas de la comissió avaluadora, amb el botó per preparar-ne l'acta](../../assets/erasmus/convocatoria-comissio-acta.png)
+
+1. Fes clic a **Preparar l'acta**. L'EMS la crea omplerta: els membres convocats, el termini per respondre (5 dies lectius) i els punts a tractar (els membres, els criteris i la rúbrica, el calendari i l'abstenció). No hi surt cap persona sol·licitant.
+2. Revisa-la, tria qui l'aprova i obre'n el fil. **És aleshores quan els membres en reben el correu:** l'EMS no l'envia mai sol.
+3. Quan hagin respost, acaba-la i envia-la a aprovar.
+
+El pas diu en quin punt és l'acta: *acta per preparar*, *acta en preparació*, *respostes fins al* (i la data), qui l'ha d'aprovar i, un cop aprovada, ✓.
+
+- **No atura la convocatòria:** és un recordatori. El termini és la data de tancament; si passa, surt en vermell, però pots continuar.
+- **Ja teniu l'acta feta?** Enllaça-la al camp **Acta** de la pestanya. La mateixa acta pot nomenar les comissions de dues convocatòries.
+- **Si la comissió canvia:** una acta en preparació s'actualitza sola. Si el fil ja és obert, no es toca, i el pas diu qui hi falta o hi sobra.
+- **Un membre sense fitxa d'empleat o sense correu de la feina** no rep els correus de l'acta: l'EMS et diu qui és.
+- Només pot preparar-la l'equip Erasmus, i ha de ser docent (qui no ho és no pot redactar actes).
+- Ser de la comissió no dona accés a la convocatòria: cada membre només veu les seves entrevistes o els seus plans.
+- Les convocatòries que ja eren publicades quan es va afegir aquest pas no reben el recordatori: hi surt com a *opcional*.
 
 ---
 
@@ -126,7 +151,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 4. Deixa marcat **Envia les convocatòries d'entrevista** perquè cada alumne rebi la data i el lloc per correu.
 5. Repeteix-ho amb el bloc següent.
 
-Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la pestanya **Entrevista** de la sol·licitud: les tasques de les persones avaluadores agafen només la nova data, l'hora i el lloc.
+Cada persona avaluadora rep una tasca per entrevista i la llista completa al seu resum diari. La puntuació de l'entrevista és la mitjana de les dues. Si cal canviar una entrevista concreta, fes-ho a la línia **Entrevista** de la sol·licitud: les tasques de les persones avaluadores agafen només la nova data, l'hora i el lloc.
 
 > **Important:** només es poden programar sol·licituds **admeses**, i cal enviar la convocatòria com a mínim 24 hores abans. Si un alumne no es presenta, escriu-ne el motiu i **exclou** la sol·licitud.
 
@@ -138,16 +163,16 @@ La convocatòria del personal no té entrevistes: la comissió (la direcció i e
 
 **Mentre la convocatòria és oberta** ja pots avançar feina:
 
-- Mirar els certificats de llengües i les dades declarades, i registrar els **Mèrits** (projectes del centre) i les **Correccions** que calgui.
+- Mirar els certificats de llengües i les dades declarades. Els **Mèrits** (projectes del centre) i les correccions es registren després, a la línia **Baremació** de cada sol·licitud admesa.
 - **No admetis cap sol·licitud encara:** una sol·licitud admesa ja no la pot modificar la persona, encara que no hagi arribat la data de tancament.
 
 **Quan arriba la data de tancament:**
 
-1. **Les sol·licituds es tanquen** soles. Fins aleshores, no apareix la pestanya **Comissió** ni es poden enviar els plans.
+1. **Les sol·licituds es tanquen** soles. Fins aleshores no es poden enviar els plans.
 2. **Admet** o **Exclou** cada sol·licitud (demanant l'esmena, si cal, com a l'alumnat).
-3. Omple la pestanya **Comissió** amb les persones que valoren els plans.
+3. Revisa la pestanya **Comissió avaluadora** (dins de **Configuració**): hi ha d'haver totes les persones que valoren els plans.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Envia els plans a la comissió** (Accions). Ara és quan la direcció i els caps reben la tasca de valorar els plans, a **Erasmus+ → La meva participació → Plans per valorar**, amb venciment el **Termini de la comissió**. Si després admets més sol·licituds, torna a fer clic: només crea les valoracions que falten.
-5. <a id="step-merits"></a>Posa el **Títol** de cada mèrit i marca **Mèrits revisats** a cada sol·licitud i omple les **Places per projecte** (sense elles no es pot preparar la resolució provisional).
+5. <a id="step-merits"></a>Posa el **Títol** de cada mèrit i marca **Mèrits revisats** a la línia **Baremació** de cada sol·licitud i omple les **Places per projecte** (a **Configuració**; sense elles no es pot preparar la resolució provisional).
 6. <a id="step-projects"></a>Quan les places estiguin acceptades, assigna a cada mobilitat el projecte que la paga.
 7. Quan totes les valoracions s'han enviat i les puntuacions són completes, publica les resolucions com a l'alumnat.
 
@@ -161,15 +186,15 @@ Al formulari, cada persona **declara** el seu certificat de llengua més alt (B2
 
 Per això, en cada sol·licitud que declari un nivell:
 
-1. Obre la pestanya **Sol·licitud** i mira si hi ha el certificat i quin nivell acredita.
-2. Si hi és i coincideix, no facis res: el camp **Corregeix** diu *Correcte, com ha declarat*.
+1. Obre la sol·licitud i mira als documents si hi ha el certificat i quin nivell acredita.
+2. Si hi és i coincideix, no facis res: el camp **Corregeix** (línia **Baremació**, quan la sol·licitud està admesa) diu *Correcte, com ha declarat*.
 3. Si no hi és o acredita un nivell més baix, tria a **Corregeix** el nivell que realment està acreditat (o *Cap*). Si vols donar-li l'oportunitat de pujar-lo, demana-l'hi abans del tancament o amb una esmena.
 
 ---
 
 ## Quan un termini no et va bé
 
-Pots canviar qualsevol termini a **Terminis després del tancament**. Tingues en compte:
+Pots canviar qualsevol termini a **Configuració**, sota **Terminis després del tancament**. Tingues en compte:
 
 - **En moure un termini es mouen els posteriors els mateixos dies** (al següent dia lectiu, si cal): si allargues el d'entrevistes, el de reclamacions i el d'acceptació també s'allarguen. Si no ho vols, torna a posar la data que tenien abans de desar.
 - Si les dates queden desordenades, la convocatòria t'avisa a dalt (et deixa desar igualment).

@@ -383,11 +383,10 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
 
         def new_request(student, subject_set, **vals):
             # Only what the student is enrolled in can be requested (issue #1035).
-            for subject in subject_set:
-                if not self.env['ems.enrollment'].search_count([
-                        ('student_id', '=', student.id), ('subject_id', '=', subject.id)]):
-                    self.env['ems.enrollment'].create({
-                        'student_id': student.id, 'group_id': student.main_group_id.id, 'subject_id': subject.id})
+            # The fixture students have a confirmed enrollment order, which is what says what they take.
+            order = self.env['sale.order'].search([('partner_id', '=', student.id)], limit=1)
+            missing = subject_set.product_id - order.order_line.product_id
+            order.write({'order_line': [(0, 0, {'product_id': product.id}) for product in missing]})
             return self.env['ems.convalidation'].create({
                 'student_id': student.id, 'requester_id': student.id,
                 'study_id': self.study.id, 'course_id': self.course.id, 'basis': 'prior_studies',
@@ -534,10 +533,12 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
         }).action_send()
         # Issue #644: one module marked, not attended until the resolution; the attendance notice below.
         # The form only lists what the student hasn't asked for yet (issue #719): one more module.
-        self.env['ems.subject'].create({
+        extra = self.env['ems.subject'].create({
             'code': 'DOCSUB5', 'acronym': 'DEI', 'name': 'Empresa i iniciativa emprenedora',
             'study_ids': [(6, 0, self.study.ids)],
         })
+        self.env['sale.order'].search([('partner_id', '=', self.portal_student.id)], limit=1).write(
+            {'order_line': [(0, 0, {'product_id': extra.product_id.id})]})
         self._capture(
             '/my/convalidaciones?new=1', '.o_ems_convalidation_new',
             'convalidations-portal-new.png',

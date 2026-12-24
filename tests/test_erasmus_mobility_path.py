@@ -302,8 +302,8 @@ class TestErasmusMobilityPath(ErasmusMobilityCase):
         # Secretary's task repeats it in the folded lists.
         self.assertFalse(self._pending_rows(mobility, 'todo') + self._pending_rows(mobility))
         pending = self.env['ems.erasmus.pending'].with_user(self.erasmus_user).with_context(lang='en_US').get_pending()
-        row = next(row for row in pending['rows'] + [pending['now']] if row and row.get('call_name') == self.call.name)
-        self.assertEqual({block['key']: block['count'] for block in row['blocks']}['departure'], 1)
+        row = next(row for row in pending['cards'] if row['call_name'] == self.call.name)
+        self.assertEqual(row['blocks'][-1]['key'], 'places')
 
     def test_return_steps_are_not_done_before_leaving(self):
         first, _second = self._preparing()
@@ -426,7 +426,7 @@ class TestErasmusStaffMobilityPath(ErasmusStaffMobilityCase):
 
     def _rows(self, mobility, user, section):
         pending = self.env['ems.erasmus.pending'].with_user(user).with_context(lang='en_US').get_pending()
-        rows = pending[section] + [row for row in [pending['now'] or {}] + pending['rows']
+        rows = pending[section] + [row for row in [pending['now'] or {}] + pending['cards'] + pending['groups']
                                    if row and (row.get('turn', 'mine') == 'waiting') == (section == 'waiting')]
         return [row for row in rows if (row.get('res_model'), row.get('res_id')) == (mobility._name, mobility.id)]
 
@@ -442,6 +442,41 @@ class TestErasmusStaffMobilityPath(ErasmusStaffMobilityCase):
         self.assertFalse(self._rows(mobility, technician, 'todo'))
         self.assertEqual(len(self._rows(mobility, technician, 'waiting')), 1)
         self.assertEqual(len(self._rows(mobility, self.director_user, 'todo')), 1)
+
+    def test_the_direction_sees_what_is_proposed(self):
+        """Issue #1065: what, where and when, and what validating it does; only for whoever decides."""
+        mobility = self._accepted_staff()
+        own = mobility.with_user(self.director_user).with_context(lang='en_US')
+        self.assertFalse(own.decision_due, "Nothing sent yet.")
+        self._send_proposal(mobility)
+        own.invalidate_recordset()
+        self.assertTrue(own.decision_due)
+        self.assertEqual((own.proposal_where, own.proposal_when.split(', ')[1]), ('Test VET School, Porto (Portugal)', '5 days'))
+        self.assertIn('06/14/2027', own.proposal_when)
+        self.assertRegex(own.decision_subtitle, r'^Mobility proposal, sent on \d\d/\d\d/\d{4}$')
+        self.assertIn('requests their absence', own.decision_text)
+        for role in ('erasmus', 'head_of_studies'):
+            with self.subTest(role=role):
+                self.assertFalse(mobility.with_user(create_role_user(self, role, f'test_decision_{role}')).decision_due)
+        own.action_validate_proposal()
+        self.assertFalse(own.decision_due)
+
+    def test_the_direction_sees_a_change_of_what_was_validated(self):
+        """It stays as it was validated until decided, and the text says so."""
+        mobility = self._validated_staff()
+        self._send_proposal(mobility, proposal_city='Braga', proposal_date_end='2027-06-14')
+        own = mobility.with_user(self.director_user).with_context(lang='en_US')
+        self.assertTrue(own.decision_due)
+        self.assertIn('Braga', own.proposal_where)
+        self.assertTrue(own.proposal_when.endswith(', 1 day'))
+        self.assertIn('what was validated stays: Porto', own.decision_text)
+
+    def test_a_students_own_destination_keeps_the_path(self):
+        """The Erasmus+ team decides it from the path's card."""
+        mobility = self._accepted_staff()
+        self._send_proposal(mobility)
+        mobility.audience = 'student'
+        self.assertFalse(mobility.decision_due)
 
     def test_the_direction_rejects_with_a_reason_and_then_validates(self):
         mobility = self._accepted_staff()

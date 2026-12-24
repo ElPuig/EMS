@@ -98,7 +98,7 @@ def _ems_seed_current_course(env):
     it, so a freshly installed instance runs with no operational course at all until an admin
     configures one by hand. Seeds a real course for the actual installation year (no Sept-Aug
     academic-year cutover logic - not worth it yet, per the developer) and sets it as current, so
-    a fresh install starts in a sane state. See plans/current_course_auto_seed.md.
+    a fresh install starts in a sane state.
 
     Reuses an existing course for that year if one already exists (e.g. an existing
     installation's __import__-owned courses already cover it) instead of creating a

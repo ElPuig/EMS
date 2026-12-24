@@ -232,7 +232,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
             birth_date=date.today() - relativedelta(years=19),
         )
         # Must not raise — the only assertion is that it completes cleanly.
-        student.action_relocate_google_account()
+        student._gw_relocate_account()
 
     def test_relocate_skips_suspended_account(self):
         student = self._new_student(
@@ -240,7 +240,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
         )
         # Would raise if it tried to call the (dry-run-skipped) service path;
         # completing without error confirms the early-return guard.
-        student.action_relocate_google_account()
+        student._gw_relocate_account()
 
     def test_relocate_uses_shared_gw_helper(self):
         # Regression test for a real bug found during this DTON pass
@@ -259,7 +259,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
                 'GoogleWorkspaceMixin._gw_get_service',
                 return_value=mock_service,
             ):
-                student.action_relocate_google_account()
+                student._gw_relocate_account()
         finally:
             self.company.google_ws_dry_run = True
         mock_service.users.return_value.patch.assert_called_once()
@@ -271,7 +271,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
 
     def _rename_calls(self, student, vals):
         """Write `vals` with the queue run synchronously; return the rename job's mock."""
-        with patch.object(type(student), 'action_sync_google_account_name', autospec=True) as sync:
+        with patch.object(type(student), '_gw_rename_account', autospec=True) as sync:
             student.with_context(queue_job__no_delay=True).write(vals)
         return sync
 
@@ -298,7 +298,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
         self.company.google_ws_dry_run = False
         with patch('odoo.addons.ems.models.shared.google_workspace_mixin.'
                    'GoogleWorkspaceMixin._gw_get_service', return_value=mock_service):
-            student.action_sync_google_account_name()
+            student._gw_rename_account()
         __, kwargs = mock_service.users.return_value.patch.call_args
         self.assertEqual(kwargs['userKey'], 'laia@elpuig.xeill.net')
         self.assertEqual(kwargs['body'], {
@@ -321,7 +321,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
 
     def _idalu_sync_calls(self, student, vals):
         """Write `vals` with the queue run synchronously; return the IDALU sync job's mock."""
-        with patch.object(type(student), 'action_sync_google_account_idalu', autospec=True) as sync:
+        with patch.object(type(student), '_gw_sync_idalu', autospec=True) as sync:
             student.with_context(queue_job__no_delay=True).write(vals)
         return sync
 
@@ -340,7 +340,7 @@ class TestStudentGoogleWorkspace(TransactionCase):
         self.company.google_ws_dry_run = False
         with patch('odoo.addons.ems.models.shared.google_workspace_mixin.'
                    'GoogleWorkspaceMixin._gw_get_service', return_value=mock_service):
-            student.action_sync_google_account_idalu()
+            student._gw_sync_idalu()
         __, kwargs = mock_service.users.return_value.patch.call_args
         self.assertEqual(kwargs['userKey'], 'laia@elpuig.xeill.net')
         self.assertEqual(kwargs['body'], {
@@ -354,14 +354,14 @@ class TestStudentGoogleWorkspace(TransactionCase):
         self.company.google_ws_dry_run = False
         with patch('odoo.addons.ems.models.shared.google_workspace_mixin.'
                    'GoogleWorkspaceMixin._gw_get_service', return_value=mock_service):
-            student.action_sync_google_account_idalu()
+            student._gw_sync_idalu()
         self.assertIn('laia@elpuig.xeill.net', student.message_ids.sorted('id')[-1].body)
 
     # --- unlink ------------------------------------------------------------
 
     def test_unlink_suspends_google_account(self):
         student = self._new_student(student_email='laia@elpuig.xeill.net')
-        with patch.object(type(student), 'action_suspend_google_account', autospec=True) as suspend:
+        with patch.object(type(student), '_gw_suspend_account', autospec=True) as suspend:
             student.unlink()
         suspend.assert_called_once_with(student)
 
@@ -369,13 +369,13 @@ class TestStudentGoogleWorkspace(TransactionCase):
         # An ex-student applying again keeps their account (issue #1013): deleting the
         # contact must not leave it alive with no record.
         applicant = self._new_student(contact_type='applicant', student_email='laia@elpuig.xeill.net')
-        with patch.object(type(applicant), 'action_suspend_google_account', autospec=True) as suspend:
+        with patch.object(type(applicant), '_gw_suspend_account', autospec=True) as suspend:
             applicant.unlink()
         suspend.assert_called_once_with(applicant)
 
     def test_unlink_without_account_does_not_call_suspend(self):
         student = self._new_student()
-        with patch.object(type(student), 'action_suspend_google_account', autospec=True) as suspend:
+        with patch.object(type(student), '_gw_suspend_account', autospec=True) as suspend:
             student.unlink()
         suspend.assert_not_called()
 
@@ -836,7 +836,7 @@ class TestStudentGoogleWorkspaceLifecycle(TransactionCase):
     def test_unlink_still_suspends_immediately(self):
         student = self._new_student()
         with patch.object(
-                type(student), 'action_suspend_google_account', autospec=True) as suspend:
+                type(student), '_gw_suspend_account', autospec=True) as suspend:
             student.unlink()
         suspend.assert_called_once()
 
@@ -925,6 +925,13 @@ class TestStudentGooglePasswordReset(GoogleAccountTutorScopeCase):
 
     def test_academic_admin_can_reset(self):
         admin = create_role_user(self, 'academic_admin', 'test_admin_gw_reset')
+        self._reset(admin).assert_called_once()
+
+    def test_system_admin_can_reset_and_create(self):
+        # Issue #885: the administrator is above everyone, with or without the academic group.
+        admin = create_role_user(self, 'teacher', 'test_system_gw_reset', groups_id=[
+            (6, 0, [self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])])
+        self.assertTrue(self.student.with_user(admin).can_create_google_account)
         self._reset(admin).assert_called_once()
 
     def test_other_roles_cannot_reset(self):
@@ -1097,6 +1104,64 @@ class TestStudentGoogleAccountCreationByTutor(GoogleAccountTutorScopeCase):
             self.env.ref('ems.view_contact_form').id, 'form')['arch']
         self.assertIn('action_create_google_account', arch)
         self.assertNotIn('action_suspend_google_account', arch)
+
+
+class TestStudentGoogleWorkspaceActionRights(TransactionCase):
+    """The buttons' groups only hide the student account actions: the server re-checks the
+    caller, and the steps with no button are not callable at all."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        mock_outgoing_email(cls)
+        cls.env.company.write({
+            'google_ws_enabled': True, 'google_ws_dry_run': True, 'google_ws_domain': 'elpuig.xeill.net',
+            'google_ws_ou_minor': '/alumnos', 'google_ws_ou_adult': '/alumnos/+18',
+            'google_ws_ou_suspended': '/alumnos/bajas',
+        })
+
+    def _student(self, **vals):
+        return self.env['res.partner'].create({
+            'name': 'Rights Student', 'contact_type': 'student', 'student_id': next_student_id(),
+            'student_email': 'rights.student@elpuig.xeill.net', 'email': 'rights@example.com', **vals})
+
+    def test_only_the_buttons_roles_may_act_by_rpc(self):
+        allowed = {
+            'action_suspend_google_account': ('secretary', 'academic_admin', 'tac'),
+            'action_reactivate_google_account': ('secretary', 'academic_admin'),
+            'action_delete_google_account': ('secretary', 'academic_admin'),
+        }
+        student = self._student()
+        users = {role: create_role_user(self, role, f'test_gw_rights_{role}', email=f'{role}@example.com')
+                 for role in ('teacher', 'tutor', 'head_of_studies', 'tac', 'secretary', 'academic_admin')}
+        for action, roles in allowed.items():
+            for role, user in users.items():
+                if role in roles:
+                    continue
+                self.env.invalidate_all()
+                with self.subTest(role=role, action=action), self.assertRaises(AccessError):
+                    getattr(student.with_user(user), action)()
+        self.assertFalse(student.google_ws_suspended)
+        self.assertFalse(student.google_ws_deleted)
+        student.with_user(users['secretary']).action_suspend_google_account()
+        student.with_user(users['secretary']).action_reactivate_google_account()
+        self.assertFalse(student.google_ws_suspended)
+        student.with_user(users['academic_admin']).action_suspend_google_account()
+        student.with_user(users['academic_admin']).action_delete_google_account()
+        self.assertTrue(student.google_ws_deleted)
+
+    def test_system_admin_may_act_too(self):
+        admin = create_role_user(self, 'teacher', 'test_gw_rights_system', email='system@example.com', groups_id=[
+            (6, 0, [self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])])
+        student = self._student()
+        student.with_user(admin).action_suspend_google_account()
+        student.with_user(admin).action_reactivate_google_account()
+        self.assertFalse(student.google_ws_suspended)
+
+    def test_steps_without_a_button_are_not_public(self):
+        for name in ('action_relocate_google_account', 'action_sync_google_account_name',
+                     'action_sync_google_account_idalu'):
+            self.assertFalse(hasattr(self.env['res.partner'], name), name)
 
 
 class TestStudentGoogleWorkspaceTac(TransactionCase):

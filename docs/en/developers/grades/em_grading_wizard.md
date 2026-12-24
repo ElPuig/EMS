@@ -76,7 +76,9 @@ session still raises. The wizard therefore writes with `sudo()` (for the ACLs: t
 only reads grade lines) **plus** the `ems_em_grading` context key, which `write()` honours only
 when the written fields are a subset of `{external_score, external_is_scored}`. The exception is
 narrow (the EM and nothing else) and explicit in the model, not a generic back door; the
-authorisation is the wizard's own ownership check (`_user_can_manage_group`).
+authorisation is the wizard's own ownership check (`_user_can_manage_group`) plus
+`_offered_targets()`: the lines come back from the client, so only the grade lines and history
+lines the grid offers for the group are written.
 
 While a session is **ready to publish** the exception is refused too, unless the current user
 manages the evaluation (Head of Studies or administrator): nobody else changes anything then.

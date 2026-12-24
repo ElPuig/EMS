@@ -23,23 +23,43 @@
             </field>
         </record>
 
-        <!-- Issue #1056: the calls as cards, each with its path; the finished ones folded at the end. -->
+        <!-- Issues #1056 and #1065: the calls as cards, one group per course; the course under way's as
+             large cards, the earlier ones' as lines. -->
         <record id="view_erasmus_call_kanban" model="ir.ui.view">
             <field name="name">ems.erasmus.call.kanban</field>
             <field name="model">ems.erasmus.call</field>
             <field name="arch" type="xml">
-                <kanban string="Calls" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
+                <kanban string="Calls" class="o_ems_erasmus_cards o_ems_erasmus_calls" default_group_by="course_id" default_order="course_id, audience desc, date_close, id" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
+                    <field name="audience"/>
+                    <field name="state"/>
+                    <field name="card_past"/>
                     <templates>
                         <t t-name="card">
-                            <div class="o_ems_card_head">
-                                <div class="o_ems_card_icon" title="Students" invisible="audience == 'staff'"><i class="fa fa-graduation-cap"/></div>
-                                <div class="o_ems_card_icon" title="Staff" invisible="audience != 'staff'"><i class="fa fa-briefcase"/></div>
-                                <div class="o_ems_card_name">
-                                    <field name="name" class="o_ems_card_label"/>
-                                    <div class="o_ems_card_muted"><field name="audience"/><t t-if="record.course_id.raw_value"> · <field name="course_id"/></t> · Applications: <field name="application_count"/></div>
+                            <t t-if="record.card_past.raw_value">
+                                <div class="o_ems_call_line">
+                                    <span class="o_ems_call_line_name"><field name="card_name"/></span>
+                                    <span><field name="card_type"/></span>
+                                    <span class="o_ems_call_line_state"><field name="card_state"/></span>
                                 </div>
-                            </div>
-                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                            </t>
+                            <t t-else="">
+                                <div class="o_ems_ep_call_head">
+                                    <span class="o_ems_ep_call_icon" title="Students" invisible="audience == 'staff'"/>
+                                    <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" title="Staff" invisible="audience != 'staff'"/>
+                                    <div class="o_ems_ep_call_who">
+                                        <div class="o_ems_ep_call_name"><field name="card_name"/></div>
+                                        <div class="o_ems_ep_call_context"><field name="card_type"/></div>
+                                    </div>
+                                    <span class="o_ems_turn o_ems_turn_waiting" invisible="state != 'draft'">Draft</span>
+                                </div>
+                                <div class="o_ems_ep_call_count">
+                                    <strong><field name="application_count"/></strong>
+                                    <span><field name="applications_text"/></span>
+                                </div>
+                                <field name="card_path_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                            </t>
+                            <!-- The call's own name, for a screen reader: the card shows the short one. -->
+                            <span class="visually-hidden"><field name="name"/></span>
                         </t>
                     </templates>
                 </kanban>
@@ -50,19 +70,38 @@
             <field name="name">ems.erasmus.call.form</field>
             <field name="model">ems.erasmus.call</field>
             <field name="arch" type="xml">
-                <form string="Call">
+                <!-- Issue #1065: a call as the mobility's form (#1002): its name, the six phases in one
+                     bar, what comes now with its one button, and the rest folded. -->
+                <form string="Call" class="o_ems_erasmus_path o_ems_call_form">
                     <header>
                         <div name="ems_actions" string="Actions">
                             <!-- Publishing is only on the path's card, the current step of a draft (issue #1047). -->
                             <!-- The issue-#682 review: the notice of the open call, by email. -->
                             <button name="action_announce" type="object" string="Notify who can apply"
                                     invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Emails the call to every person who can apply to it."/>
+                            <!-- Issue #1045: also once the call has gone on and its card is about another step. -->
+                            <button name="action_prepare_committee_minute" type="object" string="Prepare the committee's minute"
+                                    invisible="state == 'draft' or committee_minute_id or not can_write_minutes"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
                             <button name="action_close" type="object" string="Close applications"
                                     invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     confirm="Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"/>
                             <button name="action_back_to_draft" type="object" string="Back to draft"
-                                    invisible="state != 'published'"/>
+                                    invisible="state != 'published'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"/>
+                            <!-- Issue #1045: what applicants read, corrected with a reason once it is published. -->
+                            <button name="action_replace_rules" type="object" string="Replace the rules"
+                                    invisible="state == 'draft'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."/>
+                            <button name="action_copy_applicant_emails" type="object" string="Copy the applicants' emails"
+                                    invisible="not has_applicants"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="The addresses of everybody who submitted an application, to paste in an email of your own."/>
                             <button name="action_send_to_panel" type="object" string="Send plans to the panel"
                                     invisible="audience != 'staff' or phase != 'scoring'"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
@@ -91,6 +130,7 @@
                                     help="Gives the admitted applicants consecutive interview slots, with their evaluators, and sends them the calls."/>
                             <button name="action_offer_place" type="object" string="Offer a free place"
                                     invisible="not has_final_resolution"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Offers a place left free by a renunciation to the next reserve of the modality."/>
                             <button name="action_export_participants" type="object" string="Export to spreadsheet"
                                     invisible="not has_final_resolution" groups="ems.group_erasmus,ems.group_academic_admin"
@@ -101,119 +141,93 @@
                                     help="The selected who accepted their place choose their destination on the portal, by turns in rank order."/>
                         </div>
                         <field name="state" invisible="1"/>
-                        <field name="phase" widget="statusbar"/>
+                        <field name="has_applicants" invisible="1"/>
                     </header>
                     <sheet>
-                        <!-- The issue-#682 review: each button only in its phase, the latest phase first, so
-                             none ends up hidden in "More". -->
-                        <div class="oe_button_box" name="button_box">
-                            <button name="action_view_applications" type="object" class="oe_stat_button" icon="fa-users">
-                                <field name="application_count" widget="statinfo" string="Applications"/>
-                            </button>
-                            <button name="action_view_mobilities" type="object" class="oe_stat_button" icon="fa-plane"
-                                    invisible="not has_final_resolution">
-                                <field name="mobility_count" widget="statinfo" string="Mobilities"/>
-                            </button>
-                            <button name="action_view_offers" type="object" class="oe_stat_button" icon="fa-envelope-open-o"
-                                    invisible="not has_final_resolution"
-                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
-                                <div class="o_field_widget o_stat_info">
-                                    <span class="o_stat_value"><field name="places_accepted"/> / <field name="places_total"/></span>
-                                    <span class="o_stat_text">Places accepted</span>
-                                </div>
-                            </button>
-                            <button name="action_view_claims" type="object" class="oe_stat_button" icon="fa-exclamation-circle"
-                                    invisible="not has_provisional_resolution"
-                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
-                                <field name="claim_count" widget="statinfo" string="Claims"/>
-                            </button>
-                            <button name="action_view_resolutions" type="object" class="oe_stat_button" icon="fa-gavel"
-                                    invisible="state != 'closed'"
-                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
-                                <field name="resolution_count" widget="statinfo" string="Resolutions"/>
-                            </button>
-                            <!-- Issue #784 (2.7): the ranking stays on hand after the definitive resolution too. -->
-                            <button name="action_view_ranking" type="object" class="oe_stat_button" icon="fa-trophy"
-                                    invisible="state != 'closed'">
-                                <field name="ranked_count" widget="statinfo" string="Ranking"/>
-                            </button>
-                            <button name="action_view_interviews" type="object" class="oe_stat_button" icon="fa-comments"
-                                    invisible="audience != 'student' or state != 'closed' or has_final_resolution"
-                                    groups="ems.group_erasmus,ems.group_academic_admin">
-                                <field name="interview_count" widget="statinfo" string="Interviews"/>
-                            </button>
-                            <button name="action_view_plan_ratings" type="object" class="oe_stat_button" icon="fa-star-half-o"
-                                    invisible="audience != 'staff' or state != 'closed' or has_final_resolution"
-                                    groups="ems.group_erasmus,ems.group_academic_admin">
-                                <!-- Issue #999: how far the committee is, done / total. -->
-                                <div class="o_field_widget o_stat_info">
-                                    <span class="o_stat_value"><field name="plan_rating_done_count"/> / <field name="plan_rating_count"/></span>
-                                    <span class="o_stat_text">Plan ratings</span>
-                                </div>
-                            </button>
+                        <field name="phase" invisible="1"/>
+                        <field name="audience" invisible="1"/>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon" invisible="audience == 'staff'" aria-hidden="true"/>
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" invisible="audience != 'staff'" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1><field name="card_name" nolabel="1"/></h1>
+                                <field name="card_context" class="o_ems_ep_call_context" nolabel="1"/>
+                                <!-- Whoever does not run the path has no bar: the phase in words. -->
+                                <field name="phase" widget="badge" class="d-block" nolabel="1"
+                                       groups="!ems.group_erasmus,!ems.group_academic_admin,!ems.group_head_of_studies,!ems.group_secretary"/>
+                            </div>
                         </div>
-                        <!-- Issue #1000: the call's path. What comes now, why, until when and one button (the
-                             step's own action, only to the Erasmus team), then every step in blocks. -->
+                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block" invisible="not id"
+                               groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
-                        <div class="alert alert-light border o_ems_call_next_step" role="status" invisible="not id"
+                        <field name="step_state" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                        <!-- Issue #1000: what comes now, why, until when and one button (the step's own
+                             action, only to the Erasmus team), and every step, folded. -->
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status" invisible="not id"
                              groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
-                            <div class="d-flex flex-wrap align-items-baseline gap-2">
-                                <span class="text-uppercase small text-muted">Next step</span>
-                                <field name="step_label" class="fw-bold fs-5"/>
-                                <!-- Red: late and up to the team; orange: waiting for somebody else. -->
-                                <span invisible="step_state != 'late'" title="Late: it is up to you">
-                                    <field name="step_state" widget="badge" decoration-danger="True"/></span>
-                                <span invisible="step_state != 'blocked'" title="Waiting for somebody else">
-                                    <field name="step_state" widget="badge" decoration-warning="True"/></span>
-                                <span class="text-muted" invisible="not step_deadline">until
-                                    <field name="step_deadline" class="d-inline" options="{'show_time': False}"/></span>
+                            <div class="o_ems_call_now_words">
+                                <field name="step_title" class="o_ems_path_now_title" nolabel="1"/>
+                                <div class="o_ems_path_now_text">
+                                    <span invisible="step_state != 'blocked'" class="o_ems_path_waiting"><i class="fa fa-clock-o me-1" title="Waiting for somebody else"/></span>
+                                    <span invisible="step_state != 'late'" class="o_ems_path_late"><i class="fa fa-exclamation-circle me-1" title="Late: it is up to you"/></span>
+                                    <field name="step_text" class="d-inline" nolabel="1"/>
+                                    <span invisible="not step_deadline" class="o_ems_path_until"> Until
+                                        <field name="step_deadline" class="d-inline" options="{'show_time': False}"/>.</span>
+                                </div>
                             </div>
-                            <field name="step_text" class="d-block"/>
-                            <div class="d-flex flex-wrap gap-2 mt-2" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">
-                                <button name="action_publish" type="object" string="Publish" class="btn-primary"
+                            <div class="o_ems_path_now_buttons" invisible="not step_action" groups="ems.group_erasmus,ems.group_academic_admin">
+                                <button name="action_publish" type="object" string="Publish" class="o_ems_path_primary"
                                         invisible="step_action != 'action_publish'"
                                         help="Shows the call on the portal to the students of its modalities' levels."/>
-                                <button name="action_request_subsanation" type="object" string="Request corrections" class="btn-primary"
+                                <button name="action_prepare_committee_minute" type="object" string="Prepare the minute" class="o_ems_path_primary"
+                                        invisible="step_action != 'action_prepare_committee_minute'"
+                                        help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
+                                <button name="action_open_committee_minute" type="object" string="Open the minute" class="o_ems_path_primary"
+                                        invisible="step_action != 'action_open_committee_minute'"/>
+                                <button name="action_request_subsanation" type="object" string="Request corrections" class="o_ems_path_primary"
                                         invisible="step_action != 'action_request_subsanation'"
                                         confirm="The corrections will be asked for of every application with documents marked as needing changes or missing, with the same deadline. Continue?"/>
-                                <button name="action_admit_ready" type="object" string="Admit the ready applications" class="btn-primary"
+                                <button name="action_admit_ready" type="object" string="Admit the ready applications" class="o_ems_path_primary"
                                         invisible="step_action != 'action_admit_ready'"
                                         confirm="EMS will admit every submitted application that is ready and tell you why it could not admit the others. Continue?"
                                         help="Admits every submitted application whose documents are all valid."/>
-                                <button name="action_ems_open_admission_list" type="object" string="Open the admission list" class="btn-primary"
+                                <button name="action_ems_open_admission_list" type="object" string="Open the admission list" class="o_ems_path_primary"
                                         invisible="step_action != 'action_ems_open_admission_list'"
                                         help="Opens the admission list already prepared. It is published from the list itself."/>
-                                <button name="action_recompute_grade_average" type="object" string="Recompute the record average" class="btn-primary"
+                                <button name="action_recompute_grade_average" type="object" string="Recompute the record average" class="o_ems_path_primary"
                                         invisible="step_action != 'action_recompute_grade_average'"
                                         confirm="EMS will compute every applicant's record average again with the grades it has now. Continue?"/>
-                                <button name="action_schedule_interviews" type="object" string="Schedule interviews" class="btn-primary"
+                                <button name="action_schedule_interviews" type="object" string="Schedule interviews" class="o_ems_path_primary"
                                         invisible="step_action != 'action_schedule_interviews'"/>
-                                <button name="action_view_applications" type="object" string="Open the applications" class="btn-primary"
+                                <button name="action_view_applications" type="object" string="Open the applications" class="o_ems_path_primary"
                                         invisible="step_action != 'action_view_applications'"/>
-                                <button name="action_send_to_panel" type="object" string="Send plans to the panel" class="btn-primary"
+                                <button name="action_send_to_panel" type="object" string="Send plans to the panel" class="o_ems_path_primary"
                                         invisible="step_action != 'action_send_to_panel'"
                                         help="Asks every panel member to rate the mobility plan of every admitted application."/>
-                                <button name="action_draw_ties" type="object" string="Draw the ties" class="btn-primary"
+                                <button name="action_draw_ties" type="object" string="Draw the ties" class="o_ems_path_primary"
                                         invisible="step_action != 'action_draw_ties'"
                                         groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
                                         confirm="EMS orders each tied set at random and keeps the draw: it cannot be undone. Continue?"/>
-                                <button name="action_ems_open_provisional" type="object" string="Open the provisional resolution" class="btn-primary"
+                                <button name="action_ems_open_provisional" type="object" string="Open the provisional resolution" class="o_ems_path_primary"
                                         invisible="step_action != 'action_ems_open_provisional'"
                                         help="Opens the provisional resolution already prepared. It is published from the list itself."/>
-                                <button name="action_view_claims" type="object" string="Open the claims" class="btn-primary"
+                                <button name="action_view_claims" type="object" string="Open the claims" class="o_ems_path_primary"
                                         invisible="step_action != 'action_view_claims'"/>
-                                <button name="action_ems_open_definitive" type="object" string="Open the definitive resolution" class="btn-primary"
+                                <button name="action_ems_open_definitive" type="object" string="Open the definitive resolution" class="o_ems_path_primary"
                                         invisible="step_action != 'action_ems_open_definitive'"
                                         help="Opens the definitive resolution already prepared. It is published from the list itself."/>
-                                <button name="action_offer_place" type="object" string="Offer a free place" class="btn-primary"
+                                <button name="action_offer_place" type="object" string="Offer a free place" class="o_ems_path_primary"
                                         invisible="step_action != 'action_offer_place'"/>
-                                <button name="action_view_mobilities" type="object" string="Open the mobilities" class="btn-primary"
+                                <button name="action_view_mobilities" type="object" string="Open the mobilities" class="o_ems_path_primary"
                                         invisible="step_action != 'action_view_mobilities'"/>
-                                <button name="action_open_destination_choice" type="object" string="Open destination choice" class="btn-primary"
+                                <button name="action_open_destination_choice" type="object" string="Open destination choice" class="o_ems_path_primary"
                                         invisible="step_action != 'action_open_destination_choice'"/>
                             </div>
-                            <field name="steps_html" class="o_ems_call_path d-block mt-3" nolabel="1"/>
+                            <details class="o_ems_call_all_steps">
+                                <summary>Every step</summary>
+                                <field name="steps_html" class="o_ems_call_path d-block" nolabel="1"/>
+                            </details>
                         </div>
                         <field name="has_final_resolution" invisible="1"/>
                         <field name="has_provisional_resolution" invisible="1"/>
@@ -240,14 +254,70 @@
                         <div class="alert alert-warning" role="alert" invisible="not needs_draw">
                             There is a tie in the ranking: the Erasmus coordinator resolves it with a draw (Actions, Draw the ties).
                         </div>
-                        <div class="oe_title">
-                            <h1><field name="name" placeholder="e.g. Erasmus+ internships 2026-27"/></h1>
-                        </div>
                         <!-- Note 2.4 of the 46.0 review: dates out of the process order, warned (not refused). -->
                         <div class="alert alert-warning" role="alert" invisible="not date_order_warning">
                             The dates do not follow the order of the process: <field name="date_order_warning" class="fw-bold"/>.
                         </div>
-                        <!-- Note 2.3 of the 46.0 review: two blocks, the settings and the calendar in the
+                        <details class="o_ems_path_fold o_ems_call_applications" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Applications</div>
+                                <div class="o_ems_fold_summary"><field name="applications_summary" nolabel="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/></div></summary>
+                            <div class="o_ems_call_links">
+                                <button name="action_view_applications" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-users">
+                                <field name="application_count" widget="statinfo" string="Applications"/>
+                            </button>
+                            <button name="action_view_mobilities" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-plane"
+                                    invisible="not has_final_resolution">
+                                <field name="mobility_count" widget="statinfo" string="Mobilities"/>
+                            </button>
+                            <button name="action_view_offers" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-envelope-open-o"
+                                    invisible="not has_final_resolution"
+                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value"><field name="places_accepted"/> / <field name="places_total"/></span>
+                                    <span class="o_stat_text">Places accepted</span>
+                                </div>
+                            </button>
+                            <button name="action_view_claims" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-exclamation-circle"
+                                    invisible="not has_provisional_resolution"
+                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
+                                <field name="claim_count" widget="statinfo" string="Claims"/>
+                            </button>
+                            <button name="action_view_resolutions" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-gavel"
+                                    invisible="state != 'closed'"
+                                    groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin">
+                                <field name="resolution_count" widget="statinfo" string="Resolutions"/>
+                            </button>
+                            <!-- Issue #784 (2.7): the ranking stays on hand after the definitive resolution too. -->
+                            <button name="action_view_ranking" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-trophy"
+                                    invisible="state != 'closed'">
+                                <field name="ranked_count" widget="statinfo" string="Ranking"/>
+                            </button>
+                            <button name="action_view_interviews" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-comments"
+                                    invisible="audience != 'student' or state != 'closed' or has_final_resolution"
+                                    groups="ems.group_erasmus,ems.group_academic_admin">
+                                <field name="interview_count" widget="statinfo" string="Interviews"/>
+                            </button>
+                            <button name="action_view_plan_ratings" type="object" class="oe_stat_button btn o_ems_call_link" icon="fa-star-half-o"
+                                    invisible="audience != 'staff' or state != 'closed' or has_final_resolution"
+                                    groups="ems.group_erasmus,ems.group_academic_admin">
+                                <!-- Issue #999: how far the committee is, done / total. -->
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value"><field name="plan_rating_done_count"/> / <field name="plan_rating_count"/></span>
+                                    <span class="o_stat_text">Plan ratings</span>
+                                </div>
+                            </button>
+                            </div>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_call_config">
+                            <summary><div class="o_ems_fold_title">Configuration</div>
+                                <div class="o_ems_fold_summary"><field name="config_summary" nolabel="1"/></div></summary>
+                            <!-- A draft opens unfolded: filling it in is what comes now (erasmus_folds.js). -->
+                            <span class="o_ems_fold_open d-none" invisible="state != 'draft'"/>
+                            <div class="oe_title">
+                                <label for="name"/>
+                                <h2><field name="name" placeholder="e.g. Erasmus+ internships 2026-27"/></h2>
+                            </div>
+                            <!-- Note 2.3 of the 46.0 review: two blocks, the settings and the calendar in the
                              order of the process. Issue #767: the deadlines after closing are filled in from
                              the closing date, folded; the reminder is always 3 days before closing. -->
                         <group>
@@ -311,7 +381,7 @@
                                 </div>
                             </group>
                         </group>
-                        <!-- Issue #1003: one level of tabs, only those of the phase. The selection ones until the
+                            <!-- Issue #1003: one level of tabs, only those of the phase. The selection ones until the
                              definitive resolution (issue #767: the mobility ones after it: a new call already
                              starts with their defaults); the resolutions, and the places with them, stay. -->
                         <notebook>
@@ -362,17 +432,6 @@
                                 <field name="description" widget="ems_html_codeview" readonly="state != 'draft'"
                                        placeholder="Shown on the portal before applying: who can apply, destinations, dates and what to prepare..."/>
                             </page>
-                            <!-- Issue #686: who rates the staff's mobility plans. -->
-                            <!-- Issue #767: only used once closed ("Send plans to the panel"). -->
-                            <page string="Panel" name="panel" invisible="audience != 'staff' or state != 'closed' or has_final_resolution">
-                                <field name="panel_ids">
-                                    <list editable="bottom">
-                                        <field name="sequence" widget="handle"/>
-                                        <field name="user_id" options="{'no_create': True}"/>
-                                        <field name="post"/>
-                                    </list>
-                                </field>
-                            </page>
                             <page string="Resolutions" name="resolutions" invisible="state != 'closed'">
                                 <field name="resolution_ids" context="{'default_call_id': id}">
                                     <!-- A published resolution is never deleted: no bin here (a draft one, from its own form). -->
@@ -418,6 +477,25 @@
                                         </list>
                                     </field>
                                 </group>
+                            </page>
+                            <!-- Issue #1045: who interviews the students or rates the staff's plans, and the minute
+                                 that names them. Not the Secretary's: they read the call, not its committee. -->
+                            <page string="Evaluation committee" name="panel" invisible="state == 'draft'"
+                                  groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies">
+                                <div class="alert alert-warning" role="alert" invisible="not committee_difference">
+                                    <field name="committee_difference"/>
+                                </div>
+                                <group>
+                                    <field name="committee_minute_id" string="Minute" options="{'no_create': True}"
+                                           placeholder="Link the one already written"/>
+                                </group>
+                                <field name="panel_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="user_id" options="{'no_create': True}"/>
+                                        <field name="post"/>
+                                    </list>
+                                </field>
                             </page>
                             <!-- Issue #687: mobility preparation. -->
                             <page string="Destinations" name="destinations" invisible="audience != 'student' or not has_final_resolution">
@@ -523,8 +601,15 @@
                                 </field>
                             </page>
                         </notebook>
+                        </details>
+                        <!-- The chatter stays in the sheet (Odoo moves it out otherwise), so its fold is this
+                             line, which shows or hides what follows it. -->
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Call history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>
@@ -567,6 +652,52 @@
                         <button name="action_send" type="object" string="Send the notice" class="btn-primary"
                                 invisible="not recipient_count"/>
                         <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_rules_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.rules_wizard.form</field>
+            <field name="model">ems.erasmus.call.rules_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Replace the rules">
+                    <field name="call_id" invisible="1"/>
+                    <p class="text-muted">Change the PDF, the information or both. Applicants read the new ones from now on, and the ones they read until now stay in the call's history.</p>
+                    <div class="alert alert-info" role="alert">EMS tells nobody: if the change affects whoever has already applied, write to them yourself.</div>
+                    <group>
+                        <field name="current_filename" invisible="not current_filename"/>
+                        <field name="rules_document" filename="rules_filename" options="{'accepted_file_extensions': '.pdf'}"/>
+                        <field name="rules_filename" invisible="1"/>
+                        <field name="reason" placeholder="E.g. the claims deadline was wrong"/>
+                    </group>
+                    <separator string="Information for applicants"/>
+                    <field name="description" widget="ems_html_codeview" class="d-block w-100"/>
+                    <footer>
+                        <button name="action_replace" type="object" string="Replace" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_emails_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.emails_wizard.form</field>
+            <field name="model">ems.erasmus.call.emails_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Copy the applicants' emails">
+                    <field name="call_id" invisible="1"/>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Paste them in BCC, never in "To"</strong>: otherwise everybody reads the others' addresses.
+                    </div>
+                    <p class="text-muted">Everybody who submitted an application, the excluded too: <field name="email_count" class="oe_inline"/> addresses. Neither the drafts nor the families are here.</p>
+                    <field name="emails" readonly="1" class="border rounded p-2 bg-white d-block" invisible="not emails"/>
+                    <field name="emails" widget="CopyClipboardButton" class="mt-2" invisible="not emails"/>
+                    <div class="alert alert-info mt-2" role="alert" invisible="not without_email">
+                        Without an email address: <field name="without_email" class="oe_inline"/>
+                    </div>
+                    <footer>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
                     </footer>
                 </form>
             </field>

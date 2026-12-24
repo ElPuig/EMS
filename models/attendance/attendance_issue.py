@@ -8,7 +8,7 @@ from odoo.tools import format_duration
 class EmsAttendanceIssueTutor(models.Model):
     _name = "ems.attendance_issue_tutor"
     _description = "Attendance issue (tutor): contains the data about isues that can be reviewed by the student's tutor."
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.quality.can.edit']
 
     attendance_issue_student_ids = fields.One2many(string="Students", comodel_name="ems.attendance_issue_student", inverse_name="attendance_issue_tutor_id")
     tutor_id = fields.Many2one(string="Tutor", comodel_name="hr.employee")

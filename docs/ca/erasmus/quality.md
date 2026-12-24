@@ -31,7 +31,7 @@ teva experiència de mobilitat Erasmus+?»*, de l'1 al 10, amb un comentari opci
 - Una puntuació de 6 o menys demana confirmar-la i explicar què no ha funcionat.
 
 Una mobilitat no es pot tancar fins que l'enquesta està resposta. Si un participant no respon de cap
-manera, la **coordinació** obre l'enquesta (des de la mobilitat, *Enquesta de satisfacció › Obrir*), escriu el motiu a l'apartat *Sense resposta* i després prem **Tancar sense resposta** (no demana confirmació; sense motiu, l'EMS el demana). La resta de l'equip pot obrir l'enquesta, però no tancar-la.
+manera, la **coordinació** obre l'enquesta (des de la mobilitat, a l'**Expedient**, el botó **Obre l'enquesta**), escriu el motiu a l'apartat *Sense resposta* i després prem **Tancar sense resposta** (no demana confirmació; sense motiu, l'EMS el demana). La resta de l'equip pot obrir l'enquesta, però no tancar-la.
 
 ## La pantalla de Qualitat
 
@@ -39,10 +39,9 @@ manera, la **coordinació** obre l'enquesta (des de la mobilitat, *Enquesta de s
 
 S'obre amb el curs actual. Per veure'n un altre, tria'l a dalt a la dreta.
 
-1. **Els dos indicadors:** la xifra, l'objectiu, si es compleix (**Compleix** o **No compleix**) i d'on surt la xifra. Si el curs encara no té dades, hi diu **Encara no hi ha dades**.
-2. **Evolució per curs:** un gràfic per indicador, amb l'objectiu en línia discontínua. La línia de l'interès es talla on canvia la manera de comptar, i una nota ho explica. **Veure les xifres en una taula** mostra les mateixes xifres escrites, i també l'interès del professorat.
-3. **Puntuacions baixes sense millora:** una línia que només surt si n'hi ha. **Revisa** les obre.
-4. **La resta, plegada:** les enquestes, la difusió, el desglossament i l'explicació del càlcul. Fes clic en un títol per obrir-lo.
+1. **Els dos indicadors**, cadascun a la seva targeta: la xifra, l'objectiu, si es compleix (**Compleix** o **No compleix**), d'on surt la xifra i el gràfic de l'evolució per curs, amb l'objectiu en línia discontínua. La línia de l'interès es talla on canvia la manera de comptar, i una nota ho explica. Si el curs encara no té dades, hi diu **Encara no hi ha dades**.
+2. **Puntuacions baixes sense millora:** una línia que només surt si n'hi ha. **Revisa** les obre.
+3. **La resta, plegada:** les enquestes, la difusió, l'**Evolució per curs** (les mateixes xifres en una taula, i també l'interès del professorat), el desglossament i **Com es calcula?**. Fes clic en un títol per obrir-lo.
 
 ### Desglossament i filtres
 
@@ -63,8 +62,8 @@ L'interès d'un projecte és el de les convocatòries de les seves mobilitats, c
 
 El bloc **Enquestes de satisfacció** llista les del curs, amb les puntuacions de 6 o menys en vermell. **Obre** mostra l'enquesta, i **Veure totes les enquestes** obre la llista sencera, amb els seus filtres. Tot l'equip Erasmus+ (la coordinació i el tècnic de mobilitat) veu la puntuació, els comentaris i qui ha respost; ningú més.
 
-Quan hi ha puntuacions de 6 o menys sense acció de millora, la pantalla ho diu sota l'evolució. Prem **Revisa**, obre'n una
-i tria **Accions › Crear una acció de millora**: EMS la crea a l'aplicació **Qualitat**, sense el nom
+Quan hi ha puntuacions de 6 o menys sense acció de millora, la pantalla ho diu sota les dues targetes. Prem **Revisa**, obre'n una
+i fes clic a **Crear una acció de millora**: EMS la crea a l'aplicació **Qualitat**, sense el nom
 del participant, i la segueixes allà com qualsevol altra acció. És l'evidència que demana
 l'auditoria ISO. Un membre de l'equip que no és docent no pot obrir les accions de Qualitat: l'EMS
 li diu que s'ha creat, i la gestiona la comissió de qualitat. A l'enquesta, en veu el nom i l'estat sense enllaç.
@@ -104,11 +103,11 @@ Per afegir una acció sense enllaç (una sessió, un acte), obre **Veure totes l
 
 ## Indicadors de cursos anteriors
 
-**Erasmus+ › Configuració › Indicadors de cursos anteriors** guarda els indicadors dels cursos d'abans que EMS els
-guardés, introduïts per la coordinació amb la seva font. Surten a l'evolució per curs marcats com a
+A **Erasmus+ › Configuració**, la línia **Indicadors de cursos anteriors** guarda els indicadors dels cursos d'abans que EMS els
+guardés, introduïts per la coordinació amb la seva font. **Obre** mostra un curs, **Curs nou** (només la coordinació) n'afegeix un i **Veure la llista completa** obre la llista. Surten a l'evolució per curs marcats com a
 *càrrega manual*. Els cursos 2022-2023 a 2025-2026 ja hi són.
 
-Les capçaleres són curtes (*Sol·l.*, *Dest.*); el nom sencer surt en passar-hi el ratolí. Les columnes de professorat (*Prof. sol·l.*, *Prof. dest.*) estan amagades d'entrada: mostra-les des del menú de columnes, a la dreta de les capçaleres. Queden buides quan no hi ha dada: una cel·la buida i un 0 volen dir el mateix, i el panell deixa aquests cursos en blanc.
+A la llista, les capçaleres són curtes (*Sol·l.*, *Dest.*); el nom sencer surt en passar-hi el ratolí. Les columnes de professorat (*Prof. sol·l.*, *Prof. dest.*) estan amagades d'entrada: mostra-les des del menú de columnes, a la dreta de les capçaleres. Queden buides quan no hi ha dada: una cel·la buida i un 0 volen dir el mateix, i el panell deixa aquests cursos en blanc.
 
 Fes clic en una línia per veure-la sencera, amb la font: la llista amaga la font perquè es llegeixi bé.
 

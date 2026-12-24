@@ -9,16 +9,17 @@ from pytz import UTC
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import formatLang
+from odoo.tools import format_date, formatLang
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.sql import column_exists
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 
-from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TEAM
+from .application import NOT_APPLIED, RANKED_STATES, SUBMITTED_STATES, TAB_ORDER, TEAM
 from .default_data import translate_default_lines, translate_default_value
 from .offer import HOLDING_STATES
 from .records import LEGACY_FOLDER_SQL, PARTICIPANT_CATEGORIES
+from .steps import PATH_READERS
 from .workflow import check_workflow_create, check_workflow_write
 
 # The centre's two Erasmus+ projects: CFGM goes on KA121-VET, CFGS on KA131-HED.
@@ -52,6 +53,10 @@ HED_LEVELS = ['ems.level_cfgs', 'ems.level_efps']
 STAFF_LEVELS = ['ems.level_cfgb', 'ems.level_cfgm', 'ems.level_cfgs', 'ems.level_efps', 'ems.level_pfi']
 # The reminder before a call closes is emailed from this hour on, in the centre's time.
 REMINDER_HOUR = 9
+
+# Issue #1066: what Drive's "General access" lists the centre's accounts as; the default video
+# instructions name it too. The company's own name ("INS ...") is not what Drive shows.
+DRIVE_ORGANISATION = 'Institut Puig Castellar'
 
 
 class EmsErasmusCall(models.Model):
@@ -163,9 +168,10 @@ class EmsErasmusCall(models.Model):
                                      inverse_name='call_id')
     offer_ids = fields.One2many(string="Place offers", comodel_name='ems.erasmus.offer', inverse_name='call_id')
     claim_ids = fields.One2many(string="Claims", comodel_name='ems.erasmus.claim', inverse_name='call_id')
-    panel_ids = fields.One2many(string="Panel", comodel_name='ems.erasmus.call.panel', inverse_name='call_id',
-                                copy=True, help="Staff call: who rates the mobility plans (all of them rate "
-                                                "every plan).")
+    panel_ids = fields.One2many(string="Evaluation committee", comodel_name='ems.erasmus.call.panel',
+                                inverse_name='call_id', copy=True,
+                                help="Who interviews the students, or rates the staff's mobility plans (all of them "
+                                     "rate every plan). A new call starts with the latest call's.")
     free_places = fields.Integer(string="Free places", compute='_compute_offers',
                                  help="Staff call: places not accepted nor offered to someone still to answer.")
     next_reserve_id = fields.Many2one(string="Next reserve", comodel_name='ems.erasmus.application',
@@ -188,6 +194,19 @@ class EmsErasmusCall(models.Model):
                                                 compute='_compute_has_final_resolution')
     has_admission_list = fields.Boolean(string="Admission list published", compute='_compute_has_final_resolution')
     application_count = fields.Integer(string="Number of applications", compute='_compute_application_count')
+    # Issue #1065: what a call's card says on "Calls". Not stored: it depends on the current course and
+    # on the reader's language.
+    card_past = fields.Boolean(string="Of an earlier course", compute='_compute_card')
+    card_name = fields.Char(string="Short name", compute='_compute_card')
+    card_type = fields.Char(string="Kind of call", compute='_compute_card')
+    card_state = fields.Char(string="Where the call is", compute='_compute_card')
+    applications_text = fields.Char(string="Applications for the places", compute='_compute_card')
+    card_context = fields.Char(string="Kind of call and course", compute='_compute_card')
+    applications_summary = fields.Char(string="Applications received", compute='_compute_card',
+                                       groups=PATH_READERS)
+    config_summary = fields.Char(string="Dates of the call", compute='_compute_config_summary')
+    card_path_html = fields.Html(string="Path on the card", compute='_compute_card_path', sanitize=False,
+                                 groups=PATH_READERS)
     mobility_count = fields.Integer(string="Number of mobilities", compute='_compute_step_counts')
     claim_count = fields.Integer(string="Number of claims", compute='_compute_step_counts')
     resolution_count = fields.Integer(string="Number of resolutions", compute='_compute_step_counts')
@@ -231,6 +250,110 @@ class EmsErasmusCall(models.Model):
             [('call_id', 'in', self.ids)], ['call_id'], ['__count']))
         for call in self:
             call.application_count = counts.get(call, 0)
+
+    @api.depends('audience', 'course_id', 'name', 'phase', 'card_group', 'application_count', 'modality_ids.places',
+                 'project_place_ids.places')
+    @api.depends_context('company', 'lang', 'uid')
+    def _compute_card(self):
+        current = self.env.company.current_course_id
+        # Two calls of one audience in a course: the call's own name tells them apart.
+        same = {(course, audience): count for course, audience, count in self._read_group(
+            [('course_id', 'in', self.course_id.ids)], ['course_id', 'audience'], ['__count'])}
+        # One read of the places for every card (_ems_places).
+        self.sudo().mapped('project_place_ids.places')
+        self.mapped('modality_ids.places')
+        phases = dict(self._fields['phase']._description_selection(self.env))
+        for call in self:
+            course = call.course_id
+            past = bool(course and current and course.start < current.start)
+            audience = call._ems_audience_name()
+            call.card_past = past
+            call.card_name = f"{audience} {course.name}" if past else audience
+            call.card_type = call.name if not course or same.get((course, call.audience), 0) > 1 \
+                else call._ems_type_name()
+            call.card_state = _("Call finished") if call.card_group == 'finished' else phases.get(call.phase)
+            places = call._ems_places()
+            call.applications_text = False if past else call._ems_applications_text(call.application_count, places)
+            call.card_context = call.name if same.get((course, call.audience), 0) > 1 else call._ems_call_context()
+            call.applications_summary = call._ems_received_text(call.application_count, places)
+
+    @api.model
+    def _ems_received_text(self, count, places):
+        """The form's "Applications" line: "34 received for 16 places"."""
+        if not places:
+            return _("%s received", count)
+        if places == 1:
+            return _("%s received for 1 place", count)
+        return _("%(count)s received for %(places)s places", count=count, places=places)
+
+    @api.depends('state', 'date_open', 'date_close')
+    @api.depends_context('lang')
+    def _compute_config_summary(self):
+        """The form's "Configuration" line: where the call's dates are, in words."""
+        now = self._ems_now()
+        for call in self:
+            if call.state == 'draft':
+                call.config_summary = _("Draft, not published yet")
+            elif call.state == 'closed':
+                call.config_summary = _("Closed on %(date)s", date=call._ems_day(call.date_close))
+            elif call.date_open and call.date_open > now:
+                call.config_summary = _("Opens on %s", call._ems_day(call.date_open))
+            else:
+                call.config_summary = _("Open until %s", call._ems_day(call.date_close))
+
+    def _ems_day(self, value):
+        """The centre's day, as the reader writes dates. In figures: a month's name would need Catalan's
+        "l'1" and "l'11" in every sentence."""
+        return value and format_date(self.env, self._ems_local_date(value))
+
+    @api.depends('card_past', 'phase')
+    @api.depends_context('uid', 'lang')
+    def _compute_card_path(self):
+        """The bar of a card, as "Inici" draws it: the blocks, the current one by whose turn it is, its
+        name and its number. A line of an earlier course has none."""
+        self.card_path_html = False
+        for call, (steps, current) in self.filtered(lambda call: not call.card_past)._ems_current_steps().items():
+            bar = call._ems_path_bar(steps, current)
+            segments = Markup('').join(Markup(
+                "<li class='o_ems_ep_block_{state}' data-block='{key}' title='{label}: {words}'>"
+                "<span class='visually-hidden'>{label}: {words}</span></li>").format(**block) for block in bar['blocks'])
+            call.card_path_html = Markup(
+                "<ol class='o_ems_ep_segments'>{segments}</ol><div class='o_ems_ep_call_phase'>"
+                "<span class='o_ems_ep_call_phase_name'>{phase}</span><span>{position}</span></div>").format(
+                    segments=segments, phase=bar['phase'], position=bar['position'])
+
+    def _ems_audience_name(self):
+        """A card's name."""
+        return _("Staff") if self.audience == 'staff' else _("Students")
+
+    def _ems_type_name(self):
+        return _("Mobilities") if self.audience == 'staff' else _("Internships")
+
+    def _ems_call_context(self):
+        """The second line of a call's card on "Inici": the kind of call and its course."""
+        course = self.course_id.name
+        if not course:
+            return self.name
+        return _("Mobilities %s", course) if self.audience == 'staff' else _("Internships %s", course)
+
+    @api.model
+    def _ems_applications_text(self, count, places):
+        """What follows a card's big number: "applications for 16 places"."""
+        if not places:
+            return _("application") if count == 1 else _("applications")
+        if places == 1:
+            return _("application for 1 place") if count == 1 else _("applications for 1 place")
+        return _("application for %s places", places) if count == 1 else _("applications for %s places", places)
+
+    @api.model
+    def web_read_group(self, domain, fields, groupby, limit=None, offset=0, orderby=False, lazy=True):
+        """The cards' headings say "Course 2026-2027"."""
+        result = super().web_read_group(domain, fields, groupby, limit=limit, offset=offset, orderby=orderby, lazy=lazy)
+        if groupby and groupby[0] == 'course_id':
+            for group in result['groups']:
+                if group['course_id']:
+                    group['course_id'] = (group['course_id'][0], _("Course %s", group['course_id'][1]))
+        return result
 
     def _compute_step_counts(self):
         """Issue #784 (2.7): a number on every button of the call's form. Only counts, so read as
@@ -381,7 +504,8 @@ class EmsErasmusCall(models.Model):
         if not self._origin.id:
             # Each list is given as new records, not as commands: both document lists are lines of
             # the same model, and replacing one with commands brought back lines of the other.
-            for name, value in self._ems_audience_defaults(self.audience).items():
+            for name, value in {**self._ems_audience_defaults(self.audience),
+                                'panel_ids': self._ems_proposed_committee(self.audience)}.items():
                 field = self._fields[name]
                 if field.type == 'one2many':
                     Lines = self.env[field.comodel_name]
@@ -529,6 +653,8 @@ class EmsErasmusCall(models.Model):
             for name, value in self._ems_audience_defaults(audience).items():
                 if not vals.get(name):
                     vals[name] = value
+            if 'panel_ids' not in vals:
+                vals['panel_ids'] = self._ems_proposed_committee(audience)
         calls = super().create(vals_list)
         calls._ems_translate_defaults()
         return calls
@@ -553,6 +679,8 @@ class EmsErasmusCall(models.Model):
         for name, value in self._ems_audience_defaults(values.get('audience', 'student')).items():
             if name in fields_list:
                 values.setdefault(name, value)
+        if 'panel_ids' in fields_list and 'panel_ids' not in values:
+            values['panel_ids'] = self._ems_proposed_committee(values.get('audience', 'student'))
         return values
 
     @api.model
@@ -596,10 +724,11 @@ class EmsErasmusCall(models.Model):
 
     @api.model
     def _ems_staff_documents(self):
-        """The documents art. 8 of the staff call asks for: only the language certificates. The
-        mobility plan is written in the form (issue #697); the CV is no longer asked for and the
-        identity document only of whoever goes (a mobility document, the 2026-11-03 review)."""
-        return [(0, 0, {'sequence': 1, 'name': _("Language certificates"), 'requirement': 'optional',
+        """The documents art. 8 of the staff call asks for: only the language certificates,
+        required of whoever declares a level (adriamt, 2026-12-23). The mobility plan is written
+        in the form (issue #697); the CV is no longer asked for and the identity document only of
+        whoever goes (a mobility document, the 2026-11-03 review)."""
+        return [(0, 0, {'sequence': 1, 'name': _("Language certificates"), 'requirement': 'language_declared',
                          'single_file': False, 'description': _("Official, B2 or higher.")})]
 
     @api.model
@@ -830,6 +959,9 @@ class EmsErasmusCall(models.Model):
         for call, vals in zip(self, vals_list):
             if 'name' not in default:
                 vals['name'] = _("%s (copy)", call.name)
+            if 'panel_ids' not in default:
+                vals['panel_ids'] = [command for command in vals.get('panel_ids', ())
+                                     if self._ems_is_at_centre(self.env['res.users'].browse(command[2]['user_id']))]
             if {'date_open', 'date_close'} & set(default):
                 continue
             delta = REUSE_SHIFT
@@ -973,11 +1105,13 @@ class EmsErasmusCall(models.Model):
         self.ensure_one()
         action = self.env['ir.actions.act_window']._for_xml_id('ems.action_erasmus_ranking')
         action['domain'] = [('call_id', '=', self.id), ('state', 'in', RANKED_STATES)]
-        # The menu's list only has what every call has: from here, each kind of call its own criteria.
-        staff = self.audience == 'staff'
-        action['context'] = {'default_call_id': self.id, 'group_by': [] if staff else ['modality_id']}
-        list_view = 'ems.view_erasmus_staff_ranking_list' if staff else 'ems.view_erasmus_ranking_list'
-        action['views'] = [(self.env.ref(list_view).id, 'list'), (False, 'form')]
+        # The menu's list only has what every call has: from here, the call's ranked lines (issue
+        # #1065) and, in the view switcher, each kind of call its own criteria.
+        list_view = 'ems.view_erasmus_staff_ranking_list' if self.audience == 'staff' else 'ems.view_erasmus_ranking_list'
+        action['context'] = {'default_call_id': self.id}
+        action['views'] = [(self.env.ref('ems.view_erasmus_ranking_kanban').id, 'kanban'),
+                           (self.env.ref(list_view).id, 'list'), (False, 'form')]
+        action['view_mode'] = 'kanban,list,form'
         return action
 
     def action_announce(self):
@@ -1224,10 +1358,17 @@ class EmsErasmusCall(models.Model):
 
     def action_view_applications(self):
         action = self._ems_call_action('ems.action_erasmus_application')
-        # Issue #978: on the submitted ones; the drafts and the ones never submitted, removing the filter.
+        # Issue #1065: the calm view first, on the tab with something to do (drafts only in "All"); the
+        # full list, with its columns and batch actions, one click away in the view switcher.
+        board = self.env['ems.erasmus.application'].ems_review_board(self.id)
         action['context'] = {'default_call_id': self.id, 'ems_staff_call': self.audience == 'staff',
-                             'search_default_submitted_only': 1,
-                             'group_by': ['modality_id'] if self.audience == 'student' else []}
+                             **{f'search_default_tab_{group}': 1 for group in TAB_ORDER if board[group]
+                                and not any(board[other] for other in TAB_ORDER[:TAB_ORDER.index(group)])}}
+        full = 'ems.view_erasmus_application_call_list' if self.audience == 'student' \
+            else 'ems.view_erasmus_application_list'
+        action['views'] = [(self.env.ref('ems.view_erasmus_application_kanban').id, 'kanban'),
+                           (self.env.ref(full).id, 'list'), (False, 'form')]
+        action['view_mode'] = 'kanban,list,form'
         return action
 
     def action_view_interviews(self):
@@ -1306,6 +1447,9 @@ class EmsErasmusCall(models.Model):
             data[application.call_id.id]['to_correct'] += 1
         for call, count in self._ems_identity_missing_by_call().items():
             data[call.id]['missing_id'] = count
+        readable = self.sudo().committee_minute_id.sudo(False)._filtered_access('read')
+        for call in self.sudo():
+            data[call._origin.id]['minute_readable'] = call.committee_minute_id.id in readable.ids
         return data
 
     def _ems_step_activities(self, key):
@@ -1332,7 +1476,7 @@ class EmsErasmusCall(models.Model):
     def _ems_step_data_empty(self):
         return {'states': Counter(), 'ranked': Counter(), 'published': set(), 'claims': Counter(),
                 'offers_pending': 0, 'to_correct': 0, 'missing_id': 0, 'rated': set(), 'ratings': Counter(),
-                'interviewing': set(), 'to_score': False}
+                'interviewing': set(), 'to_score': False, 'minute_readable': False}
 
     def _ems_call_steps(self, data):
         """The steps of this call, in the order of its process: a students' call's or a staff
@@ -1348,7 +1492,7 @@ class EmsErasmusCall(models.Model):
         steps = []
 
         def add(key, block, label, done, text, skip=False, count=None, total=None, count_text=None,
-                deadline=False, by=False, action=False, optional=False):
+                deadline=False, by=False, action=False, optional=False, reminder=False, link=False):
             if count_text is None and count is not None:
                 count_text = self.env._("%(count)s of %(total)s", count=count, total=total) if total is not None \
                     else str(count)
@@ -1356,7 +1500,7 @@ class EmsErasmusCall(models.Model):
                           'state': 'skip' if skip else 'done' if done else 'pending',
                           'count': count, 'total': total, 'count_text': count_text,
                           'deadline': deadline or False, 'by': by or False, 'action': action or False,
-                          'optional': optional})
+                          'optional': optional, 'parallel': reminder, 'reminder': reminder, 'link': link})
 
         def scored(value):
             """A scoring step is done once every admitted application has it, or the provisional
@@ -1366,6 +1510,8 @@ class EmsErasmusCall(models.Model):
         add('publish', 'prepare', _("Publish the call"), self.state != 'draft',
             _("Check the call's settings, documents and dates, then publish it: it shows on the portal from its "
               "opening date."), deadline=self.date_open, action='action_publish')
+        # Issue #1045: the minute that names the committee comes after the call (committee.py).
+        add(**self._ems_committee_step(data['minute_readable']))
         # Optional: never the current step, it is sent from Actions while the call is open.
         add('announce', 'open', _("Notify the people who can apply"), bool(self.announce_date),
             _("Send the notice of the open call to whoever can apply, from Actions. It is not needed to go on: skip "
@@ -1415,8 +1561,8 @@ class EmsErasmusCall(models.Model):
             sent = closed and ranked and rated == ranked
             add('panel', 'scoring', _("Send the plans to the panel"), has_provisional or sent,
                 _("Send the mobility plans of the admitted applications to the panel: each member gets a task to rate "
-                  "them.") if self.panel_ids else _("Add the panel members in the Panel tab, then send them the "
-                                                     "mobility plans."),
+                  "them.") if self.panel_ids else _("Add its members in Configuration, Evaluation committee, then "
+                                                     "send them the mobility plans."),
                 count=rated, total=ranked, action=self.panel_ids and 'action_send_to_panel')
             add('ratings', 'scoring', _("Panel ratings"),
                 has_provisional or (sent and ratings['done'] == ratings['total']),
@@ -1596,19 +1742,21 @@ class EmsErasmusCall(models.Model):
             return self.env['ems.erasmus.call.modality']
         return self.modality_ids.filtered(lambda modality: level in modality.level_ids)[:1]
 
-    def _ems_course_strike_count(self, partner):
-        """How many conduct warnings (ems.strike) `partner` has during the call's course."""
+    def _ems_course_strike_counts(self, partners):
+        """{partner: how many conduct warnings (ems.strike) they have during the call's course}."""
         self.ensure_one()
-        return self._ems_partner_course_strike_count(partner, self.course_id)
+        return self._ems_partner_course_strike_counts(partners, self.course_id)
 
     @api.model
-    def _ems_partner_course_strike_count(self, partner, course):
-        """How many conduct warnings `partner` has during `course` (empty: the current one). Issue
-        #701: group mobilities apply the same rule."""
+    def _ems_partner_course_strike_counts(self, partners, course):
+        """{partner: how many conduct warnings they have during `course` (empty: the current one)}, in
+        one query; who has none is not in it. Issue #701: group mobilities apply the same rule."""
         start = self._ems_course_start(course)
-        if not start or partner.contact_type != 'student':
-            return 0
-        return self.env['ems.strike'].sudo().search_count([('student_id', '=', partner.id), ('date', '>=', start)])
+        students = partners.filtered(lambda partner: partner.contact_type == 'student')
+        if not start or not students:
+            return {}
+        return dict(self.env['ems.strike'].sudo()._read_group(
+            [('student_id', 'in', students.ids), ('date', '>=', start)], ['student_id'], ['__count']))
 
     @api.model
     def _ems_course_start(self, course):

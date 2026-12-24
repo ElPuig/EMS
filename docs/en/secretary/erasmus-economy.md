@@ -28,13 +28,13 @@ When an invoice for someone's flight, accommodation or course reaches you, regis
 
 While it is not paid you can change it. Once paid, only the Erasmus coordination can correct it, and the reason stays in its history. If they correct it upwards, the difference appears as a new expense for you to pay. If they correct it downwards, the payment stays as you registered it: the coordination records whether the money comes back or is accepted as a cost. The transfer of an expense already reconciled cannot be undone.
 
-You can also do it from the project: **Add an expense**, on the *Support left* card, opens a short dialog with the project, the concept, the amount, the date and the invoice.
+You can also do it from **Erasmus+ > Projects** (on top, **Add an expense**) or from a project, on the *Support left* card: a short dialog opens with the project, the concept, the amount, the date and the invoice.
 
 **An organisational support expense can be charged to a closed project** while it has support left. When you choose the project, EMS says how much it has left; if you go over it, EMS warns you but lets you save. It is paid like any other, without reopening anything.
 
 ## Paying it
 
-Pay it like a grant or an invoice: select one or more expenses in the list and click **Register transfer** (or open one and use **Actions > Register transfer**). Enter the transfer date and the bank's **reference**, which is required, and attach the receipt. The reference stays on the payment and in the project's Excel. If you registered it by mistake, **Actions > Undo the transfer** and write the reason. If you select grant payments or invoices that are already paid, the dialog leaves them out: what it lists and its **Total** are exactly what you register. With project expenses, select only the ones still to pay: EMS does not open the dialog otherwise.
+Pay it like a grant or an invoice: select one or more expenses in the list and click **Register transfer** (or open one and use the **Register transfer** button at the top). Enter the transfer date and the bank's **reference**, which is required, and attach the receipt. The reference stays on the payment and in the project's Excel. If you registered it by mistake, click **Undo the transfer** (on a grant or an invoice, **Undo: not paid yet**) and write the reason. If you select grant payments or invoices that are already paid, the dialog leaves them out: what it lists and its **Total** are exactly what you register. With project expenses, select only the ones still to pay: EMS does not open the dialog otherwise.
 
 ![Registering a transfer with its reference](../../assets/erasmus/transferencia-referencia.png)
 
@@ -55,7 +55,7 @@ Each participant of an Erasmus+ group mobility (students and accompanying teache
 2. Select the group's payments and click **Register transfer**, or open one of them and use **Actions > Register the transfer of the whole group**.
 3. Enter the transfer date and the bank's reference, and attach the receipt. The task is done once nothing of the group is left to pay; if you pay only some, it stays with the number and amount still pending.
 
-Each payment shows the **IBAN** and the **holder** the participant gave (a student without one uses the account of their enrolment). If a transfer was registered by mistake, **Undo the transfer** works as for any other payment and the group's task comes back.
+Each payment shows the **IBAN** and the **holder** the participant gave (a student without one uses the account of their enrolment). If a transfer was registered by mistake, **Undo: not paid yet** works as for any other grant payment and the group's task comes back.
 
 ## Recording a refund of a group mobility
 
@@ -71,7 +71,7 @@ If a participant withdraws after being paid, or the group is cancelled, they hav
 
 ## Checking a project's budget
 
-**Erasmus+ > Projects** shows one card per project, with what comes next, the support left and what there is in the account. The **list** view shows, per project and in total, the organisational support generated, spent and left, and what there should be **in the account**, to compare it with the bank. Open a project to see which step it is on, what is left for grants, what support is left and what there is in the account; the other figures are in **Budget**, folded. When the step is **The Secretary pays**, it lists what you have to transfer. The rest is in the **Record**, folded below, with the **Economy** tab. Use **Actions > Download the economy (Excel)** to download its economic report (summary, grants and payments, expenses, organisational support and SEPIE's transfers). The warnings and the Excel show each participant's name and grant, because you pay them. Every download is logged. A closed project is read-only, except for its organisational support expenses.
+**Erasmus+ > Projects** shows on top the organisational support to spend, one card per project under way (available for grants, support left, in the account and what comes next) and one line per closed project. The **list** view shows, per project and in total, the organisational support generated, spent and left, and what there should be **in the account**, to compare it with the bank. Open a project to see which step it is on, what is left for grants, what support is left and what there is in the account; the other figures are in **Budget**, folded. When the step is **The Secretary pays**, it lists what you have to transfer. The rest is in the **Record**, folded below, with the **Economy** tab. Use **Actions > Download the economy (Excel)** to download its economic report (summary, grants and payments, expenses, organisational support and SEPIE's transfers). The warnings and the Excel show each participant's name and grant, because you pay them. Every download is logged. A closed project is read-only, except for its organisational support expenses.
 
 ---
 

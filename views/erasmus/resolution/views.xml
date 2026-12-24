@@ -33,86 +33,151 @@
             </field>
         </record>
 
+        <!-- Issue #1065: the lines of one result, folded in the form. By name (list_view_ref), as three folds
+             share it; `parent` is the resolution. -->
+        <record id="view_erasmus_resolution_line_list" model="ir.ui.view">
+            <field name="name">ems.erasmus.resolution.line.list</field>
+            <field name="model">ems.erasmus.resolution.line</field>
+            <field name="arch" type="xml">
+                <list>
+                    <!-- Issue #1000: an admission list has no rank nor score. -->
+                    <field name="rank" column_invisible="parent.kind == 'admission'"/>
+                    <field name="partner_id"/>
+                    <!-- Issue #810: a staff call has no modalities since #772. -->
+                    <field name="modality_id" column_invisible="parent.call_audience == 'staff' or parent.group_mobility_id"/>
+                    <field name="public_id"/>
+                    <field name="score_a" optional="hide" column_invisible="parent.kind == 'admission'"/>
+                    <field name="score_b" optional="hide" column_invisible="parent.kind == 'admission'"/>
+                    <field name="score_c" optional="hide" column_invisible="parent.kind == 'admission'"/>
+                    <field name="score_d" optional="hide" column_invisible="parent.kind == 'admission'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                    <field name="score_e" optional="hide" column_invisible="parent.kind == 'admission'"/>
+                    <field name="score_f" optional="hide" column_invisible="parent.kind == 'admission'"/>
+                    <field name="score_total" string="Score" column_invisible="parent.kind == 'admission'"/>
+                </list>
+            </field>
+        </record>
+
         <record id="view_erasmus_resolution_form" model="ir.ui.view">
             <field name="name">ems.erasmus.resolution.form</field>
             <field name="model">ems.erasmus.resolution</field>
             <field name="arch" type="xml">
-                <form string="Resolution">
+                <!-- Issue #1065: the list's name, the call's lists as steps, what comes now with its one button,
+                     and the rest folded. -->
+                <form string="Resolution" class="o_ems_erasmus_path o_ems_resolution_form">
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_prepare" type="object" string="Update the list"
-                                    invisible="state != 'draft'" groups="ems.group_erasmus,ems.group_academic_admin"
+                                    invisible="state != 'draft' or not line_ids" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="Freezes the list as the applications are now. Can be repeated until it is published."/>
-                            <button name="action_publish" type="object" string="Publish" class="btn-primary"
-                                    invisible="state != 'draft' or not line_ids" groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
-                                    confirm="The list will be published on the portal and every applicant will receive their result by email. A published resolution cannot be changed. Continue?"/>
                             <!-- Issue #786 (4.5): the list as published (the same PDF the applicants download). -->
                             <button name="action_print" type="object" string="Print the published list"
                                     invisible="not line_ids" groups="ems.group_erasmus,ems.group_academic_admin"
                                     help="The PDF of the list, as the applicants see it on the portal: identified by four digits of their identity document."/>
                         </div>
-                        <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
+                        <!-- The state is said by the steps and the blue block, no status bar. -->
+                        <field name="state" invisible="1"/>
+                        <field name="call_audience" invisible="1"/>
+                        <field name="line_ids" invisible="1"/>
+                        <field name="now_action" invisible="1"/>
+                        <div class="o_ems_call_head">
+                            <span class="o_ems_ep_call_icon" invisible="call_audience == 'staff'" aria-hidden="true"/>
+                            <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" invisible="call_audience != 'staff'" aria-hidden="true"/>
+                            <div class="o_ems_ep_call_who">
+                                <h1><field name="title" nolabel="1"/></h1>
+                                <field name="header_line" class="o_ems_ep_call_context" nolabel="1"/>
+                            </div>
+                        </div>
+                        <field name="rail_html" nolabel="1" class="o_ems_path_rail d-block" invisible="not id"/>
+                        <div class="o_ems_path_now o_ems_call_next_step" role="status" invisible="not id">
+                            <div class="o_ems_call_now_words">
+                                <field name="now_title" class="o_ems_path_now_title" nolabel="1"/>
+                                <field name="now_text" class="o_ems_path_now_text" nolabel="1"/>
+                            </div>
+                            <div class="o_ems_path_now_buttons" invisible="not now_action">
+                                <button name="action_prepare" type="object" string="Prepare the list" class="o_ems_path_primary"
+                                        invisible="now_action != 'prepare'" groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                <button name="action_publish" type="object" string="Publish" class="o_ems_path_primary"
+                                        invisible="now_action != 'publish'" groups="ems.group_erasmus_coordinator,ems.group_academic_admin"
+                                        confirm="The list will be published on the portal and every applicant will receive their result by email. A published resolution cannot be changed. Continue?"/>
+                            </div>
+                        </div>
                         <div class="alert alert-warning" role="alert" invisible="not places_warning">
                             <p><strong>More people would have a place than places.</strong>
                                 A place already accepted is never withdrawn, so this rectification cannot be published
                                 as it is. Decide with the Erasmus team what to do (e.g. add a place).</p>
                             <field name="places_warning"/>
                         </div>
-                        <div class="oe_title">
-                            <h1><field name="name"/></h1>
-                        </div>
-                        <group>
+                        <details class="o_ems_path_fold o_ems_fold_selected" invisible="not line_ids">
+                            <summary><div class="o_ems_fold_title" invisible="kind != 'admission'">Admitted</div>
+                                <div class="o_ems_fold_title" invisible="kind == 'admission'">Selected</div>
+                                <div class="o_ems_fold_summary"><field name="selected_summary" nolabel="1"/></div></summary>
+                            <field name="selected_line_ids" mode="list" readonly="1" class="o_ems_resolution_lines"
+                                   context="{'list_view_ref': 'ems.view_erasmus_resolution_line_list'}"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_reserve" invisible="not line_ids or kind == 'admission'">
+                            <summary><div class="o_ems_fold_title">Reserves</div>
+                                <div class="o_ems_fold_summary"><field name="reserve_summary" nolabel="1"/></div></summary>
+                            <field name="reserve_line_ids" mode="list" readonly="1" class="o_ems_resolution_lines"
+                                   context="{'list_view_ref': 'ems.view_erasmus_resolution_line_list'}"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_not_selected" invisible="not not_selected_line_ids">
+                            <summary><div class="o_ems_fold_title">Not selected</div>
+                                <div class="o_ems_fold_summary"><field name="not_selected_summary" nolabel="1"/></div></summary>
+                            <field name="not_selected_line_ids" mode="list" readonly="1" class="o_ems_resolution_lines"
+                                   context="{'list_view_ref': 'ems.view_erasmus_resolution_line_list'}"/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_excluded" invisible="not line_ids">
+                            <summary><div class="o_ems_fold_title">Excluded</div>
+                                <div class="o_ems_fold_summary"><field name="excluded_summary" nolabel="1"/></div></summary>
+                            <field name="excluded_line_ids" mode="list" readonly="1" class="o_ems_resolution_lines">
+                                <list>
+                                    <field name="partner_id"/>
+                                    <field name="modality_id" column_invisible="parent.call_audience == 'staff' or parent.group_mobility_id"/>
+                                    <field name="public_id"/>
+                                    <!-- Issue #792 (4.4): why, for the team only; the published list and its PDF never
+                                         show it (the call's rules: the list has no names, each applicant gets their own
+                                         reason by email and on the portal). -->
+                                    <field name="exclusion_reason" optional="show"
+                                           groups="ems.group_erasmus,ems.group_academic_admin"/>
+                                </list>
+                            </field>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_notes">
+                            <summary><div class="o_ems_fold_title">Notes for applicants</div>
+                                <div class="o_ems_fold_summary"><field name="notes_summary" nolabel="1"/></div></summary>
+                            <!-- A rectification has to say what it corrects. -->
+                            <span class="o_ems_fold_open" invisible="kind != 'rectification' or state != 'draft'"/>
+                            <field name="notes" readonly="state != 'draft'" placeholder="Notes for applicants, published with the list."/>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_record">
+                            <summary><div class="o_ems_fold_title">List details</div>
+                                <div class="o_ems_fold_summary"><field name="record_summary" nolabel="1"/></div></summary>
+                            <!-- What a new list needs: which call and which kind. -->
+                            <span class="o_ems_fold_open" invisible="id"/>
                             <group>
-                                <field name="call_id" readonly="state != 'draft' or line_ids"
-                                       required="not group_mobility_id" invisible="group_mobility_id"
-                                       options="{'no_create': True}"/>
-                                <field name="group_mobility_id" readonly="1" invisible="not group_mobility_id"/>
-                                <field name="kind" readonly="state != 'draft' or line_ids"/>
-                                <field name="prepare_date" options="{'show_time': False}"/>
+                                <group>
+                                    <field name="call_id" readonly="state != 'draft' or line_ids"
+                                           required="not group_mobility_id" invisible="group_mobility_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="group_mobility_id" readonly="1" invisible="not group_mobility_id"/>
+                                    <field name="kind" readonly="state != 'draft' or line_ids"/>
+                                    <field name="prepare_date" options="{'show_time': False}"/>
+                                </group>
+                                <group>
+                                    <field name="publish_date" options="{'show_time': False}" invisible="state != 'published'"/>
+                                    <field name="published_by_id" invisible="state != 'published'"/>
+                                </group>
                             </group>
-                            <group>
-                                <field name="publish_date" options="{'show_time': False}" invisible="state != 'published'"/>
-                                <field name="published_by_id" invisible="state != 'published'"/>
-                            </group>
-                        </group>
-                        <field name="call_audience" invisible="1"/>
-                        <field name="notes" readonly="state != 'draft'" placeholder="Notes for applicants, published with the list."/>
-                        <!-- The issue-#682 review: what each colour means, and no rank or score on an excluded line. -->
-                        <p class="small text-muted mb-1 o_ems_erasmus_resolution_legend">
-                            <span class="text-success fw-bold">Green</span>: admitted or selected.
-                            <span class="text-warning fw-bold">Orange</span>: reserve.
-                            <span class="text-danger fw-bold">Red</span>: excluded.
-                            Black: not selected.
-                        </p>
-                        <field name="line_ids">
-                            <list decoration-success="result in ('admitted', 'selected')"
-                                  decoration-warning="result == 'reserve'" decoration-danger="result == 'excluded'">
-                                <!-- Issue #810: a staff call has no modalities since #772. -->
-                                <field name="modality_id" column_invisible="parent.call_audience == 'staff'"/>
-                                <!-- Issue #1000: an admission list has no rank nor score. -->
-                                <field name="rank" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="public_id"/>
-                                <field name="partner_id"/>
-                                <field name="kind" column_invisible="True"/>
-                                <field name="score_a" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="score_b" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="score_c" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="score_d" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'" groups="ems.group_erasmus,ems.group_academic_admin"/>
-                                <field name="score_e" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="score_f" optional="hide" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="score_total" string="Score" invisible="result == 'excluded'" column_invisible="parent.kind == 'admission'"/>
-                                <field name="result" widget="badge"/>
-                                <!-- Issue #792 (4.4): why, for the team only; the published list and its PDF never
-                                     show it (the call's rules: the list has no names, each applicant gets their own
-                                     reason by email and on the portal). -->
-                                <field name="exclusion_reason" optional="show" invisible="result != 'excluded'"
-                                       groups="ems.group_erasmus,ems.group_academic_admin"/>
-                            </list>
-                        </field>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Resolution history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <p class="o_ems_resolution_public" invisible="not line_ids">The public list has no names, only four digits of the identity document.</p>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>

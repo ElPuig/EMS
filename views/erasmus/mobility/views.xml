@@ -70,13 +70,14 @@
                 <form string="Mobility" create="false" class="o_ems_erasmus_path">
                     <header>
                         <field name="can_validate" invisible="1"/>
+                        <field name="decision_due" invisible="1"/>
                         <div name="ems_actions" string="Actions">
                             <button name="action_validate_proposal" type="object" string="Validate the proposal"
                                     class="btn-primary"
-                                    invisible="not can_validate or state not in ('choosing', 'preparing') or proposal_state != 'pending'"
+                                    invisible="not can_validate or decision_due or state not in ('choosing', 'preparing') or proposal_state != 'pending'"
                                     help="You can write a comment on the decision first: the participant reads it."/>
                             <button name="action_reject_proposal" type="object" string="Reject the proposal"
-                                    invisible="not can_validate or state not in ('choosing', 'preparing') or proposal_state != 'pending'"
+                                    invisible="not can_validate or decision_due or state not in ('choosing', 'preparing') or proposal_state != 'pending'"
                                     help="Write the comment on the decision first: the participant reads it."/>
                             <!-- Issue #697: after changing a validated staff activity in the Proposal tab. -->
                             <button name="action_request_revalidation" type="object" string="Ask the Direction to validate it again"
@@ -136,12 +137,55 @@
                                     string="Application" invisible="not application_id"
                                     groups="ems.group_erasmus,ems.group_head_of_studies,ems.group_academic_admin"/>
                         </div>
-                        <div class="o_ems_path_banner">
+                        <!-- Issue #1065: for whoever validates a staff activity, only what is proposed, the comment
+                             and the two answers, instead of the path. -->
+                        <div class="o_ems_decision" invisible="not decision_due">
+                            <div class="o_ems_call_head">
+                                <span class="o_ems_ep_call_icon o_ems_ep_call_icon_staff" aria-hidden="true"/>
+                                <div class="o_ems_ep_call_who">
+                                    <h1><field name="partner_id" readonly="1" options="{'no_open': True}"/></h1>
+                                    <field name="decision_subtitle" class="o_ems_ep_call_context" nolabel="1"/>
+                                </div>
+                            </div>
+                            <div class="o_ems_path_now o_ems_call_next_step" role="status">
+                                <div class="o_ems_call_now_words">
+                                    <div class="o_ems_path_now_title">Do you validate this activity?</div>
+                                    <field name="decision_text" class="o_ems_path_now_text" nolabel="1"/>
+                                </div>
+                                <div class="o_ems_path_now_buttons">
+                                    <!-- It requests an absence and sends an email: it asks first. The question is fixed text
+                                         (Odoo's `confirm`), so one button for each case. -->
+                                    <button name="action_validate_proposal" type="object" string="Validate it" class="o_ems_path_primary"
+                                            invisible="state == 'preparing' or not leave_declaration"
+                                            confirm-title="Do you want to validate this activity?"
+                                            confirm="EMS requests their absence for these days and sends them an email."
+                                            confirm-label="Yes, validate it" cancel-label="Not yet"/>
+                                    <button name="action_validate_proposal" type="object" string="Validate it" class="o_ems_path_primary"
+                                            invisible="state != 'preparing' and leave_declaration"
+                                            confirm-title="Do you want to validate this activity?"
+                                            confirm="EMS sends them an email. If it changes an activity already validated, it replaces it: their absence takes the new dates if it is not decided yet; if it is, EMS says in this mobility that it has to be corrected."
+                                            confirm-label="Yes, validate it" cancel-label="Not yet"/>
+                                    <button name="action_reject_proposal" type="object" string="Send it back" class="o_ems_staff_secondary"/>
+                                </div>
+                            </div>
+                            <div class="o_ems_decision_card">
+                                <div><div class="o_ems_decision_label">Activity</div><field name="proposal_activity" readonly="1"/></div>
+                                <div><div class="o_ems_decision_label">Where</div><field name="proposal_where"/></div>
+                                <div><div class="o_ems_decision_label">When</div><field name="proposal_when"/></div>
+                                <div invisible="not proposal_contact"><div class="o_ems_decision_label">Contact</div><field name="proposal_contact" readonly="1"/></div>
+                                <div invisible="not proposal_notes"><div class="o_ems_decision_label">Notes</div><field name="proposal_notes" readonly="1"/></div>
+                                <div invisible="not proposal_attachment_ids"><div class="o_ems_decision_label">Files</div><field name="proposal_attachment_ids" widget="ems_attachments" readonly="1"/></div>
+                            </div>
+                            <h2>Comment</h2>
+                            <p>Optional if you validate it. If you send it back, say what to change: they will read it.</p>
+                            <field name="decision_note" class="o_ems_fold_notes" nolabel="1" placeholder="Write here..."/>
+                        </div>
+                        <div class="o_ems_path_banner" invisible="decision_due">
                             <field name="path_eyebrow" class="o_ems_path_eyebrow" nolabel="1"/>
                             <h1><field name="partner_id" readonly="1" options="{'no_open': True}"/></h1>
                             <field name="path_subtitle" class="o_ems_path_subtitle" nolabel="1"/>
                         </div>
-                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block"
+                        <field name="steps_rail_html" nolabel="1" class="o_ems_path_rail d-block" invisible="decision_due"
                                groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <field name="step_key" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
                         <field name="step_action" invisible="1" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
@@ -162,7 +206,7 @@
                             (Places per project) or choose another project.
                         </div>
                         <!-- Ara toca: the current step, who has it and its one button (the team's only). -->
-                        <div class="o_ems_path_card" invisible="not id or not step_key"
+                        <div class="o_ems_path_card" invisible="not id or not step_key or decision_due"
                              groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
                             <div class="o_ems_path_now">
                                 <div class="o_ems_path_now_eyebrow"><i class="fa fa-magic me-2"/>Your turn</div>
@@ -540,8 +584,14 @@
                                 </group>
                             </group>
                         </details>
+                        <!-- The chatter stays in the sheet (Odoo moves it out otherwise), so its fold is this
+                             line, which shows or hides what follows it. -->
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Mobility history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>
@@ -671,19 +721,12 @@
             <field name="name">ems.erasmus.mobility.kanban</field>
             <field name="model">ems.erasmus.mobility</field>
             <field name="arch" type="xml">
-                <kanban string="Mobilities" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false" create="false">
+                <!-- Issue #1065: the lines come from ems_board (erasmus_mobilities.js), which groups them by
+                     month, staff and groups; the kanban itself keeps the search and the list. -->
+                <kanban string="Mobilities" class="o_ems_erasmus_mobilities" js_class="ems_erasmus_mobilities"
+                        create="false" limit="500">
                     <templates>
-                        <t t-name="card">
-                            <div class="o_ems_card_head">
-                                <div class="o_ems_card_icon" title="Students" invisible="audience == 'staff'"><i class="fa fa-graduation-cap"/></div>
-                                <div class="o_ems_card_icon" title="Staff" invisible="audience != 'staff'"><i class="fa fa-briefcase"/></div>
-                                <div class="o_ems_card_name">
-                                    <field name="partner_id" class="o_ems_card_label"/>
-                                    <div class="o_ems_card_muted"><field name="path_eyebrow"/> · <field name="path_subtitle"/></div>
-                                </div>
-                            </div>
-                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
-                        </t>
+                        <t t-name="card"><field name="id"/></t>
                     </templates>
                 </kanban>
             </field>

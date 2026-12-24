@@ -36,7 +36,7 @@
 
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button name="action_view_strikes" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
-                            invisible="contact_type != 'student'">
+                            invisible="contact_type != 'student'" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader">
                         <field name="strike_count" widget="statinfo" string="Strikes"/>
                     </button>
                     <!-- Same groups as the attendance 'Reports' menu (action_attendance_reports_open). -->
@@ -250,6 +250,7 @@
                 <field name="type" position="before">
                     <field name="contact_type" invisible="True" />
                     <field name="read_only_user" invisible="True" />
+                    <field name="can_edit" invisible="1"/>
                     <field name="can_edit_erasmus_host" invisible="True" />
                     <field name="can_edit_company" invisible="True" />
                     <field name="is_tutor_readonly" invisible="True" />
@@ -420,11 +421,11 @@
                                 <span class="badge text-bg-success o_ems_ampa" invisible="ems_ampa_member != 'yes'">Yes</span>
                                 <span class="badge text-bg-secondary o_ems_ampa" invisible="ems_ampa_member != 'no'">No</span>
                             </div>
-                            <!-- Special educational needs (NEE): benefits-like display.
+                            <!-- Specific educational support needs: benefits-like display.
                                  Editable dropdown for tutor/secretary/admin (of this
                                  student) and guidance (any student, issue #465); read-only badge
                                  otherwise. Restricted to those four, off the portal. -->
-                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation">Special educational needs</span>
+                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation">Specific educational support needs</span>
                             <div class="o_row" groups="ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation">
                                 <field name="special_needs_readonly" invisible="1"/>
                                 <field name="special_needs" nolabel="1" placeholder="None"
@@ -497,7 +498,7 @@
                          form), benefits, the documents the family uploaded and the bank accounts (duplicated from the
                          native Invoicing page, hidden for students below). Each section keeps the
                          groups its old page/tab had, so nobody sees more than before. -->
-                    <page name="secretary" string="Secretary" invisible="contact_type != 'student'">
+                    <page name="secretary" string="Secretary" invisible="contact_type != 'student'" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader">
                         <group>
                             <separator string="Authorizations" colspan="2"/>
                             <field name="ems_authorization_ids" nolabel="1" colspan="2" readonly="1">
@@ -570,7 +571,7 @@
                      contacts page. Both are invisible for every other contact type, whose tab order
                      is unchanged. -->
                 <xpath expr="//page[@name='contact_addresses']" position="before">
-                    <page name="schedule" string="Schedule" invisible="contact_type != 'student'">
+                    <page name="schedule" string="Schedule" invisible="contact_type != 'student'" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader">
                         <field name="shift" invisible="1"/>
                         <!-- Issue #644: classes the student is not required to attend, drawn dashed. -->
                         <field name="not_expected_subject_ids" invisible="1"/>
@@ -592,7 +593,7 @@
                     </page>
                     <!-- Also the former students' page: their operational group/enrollment data
                          hides, their frozen academic history (below) stays. -->
-                    <page name="studies" string="Studies"
+                    <page name="studies" string="Studies" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader"
                           invisible="contact_type not in ['student', 'alumni', 'withdrawal', 'expelled']">
                         <group cols="2" invisible="contact_type != 'student'">
                             <separator name="group" string="Group Data"/>

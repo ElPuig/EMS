@@ -136,6 +136,12 @@ class EmsEmGradingWizard(models.TransientModel):
             vals_list.append(self._history_module_vals(subject_record))
         return vals_list
 
+    def _offered_targets(self):
+        """The grade lines and history lines the grid offers for this group. The apply runs with
+        sudo and its lines come back from the client, so nothing else is ever written."""
+        return {(vals.get('subject_line_id', False), vals.get('subject_record_id', False))
+                for vals in self._module_vals()}
+
     def _history_module_vals(self, subject_record):
         student = subject_record.record_id.student_id
         return {
@@ -197,6 +203,7 @@ class EmsEmGradingWizard(models.TransientModel):
             raise UserError(_("You can only grade the work placement of a group you tutor."))
         by_student = {student_line.student_id: student_line
                       for student_line in self.student_line_ids}
+        offered = self._offered_targets()
         graded = 0
         failed = 0
         for line in self.line_ids:
@@ -211,12 +218,13 @@ class EmsEmGradingWizard(models.TransientModel):
                 score = student_line.score
             else:
                 continue
-            self._check_line_in_scope(line)
+            if (line.subject_line_id.id, line.subject_record_id.id) not in offered:
+                raise UserError(_("Invalid module line: it does not belong to the selected group."))
             if line.subject_line_id:
                 # Sudo (ACL: the secretary only reads grade lines) + the ems_em_grading key,
                 # which lifts the session-state guard for the external fields only: the EM
                 # arrives after the rounds are closed, which is exactly what that guard
-                # blocks. The group ownership check above is what authorises the write.
+                # blocks. The checks above are what authorise the write.
                 line.subject_line_id.sudo().with_context(ems_em_grading=True).write({
                     'external_score': score,
                     'external_is_scored': True,
@@ -256,20 +264,6 @@ class EmsEmGradingWizard(models.TransientModel):
                 },
             },
         }
-
-    def _check_line_in_scope(self, line):
-        """The apply runs with sudo, so never trust the line's target references coming
-        back from the client: both must belong to the wizard's group."""
-        if line.subject_line_id:
-            if line.subject_line_id.sudo().grade_subject_id.group_id != self.group_id:
-                raise UserError(_("Invalid module line: it does not belong to the selected group."))
-        elif line.subject_record_id:
-            record = line.subject_record_id.sudo().record_id
-            if record.group_id != self.group_id \
-                    and record.student_id not in self._group_students():
-                raise UserError(_("Invalid module line: it does not belong to the selected group."))
-        else:
-            raise UserError(_("Invalid module line: it does not belong to the selected group."))
 
 
 class EmsEmGradingWizardStudent(models.TransientModel):

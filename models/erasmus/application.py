@@ -21,6 +21,8 @@ TEAM = 'ems.group_erasmus,ems.group_academic_admin'
 YES_NO = [('yes', "Yes"), ('no', "No")]
 # Criterion C (art. 12): the highest language certificate.
 LANGUAGE_SCORES = {'none': 0.0, 'b1': 2.5, 'b2': 5.0, 'c1': 7.5, 'c2': 10.0}
+# Criterion D (art. 12): fewer opportunities, once proved.
+FEWER_OPPORTUNITIES_SCORE = 10.0
 # Issue #982: levels only a student declares (the staff call scores from B2).
 STUDENT_ONLY_LEVELS = ('b1',)
 # Values set by hand that keep who set them and when (<field>_user_id, <field>_date).
@@ -35,22 +37,6 @@ NOT_APPLIED = ('draft', 'not_submitted')
 MAIL_COPY_MODELS = ('ems.erasmus.application', 'ems.erasmus.resolution.line', 'ems.erasmus.offer',
                     'ems.erasmus.claim')
 RANKED_STATES = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
-# The steps the status bar shows for each state (ems_statusbar_path widget, as on a detected absence):
-# the way an application of that state really went, and the ones still ahead. A fixed list showed
-# "Selected" and "Place accepted" ahead of an excluded or a not-selected application.
-STATUS_PATHS = {
-    'draft': 'draft,submitted,admitted,selected,accepted',
-    'submitted': 'draft,submitted,admitted,selected,accepted',
-    'subsanation': 'draft,submitted,subsanation,admitted,selected,accepted',
-    'admitted': 'draft,submitted,admitted,selected,accepted',
-    'excluded': 'draft,submitted,excluded',
-    'not_submitted': 'draft,not_submitted',
-    'selected': 'draft,submitted,admitted,selected,accepted',
-    'reserve': 'draft,submitted,admitted,reserve,accepted',
-    'not_selected': 'draft,submitted,admitted,not_selected',
-    'accepted': 'draft,submitted,admitted,selected,accepted',
-    'renounced': 'draft,submitted,admitted,selected,renounced',
-}
 # The colour of each state's badge on the portal (the issue-#682 review).
 PORTAL_STATE_BADGES = {
     'draft': 'secondary', 'submitted': 'info', 'subsanation': 'warning', 'admitted': 'info', 'excluded': 'danger',
@@ -112,6 +98,8 @@ CENTRE_PROJECTS_HELP = ("If you coordinate or take part in them: the centre proj
 # The activities of a staff mobility's proposal (ems.erasmus.mobility.proposal_activity).
 STAFF_ACTIVITIES = [('job_shadowing', "Job shadowing"), ('course', "Structured course"),
                     ('teaching', "Teaching assignment")]
+# Issue #1065: the tabs of a call's applications, in the order it opens on them (application_board.py).
+TAB_ORDER = ('review', 'ready', 'waiting')
 
 
 class EmsErasmusApplication(models.Model):
@@ -155,7 +143,6 @@ class EmsErasmusApplication(models.Model):
                              ])
     submit_date = fields.Datetime(string="Submitted on", readonly=True, copy=False)
     is_minor = fields.Boolean(string="Minor", compute='_compute_is_minor')
-    status_path = fields.Char(string="Status steps", compute='_compute_status_path')
 
     # Audit D-4: what the applicant declares is the team's, as the accredited check (the Head of Studies reads
     # the conduct warnings and the exclusion reason, not this).
@@ -383,11 +370,6 @@ class EmsErasmusApplication(models.Model):
         for application in self:
             application.is_minor = application.audience == 'student' and not application.partner_id.is_adult
 
-    @api.depends('state')
-    def _compute_status_path(self):
-        for application in self:
-            application.status_path = STATUS_PATHS.get(application.state, '')
-
     @api.depends_context('uid')
     def _compute_permissions(self):
         can_manage = self._ems_can_manage()
@@ -395,9 +377,11 @@ class EmsErasmusApplication(models.Model):
             application.can_manage = can_manage
 
     def _compute_conduct(self):
+        students = self.filtered(lambda application: application.audience == 'student')
+        counts = {call: call._ems_course_strike_counts(applications.partner_id)
+                  for call, applications in students.grouped('call_id').items()}
         for application in self:
-            count = application.call_id._ems_course_strike_count(application.partner_id) \
-                if application.audience == 'student' else 0
+            count = counts.get(application.call_id, {}).get(application.partner_id, 0)
             application.course_strike_count = count
             application.conduct_review = application.call_id._ems_conduct_blocked_count(count)
 
@@ -458,7 +442,7 @@ class EmsErasmusApplication(models.Model):
             application.score_b = application.interview_general + application.interview_english
             criteria = application._ems_team_criteria()
             application.score_c = LANGUAGE_SCORES.get(criteria['language_level'], 0.0)
-            application.score_d = 10.0 if criteria['fewer_opportunities_check'] == 'yes' else 0.0
+            application.score_d = FEWER_OPPORTUNITIES_SCORE if criteria['fewer_opportunities_check'] == 'yes' else 0.0
             application.score_e = 5.0 if criteria['first_mobility'] == 'yes' else 0.0
             application.score_f = -min(3 * application.strike_count, 9)
             application.score_total = sum(application[f'score_{criterion}'] for criterion in 'abcdef')
@@ -1297,6 +1281,46 @@ class EmsErasmusApplication(models.Model):
         if refused:
             raise UserError("\n".join(refused))
 
+    @api.model
+    def _ems_portal_document_guide(self, document):
+        """Issue #1066: which of the portal's guides a call document gets, from how it is configured
+        (the call's default documents): 'cv' (PDF only, with the Europass editor), 'video' (the
+        required link) or False, the document's own instructions."""
+        if document.upload_kind == 'pdf' and 'europass' in (document.help_url or ''):
+            return 'cv'
+        if document.upload_kind == 'link' and document.requirement == 'required':
+            return 'video'
+        return False
+
+    @api.model
+    def _ems_portal_checklist(self, call, lines, is_minor, fewer, language_level):
+        """Issue #1066: the documents the applicant has to hand in, for the portal's count and "what is
+        missing": [{'document', 'when', 'label', 'has_file', 'done', 'active'}], in the call's order.
+        `lines`: {call document: application document}. `when`: 'always', or 'fewer' / 'language' for one
+        asked for only with that answer (`fewer`, `language_level`), `active` saying whether it is now.
+        `has_file` is what sending needs (action_submit); `done` is false too while a change is asked."""
+        checklist = []
+        for document in call.document_ids:
+            requirement = document.requirement
+            when = ('fewer' if requirement == 'fewer_opportunities' else
+                    'language' if requirement == 'language_declared' else
+                    'always' if requirement == 'required' or (requirement == 'minor' and is_minor) else None)
+            if not when:
+                continue
+            line = lines.get(document)
+            guide = self._ems_portal_document_guide(document)
+            label = (_("the CV") if guide == 'cv' else _("the video") if guide == 'video'
+                     else _("the document") if when == 'fewer' else _("the certificate") if when == 'language'
+                     else document.name)
+            has_file = bool(line and line.attachment_ids)
+            checklist.append({
+                'document': document, 'when': when, 'label': label, 'has_file': has_file,
+                'done': has_file and not (line.correction_requested or line.review_state == 'needs_change'),
+                'active': bool(when == 'always' or (when == 'fewer' and fewer)
+                               or (when == 'language' and language_level not in (False, None, 'none'))),
+            })
+        return checklist
+
     def _ems_portal_editable(self):
         """The applicant can change answers and every document: before the closing date."""
         self.ensure_one()
@@ -1312,9 +1336,11 @@ class EmsErasmusApplication(models.Model):
         """The issue-#682 review: where the applicant is in the call's process, for the portal's
         step bar, and what they have to do now (or what they are waiting for), with its deadline.
         Returns {'steps': [(label, status)], 'position': {'number', 'total', 'label'},
-        'next': {'text', 'deadline', 'is_date', 'level', 'key'}}, a
+        'next': {'text', 'deadline', 'is_date', 'level', 'key'}, 'task', 'tasks', 'hero'}, a
         status being 'done', 'current', 'todo' or 'failed', the deadline a datetime, a date or False,
-        and the level the colour of its box (warning: something to do)."""
+        and the level the colour of its box (warning: something to do). Issue #1066 adds 'interview',
+        {'date', 'place'} while one is scheduled and not yet held, and 'upcoming', (name, sentence) of
+        the milestone after this one, or False."""
         self.ensure_one()
         call, state = self.call_id, self.state
         mobility = self.mobility_ids[:1]
@@ -1322,7 +1348,9 @@ class EmsErasmusApplication(models.Model):
         labels = [_("Application"), _("Document check"), _("Plan rating") if call.audience == 'staff' else _("Interview"),
                   _("Resolution"), _("Your place"), _("Preparation"), _("Mobility stay"), _("After the stay")]
         provisional = 'provisional' in call._ems_published_resolutions().mapped('kind')
-        failed = False
+        failed, interview, task = False, False, ''
+        # What the participant is asked for, worked out once: the hero, the next step and the cards.
+        tasks = mobility._ems_portal_tasks() if mobility.state in ('preparing', 'done') else []
         if state == 'draft':
             current = 0
             nxt = ((_("Complete your application and submit it."), call.date_close, 'warning') if call.is_accepting
@@ -1352,7 +1380,10 @@ class EmsErasmusApplication(models.Model):
             current = 2
             if call.audience == 'staff':
                 nxt = (_("The panel is rating your mobility plan."), False, 'info')
+            elif self.interview_call_date and self.interview_date and self.interview_date <= call._ems_now():
+                nxt = (_("Your interview is done. Your provisional result will be published here."), False, 'info')
             elif self.interview_call_date:
+                interview = {'date': self.interview_date, 'place': self.interview_place}
                 nxt = (_("Come to your interview%(place)s. Part of it is in English: please arrive 15 minutes "
                          "early.", place=f" ({self.interview_place})" if self.interview_place else ""),
                        self.interview_date, 'warning')
@@ -1378,32 +1409,35 @@ class EmsErasmusApplication(models.Model):
         elif not mobility or mobility.state == 'choosing':
             current = 5
             nxt = self._ems_portal_choosing_next(mobility)
-        elif mobility.state == 'done':
-            current = len(labels)
-            nxt = (_("Your mobility is closed. Thank you for taking part!"), False, 'success')
-        elif mobility.date_end and mobility.date_end < today:
-            current = 7
-            nxt = ((_("Answer the EU Survey and tell us here."), mobility.eu_survey_deadline, 'warning')
-                   if mobility.eu_survey_state == 'pending'
-                   else (_("The Erasmus team will close your mobility once your record is complete."), False, 'info'))
-        elif mobility.date_start and mobility.date_start <= today:
-            current = 6
-            nxt = ((_("Fill in this week's self-assessment."), False, 'warning') if mobility._ems_self_assessments_open()
-                   else (_("Enjoy your stay!"), False, 'success'))
         else:
-            current = 5
-            nxt = self._ems_portal_preparing_next(mobility)
+            current = len(labels) if mobility.state == 'done' else {'before': 5, 'stay': 6, 'after': 7}[
+                mobility._ems_portal_phase()]
+            *nxt, task = mobility._ems_portal_next(tasks)
         steps = [(label, 'done' if index < current else ('failed' if failed else 'current') if index == current
                   else 'todo') for index, label in enumerate(labels)]
         text, deadline, level = nxt
         # The two moments with their own box before this review keep its class.
-        key = 'subsanation' if state == 'subsanation' else 'interview' if current == 2 and self.interview_call_date \
-            and call.audience == 'student' else ''
+        key = 'subsanation' if state == 'subsanation' else 'interview' if interview else ''
         # Issue #785 (A06): a phone shows only the current step, "Step 6 of 8" (the last one once all are done).
         number = min(current, len(labels) - 1)
         return {'steps': steps, 'position': {'number': number + 1, 'total': len(labels), 'label': labels[number]},
+                'task': task, 'tasks': tasks,
+                'hero': mobility._ems_portal_hero(tasks) if mobility.state in ('preparing', 'done', 'cancelled')
+                else False,
+                'interview': interview, 'upcoming': not failed and self._ems_portal_upcoming(current, labels),
                 'next': {'text': text, 'deadline': deadline, 'level': level, 'key': key,
                          'is_date': bool(deadline) and not isinstance(deadline, datetime)}}
+
+    def _ems_portal_upcoming(self, current, labels):
+        """Issue #1066: what comes after step `current`, for the portal's folded line, or False."""
+        return {
+            1: (labels[2], _("Once your documents are checked, you will know whether you are admitted and, if so, "
+                             "when your interview is.")),
+            2: (_("Provisional result"), _("After the interviews the provisional list is published here, with "
+                                           "some days to claim.")),
+            3: (_("Definitive result"), _("Once the claims are answered, the definitive list is published.")),
+            4: (labels[5], _("When you accept a place, you choose your destination and prepare your stay.")),
+        }.get(current, False)
 
     def _ems_portal_choosing_next(self, mobility):
         """What the applicant does while their mobility is being defined (destination or proposal)."""
@@ -1412,19 +1446,8 @@ class EmsErasmusApplication(models.Model):
         if mobility.audience == 'staff':
             return (_("Complete your proposal with the exact dates and send it."), False, 'warning')
         if mobility.turn_deadline or mobility.free_choice:
-            return (_("It is your turn: choose your destination."), mobility.turn_deadline, 'warning')
+            return (_("Choose your destination."), mobility.turn_deadline, 'warning')
         return (_("You will receive an email when it is your turn to choose your destination."), False, 'info')
-
-    def _ems_portal_preparing_next(self, mobility):
-        """What the participant does before leaving: the commitment letter, then the missing documents."""
-        if mobility.commitment_pending:
-            return (_("Accept and sign your commitment letter."), False, 'warning')
-        missing = mobility.document_ids.filtered(lambda line: line.todo_state in ('missing', 'needs_change'))
-        if missing:
-            deadlines = [line.deadline for line in missing if line.deadline]
-            return (_("Upload the documents still missing from your record (%s).", len(missing)),
-                    min(deadlines) if deadlines else False, 'warning')
-        return (_("Your record is up to date. Get ready for your stay!"), mobility.date_start, 'success')
 
     def _ems_portal_correctable(self):
         """The document lines the applicant can still upload to during subsanation: those the
@@ -1664,6 +1687,11 @@ class EmsErasmusApplicationDocument(models.Model):
         ('complete', "Complete"), ('optional', "Optional"), ('not_applicable', "Not applicable")],
         help="Complete: valid after the team's review (a signed document is only complete once checked, not when "
              "uploaded); one the team provides, once it is uploaded.")
+    # Issue #1065: on the application's form a checked document reads "Valid"; elsewhere file_state.
+    check_state = fields.Selection(string="Status, once checked", compute='_compute_check_state', selection=[
+        ('missing', "To hand in"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
+        ('complete', "Complete"), ('valid', "Valid"), ('optional', "Optional"),
+        ('not_applicable', "Not applicable")])
     can_mark_needs_change = fields.Boolean(string="Can send it back to correct", compute='_compute_review_actions',
                                            help="The team can send the file back to be corrected.")
     can_reopen = fields.Boolean(string="Can reopen the document", compute='_compute_review_actions',
@@ -1725,6 +1753,16 @@ class EmsErasmusApplicationDocument(models.Model):
                 line.file_state = 'missing'
             else:
                 line.file_state = 'optional' if line.call_document_id.requirement == 'optional' else 'not_applicable'
+
+    def _ems_pending(self, stage):
+        """The required documents of `stage` still not complete: what every screen calls pending."""
+        return self.filtered(lambda line: line.stage == stage and line.is_required and line.file_state != 'complete')
+
+    @api.depends('file_state', 'review_state')
+    def _compute_check_state(self):
+        for line in self:
+            checked = line.file_state == 'complete' and line.review_state == 'valid'
+            line.check_state = 'valid' if checked else line.file_state
 
     @api.depends('file_state', 'review_state', 'handled_by', 'signers')
     def _compute_review_actions(self):

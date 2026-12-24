@@ -4,15 +4,14 @@
             <field name="name">ems.enrollment.form</field>
             <field name="model">ems.enrollment</field>
             <field name="arch" type="xml">
-                <form string="enrollment">
+                <form string="enrollment" js_class="ems_can_edit_form">
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                         <field name="active" invisible="1"/>
                         <group string="Main data" col="4">
                             <group colspan="4">
                                 <field name="student_id"/>
-                                <field name="user_is_admin" invisible="True" />   
-                                <field name="user_is_tutor" invisible="True" /> 
+                                <field name="can_edit" invisible="1"/>
                             </group>
                             <group colspan="3">
                                 <field name="subject_id"/>

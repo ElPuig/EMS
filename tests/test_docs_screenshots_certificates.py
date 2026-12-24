@@ -46,6 +46,8 @@ class TestDocsScreenshotsCertificates(DocsScreenshotMixin, HttpCase):
         # As seeded (noupdate, so a database may have changed it): the agreement is required before issuing.
         cls.agreement_document.required_step_id = cls.steps[1]
         cfgs = cls.env.ref('ems.level_cfgs')
+        # As seeded (noupdate, the centre may have changed it): vocational training students may ask.
+        cls.certificate_type.level_ids |= cfgs
         cls.study = cls.env['ems.study'].search([('level_id', '=', cfgs.id)], limit=1)
         group = cls.env['ems.group'].create({'course': 2, 'acronym': 'Z', 'level_id': cfgs.id,
                                              'study_id': cls.study.id})

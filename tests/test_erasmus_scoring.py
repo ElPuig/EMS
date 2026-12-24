@@ -320,6 +320,51 @@ class TestErasmusInterview(ErasmusScoringCase):
         return self.env['ems.erasmus.interview'].create({
             'application_id': application.id, 'evaluator_id': evaluator.id})
 
+    def _history(self, interview, step):
+        """The history messages `step` adds to `interview` (issue #1065). Tracking is written at
+        precommit, and never for a record created in the same transaction: run it first."""
+        self.env.flush_all()
+        self.cr.precommit.run()
+        before = interview.sudo().message_ids
+        step()
+        self.env.flush_all()
+        self.cr.precommit.run()
+        return interview.sudo().message_ids - before
+
+    def test_scores_saved_one_by_one_give_one_history_message(self):
+        interview = self._interview(self._admitted(), self.evaluator_1)
+        mine = interview.with_user(self.evaluator_1)
+        self.assertFalse(self._history(interview, lambda: [mine.write({name: '3'}) for name in GENERAL + ENGLISH]))
+        # The other message is the evaluator's task, marked as done, as before.
+        messages = self._history(interview, mine.action_submit).filtered('tracking_value_ids')
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages.body.count('<li>'), 7)
+        self.assertEqual(messages.tracking_value_ids.field_id.name, 'state')
+
+    def test_scores_are_tracked_after_a_reopening_and_when_the_team_changes_them(self):
+        interview = self._interview(self._admitted(), self.evaluator_1)
+        team = self._history(interview, lambda: interview.with_user(self.erasmus_user).write({'motivation': '1'}))
+        self.assertEqual(team.tracking_value_ids.field_id.name, 'motivation')
+        score_interview(interview.with_user(self.evaluator_1), 3, 3)
+        interview.with_user(self.evaluator_1).action_reopen()
+        again = self._history(interview, lambda: interview.with_user(self.evaluator_1).write({'motivation': '5'}))
+        self.assertEqual(again.tracking_value_ids.field_id.name, 'motivation')
+
+    def test_no_submission_twice_nor_of_another_evaluators_interview(self):
+        application = self._admitted()
+        mine, other = self._interview(application, self.evaluator_1), self._interview(application, self.evaluator_2)
+        score_interview(mine.with_user(self.evaluator_1), 3, 3)
+        submitted = mine.submit_date
+        with self.assertRaises(UserError):
+            mine.with_user(self.evaluator_1).action_submit()
+        self.assertEqual(mine.submit_date, submitted)
+        with self.assertRaises(AccessError):
+            other.with_user(self.evaluator_1).read(['motivation'])
+        with self.assertRaises(AccessError):
+            other.with_user(self.evaluator_1).write({'motivation': '5'})
+        with self.assertRaises(AccessError):
+            other.with_user(self.evaluator_1).action_submit()
+
     def test_evaluator_only_sees_their_own_interview(self):
         application = self._admitted()
         mine = self._interview(application, self.evaluator_1)

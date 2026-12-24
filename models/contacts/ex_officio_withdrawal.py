@@ -1003,10 +1003,8 @@ class EmsExOfficioWithdrawal(models.Model):
         return self._ems_user_is_admin() or self.env['ems.base'].user_acts_as_tutor(student.sudo().tutor_id)
 
     def _ems_user_is_admin(self):
-        """The administrators, on top of every rule: the academic one and the Settings one
-        (base.group_system)."""
-        user = self.env.user
-        return self.env.su or user.has_group('ems.group_academic_admin') or user.has_group('base.group_system')
+        """The administrators, on top of every rule."""
+        return self.env['ems.base'].get_user_is_top_admin()
 
     def _ems_check_can_decide_proposal(self):
         for withdrawal in self:

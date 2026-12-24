@@ -295,7 +295,8 @@ class EmsMinute(models.Model):
         """The next full hour, which is when meetings start more often than not."""
         return fields.Datetime.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
 
-    @api.depends('type_id', 'scope_name', 'date')
+    # Not on the date: moving the meeting (opening a thread does) must not undo a title of one's own.
+    @api.depends('type_id', 'scope_name')
     def _compute_name(self):
         # Stored, so written in the centre's language whoever triggers it: a minute's title must not
         # depend on the language of the teacher who happened to create it.

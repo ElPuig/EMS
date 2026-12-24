@@ -1,5 +1,8 @@
-from datetime import date
+import importlib.util
+from datetime import date, timedelta
+from pathlib import Path
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged
 
@@ -22,11 +25,11 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
             values or {})
 
     def _apply_in_backend(self, index=0):
-        """The application opened from the call: its form's dialog while nothing is filled in."""
+        """The application opened from the call: its form while it is a draft."""
         env = self._as(index)
         action = env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()
         if action['res_model'] == 'ems.erasmus.staff.application.wizard':
-            return env['ems.erasmus.application'].browse(action['context']['default_application_id'])
+            return env[action['res_model']].browse(action['res_id']).application_id
         return env['ems.erasmus.application'].browse(action['res_id'])
 
     def test_a_teacher_sees_the_published_staff_calls_open_to_them(self):
@@ -45,25 +48,25 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
     def test_apply_fill_in_and_submit_from_the_backend(self):
         env = self._as()
         apply = env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()
-        self.assertEqual((apply['res_model'], apply['target'], apply['context']['default_open_application']),
-                         ('ems.erasmus.staff.application.wizard', 'new', True),
-                         "Nothing filled in yet: the form's dialog opens straight away (issue #802).")
-        application = env['ems.erasmus.application'].browse(apply['context']['default_application_id'])
+        self.assertEqual((apply['res_model'], apply['target']), ('ems.erasmus.staff.application.wizard', 'current'),
+                         "A draft opens where it is written (issues #802 and #1065).")
+        wizard = env[apply['res_model']].browse(apply['res_id'])
+        self.assertTrue(wizard.open_application)
+        application = wizard.application_id
         self.assertEqual((application.state, application.partner_id), ('draft', self.staff_users[0].partner_id))
         self.assertEqual(self._apply_in_backend(), application, "The same application, opened again.")
         self.assertTrue(application.staff_editable)
         self.assertFalse(application.staff_answered, "No empty answers shown on the application.")
-        self.assertEqual(application.staff_next_level, 'warning')
-        self.assertIn('Fill in the form', application.with_context(lang='en_US').staff_next_step)
-        wizard = env['ems.erasmus.staff.application.wizard'].with_context(apply['context']).create({})
+        self.assertEqual(application.with_context(lang='en_US').staff_next_step,
+                         "Complete your application and submit it.")
         wizard.write({**STAFF_PLAN, 'declared_centre_start_date': date(2015, 9, 17), 'support_needs': 'Test need',
                       'declared_language_level': 'c1'})
         opened = wizard.action_save()
         self.assertEqual((opened['res_model'], opened['res_id']), ('ems.erasmus.application', application.id),
                          "Saved from the call: the application opens.")
         self.assertTrue(application.staff_answered)
-        self.assertEqual(env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()['res_id'],
-                         application.id, "Filled in: the application itself opens.")
+        self.assertEqual(env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()['res_model'],
+                         'ems.erasmus.staff.application.wizard', "Still a draft: its form opens again.")
         self.assertEqual(application.sudo().support_needs, 'Test need')
         self.assertEqual(application.staff_support_needs, 'Test need', "The applicant reads their own answer.")
         self.assertEqual(application.declared_centre_start_date, date(2015, 9, 1), "The month counts.")
@@ -77,6 +80,118 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         self.assertEqual(line.attachment_ids.mapped('name'), ['id.pdf'])
         self._wizard(env, 'ems.erasmus.staff.application.wizard', application_id=application.id).action_save_submit()
         self.assertEqual(application.state, 'submitted')
+        self.assertEqual(env['ems.erasmus.call'].browse(self.staff_call.id).action_staff_apply()['res_id'],
+                         application.id, "Submitted: the application itself opens.")
+
+    def test_a_declared_level_needs_its_certificate_to_submit(self):
+        """adriamt, 2026-12-23: with the documents a new staff call brings, no certificate, no submitting."""
+        self.staff_call.document_ids.unlink()
+        self.staff_call.document_ids = self.staff_call._ems_staff_documents()
+        application = self._apply_in_backend()
+        wizard = self._wizard(self._as(), 'ems.erasmus.staff.application.wizard', application_id=application.id)
+        wizard.write({**STAFF_PLAN, 'declared_centre_start_date': date(2015, 9, 17)})
+        certificate = application.document_ids
+        for level, required in ((False, False), ('none', False), ('b2', True), ('c1', True), ('c2', True)):
+            wizard.declared_language_level = level
+            self.assertEqual((certificate.is_required, certificate.name in (wizard.missing_html or '')),
+                             (required, required), level)
+        with self.assertRaisesRegex(UserError, certificate.name):
+            wizard.action_save_submit()
+        self.assertEqual(application.state, 'draft')
+        certificate.sudo()._ems_add_files([('c2.pdf', PDF)])
+        wizard.action_save_submit()
+        self.assertEqual(application.state, 'submitted')
+
+    def test_the_upgrade_requires_the_certificate_in_existing_staff_calls(self):
+        path = Path(__file__).parent.parent / 'migrations' / '18.0.0.60.0' / 'pre-migrate.py'
+        spec = importlib.util.spec_from_file_location('ems_migration_1066', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        application = self._apply_in_backend()
+        document = self.staff_certificate
+        document.name = 'Language certificates'
+        for call_state, state, expected in (('published', 'submitted', 'language_declared'),
+                                            ('closed', 'submitted', 'optional'),
+                                            ('closed', 'admitted', 'language_declared')):
+            document.requirement = 'optional'
+            application.sudo().state = state
+            self.staff_call.state = call_state
+            self.env.flush_all()
+            migration._require_staff_language_certificate(self.env.cr)
+            self.env.invalidate_all()
+            self.assertEqual(document.requirement, expected, (call_state, state))
+        self.assertEqual(self.id_document.requirement, 'required')
+
+    def test_a_form_half_written_is_only_its_authors(self):
+        """Issue #1065: the form keeps the answers while they are written: nobody else opens it by RPC."""
+        application = self._apply_in_backend(0)
+        Form = self.env['ems.erasmus.staff.application.wizard']
+        form = Form.with_user(self.staff_users[0]).create({'application_id': application.id,
+                                                           'support_needs': 'Something personal'})
+        form.write({'support_needs': 'Something else'})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(form.support_needs, 'Something else')
+        for user in (self.staff_users[1], self.hos_user, self.erasmus_user):
+            theirs = Form.with_user(user).browse(form.id)
+            if Form.with_user(user).has_access('read'):
+                self.assertFalse(Form.with_user(user).search([('id', '=', form.id)]))
+            with self.assertRaises(AccessError):
+                theirs.read(['support_needs'])
+            with self.assertRaises(AccessError):
+                theirs.write({'support_needs': 'Changed'})
+            with self.assertRaises(AccessError):
+                theirs.unlink()
+
+    def test_every_form_a_teacher_opens_is_only_its_authors(self):
+        """The same for the rest: a claim, a self-assessment, a bank account..."""
+        groups = self.env.ref('ems.group_teacher') | self.env.ref('ems.group_erasmus_group_teacher')
+        access = self.env['ir.model.access'].search([('group_id', 'in', groups.ids), ('perm_read', '=', True),
+                                                     ('model_id.model', '=like', 'ems.erasmus.%')])
+        forms = access.model_id.filtered(lambda model: self.env[model.model]._transient)
+        self.assertIn('ems.erasmus.staff.claim.wizard', forms.mapped('model'))
+        for model in forms:
+            rules = model.rule_ids.filtered(lambda rule: rule.groups & groups)
+            self.assertEqual(set(rules.mapped('domain_force')), {"[('create_uid', '=', user.id)]"}, model.model)
+
+    def _open_form(self, env, action, values):
+        """The form a button opened, filled in by its author."""
+        return env[action['res_model']].with_context(**action['context']).create(values)
+
+    def test_the_commitment_and_self_assessment_forms_are_completed_by_their_author(self):
+        """Issue #1065: with every form only its author's, the author still completes it."""
+        self.staff_call.commitment_text = '<p>Test commitment</p>'
+        self.staff_call.self_assessment_question_ids = [(0, 0, {'name': 'Test question', 'kind': 'rating'})]
+        mobility = self._validated_staff()
+        env = self._as()
+        own = env['ems.erasmus.mobility'].browse(mobility.id)
+        self._open_form(env, own.action_staff_commitment(), {'accepted': True}).action_confirm()
+        self.assertFalse(mobility.commitment_pending)
+        today = self.env['ems.datetime_utils'].get_local_today()
+        mobility.write({'date_start': today - timedelta(days=2), 'date_end': today + timedelta(days=2)})
+        own.invalidate_recordset()
+        form = self._open_form(env, own.action_staff_self_assessment(), {})
+        for line in form.line_ids:
+            line.write({'rating': '4'} if line.kind == 'rating' else {'text': 'Test answer'})
+        form.action_confirm()
+        self.assertEqual(mobility.self_assessment_ids.mapped('week'), [1])
+
+    def test_the_claim_form_is_completed_by_its_author(self):
+        applications = self._admitted(0), self._admitted(1)
+        self.staff_call.action_close()
+        self.staff_call.action_send_to_panel()
+        for application, seniority in zip(applications, ('y5', 'y2')):
+            self._rate(application, '1', '1')
+            self._complete(application, seniority=seniority)
+        for kind in ('admission', 'provisional'):
+            publish_resolution(self.env['ems.erasmus.resolution'].with_user(self.erasmus_user).create({
+                'call_id': self.staff_call.id, 'kind': kind}))
+        self.staff_call.claims_deadline = fields.Datetime.now() + timedelta(days=7)
+        env = self._as()
+        application = env['ems.erasmus.application'].browse(applications[0].id)
+        self._open_form(env, application.action_staff_claim(), {'description': 'Test claim'}).action_confirm()
+        claim = self.env['ems.erasmus.claim'].search([('application_id', '=', applications[0].id)])
+        self.assertEqual(claim.mapped('description'), ['Test claim'])
 
     def test_a_teacher_reads_and_changes_only_their_own_application(self):
         mine, other = self._apply_in_backend(0), self._apply_in_backend(1)

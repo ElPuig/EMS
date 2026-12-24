@@ -1,16 +1,16 @@
-// "Inici" (issues #1001 and #1056): every section 900 px wide at most, one row per process and only one
-// button in #FFCC00, the first row's. The bars' colours: blue, done; yellow, the reader's turn; amber,
-// waiting for somebody else; grey, not reached; red, late.
-// The colours are in erasmus_colors.scss, shared with the mobility forms (issue #1002).
+// "Inici" (issues #1001, #1056 and #1065): about 1024 px of content. The team's cards of the calls, two
+// per row, each with one button (filled: the reader's turn; outlined: somebody else's), and the rest
+// folded in one line each. The bars: light blue, done; blue, the reader's turn; outlined, waiting for
+// somebody else; pale, not reached; red, late. The colours and shared pieces are in shared/erasmus_palette.scss.
 
 .o_ems_erasmus_pending {
     background: $ems-ep-background;
 
     .o_ems_ep_wrap {
         width: 100%;  // Not the content's: with few tasks the page shrank (issue #1047).
-        max-width: 932px;  // 900 and the padding: here, so the scroll takes it in on a phone too.
+        max-width: 1056px;  // 1024 and the padding: here, so the scroll takes it in on a phone too.
         margin: 0 auto;
-        padding: 32px 16px 48px;
+        padding: 40px 16px 48px;
     }
 
     .o_ems_ep_head {
@@ -18,11 +18,11 @@
         align-items: baseline;
         flex-wrap: wrap;
         gap: 4px 14px;
-        margin-bottom: 14px;
+        margin-bottom: 26px;
 
         h1 {
-            color: $ems-ep-blue;
-            font-size: 1.6rem;
+            color: $ems-ep-ink;
+            font-size: 2.3rem;
             font-weight: 700;
             margin: 0;
         }
@@ -33,21 +33,71 @@
     }
 
     .o_ems_ep_process {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 12px;
-        padding: 12px 16px;
+        @include ems-ep-card;
+        padding: 14px 20px;
         margin-bottom: 8px;
 
         &.o_ems_ep_now {
             border: 2px solid $ems-ep-blue;
-            padding: 16px;
+            padding: 19px;
             margin-bottom: 14px;
         }
     }
 
-    .o_ems_ep_children {
-        margin-left: 22px;
+    .o_ems_ep_calls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));  // One alone keeps half the width.
+        gap: 24px;
+        margin-bottom: 36px;
+    }
+
+    .o_ems_ep_call {
+        @include ems-ep-card;
+        display: flex;
+        flex-direction: column;
+        padding: 28px;
+    }
+
+    @include ems-ep-call-parts;
+
+    .o_ems_ep_call_phase {
+        margin-bottom: 24px;
+    }
+
+    .o_ems_ep_call_now {
+        @include ems-ep-now($soft: true);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1 0 auto;  // Two cards of one row end together.
+        padding: 18px 20px;
+    }
+
+    .o_ems_ep_call_what {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_ems_ep_call_turn {
+        color: $ems-ep-muted;
+        font-size: 0.95rem;
+    }
+
+    .o_ems_ep_call_title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        line-height: 1.3;
+    }
+
+    .o_ems_ep_nocall {
+        color: $ems-ep-muted;
+        margin-bottom: 28px;
+    }
+
+    .o_ems_ep_to_calls {
+        color: $ems-ep-link;
+        font-weight: 700;
+        padding: 0 0 2px 4px;
     }
 
     .o_ems_ep_process_top {
@@ -57,11 +107,7 @@
     }
 
     .o_ems_ep_icon {
-        color: $ems-ep-blue;
-        font-size: 1.4rem;
-        width: 28px;
-        flex: none;
-        text-align: center;
+        @include ems-ep-icon-box;
     }
 
     .o_ems_ep_process_who {
@@ -102,38 +148,37 @@
         font-size: 0.8rem;
 
         li {
-            border-top: 5px solid $ems-bar-next;
-            padding-top: 4px;
             overflow-wrap: anywhere;
+
+            &::before {
+                content: "";
+                display: block;
+                margin-bottom: 6px;
+                @include ems-ep-segment;
+            }
         }
 
-        .o_ems_ep_block_past { border-color: $ems-ep-blue; }
-        .o_ems_ep_block_mine { border-color: $ems-ep-yellow; color: $ems-ep-ink; font-weight: 600; }
-        .o_ems_ep_block_late { border-color: $ems-ep-late; color: $ems-ep-late; font-weight: 600; }
-        .o_ems_ep_block_waiting { border-color: $ems-bar-waiting; color: $ems-ep-waiting-ink; font-weight: 600; }
+        .o_ems_ep_block_past::before { @include ems-ep-segment-done; }
+        .o_ems_ep_block_mine { color: $ems-ep-blue; font-weight: 700; &::before { @include ems-ep-segment-current; } }
+        .o_ems_ep_block_late { color: $ems-ep-late; font-weight: 600; &::before { @include ems-ep-segment-late; } }
+        .o_ems_ep_block_waiting { color: $ems-ep-ink; font-weight: 600; &::before { @include ems-ep-segment-waiting; } }
         .o_ems_ep_block_skip { opacity: 0.5; }
     }
 
-    .o_ems_ep_unfold {
-        color: $ems-ep-blue;
-        font-weight: 600;
-        padding: 4px;
+    .o_ems_ep_primary {
+        @include ems-ep-button;
         white-space: nowrap;
-        text-decoration: none;
     }
 
-    .o_ems_ep_primary {
+    .o_ems_ep_secondary {
+        @include ems-ep-button-outlined;
         white-space: nowrap;
-        background: $ems-ep-yellow;
-        color: $ems-ep-ink;
-        font-weight: 700;
-        border-radius: 10px;
-        padding: 10px 20px;
+    }
 
-        &:hover {
-            background: darken($ems-ep-yellow, 6%);
-            color: $ems-ep-ink;
-        }
+    // A row's button is smaller than a card's.
+    .o_ems_ep_open_row,
+    .o_ems_ep_review {
+        padding: 6px 14px;
     }
 
     .o_ems_ep_queues {
@@ -144,9 +189,7 @@
     }
 
     .o_ems_ep_card {
-        background: #fff;
-        border: 1px solid $ems-ep-line;
-        border-radius: 16px;
+        @include ems-ep-card;
         padding: 18px 18px 10px;
 
         h2 {
@@ -164,7 +207,7 @@
         align-items: center;
         gap: 10px;
         padding: 10px 0;
-        border-bottom: 1px solid #e9eef7;
+        border-bottom: 1px solid $ems-ep-line;
     }
 
     .o_ems_ep_row_text {
@@ -200,44 +243,45 @@
     }
 
     .o_ems_ep_dots {
-        color: $ems-ep-blue;
+        color: $ems-ep-link;
         font-weight: 700;
         padding: 0 4px;
         text-decoration: none;
     }
 
-    .o_ems_ep_toggle,
-    .o_ems_ep_fold summary {
-        color: $ems-ep-blue;
+    .o_ems_ep_toggle {
+        color: $ems-ep-link;
         font-weight: 700;
         padding: 10px 0;
         text-decoration: none;
     }
 
-    .o_ems_ep_empty {
-        color: $ems-ep-muted;
-        padding: 12px 0;
-        margin: 0;
-    }
-
     .o_ems_ep_fold {
-        margin-top: 24px;
-        border-bottom: 1px solid #dfe6f2;
-        padding-bottom: 8px;
+        @include ems-ep-fold;
 
-        summary {
-            list-style: none;
-            cursor: pointer;
+        > summary {
+            font-size: 1.1rem;
+        }
 
-            &::-webkit-details-marker {
-                display: none;
-            }
+        // The summaries of both lines start at the same place.
+        .o_ems_ep_fold_title {
+            flex: 0 0 398px;
+        }
+
+        .o_ems_fold_summary {
+            font-size: 1rem;
         }
     }
 
-    .o_ems_ep_recent_line {
-        margin: 8px 0;
-        overflow-wrap: anywhere;
+    .o_ems_ep_fold_body {
+        padding-bottom: 12px;
+
+        h2 {
+            color: $ems-ep-muted;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 18px 0 2px;
+        }
     }
 
     @media (max-width: 767.98px) {
@@ -245,8 +289,21 @@
             padding: 12px 10px 32px;
         }
 
-        .o_ems_ep_queues {
+        .o_ems_ep_queues,
+        .o_ems_ep_calls {
             grid-template-columns: 1fr;
+        }
+
+        .o_ems_ep_call {
+            padding: 18px;
+        }
+
+        .o_ems_ep_call_now {
+            flex-wrap: wrap;
+        }
+
+        .o_ems_ep_fold .o_ems_ep_fold_title {
+            flex: 0 0 auto;
         }
 
         .o_ems_ep_process_top {
@@ -260,10 +317,6 @@
 
         .o_ems_ep_process_what {
             flex: 1 1 100%;
-        }
-
-        .o_ems_ep_children {
-            margin-left: 8px;
         }
 
         .o_ems_ep_blocks {

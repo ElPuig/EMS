@@ -12,7 +12,7 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 
 | Manual | Descripción |
 |--------|------------|
-| [Inicio: qué toca hacer y cómo va cada proceso](pending.md) | La primera entrada de Erasmus+: la cosa más urgente, una fila por proceso (personal, alumnado y grupos) con sus seis bloques y, plegados, el resto de tareas, lo que espera a otra persona, la revisión conjunta de los documentos y la actividad reciente |
+| [Inicio: qué toca hacer y cómo va cada proceso](pending.md) | La primera entrada de Erasmus+: una tarjeta por cada convocatoria en marcha y, plegadas, las movilidades de grupo y el resto de tareas, con la revisión conjunta de los documentos |
 | [Las fases y los plazos, paso a paso](process-and-deadlines.md) | Qué hace EMS solo y qué tienes que hacer tú en cada fase, qué pasa cuando llega cada plazo, cómo organizar las entrevistas con dos personas y el certificado de idioma del personal |
 | [Convocatorias y solicitudes](calls-and-applications.md) | Crear y publicar una convocatoria, revisar los documentos, pedir subsanaciones y admitir o excluir solicitudes |
 | [Baremación y entrevistas](scoring-and-interviews.md) | Los criterios de la convocatoria, las entrevistas con dos personas evaluadoras y la clasificación de cada modalidad |
@@ -31,18 +31,18 @@ Esta sección contiene los manuales para el **equipo Erasmus+**: la coordinació
 |------|-------------|
 | **Inicio** | Lo más urgente y cómo va cada proceso: véase [Inicio](pending.md) |
 | **Convocatorias** | Las convocatorias; desde cada convocatoria se abren las solicitudes, la clasificación, las resoluciones, las reclamaciones y las ofertas de plaza |
-| **Movilidades** | Movilidades individuales y Movilidades de grupo |
+| **Movilidades** | Una sola pantalla: el alumnado según el mes en que se va, el que todavía no tiene fechas, el personal y los grupos, plegados; la lista completa está a un clic |
 | **Proyectos** | Los proyectos Erasmus+ del centro con las cifras económicas y la comparación por convocatoria |
 | **Pagos** | Solo para Secretaría: Pagos de becas, Servicios pagados por el centro y Gastos del proyecto |
 | **Calidad** | Una sola pantalla: los dos indicadores, su evolución, las encuestas, las acciones de difusión y el informe |
 | **Mi participación** | Lo que haces como participante: véase el párrafo siguiente |
-| **Configuración** | Entidades de acogida, Tarifas de apoyo organizativo e Indicadores de cursos anteriores |
+| **Configuración** | Una sola pantalla con tres líneas plegadas: Entidades de acogida, Tarifas de apoyo organizativo e Indicadores de cursos anteriores |
 
 Cada persona solo ve los menús que le tocan: Secretaría, por ejemplo, solo ve **Inicio**, **Proyectos** y **Pagos**; el equipo y la dirección consultan los pagos y los gastos en las pestañas de cada proyecto. Todo el profesorado tiene la aplicación **Erasmus+**, justo debajo de **Reuniones**, con la sección **Mi participación**: allí están **Convocatorias de personal**, **Mis solicitudes** y **Mis movilidades** (para presentarte a la convocatoria de personal, seguir la solicitud y preparar la movilidad, véase [Solicitar una movilidad Erasmus+ de personal](../teachers/erasmus-staff-call.md)), y las entradas personales (**Entrevistas por puntuar**, **Planes por valorar**, **Mis movilidades de grupo**), que solo ve quien tiene algo en ellas: quien hace entrevistas ve **Entrevistas por puntuar**, y quien es de la comisión, **Planes por valorar**. Así, si eres del equipo Erasmus y también te presentas a la convocatoria de personal, lo que haces como participante está en **Mi participación** y la gestión, en el resto de secciones.
 
-Las convocatorias, los proyectos y las movilidades se abren como **tarjetas**: cada una dice qué viene ahora, hasta cuándo y de quién es el turno, con una barra de los seis bloques de su camino (los colores son los de [Inicio](pending.md)). Haz clic en la tarjeta para abrirla. Las que ya han acabado quedan plegadas al final, en **Terminadas**. La **lista** es la segunda vista (botones de arriba a la derecha), con los totales y las acciones para varias a la vez; las columnas que no se ven están en el selector de columnas.
+Las **Convocatorias** se abren como **tarjetas**, agrupadas por curso: las del curso actual, en grande, con el número de solicitudes, una barra de las seis fases y la fase en la que están; las de cursos anteriores, en una línea cada una. Haz clic en la tarjeta para abrirla. La **lista** es la segunda vista (botones de arriba a la derecha); las columnas que no se ven están en el selector de columnas. En **Proyectos** hay una tarjeta por cada proyecto en marcha, y los cerrados ocupan una línea.
 
-**Desde la convocatoria:** el formulario de cada convocatoria tiene un botón para cada paso del proceso (**Solicitudes**, **Clasificación**, **Entrevistas** o **Valoraciones de planes**, **Resoluciones**, **Reclamaciones**, **Ofertas de plaza** y **Movilidades**), y cada uno muestra cuántos hay y solo los registros de esa convocatoria. La **Clasificación** sigue a mano después de la resolución definitiva. Las entrevistas y las valoraciones de los planes de la comisión solo se abren de esta manera.
+**Desde la convocatoria:** la línea plegada **Solicitudes** del formulario tiene los botones **Solicitudes**, **Clasificación**, **Entrevistas** o **Valoraciones de planes**, **Resoluciones**, **Reclamaciones**, **Plazas aceptadas** y **Movilidades**; cada uno muestra cuántos hay y solo los registros de esa convocatoria. La **Clasificación** sigue a mano después de la resolución definitiva. Las entrevistas y las valoraciones de los planes de la comisión solo se abren de esta manera.
 
 ---
 

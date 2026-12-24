@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #790 - the grant and the subsidy in the order the money flows. Seeded by
@@ -8,12 +9,7 @@ import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 registry.category("web_tour.tours").add("ems_erasmus_polish_grant_names_group", {
     test: true,
     steps: () => [
-        openRecord(),
-        {
-            trigger: ".o_form_view .o_notebook a[name='expenses']:contains('Grant and expenses')",
-            content: "The money tab says what is inside (9.14)",
-            run: "click",
-        },
+        openFold("o_ems_group_money", "Unfold the money (9.14)"),
         {
             trigger: ".o_form_view .o_group:has(.o_field_widget[name='grant_amount']):has(.o_field_widget[name='expense_amount']):has(.o_field_widget[name='pocket_total'])",
             content: "Grants, paid directly by the centre, to transfer (11.10)",

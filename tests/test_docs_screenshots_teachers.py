@@ -523,13 +523,13 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         wait = ['.o_guard_board_tabs .nav-item:nth-of-type(1) .nav-link.active', '.o_guard_board_guard_badge']
         self._capture(
             '/odoo/action-ems.action_guard_duty_board', '.o_guard_board', 'guard-duty-01-horari.png',
-            login='doc_shot_teacher', wait_for='.o_guard_board_toolbar',
+            login='doc_shot_teacher', padding=0, wait_for='.o_guard_board_toolbar',
             run=force_monday_morning + [
                 "document.querySelector('.o_guard_board_view_tabs .nav-item:nth-of-type(2) .nav-link').click();"],
             wait_after=wait + ['.o_guard_board_table:not(.o_guard_board_duty_table)'])
         self._capture(
             '/odoo/action-ems.action_guard_duty_board', '.o_guard_board', 'guard-duty-02-absencies.png',
-            login='doc_shot_teacher', wait_for='.o_guard_board_toolbar',
+            login='doc_shot_teacher', padding=0, wait_for='.o_guard_board_toolbar',
             run=force_monday_morning, wait_after=wait + ['.o_guard_board_duty_table'])
 
 
@@ -711,7 +711,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             .find((cell) => cell.querySelector('.o_guard_board_block_time').textContent.includes('%s'))
             .querySelector('.o_guard_board_absence_manageable:not(.o_guard_board_absence_struck)').click();"""
         self._capture(
-            url, '.o_guard_board', 'guard-duty-03-organitzar.png', login='doc_shot_chief',
+            url, '.o_guard_board', 'guard-duty-03-organitzar.png', login='doc_shot_chief', padding=0,
             wait_for='.o_guard_board_notice_plan .o_guard_board_notice_step',
         )
         self._capture(
@@ -1455,7 +1455,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # same flex-stretch-style situation as every other big-widget capture in this plan.
         self._capture(
             '/odoo', ".o_field_widget[name='schedule_attendance_ids']", 'horari-01-setmanal.png',
-            login='doc_shot_teacher', tour='ems_doc_shot_working_schedule', max_height=260,
+            login='doc_shot_teacher', tour='ems_doc_shot_working_schedule', max_height=420,
         )
 
     def test_capture_student_notes(self):
@@ -1842,13 +1842,14 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with
-        # Employee Attendances - where absences live - marked.
+        # Employee Attendances - where absences live - marked and under the pointer.
+        item = ".o-dropdown--menu [data-menu-xmlid='hr_attendance.menu_hr_attendance_root']"
         self._capture(
             '/odoo', '.o_web_client', 'teachers-06-menu-absencies.png', login='doc_shot_teacher',
-            wait_for='.o_navbar_apps_menu button', max_height=220,
-            click='mouse:.o_navbar_apps_menu button', wait_after='.o-dropdown--menu .dropdown-item',
-            marks=[('.o_navbar_apps_menu button', '1', 'right'),
-                   (".o-dropdown--menu [data-menu-xmlid='hr_attendance.menu_hr_attendance_root']", '2', 'text-right')],
+            wait_for='.o_action_manager .o_list_renderer .o_data_row, .o_action_manager .o_view_nocontent', max_height=220, beyond_viewport=False,
+            click=['mouse:.o_navbar_apps_menu button', 'hover:' + item],
+            wait_after=['.o-dropdown--menu .dropdown-item', item + '.focus'],
+            marks=[('.o_navbar_apps_menu button', '1', 'right'), (item, '2', 'text-right')],
         )
 
     def test_capture_planning(self):

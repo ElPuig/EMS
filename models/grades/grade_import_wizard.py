@@ -12,6 +12,7 @@ from odoo.exceptions import UserError
 
 from ..shared.spreadsheet import cell_text
 from .grade_subject import grade_round_selection
+from ..shared.server_flag import SERVER_FLAG
 
 _logger = logging.getLogger(__name__)
 
@@ -418,7 +419,7 @@ class EmsGradeImportWizard(models.TransientModel):
             # is preserved); the lock recomputes from them again for any future round.
             stats["locked"] += 1
             vals["is_lock_released"] = True
-        line.with_context(ems_grade_import_bypass_lock=True).write(vals)
+        line.with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(vals)
         stats["ra"] += 1
         self._log(stats, "RA", student, subject, code, nota)
 

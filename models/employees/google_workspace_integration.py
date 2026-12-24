@@ -13,6 +13,12 @@ from .google_workspace_groups import GW_GROUP_SYNC_DELAY
 
 _logger = logging.getLogger(__name__)
 
+# What the screens only show, and only EMS's own code (sudo) writes (issue #1025).
+GW_EMS_ONLY_FIELDS = (
+    'google_ws_suspended', 'google_ws_deactivation_date', 'google_ws_missing_notice_sent',
+    'google_ws_groups_managed', 'google_ws_group_ids', 'google_ws_removed_group_ids',
+    'google_ws_taught_department_ids', 'google_credentials_pdf', 'google_credentials_filename')
+
 
 class HrEmployeeGoogleWorkspace(models.Model):
     # NOTE: we do NOT add 'google.workspace.mixin' to _inherit here. hr.employee
@@ -334,6 +340,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
 
     def action_cancel_scheduled_deactivation(self):
         """Header button: keep the account even though the employee stays archived."""
+        self._gw_check_account_manager()
         self._gw_cancel_scheduled_deactivation()
 
     @api.model
@@ -364,7 +371,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             employee.with_delay(
                 identity_key='gw_emp_suspend_%s' % employee.id,
                 description="Suspend Google Workspace account: %s" % employee.name,
-            ).action_suspend_google_account()
+            )._gw_suspend_account()
 
     def _gw_enqueue_reactivate(self):
         """Enqueue account reactivation for staff with a corporate email (deduplicated)."""
@@ -376,7 +383,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             employee.with_delay(
                 identity_key='gw_emp_reactivate_%s' % employee.id,
                 description="Reactivate Google Workspace account: %s" % employee.name,
-            ).action_reactivate_google_account()
+            )._gw_reactivate_account()
 
     def _gw_enqueue_rename(self):
         """Enqueue the Google account name sync for staff with a corporate email
@@ -391,12 +398,12 @@ class HrEmployeeGoogleWorkspace(models.Model):
             employee.with_delay(
                 identity_key='gw_emp_rename_%s' % employee.id,
                 description="Rename Google Workspace account: %s" % employee.name,
-            ).action_sync_google_account_name()
+            )._gw_rename_account()
 
     # ------------------------------------------------------------------
     # Main action (manual button) and the creation itself (queue_job target)
     # ------------------------------------------------------------------
-    def action_create_google_account(self):
+    def _gw_request_account(self):
         """"Create Google account" header button.
 
         An employee ready for it gets the same queued job as the automatic creation instead
@@ -431,7 +438,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             if emp.work_email.endswith('@%s' % domain):
                 # Corporate account already exists / is managed (manual email,
                 # pre-integration staff): make sure the EMS user exists too.
-                emp.action_create_ems_user()
+                emp._gw_link_ems_user()
                 return
             self.message_post(body=_(
                 "Google Workspace: the employee already has a non-corporate work email "
@@ -675,7 +682,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
     # ------------------------------------------------------------------
     # EMS user (res.users)
     # ------------------------------------------------------------------
-    def action_create_ems_user(self):
+    def _gw_link_ems_user(self):
         """Link (or create) the EMS user for an employee whose corporate Google
         account already exists but has no ``res.users`` linked yet (state
         ``pending_user``: data adopted from before the integration, or an
@@ -687,7 +694,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
             return
         self._ems_create_user(google_id=self._gw_google_user_id())
 
-    def action_relink_google_signin(self):
+    def _gw_relink_signin(self):
         """Repair "Sign in with Google" for a user that lost its OAuth data.
 
         auth_oauth matches an incoming login only by (oauth_uid,
@@ -875,7 +882,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
     # ------------------------------------------------------------------
     # Deactivation / reactivation (former staff)
     # ------------------------------------------------------------------
-    def action_suspend_google_account(self):
+    def _gw_suspend_account(self):
         """Suspend the employee's Google account and move it to the suspended OU.
 
         Triggered when an employee is archived. Idempotent.
@@ -925,7 +932,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
                 'dry': _(" [dry-run]") if company.google_ws_dry_run else ''})
         emp._gw_enqueue_groups()
 
-    def action_reactivate_google_account(self):
+    def _gw_reactivate_account(self):
         """Reactivate a suspended account; if it was deleted in Admin, recreate it.
 
         Triggered when a former employee is unarchived. Idempotent. Only an account that was
@@ -985,7 +992,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
                 self.sudo(), 'ems.mail_template_google_reactivated_employee',
                 self._gw_lifecycle_recipients())
 
-    def action_sync_google_account_name(self):
+    def _gw_rename_account(self):
         """Copy the employee's current name onto their Google account.
 
         Triggered when the name changes. Suspended accounts are renamed too, so a
@@ -1000,15 +1007,85 @@ class HrEmployeeGoogleWorkspace(models.Model):
         self._gw()._gw_sync_account_name(emp, emp.work_email, *self._gw_split_name())
 
     # ------------------------------------------------------------------
+    # Actions (public: the buttons' groups only hide them, so each one re-checks the caller;
+    # EMS's own code calls the private methods)
+    # ------------------------------------------------------------------
+    def action_create_google_account(self):
+        """"Create Google account" button."""
+        self._gw_check_account_manager()
+        return self._gw_request_account()
+
+    def action_create_ems_user(self):
+        """"Create EMS User" button."""
+        self._gw_check_account_manager()
+        return self._gw_link_ems_user()
+
+    def action_relink_google_signin(self):
+        """"Re-link Google sign-in" button."""
+        self._gw_check_account_manager()
+        return self._gw_relink_signin()
+
+    def action_suspend_google_account(self):
+        """"Suspend Google account" button."""
+        self._gw_check_account_manager()
+        return self._gw_suspend_account()
+
+    def action_reactivate_google_account(self):
+        """"Reactivate Google account" button."""
+        self._gw_check_account_manager()
+        return self._gw_reactivate_account()
+
+    def action_sync_google_account_name(self):
+        """Copy the employee's name onto their Google account now."""
+        self._gw_check_account_manager()
+        return self._gw_rename_account()
+
+    # ------------------------------------------------------------------
+    # Guard
+    # ------------------------------------------------------------------
+    def _gw_check_account_manager(self):
+        if not (self.env.su or self._gw()._gw_user_manages_staff_accounts()):
+            raise AccessError(_("You are not allowed to manage the Google accounts of the staff."))
+
+    def _gw_check_ems_only_fields(self, vals):
+        """Refuses a change of GW_EMS_ONLY_FIELDS, or of the computed account status, by anything
+        but sudo code. Writing back what a plain field already holds changes nothing."""
+        if self.env.su:
+            return
+        for name in GW_EMS_ONLY_FIELDS + ('google_ws_state',):
+            if name not in vals:
+                continue
+            field = self._fields[name]
+            if not self:  # create: nothing is stored yet, only an empty value is harmless
+                if not vals[name]:
+                    continue
+            elif field.type != 'many2many' and all(
+                    field.convert_to_cache(employee[name], employee) == field.convert_to_cache(vals[name], employee)
+                    for employee in self.sudo()):
+                continue
+            self._gw_refuse_ems_only_change()
+
+    def _gw_refuse_ems_only_change(self):
+        raise AccessError(_("The state of an employee's Google account is only changed by EMS itself."))
+
+    # ------------------------------------------------------------------
     # CRUD overrides (triggers)
     # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self.browse()._gw_check_ems_only_fields(vals)
         employees = super().create(vals_list)
+        # Checked on the created records, so a `default_*` context key cannot slip a value in.
+        # Not the notice flag: creating an employee can raise it on its own.
+        if not self.env.su and any(employee[name] for employee in employees.sudo()
+                                   for name in GW_EMS_ONLY_FIELDS if name != 'google_ws_missing_notice_sent'):
+            self._gw_refuse_ems_only_change()
         employees._gw_enqueue_if_ready()
         return employees
 
     def write(self, vals):
+        self._gw_check_ems_only_fields(vals)
         res = super().write(vals)
         self._gw_enqueue_if_ready()
         if 'name' in vals:
@@ -1036,7 +1113,7 @@ class HrEmployeeGoogleWorkspace(models.Model):
                 and e.work_email and not e.google_ws_suspended
             ):
                 try:
-                    employee.action_suspend_google_account()
+                    employee._gw_suspend_account()
                     # Now, not queued, for the same reason (issue #708).
                     employee._gw_apply_groups()
                 except Exception:

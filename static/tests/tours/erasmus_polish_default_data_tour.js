@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #780 - the default texts of a call and a group mobility created by someone whose language
@@ -20,6 +21,7 @@ registry.category("web_tour.tours").add("ems_erasmus_default_data_call", {
             content: "Open the call from the list",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_notebook a.nav-link[name='documents']",
             content: "Open the application documents",

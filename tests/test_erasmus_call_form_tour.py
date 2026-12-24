@@ -46,6 +46,20 @@ class TestErasmusCallFormTour(HttpCase):
         self._tour('ems_erasmus_call_form_published')
         self.assertEqual(self.call.modality_ids.places, 7)
 
+    def test_head_of_studies_tour(self):
+        reader = create_role_user(self, 'head_of_studies', 'test_call_form_tour_hos')
+        reader.lang = 'en_US'
+        self.start_tour(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', 'ems_erasmus_call_form_reader',
+                        login=reader.login)
+
+    def test_missing_field_tour(self):
+        self._tour('ems_erasmus_call_form_missing_field')
+        self.assertTrue(self.call.name)
+
+    def test_new_call_tour(self):
+        self.start_tour('/odoo/action-ems.action_erasmus_call/new', 'ems_erasmus_call_form_new',
+                        login=self.technician.login)
+
     def test_closed_tour(self):
         self.call.action_close()
         self._tour('ems_erasmus_call_form_closed')

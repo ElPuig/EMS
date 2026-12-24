@@ -136,7 +136,7 @@ class EmsAbsencePending(models.Model):
         they manage (rule_absence_pending_hierarchy, issue #569), or whoever teaches a group one
         of those departments manages (issue #622) or has their management transferred to it (issue #1007)."""
         domain = [('employee_type', '=', 'teacher')]
-        if self.env.user.has_group('base.group_system') or self.env.user.has_group('ems.group_academic_admin'):
+        if self.env.user._ems_is_top_admin():
             return domain
         employees = self.env.user.employee_ids
         departments = employees.headed_department_ids | employees.seminar_department_ids

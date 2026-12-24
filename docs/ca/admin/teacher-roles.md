@@ -32,7 +32,7 @@ Els nivells de permisos formen una jerarquia — cada nivell inclou tots els per
 >
 > **El rol de Secretari/ària no forma part d'aquesta jerarquia.** Concedeix accés a un bloc de permisos completament separat (Secretaria: Manager/Administrador), sense relació amb la cadena professor→...→director de dalt — encara que es configura de la mateixa manera (com a "Responsable d'àrea" en un departament top-level), no ocupa cap esglaó d'aquesta escala. La Secretaria també té els permisos de Recursos Humans de l'Odoo: pot crear i editar la fitxa de tot el personal, PAS i professorat, informació privada inclosa, però no eliminar-la.
 >
-> **El càrrec de Coordinador/a d'orientació tampoc no forma part d'aquesta jerarquia.** Concedeix un bloc de permisos propi i separat (Orientació: Manager/Administrador) i, com el de TAC, s'assigna a mà des del camp **Càrrecs** de la fitxa del professor. No és unipersonal: normalment l'ocupa un equip. Concedeix accés de només lectura a les dades de tot l'alumnat del centre - notes, historial acadèmic, assistència diària i les seves incidències, faltes de convivència, contactes, matrícules i autoritzacions - i, com a únic permís d'escriptura, indicar les necessitats educatives especials (NEE) de qualsevol alumne o sol·licitant. No dona accés a factures ni a pagaments. **El càrrec de Coordinador/a de convivència concedeix el mateix accés de lectura**, sense les NEE, més totes les faltes de convivència del centre. L'historial acadèmic no necessita cap càrrec: el pot llegir qualsevol professor. Vegeu [Consultar les dades acadèmiques d'un alumne](../teachers/student-academic-data.md).
+> **El càrrec de Coordinador/a d'orientació tampoc no forma part d'aquesta jerarquia.** Concedeix un bloc de permisos propi i separat (Orientació: Manager/Administrador) i, com el de TAC, s'assigna a mà des del camp **Càrrecs** de la fitxa del professor. No és unipersonal: normalment l'ocupa un equip. Concedeix accés de només lectura a les dades de tot l'alumnat del centre - notes, historial acadèmic, assistència diària i les seves incidències, faltes de convivència, contactes, matrícules i autoritzacions - i, com a únic permís d'escriptura, indicar les necessitats específiques de suport educatiu de qualsevol alumne o sol·licitant. No dona accés a factures ni a pagaments. **El càrrec de Coordinador/a de convivència concedeix el mateix accés de lectura**, sense les NEE, més totes les faltes de convivència del centre. L'historial acadèmic no necessita cap càrrec: el pot llegir qualsevol professor. Vegeu [Consultar les dades acadèmiques d'un alumne](../teachers/student-academic-data.md).
 >
 > **El càrrec de Coordinador/a TAC tampoc no forma part d'aquesta jerarquia.** Concedeix un bloc de permisos propi i separat (TAC: Manager/Administrador) i, a diferència de tots els altres càrrecs d'aquesta taula, s'assigna a mà, des del camp **Càrrecs** de la fitxa del professor. Concedeix dues coses: poder crear i editar fitxes de professorat senceres, informació privada inclosa, el mateix dret que ha guanyat la prefectura d'estudis, i [crear i suspendre el compte de Google de qualsevol alumne, restablir-ne la contrasenya](student-google-account.md) i consultar-ne les credencials. Res més de l'escala de dalt. No és unipersonal: el càrrec el pot ocupar un equip de diverses persones alhora.
 >
@@ -56,7 +56,9 @@ Cada rol del catàleg té un color, que es mostra com a insígnia allà on es mo
 2. Obriu el rol i feu clic al seu quadradet de color — trieu el color que vulgueu, no hi ha cap llista tancada d'on escollir.
 3. Feu clic a **Desar**.
 
-La insígnia mostra automàticament el color triat amb un text llegible, sigui quin sigui el to escollit.
+La insígnia mostra el color triat amb un text llegible, sigui quin sigui el to escollit.
+
+> **Amb l'estil de l'institut activat** (és el que ve per defecte), la fitxa i la targeta del professorat mostren totes les insígnies de rol amb el color de l'institut, i no amb el color triat.
 
 ---
 
@@ -79,7 +81,7 @@ Només pots **Suprimir** un rol que encara no faci servir res (per exemple, un d
 2. Al camp **Rols**, afegiu el rol que correspongui al nivell de permisos a concedir (p. ex. **Cap de departament**).
 3. Feu clic a **Desar** (o navegueu fora de la fitxa — l'Odoo desa automàticament).
 
-![Camp Rols a la fitxa d'un docent, amb dos rols assignats en forma d'etiquetes de colors](../../assets/admin/admin-teacher-roles-employee.png)
+![Camp Rols a la fitxa d'un docent, amb dos rols assignats en forma d'etiquetes](../../assets/admin/admin-teacher-roles-employee.png)
 
 El compte d'usuari del professor s'actualitza immediatament: es concedeix el grup de seguretat vinculat al rol, juntament amb tot allò que implica (p. ex. assignar **Cap de departament** també concedeix l'accés de Tutor i de professor).
 

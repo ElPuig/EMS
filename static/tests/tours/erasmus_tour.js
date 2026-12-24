@@ -1,11 +1,20 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, ANSWERS, CONDUCT } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #683 - Erasmus+ calls and applications. Every tour runs against records seeded by
 // tests/test_erasmus_tour.py and uses structural selectors (field names, CSS classes), so the
 // logged-in user's language does not matter.
+
+// Attaches a PDF to a file field, as choosing it in the browser's dialog does.
+const attach = (input, name) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["%PDF-1.4 tour"], name, { type: "application/pdf" }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+};
 
 // A student applies from the portal: opens the call, answers, uploads the required document and
 // submits.
@@ -19,13 +28,22 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
             run: "click",
         },
         {
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_note > summary",
+            content: "Issue #1066: the optional note is folded",
+            run: "click",
+        },
+        {
             trigger: "form.o_ems_erasmus_form textarea[name='applicant_notes']",
             content: "Tell the Erasmus team anything else",
             run: "edit Summer",
         },
         {
+            trigger: "form.o_ems_erasmus_form.o_ems_ep_js .o_ems_erasmus_submit:disabled",
+            content: "Issue #1066: nothing to send yet, the required document is missing",
+        },
+        {
             // Issue #982: the certificate is only asked for once a level is chosen.
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language label:has(input[value='none']:checked)",
             content: "No certificate asked for while the level is None",
             run() {
                 const documents = document.querySelector(".o_ems_erasmus_language .o_ems_erasmus_language_documents");
@@ -35,34 +53,51 @@ registry.category("web_tour.tours").add("ems_portal_erasmus_apply", {
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language select[name='declared_language_level']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language label:has(input[value='b2'])",
             content: "Declare a B2 certificate",
-            run: "select b2",
+            run: "click",
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language_documents .o_ems_erasmus_document input[type='file']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_language_documents .o_ems_erasmus_document input[type='file']:not(:visible)",
             content: "Attach the certificate, now asked for",
             run() {
-                const transfer = new DataTransfer();
-                transfer.items.add(new File(["%PDF-1.4 tour"], "b2.pdf", { type: "application/pdf" }));
-                this.anchor.files = transfer.files;
-                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+                attach(this.anchor, "b2.pdf");
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']:not(:visible)",
             content: "Attach the required document",
             run() {
-                const transfer = new DataTransfer();
-                transfer.items.add(new File(["%PDF-1.4 tour"], "cv.pdf", { type: "application/pdf" }));
-                const input = document.querySelector(
-                    "form.o_ems_erasmus_form .o_ems_erasmus_document.o_ems_erasmus_required input[type='file']");
-                input.files = transfer.files;
-                input.dispatchEvent(new Event("change", { bubbles: true }));
+                attach(this.anchor, "cv.pdf");
             },
         },
         {
-            trigger: "form.o_ems_erasmus_form button[name='submit']",
+            trigger: "form.o_ems_erasmus_form .o_ems_erasmus_required .o_ems_ep_chosen:contains('cv.pdf')",
+            content: "Its name is shown and it counts, without saving a draft",
+            run() {
+                if (document.querySelector(".o_ems_ep_done_count").textContent !== "1") {
+                    throw new Error("The required document chosen is not counted");
+                }
+            },
+        },
+        {
+            trigger: "body",
+            content: "No sideways scroll, on a phone either",
+            run() {
+                // The portal's wrapper clips what overflows, so the page's own width says nothing:
+                // look at where each element ends.
+                const width = document.documentElement.clientWidth;
+                const cut = [...document.querySelectorAll(".o_ems_portal_erasmus *")].filter((element) => {
+                    const box = element.getBoundingClientRect();
+                    return box.width > 1 && box.right > width + 1 && !element.closest(".o_ems_ep_art, .visually-hidden");
+                });
+                if (cut.length) {
+                    throw new Error(`${cut.length} elements run past the ${width}px window, e.g. ${cut[0].outerHTML.slice(0, 200)}`);
+                }
+            },
+        },
+        {
+            trigger: "form.o_ems_erasmus_form button[name='submit']:enabled",
             content: "Submit the application",
             run: "click",
         },
@@ -96,19 +131,15 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents and admission tab",
-            run: "click",
-        },
-        {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row button[name='action_mark_valid']",
             content: "Mark the uploaded document as valid",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='file_state'] .text-bg-success",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='check_state'] .text-bg-success",
             content: "The document is complete (structural: the badge's colour, whatever the language)",
         },
+        openFold(CONDUCT, "The conduct block"),
         {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course come from EMS",
@@ -121,7 +152,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `${CV_ROW}:has(td[name='file_state'] .text-bg-warning) td[name='review_comment']`,
+            trigger: `${CV_ROW}:has(td[name='check_state'] .text-bg-warning) td[name='review_comment']`,
             content: "Needs changes: write the comment",
             run: "click",
         },
@@ -150,7 +181,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-warning`,
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='check_state'] .text-bg-warning`,
             content: "Still needs changes",
         },
         {
@@ -164,7 +195,7 @@ registry.category("web_tour.tours").add("ems_erasmus_review", {
             run: "click",
         },
         {
-            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='file_state'] .text-bg-success`,
+            trigger: `body:not(:has(.modal)) ${CV_ROW} td[name='check_state'] .text-bg-success`,
             content: "The document is valid again",
         },
     ],
@@ -179,6 +210,7 @@ registry.category("web_tour.tours").add("ems_erasmus_calls", {
             content: "The call is listed",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_field_widget[name='modality_ids'] .o_data_row",
             content: "Its modalities are shown",
@@ -205,15 +237,12 @@ registry.category("web_tour.tours").add("ems_erasmus_head_of_studies_reads", {
             content: "The Head of Studies sees the application",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents and admission tab",
-            run: "click",
-        },
+        openFold(CONDUCT, "The conduct block"),
         {
             trigger: ".o_form_view .o_field_widget[name='course_strike_count']",
             content: "The conduct warnings of this course are shown",
         },
+        openFold(ANSWERS, "The application's details"),
         {
             trigger: ".o_form_view .o_field_widget[name='modality_id'] a.o_form_uri",
             content: "Everything is read-only for the Head of Studies",
@@ -241,6 +270,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_announce", {
             content: "Send the notice",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='announce_count']:contains('2')",
             content: "The call shows how many people got it",

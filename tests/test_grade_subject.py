@@ -1085,6 +1085,74 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(session.teacher_id, self.teacher_employee)
 
     # ------------------------------------------------------------------
+    # What the screens do not offer is refused by RPC too (issue #1069)
+    # ------------------------------------------------------------------
+    def test_rpc_guard_work_placement_and_convalidation_context_keys(self):
+        session = self._new_session()
+        session.fill_students()
+        line = session.grade_subject_line_ids[0].with_user(self.teacher_user)
+        for state in ('published', 'final'):
+            session.state = state
+            with self.assertRaises(UserError):
+                line.with_context(ems_em_grading=True).write({'external_score': 9, 'external_is_scored': True})
+            with self.assertRaises(UserError):
+                line.with_context(ems_convalidation_sync=True).write({'is_convalidated': True, 'convalidation_grade': 10})
+
+    def test_rpc_guard_locked_outcome_context_key(self):
+        first = self._new_session()
+        first.fill_students()
+        first.grade_outcome_line_ids.filtered(
+            lambda line: line.student_id == self.student1).write({'score': 8, 'is_scored': True})
+        second = self._new_session("2")
+        second.fill_students()
+        line = second.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student1)[0]
+        self.assertTrue(line.is_locked)
+        with self.assertRaises(UserError):
+            line.with_user(self.teacher_user).with_context(ems_grade_import_bypass_lock=True).write(
+                {'score': 2, 'is_scored': True})
+
+    def test_rpc_guard_graded_enrollment_context_key(self):
+        session = self._new_session()
+        session.fill_students()
+        session.grade_outcome_line_ids.write({'score': 8, 'is_scored': True})
+        enrollment = self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student1.id), ('subject_id', '=', self.subject.id)])
+        with self.assertRaises(UserError):
+            enrollment.with_user(self.secretary_user).with_context(ems_bypass_grade_guard=True).unlink()
+
+    def test_rpc_guard_grade_line_fields_the_screens_never_write(self):
+        session = self._new_session()
+        session.fill_students()
+        other = self._new_session("2")
+        outcome_line = session.grade_outcome_line_ids[0].with_user(self.teacher_user)
+        subject_line = session.grade_subject_line_ids[0].with_user(self.teacher_user)
+        for line, vals in (
+            (subject_line, {'final_score': 10}),
+            (subject_line, {'computed_score': 10}),
+            (subject_line, {'has_final': True}),
+            (subject_line, {'internal_ponderation': 100.0}),
+            (subject_line, {'is_convalidated': True}),
+            (subject_line, {'convalidation_grade': 10}),
+            (subject_line, {'student_id': self.student2.id}),
+            (subject_line, {'grade_subject_id': other.id}),
+            (outcome_line, {'ponderation': 100.0}),
+            (outcome_line, {'is_lock_released': True}),
+            (outcome_line, {'student_id': self.student2.id}),
+            (outcome_line, {'outcome_id': self.outcome2.id}),
+            (outcome_line, {'grade_subject_id': other.id}),
+        ):
+            with self.assertRaises(UserError, msg=vals):
+                line.write(vals)
+
+    def test_rpc_guard_session_fields_the_screens_never_write(self):
+        session = self._new_session()
+        _other_user, other_teacher = self._make_teacher('test_rpc_teacher1069', 'Other Teacher')
+        for vals in ({'teacher_id': other_teacher.id}, {'round': '3'}, {'group_id': self.group.copy().id},
+                     {'subject_id': self.subject.copy({'code': 'TGSUB1069', 'acronym': 'TG1069'}).id}):
+            with self.assertRaises(UserError, msg=vals):
+                session.with_user(self.teacher_user).write(vals)
+
+    # ------------------------------------------------------------------
     # Evaluation lifecycle (issue #878)
     # ------------------------------------------------------------------
     def _head_of_studies(self):

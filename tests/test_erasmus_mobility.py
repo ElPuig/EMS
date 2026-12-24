@@ -1,4 +1,5 @@
 import base64
+from unittest.mock import patch
 from datetime import date, timedelta
 
 from lxml import html
@@ -856,6 +857,67 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         self.assertIn('o_ems_erasmus_commitment_letter', page, "The letter is folded on the form.")
         self.assertIn('o_ems_erasmus_commitment_sign', page)
 
+    def _asked_first(self):
+        """(what the hero asks, what the first thing below asks)."""
+        page = html.fromstring(self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        hero = page.xpath("//div[contains(@class, 'o_ems_erasmus_next')]/@data-ems-task")
+        below = page.xpath("//ul[contains(@class, 'o_ems_ep_tasks')]/li/@data-ems-task")
+        return (hero or [''])[0], (below or [''])[0], page
+
+    def test_the_hero_and_what_is_below_ask_the_same_thing(self):
+        """Issue #1066: before leaving, the letter and then the documents; after the stay, the EU Survey
+        in the hero itself, then the documents, the first one open."""
+        first, _second = self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        hero, below, _page = self._asked_first()
+        self.assertEqual((hero, below), ('commitment', 'commitment'))
+        self._post('commitment', accepted='on')
+        hero, below, _page = self._asked_first()
+        self.assertEqual((hero, below), ('document', 'document'))
+
+        today = self.env['ems.datetime_utils'].get_local_today()
+        first.write({'date_start': today - timedelta(days=20), 'date_end': today - timedelta(days=2)})
+        hero, _below, page = self._asked_first()
+        self.assertEqual(hero, 'eu_survey')
+        self.assertTrue(page.xpath("//div[contains(@class, 'o_ems_ep_hero')]//form[contains(@class, "
+                                   "'o_ems_erasmus_eu_survey')]"), "Answered from the hero itself.")
+        self.assertTrue(page.xpath("//section[contains(@class, 'o_ems_erasmus_weeks')]"))
+        self._post('eu_survey')
+        hero, below, page = self._asked_first()
+        self.assertEqual((hero, below), ('document', 'document'))
+        self.assertTrue(page.xpath("//ul[contains(@class, 'o_ems_ep_tasks')]/li[1]/details[@open]"))
+
+    def test_the_tasks_are_worked_out_once_per_page(self):
+        """Issue #1066: the hero, the next step and the cards read one list."""
+        self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        mobility_model = type(self.env['ems.erasmus.mobility'])
+        original = mobility_model._ems_portal_tasks
+        calls = []
+
+        def counting(mobility):
+            calls.append(mobility.id)
+            return original(mobility)
+
+        with patch.object(mobility_model, '_ems_portal_tasks', counting):
+            self.url_open(f'/my/erasmus/call/{self.call.id}')
+        self.assertEqual(len(calls), 1)
+
+    def test_the_inclusion_documents_only_to_who_has_them(self):
+        first, _second = self._accepted()
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        inclusion = first.document_ids.filtered(lambda line: line.confidential and not line.is_required)
+        self.assertTrue(inclusion)
+        self.assertIn('o_ems_erasmus_inclusion', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+        inclusion.unlink()
+        self.assertNotIn('o_ems_erasmus_inclusion', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
+
     def test_choose_in_the_turn_and_upload_the_documents(self):
         first, second = self._accepted()
         cyprus, _germany = self._destinations(1, 1)
@@ -942,6 +1004,39 @@ class TestPortalErasmusMobility(HttpCase, ErasmusMobilityCase):
         self.authenticate(self.student_user.login, self.student_user.login)
         self.assertIn('o_ems_erasmus_prepared_file', self.url_open(f'/my/erasmus/call/{self.call.id}').text)
         self.assertEqual(self.url_open(url).content, PDF)
+
+    def test_nobody_else_opens_a_participants_addresses(self):
+        """Issue #1066 closing audit: another student and a teacher get nothing of this student's
+        by typing the address; nor the student's own family, beyond its own page. Nothing changes."""
+        first, _second = self._accepted()
+        family = self._minor_with_family()
+        line = first.document_ids.filtered(lambda line: line.handled_by == 'team_to_sign')[:1]
+        line.prepared_attachment_ids = self.env['ir.attachment'].create({'name': 'grant_filled.pdf', 'raw': PDF})
+        self._destinations(2)
+        self.call.action_open_destination_choice()
+        family_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': family.name, 'login': 'test_erasmus_family_privacy', 'password': 'test_erasmus_family_privacy',
+            'partner_id': family.id, 'lang': 'en_US', 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        users = self.second_user + family_user
+        teacher = create_role_user(self, 'teacher', 'test_erasmus_privacy_teacher')
+        call = f'/my/erasmus/call/{self.call.id}'
+        before = (first.commitment_signed_date, first.state, first.destination_id,
+                  len(first.document_ids.attachment_ids), first.commitment_guardian_signed_date)
+        for user in users + teacher:
+            self.authenticate(user.login, user.login)
+            for url in ('/my/erasmus', call, f'{call}/mobility/file/{line.prepared_attachment_ids.id}'):
+                response = self.url_open(url)
+                self.assertNotEqual(response.content, PDF, (user.login, url))
+                if user == family_user and response.url.split('?')[0].endswith('/my/erasmus'):
+                    continue  # refused, back to the family's own page, which speaks of the child
+                self.assertNotIn(self.student.name, response.text, (user.login, url))
+            for step, data in (('commitment', {'accepted': 'on'}), ('renounce', {}), ('eu_survey', {})):
+                self.url_open(f'{call}/mobility/{step}', data={'csrf_token': Request.csrf_token(self), **data})
+        self.authenticate(self.second_user.login, self.second_user.login)
+        self.url_open(f'/my/erasmus/commitment/{first.id}',
+                      data={'csrf_token': Request.csrf_token(self), 'accepted': 'on'})
+        self.assertEqual((first.commitment_signed_date, first.state, first.destination_id,
+                          len(first.document_ids.attachment_ids), first.commitment_guardian_signed_date), before)
 
     def test_sign_the_commitment_letter_on_the_portal(self):
         first, _second = self._accepted()

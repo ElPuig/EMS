@@ -71,15 +71,16 @@ que respon de cada procés es posa a la [fitxa del procés](document-registry.md
    registre nou i, si prové del primer, indiqueu-ho a **Deriva de**.
 3. Ompliu la **data d'entrada**, el **procés** al qual fa referència, l'**origen** (on s'ha detectat: una
    auditoria, una queixa, una enquesta...) i **què s'ha detectat**.
-4. Valoreu-lo amb l'impacte i la resta de factors del seu tipus (vegeu *Valoració*, més avall).
+4. Si ja el podeu valorar, trieu l'impacte i la resta de factors del seu tipus (vegeu *Valoració*, més avall).
 5. Si deriva d'un altre registre (per exemple, una planificació de canvis que neix d'una observació),
-   trieu-lo a **Deriva de**.
+   trieu-lo a **Deriva de**, al bloc **Registres relacionats**.
 6. Deseu. El **codi** s'assigna automàticament: `NC-<curs>-<número>` per a les no conformitats,
    `RISC-<curs>-<número>` per als riscos i `OM-<curs>-<número>` per a les oportunitats de millora, les
    observacions i la planificació de canvis.
 
-La fitxa ho mostra tot en una sola pàgina: a dalt, què s'ha detectat; a sota, les dades i la valoració,
-l'anàlisi, les accions, l'evolució, la valoració de l'eficàcia i els documents.
+La fitxa ho mostra tot en una sola pàgina. A dalt, què s'ha detectat i, a sota, dues línies: les dades amb la
+valoració, i d'on surt (l'origen i els documents). Després venen l'anàlisi, les accions, la valoració de
+l'eficàcia, l'evolució i els registres relacionats.
 
 ![Fitxa d'un registre: què s'ha detectat, la valoració, l'anàlisi, les accions i l'evolució](../../assets/quality/registres-02-formulari.png)
 
@@ -88,17 +89,36 @@ l'anàlisi, les accions, l'evolució, la valoració de l'eficàcia i els documen
 | Tipus | Què ompliu | Total | Baixa / Mitjana / Alta |
 |---|---|---|---|
 | Risc | Impacte sobre el sistema i probabilitat, de l'1 al 5 | Impacte × probabilitat | fins a 8 / fins a 15 / més |
-| Oportunitat de millora, observació, planificació de canvis | Impacte sobre el sistema i avaluació de l'oportunitat, del 0 al 10 | Impacte × oportunitat | menys de 30 / menys de 70 / la resta |
-| No conformitat | Impacte sobre el sistema, del 0 al 10 | L'impacte | menys de 5 / menys de 8 / la resta |
+| Oportunitat de millora, observació, planificació de canvis | Impacte sobre el sistema i avaluació de l'oportunitat, de l'1 al 10 | Impacte × oportunitat | menys de 30 / menys de 70 / la resta |
+| No conformitat | Impacte sobre el sistema, de l'1 al 10 | L'impacte | menys de 5 / menys de 8 / la resta |
 
-Un valor fora de la seva escala no es pot desar.
+Cada valor es tria d'un desplegable. Deixeu-lo en blanc mentre no estigui valorat.
+
+## Què cal omplir a cada fase
+
+L'EMS demana les dades a mesura que el registre avança. Si en falta alguna, no el desa i us diu quina:
+
+| Per... | Cal |
+|---|---|
+| Obrir-lo | El tipus, la data d'entrada, el curs, què s'ha detectat, el procés i l'origen |
+| Afegir-hi l'acció | A més, la valoració completa, la data de la proposta i qui respon de cada acció. En una no conformitat, també l'anàlisi de la causa arrel |
+| Afegir-hi evolució | A més, l'acció (les dues, en una no conformitat), quan estarà finalitzada i com es mesurarà l'eficàcia |
+
+Les propostes del professorat arriben sense procés ni origen: els posa qui les analitza.
+
+Un registre importat sense alguna d'aquestes dades es pot corregir igualment. L'EMS demana el que hi falta quan s'hi
+afegeix una acció o una entrada d'evolució.
+
+**Per descartar una proposta**, afegiu-hi una entrada d'evolució amb l'estat *Tancada* que n'expliqui el motiu. És
+l'únic cas en què un registre es tanca sense cap acció.
 
 ## Anàlisi i accions
 
 1. En una no conformitat, escriviu l'**Anàlisi de la causa arrel**: per què ha passat.
-2. A les dades de la capçalera, indiqueu la **data de la proposta**: quan es van proposar les accions.
-3. Al bloc **Accions**, feu clic a **Afegir** per a cada **acció** del pla: el tipus (reparadora, correctiva, preventiva, de millora o
-   planificació de canvis), què s'ha de fer, qui en respon i la data límit.
+2. Al bloc **Accions**, indiqueu la **data de la proposta**: quan es va proposar el pla.
+3. Afegiu l'acció amb el seu botó: què s'ha de fer, qui en respon i la data límit. Cada registre té una sola acció, del
+   tipus que li correspon; una no conformitat en té dues, la **reparadora** i la **correctiva**.
+4. Si cal un altre pla d'actuació, obriu un registre nou i indiqueu aquest a **Deriva de**, al bloc **Registres relacionats**.
 
 Poden respondre d'una acció un **càrrec responsable**, un o més **grups de treball responsables** (com ara
 l'*Equip directiu*: tots els seus membres, també qui s'hi incorpori més endavant) i **persones
@@ -118,8 +138,9 @@ L'estat d'un registre no es tria d'un desplegable:
 | Amb accions, sense cap entrada d'evolució | Analitzat (planificació) |
 | Amb evolució | L'estat de la darrera entrada |
 
-Per fer-lo avançar, afegiu una entrada al bloc **Evolució**: la data, l'estat en què deixa el
-registre i què ha passat. Les seves accions prenen l'estat del registre: quan es tanca el registre, les
+Per fer-lo avançar, afegiu una entrada al final del bloc **Evolució**: la data, l'estat en què deixa el
+registre (es tria d'un desplegable) i què ha passat. L'entrada queda signada amb el vostre nom, que no es pot canviar.
+Les entrades es llegeixen de la més antiga, a dalt, a la més nova, a baix. Les seves accions prenen l'estat del registre: quan es tanca el registre, les
 tasques de les persones responsables es marquen com a fetes.
 
 La data no pot ser posterior a avui ni anterior a la de l'última entrada que ja hi ha; dues entrades poden
@@ -131,11 +152,11 @@ des de la seva tasca).
 
 ## Documents i enllaços
 
-Al bloc **Documents i enllaços**:
+A la segona línia de dades, al costat de l'**origen**:
 
+- **Documents i enllaços**: enganxeu-hi un enllaç, o un títol amb el seu enllaç.
 - Els **documents controlats** i les **actes** de l'EMS amb què té relació.
-- Els **indicadors que la provoquen**.
-- **Documents i enllaços**: altres documents, enganxant-hi un enllaç, o un títol amb el seu enllaç.
+- En una no conformitat, els **indicadors que la provoquen**.
 
 ## Importar registres
 

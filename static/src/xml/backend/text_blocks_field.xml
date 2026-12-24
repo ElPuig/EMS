@@ -32,7 +32,7 @@
 
     <t t-name="ems.RecordCardsField">
         <div class="o_ems_record_cards">
-            <div t-foreach="list.records" t-as="line" t-key="line.id" class="o_ems_record_card">
+            <div t-foreach="lines" t-as="line" t-key="line.id" class="o_ems_record_card">
                 <div class="o_ems_record_card_header d-flex flex-wrap align-items-baseline">
                     <div t-foreach="props.headerFields" t-as="fieldName" t-key="fieldName"
                          class="o_ems_record_card_cell d-flex align-items-baseline gap-2" t-att-class="{'d-none': !isShown(line, fieldName)}" t-att-data-name="fieldName">
@@ -49,9 +49,12 @@
                     <EmsOpenField name="fieldName" record="line" fieldInfo="fieldInfo(fieldName)" readonly="props.readonly"/>
                 </div>
             </div>
-            <button t-if="props.canAdd and !props.readonly" type="button" class="btn btn-link px-0 o_ems_record_card_add" t-on-click="add">
-                <i class="fa fa-plus me-1"/><t t-esc="addLabel"/>
-            </button>
+            <t t-if="props.canAdd and !props.readonly">
+                <button t-foreach="addButtons" t-as="button" t-key="button.key" type="button" t-att-data-slot="button.key"
+                        class="btn btn-link px-0 me-3 o_ems_record_card_add" t-on-click="() => this.add(button.context)">
+                    <i class="fa fa-plus me-1"/><t t-esc="button.label"/>
+                </button>
+            </t>
         </div>
     </t>
 

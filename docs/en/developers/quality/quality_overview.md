@@ -662,10 +662,43 @@ its record, server-side as well). A follow-up entry belongs to exactly one of an
 **The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs. At the top, the same band as on
 the record's card (code, type and *Overdue*, on the type's pastel), painted by the `ems_quality_issue_head` widget of `type`
 (`static/src/js/backend/quality_issue_head.js`), with the cards' own styles; a form's arch cannot set a class from a value, hence the widget.
-Then the description, larger, a strip with the brief facts and the rating (`o_ems_issue_facts`), analysis (nonconformities), actions, evolution, and efficacy beside documents. Its texts use the `list.text` widget, as tall as
-their content, so that a record fits in little more than one screen. The actions are
-cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
-reads them, as in *My proposals*, which follows the same layout.
+Then the description, larger, and the header's two strips (`o_ems_issue_facts`): the facts with the rating, and the source
+(origin, links, controlled documents, minutes; a nonconformity's indicators). Then analysis (nonconformities), actions, efficacy,
+evolution and related records. Its texts use the `list.text` widget, as tall as their content.
+
+The factors are dropdowns (`ems_scale`, `static/src/js/backend/scale_field.js`, from 1 to its option `max`); 0 is stored, and
+shown blank, while a factor is not rated.
+
+**What EMS works out is never written by a user.** `refuse_worked_out()` (`models/quality/common.py`) refuses the code and
+every stored computed field (state, total, rating...) of a record or an action, on creation and afterwards: a state only
+changes through an entry that says why.
+
+**What each phase needs.** `_ems_missing()` says what a record lacks for the phase it is in: its process and origin to be
+opened by quality (a proposal has neither yet); with a plan, the rating, the date of the proposal, who answers for each
+action and a nonconformity's cause; with an evolution, the whole plan, *When will it be finished* and *How will efficacy
+be measured*. `_ems_guard_phase()` wraps every change to a record, its actions or its entries: a new action or entry
+needs everything, and nothing needed may be emptied, but what an imported record already lacked does not stop any other
+change. Saving the form writes the actions and the entries in one go, so the record checks once at the end and its
+lines skip it (`PHASE_FLAG`, unforgeable, which the import uses too); sudo is not checked. A record with no action whose
+entries are all *Closed* is a proposal quality turned down, and needs nothing.
+
+```mermaid
+flowchart LR
+    N["New"] -- "action: rating, proposal date, responsible, cause (NC)" --> A["Analysed"]
+    A -- "entry: whole plan, efficacy criteria" --> E["State of the latest entry"]
+    N -- "quality only: a Closed entry" --> D["Closed, turned down"]
+```
+
+**Entries** read oldest first and new ones go last. Each is signed by whoever writes it: `create()` drops any other author
+and `write()` refuses to change it, except for a minute (sudo), signed by its writer, and an import, unsigned. The state
+is chosen with `ems_editable_badge` (`static/src/js/backend/editable_badge_field.js`), since Odoo's `badge` cannot be edited.
+
+**The plan has a fixed shape**, the registries' own: one action, of the type that goes with the record, or a nonconformity's
+repair and corrective ones (`PLAN_ACTION_TYPES` in `models/quality/issue.py`; `_check_issue_plan()` on the action refuses anything
+else, and the import reports it). Another plan is another record that derives from this one. In the form the actions are cards
+(`ems_record_cards`) with one slot per type: `slot_field` names the selection and the context's `ems_card_slots` its values, and
+only the ones missing have a button to add them. Its `hide_empty` option leaves the blank facts out for whoever only reads them, as
+in *My proposals*, which follows the same layout.
 
 **The dashboard** (`Quality > Records > Dashboard`, the first entry of the app and so what clicking *Quality* opens) is a
 client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard.js`), painting what
@@ -702,8 +735,8 @@ searchable: a day going by changes it.
 | Type | Factors | Total | Low / Medium / High |
 |---|---|---|---|
 | Risk | impact 1-5 x probability 1-5 | product | up to 8 / up to 15 / above (scale revised on 30/11/2026) |
-| Improvement, observation, change plan | impact 0-10 x opportunity 0-10 | product | below 30 / below 70 / the rest |
-| Nonconformity | impact 0-10 | the impact | below 5 / below 8 / the rest |
+| Improvement, observation, change plan | impact 1-10 x opportunity 1-10 | product | below 30 / below 70 / the rest |
+| Nonconformity | impact 1-10 | the impact | below 5 / below 8 / the rest |
 
 **Who does what.** Quality coordination, the committee, the Director and the administrator manage every
 record (`MANAGER_GROUPS` in `models/quality/common.py`) and are the only ones with the *Quality > Records*

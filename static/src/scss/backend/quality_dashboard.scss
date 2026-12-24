@@ -14,6 +14,15 @@
         color: inherit;
     }
 
+    // Bootstrap's "primary" is compiled in Odoo's purple; the labels of the list follow the centre's.
+    .bg-primary {
+        background-color: var(--primary) !important;
+    }
+
+    .text-primary {
+        color: var(--primary) !important;
+    }
+
     .o_ems_qd_head,
     .o_ems_qd_filters {
         display: flex;

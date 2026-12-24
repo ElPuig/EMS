@@ -64,7 +64,7 @@
                         <div class="o_ems_minute_block" name="block_evolution" invisible="state == 'new'">
                             <h3>Evolution</h3>
                             <field name="followup_ids" readonly="1">
-                                <list default_order="date desc">
+                                <list default_order="date, id">
                                     <field name="date" width="110px"/>
                                     <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
                                     <field name="description"/>

@@ -69,17 +69,18 @@ responde de cada proceso se pone en la [ficha del proceso](document-registry.md)
 1. **Nuevo**.
 2. Elegid el **tipo**. Una vez guardado el registro ya no se puede cambiar: si hacía falta otro tipo, abrid
    un registro nuevo y, si proviene del primero, indicadlo en **Deriva de**.
-3. Rellenad la **fecha de entrada**, el **proceso** al que se refiere, su **origen** (dónde se ha
-   detectado: una auditoría, una queja, una encuesta...) y **qué se ha detectado**.
-4. Valoradlo con el impacto y el resto de factores de su tipo (ver *Valoración*, más abajo).
+3. Rellenad la **fecha de entrada**, el **proceso** al que se refiere, el **origen** (dónde se ha detectado: una
+   auditoría, una queja, una encuesta...) y **qué se ha detectado**.
+4. Si ya lo podéis valorar, elegid el impacto y el resto de factores de su tipo (ver *Valoración*, más abajo).
 5. Si deriva de otro registro (por ejemplo, una planificación de cambios que nace de una observación),
-   elegidlo en **Deriva de**.
+   elegidlo en **Deriva de**, en el bloque **Registros relacionados**.
 6. Guardad. El **código** se asigna automáticamente: `NC-<curso>-<número>` para las no conformidades,
    `RISC-<curso>-<número>` para los riesgos y `OM-<curso>-<número>` para las oportunidades de mejora, las
    observaciones y la planificación de cambios.
 
-La ficha lo muestra todo en una sola página: arriba, qué se ha detectado; debajo, los datos y la valoración,
-el análisis, las acciones, la evolución, la valoración de la eficacia y los documentos.
+La ficha lo muestra todo en una sola página. Arriba, qué se ha detectado y, debajo, dos líneas: los datos con la
+valoración, y de dónde sale (el origen y los documentos). Después vienen el análisis, las acciones, la valoración
+de la eficacia, la evolución y los registros relacionados.
 
 ![Ficha de un registro: qué se ha detectado, la valoración, el análisis, las acciones y la evolución](../../assets/quality/registres-02-formulari.png)
 
@@ -88,17 +89,36 @@ el análisis, las acciones, la evolución, la valoración de la eficacia y los d
 | Tipo | Qué rellenáis | Total | Baja / Media / Alta |
 |---|---|---|---|
 | Riesgo | Impacto sobre el sistema y probabilidad, del 1 al 5 | Impacto × probabilidad | hasta 8 / hasta 15 / más |
-| Oportunidad de mejora, observación, planificación de cambios | Impacto sobre el sistema y evaluación de la oportunidad, del 0 al 10 | Impacto × oportunidad | menos de 30 / menos de 70 / el resto |
-| No conformidad | Impacto sobre el sistema, del 0 al 10 | El impacto | menos de 5 / menos de 8 / el resto |
+| Oportunidad de mejora, observación, planificación de cambios | Impacto sobre el sistema y evaluación de la oportunidad, del 1 al 10 | Impacto × oportunidad | menos de 30 / menos de 70 / el resto |
+| No conformidad | Impacto sobre el sistema, del 1 al 10 | El impacto | menos de 5 / menos de 8 / el resto |
 
-Un valor fuera de su escala no se puede guardar.
+Cada valor se elige de un desplegable. Dejadlo en blanco mientras no esté valorado.
+
+## Qué hay que rellenar en cada fase
+
+EMS pide los datos a medida que el registro avanza. Si falta alguno, no lo guarda y os dice cuál:
+
+| Para... | Hace falta |
+|---|---|
+| Abrirlo | El tipo, la fecha de entrada, el curso, qué se ha detectado, el proceso y el origen |
+| Añadir la acción | Además, la valoración completa, la fecha de la propuesta y quién responde de cada acción. En una no conformidad, también el análisis de la causa raíz |
+| Añadir evolución | Además, la acción (las dos, en una no conformidad), cuándo estará finalizada y cómo se medirá la eficacia |
+
+Las propuestas del profesorado llegan sin proceso ni origen: los pone quien las analiza.
+
+Un registro importado sin alguno de estos datos se puede corregir igualmente. EMS pide lo que le falta cuando se le
+añade una acción o una entrada de evolución.
+
+**Para descartar una propuesta**, añadid una entrada de evolución con el estado *Cerrada* que explique el motivo. Es el
+único caso en que un registro se cierra sin ninguna acción.
 
 ## Análisis y acciones
 
 1. En una no conformidad, escribid el **Análisis de la causa raíz**: por qué ha ocurrido.
-2. En los datos de la cabecera, indicad la **fecha de la propuesta**: cuándo se propusieron las acciones.
-3. En el bloque **Acciones**, haced clic en **Añadir** para cada **acción** del plan: su tipo (reparadora, correctiva, preventiva, de mejora o
-   planificación de cambios), qué hay que hacer, quién responde de ella y la fecha límite.
+2. En el bloque **Acciones**, indicad la **fecha de la propuesta**: cuándo se propuso el plan.
+3. Añadid la acción con su botón: qué hay que hacer, quién responde de ella y la fecha límite. Cada registro tiene una sola
+   acción, del tipo que le corresponde; una no conformidad tiene dos, la **reparadora** y la **correctiva**.
+4. Si hace falta otro plan de actuación, abrid un registro nuevo e indicad este en **Deriva de**, en el bloque **Registros relacionados**.
 
 Pueden responder de una acción un **cargo responsable**, uno o más **grupos de trabajo responsables** (como
 el *Equip directiu*: todos sus miembros, también quien se incorpore más adelante) y **personas
@@ -118,8 +138,9 @@ El estado de un registro no se elige de un desplegable:
 | Con acciones, sin ninguna entrada de evolución | Analizado (planificación) |
 | Con evolución | El estado de la última entrada |
 
-Para hacerlo avanzar, añadid una entrada en el bloque **Evolución**: la fecha, el estado en que deja el
-registro y qué ha pasado. Sus acciones toman el estado del registro: cuando se cierra el registro, las
+Para hacerlo avanzar, añadid una entrada al final del bloque **Evolución**: la fecha, el estado en que deja el
+registro (se elige de un desplegable) y qué ha pasado. La entrada queda firmada con vuestro nombre, que no se puede cambiar.
+Las entradas se leen de la más antigua, arriba, a la más nueva, abajo. Sus acciones toman el estado del registro: cuando se cierra el registro, las
 tareas de las personas responsables se marcan como hechas.
 
 La fecha no puede ser posterior a hoy ni anterior a la de la última entrada que ya existe; dos entradas pueden
@@ -131,11 +152,11 @@ acuerdos**, o desde su tarea).
 
 ## Documentos y enlaces
 
-En el bloque **Documentos y enlaces**:
+En la segunda línea de datos, junto al **origen**:
 
-- Los **documentos controlados** y las **actas** de EMS con las que tiene relación.
-- Los **indicadores que la provocan**.
-- **Documentos y enlaces**: otros documentos, pegando un enlace, o un título con su enlace.
+- **Documentos y enlaces**: pegad un enlace, o un título con su enlace.
+- Los **documentos controlados** y las **actas** de EMS con los que tiene relación.
+- En una no conformidad, los **indicadores que la provocan**.
 
 ## Importar registros
 

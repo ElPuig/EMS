@@ -60,7 +60,8 @@ class TestQualityIssue(TransactionCase):
             (0, 0, {'type': 'repair', 'name': 'Fix it', 'course_id': self.course.id}),
             (0, 0, {'type': 'corrective', 'name': 'Stop it happening again', 'course_id': self.course.id})])
         self.assertEqual(sorted(nc.action_ids.mapped('code')), [f'{nc.code}/1', f'{nc.code}/2'])
-        self.assertEqual(self._action(nc).code, f'{nc.code}/3')
+        om = self._issue()
+        self.assertEqual(self._action(om).code, f'{om.code}/1')
         after = Action.create({'name': 'Another staff meeting agreement', 'is_centre': True, 'course_id': self.course.id})
         self.assertEqual(int(after.code[-3:]), int(before.code[-3:]) + 1)
 
@@ -103,6 +104,9 @@ class TestQualityIssue(TransactionCase):
             with self.assertRaises(ValidationError, msg=vals):
                 self._issue(**vals)
 
+    def test_a_factor_not_rated_yet_is_left_at_zero(self):
+        self.assertEqual((self._issue(impact=5).total, self._issue(impact=5).rating), (0, False))
+
     # --- State, actions and evolution ---------------------------------------------------------
 
     def test_state_is_new_until_analysed_then_follows_its_evolution(self):
@@ -124,6 +128,27 @@ class TestQualityIssue(TransactionCase):
         self.assertEqual((repair.state, corrective.state), ('closed', 'closed'))
         self.assertFalse((repair | corrective).activity_ids.filtered(lambda task: task.activity_type_id == self.task_type))
 
+    def test_each_type_has_the_plan_of_its_registry(self):
+        """One action, or a nonconformity's repair and corrective ones, whatever way they arrive."""
+        nc, om = self._issue(type='nc', impact=6), self._issue()
+        repair, _corrective = self._action(nc, type='repair'), self._action(nc, type='corrective')
+        improvement = self._action(om)
+        for issue, action_type in ((nc, 'corrective'), (nc, 'improvement'), (om, 'improvement'), (om, 'repair')):
+            with self.assertRaises(ValidationError, msg=(issue.type, action_type)), self.cr.savepoint():
+                self._action(issue, type=action_type)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            repair.type = 'corrective'
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            om.write({'action_ids': [(0, 0, {'type': 'improvement', 'name': 'A second one', 'course_id': self.course.id})]})
+        om.write({'action_ids': [(0, 0, {'type': 'improvement', 'name': 'Another', 'course_id': self.course.id}), (2, improvement.id)]})
+        self.assertEqual(om.action_ids.name, 'Another', "removed, another takes its place in the same save")
+
+    def test_changing_the_type_before_opening_it_changes_its_action(self):
+        issue = self.env['ems.quality.issue'].new({'type': 'om', 'action_ids': [(0, 0, {'type': 'improvement', 'name': 'Do it'})]})
+        issue.type = 'risk'
+        issue._onchange_type()
+        self.assertEqual(issue.action_ids.type, 'preventive')
+
     def test_a_follow_up_on_one_of_its_actions_is_the_record_s_evolution(self):
         issue = self._issue()
         action = self._action(issue)
@@ -143,9 +168,9 @@ class TestQualityIssue(TransactionCase):
     def test_overdue_once_a_deadline_passes_until_it_closes(self):
         """By the date alone: nothing is written the day a deadline passes."""
         today = self.env['ems.datetime_utils'].get_local_today()
-        late, on_time, undated = self._issue(), self._issue(), self._issue()
-        overdue_action = self._action(late, deadline_date=today)
-        self._action(late, deadline_date=today + timedelta(days=30))
+        late, on_time, undated = self._issue(type='nc'), self._issue(), self._issue()
+        overdue_action = self._action(late, type='repair', deadline_date=today)
+        self._action(late, type='corrective', deadline_date=today + timedelta(days=30))
         self._action(on_time, deadline_date=today + timedelta(days=30))
         self._action(undated, deadline_text='June')
         issues = late | on_time | undated

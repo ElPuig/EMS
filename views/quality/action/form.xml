@@ -65,11 +65,11 @@
                             <!-- An action of a quality record has no follow-up of its own: the record's evolution drives it. -->
                             <page string="Follow-up" name="followup" invisible="issue_id">
                                 <field name="followup_ids" readonly="id and not can_manage_content">
-                                    <list editable="bottom" default_order="date desc">
+                                    <list editable="bottom" default_order="date, id">
                                         <field name="date" options="{'max_date': 'today'}"/>
                                         <field name="state"/>
                                         <field name="description"/>
-                                        <field name="author_employee_id"/>
+                                        <field name="author_employee_id" readonly="1"/>
                                     </list>
                                 </field>
                             </page>

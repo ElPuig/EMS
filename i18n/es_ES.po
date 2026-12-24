@@ -73584,12 +73584,12 @@ msgstr ""
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid ""
 "Rating: impact and probability from 1 to 5 for risks; impact and opportunity"
-" from 0 to 10 for improvements, observations and change plans; impact from 0"
+" from 1 to 10 for improvements, observations and change plans; impact from 1"
 " to 10 for nonconformities. Leave them empty if it was not rated."
 msgstr ""
 "Valoración: impacto y probabilidad del 1 al 5 para los riesgos; impacto y "
-"oportunidad del 0 al 10 para las oportunidades de mejora, las observaciones "
-"y las planificaciones de cambios; impacto del 0 al 10 para las no "
+"oportunidad del 1 al 10 para las oportunidades de mejora, las observaciones "
+"y las planificaciones de cambios; impacto del 1 al 10 para las no "
 "conformidades. Déjalo vacío si no se ha valorado."
 
 #. module: ems
@@ -73607,7 +73607,6 @@ msgid "Records"
 msgstr "Registros"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__child_ids
 msgid "Records derived from it"
 msgstr "Registros que derivan de él"
@@ -74039,3 +74038,49 @@ msgstr "La entrada no puede tener una fecha anterior a la de una que ya existe, 
 #: code:addons/ems/models/quality/followup.py:0
 msgid "The entry cannot be dated after the one that follows it, of %s."
 msgstr "La entrada no puede tener una fecha posterior a la de la siguiente, del %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "The plan of this type of record is one action of each of these types: %(types)s. If something else has to be done, open another record that derives from this one."
+msgstr "El plan de este tipo de registro es una acción de cada uno de estos tipos: %(types)s. Si hay que hacer alguna otra cosa, abrid otro registro que derive de este."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Related records"
+msgstr "Registros relacionados"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
+msgid "Paste a link, or a title with its link"
+msgstr "Pegad un enlace, o un título con su enlace"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid "Who wrote an entry cannot be changed."
+msgstr "No se puede cambiar quién ha escrito una entrada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "who answers for: %(action)s"
+msgstr "quién responde de: %(action)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "Before saving, fill in: %(fields)s."
+msgstr "Antes de guardar, rellenad: %(fields)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/issue.py:0
+msgid "The record is not complete yet. Ask quality coordination to fill in: %(fields)s."
+msgstr "El registro todavía no está completo. Pedid a la coordinación de calidad que rellene: %(fields)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/common.py:0
+msgid "EMS works this out by itself, it cannot be written: %(fields)s."
+msgstr "Estos datos los calcula EMS y no se pueden escribir: %(fields)s."

@@ -104,6 +104,9 @@ So moving an agreement forward means adding a follow-up entry in the **Follow-up
 state it leaves it in, and what happened. This is deliberate: it forces the **reason** for the change to
 be written down, which is exactly what an audit asks for.
 
+The entry is signed with the name of whoever writes it, which cannot be changed. Entries read from the oldest, at the
+top, to the newest, at the bottom.
+
 The date cannot be in the future or before the last entry already there; two entries may share a date. When you
 correct an entry's date, it has to stay between the previous entry and the next one.
 

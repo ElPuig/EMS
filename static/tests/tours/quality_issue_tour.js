@@ -95,14 +95,52 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             content: "Its type cannot be changed",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card_add",
-            content: "Plan an action",
+            trigger: ".o_form_view .o_field_widget[name='impact'] select:not(:has(option[value='11'])):has(option[value='10'])",
+            content: "Its impact, chosen from 1 to 10",
+            run: "selectByIndex 7",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='opportunity'] select",
+            content: "And the opportunity",
+            run: "selectByIndex 10",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='total'] span:contains('70')",
+            content: "Its total, worked out at once",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='process_id'] input",
+            content: "Its process",
             run: "click",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-menu li:first-child a",
+            content: "Any of them",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card_add[data-slot='improvement']",
+            content: "Plan its action",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='action_ids']:has(.o_ems_record_card):not(:has(.o_ems_record_card_add))",
+            content: "Only one: nothing to add another with",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card_body[data-name='name'] textarea",
             content: "What will be done",
             run: "edit Tour action: one page for every syllabus",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='responsible_role_id'] input",
+            content: "Who answers for it",
+            run: "click",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-menu li:first-child a",
+            content: "Any post",
+            run: "click",
         },
         {
             trigger: ".o_form_button_save",
@@ -129,13 +167,18 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "edit The tour's entry: page drafted",
         },
         {
+            trigger: ".o_form_view .o_field_widget[name='followup_ids'] .o_data_row .o_field_widget[name='state'] select",
+            content: "The state it leaves the record in is chosen",
+            run: `select "review"`,
+        },
+        {
             trigger: ".o_form_button_save",
             content: "Save",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='in_progress']",
-            content: "In progress: the state of its latest entry",
+            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='review']",
+            content: "In review: the state of its latest entry",
         },
         {
             trigger: ".o_form_view .o_form_saved",

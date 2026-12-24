@@ -68,17 +68,18 @@ each process is set in the [process form](document-registry.md). Other useful fa
 1. **New**.
 2. Choose the **type**. Once the record is saved it cannot be changed: if another type was needed, open a new
    record and, if it comes from the first one, say so in **Derives from**.
-3. Fill in the **entry date**, the **process** it concerns, its **origin** (where it was detected: an
-   audit, a complaint, a survey...) and **what was detected**.
-4. Rate it with the impact and the other factors of its type (see *Rating* below).
+3. Fill in the **entry date**, the **process** it concerns, its **origin** (where it was detected: an audit, a
+   complaint, a survey...) and **what was detected**.
+4. If you can already rate it, choose the impact and the other factors of its type (see *Rating* below).
 5. If it derives from another record (for instance, a change plan born of an observation), choose it in
-   **Derives from**.
+   **Derives from**, in the **Related records** block.
 6. Save. The **code** is issued automatically: `NC-<course>-<number>` for nonconformities,
    `RISC-<course>-<number>` for risks and `OM-<course>-<number>` for improvement opportunities,
    observations and change plans.
 
-The form shows everything on one page: what was detected at the top; below it, the details and the rating, the
-analysis, the actions, the evolution, the assessment of efficacy and the documents.
+The form shows everything on one page. At the top, what was detected and, below it, two lines: the facts with the
+rating, and where it comes from (the origin and the documents). Then the analysis, the actions, the assessment of
+efficacy, the evolution and the related records.
 
 ![Form of a record: what was detected, the rating, the analysis, the actions and the evolution](../../assets/quality/registres-02-formulari.png)
 
@@ -87,17 +88,36 @@ analysis, the actions, the evolution, the assessment of efficacy and the documen
 | Type | You fill in | Total | Low / Medium / High |
 |---|---|---|---|
 | Risk | Impact on the system and probability, from 1 to 5 | Impact × probability | up to 8 / up to 15 / above |
-| Improvement opportunity, observation, change plan | Impact on the system and opportunity assessment, from 0 to 10 | Impact × opportunity | below 30 / below 70 / the rest |
-| Nonconformity | Impact on the system, from 0 to 10 | The impact | below 5 / below 8 / the rest |
+| Improvement opportunity, observation, change plan | Impact on the system and opportunity assessment, from 1 to 10 | Impact × opportunity | below 30 / below 70 / the rest |
+| Nonconformity | Impact on the system, from 1 to 10 | The impact | below 5 / below 8 / the rest |
 
-A value outside its scale is refused when saving.
+Each value is chosen from a dropdown. Leave it blank until it is rated.
+
+## What each phase needs
+
+EMS asks for the details as the record moves forward. If any is missing, it is not saved and EMS says which one:
+
+| To... | It needs |
+|---|---|
+| Open it | The type, the entry date, the course, what was detected, the process and the origin |
+| Add the action | Also the complete rating, the date of the proposal and who answers for each action. For a nonconformity, the root cause analysis too |
+| Add evolution | Also the action (both, for a nonconformity), when it will be finished and how its efficacy will be measured |
+
+The staff's proposals arrive with no process or origin: whoever analyses them fills them in.
+
+An imported record without some of these can still be corrected. EMS asks for what is missing when an action or an
+evolution entry is added to it.
+
+**To turn a proposal down**, add an evolution entry with the state *Closed* explaining why. It is the only case in
+which a record is closed with no action.
 
 ## Analysis and actions
 
 1. For a nonconformity, write the **Root cause analysis**: why it happened.
-2. Among the facts at the top, give the **date of the proposal**: when the actions were proposed.
-3. In the **Actions** block, click **Add** for each **action** of the plan: its type (repair, corrective, preventive, improvement or
-   change plan), what is to be done, who answers for it and the deadline.
+2. In the **Actions** block, give the **date of the proposal**: when the plan was proposed.
+3. Add the action with its button: what is to be done, who answers for it and the deadline. Each record has a single
+   action, of the type that goes with it; a nonconformity has two, the **repair** and the **corrective** one.
+4. If another plan is needed, open a new record and choose this one in **Derives from**, in the **Related records** block.
 
 Who answers for an action can be a **responsible post**, one or more **responsible workgroups** (such as the
 *Equip directiu* (management team): all its members, including whoever joins later) and **responsible people**, in any
@@ -117,8 +137,9 @@ A record's state is not picked from a dropdown:
 | With actions, no evolution entry | Analysed (planning) |
 | With evolution | The state of the latest entry |
 
-To move it forward, add an entry in the **Evolution** block: the date, the state it leaves the record in and
-what happened. Its actions take the record's state: when the record is closed, the responsible people's
+To move it forward, add an entry at the end of the **Evolution** block: the date, the state it leaves the record in
+(chosen from a dropdown) and what happened. The entry is signed with your name, which cannot be changed. Entries read
+from the oldest, at the top, to the newest, at the bottom. Its actions take the record's state: when the record is closed, the responsible people's
 tasks are marked as done.
 
 The date cannot be in the future or before the last entry already there; two entries may share a date. When you
@@ -129,11 +150,11 @@ itself with **Actions → Add follow-up** (in **Quality → Actions and agreemen
 
 ## Documents and links
 
-In the **Documents and links** block:
+In the second line of facts, beside the **origin**:
 
-- **Controlled documents** and **minutes** of EMS it relates to.
-- **Indicators that trigger it**.
-- **Documents and links**: other documents, pasting a link, or a title with its link.
+- **Documents and links**: paste a link, or a title with its link.
+- The **controlled documents** and **minutes** in EMS it relates to.
+- For a nonconformity, the **indicators that trigger it**.
 
 ## Importing records
 

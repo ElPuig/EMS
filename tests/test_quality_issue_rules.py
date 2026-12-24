@@ -35,16 +35,27 @@ class TestQualityIssueRules(TransactionCase):
         cls.director, _employee = person('director', 'director')
         cls.administrator = create_role_user(cls, 'academic_admin', 'qirules.admin@example.com', name='QIRules Administrator')
 
+        # All that a record with a plan and an evolution needs, but the plan itself.
+        cls.complete = {
+            'process_id': cls.env['ems.quality.process'].create({'code': 'ZR1', 'name': 'QIRules', 'kind': 'key'}).id,
+            'origin_id': cls.env['ems.quality.origin'].create({'name': 'QIRules origin'}).id,
+            'impact': 5, 'opportunity': 5, 'proposal_date': date(2026, 1, 10),
+            'completion_criteria': 'At the end of the course', 'efficacy_criteria': 'No more cases'}
         cls.risk = cls.env['ems.quality.issue'].create({
             'type': 'risk', 'description': 'Specialist teachers do not stay', 'course_id': cls.course.id,
-            'impact': 5, 'probability': 5})
+            **cls.complete, 'opportunity': 0, 'probability': 5})
         cls.action = cls.env['ems.quality.action'].create({
             'issue_id': cls.risk.id, 'type': 'preventive', 'name': 'Ask for the posts to be covered', 'course_id': cls.course.id,
             'responsible_employee_ids': [(6, 0, cls.responsible_employee.ids)]})
 
-    def _propose(self, user, kind='om'):
+    def _propose(self, user, kind='om', **vals):
         return self.env['ems.quality.issue'].with_user(user).create({
-            'type': kind, 'description': f'Proposal by {user.name}', 'course_id': self.course.id})
+            'type': kind, 'description': f'Proposal by {user.name}', 'course_id': self.course.id, **vals})
+
+    def _plan(self, issue, **vals):
+        return self.env['ems.quality.action'].with_user(self.coordination).create({
+            'issue_id': issue.id, 'name': 'Do it', 'type': 'improvement', 'course_id': self.course.id,
+            'responsible_employee_ids': [(6, 0, self.responsible_employee.ids)], **vals})
 
     def _reads(self, user, record):
         return bool(record.with_user(user).search([('id', '=', record.id)]))
@@ -58,8 +69,8 @@ class TestQualityIssueRules(TransactionCase):
 
     def test_once_analysed_the_proposal_is_read_only_for_its_author(self):
         proposal = self._propose(self.teacher)
-        self.env['ems.quality.action'].with_user(self.coordination).create({
-            'issue_id': proposal.id, 'name': 'Do it', 'type': 'improvement', 'course_id': self.course.id})
+        proposal.with_user(self.coordination).write(self.complete)
+        self._plan(proposal)
         self.assertEqual(proposal.state, 'analysed')
         self.assertTrue(self._reads(self.teacher, proposal))
         with self.assertRaises(AccessError):
@@ -104,7 +115,7 @@ class TestQualityIssueRules(TransactionCase):
         records = Issue.browse()
         for process in (owned, other, Process):
             records |= Issue.create({'description': 'My processes', 'course_id': self.course.id, 'process_id': process.id})
-        in_owned, in_other, unassigned = records
+        in_owned, _in_other, unassigned = records
         for user, mine in ((self.director, in_owned), (self.committee, Issue), (self.coordination, unassigned)):
             as_user = records.with_user(user)
             found = as_user.search([('id', 'in', records.ids), ('is_my_process', '=', True)])
@@ -156,7 +167,8 @@ class TestQualityIssueRules(TransactionCase):
                 entry.write({'date': date(2026, 3, day)})
 
     def test_an_entry_moved_to_another_record_follows_its_order(self):
-        other = self.env['ems.quality.issue'].create({'type': 'risk', 'description': 'Another', 'course_id': self.course.id})
+        other = self.env['ems.quality.issue'].create({'description': 'Another', 'course_id': self.course.id, **self.complete})
+        self._plan(other)
         self._entry(date(2026, 3, 10), self.coordination)
         entry = self._entry(date(2026, 3, 1), self.coordination, issue_id=other.id)
         with self.assertRaises(ValidationError):
@@ -180,6 +192,101 @@ class TestQualityIssueRules(TransactionCase):
             self.env['ems.quality.followup'].with_user(user).create({
                 'issue_id': self.risk.id, 'description': f'Reviewed by {user.name}'})
             self.action.with_user(user).write({'name': f'Planned by {user.name}', 'deadline_text': 'June'})
+
+    # --- What each phase needs ------------------------------------------------------------------
+
+    def test_quality_opens_a_record_with_its_process_and_origin(self):
+        Issue = self.env['ems.quality.issue'].with_user(self.coordination)
+        for vals in ({}, {'process_id': self.complete['process_id']}, {'origin_id': self.complete['origin_id']}):
+            with self.assertRaises(ValidationError, msg=vals):
+                Issue.create({'description': 'Opened by quality', 'course_id': self.course.id, **vals})
+        issue = Issue.create({'description': 'Opened by quality', 'process_id': self.complete['process_id'],
+                              'origin_id': self.complete['origin_id']})
+        self.assertEqual((issue.state, bool(issue.course_id), bool(issue.entry_date)), ('new', True, True))
+        with self.assertRaises(ValidationError):
+            issue.origin_id = False
+        self.assertTrue(Issue.create({'proposal_type': 'om', 'description': 'From the short form'}))
+
+    def test_a_plan_needs_the_record_analysed_and_somebody_to_answer_for_it(self):
+        proposal = self._propose(self.teacher)
+        needed = ('process_id', 'origin_id', 'impact', 'opportunity', 'proposal_date')
+        for name in needed:
+            proposal.sudo().write({key: self.complete[key] for key in needed} | {name: False})
+            with self.assertRaises(ValidationError, msg=name), self.cr.savepoint():
+                self._plan(proposal)
+        proposal.write(self.complete)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self._plan(proposal, responsible_employee_ids=False)
+        action = self._plan(proposal)
+        for record, vals in ((proposal, {'impact': 0}), (action, {'responsible_employee_ids': [(5,)]})):
+            with self.assertRaises(ValidationError, msg=vals), self.cr.savepoint():
+                record.with_user(self.coordination).write(vals)
+
+    def test_an_evolution_needs_the_whole_plan(self):
+        """Checked once the form is saved, whatever the order its lines are written in."""
+        issue = self.env['ems.quality.issue'].with_user(self.coordination).create({
+            'type': 'nc', 'description': 'An unsigned record', **self.complete, 'opportunity': 0})
+        answers = {'responsible_employee_ids': [(6, 0, self.responsible_employee.ids)], 'course_id': self.course.id}
+        entry = {'followup_ids': [(0, 0, {'description': 'Started'})]}
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            issue.write({'action_ids': [(0, 0, {'type': 'repair', 'name': 'Sign it', **answers})]})
+        issue.write({'analysis': 'No control', 'action_ids': [(0, 0, {'type': 'repair', 'name': 'Sign it', **answers})]})
+        with self.assertRaises(ValidationError, msg="the corrective action"), self.cr.savepoint():
+            issue.write(entry)
+        plan = {'action_ids': [(0, 0, {'type': 'corrective', 'name': 'Check them', **answers})]}
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            issue.write({**entry, **plan, 'efficacy_criteria': False})
+        issue.write({**entry, **plan})
+        self.assertEqual(issue.state, 'in_progress')
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            issue.action_ids[0].unlink()
+
+    def test_nobody_writes_what_ems_works_out(self):
+        """The form shows them read-only; an RPC call must not close a record without saying why."""
+        action = self.risk.action_ids[0]
+        for record, vals in ((self.risk, {'state': 'closed'}), (self.risk, {'total': 1}), (action, {'state': 'closed'}),
+                             (action, {'code': 'FORGED'})):
+            with self.assertRaises(AccessError, msg=vals), self.cr.savepoint():
+                record.with_user(self.coordination).write(vals)
+        for vals in ({'state': 'closed'}, {'code': 'FORGED'}):
+            with self.assertRaises(AccessError, msg=vals), self.cr.savepoint():
+                self._propose(self.teacher, **vals)
+
+    def test_quality_turns_a_proposal_down_without_a_plan(self):
+        proposal = self._propose(self.teacher)
+        Followup = self.env['ems.quality.followup'].with_user(self.coordination)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            Followup.create({'issue_id': proposal.id, 'description': 'Started'})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Followup.with_user(self.teacher).create({'issue_id': proposal.id, 'state': 'closed', 'description': 'Never mind'})
+        entry = Followup.create({'issue_id': proposal.id, 'state': 'closed', 'description': 'Already done elsewhere'})
+        self.assertEqual(proposal.state, 'closed')
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            entry.write({'state': 'review'})
+
+    def test_an_incomplete_imported_record_asks_for_the_rest_on_its_next_entry(self):
+        self.risk.efficacy_criteria = False
+        self.env['ems.quality.followup'].create({'issue_id': self.risk.id, 'date': date(2026, 1, 15), 'description': 'Imported'})
+        self.risk.with_user(self.coordination).write({'description': 'Better worded'})
+        for user in (self.coordination, self.responsible):
+            with self.assertRaises(ValidationError, msg=user.name), self.cr.savepoint():
+                self._entry(date(2026, 1, 20), user)
+            with self.assertRaises(ValidationError, msg="nor by claiming the check is done"), self.cr.savepoint():
+                self.env['ems.quality.followup'].with_user(user).with_context(ems_quality_phase_checked=True).create({
+                    'issue_id': self.risk.id, 'description': 'Forged'})
+        self.risk.with_user(self.coordination).write({'efficacy_criteria': 'No more cases'})
+        self.assertTrue(self._entry(date(2026, 1, 20)))
+
+    def test_an_entry_is_signed_by_whoever_writes_it(self):
+        Employee = self.env['hr.employee.public']
+        other = Employee.search([('user_id', '=', self.teacher.id)], limit=1)
+        entry = self.env['ems.quality.followup'].with_user(self.responsible).create({
+            'issue_id': self.risk.id, 'description': 'Signed as somebody else', 'author_employee_id': other.id})
+        self.assertEqual(entry.author_employee_id.user_id, self.responsible)
+        with self.assertRaises(AccessError):
+            entry.with_user(self.coordination).write({'author_employee_id': other.id})
+        entry.with_user(self.coordination).write({'description': 'Better worded'})
+        self.assertEqual(entry.author_employee_id.user_id, self.responsible, "correcting it does not sign it")
 
     def test_what_the_form_does_not_offer_is_refused_by_rpc_too(self):
         """The short form offers a teacher only improvements and observations and no plan; the

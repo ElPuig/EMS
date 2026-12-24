@@ -153,6 +153,7 @@
 }
 .o_ems_issue_lead .o_form_label,
 .o_ems_issue_facts .o_form_label,
+.o_ems_issue_inline .o_form_label,
 .o_ems_quality_issue .o_ems_minute_block > .o_form_label {
     color: var(--o-text-muted, #6c757d);
     font-size: 0.85em;
@@ -166,15 +167,62 @@
     line-height: 1.4;
 }
 .o_ems_issue_facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    gap: 0.35rem 1.25rem;
-    margin-top: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end; /* a label that takes two lines leaves the values in line */
+    gap: 0.25rem 1rem;
+    margin-top: 0.4rem;
 }
-.o_ems_issue_fact_wide {
-    grid-column: span 2;
+.o_ems_issue_facts > div {
+    flex: 1 1 6rem;
+    min-width: 0;
 }
-.o_form_view .o_ems_issue_facts .o_field_widget {
+/* Every value as tall as an input, a read-only one or a label too: they stay in line. */
+.o_ems_issue_facts > div > .o_field_widget,
+.o_ems_issue_facts > div > .d-flex {
+    min-height: 1.75rem;
+}
+.o_ems_issue_facts > .o_ems_issue_fact_wide {
+    flex: 3 1 12rem;
+}
+.o_ems_issue_facts > .o_ems_issue_half {
+    flex: 1 1 20rem;
+}
+.o_ems_minute_block .o_ems_issue_facts {
+    margin-top: 0;
+    padding: 0 0.9rem;
+}
+.o_ems_issue_source {
+    align-items: flex-start;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--o-border-color, #dee2e6);
+}
+/* The links as pasted can be many and long: the header keeps its height, and they scroll. */
+.o_ems_issue_source .o_field_widget[name="links"] {
+    max-height: 4.5rem;
+    overflow-y: auto;
+}
+.o_ems_issue_source .o_field_widget[name="links"] .odoo-editor-editable {
+    min-height: 0;
+    padding: 0;
+}
+.o_ems_issue_source .o_field_widget[name="links"] p {
+    margin-bottom: 0;
+}
+.o_ems_issue_source > .o_ems_issue_origin {
+    flex: 2 1 9rem;
+}
+.o_ems_issue_inline {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0 0.9rem;
+}
+.o_ems_issue_inline .o_field_widget {
+    width: 8rem;
+    margin-bottom: 0;
+}
+.o_form_view .o_ems_issue_facts .o_field_widget:not(.w-auto) {
     display: block;
     width: 100%;
     margin-bottom: 0;

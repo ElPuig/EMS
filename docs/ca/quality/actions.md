@@ -106,6 +106,9 @@ Per fer avançar un acord, doncs, s'hi afegeix una entrada de seguiment a la pes
 data, en quin estat queda i què ha passat. Això és deliberat: obliga a deixar escrit **per què** ha
 canviat, que és exactament el que us demanaran en una auditoria.
 
+L'entrada queda signada amb el nom de qui l'escriu, que no es pot canviar. Es llegeixen de la més antiga, a dalt, a la
+més nova, a baix.
+
 La data no pot ser posterior a avui ni anterior a la de l'última entrada que ja hi ha; dues entrades poden
 tenir la mateixa data. Si corregiu la data d'una entrada, ha de quedar entre l'anterior i la següent.
 

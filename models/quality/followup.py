@@ -3,7 +3,7 @@
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tools import format_date
 
 from .common import EARLIEST_YEAR, QUALITY_STATES
@@ -46,7 +46,13 @@ class EmsQualityFollowup(models.Model):
                 vals.update(action_id=False, issue_id=issue.id)
             # Before anything is posted on its owner: the constraint alone runs too late for that.
             self._ems_check_owner(vals.get('action_id'), vals.get('issue_id'))
-        followups = super().create(vals_list)
+            # Written by whoever creates it (the field's default), whoever is asked for; a minute (sudo)
+            # signs with its writer, and an import leaves it blank.
+            if vals.get('author_employee_id') and not self.env.su:
+                del vals['author_employee_id']
+        issues = self.env['ems.quality.issue'].browse({vals['issue_id'] for vals in vals_list if vals.get('issue_id')})
+        with issues._ems_guard_phase():
+            followups = super().create(vals_list)
         for followup in followups:
             followup._ems_check_date(followup._ems_siblings().filtered(lambda entry: entry.id < followup.id))
         # An import from a template brings years of evolution: nobody is told of it, and
@@ -62,10 +68,15 @@ class EmsQualityFollowup(models.Model):
         return followups
 
     def write(self, vals):
+        if 'author_employee_id' in vals and not self.env.su and any(
+                entry.author_employee_id.id != vals['author_employee_id'] for entry in self):
+            raise AccessError(_("Who wrote an entry cannot be changed."))
         moved = self.filtered(lambda entry: entry.date != fields.Date.to_date(vals['date'])) if 'date' in vals else self.browse()
         moved_owner = self if {'action_id', 'issue_id'} & set(vals) else self.browse()
         order = {entry: entry._ems_siblings().sorted(lambda other: (other.date, other.id)) for entry in moved - moved_owner}
-        result = super().write(vals)
+        issues = self.issue_id | self.env['ems.quality.issue'].browse(vals.get('issue_id') or [])
+        with issues._ems_guard_phase():
+            result = super().write(vals)
         for entry in moved_owner:
             entry._ems_check_date(entry._ems_siblings())
         for entry, siblings in order.items():

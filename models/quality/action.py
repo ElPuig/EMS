@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
-from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, scope_code
+from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, refuse_worked_out, scope_code
 
 
 # What the responsible people may write on an agreement whose content they do not manage: the
@@ -136,6 +136,13 @@ class EmsQualityAction(models.Model):
     can_follow_up = fields.Boolean(string="Can follow it up", compute="_compute_can_follow_up", help="Whether the current user may add follow-up entries.")
     active = fields.Boolean(string="Active", default=True)
 
+    @api.constrains('issue_id', 'type', 'active')
+    def _check_issue_plan(self):
+        for issue in self.issue_id:
+            error = issue._ems_plan_error(issue.type, issue.action_ids.mapped('type'))
+            if error:
+                raise ValidationError(error)
+
     @api.depends('department_id', 'workgroup_id', 'group_id', 'is_centre')
     def _compute_scope_name(self):
         for action in self:
@@ -251,6 +258,7 @@ class EmsQualityAction(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        refuse_worked_out(self, vals_list)
         if any(vals.get('issue_id') for vals in vals_list):
             self.env['ems.quality.issue']._ems_check_manager()
         for vals in vals_list:
@@ -274,7 +282,9 @@ class EmsQualityAction(models.Model):
             # leaves no gap in the centre's agreements.
             if not vals.get('code') and not vals.get('issue_id'):
                 vals['code'] = self.new(vals)._next_code()
-        actions = super().create(vals_list)
+        issues = self.env['ems.quality.issue'].browse({vals['issue_id'] for vals in vals_list if vals.get('issue_id')})
+        with issues._ems_guard_phase():
+            actions = super().create(vals_list)
         actions._ems_code_from_issue()
         actions._ems_subscribe_people()
         actions.filtered('is_closed_in_minute')._ems_sync_minute_closure()
@@ -283,12 +293,15 @@ class EmsQualityAction(models.Model):
         return actions
 
     def write(self, vals):
+        refuse_worked_out(self, [vals])
         if 'issue_id' in vals or (self.issue_id and set(vals) - PROGRESS_FIELDS):
             self.env['ems.quality.issue']._ems_check_manager()
         if not self.env.su and set(vals) - PROGRESS_FIELDS and self - self._ems_content_managed():
             raise AccessError(_("Only whoever manages this agreement may change what was agreed: its responsible people "
                                 "edit its description and report its progress in the follow-up."))
-        result = super().write(vals)
+        issues = self.issue_id | self.env['ems.quality.issue'].browse(vals.get('issue_id') or [])
+        with issues._ems_guard_phase():
+            result = super().write(vals)
         if {'responsible_employee_ids', 'responsible_workgroup_ids'} & set(vals):
             self._ems_subscribe_people()
         if 'is_closed_in_minute' in vals:
@@ -296,6 +309,10 @@ class EmsQualityAction(models.Model):
         if {'responsible_employee_ids', 'responsible_workgroup_ids', 'responsible_role_id', 'deadline_date', 'active'} & set(vals):
             self._ems_sync_tasks()
         return result
+
+    def unlink(self):
+        with self.issue_id._ems_guard_phase():
+            return super().unlink()
 
     def _ems_content_managed(self):
         """The agreements in self whose content the current user may change. The responsible people

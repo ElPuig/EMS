@@ -145,6 +145,13 @@ class TestQualityIssueImport(TransactionCase):
             wizard.action_import()
         self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
 
+    def test_a_record_with_more_actions_than_its_plan_is_not_imported(self):
+        wizard = self._upload(
+            [{'ref': 'Z-1', 'type': 'Risk', 'description': 'Zeta: two plans'}],
+            [{'ref': 'Z-1', 'type': 'Preventive action', 'name': 'One'}, {'ref': 'Z-1', 'type': 'Preventive action', 'name': 'Two'}])
+        self.assertTrue(wizard.has_errors)
+        self.assertIn('Preventive action', wizard.issues_html)
+
     def test_wrong_dates_in_the_evolution_stop_the_import(self):
         """The latest entry sets the state, so a mistyped date (0204 for 2024) would change it."""
         tomorrow = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)

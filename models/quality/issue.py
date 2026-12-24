@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 
+from contextlib import contextmanager
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
 from odoo.tools import SQL
 
-from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES
+from ..shared.server_flag import SERVER_FLAG, server_flag
+from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, refuse_worked_out
 
 
 # The registries' own prefixes: improvements, observations and change plans share one registry
@@ -13,7 +16,16 @@ from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES
 CODE_PREFIXES = {'risk': 'RISC', 'nc': 'NC', 'om': 'OM', 'obs': 'OM', 'change': 'OM'}
 
 # The factors' range in each registry's scale (risks were revised to 1-5 on 30/11/2026).
-RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (0, 10)
+RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (1, 10)
+
+# The plan of each registry: one action, or a nonconformity's repair and corrective ones. Another plan
+# is another record, deriving from this one (issue #889).
+PLAN_ACTION_TYPES = {'risk': ('preventive',), 'nc': ('repair', 'corrective'), 'om': ('improvement',),
+                     'obs': ('improvement',), 'change': ('change',)}
+
+# Lifts the check of the fields each phase needs: whoever sets it (create(), write()) checks them itself
+# once everything is saved, or imports records from before the rule.
+PHASE_FLAG = 'ems_quality_phase_checked'
 
 # The selections sorted in the order they are declared, which means something (low to high, new to
 # closed), and not by their key.
@@ -253,8 +265,7 @@ class EmsQualityIssue(models.Model):
 
     @api.constrains('type', 'impact', 'probability', 'opportunity')
     def _check_scale(self):
-        """Each registry's scale. Unrated (all 0) is allowed until the record is analysed, but a
-        rated risk uses 1-5 for both factors."""
+        """Each registry's scale; 0 is a factor not rated yet, but a risk rates both or neither."""
         for issue in self:
             if issue.type == 'risk':
                 if not (issue.impact or issue.probability):
@@ -264,24 +275,104 @@ class EmsQualityIssue(models.Model):
                 factors, (low, high) = {_("Impact on the system"): issue.impact}, OPPORTUNITY_RANGE
                 if issue.type != 'nc':
                     factors[_("Opportunity assessment")] = issue.opportunity
+                factors = {label: value for label, value in factors.items() if value}
             for label, value in factors.items():
                 if not low <= value <= high:
                     raise ValidationError(_("%(factor)s goes from %(low)s to %(high)s.", factor=label, low=low, high=high))
+
+    @api.onchange('type')
+    def _onchange_type(self):
+        """An action already written on a record not open yet takes the type its plan needs."""
+        for action, action_type in zip(self.action_ids, PLAN_ACTION_TYPES.get(self.type, ())):
+            action.type = action_type
+
+    @api.model
+    def _ems_plan_error(self, issue_type, action_types):
+        """Why a record of issue_type cannot have actions of action_types, or False."""
+        allowed = PLAN_ACTION_TYPES[issue_type]
+        if set(action_types) <= set(allowed) and len(set(action_types)) == len(action_types):
+            return False
+        labels = dict(self.env['ems.quality.action']._fields['type']._description_selection(self.env))
+        return _("The plan of this type of record is one action of each of these types: %(types)s. If something else has "
+                 "to be done, open another record that derives from this one.", types=", ".join(labels[key] for key in allowed))
+
+    @api.model
+    def _ems_is_manager(self):
+        return self.env.su or any(self.env.user.has_group(group) for group in MANAGER_GROUPS)
+
+    def _ems_missing(self):
+        """{field or action: label} of what the record needs for the phase it is in and does not have: to
+        open it, its process and origin; with a plan, its rating, the date of the proposal, who answers for
+        each action and a nonconformity's cause; with an evolution, the whole plan and how it will be
+        assessed. One that quality closes with no plan (a proposal turned down) needs nothing."""
+        self.ensure_one()
+        issue = self.sudo()
+        if not issue.action_ids and issue.followup_ids and set(issue.followup_ids.mapped('state')) == {QUALITY_STATE_CLOSED}:
+            return {}
+        needed = ['process_id', 'origin_id']
+        if issue.action_ids or issue.followup_ids:
+            needed += ['impact', *({'risk': ['probability'], 'nc': ['analysis']}.get(issue.type, ['opportunity'])), 'proposal_date']
+        if issue.followup_ids:
+            needed += ['completion_criteria', 'efficacy_criteria']
+        labels = self.fields_get(needed, ['string'])
+        missing = {name: labels[name]['string'] for name in needed if not issue[name]}
+        types = dict(self.env['ems.quality.action']._fields['type']._description_selection(self.env))
+        for action in issue.action_ids:
+            if not (action.responsible_role_id or action.responsible_employee_ids or action.responsible_workgroup_ids):
+                missing['responsible', action.type] = _("who answers for: %(action)s", action=types[action.type])
+        if issue.followup_ids:
+            for action_type in set(PLAN_ACTION_TYPES[issue.type]) - set(issue.action_ids.mapped('type')):
+                missing['action', action_type] = types[action_type]
+        return missing
+
+    def _ems_raise_missing(self, missing):
+        if not missing:
+            return
+        fields_text = ", ".join(missing.values())
+        if self._ems_is_manager():
+            raise ValidationError(_("Before saving, fill in: %(fields)s.", fields=fields_text))
+        raise ValidationError(_("The record is not complete yet. Ask quality coordination to fill in: %(fields)s.", fields=fields_text))
+
+    @contextmanager
+    def _ems_guard_phase(self):
+        """Around a change to these records, their actions or their evolution: a new action or entry needs
+        everything its phase does, and nothing needed may be emptied. What was already missing (imported
+        records) does not stop any other change. Not checked for server code (sudo)."""
+        if self.env.su or server_flag(self.env, PHASE_FLAG):
+            yield
+            return
+
+        def lines(issue):
+            return {(line._name, line.id) for line in (*issue.sudo().action_ids, *issue.sudo().followup_ids)}
+
+        before = {issue: (issue._ems_missing(), lines(issue)) for issue in self}
+        yield
+        for issue, (missing_before, lines_before) in before.items():
+            missing = issue._ems_missing()
+            if lines(issue) <= lines_before:
+                missing = {key: label for key, label in missing.items() if key not in missing_before}
+            issue._ems_raise_missing(missing)
 
     @api.model
     def _ems_check_manager(self):
         """The plan of a record (its actions) is quality's to decide: the record's own rules let its
         author write it while New, but adding actions is analysing it."""
-        user = self.env.user
-        if not self.env.su and not any(user.has_group(group) for group in MANAGER_GROUPS):
+        if not self._ems_is_manager():
             raise AccessError(_("Only quality coordination, the quality committee and the Director plan the actions of a quality record."))
 
     @api.model_create_multi
     def create(self, vals_list):
-        issues = super().create(vals_list)
+        refuse_worked_out(self, vals_list)
+        issues = super(EmsQualityIssue, self.with_context(**{PHASE_FLAG: SERVER_FLAG})).create(vals_list).with_env(self.env)
         for issue in issues.filtered(lambda issue: not issue.code):
             issue.code = issue._ems_next_code()
         issues.action_ids._ems_code_from_issue()
+        if not (self.env.su or server_flag(self.env, PHASE_FLAG)):
+            for issue, vals in zip(issues, vals_list):
+                # A proposal (the staff's, or anybody's from the short form) has no process nor origin yet.
+                proposal = not self._ems_is_manager() or 'proposal_type' in vals
+                if not proposal or issue.action_ids or issue.followup_ids:
+                    issue._ems_raise_missing(issue._ems_missing())
         return issues
 
     def write(self, vals):
@@ -290,7 +381,9 @@ class EmsQualityIssue(models.Model):
         if vals.get('type') and vals['type'] not in self._ems_proposable_types():
             raise AccessError(_("You may not turn this record into that type."))
         self._ems_check_identity(vals)
-        return super().write(vals)
+        refuse_worked_out(self, [vals])
+        with self._ems_guard_phase():
+            return super(EmsQualityIssue, self.with_context(**{PHASE_FLAG: SERVER_FLAG})).write(vals)
 
     def _ems_check_identity(self, vals):
         """A record keeps the type it was opened with, whoever asks: its code, its registry's counter

@@ -106,6 +106,9 @@ Para hacer avanzar un acuerdo, por tanto, se le añade una entrada de seguimient
 **Seguimiento**: la fecha, en qué estado queda y qué ha pasado. Esto es deliberado: obliga a dejar
 escrito **por qué** ha cambiado, que es exactamente lo que os pedirán en una auditoría.
 
+La entrada queda firmada con el nombre de quien la escribe, que no se puede cambiar. Se leen de la más antigua, arriba, a
+la más nueva, abajo.
+
 La fecha no puede ser posterior a hoy ni anterior a la de la última entrada que ya existe; dos entradas pueden
 tener la misma fecha. Si corregís la fecha de una entrada, debe quedar entre la anterior y la siguiente.
 

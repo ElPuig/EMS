@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from odoo import _
+from odoo.exceptions import AccessError
 
 # The five stages the centre already uses in its own registries, in order. Shared by every
 # model whose state is derived from its follow-up entries (actions now, records in phase 3),
@@ -51,3 +52,17 @@ def scope_code(record):
     if not words:
         return ""
     return (words[0][:5] if len(words) == 1 else words[0][:3] + words[-1][:3]).upper()
+
+
+def refuse_worked_out(records, vals_list):
+    """Refuses, from a user, what EMS works out by itself: the code and every stored computed field (the
+    state above all, which only an entry of the evolution changes). `readonly` only hides it in the form."""
+    if records.env.su:
+        return
+    fields = records._fields
+    names = {name for vals in vals_list for name in vals if name in fields and (
+        fields[name].compute and fields[name].store and fields[name].readonly and not fields[name].inverse
+        or name == 'code' and (not records or any(records.mapped('code'))))}
+    if names:
+        labels = ', '.join(sorted(fields[name].get_description(records.env, ['string'])['string'] for name in names))
+        raise AccessError(records.env._("EMS works this out by itself, it cannot be written: %(fields)s.", fields=labels))

@@ -11,6 +11,7 @@ written to /tmp/ems_doc_screenshots, copied into docs/assets/ by hand. Run it wi
 
 from datetime import date
 
+from odoo.addons.ems.models.quality.issue import PLAN_ACTION_TYPES
 from odoo.tests.common import HttpCase, tagged
 
 from .common import DocsScreenshotMixin, create_role_employee, create_role_user, mock_outgoing_email
@@ -59,10 +60,12 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
                         'deadline_text': 'Abans de la segona avaluació'}),
             ],
         })
-        cls.env['ems.quality.followup'].create({
-            'issue_id': cls.nc.id, 'date': date(2026, 10, 20), 'state': 'in_progress',
-            'description': 'Programacions afectades en revisió.',
-        })
+        cls.env['ems.quality.followup'].with_user(cls.coordination).create([
+            {'issue_id': cls.nc.id, 'date': date(2026, 10, 20), 'state': 'in_progress',
+             'description': 'Programacions afectades en revisió.'},
+            {'issue_id': cls.nc.id, 'date': date(2026, 11, 10), 'state': 'in_progress',
+             'description': 'Programacions corregides; queda comunicar la plantilla nova.'},
+        ])
         Issue.create({
             'type': 'risk', 'entry_date': date(2026, 9, 15), 'process_id': ref('__import__.quality_process_ps2').id,
             'origin_id': ref('__import__.quality_origin_swot_process').id, 'impact': 4, 'probability': 3,
@@ -144,7 +147,7 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
                         'probability': 4 if kind == 'risk' else 0, 'opportunity': 0 if kind in ('risk', 'nc') else 8})
                     if state != 'new':
                         self.env['ems.quality.action'].create({
-                            'issue_id': issue.id, 'type': 'improvement', 'name': 'Acció de prova',
+                            'issue_id': issue.id, 'type': PLAN_ACTION_TYPES[kind][0], 'name': 'Acció de prova',
                             'deadline_date': date(2026, 10, 1) if state == 'in_progress' and not number else False})
                     if state not in ('new', 'analysed'):
                         self.env['ems.quality.followup'].create({'issue_id': issue.id, 'state': state, 'date': date(2026, 11, 2), 'description': 'Feta'})

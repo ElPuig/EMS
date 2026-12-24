@@ -29,7 +29,8 @@ export class EmsOpenField extends Field {
 //
 // The embedded <list> in the arch declares the lines' fields, each with the widget and attributes
 // it would have in a list; the options say where each goes: header_fields, body_fields, can_add,
-// can_delete. With hide_empty, whoever only reads the cards does not see the facts left blank.
+// can_delete. With slot_field, a selection of the line, there is at most one card for each value listed
+// in the context's ems_card_slots, in that order, and a button to add each one missing. With hide_empty, whoever only reads the cards does not see the facts left blank.
 export class EmsRecordCardsField extends Component {
     static template = "ems.RecordCardsField";
     static components = { EmsOpenField };
@@ -40,6 +41,7 @@ export class EmsRecordCardsField extends Component {
         canAdd: { type: Boolean, optional: true },
         canDelete: { type: Boolean, optional: true },
         hideEmpty: { type: Boolean, optional: true },
+        slotField: { type: String, optional: true },
         context: { type: Object, optional: true },
         subFieldNodes: { type: Object, optional: true },
     };
@@ -48,8 +50,27 @@ export class EmsRecordCardsField extends Component {
         return this.props.record.data[this.props.name];
     }
 
-    get addLabel() {
-        return _t("Add");
+    get slots() {
+        return (this.props.slotField && this.props.context.ems_card_slots) || [];
+    }
+
+    get lines() {
+        const { slotField } = this.props;
+        const position = (line) => this.slots.indexOf(line.data[slotField]);
+        return slotField ? [...this.list.records].sort((a, b) => position(a) - position(b)) : this.list.records;
+    }
+
+    /** The buttons to add a card: one, or one for each slot still empty. */
+    get addButtons() {
+        const { slotField } = this.props;
+        if (!slotField) {
+            return [{ key: "add", label: _t("Add"), context: {} }];
+        }
+        const taken = this.list.records.map((line) => line.data[slotField]);
+        const labels = Object.fromEntries(this.list.fields[slotField].selection);
+        return this.slots
+            .filter((slot) => !taken.includes(slot))
+            .map((slot) => ({ key: slot, label: labels[slot], context: { [`default_${slotField}`]: slot } }));
     }
 
     get deleteLabel() {
@@ -73,8 +94,8 @@ export class EmsRecordCardsField extends Component {
         return Boolean(value && value.records ? value.count : value);
     }
 
-    async add() {
-        await this.list.addNewRecord({ position: "bottom", context: makeContext([this.props.context]) });
+    async add(context) {
+        await this.list.addNewRecord({ position: "bottom", context: makeContext([this.props.context, context]) });
     }
 
     remove(line) {
@@ -92,6 +113,7 @@ export const emsRecordCardsField = {
         canAdd: Boolean(options.can_add),
         canDelete: Boolean(options.can_delete),
         hideEmpty: Boolean(options.hide_empty),
+        slotField: options.slot_field,
         context: dynamicInfo.context,
         subFieldNodes: (views && views.list && views.list.fieldNodes) || {},
     }),

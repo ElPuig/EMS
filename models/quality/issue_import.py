@@ -13,8 +13,10 @@ from xlsxwriter.utility import xl_col_to_name
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from ..shared.server_flag import SERVER_FLAG
 from ..shared.spreadsheet import cell_text
 from .common import EARLIEST_YEAR, QUALITY_STATE_CLOSED
+from .issue import PHASE_FLAG
 
 # The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
 # reads the columns by them, so a translated or renamed header or sheet changes nothing.
@@ -128,7 +130,7 @@ class EmsQualityIssueImport(models.TransientModel):
         if data['errors']:
             raise UserError(_("The file has errors: check it again."))
         Issue = self.env['ems.quality.issue'].with_context(
-            ems_quality_import=True, tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
+            ems_quality_import=True, **{PHASE_FLAG: SERVER_FLAG}, tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
         created = {}
         for record in data['records']:
             if not record['done']:
@@ -197,8 +199,8 @@ class EmsQualityIssueImport(models.TransientModel):
               "A record already imported with the same reference is left as it is, so the file can be uploaded again."),
             _("Type, process, origin, action type, responsible post and state: choose them from the drop-down lists, "
               "which are also in the Lists sheet."),
-            _("Rating: impact and probability from 1 to 5 for risks; impact and opportunity from 0 to 10 for improvements, "
-              "observations and change plans; impact from 0 to 10 for nonconformities. Leave them empty if it was not rated."),
+            _("Rating: impact and probability from 1 to 5 for risks; impact and opportunity from 1 to 10 for improvements, "
+              "observations and change plans; impact from 1 to 10 for nonconformities. Leave them empty if it was not rated."),
             _("Responsible workgroups and people: several separated by semicolons; workgroups by their name, as in the "
               "Lists sheet, and people by their name or work email, as in EMS."),
             _("Controlled documents: their codes separated by semicolons. Documents and links: free text, its links are kept."),
@@ -397,6 +399,10 @@ class EmsQualityIssueImport(models.TransientModel):
             if record['parent'] and record['parent'] not in records and not self._ems_existing(record['parent']):
                 errors.append(_("%(ref)s derives from %(parent)s, which is neither in the file nor in EMS.",
                                 ref=record['ref'], parent=record['parent']))
+            action_types = [action['type'] for action in record['actions'] if action['type']]
+            plan_error = record['vals']['type'] and self.env['ems.quality.issue']._ems_plan_error(record['vals']['type'], action_types)
+            if plan_error and not record['done']:
+                errors.append(f"{record['ref']}: {plan_error}")
             if not record['done']:
                 warnings += self._ems_reopened_warning(record)
         return {'records': list(records.values()), 'errors': errors, 'warnings': warnings}

@@ -25,60 +25,70 @@
                             <label for="description" string="What was detected"/>
                             <field name="description" widget="list.text" placeholder="What was detected"/>
                         </div>
-                        <!-- The brief facts and the rating in one strip, each label over its value. -->
+                        <!-- Two strips, each label over its value: what it is and its rating, and where it comes from. -->
                         <div class="o_ems_issue_facts" name="facts">
                             <div class="o_ems_issue_fact_wide">
                                 <label for="process_id"/>
-                                <field name="process_id" options="{'no_create': True}"/>
-                            </div>
-                            <div>
-                                <label for="origin_id"/>
-                                <field name="origin_id" options="{'no_create': True}"/>
+                                <!-- What each phase needs: _ems_missing(), which checks it on the server. A proposal may be
+                                     closed as turned down without them. -->
+                                <field name="process_id" required="not id or action_ids" options="{'no_create': True}"/>
                             </div>
                             <div>
                                 <label for="entry_date"/>
                                 <field name="entry_date"/>
                             </div>
-                            <div>
+                            <!-- Once open, the course is in the code. -->
+                            <div invisible="id">
                                 <label for="course_id"/>
                                 <field name="course_id"/>
                             </div>
-                            <div invisible="not id">
+                            <!-- An imported one was not proposed by whoever imported it. -->
+                            <div invisible="not id or legacy_ref">
                                 <label for="create_uid" string="Proposed by"/>
                                 <field name="create_uid" readonly="1"/>
                             </div>
                             <div>
-                                <label for="proposal_date"/>
-                                <field name="proposal_date"/>
-                            </div>
-                            <div>
-                                <label for="parent_id"/>
-                                <field name="parent_id" options="{'no_create': True}"/>
-                            </div>
-                            <div invisible="not legacy_ref">
-                                <label for="legacy_ref"/>
-                                <field name="legacy_ref"/>
-                            </div>
-                            <div>
                                 <label for="impact"/>
-                                <field name="impact"/>
+                                <field name="impact" widget="ems_scale" options="{'max': 5}" invisible="type != 'risk'"/>
+                                <field name="impact" widget="ems_scale" options="{'max': 10}" invisible="type == 'risk'"/>
                             </div>
                             <div invisible="type != 'risk'">
                                 <label for="probability"/>
-                                <field name="probability"/>
+                                <field name="probability" widget="ems_scale" options="{'max': 5}"/>
                             </div>
                             <div invisible="type not in ('om', 'obs', 'change')">
                                 <label for="opportunity"/>
-                                <field name="opportunity"/>
-                            </div>
-                            <div invisible="type == 'nc'">
-                                <label for="total"/>
-                                <field name="total"/>
+                                <field name="opportunity" widget="ems_scale" options="{'max': 10}"/>
                             </div>
                             <div invisible="not rating">
                                 <label for="rating"/>
-                                <field name="rating" widget="badge" class="fs-5" decoration-success="rating == 'low'"
-                                       decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                                <div class="d-flex align-items-center gap-2">
+                                    <field name="total" class="w-auto fw-bold" invisible="type == 'nc'"/>
+                                    <field name="rating" widget="badge" class="w-auto" decoration-success="rating == 'low'"
+                                           decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_ems_issue_facts o_ems_issue_source" name="source">
+                            <div class="o_ems_issue_origin">
+                                <label for="origin_id"/>
+                                <field name="origin_id" required="not id or action_ids" options="{'no_create': True}"/>
+                            </div>
+                            <div invisible="type != 'nc'">
+                                <label for="indicators"/>
+                                <field name="indicators"/>
+                            </div>
+                            <div class="o_ems_issue_fact_wide">
+                                <label for="links"/>
+                                <field name="links" placeholder="Paste a link, or a title with its link"/>
+                            </div>
+                            <div>
+                                <label for="document_ids"/>
+                                <field name="document_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </div>
+                            <div>
+                                <label for="minute_ids"/>
+                                <field name="minute_ids" widget="many2many_tags" options="{'no_create': True}"/>
                             </div>
                         </div>
                         <div class="o_ems_minute_block" name="block_analysis" invisible="type != 'nc'">
@@ -87,11 +97,16 @@
                         </div>
                         <div class="o_ems_minute_block" name="block_actions">
                             <h3>Actions</h3>
-                            <field name="action_ids" widget="ems_record_cards" context="{'default_type': 'corrective' if type == 'nc' else 'change' if type == 'change' else 'preventive' if type == 'risk' else 'improvement', 'default_course_id': course_id}"
-                                   options="{'header_fields': ['code', 'type', 'deadline_date', 'deadline_text', 'responsible_role_id', 'responsible_workgroup_ids', 'responsible_employee_ids', 'resources'], 'body_fields': ['name'], 'can_add': true, 'can_delete': true, 'hide_empty': true}">
+                            <div class="o_ems_issue_inline">
+                                <label for="proposal_date"/>
+                                <field name="proposal_date" required="action_ids"/>
+                            </div>
+                            <!-- One action, or a nonconformity's repair and corrective ones (PLAN_ACTION_TYPES). -->
+                            <field name="action_ids" widget="ems_record_cards" context="{'ems_card_slots': ['repair', 'corrective'] if type == 'nc' else ['change'] if type == 'change' else ['preventive'] if type == 'risk' else ['improvement'], 'default_course_id': course_id}"
+                                   options="{'slot_field': 'type', 'header_fields': ['code', 'type', 'deadline_date', 'deadline_text', 'responsible_role_id', 'responsible_workgroup_ids', 'responsible_employee_ids', 'resources'], 'body_fields': ['name'], 'can_add': true, 'can_delete': true, 'hide_empty': true}">
                                 <list>
                                     <field name="code" readonly="1"/>
-                                    <field name="type"/>
+                                    <field name="type" readonly="1" force_save="1"/>
                                     <field name="deadline_date" string="Deadline"/>
                                     <field name="deadline_text" string="or" placeholder="When, in words"/>
                                     <field name="responsible_role_id" string="Responsible post" options="{'no_create': True, 'no_open': True}" placeholder="Post"/>
@@ -102,51 +117,44 @@
                                 </list>
                             </field>
                         </div>
-                        <div class="o_ems_minute_block" name="block_evolution">
-                            <h3>Evolution</h3>
-                            <field name="followup_ids">
-                                <list editable="bottom" default_order="date desc">
-                                    <field name="date" width="110px" options="{'max_date': 'today'}"/>
-                                    <field name="state" width="210px" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
-                                    <field name="description"/>
-                                    <field name="author_employee_id" width="180px"/>
-                                </list>
-                            </field>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="o_ems_minute_block" name="block_efficacy">
-                                    <h3>Assessment of efficacy</h3>
+                        <div class="o_ems_minute_block" name="block_efficacy">
+                            <h3>Assessment of efficacy</h3>
+                            <div class="o_ems_issue_facts">
+                                <div class="o_ems_issue_half">
                                     <label for="completion_criteria"/>
                                     <field name="completion_criteria" widget="list.text" placeholder="When will it be finished"/>
+                                </div>
+                                <div class="o_ems_issue_half">
                                     <label for="efficacy_criteria"/>
                                     <field name="efficacy_criteria" widget="list.text" placeholder="How will efficacy be measured"/>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="o_ems_minute_block" name="block_documents">
-                                    <h3>Documents and links</h3>
-                                    <field name="links" placeholder="Other documents: paste a link, or a title with its link"/>
-                                    <div class="o_ems_issue_facts">
-                                        <div>
-                                            <label for="document_ids"/>
-                                            <field name="document_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                                        </div>
-                                        <div>
-                                            <label for="minute_ids"/>
-                                            <field name="minute_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                                        </div>
-                                        <div>
-                                            <label for="indicators"/>
-                                            <field name="indicators"/>
-                                        </div>
-                                    </div>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_evolution">
+                            <h3>Evolution</h3>
+                            <field name="followup_ids">
+                                <list editable="bottom" default_order="date, id">
+                                    <field name="date" width="110px" options="{'max_date': 'today'}"/>
+                                    <field name="state" width="210px" widget="ems_editable_badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
+                                    <field name="description"/>
+                                    <field name="author_employee_id" width="180px" readonly="1"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_related">
+                            <h3>Related records</h3>
+                            <div class="o_ems_issue_facts">
+                                <div class="o_ems_issue_fact_wide">
+                                    <label for="parent_id"/>
+                                    <field name="parent_id" options="{'no_create': True}"/>
+                                </div>
+                                <div invisible="not legacy_ref">
+                                    <label for="legacy_ref"/>
+                                    <field name="legacy_ref"/>
                                 </div>
                             </div>
-                        </div>
-                        <div class="o_ems_minute_block" name="block_related" invisible="not child_ids">
-                            <h3>Records derived from it</h3>
-                            <field name="child_ids" readonly="1">
+                            <label for="child_ids" invisible="not child_ids"/>
+                            <field name="child_ids" readonly="1" invisible="not child_ids">
                                 <list>
                                     <field name="code"/>
                                     <field name="type"/>

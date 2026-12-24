@@ -20,8 +20,12 @@ class TestQualityIssueTour(HttpCase):
         create_role_employee(cls, cls.teacher)
         cls.coordination = create_role_user(cls, 'quality_admin', 'qissue.tour.coordination@example.com', name='QIssue Tour Coordination')
         create_role_employee(cls, cls.coordination, employee_type='asp')
-        cls.env['ems.quality.issue'].with_user(cls.teacher).create({
+        proposal = cls.env['ems.quality.issue'].with_user(cls.teacher).create({
             'type': 'om', 'description': 'Tour proposal to analyse: the syllabuses are hard to find'})
+        # The rest of what its phases need is filled in by the tour.
+        proposal.sudo().write({
+            'origin_id': cls.env['ems.quality.origin'].create({'name': 'Tour source'}).id, 'proposal_date': '2026-01-10',
+            'completion_criteria': 'Once published', 'efficacy_criteria': 'Nobody asks for them'})
 
     def test_a_teacher_proposes_an_improvement(self):
         self.start_tour("/odoo", "ems_quality_proposal", login="qissue.tour.teacher@example.com")

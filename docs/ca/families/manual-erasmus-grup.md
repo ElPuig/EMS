@@ -14,7 +14,7 @@ La targeta mostra la destinació, les dates, les places i fins quan et pots insc
 
 ![La inscripció i la pregunta de menys oportunitats](../../assets/families/portal-grup-inscripcio.png)
 
-1. Respon **Sí** o **No** a **Tens una situació de menys oportunitats?** Si respons Sí, l'equip Erasmus et contactarà per acreditar-ho; un cop acreditat, suma 1 punt. Només ho veu l'equip.
+1. Respon **Sí** o **No** a **Tens una situació de menys oportunitats?** Si respons Sí, l'equip Erasmus contactarà amb tu per acreditar-ho; un cop acreditat, suma 1 punt. Només ho veu l'equip.
 2. Fes clic a **Inscriu-m'hi**.
 
 Mentre la inscripció està oberta, pots fer clic a **Retira la meva inscripció** i tornar-t'hi a inscriure. La coordinació Erasmus pot excloure, amb el motiu, l'alumnat amb expedient disciplinari o incidències greus de convivència aquest curs.

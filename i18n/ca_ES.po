@@ -72724,7 +72724,7 @@ msgstr "<span>Els teus diners de butxaca</span>"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_body
 msgid "<strong>The Erasmus team will contact you to accredit it</strong>"
-msgstr "<strong>L'equip Erasmus et contactarà per acreditar-ho</strong>"
+msgstr "<strong>L'equip Erasmus contactarà amb tu per acreditar-ho</strong>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_hero
@@ -72774,7 +72774,7 @@ msgstr "Menys oportunitats: l'equip Erasmus no l'ha pogut acreditar."
 #. odoo-python
 #: code:addons/ems/models/erasmus/group_portal.py:0
 msgid "Fewer opportunities: the Erasmus team will contact you to accredit it."
-msgstr "Menys oportunitats: l'equip Erasmus et contactarà per acreditar-ho."
+msgstr "Menys oportunitats: l'equip Erasmus contactarà amb tu per acreditar-ho."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_group_page

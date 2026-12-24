@@ -69380,3 +69380,15 @@ msgstr "Algunos permisos de abajo aparecen en blanco porque se gestionan con las
 #: model_terms:ir.ui.view,arch_db:ems.view_teaching_reduction_type_form
 msgid "Teaching hour reduction type"
 msgstr "Tipo de reducción lectiva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "You are not allowed to manage the Google accounts of the staff."
+msgstr "No tiene permiso para gestionar las cuentas de Google del personal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "The state of an employee's Google account is only changed by EMS itself."
+msgstr "El estado de la cuenta de Google de un empleado solo lo cambia el EMS."

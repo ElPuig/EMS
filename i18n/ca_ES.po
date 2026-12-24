@@ -69342,3 +69342,15 @@ msgstr "Alguns permisos de sota surten en blanc perquè es gestionen amb les cat
 #: model_terms:ir.ui.view,arch_db:ems.view_teaching_reduction_type_form
 msgid "Teaching hour reduction type"
 msgstr "Tipus de reducció lectiva"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "You are not allowed to manage the Google accounts of the staff."
+msgstr "No teniu permís per gestionar els comptes de Google del personal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/google_workspace_integration.py:0
+msgid "The state of an employee's Google account is only changed by EMS itself."
+msgstr "L'estat del compte de Google d'un empleat només el canvia l'EMS."

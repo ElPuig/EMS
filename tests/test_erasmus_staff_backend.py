@@ -103,7 +103,7 @@ class TestErasmusStaffBackend(ErasmusStaffMobilityCase):
         self.assertEqual(application.state, 'submitted')
 
     def test_the_upgrade_requires_the_certificate_in_existing_staff_calls(self):
-        path = Path(__file__).parent.parent / 'migrations' / '18.0.0.59.1' / 'pre-migrate.py'
+        path = Path(__file__).parent.parent / 'migrations' / '18.0.0.60.0' / 'pre-migrate.py'
         spec = importlib.util.spec_from_file_location('ems_migration_1066', path)
         migration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(migration)

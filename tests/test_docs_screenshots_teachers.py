@@ -523,13 +523,13 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         wait = ['.o_guard_board_tabs .nav-item:nth-of-type(1) .nav-link.active', '.o_guard_board_guard_badge']
         self._capture(
             '/odoo/action-ems.action_guard_duty_board', '.o_guard_board', 'guard-duty-01-horari.png',
-            login='doc_shot_teacher', wait_for='.o_guard_board_toolbar',
+            login='doc_shot_teacher', padding=0, wait_for='.o_guard_board_toolbar',
             run=force_monday_morning + [
                 "document.querySelector('.o_guard_board_view_tabs .nav-item:nth-of-type(2) .nav-link').click();"],
             wait_after=wait + ['.o_guard_board_table:not(.o_guard_board_duty_table)'])
         self._capture(
             '/odoo/action-ems.action_guard_duty_board', '.o_guard_board', 'guard-duty-02-absencies.png',
-            login='doc_shot_teacher', wait_for='.o_guard_board_toolbar',
+            login='doc_shot_teacher', padding=0, wait_for='.o_guard_board_toolbar',
             run=force_monday_morning, wait_after=wait + ['.o_guard_board_duty_table'])
 
 
@@ -711,7 +711,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             .find((cell) => cell.querySelector('.o_guard_board_block_time').textContent.includes('%s'))
             .querySelector('.o_guard_board_absence_manageable:not(.o_guard_board_absence_struck)').click();"""
         self._capture(
-            url, '.o_guard_board', 'guard-duty-03-organitzar.png', login='doc_shot_chief',
+            url, '.o_guard_board', 'guard-duty-03-organitzar.png', login='doc_shot_chief', padding=0,
             wait_for='.o_guard_board_notice_plan .o_guard_board_notice_step',
         )
         self._capture(

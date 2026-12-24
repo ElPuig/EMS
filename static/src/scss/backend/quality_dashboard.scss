@@ -265,11 +265,63 @@
     }
 }
 
-// The records' cards, which the dashboard opens (views/quality/issue/kanban.xml): the first lines of
-// what was detected, the rest is in the record.
+// The records' cards, which the dashboard opens (views/quality/issue/kanban.xml), in three blocks: a
+// pastel band with what it is, the first lines of what was detected and, always at the same height, how
+// it stands. The pastels are the type's alone: the strong colours are the labels' (state, rating, overdue).
+$o-ems-issue-card-colors: (risk: #fdf1cf, nc: #fbdfe0, om: #dff2e1, obs: #dcecfa, change: #e9e0f6);
+
+// In columns, Odoo sets the cards one against the other.
+.o_kanban_grouped .o_kanban_record.o_ems_issue_card {
+    margin-bottom: 0.625rem;
+}
+
+.o_ems_issue_card_head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    color: #2f2f2f;
+}
+
+@each $type, $color in $o-ems-issue-card-colors {
+    .o_ems_issue_card_#{$type} {
+        background-color: $color;
+    }
+}
+
+.o_ems_issue_card_body {
+    padding: 0.625rem 0.75rem;
+}
+
 .o_ems_issue_card_text {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
     overflow: hidden;
+    line-height: 1.5;
+    height: 6em; // Its four lines, also when the text is shorter.
+}
+
+.o_ems_issue_card_foot {
+    margin-top: auto;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid $border-color;
+    background-color: rgba(0, 0, 0, 0.03);
+
+    > div {
+        height: 1.75rem;
+        line-height: 1.75rem;
+
+        &:not(.text-truncate) {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .o_field_badge {
+            display: flex;
+            align-items: center;
+        }
+    }
 }

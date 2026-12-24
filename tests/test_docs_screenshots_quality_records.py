@@ -131,11 +131,15 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
         processes = [self.env.ref(f'__import__.quality_process_{code}') for code in ('pc2', 'pc1', 'ps2')]
         origins = [self.env.ref(f'__import__.quality_origin_{code}') for code in ('audit', 'survey')]
         plan = {'risk': (0, 2, 3, 1, 4), 'nc': (1, 1, 4, 2, 6), 'om': (2, 3, 6, 3, 14), 'obs': (1, 0, 1, 0, 3), 'change': (0, 1, 2, 1, 2)}
+        # Of several lengths, as the real ones: the cards keep every fact in its place.
+        texts = ('.', ": les programacions no recullen els criteris d'avaluació actualitzats.",
+                 ": les famílies demanen rebre el calendari de reunions a l'inici de curs, amb les dates d'avaluació, les "
+                 "sortides previstes i el contacte de cada tutor, en un sol document que es pugui consultar des del portal.")
         for kind, counts in plan.items():
             for state, count in zip(('new', 'analysed', 'in_progress', 'review', 'closed'), counts):
                 for number in range(count):
                     issue = Issue.create({
-                        'type': kind, 'description': f'Registre de prova {number}', 'origin_id': origins[number % 2].id,
+                        'type': kind, 'description': f'Registre de prova {number}' + texts[number % 3], 'origin_id': origins[number % 2].id,
                         'process_id': processes[(number + len(state)) % 3].id, 'impact': 3 + number % 3 if kind == 'risk' else 4 + 2 * (number % 3),
                         'probability': 4 if kind == 'risk' else 0, 'opportunity': 0 if kind in ('risk', 'nc') else 8})
                     if state != 'new':

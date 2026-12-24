@@ -663,7 +663,8 @@ client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard
 `ems.quality.issue.get_dashboard(my_processes, origin_id, rating)` counts: open records by type and state, closed and
 high-rated ones per type, open ones by process, and the overdue ones. Grouped queries under the user's own access rules
 (8 to 33 queries, 7 to 31 ms cold with 253 records), so it shows nobody more than the list does. Every figure opens
-the kanban of `action_quality_issue` (cards, in columns by type unless the figure is of one type; nothing is dragged) with the matching `search_default_*` filters, so a state, rating or type needs its filter in
+the kanban of `action_quality_issue` (cards, in columns by type unless the figure is of one type; nothing is dragged; each
+is three blocks of a fixed height, the top one in a pastel of its type) with the matching `search_default_*` filters, so a state, rating or type needs its filter in
 `view_quality_issue_search`. Its filters survive going back through the breadcrumbs (`getLocalState`).
 
 ```mermaid

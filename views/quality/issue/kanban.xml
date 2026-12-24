@@ -10,24 +10,29 @@
                 <kanban records_draggable="false" groups_draggable="false" group_create="false" group_edit="false"
                         group_delete="false" quick_create="false" archivable="false">
                     <templates>
-                        <t t-name="card">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <field name="code" class="fw-bold me-auto"/>
-                                <!-- The colours of the record's own form and list. -->
-                                <field name="type" widget="badge" decoration-danger="type == 'nc'" decoration-warning="type == 'risk'"
-                                       decoration-success="type == 'om'" decoration-info="type in ('obs', 'change')"/>
+                        <!-- Three blocks of a fixed height each (quality_dashboard.scss), so that every fact is
+                             in the same place on every card: what it is, what was detected, how it stands.
+                             Divs: a header tag in a kanban is its buttons bar, and its fields would not load. -->
+                        <t t-name="card" class="o_ems_issue_card p-0">
+                            <div t-attf-class="o_ems_issue_card_head o_ems_issue_card_{{record.type.raw_value}}">
+                                <field name="code" class="fw-bold"/>
+                                <field name="type"/>
                             </div>
-                            <field name="description" class="o_ems_issue_card_text"/>
-                            <field name="process_id" class="text-muted mt-1"/>
-                            <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
-                                <field name="state" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
-                                <field name="deadline_state" widget="badge" invisible="not deadline_state" decoration-danger="deadline_state"/>
-                                <field name="entry_date" class="text-muted small ms-auto"/>
+                            <div class="o_ems_issue_card_body" t-att-title="record.description.value">
+                                <field name="description" class="o_ems_issue_card_text"/>
                             </div>
-                            <!-- A div, not a span: next to a field, Odoo joins an inline label with it in one term to translate. -->
-                            <div class="d-flex align-items-center gap-1 mt-1" invisible="not rating">
-                                <div class="text-muted small">Rating</div>
-                                <field name="rating" widget="badge" decoration-success="rating == 'low'" decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                            <div class="o_ems_issue_card_foot">
+                                <div class="text-truncate" t-att-title="record.process_id.value"><field name="process_id"/></div>
+                                <div>
+                                    <field name="state" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
+                                    <field name="entry_date" class="text-muted small ms-auto"/>
+                                </div>
+                                <div>
+                                    <!-- A div, not a span: next to a field, Odoo joins an inline label with it in one term to translate. -->
+                                    <div class="text-muted small" invisible="not rating">Rating</div>
+                                    <field name="rating" widget="badge" invisible="not rating" decoration-success="rating == 'low'" decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                                    <field name="deadline_state" widget="badge" class="ms-auto" invisible="not deadline_state" decoration-danger="deadline_state"/>
+                                </div>
                             </div>
                         </t>
                     </templates>

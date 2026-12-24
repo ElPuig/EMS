@@ -21094,6 +21094,11 @@ msgid "Closed"
 msgstr "Tancada"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Closed"
+msgstr "Tancats"
+
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__convened_count model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__is_convened
 msgid "Convened"
 msgstr "Convocats"
@@ -73949,8 +73954,3 @@ msgstr "Valoració més alta"
 #: code:addons/ems/static/src/xml/backend/quality_issue_kanban.xml:0
 msgid "Sort by"
 msgstr "Ordena per"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
-msgid "Closed"
-msgstr "Tancats"

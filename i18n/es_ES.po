@@ -21099,6 +21099,11 @@ msgid "Closed"
 msgstr "Cerrada"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+msgid "Closed"
+msgstr "Cerrados"
+
+#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__convened_count model:ir.model.fields,field_description:ems.field_ems_meeting_presence_line__is_convened
 msgid "Convened"
 msgstr "Convocados"
@@ -73986,8 +73991,3 @@ msgstr "Valoración más alta"
 #: code:addons/ems/static/src/xml/backend/quality_issue_kanban.xml:0
 msgid "Sort by"
 msgstr "Ordenar por"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
-msgid "Closed"
-msgstr "Cerrados"

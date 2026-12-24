@@ -121,6 +121,9 @@ To move it forward, add an entry in the **Evolution** block: the date, the state
 what happened. Its actions take the record's state: when the record is closed, the responsible people's
 tasks are marked as done.
 
+The date cannot be in the future or before the last entry already there; two entries may share a date. When you
+correct an entry's date, it has to stay between the previous entry and the next one.
+
 The responsible people of its actions can read the record and add evolution entries too, from the action
 itself with **Actions → Add follow-up** (in **Quality → Actions and agreements**, or from their task).
 
@@ -146,9 +149,9 @@ their actions and their evolution:
    actions and evolution entries it will create and, if there is any, every error with its sheet and row.
    Nothing is written yet.
 4. If there are errors, correct them in the spreadsheet, click **Upload another file** and check it again.
-5. If there are warnings, review the dates they point at: a date too long ago or in the future, or a closed
-   record with a later evolution entry that leaves it open. A mistyped year changes the order of the evolution
-   and so the record's state. Warnings do not prevent importing.
+5. If there are warnings, review the dates they point at: an entry or proposal date too long ago or in the
+   future, or a closed record with a later evolution entry that leaves it open. Warnings do not prevent
+   importing. Such a date in the evolution is an error instead, because it would change the record's state.
 6. With no errors, click **Import** and confirm.
 
 ![Import records: the summary after checking the template](../../assets/quality/registres-03-importacio.png)

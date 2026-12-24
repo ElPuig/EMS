@@ -122,6 +122,9 @@ Per fer-lo avançar, afegiu una entrada al bloc **Evolució**: la data, l'estat 
 registre i què ha passat. Les seves accions prenen l'estat del registre: quan es tanca el registre, les
 tasques de les persones responsables es marquen com a fetes.
 
+La data no pot ser posterior a avui ni anterior a la de l'última entrada que ja hi ha; dues entrades poden
+tenir la mateixa data. Si corregiu la data d'una entrada, ha de quedar entre l'anterior i la següent.
+
 Les persones responsables de les seves accions també poden llegir el registre i afegir-hi entrades
 d'evolució, des de la mateixa acció amb **Accions → Afegeix seguiment** (a **Qualitat → Accions i acords**, o
 des de la seva tasca).
@@ -149,9 +152,10 @@ càlcul), amb les seves accions i la seva evolució:
    fila. Encara no s'escriu res.
 4. Si hi ha errors, corregiu-los al full de càlcul, feu clic a **Pujar un altre fitxer** i torneu-lo a
    comprovar.
-5. Si hi ha avisos, reviseu les dates que indiquen: una data massa antiga o posterior a avui, o un registre
-   tancat amb una entrada d'evolució posterior que el deixa obert. Un any mal escrit canvia l'ordre de
-   l'evolució i, per tant, l'estat del registre. Els avisos no impedeixen importar.
+5. Si hi ha avisos, reviseu les dates que indiquen: una data d'entrada o de proposta massa antiga o posterior a
+   avui, o un registre tancat amb una entrada d'evolució posterior que el deixa obert. Els avisos no
+   impedeixen importar. En canvi, una data així a l'evolució és un error, perquè canviaria l'estat del
+   registre.
 6. Sense errors, feu clic a **Importa** i confirmeu.
 
 ![Importar registres: el resum després de comprovar la plantilla](../../assets/quality/registres-03-importacio.png)

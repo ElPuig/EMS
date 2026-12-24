@@ -73978,3 +73978,27 @@ msgstr "%(ref)s: tancat el %(closed)s, però la darrera entrada, del %(latest)s,
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid "Check these dates: the file can be imported as it is, but they look wrong."
 msgstr "Reviseu aquestes dates: el fitxer es pot importar tal com és, però sembla que no són correctes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid "The date of the entry is wrong: check the year."
+msgstr "La data de l'entrada no és correcta: reviseu l'any."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid "The date of the entry cannot be in the future."
+msgstr "La data de l'entrada no pot ser posterior a avui."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid "The entry cannot be dated before one already there, of %s."
+msgstr "L'entrada no pot tenir una data anterior a la d'una que ja hi ha, del %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/followup.py:0
+msgid "The entry cannot be dated after the one that follows it, of %s."
+msgstr "L'entrada no pot tenir una data posterior a la de la següent, del %s."

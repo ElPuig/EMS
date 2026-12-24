@@ -14,7 +14,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared.spreadsheet import cell_text
-from .common import QUALITY_STATE_CLOSED
+from .common import EARLIEST_YEAR, QUALITY_STATE_CLOSED
 
 # The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
 # reads the columns by them, so a translated or renamed header or sheet changes nothing.
@@ -32,7 +32,6 @@ MEDIUM_COLUMNS = {'workgroups', 'people', 'role', 'origin', 'process', 'indicato
 # The action types a record's plan may use: an agreement belongs to a minute.
 RECORD_ACTION_TYPES = ('immediate', 'repair', 'corrective', 'preventive', 'improvement', 'change')
 FIRST_ROW = 3  # 1: hidden keys, 2: headers
-EARLIEST_YEAR = 2000  # an earlier date is a typing mistake (0204 for 2024)
 TEMPLATE_ROWS = 1000  # rows offered with drop-down lists
 URL = re.compile(r"(https?://[^\s<>\"']+)")
 SEPARATOR = re.compile(r"\s*;\s*")
@@ -261,8 +260,8 @@ class EmsQualityIssueImport(models.TransientModel):
 
     def _ems_read_file(self):
         """{'records': [...], 'errors': [...], 'warnings': [...]}: every record with its actions and
-        evolution, resolved to EMS values, every error found and every date that looks mistyped, which
-        does not stop the import, each with its sheet and row."""
+        evolution, resolved to EMS values, every error found and every date to check, which does not
+        stop the import, each with its sheet and row."""
         self.ensure_one()
         if not self.file:
             raise UserError(_("Upload the filled template first."))
@@ -313,15 +312,15 @@ class EmsQualityIssueImport(models.TransientModel):
                                 where=where, label=headers[sheet][key], value=text))
             return value or False
 
-        def read_date(where, cells, sheet, key, done, future=False):
-            """The date of a cell, with a warning if it is too old or, unless `future`, still to come."""
+        def read_date(where, cells, sheet, key, done, future=False, found=warnings):
+            """The date of a cell, noting in `found` if it is too old or, unless `future`, still to come."""
             day = self._ems_date(where, cells.get(key), errors)
             if day and not done:
                 values = {'where': where, 'label': headers[sheet][key], 'date': self._ems_format_date(day)}
                 if day.year < EARLIEST_YEAR:
-                    warnings.append(_("%(where)s: %(label)s %(date)s is too long ago.", **values))
+                    found.append(_("%(where)s: %(label)s %(date)s is too long ago.", **values))
                 elif day > today and not future:
-                    warnings.append(_("%(where)s: %(label)s %(date)s is in the future.", **values))
+                    found.append(_("%(where)s: %(label)s %(date)s is in the future.", **values))
             return day
 
         for where, cells in rows['records']:
@@ -385,7 +384,8 @@ class EmsQualityIssueImport(models.TransientModel):
 
         for index, (where, cells) in enumerate(rows['evolution']):
             record = self._ems_owner(where, cells, records, errors)
-            entry_date = read_date(where, cells, 'evolution', 'date', record and record['done'])
+            # The evolution sets the state: a wrong date in it stops the import, as by hand.
+            entry_date = read_date(where, cells, 'evolution', 'date', record and record['done'], found=errors)
             if not entry_date and not self._ems_text(cells.get('date')):
                 errors.append(_("%s: the evolution entry has no date.", where))
             state = pick(where, cells, 'evolution', 'state', 'state', _("%s: the evolution entry has no state.", where))

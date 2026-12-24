@@ -4,8 +4,9 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import format_date
 
-from .common import QUALITY_STATES
+from .common import EARLIEST_YEAR, QUALITY_STATES
 
 
 class EmsQualityFollowup(models.Model):
@@ -16,7 +17,7 @@ class EmsQualityFollowup(models.Model):
     # Of an agreement or action, or of a quality record (its evolution, issue #889): exactly one.
     action_id = fields.Many2one(string="Action", comodel_name="ems.quality.action", ondelete='cascade', index=True)
     issue_id = fields.Many2one(string="Quality record", comodel_name="ems.quality.issue", ondelete='cascade', index=True)
-    date = fields.Date(string="Date", required=True, default=fields.Date.context_today)
+    date = fields.Date(string="Date", required=True, default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     state = fields.Selection(string="State", selection=QUALITY_STATES, required=True, default='in_progress')
     description = fields.Text(string="What happened", required=True)
     author_employee_id = fields.Many2one(
@@ -46,6 +47,8 @@ class EmsQualityFollowup(models.Model):
             # Before anything is posted on its owner: the constraint alone runs too late for that.
             self._ems_check_owner(vals.get('action_id'), vals.get('issue_id'))
         followups = super().create(vals_list)
+        for followup in followups:
+            followup._ems_check_date(followup._ems_siblings().filtered(lambda entry: entry.id < followup.id))
         # An import from a template brings years of evolution: nobody is told of it, and
         # the record's own list already shows it (issue #889).
         importing = self.env.context.get('ems_quality_import')
@@ -59,7 +62,15 @@ class EmsQualityFollowup(models.Model):
         return followups
 
     def write(self, vals):
+        moved = self.filtered(lambda entry: entry.date != fields.Date.to_date(vals['date'])) if 'date' in vals else self.browse()
+        moved_owner = self if {'action_id', 'issue_id'} & set(vals) else self.browse()
+        order = {entry: entry._ems_siblings().sorted(lambda other: (other.date, other.id)) for entry in moved - moved_owner}
         result = super().write(vals)
+        for entry in moved_owner:
+            entry._ems_check_date(entry._ems_siblings())
+        for entry, siblings in order.items():
+            position = siblings.ids.index(entry.id)
+            entry._ems_check_date(siblings[:position], siblings[position + 1:])
         if {'state', 'date'} & set(vals):
             self._ems_actions()._ems_sync_tasks(announce=False)
         return result
@@ -69,6 +80,31 @@ class EmsQualityFollowup(models.Model):
         result = super().unlink()
         actions.exists()._ems_sync_tasks(announce=False)
         return result
+
+    def _ems_siblings(self):
+        """Every entry of the same agreement or record, this one included."""
+        self.ensure_one()
+        return (self.action_id or self.issue_id).sudo().followup_ids
+
+    def _ems_check_date(self, earlier, later=None):
+        """The latest entry sets the state, so an entry's date is a real one, not in the future, and
+        keeps the entries in order: not before those `earlier` nor after those `later`. Not checked for
+        server code (sudo): what a minute writes carries the meeting's date, whenever it is written up."""
+        self.ensure_one()
+        if self.env.su:
+            return
+        today = self.env['ems.datetime_utils'].get_local_today()
+        if self.date.year < EARLIEST_YEAR:
+            raise ValidationError(_("The date of the entry is wrong: check the year."))
+        if self.date > today:
+            raise ValidationError(_("The date of the entry cannot be in the future."))
+        # A meeting still to come may have left an entry dated ahead: it does not block today's.
+        last = max((entry.date for entry in (earlier - self) if entry.date <= today), default=None)
+        if last and self.date < last:
+            raise ValidationError(_("The entry cannot be dated before one already there, of %s.", format_date(self.env, last)))
+        following = min(((later or self.browse()) - self).mapped('date'), default=None)
+        if following and self.date > following:
+            raise ValidationError(_("The entry cannot be dated after the one that follows it, of %s.", format_date(self.env, following)))
 
     def _ems_actions(self):
         """The actions whose state these entries drive: their own, or every action of their record."""

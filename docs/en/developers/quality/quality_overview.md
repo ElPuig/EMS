@@ -475,7 +475,7 @@ which exactly one is set.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `date` | `Date`, required | |
+| `date` | `Date`, required | Checked by `_ems_check_date()`, see below |
 | `state` | `Selection`, required | The five stages below |
 | `description` | `Text`, required | What happened |
 | `author_employee_id` | `Many2one → hr.employee` | Defaults to the current user's employee |
@@ -495,6 +495,13 @@ The five stages, matching the centre's own vocabulary: `new` New (pending), `ana
 (planning), `in_progress` In progress (implementation), `review` Review (measuring efficacy), `closed`
 Closed. **Open means anything not closed** — there is no separate open flag, and no editable state field:
 moving forward requires a follow-up entry, which is what keeps the reason on record.
+
+Since the latest entry by date sets the state, `create()`/`write()` of `ems.quality.followup` check its date
+(`_ems_check_date()`, agreements and quality records alike): from 2000 on (`EARLIEST_YEAR`), not in the future,
+and in order. A new entry is never dated before one already there (same day allowed); a corrected date stays
+between its neighbours. Server code (`env.su`) is exempt: the entry a minute writes carries the meeting's date,
+whenever the minute is written up. An entry left dated ahead by a meeting to come does not block today's. The
+date pickers offer no future day (`max_date`), but the server is what decides.
 
 An agreement can be closed at any moment, including in the minute that takes it (a decision nobody has to
 carry out): **Done** on its card in the minute (`is_closed_in_minute`) adds a `closed` follow-up entry dated
@@ -743,9 +750,9 @@ flowchart LR
   action or entry whose reference is not in *Records*, an entry without date or state, a date or number that is
   not one. With any error, nothing can be imported.
 - **Warnings** (`warnings_html`), which do not stop the import, for dates that look mistyped, since the evolution
-  is ordered by date and its latest entry sets the state: a date before 2000 (`EARLIEST_YEAR`), an entry,
-  proposal or evolution date in the future (a deadline may be), and a closed record whose latest entry leaves it
-  open (reopened, or a wrong date). None for records already imported.
+  is ordered by date and its latest entry sets the state: an entry or proposal date before 2000
+  (`EARLIEST_YEAR`) or in the future (a deadline may be), and a closed record whose latest entry leaves it open
+  (reopened, or a wrong date). In the evolution those dates are errors, as when written by hand. None for records already imported.
 - **Importing.** The file is read and checked again, then each record is created with its course from the entry
   date (September to August), its evolution first (sorted by date, then file order: an action of a record
   already closed never gets a task), then its actions; *Derives from* is linked at the end. Context

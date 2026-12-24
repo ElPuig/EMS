@@ -25,7 +25,7 @@
 
 - Wizard *Import records*, a button in the header of Quality > Records (quality coordination only), like the grade spreadsheet: it gives out an EMS template (Records, Actions and Evolution sheets, drop-down lists of types, processes, origins, posts and states, plus the workgroups and controlled documents), checks the filled file listing every error with its sheet and row before anything is written, and then imports records with their actions and evolution.
 - A post is found by its other spellings word by word: *Director/a de departament* is also *Director de departament* and *Directora de departament*.
-- Warnings, which do not stop the import, for dates that look mistyped: before 2000, in the future (deadlines aside), or a closed record whose latest entry leaves it open. The evolution is ordered by date, so a mistyped year (`0204`) changed the state of 11 records in the rehearsal.
+- An evolution date before 2000 or in the future is an error. Warnings, which do not stop the import, for an entry or proposal date like that, or a closed record whose latest entry leaves it open. The evolution is ordered by date, so a mistyped year (`0204`) changed the state of 11 records in the rehearsal.
 - Quiet and idempotent: open actions give their task but nobody gets a notice; a record whose reference is already in EMS is left untouched, so a file can be uploaded again.
 - EMS knows no centre's own format: bringing in existing registries is a migration of each centre, which fills the template. Rehearsed on this dev database with the centre's three registries converted by a script outside the module: 253 records, 280 actions and 558 evolution entries, checked in 0.5 s and imported in 2.5 s.
 - Quality coordination may now read posts and workgroups (needed to choose a responsible when it holds no teaching role).
@@ -35,6 +35,10 @@
 ## Meetings > Agreements lists meeting agreements only:
 
 - The actions of the quality records are reached from their record, from Quality > Actions and agreements and from their task.
+
+## Dates of the follow-up entries:
+
+- A follow-up entry of an agreement or a quality record can no longer be dated in the future, before 2000 or before an entry already there (same day allowed), and a corrected date stays between its neighbours: the latest entry sets the state. Checked on the server; what a minute writes keeps the meeting's date.
 
 # Fixes
 

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from datetime import date, timedelta
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
@@ -118,6 +120,57 @@ class TestQualityIssueRules(TransactionCase):
         self.assertFalse(self._reads(self.teacher, entry))
         with self.assertRaises(AccessError):
             self.risk.with_user(self.responsible).write({'impact': 1})
+
+    def _entry(self, day, user=None, **vals):
+        return self.env['ems.quality.followup'].with_user(user or self.responsible).create({
+            'issue_id': self.risk.id, 'date': day, 'description': f'Entry of {day}', **vals})
+
+    def test_an_entry_has_a_real_date_that_is_not_in_the_future(self):
+        today = self.env['ems.datetime_utils'].get_local_today()
+        for wrong in (date(204, 6, 30), today + timedelta(days=1)):
+            for user in (self.responsible, self.coordination, self.administrator):
+                with self.assertRaises(ValidationError, msg=f'{wrong} {user.name}'):
+                    self._entry(wrong, user)
+        entry = self._entry(today)
+        for wrong in (date(204, 6, 30), today + timedelta(days=1)):
+            with self.assertRaises(ValidationError):
+                entry.write({'date': wrong})
+
+    def test_a_new_entry_is_never_dated_before_one_already_there(self):
+        self._entry(date(2026, 3, 10))
+        with self.assertRaises(ValidationError):
+            self._entry(date(2026, 3, 9))
+        with self.assertRaises(ValidationError):
+            self.env['ems.quality.followup'].with_user(self.responsible).create({
+                'action_id': self.action.id, 'date': date(2026, 3, 9), 'description': 'Reported on its action'})
+        self._entry(date(2026, 3, 10), state='review')
+        self._entry(date(2026, 3, 12), state='closed')
+        self.assertEqual(self.risk.state, 'closed')
+
+    def test_correcting_a_date_keeps_the_entries_in_order(self):
+        first, second, third = (self._entry(date(2026, 3, day)) for day in (10, 15, 20))
+        second.write({'date': date(2026, 3, 18)})
+        third.write({'date': date(2026, 3, 25)})
+        for entry, day in ((second, 9), (second, 26), (first, 19), (third, 17)):
+            with self.assertRaises(ValidationError, msg=f'{entry.date} -> {day}'):
+                entry.write({'date': date(2026, 3, day)})
+
+    def test_an_entry_moved_to_another_record_follows_its_order(self):
+        other = self.env['ems.quality.issue'].create({'type': 'risk', 'description': 'Another', 'course_id': self.course.id})
+        self._entry(date(2026, 3, 10), self.coordination)
+        entry = self._entry(date(2026, 3, 1), self.coordination, issue_id=other.id)
+        with self.assertRaises(ValidationError):
+            entry.write({'issue_id': self.risk.id})
+
+    def test_what_a_minute_writes_keeps_the_date_of_the_meeting(self):
+        """A minute is written up days after the meeting, when somebody may already have reported
+        progress; prepared for a meeting to come, its entry does not stop today's."""
+        today = self.env['ems.datetime_utils'].get_local_today()
+        self._entry(today - timedelta(days=1))
+        for day in (today - timedelta(days=5), today + timedelta(days=5)):
+            self.env['ems.quality.followup'].with_user(self.responsible).sudo().create({
+                'issue_id': self.risk.id, 'date': day, 'description': 'Reviewed in the meeting'})
+        self.assertTrue(self._entry(today))
 
     def test_quality_and_the_director_manage_every_record(self):
         proposal = self._propose(self.teacher)

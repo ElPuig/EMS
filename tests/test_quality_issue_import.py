@@ -145,31 +145,41 @@ class TestQualityIssueImport(TransactionCase):
             wizard.action_import()
         self.assertFalse(self.env['ems.quality.issue'].search([('legacy_ref', 'like', 'Z-')]))
 
-    def test_suspicious_dates_are_warned_about_without_stopping_the_import(self):
-        """A mistyped date (0204 for 2024, a year still to come) sends an entry to the wrong place of the
-        evolution, so the record's state is not the one its registry says."""
+    def test_wrong_dates_in_the_evolution_stop_the_import(self):
+        """The latest entry sets the state, so a mistyped date (0204 for 2024) would change it."""
+        tomorrow = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
+        records = [{'ref': 'Z-1', 'type': 'Observation', 'description': 'Zeta: dates', 'entry_date': '01/02/2024'}]
+        evolution = [{'ref': 'Z-1', 'date': '20/03/2024', 'state': 'Closed', 'description': 'Right'},
+                     {'ref': 'Z-1', 'date': '30/06/0204', 'state': 'Closed', 'description': 'Meant 2024'},
+                     {'ref': 'Z-1', 'date': tomorrow, 'state': 'Closed', 'description': 'Still to come'}]
+        wizard = self._upload(records, (), evolution)
+        self.assertTrue(wizard.has_errors)
+        self.assertEqual(wizard.issues_html.count('<li>'), 2, wizard.issues_html)
+        self.assertIn('30/06/0204', wizard.issues_html)
+        self.assertIn(f'{tomorrow:%d/%m/%Y}', wizard.issues_html)
+        with self.assertRaises(UserError):
+            wizard.action_import()
+
+    def test_dates_to_check_do_not_stop_the_import(self):
         tomorrow = self.env['ems.datetime_utils'].get_local_today() + timedelta(days=1)
         records = [{'ref': ref, 'type': 'Observation', 'description': f'Zeta: {ref}', 'entry_date': '01/02/2024'}
                    for ref in ('Z-OLD', 'Z-FUTURE', 'Z-TIE', 'Z-FINE')]
-        records[3]['proposal_date'] = tomorrow
+        records[0]['entry_date'] = '01/02/0204'
+        records[1]['proposal_date'] = tomorrow
         actions = [{'ref': 'Z-FINE', 'type': 'Improvement action', 'name': 'Do it', 'deadline': tomorrow}]
         in_progress = 'In progress (implementation)'
         evolution = [
-            {'ref': 'Z-OLD', 'date': '20/03/2024', 'state': in_progress, 'description': 'First'},
-            {'ref': 'Z-OLD', 'date': '30/06/0204', 'state': 'Closed', 'description': 'Meant 2024'},
-            {'ref': 'Z-FUTURE', 'date': tomorrow, 'state': 'Closed', 'description': 'Still to come'},
             {'ref': 'Z-TIE', 'date': '02/11/2024', 'state': 'Closed', 'description': 'Closed'},
             {'ref': 'Z-TIE', 'date': '02/11/2024', 'state': in_progress, 'description': 'Written after it'},
-            {'ref': 'Z-FINE', 'date': '01/03/2024', 'state': in_progress, 'description': 'First'},
             {'ref': 'Z-FINE', 'date': '01/04/2024', 'state': 'Closed', 'description': 'Closed last'},
+            {'ref': 'Z-FINE', 'date': '01/03/2024', 'state': in_progress, 'description': 'First, written second'},
         ]
         wizard = self._upload(records, actions, evolution)
         self.assertFalse(wizard.has_errors, wizard.issues_html)
         warnings = wizard.warnings_html
-        self.assertEqual(warnings.count('<li>'), 5, warnings)
-        self.assertIn('30/06/0204', warnings)
-        self.assertEqual(warnings.count(f'{tomorrow:%d/%m/%Y}'), 2, "The entry and the proposal; a deadline may be to come.")
-        self.assertIn('Z-OLD', warnings)
+        self.assertEqual(warnings.count('<li>'), 3, warnings)
+        self.assertIn('01/02/0204', warnings)
+        self.assertEqual(warnings.count(f'{tomorrow:%d/%m/%Y}'), 1, "The proposal; a deadline may be to come.")
         self.assertIn('Z-TIE', warnings)
         self.assertNotIn('Z-FINE', warnings, "Its evolution ends closed.")
         wizard.action_import()

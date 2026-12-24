@@ -106,6 +106,9 @@ Para hacer avanzar un acuerdo, por tanto, se le añade una entrada de seguimient
 **Seguimiento**: la fecha, en qué estado queda y qué ha pasado. Esto es deliberado: obliga a dejar
 escrito **por qué** ha cambiado, que es exactamente lo que os pedirán en una auditoría.
 
+La fecha no puede ser posterior a hoy ni anterior a la de la última entrada que ya existe; dos entradas pueden
+tener la misma fecha. Si corregís la fecha de una entrada, debe quedar entre la anterior y la siguiente.
+
 ![Pestaña Seguimiento de un acuerdo con una entrada en proceso](../../assets/quality/acords-03-seguiment.png)
 
 ![Diálogo Añadir seguimiento con la fecha, el estado y qué ha pasado](../../assets/quality/acords-04-afegeix-seguiment.png)

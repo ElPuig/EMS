@@ -122,6 +122,9 @@ Para hacerlo avanzar, añadid una entrada en el bloque **Evolución**: la fecha,
 registro y qué ha pasado. Sus acciones toman el estado del registro: cuando se cierra el registro, las
 tareas de las personas responsables se marcan como hechas.
 
+La fecha no puede ser posterior a hoy ni anterior a la de la última entrada que ya existe; dos entradas pueden
+tener la misma fecha. Si corregís la fecha de una entrada, debe quedar entre la anterior y la siguiente.
+
 Las personas responsables de sus acciones también pueden leer el registro y añadirle entradas de
 evolución, desde la propia acción con **Acciones → Añadir seguimiento** (en **Calidad → Acciones y
 acuerdos**, o desde su tarea).
@@ -149,9 +152,10 @@ cálculo), con sus acciones y su evolución:
    pestaña y fila. Todavía no se escribe nada.
 4. Si hay errores, corregidlos en la hoja de cálculo, haced clic en **Subir otro archivo** y volved a
    comprobarlo.
-5. Si hay avisos, revisad las fechas que indican: una fecha demasiado antigua o posterior a hoy, o un registro
-   cerrado con una entrada de evolución posterior que lo deja abierto. Un año mal escrito cambia el orden de
-   la evolución y, por tanto, el estado del registro. Los avisos no impiden importar.
+5. Si hay avisos, revisad las fechas que indican: una fecha de entrada o de propuesta demasiado antigua o
+   posterior a hoy, o un registro cerrado con una entrada de evolución posterior que lo deja abierto. Los
+   avisos no impiden importar. En cambio, una fecha así en la evolución es un error, porque cambiaría el
+   estado del registro.
 6. Sin errores, haced clic en **Importar** y confirmad.
 
 ![Importar registros: el resumen después de comprobar la plantilla](../../assets/quality/registres-03-importacio.png)

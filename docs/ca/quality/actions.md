@@ -106,6 +106,9 @@ Per fer avançar un acord, doncs, s'hi afegeix una entrada de seguiment a la pes
 data, en quin estat queda i què ha passat. Això és deliberat: obliga a deixar escrit **per què** ha
 canviat, que és exactament el que us demanaran en una auditoria.
 
+La data no pot ser posterior a avui ni anterior a la de l'última entrada que ja hi ha; dues entrades poden
+tenir la mateixa data. Si corregiu la data d'una entrada, ha de quedar entre l'anterior i la següent.
+
 ![Pestanya Seguiment d'un acord amb una entrada en procés](../../assets/quality/acords-03-seguiment.png)
 
 ![Diàleg Afegeix seguiment amb la data, l'estat i què ha passat](../../assets/quality/acords-04-afegeix-seguiment.png)

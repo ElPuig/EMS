@@ -104,6 +104,9 @@ So moving an agreement forward means adding a follow-up entry in the **Follow-up
 state it leaves it in, and what happened. This is deliberate: it forces the **reason** for the change to
 be written down, which is exactly what an audit asks for.
 
+The date cannot be in the future or before the last entry already there; two entries may share a date. When you
+correct an entry's date, it has to stay between the previous entry and the next one.
+
 ![Follow-up tab of an agreement with an entry in progress](../../assets/quality/acords-03-seguiment.png)
 
 ![Add follow-up dialog with the date, the state and what happened](../../assets/quality/acords-04-afegeix-seguiment.png)

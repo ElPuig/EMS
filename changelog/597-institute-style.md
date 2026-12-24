@@ -50,3 +50,7 @@
 ## Manual screenshots:
 
 - The numbered markers are now orange, and the staff absences menu screenshot highlights the right entry.
+
+## Erasmus+ screens:
+
+- With the style on, Erasmus+ keeps the programme's blue instead of the institute's colors.

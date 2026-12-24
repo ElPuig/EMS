@@ -22,7 +22,7 @@ CATALAN_SOURCE_VIEWS = {'report_enrollment'}
 # View texts that read the same in every language: acronyms, codes, names and example values.
 SAME_IN_EVERY_LANGUAGE = {
     '(WC)', '-----BEGIN PGP PUBLIC KEY BLOCK-----', 'EMS', 'LimeSurvey', 'PDAC', 'Plantilla', 'HH:MM', 'X1', 'h',
-    'jdoe', 'secretaria@example.com', 'https://drive.google.com/drive/folders/...',
+    'jdoe', 'secretaria@example.com', 'erasmus@elpuig.xeill.net', 'https://drive.google.com/drive/folders/...',
     'https://ejemplo.com/plantilla.pdf', '{ "type": "service_account", ... }', 'ES00 0000 0000 0000 0000 0000',
     'Matrícula:<br/>', '<strong>IDALU</strong>', '<strong>IBAN: </strong>', '<strong>IBAN: </strong>ES00 0000 0000 0000 0000 0000',
     '<span class="form-label small">IBAN</span>',

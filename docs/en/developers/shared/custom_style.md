@@ -29,6 +29,20 @@ flowchart LR
 - `?ems_nocss=1` in the address skips it, to recover from a sheet that leaves the settings unusable.
 - `static/src/custom_style/institute.css` holds Institut Puig Castellar's sheet, the default one.
 
+## Erasmus+ keeps its blue
+
+Erasmus+ has its own palette (`static/src/scss/shared/erasmus_palette.scss`), which the sheet would
+paint over because it goes after every bundle. The last block of `institute.css` gives lists, links,
+inputs, toggles and the accent variables back their blue while the top bar is Erasmus+'s
+(`o_ems_erasmus_bar`) or the screen on show carries an `o_ems_erasmus_*` class (a direct link may
+keep another app's bar).
+
+- A new Erasmus+ screen needs such a class on its root (e.g. `<form class="o_ems_erasmus_host">`).
+- Rules added to the sheet go before that block, which stays last.
+- A centre's own sheet replaces the whole file, so it brings its own version of that block if it
+  wants Erasmus+ in blue.
+- Guarded by the `ems_erasmus_navbar` tour (accent colour inside and outside Erasmus+).
+
 ## Chart colours
 
 Odoo hardcodes the colours of its graph views in JavaScript, so

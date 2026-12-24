@@ -31801,6 +31801,11 @@ msgid "Admit"
 msgstr "Admet"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
+msgid "Admitted"
+msgstr "Admesos"
+
+#. module: ems
 #. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__state__admitted
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_search
@@ -69235,11 +69240,6 @@ msgstr "Pot redactar actes"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
-msgid "Admitted"
-msgstr "Admesos"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_resolution_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__excluded_line_ids
 msgid "Excluded"
 msgstr "Exclosos"
@@ -69736,13 +69736,13 @@ msgstr "1 amonestació aquest curs"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "<span invisible=\"score_complete or scores_hidden\">(incomplete)</span>"
-msgstr "<span invisible=\"score_complete or scores_hidden\">(incompleta)</span>"
+msgid "<span class=\"ms-1\" invisible=\"score_complete or scores_hidden\">(incomplete)</span>"
+msgstr "<span class=\"ms-1\" invisible=\"score_complete or scores_hidden\">(incompleta)</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-msgid "<span invisible=\"score_complete\">(incomplete)</span>"
-msgstr "<span invisible=\"score_complete\">(incompleta)</span>"
+msgid "<span class=\"ms-1\" invisible=\"score_complete\">(incomplete)</span>"
+msgstr "<span class=\"ms-1\" invisible=\"score_complete\">(incompleta)</span>"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__header_line

@@ -277,9 +277,10 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_board", {
             content: "Not now",
             run: "click",
         },
+        // Nothing is the reader's turn here: the first line comes unfolded and the others folded.
         {
-            trigger: "body:not(:has(.modal)) .o_ems_mob_fold[data-section='month-2090-06']:not([open]) > summary",
-            content: "The month they leave, folded",
+            trigger: "body:not(:has(.modal)) .o_ems_mob_fold[data-section='no-dates']:not([open]) > summary",
+            content: "Those with no dates, folded: unfold them",
             run: "click",
         },
         {
@@ -297,7 +298,7 @@ registry.category("web_tour.tours").add("ems_erasmus_mobility_board", {
             run: "click",
         },
         {
-            trigger: ".o_ems_mob_fold[data-section='month-2090-06'][open] .o_ems_mob_row",
+            trigger: ".o_ems_mob_fold[data-section='no-dates'][open] .o_ems_mob_row",
             content: "What was unfolded still is",
         },
         {

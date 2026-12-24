@@ -823,10 +823,10 @@ class TestEmployeeGoogleWorkspaceLifecycle(TransactionCase):
     def test_cron_suspends_only_when_the_date_has_arrived(self):
         teacher = self._new_teacher()
         teacher.write({'active': False})
-        with patch.object(type(teacher), '_gw_suspend_account') as suspend:
-            self.env['hr.employee'].with_context(
-            queue_job__no_delay=True)._gw_cron_process_lifecycle()
-        suspend.assert_not_called()
+        # Only this teacher counts: the database may hold other employees already due.
+        with patch.object(type(teacher), '_gw_enqueue_suspend', autospec=True) as enqueue:
+            self.env['hr.employee']._gw_cron_process_lifecycle()
+        self.assertNotIn(teacher, enqueue.call_args.args[0])
 
     def test_cron_suspends_once_the_date_is_reached(self):
         teacher = self._new_teacher()

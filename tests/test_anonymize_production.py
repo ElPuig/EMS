@@ -46,7 +46,7 @@ class TestAnonymizeProduction(TransactionCase):
         cls.employee = cls.env['hr.employee'].create({'name': 'Joan Roca Mas', 'work_email': 'joan.roca@elpuig.example'})
         cls.env.cr.execute("UPDATE hr_employee SET identification_id = '99887766X', private_phone = '611000111' WHERE id = %s",
                            (cls.employee.id,))
-        cls.teacher = create_role_user(cls, 'teacher', 'real.teacher@elpuig.example')
+        cls.user = create_role_user(cls, 'teacher', 'real.teacher@elpuig.example')
         cls.mail_server = cls.env['ir.mail_server'].create(
             {'name': 'Kept', 'smtp_host': 'smtp.example.com', 'smtp_user': 'relay-user', 'smtp_pass': 'relay-pass'})
         build_claim_fixture(cls)
@@ -117,9 +117,9 @@ class TestAnonymizeProduction(TransactionCase):
 
     def test_logins(self):
         """Every user gets the development password and anonymous login, except the administrators."""
-        self.assertEqual(self._row('res_users', self.teacher.id, 'login')[0], f'user{self.teacher.id}')
+        self.assertEqual(self._row('res_users', self.user.id, 'login')[0], f'user{self.user.id}')
         self.assertEqual(self._row('res_users', self.env.ref('base.user_admin').id, 'login')[0], self.env.ref('base.user_admin').login)
-        self.assertEqual(self._row('res_users', self.teacher.id, 'password')[0], '$pbkdf2-sha512$1000$dev')
+        self.assertEqual(self._row('res_users', self.user.id, 'password')[0], '$pbkdf2-sha512$1000$dev')
 
     def test_the_logins_administrators_keep_are_not_a_leak(self):
         leak_scan = _load_leak_scan()

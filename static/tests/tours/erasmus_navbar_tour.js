@@ -8,6 +8,10 @@ import { registry } from "@web/core/registry";
 const bar = ".o_navbar.o_ems_erasmus_bar .o_main_navbar";
 const BLUE = "rgb(0, 51, 153)";
 
+// The institute's style sheet (issue #597, on by default) goes after Erasmus+'s own and hands the
+// accent colour back to it only while Erasmus+ is what is on screen.
+const accent = () => getComputedStyle(document.body).getPropertyValue("--o-brand-primary").trim().toLowerCase();
+
 function checkBlue(content) {
     return {
         trigger: bar,
@@ -27,6 +31,11 @@ registry.category("web_tour.tours").add("ems_erasmus_navbar", {
         {
             trigger: `${bar} .o_ems_section_active[data-menu-xmlid='ems.menu_erasmus_pending']`,
             content: "The section one is in is marked",
+            run() {
+                if (accent() !== "#003399") {
+                    throw new Error(`The accent colour inside Erasmus+ is ${accent()}`);
+                }
+            },
         },
         {
             trigger: `${bar} button[data-menu-xmlid='ems.menu_erasmus_section_mine']`,
@@ -53,8 +62,13 @@ registry.category("web_tour.tours").add("ems_erasmus_navbar", {
             run: "click",
         },
         {
-            trigger: ".o_navbar:not(.o_ems_erasmus_bar) .o_menu_brand[data-menu-xmlid='ems.menu_community']",
+            trigger: "body:not(:has([class*='o_ems_erasmus_'])) .o_navbar:not(.o_ems_erasmus_bar) .o_menu_brand[data-menu-xmlid='ems.menu_community']",
             content: "Without Erasmus+'s blue",
+            run() {
+                if (accent() === "#003399") {
+                    throw new Error("The institute's accent colour did not come back");
+                }
+            },
         },
     ],
 });

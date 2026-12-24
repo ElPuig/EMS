@@ -265,8 +265,8 @@ class EmsErasmusProject(models.Model):
     # --- their buttons --------------------------------------------------------------------------
 
     def action_add_support_expense(self):
-        """The short dialog to register an organisational support expense, on a closed project too."""
-        self.ensure_one()
+        """The short dialog to register an organisational support expense, on a closed project too. With no
+        project (the button over the cards, issue #1065) it asks for it, each with what it has left."""
         if not self.env['ems.erasmus.expense'].has_access('create'):
             raise AccessError(_("Only the Erasmus+ team and the Secretary register the project's expenses."))
         action = staff_wizard(self.env, 'ems.erasmus.expense', _("Add an expense"), project_id=self.id,

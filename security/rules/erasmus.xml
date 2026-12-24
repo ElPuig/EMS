@@ -584,5 +584,73 @@
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
         </record>
+        <!-- Issue #1065: a form while it is being written (an application, a claim, a bank account...) is only
+             its author's: nobody else reads or changes it by RPC. -->
+        <record id="rule_erasmus_file_removal_wizard_own" model="ir.rule">
+            <field name="name">Erasmus file removal wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_file_removal_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_erasmus_group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_group_renounce_wizard_own" model="ir.rule">
+            <field name="name">Erasmus group renounce wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_group_renounce_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_erasmus_group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_application_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff application wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_application_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_document_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff document wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_document_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_claim_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff claim wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_claim_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_renounce_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff renounce wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_renounce_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_proposal_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff proposal wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_proposal_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_commitment_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff commitment wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_commitment_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_self_assessment_wizard_own" model="ir.rule">
+            <field name="name">Erasmus staff self assessment wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_self_assessment_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_staff_self_assessment_wizard_line_own" model="ir.rule">
+            <field name="name">Erasmus staff self assessment wizard line: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_staff_self_assessment_wizard_line"/>
+            <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+        <record id="rule_erasmus_bank_wizard_own" model="ir.rule">
+            <field name="name">Erasmus bank wizard: own</field>
+            <field name="model_id" ref="ems.model_ems_erasmus_bank_wizard"/>
+            <field name="groups" eval="[(4, ref('ems.group_erasmus_group_teacher'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
     </data>
 </odoo>

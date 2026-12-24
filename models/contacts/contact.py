@@ -93,7 +93,8 @@ NAME_PARTICLES = frozenset({'de', 'del', 'la', 'las', 'les', 'los', 'i', 'y', 'd
                             'di', 'du', 'van', 'von', 'der'})
 
 class ResPartner(models.Model):
-    _inherit = ['res.partner'] # NOTE: unable to inherit also from ems.base, I got an error like 'TypeError: Many2many fields ResPartner.channel_ids and res.partner.channel_ids use the same table and columns'.
+    _name = 'res.partner'
+    _inherit = ['res.partner', 'ems.quality.can.edit'] # NOTE: unable to inherit also from ems.base, I got an error like 'TypeError: Many2many fields ResPartner.channel_ids and res.partner.channel_ids use the same table and columns'.
     # Database backstop for _ems_check_student_id_available() (issue #460). NULLs never
     # collide, so contacts without an IDALU (families, providers, legacy students) are fine.
     _sql_constraints = [
@@ -163,15 +164,15 @@ class ResPartner(models.Model):
         selection=[('1', '1r'), ('2', '2n'), ('3', '3r'), ('4', '4t')],
         string='Preinscription course',
         help="Course granted to the applicant at pre-enrollment (1st to 4th).")
-    # Special educational needs (NEE) typology, as reported by the preinscription
+    # Specific educational support needs typology, as reported by the preinscription
     # ("Tipus alumne"). Sensitive data: the ORM `groups` restrict it to tutors,
     # secretary, admin and guidance (which also edits it on any student, issue #465),
     # and it is never rendered on the portal. Empty = ordinary.
     special_needs = fields.Selection(
         selection=[('nee_a', 'NEE-A'), ('nee_b', 'NEE-B')],
-        string='Special educational needs',
+        string='Specific educational support needs',
         groups='ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation',
-        help="Special educational needs typology from the preinscription: type A "
+        help="Specific educational support needs typology from the preinscription: type A "
              "(disability, ASD, serious behavioural/developmental/mental disorders); "
              "type B (specially disadvantaged socio-economic or socio-cultural "
              "situation). Leave empty for ordinary students.")
@@ -438,7 +439,7 @@ class ResPartner(models.Model):
     # NOTE: this field is computed when loaded within a form or list
     read_only_user = fields.Boolean(default=lambda self:self._get_read_only_user(), store=False)
     is_tutor_readonly = fields.Boolean(default=lambda self:self._get_is_tutor_readonly(), store=False)
-    # read_only_user minus guidance, which edits the special educational needs of any student
+    # read_only_user minus guidance, which edits the specific educational support needs of any student
     # (issue #465) - same default()-only idiom as the two booleans above.
     special_needs_readonly = fields.Boolean(
         string='Special needs read-only', default=lambda self: self._get_special_needs_readonly(), store=False)
@@ -2066,6 +2067,14 @@ class ResPartner(models.Model):
         # Stored outside res.partner, so nothing else tells the ORM this compute is stale.
         self.invalidate_recordset(['private_notes'])
 
+    @api.depends_context('uid')
+    def _compute_can_edit(self):
+        # The private notes are written on their own path (_ems_store_private_notes), which needs
+        # no write access on the student: keep the form editable for whoever may change them.
+        super()._compute_can_edit()
+        for partner in self.filtered(lambda p: not p.can_edit and p.id and p.contact_type == 'student'):
+            partner.can_edit = partner._ems_can_access_private_notes()
+
     def _get_special_needs_readonly(self):
         return self._get_read_only_user() and not self.env.user.has_group('ems.group_orientation')
 
@@ -2085,7 +2094,7 @@ class ResPartner(models.Model):
             lambda partner: partner.contact_type in ('student', 'applicant') and not partner._user_is_tutor_of_record())
         if blocked:
             raise AccessError(_(
-                "As a member of the guidance team you can only change a student's special educational needs."))
+                "As a member of the guidance team you can only change a student's specific educational support needs."))
 
     def _user_is_tutor_of_record(self):
         # True when the current user is a tutor of this student, or a tutor of a

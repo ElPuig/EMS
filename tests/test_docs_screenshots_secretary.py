@@ -13,6 +13,7 @@ family-contacts part of student-contacts, reuse existing captures of the same sc
 Studies, teachers, tutors), so they have no method here.
 """
 import base64
+import io
 import json
 from datetime import date
 

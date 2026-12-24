@@ -173,6 +173,11 @@ registry.category("web_tour.tours").add("ems_strike_session_history", {
             content: "Student row loaded in the session's Statuses list",
         },
         {
+            // Issue #597: the chosen status carries the color set for it in the settings.
+            trigger: ".o_form_view .o_field_widget[name='status_id'] [role='radiogroup'][style*='--ems-status-color: #']",
+            content: "The status of the line carries its color",
+        },
+        {
             trigger: ".o_form_view .o_field_widget[name='all_attendance_session_line_ids'] .o_data_row td[name='strike_count']:contains('2')",
             content: "The two strikes issued during this session are now visible in the Statuses list",
         },

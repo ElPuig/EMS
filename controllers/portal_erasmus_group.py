@@ -21,6 +21,13 @@ class EmsPortalErasmusGroupController(EmsPortalErasmusController):
         partner = request.env.user.partner_id
         return partner._ems_erasmus_group_mobilities().filtered(lambda mobility: mobility.id == mobility_id)
 
+    def _ems_portal_things(self, partner, applications, progress):
+        things = super()._ems_portal_things(partner, applications, progress)
+        for mobility in partner._ems_erasmus_group_mobilities():
+            view = mobility._ems_portal_view(partner)
+            things.append({'kind': 'group', 'record': mobility, 'view': view, 'rank': view['rank']})
+        return things
+
     def _ems_group_participant(self, mobility):
         """The logged-in student's own file in `mobility`, once selected."""
         return mobility.participant_ids.filtered(
@@ -119,15 +126,17 @@ class EmsPortalErasmusGroupController(EmsPortalErasmusController):
         if not participant:
             return request.redirect(self._erasmus_redirect)
         values = self._prepare_portal_layout_values()
+        Line = request.env['ems.erasmus.application.document']
         values.update({
             'page_name': 'erasmus',
             'erasmus_breadcrumb': mobility,
             'mobility': mobility,
             'participant': participant,
+            'ep_view': mobility._ems_portal_view(request.env.user.partner_id),
             'registration': mobility.registration_ids.filtered(lambda registration: registration.participant_id ==
                                                                participant),
-            'category_labels': dict(request.env['ems.erasmus.application.document']._fields[
-                'file_category']._description_selection(request.env)),
+            'record_categories': Line._fields['file_category']._description_selection(request.env),
+            'todo_state_labels': dict(Line._fields['todo_state']._description_selection(request.env)),
             'tz': request.env['ems.datetime_utils'].company_tz_name(),
             'error': kwargs.get('error'),
             'error_message': self._ems_error_message(kwargs),

@@ -164,7 +164,7 @@ class EmsErasmusClaim(models.Model):
         and the administrator any of them."""
         self.ensure_one()
         user = self.env.user
-        if self.env.su or user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
+        if self.env.su or user._ems_is_top_admin():
             return True
         if self.kind == 'appeal':
             return user in self._ems_appeal_approvers()

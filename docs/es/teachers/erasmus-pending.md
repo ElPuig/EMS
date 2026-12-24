@@ -31,7 +31,7 @@ Si una tarea se tiene que hacer más adelante, **•••** > **Aplazar**. Elig
 
 ## Mi participación
 
-Las pantallas de **Mi participación** (las convocatorias de personal, tus solicitudes y movilidades, tus movilidades de grupo, las entrevistas por puntuar y los planes por valorar) se abren como tarjetas: cada una dice qué toca ahora y, si la tiene, la fecha. Haz clic en la tarjeta para abrirla.
+En **Mi participación**, las convocatorias de personal, tus solicitudes y movilidades y tus movilidades de grupo se abren como tarjetas: cada una dice qué toca ahora y, si la tiene, la fecha. Haz clic en la tarjeta para abrirla. **Entrevistas por puntuar** y **Planes por valorar** son una lista por convocatoria, con las hechas y las pendientes.
 
 ---
 

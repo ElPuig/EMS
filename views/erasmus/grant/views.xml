@@ -386,7 +386,7 @@
             <field name="model">res.partner</field>
             <field name="priority">100</field>
             <field name="arch" type="xml">
-                <form string="Host entity">
+                <form string="Host entity" class="o_ems_erasmus_host">
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button name="action_view_erasmus_mobilities" type="object" class="oe_stat_button" icon="fa-plane"

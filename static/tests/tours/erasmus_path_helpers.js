@@ -33,3 +33,24 @@ export function openQuality() {
         run: "click",
     };
 }
+
+/**
+ * "Mobilities" (issue #1065): its lines are folded by month, staff and groups. Unfold them all and
+ * open the one named `name`.
+ */
+export function openMobility(name) {
+    return [
+        {
+            trigger: ".o_ems_mob_board .o_ems_mob_fold",
+            content: "Unfold every line",
+            run() {
+                document.querySelectorAll(".o_ems_mob_fold").forEach((fold) => (fold.open = true));
+            },
+        },
+        {
+            trigger: `.o_ems_mob_board .o_ems_mob_row:contains('${name}')`,
+            content: `Open ${name}`,
+            run: "click",
+        },
+    ];
+}

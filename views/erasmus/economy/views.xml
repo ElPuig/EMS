@@ -48,27 +48,39 @@
             </field>
         </record>
 
-        <!-- Issue #1056: the same card as the calls', with the two figures the list opens on (issue #1048). -->
+        <!-- Issue #1065: a card per project (what is left for grants, of the support and in the account, and what
+             comes now) and a line per closed one. The support left of all of them and "New project" are the
+             view's header (erasmus_projects.js). -->
         <record id="view_erasmus_economy_panel_kanban" model="ir.ui.view">
             <field name="name">ems.erasmus.project.economy.kanban</field>
             <field name="model">ems.erasmus.project</field>
             <field name="arch" type="xml">
-                <kanban string="Projects" class="o_ems_erasmus_cards" default_group_by="card_group" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
-                    <field name="currency_id"/>
+                <kanban string="Projects" class="o_ems_erasmus_cards o_ems_erasmus_projects" js_class="ems_erasmus_projects" default_group_by="card_group" default_order="call_year desc, kind, name desc" records_draggable="false" group_create="false" group_delete="false" group_edit="false" quick_create="false" archivable="false">
+                    <field name="card_group"/>
+                    <field name="card_turn"/>
                     <templates>
                         <t t-name="card">
-                            <div class="o_ems_card_head">
-                                <div class="o_ems_card_icon" title="Project"><i class="fa fa-folder-open"/></div>
-                                <div class="o_ems_card_name">
-                                    <field name="display_name" class="o_ems_card_label"/>
-                                    <div class="o_ems_card_muted"><field name="kind"/><t t-if="record.date_start.raw_value"> · <span class="text-nowrap"><field name="date_start"/> - <field name="date_end"/></span></t></div>
+                            <div t-if="record.card_group.raw_value === 'finished'" class="o_ems_project_line">
+                                <field name="display_name" class="o_ems_project_line_name"/>
+                                <field name="card_money_html" widget="html" class="o_ems_project_line_money" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin"/>
+                            </div>
+                            <t t-else="">
+                                <div class="o_ems_card_head">
+                                    <div class="o_ems_card_icon" title="Project"><i class="fa fa-folder-open-o"/></div>
+                                    <div class="o_ems_card_name">
+                                        <field name="display_name" class="o_ems_card_label"/>
+                                        <div t-if="record.date_end.raw_value" class="o_ems_card_muted">Until <field name="date_end"/></div>
+                                        <div t-else="" class="o_ems_card_muted"><field name="kind"/></div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="o_ems_card_figures" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
-                                <div class="o_ems_card_figure"><div class="o_ems_card_muted">Support left</div><field name="support_balance" class="fw-bold"/></div>
-                                <div class="o_ems_card_figure"><div class="o_ems_card_muted">In the account</div><field name="account_amount" class="fw-bold"/></div>
-                            </div>
-                            <field name="steps_card_html" widget="html" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary"/>
+                                <field name="card_money_html" widget="html" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin"/>
+                                <div class="o_ems_project_now" t-att-data-turn="record.card_turn.raw_value" groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary">
+                                    <div class="o_ems_card_muted"><field name="card_turn_text"/></div>
+                                    <field name="card_step" class="o_ems_card_title"/>
+                                    <a t-if="['mine', 'late'].includes(record.card_turn.raw_value)" type="open" href="#" role="button" class="btn o_ems_project_mine">Carry on</a>
+                                    <a t-else="" type="open" href="#" role="button" class="btn o_ems_project_open">Open it</a>
+                                </div>
+                            </t>
                         </t>
                     </templates>
                 </kanban>
@@ -105,10 +117,15 @@
                     <filter name="running" string="Final payment pending" domain="[('final_payment_date', '=', False)]"/>
                     <filter name="closed" string="Final payment received" domain="[('final_payment_date', '!=', False)]"/>
                     <separator/>
-                    <filter name="overspent" string="Above the grant" domain="[('available_amount', '&lt;', 0)]"/>
+                    <filter name="overspent" string="Above the grant" domain="[('available_amount', '&lt;', 0)]"
+                            groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin"/>
                     <separator/>
                     <!-- Issue #1048: a closed project shows while it has support to spend. -->
-                    <filter name="current" string="Under way or with support left" domain="['|', ('active', '=', True), '&amp;', ('closed_date', '!=', False), ('support_balance', '&gt;', 0)]"/>
+                    <filter name="current" string="Under way or with support left" domain="['|', ('active', '=', True), '&amp;', ('closed_date', '!=', False), ('support_balance', '&gt;', 0)]"
+                            groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin"/>
+                    <!-- Whoever reads no amounts (the Head of Studies) cannot filter by them either (issue #1065). -->
+                    <filter name="current" string="Under way" domain="[('active', '=', True)]"
+                            groups="!ems.group_erasmus,!ems.group_secretary,!ems.group_director,!ems.group_academic_admin"/>
                     <filter name="all" string="Archived too" domain="['|', ('active', '=', True), ('active', '=', False)]"/>
                     <group expand="0" string="Group By">
                         <filter name="group_call_year" string="Call year" context="{'group_by': 'call_year'}"/>
@@ -177,7 +194,7 @@
                      and committed = paid + pending. Folded since issue #1048, under the three cards. -->
                 <div name="new_project" position="after">
                     <!-- Issue #1048: what can still be spent and what there is in the bank, each with where it comes
-                         from. One yellow button at most: the step's, or the expense's when the step has none. -->
+                         from. One main button at most: the step's, or the expense's when the step has none. -->
                     <div class="o_ems_money_tiles" name="money" invisible="not id" groups="ems.group_erasmus,ems.group_secretary,ems.group_director,ems.group_academic_admin">
                         <div class="o_ems_money_tile" name="grants_card">
                             <h2>Available for grants</h2>
@@ -547,7 +564,7 @@
             </field>
         </record>
 
-        <!-- Issue #1048: "Add an expense", a project's only yellow button: what it is, how much and its invoice. -->
+        <!-- Issue #1048: "Add an expense", a project's only main button: what it is, how much and its invoice. -->
         <record id="view_erasmus_expense_quick_form" model="ir.ui.view">
             <field name="name">ems.erasmus.expense.quick.form</field>
             <field name="model">ems.erasmus.expense</field>

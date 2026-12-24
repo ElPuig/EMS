@@ -12,7 +12,7 @@ Para cada proyecto Erasmus+, EMS muestra qué subvención tiene, cuánto se ha r
 
 ## Los proyectos
 
-**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra una tarjeta por proyecto, con lo que viene ahora en su camino, el **apoyo que queda** y lo que hay **en cuenta**. Los cerrados están en **Terminadas**, plegados.
+**Erasmus+ > Proyectos**, una entrada propia en la barra después de Movilidades, muestra arriba el **apoyo organizativo por gastar** de todos los proyectos, también de los cerrados, con el botón **Añadir un gasto** (pregunta de qué proyecto es). Debajo hay una tarjeta por proyecto en marcha, con lo disponible para becas, el **apoyo que queda**, lo que hay **en cuenta** y lo que viene ahora, con su botón (**Continuar** si te toca, **Abrir** si no). Los cerrados son una línea cada uno en **Proyectos cerrados**. Con **Proyecto nuevo** creas uno. Los importes solo los ve quien consulta la economía.
 
 ![Los proyectos como tarjetas](../../assets/erasmus/projectes-targetes.png)
 
@@ -42,7 +42,7 @@ La ficha de un proyecto tiene la misma forma que la de una movilidad: arriba, lo
 | <a id="step-final_report"></a>**Añadir el informe final** | El equipo | Sale cuando todas las movilidades están cerradas, mientras se espera el saldo. |
 | <a id="step-close"></a>**Cerrar el proyecto** | El equipo | Cuando todo lo demás está hecho (consulta *Un proyecto cerrado*). |
 
-Los pasos del equipo salen en **Inicio**, en **Cosas más por hacer**, y los que esperan a otra persona, en **En espera**.
+Los pasos del equipo salen en **Inicio**, en **Otras tareas**, y los que esperan a otra persona, en **Esperando a otras personas**.
 
 ## Las tres tarjetas del dinero
 
@@ -66,7 +66,7 @@ Por ejemplo, un proyecto de 100.000 €, de los que 20.000 € son de un socio:
 
 ### Añadir un gasto
 
-Haz clic en **Añadir un gasto**, en la tarjeta del apoyo. Se abre un diálogo corto: el proyecto (con el apoyo que le queda), el concepto, el importe, la fecha y la factura; el proveedor y las notas están plegados. Es un gasto de apoyo organizativo. Si supera lo que queda, EMS avisa, pero lo puedes guardar. Secretaría recibe la tarea de pagarlo.
+Haz clic en **Añadir un gasto**, arriba en **Proyectos** o en la tarjeta del apoyo de un proyecto. Se abre un diálogo corto: el proyecto (con el apoyo que le queda), el concepto, el importe, la fecha y la factura; el proveedor y las notas están plegados. Es un gasto de apoyo organizativo. Si supera lo que queda, EMS avisa, pero lo puedes guardar. Secretaría recibe la tarea de pagarlo.
 
 Puedes elegir cualquier proyecto con apoyo, también uno cerrado: un gasto de este año se puede cargar a un proyecto de hace dos años, y solo baja el apoyo de aquel.
 
@@ -113,11 +113,11 @@ Está en el **Expediente** del proyecto. Se lee de arriba abajo en el orden en q
 
 ## Cada movilidad
 
-En la pestaña **Beca** de una movilidad, el *estado económico* (previsto, comprometido, parcialmente pagado, pagado, cancelado) sale como una etiqueta arriba, y dos bloques se leen de izquierda a derecha con los mismos nombres que el portal del participante: **Beca** (la beca, lo **Pagado directamente por el centro**, como los vuelos o el alojamiento, y lo que queda **A transferir**) y **Pagos a la persona** (lo **Transferido**, lo **Pendiente de transferir** y el porcentaje que se paga **Antes de salir**). Debajo, los servicios que el centro ha pagado para la persona y los pagos. Lo que la movilidad compromete del presupuesto se cuenta en el proyecto. *Apoyo organizativo como* (dinero para el centro, no para la persona) queda plegado al final: ábrelo solo para corregir a mano el tipo de movilidad. Si cambias la beca, el compromiso cambia en la diferencia. Si pasas la movilidad a otro proyecto, sus cifras van con ella.
+En la pestaña **Beca** (en el **Expediente**) de una movilidad, el *estado económico* (previsto, comprometido, parcialmente pagado, pagado, cancelado) sale como una etiqueta arriba, y dos bloques se leen de izquierda a derecha con los mismos nombres que el portal del participante: **Beca** (la beca, lo **Pagado directamente por el centro**, como los vuelos o el alojamiento, y lo que queda **A transferir**) y **Pagos a la persona** (lo **Transferido**, lo **Pendiente de transferir** y el porcentaje que se paga **Antes de salir**). Debajo, los servicios que el centro ha pagado para la persona y los pagos. Lo que la movilidad compromete del presupuesto se cuenta en el proyecto. *Apoyo organizativo como* (dinero para el centro, no para la persona) queda plegado al final: ábrelo solo para corregir a mano el tipo de movilidad. Si cambias la beca, el compromiso cambia en la diferencia. Si pasas la movilidad a otro proyecto, sus cifras van con ella.
 
 **Una movilidad cancelada** solo mantiene comprometido lo que ya se ha pagado. Lo que el participante tiene que devolver aparece en el paso **Devolución** de la movilidad: cuando llegue el dinero, haz clic en **Registra una devolución**. Mientras tanto, el proyecto muestra un aviso.
 
-**Movilidades de grupo:** cada participante, alumno o docente acompañante, tiene su propia beca, tal como la calcula el Beneficiary Module. Introdúcelas en la pestaña **Beca y gastos**, en *Becas de los participantes* (una vez aprobada la selección). Las cifras del grupo las suman, cada una solo una vez: la beca del grupo que hay encima de la lista es el total (un participante que se ha dado de baja no cuenta nunca). Lo gastado de ellas son las facturas colectivas del grupo más el dinero de bolsillo de cada participante (su beca menos la parte que le toca de las facturas), que se solicita al grupo y paga la Secretaría: nada se cuenta dos veces. Consulta *Becas y dinero de bolsillo* en [Movilidades de grupo](group-mobilities.md).
+**Movilidades de grupo:** cada participante, alumno o docente acompañante, tiene su propia beca, tal como la calcula el Beneficiary Module. Introdúcelas en el bloque plegado **Dinero** de la movilidad de grupo, en *Becas de los participantes* (una vez aprobada la selección). Las cifras del grupo las suman, cada una solo una vez: la beca del grupo que hay encima de la lista es el total (un participante que se ha dado de baja no cuenta nunca). Lo gastado de ellas son las facturas colectivas del grupo más el dinero de bolsillo de cada participante (su beca menos la parte que le toca de las facturas), que se solicita al grupo y paga la Secretaría: nada se cuenta dos veces. Consulta *Becas y dinero de bolsillo* en [Movilidades de grupo](group-mobilities.md).
 
 ## Servicios pagados por el centro
 
@@ -125,7 +125,7 @@ La pestaña **Servicios pagados por el centro** del proyecto recoge las facturas
 
 1. Haz clic en **Nuevo** y rellena el número de factura, el proveedor, el concepto, el importe y el proyecto.
 2. Responde **Para quién es**: *Participantes* (elígelos: el importe se reparte a partes iguales entre ellos y sale en su *Pagado directamente por el centro*) o *Una movilidad de grupo* (elígela: el importe se reparte entre sus participantes a través del dinero de bolsillo). Solo sale el campo de la respuesta. Mientras no hay nadie elegido, un aviso sugiere registrarla como gasto del proyecto.
-3. **Revísala.** Una factura nueva queda *Por revisar* y el equipo Erasmus recibe una tarea, la haya introducido quien la haya introducido. Comprueba el importe y para quién es, y haz clic en **Acciones > Revisar y solicitar el pago**: pasa a *Pago solicitado*. Revisarla **no la paga**. Si después cambian el importe, el proveedor, el proyecto o para quién es, vuelve a *Por revisar*.
+3. **Revísala.** Una factura nueva queda *Por revisar* y el equipo Erasmus recibe una tarea, la haya introducido quien la haya introducido. Comprueba el importe y para quién es, y haz clic en **Revisar y solicitar el pago**: pasa a *Pago solicitado*. Revisarla **no la paga**. Si después cambian el importe, el proveedor, el proyecto o para quién es, vuelve a *Por revisar*.
 4. La Secretaría la paga como un pago de beca, con la referencia de la transferencia. Su historial, en la parte de abajo de la ficha, guarda cada cambio, por ejemplo una transferencia deshecha con el motivo; los pagos de becas también muestran el suyo.
 
 La pestaña **Servicios pagados por el centro** del proyecto lista todas las facturas que tocan el proyecto: las suyas, las de sus participantes y las de sus movilidades de grupo, las mismas que cuentan sus cifras. **Los céntimos.** Cuando el importe no se puede repartir exactamente, el céntimo que sobra va siempre a la movilidad que se creó primero: 100,01 € entre dos personas son 50,01 € y 50,00 €, cada parte en el proyecto de cada una. Una factura para participantes de dos proyectos sale en los dos, con *Varios* en la columna *Proyecto* (en el selector de columnas); deja vacío su proyecto.
@@ -138,16 +138,18 @@ La pestaña **Gastos del proyecto** de la ficha del proyecto, junto a *Servicios
 
 1. Haz clic en **Nuevo** y rellena el proyecto, el concepto, la categoría (*Apoyo organizativo*, que ya sale elegida, u *Otros gastos del proyecto*), la fecha y el importe. Opcionalmente, el proveedor, la movilidad a la que se refiere (solo el equipo Erasmus la puede elegir) y la factura o el justificante.
 2. El gasto cuenta como comprometido desde que se guarda, y Secretaría recibe una tarea para pagarlo. Pagarlo no lo vuelve a descontar.
-3. Mientras no está pagado, puedes cambiarlo. Una vez pagado, sus cifras solo cambian con **Acciones > Corregir**: escribe las cifras nuevas y el motivo. El motivo queda en su historial y el proyecto avisa de que se cambió después del pago.
+3. Mientras no está pagado, puedes cambiarlo. Una vez pagado, sus cifras solo cambian con **Corregir**: escribe las cifras nuevas y el motivo. El motivo queda en su historial y el proyecto avisa de que se cambió después del pago.
    - **Si el importe nuevo es superior al que se transfirió**, el gasto conserva el importe ya pagado y EMS crea un gasto nuevo por la diferencia, *por pagar*, con una tarea para la Secretaría. Ejemplo: se pagó una comida de trabajo de 75 €, pero el ticket real era de 80 €. La corriges a 80 €: el original queda en 75 € (pagado) y hay un gasto nuevo de 5 € por pagar. El historial del original lo dice.
-   - **Si el importe nuevo es inferior al que se transfirió**, el gasto pasa al importe nuevo, pero el proyecto sigue contando lo que se transfirió de verdad y avisa de que hay que regularizar la diferencia. El pago no se toca: con **Acciones > Regularizar la diferencia** dices si el dinero vuelve (**Devolución**) o si se acepta como coste (**Ajuste**), con el importe, la fecha y una referencia o explicación. Ejemplo: se habían pagado 220 € y la factura corregida es de 180 €. Si el proveedor devuelve los 40 €, el proyecto pasa a contar 180; si se aceptan como ajuste, sigue contando 220. Se puede hacer en partes, y la diferencia sale en el camino del proyecto hasta que es 0.
+   - **Si el importe nuevo es inferior al que se transfirió**, el gasto pasa al importe nuevo, pero el proyecto sigue contando lo que se transfirió de verdad y avisa de que hay que regularizar la diferencia. El pago no se toca: con **Regularizar la diferencia** dices si el dinero vuelve (**Devolución**) o si se acepta como coste (**Ajuste**), con el importe, la fecha y una referencia o explicación. Ejemplo: se habían pagado 220 € y la factura corregida es de 180 €. Si el proveedor devuelve los 40 €, el proyecto pasa a contar 180; si se aceptan como ajuste, sigue contando 220. Se puede hacer en partes, y la diferencia sale en el camino del proyecto hasta que es 0.
    Las listas de gastos muestran un solo importe por fila, **Importe**: el que cuenta (un gasto anulado cuenta 0; uno corregido, lo que se transfirió de verdad). El importe introducido está en el gasto, o en la columna *Importe introducido* del selector de columnas.
 4. **Un importe desproporcionado.** Si un gasto es mayor que lo que queda disponible en el proyecto (por ejemplo, 99.999 €), EMS avisa mientras lo escribes y en el proyecto, pero no lo bloquea.
-5. Un gasto que no se pagará: **Acciones > Anular el gasto** y escribe el motivo, que queda en el gasto y en su historial (deja de contar). **Restaurar** lo vuelve a activar.
+5. Un gasto que no se pagará: **Anular el gasto** y escribe el motivo, que queda en el gasto y en su historial (deja de contar). **Restaurar** lo vuelve a activar.
 
 ## Apoyo organizativo
 
-El apoyo organizativo es dinero para gestionar las movilidades, separado de las becas de los participantes. EMS lo calcula por participante con las **tarifas del año de la convocatoria del proyecto**, no las del año actual. Las tarifas de KA121-VET 2025 y 2026 y de KA131-HED 2026 ya están en **Erasmus+ > Configuración > Tarifas de apoyo organizativo**, agrupadas por año, empezando por el año más reciente; cuando llegue una convocatoria nueva, añade allí las de su año.
+El apoyo organizativo es dinero para gestionar las movilidades, separado de las becas de los participantes. EMS lo calcula por participante con las **tarifas del año de la convocatoria del proyecto**, no las del año actual. Las tarifas de KA121-VET 2025 y 2026 y de KA131-HED 2026 ya están. En **Erasmus+ > Configuración**, la línea **Tarifas de apoyo organizativo** muestra las del último año de convocatoria; **Ver y cambiar las tarifas de todos los años** abre la lista, agrupada por año, empezando por el más reciente. Cuando llegue una convocatoria nueva, añade las de su año.
+
+![La pantalla Configuración](../../assets/erasmus/configuracio-pantalla.png)
 
 **La regla de los 100 participantes (las columnas «Desde el participante / Hasta el participante»):** algunas tarifas bajan a partir del participante 100. En KA121-VET se cuentan los participantes del mismo tipo de actividad: unas prácticas cortas de alumnado o un job shadowing son 350 € hasta el participante 100 y 200 € a partir del 101. En KA131-HED se cuenta a todo el proyecto, alumnado y personal juntos: 400 € para los 100 primeros y 230 € a partir del 101. EMS los cuenta por fecha de inicio y rellena quién cuenta (la columna oculta **Contar los participantes de**) a partir de la acción; no tienes que hacer nada.
 

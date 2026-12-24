@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.CssCodeField" t-inherit="web.AceField" t-inherit-mode="primary">
+        <xpath expr="//CodeEditor" position="attributes">
+            <attribute name="maxLines">25</attribute>
+        </xpath>
+    </t>
+</templates>

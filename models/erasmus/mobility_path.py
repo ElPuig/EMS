@@ -30,6 +30,12 @@ class EmsErasmusMobility(models.Model):
     path_subtitle = fields.Char(string="Banner subtitle", compute='_compute_path_banner', compute_sudo=True)
     path_documents_html = fields.Html(string="Documents of the step", compute='_compute_path_documents_html',
                                       sanitize=False)
+    # Issue #1065: a staff activity as whoever validates it sees it (only them: `decision_due`).
+    decision_due = fields.Boolean(string="Waiting for your validation", compute='_compute_decision')
+    decision_subtitle = fields.Char(string="Proposal to validate", compute='_compute_decision')
+    decision_text = fields.Char(string="What validating it does", compute='_compute_decision')
+    proposal_where = fields.Char(string="Where", compute='_compute_decision')
+    proposal_when = fields.Char(string="When", compute='_compute_decision')
 
     @api.depends('audience', 'level_id', 'application_id.is_minor', 'city', 'country_id', 'date_start', 'date_end',
                  'state')
@@ -46,6 +52,32 @@ class EmsErasmusMobility(models.Model):
             mobility.path_eyebrow = eyebrow
             mobility.path_subtitle = " · ".join(filter(None, [place, dates])) or (
                 _("Cancelled") if mobility.state == 'cancelled' else _("Destination pending"))
+
+    @api.depends_context('uid')
+    @api.depends('can_validate', 'audience', 'state', 'proposal_state', 'proposal_date', 'proposal_host', 'proposal_city',
+                 'proposal_country_id', 'proposal_date_start', 'proposal_date_end', 'leave_declaration', 'path_subtitle')
+    def _compute_decision(self):
+        to_local = self.env['ems.datetime_utils'].utc_datetime_to_local
+        for mobility in self:
+            start, end, sent = mobility.proposal_date_start, mobility.proposal_date_end, mobility.proposal_date
+            mobility.decision_due = (mobility.audience == 'staff' and mobility.proposal_state == 'pending'
+                                     and mobility.state in OPEN_STATES and mobility.can_validate)
+            mobility.decision_subtitle = _("Mobility proposal, sent on %s", format_date(self.env, to_local(sent))) if sent \
+                else _("Mobility proposal")
+            if mobility.state == 'preparing':
+                # A change of a validated activity: it stays as it was until decided.
+                mobility.decision_text = _("They have changed it. Until you decide, what was validated stays: %s.",
+                                           mobility.path_subtitle)
+            else:
+                mobility.decision_text = mobility.leave_declaration and _(
+                    "If you validate it, EMS requests their absence for these days.")
+            place = _("%(city)s (%(country)s)", city=mobility.proposal_city, country=mobility.proposal_country_id.name) \
+                if mobility.proposal_city and mobility.proposal_country_id \
+                else mobility.proposal_city or mobility.proposal_country_id.name
+            mobility.proposal_where = ", ".join(filter(None, (mobility.proposal_host, place)))
+            days = start and end and (end - start).days + 1
+            mobility.proposal_when = days and ", ".join(
+                (mobility._ems_date_range(start, end), _("1 day") if days == 1 else _("%s days", days)))
 
     @api.depends('state')
     def _compute_card_group(self):
@@ -183,7 +215,8 @@ class EmsErasmusMobility(models.Model):
         # Return.
         self._ems_add_document_steps(add, 'return', 'return')
         self._ems_add_checklist_step(add, 'return', 'return', _("Checklist on return"))
-        add('eu_survey', 'return', _("EU Survey"), self.eu_survey_state == 'validated',
+        add('eu_survey', 'return', _("Validate the EU Survey") if self.eu_survey_state == 'done' else _("EU Survey"),
+            self.eu_survey_state == 'validated',
             _("The participant has answered the EU Survey: check it and validate it.")
             if self.eu_survey_state == 'done' else _("The participant answers the EU Survey (European Commission) "
                                                       "and says so on the portal."),

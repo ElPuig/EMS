@@ -1,0 +1,266 @@
+// Issues #1002, #1065 and #1066: the Erasmus+ colours and shared pieces, for the backend screens ("Inici",
+// the cards, the top bar, the forms) and the portal's Erasmus+ pages. Loaded before both bundles' own SCSS
+// (__manifest__.py). Only variables and mixins: it writes no CSS of its own, each screen includes the pieces
+// under its own Erasmus+ classes.
+// A filled button or block is the reader's turn; an outlined one, somebody else's.
+$ems-ep-blue: #003399;
+$ems-ep-blue-dark: #002979;
+$ems-ep-link: #0D5BD7;
+$ems-ep-ink: #14213D;
+$ems-ep-muted: #5b6577;
+$ems-ep-surface: #EDF5FF;
+$ems-ep-background: #F8FBFF;
+$ems-ep-line: #DBE6F4;
+$ems-ep-radius: 22px;
+$ems-ep-shadow: 0 10px 30px rgba($ems-ep-blue, 0.06);
+$ems-ep-late-on-dark: #ffd6d6;
+// What is done or under way (issue #1048).
+$ems-ep-done: #e3f5ec;
+$ems-ep-done-ink: #176640;
+// The path's bar: a step done, one to come, and a late one.
+$ems-ep-step-done: #9DB9EE;
+$ems-ep-step-next: #DFE8F7;
+$ems-ep-late: #b3261e;
+
+@mixin ems-ep-card {
+    background: #fff;
+    border: 1px solid $ems-ep-line;
+    border-radius: $ems-ep-radius;
+    box-shadow: $ems-ep-shadow;
+}
+
+@mixin ems-ep-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: $ems-ep-surface;
+    color: $ems-ep-blue;
+    font-size: 1.25rem;
+}
+
+// One segment of a path's bar, still to come; its state goes on top.
+@mixin ems-ep-segment {
+    height: 6px;
+    border-radius: 3px;
+    background: $ems-ep-step-next;
+}
+
+@mixin ems-ep-segment-done { background: $ems-ep-step-done; }
+// The current step, the reader's turn.
+@mixin ems-ep-segment-current { background: $ems-ep-blue; }
+// The current step, somebody else's turn: outlined.
+@mixin ems-ep-segment-waiting {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px $ems-ep-blue;
+}
+@mixin ems-ep-segment-late { background: $ems-ep-late; }
+
+// "What comes now": the programme's blue, or its soft variant inside a card.
+@mixin ems-ep-now($soft: false) {
+    @if $soft {
+        background: $ems-ep-surface;
+        color: $ems-ep-ink;
+        border-radius: 14px;
+    } @else {
+        background: $ems-ep-blue;
+        color: #fff;
+    }
+}
+
+// A folded block as one line: its title, what there is in it (.o_ems_fold_summary) and a "+".
+// On a <details>; `$plus: false` where the title already has its own icon.
+@mixin ems-ep-fold($plus: true) {
+    border-bottom: 1px solid $ems-ep-line;
+
+    > summary {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
+        list-style: none;
+        color: $ems-ep-ink;
+        font-weight: 600;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .o_ems_fold_summary {
+            color: $ems-ep-muted;
+            font-weight: 400;
+        }
+
+        > .fa {
+            margin-left: auto !important;
+            color: $ems-ep-link;
+        }
+
+        @if $plus {
+            &::after {
+                content: "+";
+                margin-left: auto;
+                color: $ems-ep-link;
+                font-size: 1.4rem;
+                line-height: 1;
+            }
+        }
+    }
+
+    @if $plus {
+        &[open] > summary::after {
+            content: "\2212";
+        }
+    }
+}
+
+// The main button: filled. Inside a blue block, $background: #fff and $color: $ems-ep-blue.
+@mixin ems-ep-button($background: $ems-ep-blue, $color: #fff) {
+    background: $background;
+    border: 1px solid $background;
+    color: $color;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 10px 20px;
+
+    &:hover,
+    &:focus {
+        background: mix($background, #000, 92%);
+        border-color: mix($background, #000, 92%);
+        color: $color;
+    }
+}
+
+@mixin ems-ep-button-outlined {
+    background: #fff;
+    border: 1px solid $ems-ep-blue;
+    color: $ems-ep-blue;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 10px 20px;
+
+    &:hover,
+    &:focus {
+        background: $ems-ep-surface;
+        color: $ems-ep-blue;
+    }
+}
+
+// The column every screen's content keeps to, with its margin on a narrow window.
+@mixin ems-ep-column {
+    width: calc(100% - 32px);
+    max-width: 1024px;
+}
+
+// A list inside a form as wide as its block: Odoo lets it stick out of the sheet.
+@mixin ems-ep-fitted-list {
+    .o_list_renderer {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+// Without the rows Odoo pads a short list with, nor its empty footer.
+@mixin ems-ep-no-empty-rows {
+    tbody tr:not(.o_data_row), tfoot { display: none; }
+}
+
+// A call's large card (issue #1065): its head, its count and its path, on "Inici" and on "Calls".
+@mixin ems-ep-call-parts {
+    .o_ems_ep_call_head {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    // The icon is a mask, so that the OWL screen and the kanban share it.
+    .o_ems_ep_call_icon {
+        @include ems-ep-icon-box;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+
+        &::before {
+            content: "";
+            width: 24px;
+            height: 24px;
+            background: currentColor;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9.5 12 4.5l10 5-10 5zM6 11.8v4.7c3.5 2.7 8.5 2.7 12 0v-4.7M22 9.5v5'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        &.o_ems_ep_call_icon_staff::before {
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h16a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1zM8.5 7.5V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2.5M3 13h18'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+    }
+
+    // A group of students and teachers.
+    .o_ems_ep_call_icon.o_ems_ep_call_icon_group::before {
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 19c.4-3.4 2.7-5.2 6-5.2s5.600 1.800 6 5.200M16 5.300a2.800 2.800 0 0 1 0 5.400M17.500 14.200c2 .6 3.200 2.200 3.500 4.800'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    .o_ems_ep_call_who {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_ems_ep_call_name {
+        color: $ems-ep-ink;
+        font-weight: 700;
+        font-size: 1.4rem;
+        line-height: 1.2;
+    }
+
+    .o_ems_ep_call_context {
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_call_count {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 12px;
+        margin: 14px 0 12px;
+        color: $ems-ep-muted;
+        font-size: 1.1rem;
+
+        strong {
+            color: $ems-ep-blue;
+            font-size: 3.6rem;
+            line-height: 1.1;
+        }
+    }
+
+    .o_ems_ep_segments {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+        list-style: none;
+        margin: 0 0 12px;
+        padding: 0;
+
+        li { @include ems-ep-segment; }
+        .o_ems_ep_block_past { @include ems-ep-segment-done; }
+        .o_ems_ep_block_mine { @include ems-ep-segment-current; }
+        .o_ems_ep_block_late { @include ems-ep-segment-late; }
+        .o_ems_ep_block_waiting { @include ems-ep-segment-waiting; }
+        .o_ems_ep_block_skip { opacity: 0.5; }
+    }
+
+    .o_ems_ep_call_phase {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: $ems-ep-muted;
+    }
+
+    .o_ems_ep_call_phase_name {
+        color: $ems-ep-blue;
+        font-weight: 700;
+    }
+}

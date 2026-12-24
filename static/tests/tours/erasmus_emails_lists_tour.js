@@ -2,6 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
+import { openFold } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #1046 - what the screens say when something is left out. Records are seeded by
 // tests/test_erasmus_emails_lists.py; the selectors are structural or look for the fixtures' own
@@ -48,7 +49,11 @@ registry.category("web_tour.tours").add("ems_erasmus_interview_notice_no_address
 registry.category("web_tour.tours").add("ems_erasmus_outdated_list", {
     test: true,
     steps: () => [
-        ...clickAction("action_publish", "Publish the old list"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_publish']",
+            content: "Publish the old list",
+            run: "click",
+        },
         {
             trigger: ".modal:not(:has(.o_error_dialog)) .modal-footer .btn-primary",
             content: "Confirm the publication",
@@ -64,22 +69,27 @@ registry.category("web_tour.tours").add("ems_erasmus_outdated_list", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='draft'].o_arrow_button_current",
+            trigger: ".o_form_view .o_ems_rail li[aria-current][data-state='now']",
             content: "Still a draft",
         },
         ...clickAction("action_prepare", "Update the list"),
+        openFold("o_ems_fold_selected", "The selected"),
         {
-            trigger: ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:first-child td[name='public_id']:contains('****4567*')",
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] .o_data_row:first-child td[name='public_id']:contains('****4567*')",
             content: "The second student goes first now",
         },
-        ...clickAction("action_publish", "Publish the updated list"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_publish']",
+            content: "Publish the updated list",
+            run: "click",
+        },
         {
             trigger: ".modal:not(:has(.o_error_dialog)) .modal-footer .btn-primary",
             content: "Confirm the publication",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='published'].o_arrow_button_current",
+            trigger: ".o_form_view .o_ems_rail li[aria-current][data-state='past']",
             content: "Published",
         },
     ],

@@ -32,7 +32,7 @@ Los niveles de permisos forman una jerarquía — cada nivel incluye todos los p
 >
 > **El rol de Secretario/a no forma parte de esta jerarquía.** Concede acceso a un bloque de permisos completamente separado (Secretaría: Manager/Administrador), sin relación con la cadena Profesor→...→director de arriba — aunque se configura de la misma manera (como "Responsable de área" en un departamento top-level), no ocupa ningún peldaño de esta escala. La Secretaría también tiene los permisos de Recursos Humanos de Odoo: puede crear y editar la ficha de todo el personal, PAS y profesorado, información privada incluida, pero no eliminarla.
 >
-> **El cargo de Coordinador/a de orientación tampoco forma parte de esta jerarquía.** Concede un bloque de permisos propio y separado (Orientación: Manager/Administrador) y, como el de TAC, se asigna a mano desde el campo **Cargos** de la ficha del profesor. No es unipersonal: normalmente lo ocupa un equipo. Concede acceso de solo lectura a los datos de todo el alumnado del centro - notas, historial académico, asistencia diaria y sus incidencias, faltas de convivencia, contactos, matrículas y autorizaciones - y, como único permiso de escritura, indicar las necesidades educativas especiales (NEE) de cualquier alumno o solicitante. No da acceso a facturas ni a pagos. **El cargo de Coordinador/a de convivencia concede el mismo acceso de lectura**, sin las NEE, más todas las faltas de convivencia del centro. El historial académico no necesita ningún cargo: lo puede leer cualquier profesor. Ved [Consultar los datos académicos de un alumno](../teachers/student-academic-data.md).
+> **El cargo de Coordinador/a de orientación tampoco forma parte de esta jerarquía.** Concede un bloque de permisos propio y separado (Orientación: Manager/Administrador) y, como el de TAC, se asigna a mano desde el campo **Cargos** de la ficha del profesor. No es unipersonal: normalmente lo ocupa un equipo. Concede acceso de solo lectura a los datos de todo el alumnado del centro - notas, historial académico, asistencia diaria y sus incidencias, faltas de convivencia, contactos, matrículas y autorizaciones - y, como único permiso de escritura, indicar las necesidades específicas de apoyo educativo de cualquier alumno o solicitante. No da acceso a facturas ni a pagos. **El cargo de Coordinador/a de convivencia concede el mismo acceso de lectura**, sin las NEE, más todas las faltas de convivencia del centro. El historial académico no necesita ningún cargo: lo puede leer cualquier profesor. Ved [Consultar los datos académicos de un alumno](../teachers/student-academic-data.md).
 >
 > **El cargo de Coordinador/a TAC tampoco forma parte de esta jerarquía.** Concede un bloque de permisos propio y separado (TAC: Manager/Administrador) y, a diferencia de todos los demás cargos de esta tabla, se asigna a mano, desde el campo **Cargos** de la ficha del profesor. Concede dos cosas: poder crear y editar fichas de profesorado enteras, información privada incluida, el mismo derecho que ha ganado la jefatura de estudios, y [crear y suspender la cuenta de Google de cualquier alumno, restablecer su contraseña](student-google-account.md) y consultar sus credenciales. Nada más de la escala de arriba. No es unipersonal: el cargo lo puede ocupar un equipo de varias personas a la vez.
 >
@@ -56,7 +56,9 @@ Cada rol del catálogo tiene un color, que se muestra como insignia allá donde 
 2. Abrir el rol y hacer clic en su cuadradito de color — elige el color que quieras, no hay ninguna lista cerrada de la que elegir.
 3. Hacer clic en **Guardar**.
 
-La insignia muestra automáticamente el color elegido con un texto legible, sea cual sea el tono escogido.
+La insignia muestra el color elegido con un texto legible, sea cual sea el tono escogido.
+
+> **Con el estilo del instituto activado** (es el que viene por defecto), la ficha y la tarjeta del profesorado muestran todas las insignias de rol con el color del instituto, y no con el color elegido.
 
 ---
 
@@ -79,7 +81,7 @@ Solo puedes **Eliminar** un rol que todavía no use nada (por ejemplo, uno cread
 2. En el campo **Roles**, añadir el rol que corresponda al nivel de permisos a conceder (p. ej. **Jefe de departamento**).
 3. Hacer clic en **Guardar** (o navegar fuera de la ficha — Odoo guarda automáticamente).
 
-![Campo Roles en la ficha de un docente, con dos roles asignados en forma de etiquetas de colores](../../assets/admin/admin-teacher-roles-employee.png)
+![Campo Roles en la ficha de un docente, con dos roles asignados en forma de etiquetas](../../assets/admin/admin-teacher-roles-employee.png)
 
 La cuenta de usuario del profesor se actualiza de inmediato: se concede el grupo de seguridad vinculado al rol, junto con todo lo que implica (p. ej. asignar **Jefe de departamento** también concede el acceso de Tutor y de Profesor).
 

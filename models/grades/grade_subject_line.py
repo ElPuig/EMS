@@ -5,7 +5,12 @@ from collections import defaultdict
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
+from .grade_outcome_line import check_typed_grade_fields
 from .grade_subject import SECOND_SITTING
+from ..shared.server_flag import server_flag
+
+# What a grade grid types (issue #1069); the rest of a line is EMS's own.
+SUBJECT_TYPED_FIELDS = {"external_score", "external_is_scored", "internal_score", "is_overridden", "notes"}
 
 
 class EmsGradeSubjectLine(models.Model):
@@ -262,9 +267,9 @@ class EmsGradeSubjectLine(models.Model):
         # Exception — the work placement (EM) grade: it arrives when each student finishes the
         # internship, i.e. AFTER the rounds are closed, so the state guard would block the normal
         # case. The EM grading wizard (which does its own ownership check: tutor of the group,
-        # secretary or admin) asks for the exception with this context key; it only lifts the guard
-        # for the external fields, so every other grade stays protected whatever the context says.
-        if self.env.context.get('ems_em_grading') and set(vals) <= {'external_score', 'external_is_scored'}:
+        # secretary or admin) asks for the exception with this context key, which only server code
+        # can raise (server_flag); it only lifts the guard for the external fields.
+        if server_flag(self.env, 'ems_em_grading') and set(vals) <= {'external_score', 'external_is_scored'}:
             # Except while ready to publish (issue #921): only who manages the evaluation then.
             sessions = self.grade_subject_id
             if not sessions._ems_user_manages_sessions() and any(session.state == 'ready' for session in sessions):
@@ -272,9 +277,10 @@ class EmsGradeSubjectLine(models.Model):
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
         # whatever state the evaluation is in. Only the convalidation flag is let through.
-        if self.env.context.get('ems_convalidation_sync') and set(vals) <= {'is_convalidated',
+        if server_flag(self.env, 'ems_convalidation_sync') and set(vals) <= {'is_convalidated',
                                                                             'convalidation_grade'}:
             return super().write(vals)
+        check_typed_grade_fields(self.env, vals, SUBJECT_TYPED_FIELDS)
         for subject_line in self:
             # An accepted grade claim writes its one grade in a published session (issue #879), in
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.

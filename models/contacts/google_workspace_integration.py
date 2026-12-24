@@ -110,7 +110,7 @@ class ResPartnerGoogleWorkspace(models.Model):
     @api.depends_context('uid')
     def _compute_can_reset_google_password(self):
         user = self.env.user
-        privileged = user.has_group('ems.group_academic_admin') or user.has_group('ems.group_tac')
+        privileged = user._ems_is_top_admin() or user.has_group('ems.group_tac')
         secretary = user.has_group('ems.group_secretary')
         for partner in self:
             partner.can_reset_google_password = privileged or base.EmsBase.user_acts_as_tutor(
@@ -273,7 +273,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             partner.with_delay(
                 identity_key='gw_relocate_%s' % partner.id,
                 description="Relocate Google Workspace account: %s" % partner.name,
-            ).action_relocate_google_account()
+            )._gw_relocate_account()
 
     def _ems_on_coming_of_age(self):
         """A student who turns 18 moves to the adults OU (issue #690): is_adult changes with
@@ -292,7 +292,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             partner.with_delay(
                 identity_key='gw_rename_%s' % partner.id,
                 description="Rename Google Workspace account: %s" % partner.name,
-            ).action_sync_google_account_name()
+            )._gw_rename_account()
 
     def _gw_enqueue_sync_idalu(self):
         """Enqueue the IDALU sync for students that already have an account (deduplicated),
@@ -306,7 +306,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             partner.with_delay(
                 identity_key='gw_idalu_%s' % partner.id,
                 description="Sync IDALU to Google Workspace account: %s" % partner.name,
-            ).action_sync_google_account_idalu()
+            )._gw_sync_idalu()
 
     def _gw_schedule_deactivation(self):
         """Open the grace period instead of suspending the account right away.
@@ -469,7 +469,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             partner.with_delay(
                 identity_key='gw_delete_%s' % partner.id,
                 description="Delete Google Workspace account: %s" % partner.name,
-            ).action_delete_google_account()
+            )._gw_delete_account()
 
     def _gw_enqueue_suspend(self):
         """Enqueue account suspension for students/ex-students with a corporate email
@@ -483,7 +483,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             rec.with_delay(
                 identity_key='gw_suspend_%s' % rec.id,
                 description="Suspend Google Workspace account: %s" % rec.name,
-            ).action_suspend_google_account()
+            )._gw_suspend_account()
 
     def _gw_enqueue_reactivate(self):
         """Enqueue account reactivation for students with a corporate email (deduplicated)."""
@@ -495,7 +495,7 @@ class ResPartnerGoogleWorkspace(models.Model):
             rec.with_delay(
                 identity_key='gw_reactivate_%s' % rec.id,
                 description="Reactivate Google Workspace account: %s" % rec.name,
-            ).action_reactivate_google_account()
+            )._gw_reactivate_account()
 
     # ------------------------------------------------------------------
     # Main action (manual button) and the creation itself (queue_job target)
@@ -736,9 +736,33 @@ class ResPartnerGoogleWorkspace(models.Model):
         }
 
     # ------------------------------------------------------------------
-    # Deactivation / reactivation (former students)
+    # Account actions (public: the buttons' groups only hide them, so each one re-checks the
+    # caller; EMS's own code calls the private methods)
     # ------------------------------------------------------------------
     def action_suspend_google_account(self):
+        """"Suspend Google account" button."""
+        return self._gw_as_account_manager('ems.group_secretary', 'ems.group_tac')._gw_suspend_account()
+
+    def action_reactivate_google_account(self):
+        """"Reactivate Google account" button."""
+        return self._gw_as_account_manager('ems.group_secretary')._gw_reactivate_account()
+
+    def action_delete_google_account(self):
+        """"Delete Google account" button."""
+        return self._gw_as_account_manager('ems.group_secretary')._gw_delete_account()
+
+    def _gw_as_account_manager(self, *groups):
+        """`self` in sudo, once the caller is known to be an administrator or in one of `groups`:
+        not every one of them may write on students."""
+        user = self.env.user
+        if not (self.env.su or user._ems_is_top_admin() or any(user.has_group(group) for group in groups)):
+            raise AccessError(_("You are not allowed to do this with a student's Google account."))
+        return self.sudo()
+
+    # ------------------------------------------------------------------
+    # Deactivation / reactivation (former students)
+    # ------------------------------------------------------------------
+    def _gw_suspend_account(self):
         """Suspend the student's Google account and move it to the suspended OU.
 
         Triggered when a student is archived or converted to an ex-student
@@ -797,8 +821,8 @@ class ResPartnerGoogleWorkspace(models.Model):
                 'email': self.student_email, 'ou': ou, 'date': deletion_due,
                 'dry': _(" [dry-run]") if company.google_ws_dry_run else ''})
 
-    def action_delete_google_account(self):
-        """Delete the ex-student's Google account for good (queue job / manual button).
+    def _gw_delete_account(self):
+        """Delete the ex-student's Google account for good (queue job / behind the button).
 
         The last stage of the leaving lifecycle: the account has already been suspended
         for a full grace period and the student never came back. This is irreversible -
@@ -838,7 +862,7 @@ class ResPartnerGoogleWorkspace(models.Model):
                 'email': self.student_email,
                 'dry': _(" [dry-run]") if company.google_ws_dry_run else ''})
 
-    def action_relocate_google_account(self):
+    def _gw_relocate_account(self):
         """Move the account to the OU matching the current age (minor/adult).
 
         Used when the birth date arrives after the account was created (an account
@@ -870,7 +894,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         self.message_post(body=_(
             "Google Workspace account moved to OU %(ou)s.") % {'ou': ou})
 
-    def action_sync_google_account_name(self):
+    def _gw_rename_account(self):
         """Copy the student's current first name and surnames onto their Google account.
 
         Triggered when the name changes. Suspended accounts are renamed too, so a
@@ -889,7 +913,7 @@ class ResPartnerGoogleWorkspace(models.Model):
         self.ensure_one()
         return [{'type': 'organization', 'value': self.student_id}]
 
-    def action_sync_google_account_idalu(self):
+    def _gw_sync_idalu(self):
         """Copy the student's IDALU onto their Google account's Employee ID (#609).
 
         Suspended accounts get it too. Idempotent: the same value again is a no-op on
@@ -906,7 +930,7 @@ class ResPartnerGoogleWorkspace(models.Model):
                 "no longer exists or is outside the managed organizational units.")
             % self.student_email)
 
-    def action_reactivate_google_account(self):
+    def _gw_reactivate_account(self):
         """Reactivate a suspended account; if it was deleted in Admin, recreate it.
 
         Triggered when a former student is unarchived. Idempotent. Only an account that was
@@ -992,7 +1016,7 @@ class ResPartnerGoogleWorkspace(models.Model):
                 and p.student_email and not p.google_ws_suspended
             ):
                 try:
-                    partner.action_suspend_google_account()
+                    partner._gw_suspend_account()
                 except Exception:
                     _logger.exception(
                         "Could not suspend Google Workspace account for %s before deletion",

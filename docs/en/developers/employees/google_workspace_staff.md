@@ -47,7 +47,7 @@ sequenceDiagram
 ### `_ems_create_user(google_id=False)`
 
 Idempotent; everything runs `sudo()` (callers are queue jobs or buttons limited to
-`ems.group_academic_admin` / `hr.group_hr_user`). In order:
+`ems.group_academic_admin` / `hr.group_hr_user`, and EMS's own code). In order:
 
 1. Guard: `employee_type in ('teacher', 'asp')` and `work_email` ends with the
    corporate domain — otherwise no-op.
@@ -73,8 +73,8 @@ Call sites inside `_gw_create_account()`:
 - **Success path** — right after `work_email` is written, before
   `_gw_deliver_credentials()`, with the `id` from the `users().insert` response.
 - **Adopt path** (employee already had a corporate `work_email`, e.g. manual email or
-  data migrated from before the integration) — delegates to `action_create_ems_user()`
-  (below) instead of calling `_ems_create_user` inline, so the same code runs whether
+  data migrated from before the integration) — delegates to `_gw_link_ems_user()`
+  (the one behind `action_create_ems_user()`, below) instead of calling `_ems_create_user` inline, so the same code runs whether
   it is reached automatically or by the user pressing the dedicated button.
 
 ### `action_create_ems_user()`
@@ -252,10 +252,10 @@ exist only on `res.partner`.
 The delay is a fixed constant in `models/shared/google_workspace_mixin.py`
 (`GW_DEACTIVATION_DELAY_DAYS`, 30), not a company setting.
 
-### Renaming (`action_sync_google_account_name`)
+### Renaming (`_gw_rename_account`)
 
 Writing `name` on a teacher/ASP whose `work_email` is in the company's Google domain
-enqueues `action_sync_google_account_name()` (`_gw_enqueue_rename`, deduplicated by
+enqueues `_gw_rename_account()` (`_gw_enqueue_rename`, deduplicated by
 `identity_key`), which patches the Google user's `givenName`/`familyName` with the same
 `_gw_split_name()` heuristic used at creation time, through the mixin's
 `_gw_sync_account_name()` (shared with students). The corporate address itself is never
@@ -277,7 +277,7 @@ drifted, employee name winning, and queued the Google rename for them.
 `ems.ir_cron_gw_staff_lifecycle` (`data/main/ir_cron_google_workspace.csv`) runs
 `hr.employee._gw_cron_process_lifecycle()` once a day, searching with `active_test=False`
 (every candidate is archived by definition) and enqueuing the existing
-`action_suspend_google_account` job rather than calling the Directory API itself:
+`_gw_suspend_account` job rather than calling the Directory API itself:
 
 ```python
 [('active', '=', False), ('google_ws_deactivation_date', '<=', today),
@@ -371,12 +371,22 @@ that were already archived/withdrawn before the field existed (added in 18.0.0.1
 
 | Action | Who |
 |---|---|
-| Create employee / trigger account creation (buttons, incl. `action_create_ems_user`) | `ems.group_academic_admin`, `hr.group_hr_user` |
-| Reset the Google password (`action_reset_google_password`, re-checked server-side) | `ems.group_academic_admin`, `hr.group_hr_user` |
+| Every account action (create, create EMS user, re-link, suspend, reactivate, rename, cancel the scheduled deactivation, reset the password, sync groups) | `ems.group_academic_admin`, `hr.group_hr_user`, the system administrator; re-checked server-side |
+| Change the account's state (suspension, scheduled date, groups, credentials PDF, `google_ws_state`) | Nobody: only EMS's own code (`sudo()`) |
 | Read / download the credentials PDF (`google_credentials_pdf`) | `base.group_system`, `ems.group_academic_admin`, `hr.group_hr_user` |
 | Auto-created user groups (teacher) | `base.group_user` + `ems.group_teacher` |
 | Auto-created user groups (ASP) | `base.group_user` only (role/job sync adds the rest) |
 | res.users creation itself | `sudo()` inside the flow |
+
+A button's `groups` and a field's `readonly` only hide or lock it on screen, so the server
+repeats both (issue #1025):
+
+- **Actions:** each public `action_*` checks the caller (`_gw_check_account_manager()`) and then
+  calls a private method (`_gw_request_account`, `_gw_link_ems_user`, `_gw_relink_signin`,
+  `_gw_suspend_account`, `_gw_reactivate_account`, `_gw_rename_account`). EMS's own code and its
+  queue jobs call the private ones: a job runs as whoever triggered it.
+- **Fields:** `write`/`create` refuse a change of `GW_EMS_ONLY_FIELDS` and `google_ws_state`
+  outside `sudo()`. `google_ws_login` and `google_ws_manual_email` stay editable.
 
 `ems.group_teacher` does **not** imply `base.group_user`, so the internal-user group
 is granted explicitly.

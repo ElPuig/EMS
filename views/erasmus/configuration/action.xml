@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Issue #1065: "Configuration", one screen. A client action (static/src/js/backend/erasmus_configuration.js)
+         that paints ems.erasmus.configuration.get_configuration and opens the native lists and forms. -->
+    <record id="action_erasmus_configuration" model="ir.actions.client">
+        <field name="name">Configuration</field>
+        <field name="tag">ems.erasmus_configuration</field>
+        <field name="path">erasmus-configuration</field>
+    </record>
+</odoo>

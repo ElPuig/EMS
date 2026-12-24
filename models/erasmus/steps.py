@@ -17,6 +17,8 @@ CARD_GROUPS = [('active', "Under way"), ('finished', "Finished")]
 # Who reads a record's path (the view shows it to them only): counts over applications others
 # must not read by RPC either.
 PATH_READERS = 'ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies,ems.group_secretary'
+# The turns (_ems_step_turn) that are the reader's: something for them to do now.
+MY_TURNS = ('mine', 'late')
 STEP_ICONS = {'done': 'fa-check text-success', 'now': 'fa-arrow-right text-primary',
               'todo': 'fa-circle-o text-muted', 'late': 'fa-exclamation-circle text-danger',
               'blocked': 'fa-clock-o text-warning', 'optional': 'fa-circle-o text-muted'}
@@ -37,17 +39,23 @@ class EmsErasmusStepsMixin(models.AbstractModel):
     now), count, total and count_text, deadline (a stored UTC datetime or False), by (who else has
     to act, or False), optional (it is never the current step: the process goes on without it),
     action (the method of its button, or False), role (who of the staff does it, for a path shared by
-    several: `_ems_step_users`) and parallel (it can be done now, whatever the order says)."""
+    several: `_ems_step_users`), parallel (it can be done now, whatever the order says), reminder (issue
+    #1045: a parallel step the process never waits for: it is the current one only while the process
+    waits for somebody else, and it keeps its own task and its own row in "Inici" meanwhile) and link
+    ((url, text) of what it is about, or False)."""
     _name = 'ems.erasmus.steps.mixin'
     _description = 'Erasmus+ steps of a process'
     # The manual of the Erasmus+ team with an anchor per step (step-<key>).
     _ems_steps_manual_page = 'process-and-deadlines'
+    # The cards' finished group starts folded.
+    _ems_fold_finished = True
 
     card_group = fields.Selection(string="Situation", selection=CARD_GROUPS, compute='_compute_card_group', store=True,
                                   index=True, help="Whether it is under way: the finished ones are folded at the end of "
                                                    "the cards.")
     step_key = fields.Char(string="Current step key", compute='_compute_steps', groups=PATH_READERS)
     step_label = fields.Char(string="Next step", compute='_compute_steps', groups=PATH_READERS)
+    step_title = fields.Char(string="Next step with its count", compute='_compute_steps', groups=PATH_READERS)
     step_state = fields.Selection(string="Current step state", selection=STEP_STATES, compute='_compute_steps', groups=PATH_READERS)
     step_text = fields.Char(string="What to do now", compute='_compute_steps', groups=PATH_READERS)
     step_deadline = fields.Datetime(string="Step deadline", compute='_compute_steps', groups=PATH_READERS)
@@ -61,15 +69,22 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                                   groups=PATH_READERS,
                                   help="What a record's card shows: what comes next, its date and the path as a thin bar.")
 
-    @api.depends_context('uid', 'lang')
+    @api.depends_context('uid', 'lang', 'ems_step_key')
     def _compute_steps(self):
         can_act = self._ems_steps_can_act()
+        # Issue #1065: "Inici" opens a form naming a step (a task asks for it before the process's
+        # order does): the card is that step's, while the reader can take it.
+        asked = can_act and len(self) == 1 and self.env.context.get('ems_step_key')
         for record, (steps, current) in self._ems_current_steps().items():
             # The rail shows where the process is, the card what the reader has to do.
             process = next((step for step in steps if step.get('process')), current)
+            named = asked and next((step for step in steps if step['key'] == asked and self._ems_step_is_open(step)), None)
+            if named:
+                current = {**named, 'state': 'late' if named['state'] == 'late' else 'now'}
             record.update({
                 'step_key': current and current['key'],
                 'step_label': current and current['label'] or _("Every step is done"),
+                'step_title': record._ems_step_title(current),
                 'step_state': current and current['state'],
                 'step_text': current and record._ems_step_text(current),
                 'step_deadline': current and current['deadline'],
@@ -86,7 +101,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         result = super().web_read_group(domain, fields, groupby, limit=limit, offset=offset, orderby=orderby, lazy=lazy)
         if groupby and groupby[0] == 'card_group':
             for group in result['groups']:
-                group['__fold'] = group['card_group'] == 'finished'
+                group['__fold'] = self._ems_fold_finished and group['card_group'] == 'finished'
         return result
 
     # --- to implement -------------------------------------------------------------------------
@@ -128,7 +143,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         result = {}
         for record in self:
             steps = record._ems_resolve_steps(by_record.get(record, []))
-            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')), None)
+            current = next((step for step in steps if step['state'] in ('now', 'late', 'blocked')
+                            and not step.get('reminder')), None)
             if current and current['state'] == 'blocked':
                 # Meanwhile, what the reader can already do (issue #1002: e.g. the leader teacher answers
                 # the EU Survey while the Erasmus team waits for a document).
@@ -141,11 +157,17 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             result[record] = (steps, current)
         return result
 
+    @api.model
+    def _ems_step_is_open(self, step):
+        """Whether a resolved step can be taken now by the staff, in its turn or not."""
+        return not step['by'] and step['state'] in ('now', 'late', 'todo')
+
     def _ems_resolve_steps(self, steps):
         """The first pending step is the current one: 'blocked' when it waits for somebody else,
         'late' when its deadline has passed, 'now' otherwise. The later pending ones are 'todo', or
         'late' when their deadline has passed, but never take the button: the process's order does.
-        An optional pending step stays 'optional' and is never the current one."""
+        An optional pending step stays 'optional' and is never the current one; a reminder takes no
+        turn either: 'blocked', 'late' or 'todo' by itself."""
         now = self._ems_steps_now()
         resolved, current_found = [], False
         for step in steps:
@@ -153,6 +175,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             late = bool(step.get('deadline')) and step['deadline'] < now
             if state == 'pending' and step.get('optional'):
                 state = 'optional'
+            elif state == 'pending' and step.get('reminder'):
+                state = 'blocked' if step.get('by') else 'late' if late else 'todo'
             elif state == 'pending':
                 if not current_found:
                     current_found = True
@@ -192,7 +216,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         the later ones greyed. Skipped steps are left out, and a block with none left too. Each
         step carries data-step and data-state, for the tours."""
         format_dt = self.env['ems.datetime_utils'].format_local_datetime
-        # Red is late and up to you; orange waits for somebody else (the legend under the blocks).
+        # Red is late and up to you; blue waits for somebody else (the legend under the blocks).
         tooltips = {'late': _("Late: it is up to you"), 'blocked': _("Waiting for somebody else")}
         blocks = []
         for block, label in self._ems_step_blocks():
@@ -202,7 +226,8 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             states = {step['state'] for step in shown}
             is_done = states == {'done'}
             is_current = bool(states & {'now', 'blocked'}) or (
-                not is_done and 'todo' not in states and 'late' in states)
+                not is_done and 'todo' not in states and 'late' in states) or any(
+                step.get('reminder') and step['state'] == 'todo' for step in shown)
             rows = []
             for step in shown:
                 state = step['state']
@@ -220,16 +245,17 @@ class EmsErasmusStepsMixin(models.AbstractModel):
                 help_link = Markup(" <a href='{url}' target='_blank' title='{title}' class='text-muted'>"
                                    "<i class='fa fa-question-circle'></i></a>").format(
                     url=self._ems_step_manual_url(step['key']), title=_("How this step works"))
+                link = Markup(" <a href='{}'>{}</a>").format(*step['link']) if step.get('link') else ''
                 optional = Markup(" <small class='text-muted fst-italic'>({})</small>").format(_("optional")) \
                     if state == 'optional' else ''
                 css = 'fw-bold' if state in ('now', 'blocked') or (state == 'late' and is_current) else \
                     'text-muted' if state in ('todo', 'optional') else ''
                 rows.append(Markup(
                     "<li class='{css} py-1' data-step='{key}' data-state='{state}'>"
-                    "<i class='fa fa-fw {icon}' title='{title}'></i> {label}{optional}{count}{deadline}{by}{help}</li>"
+                    "<i class='fa fa-fw {icon}' title='{title}'></i> {label}{optional}{count}{link}{deadline}{by}{help}</li>"
                 ).format(css=css, key=step['key'], state=state, icon=STEP_ICONS[state],
                          title=tooltips.get(state) or dict(STEP_STATES)[state], label=step['label'],
-                         optional=optional, count=count, deadline=deadline, by=by, help=help_link))
+                         optional=optional, count=count, link=link, deadline=deadline, by=by, help=help_link))
             mark = Markup("<i class='fa fa-check text-success'></i> ") if is_done else ''
             summary_css = 'text-muted' if not is_done and not is_current else ''
             blocks.append(Markup(
@@ -243,7 +269,7 @@ class EmsErasmusStepsMixin(models.AbstractModel):
             "<p class='small text-muted mt-2 mb-0 o_ems_steps_legend'>"
             "<i class='fa fa-exclamation-circle text-danger'></i> {late} &#160; "
             "<i class='fa fa-clock-o text-warning'></i> {blocked}</p>").format(
-            late=_("Red: late, and it is up to you."), blocked=_("Orange: waiting for somebody else."))
+            late=_("Red: late, and it is up to you."), blocked=_("Blue: waiting for somebody else."))
         return Markup("<div class='o_ems_steps'>{}{}</div>").format(Markup('').join(blocks), legend)
 
     def _ems_render_rail(self, steps, current):
@@ -252,15 +278,22 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         numbered. With no current step every block is ticked, except one with no step that applies
         (e.g. the stay of a cancelled mobility), which never happened. Each block carries data-block
         and data-state ('past', 'now', 'next' or 'skip'), for the tours."""
+        return self._ems_rail_html(self._ems_block_states(steps, current))
+
+    @api.model
+    def _ems_rail_html(self, blocks, here=None):
+        """The row of [(key, label, state)] as HTML. `here`: the key of the one on screen when it isn't
+        the 'now' one (a list already published, issue #1065)."""
         items = []
-        for position, (key, label, state) in enumerate(self._ems_block_states(steps, current)):
+        for position, (key, label, state) in enumerate(blocks):
             mark = Markup("<i class='fa fa-check'></i>") if state == 'past' else \
                 Markup("<i class='fa fa-minus' title='{}'></i>").format(_("Not applicable")) if state == 'skip' \
                 else position + 1
+            current = key == here if here else state == 'now'
             items.append(Markup(
                 "<li class='o_ems_rail_{state}' data-block='{key}' data-state='{state}'{current}>"
                 "<span class='o_ems_rail_mark'>{mark}</span><span class='o_ems_rail_label'>{label}</span></li>").format(
-                state=state, key=key, current=Markup(" aria-current='step'") if state == 'now' else '', mark=mark,
+                state=state, key=key, current=Markup(" aria-current='step'") if current else '', mark=mark,
                 label=label))
         return Markup("<ol class='o_ems_rail'>{}</ol>").format(Markup('').join(items)) if items else False
 
@@ -273,6 +306,28 @@ class EmsErasmusStepsMixin(models.AbstractModel):
         applies = {step['block'] for step in steps if step['state'] != 'skip'}
         return [(key, label, 'now' if position == index else 'skip' if key not in applies else
                  'past' if position < index else 'next') for position, (key, label) in enumerate(blocks)]
+
+    def _ems_path_bar(self, steps, current):
+        """The bar (_ems_bar) of this record's path, the current block with whose turn it is."""
+        turn = self._ems_step_turn(current)[0]
+        process = next((step for step in steps if step.get('process')), current)
+        return self._ems_bar([{'key': key, 'label': label, 'state': turn if state == 'now' else state}
+                              for key, label, state in self._ems_block_states(steps, process)])
+
+    @api.model
+    def _ems_bar(self, blocks):
+        """A path's bar as the cards and "Inici" draw it. `blocks`: [{'key', 'label', 'state'}], the current
+        one with whose turn it is as its state. Each gets its state in `words` (colours alone say
+        nothing), with the current one's name (`phase`) and number (`position`)."""
+        words = {'past': _("Done"), 'done': _("Done"), 'mine': _("Your turn"), 'late': _("Late: your turn"),
+                 'waiting': _("Waiting for somebody else"), 'next': _("Not started yet"),
+                 'skip': _("Not applicable")}
+        here = next((index for index, block in enumerate(blocks) if block['state'] in (*MY_TURNS, 'waiting')), None)
+        return {
+            'blocks': [{**block, 'words': words[block['state']]} for block in blocks],
+            'phase': _("Done") if here is None else blocks[here]['label'],
+            'position': _("Step %(step)s of %(total)s", step=len(blocks) if here is None else here + 1,
+                          total=len(blocks))}
 
     def _ems_step_title(self, step):
         """What comes next, with its count: "Interviews: 18 of 34"."""

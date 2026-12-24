@@ -77,8 +77,12 @@ class TestDocsScreenshotsErasmusQuality(DocsScreenshotMixin, HttpCase, ErasmusQu
     def test_capture_screen(self):
         self._shot('qualitat-pantalla.png')
 
+    def test_capture_whole_window(self):
+        """The review's shot of issue #1065."""
+        self._shot('4d-qualitat.png', '.o_web_client', width=1440)
+
     def test_capture_table(self):
-        self._shot('qualitat-taula.png', '.o_ems_quality_evolution', unfold='table')
+        self._shot('qualitat-taula.png', 'details.o_ems_quality_table', unfold='table')
 
     def test_capture_surveys(self):
         self._shot('qualitat-enquestes.png', 'details.o_ems_quality_surveys', unfold='surveys')
@@ -92,9 +96,9 @@ class TestDocsScreenshotsErasmusQuality(DocsScreenshotMixin, HttpCase, ErasmusQu
             '/odoo/erasmus-pending', 'details.o_ems_quality_breakdown', 'qualitat-desglossament.png',
             login=self.TECHNICIAN, wait_for=MENU, viewport_width=1366, padding=0,
             run=[f'document.querySelector("{MENU}").click()',
-                 "document.querySelector('.o_ems_quality_evolution').style.display = 'none'",
+                 "document.querySelector('.o_ems_quality_cards').style.display = 'none'",
                  "document.querySelector('details.o_ems_quality_breakdown > summary').click()"],
-            wait_after=['.o_ems_erasmus_quality canvas', '.o_ems_quality_evolution[style]',
+            wait_after=['.o_ems_erasmus_quality canvas', '.o_ems_quality_cards[style]',
                         'details.o_ems_quality_breakdown[open]'])
 
     def test_capture_add_news(self):

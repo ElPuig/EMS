@@ -4,7 +4,8 @@
             <field name="name">ems.limesurvey_header.form</field>
             <field name="model">ems.limesurvey_header</field>
             <field name="arch" type="xml">
-                <form string="Survey">
+                <form string="Survey" js_class="ems_can_edit_form">
+                    <field name="can_edit" invisible="1"/>
                     <div class="alert alert-warning w-100 text-center mb-2" role="alert" invisible="not is_running">
                         <i title="sping" class="fa fa-circle-o-notch fa-spin me-2"/> 
                         <strong>Processing!</strong> We are uploading the changes to the external API; this may take a few minutes...

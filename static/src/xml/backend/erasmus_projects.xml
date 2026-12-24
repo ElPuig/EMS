@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- "Projects" (static/src/js/backend/erasmus_projects.js), issue #1065. "New" is the header's button. -->
+    <t t-name="ems.ErasmusProjectsView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-create-button']" position="replace"/>
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <EmsErasmusProjectsHeader canCreate="canCreate" create.bind="createRecord"/>
+            <div t-if="model.emsSupport" class="o_ems_support_left">
+                <div>
+                    <h2>Organisational support to spend</h2>
+                    <strong t-esc="model.emsSupport.amount"/>
+                    <p t-esc="model.emsSupport.detail"/>
+                </div>
+                <button t-if="model.emsSupport.can_add" type="button" class="btn o_ems_support_add"
+                        t-on-click="() => this.emsAddExpense()">Add an expense</button>
+            </div>
+        </xpath>
+    </t>
+</templates>

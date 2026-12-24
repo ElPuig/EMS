@@ -62,4 +62,15 @@
         </span>
     </t>
 
+    <t t-name="ems.RoleColorTagsField" t-inherit="web.Many2ManyTagsField" t-inherit-mode="primary">
+        <xpath expr="//TagsList" position="after">
+            <button t-if="tags.length > 1" type="button" class="o_ems_roles_toggle d-none"
+                    t-att-aria-expanded="roles.open ? 'true' : 'false'"
+                    title="Show or hide all roles" t-on-click.stop.prevent="toggleRoles">
+                <t t-if="!roles.open">+<t t-esc="tags.length - 1"/></t>
+                <i t-att-class="roles.open ? 'fa fa-chevron-up' : 'fa fa-chevron-down ms-1'"/>
+            </button>
+        </xpath>
+    </t>
+
 </templates>

@@ -18,8 +18,14 @@ class TestErasmusStaffTour(HttpCase):
         mock_outgoing_email(cls)
         create_staff_call_fixtures(cls)
 
-    def _admitted_and_closed(self):
-        partner = self.staff_users[0].partner_id
+    def _admitted_and_closed(self, others=()):
+        for index in others:
+            self._admitted(self.staff_users[index].partner_id)
+        application = self._admitted(self.staff_users[0].partner_id)
+        self.staff_call.action_close()
+        return application
+
+    def _admitted(self, partner):
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.staff_call, partner)
         application._ems_portal_save(
             {'declared_never_staff_mobility': True, 'declared_centre_start_date': '2015-09-01', **STAFF_PLAN},
@@ -27,7 +33,6 @@ class TestErasmusStaffTour(HttpCase):
         application.action_submit()
         application.document_ids.filtered('attachment_ids').action_mark_valid()
         application.action_admit()
-        self.staff_call.action_close()
         return application
 
     def test_staff_backend_apply_tour(self):
@@ -43,12 +48,15 @@ class TestErasmusStaffTour(HttpCase):
         self.assertEqual((application.declared_never_staff_mobility, application.declared_seniority), (True, 'y5'))
 
     def test_my_plan_rating_tour(self):
-        application = self._admitted_and_closed()
+        """Issue #1065: a panel member rates every plan in a row, from the first to "All done"."""
+        first = self._admitted_and_closed(others=[1])
         self.staff_call.action_send_to_panel()
         self.start_tour('/odoo/action-ems.action_erasmus_my_plan_ratings', 'ems_erasmus_my_plan_rating',
                         login='test_erasmus_panel_teacher')
-        rating = application.plan_rating_ids.filtered(lambda rating: rating.evaluator_id == self.panel_teacher)
-        self.assertEqual((rating.state, rating.score), ('submitted', 2.0))
+        ratings = self.staff_call.application_ids.plan_rating_ids.filtered(
+            lambda rating: rating.evaluator_id == self.panel_teacher)
+        self.assertEqual({rating.application_id == first: (rating.state, rating.score) for rating in ratings},
+                         {True: ('submitted', 2.0), False: ('submitted', 1.0)})
 
     def test_staff_scoring_tour(self):
         application = self._admitted_and_closed()
@@ -73,10 +81,12 @@ class TestErasmusStaffTour(HttpCase):
                         'ems_erasmus_staff_application_columns', login='test_erasmus_team')
 
     def test_plan_ratings_tour(self):
-        self._admitted_and_closed()
+        application = self._admitted_and_closed()
         self.staff_call.action_send_to_panel()
+        rating = application.plan_rating_ids.sorted()[:1]
         self.start_tour('/odoo/action-ems.action_erasmus_plan_rating', 'ems_erasmus_plan_ratings',
                         login='test_erasmus_team')
+        self.assertEqual((rating.rating_status, rating.abstention_reason), ('abstention', 'Relative of the applicant'))
 
 
 @tagged('post_install', '-at_install')
@@ -91,6 +101,15 @@ class TestErasmusStaffMobilityTour(HttpCase, ErasmusStaffMobilityCase):
         self.assertEqual((mobility.proposal_state, mobility.proposal_activity, mobility.proposal_host),
                          ('pending', 'course', 'Tour Course Provider'))
         self.assertEqual(str(mobility.proposal_date_start), '2027-07-05')
+
+    def test_staff_offer_tour(self):
+        """Issue #1065: accept or renounce, in view."""
+        self._accepted_staff()
+        application = self.staff_call.application_ids.filtered(lambda application: application.state == 'selected')
+        application.partner_id.user_ids.lang = 'en_US'  # the confirmation is read in English
+        self.start_tour(f'/odoo/action-ems.action_erasmus_my_applications/{application.id}',
+                        'ems_erasmus_staff_backend_offer', login=application.partner_id.user_ids.login)
+        self.assertEqual((application.state, application.offer_ids.state), ('accepted', 'accepted'))
 
     def test_staff_grant_tour(self):
         """Issue #810: the teacher reads their grant in their mobility, without changing it."""

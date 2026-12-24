@@ -3,7 +3,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_role_user, mock_outgoing_email
+from .common import create_role_user, mock_outgoing_email, next_student_id
 from .test_erasmus import upload
 from .test_portal_erasmus import create_portal_erasmus_fixtures
 
@@ -31,7 +31,47 @@ class TestErasmusScoringTour(HttpCase):
         cls.interview = cls.env['ems.erasmus.interview'].create({
             'application_id': application.id, 'evaluator_id': cls.evaluator.id})
 
+    def _second_interview(self):
+        """Another admitted student of the closed call, for "the next one"."""
+        student = self.env['res.partner'].create({
+            'name': 'Erasmus Next Student', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': self.student.main_group_id.id, 'birth_date': '2000-01-01'})
+        application = self.application.create({
+            'call_id': self.call.id, 'partner_id': student.id, 'modality_id': self.application.modality_id.id})
+        application.write({'state': 'admitted', 'interview_date': fields.Datetime.now() - timedelta(minutes=30)})
+        return self.env['ems.erasmus.interview'].create({
+            'application_id': application.id, 'evaluator_id': self.evaluator.id})
+
+    def test_interview_saving_tour(self):
+        """Issue #1065: quick changes, a failed save and coming back."""
+        self.start_tour('/odoo/action-ems.action_erasmus_my_interviews', 'ems_erasmus_interview_saving',
+                        login='test_erasmus_tour_evaluator')
+        self.assertEqual((self.interview.motivation, self.interview.maturity), ('5', '3'))
+
+    def _interview_tour(self, tour):
+        self.start_tour('/odoo/action-ems.action_erasmus_my_interviews', tour, login='test_erasmus_tour_evaluator')
+
+    def test_interview_timer_tour(self):
+        """Issue #1065: the timer counts, pauses and warns, and never submits nor blocks."""
+        self.evaluator.lang = 'en_US'
+        self._interview_tour('ems_erasmus_interview_timer')
+        self.assertEqual((self.interview.motivation, self.interview.state), ('3', 'draft'))
+
+    def test_interview_leaving_tour(self):
+        """Issue #1065: a score not saved asks before leaving, and is saved once the connection is back."""
+        self.evaluator.lang = 'en_US'
+        self._interview_tour('ems_erasmus_interview_leaving')
+        self.assertEqual(self.interview.motivation, '3')
+
+    def test_interview_reopen_tour(self):
+        """Issue #1065: reopened, changed and submitted again from the scoring screen."""
+        self.interview.write(dict.fromkeys(self.interview._ems_criteria, '3'))
+        self.interview.with_user(self.evaluator).action_submit()
+        self._interview_tour('ems_erasmus_interview_reopen')
+        self.assertEqual((self.interview.state, self.interview.motivation), ('submitted', '5'))
+
     def test_my_evaluation_tour(self):
+        self._second_interview()
         self.start_tour('/odoo/action-ems.action_erasmus_my_interviews', 'ems_erasmus_my_evaluation',
                         login='test_erasmus_tour_evaluator')
         self.assertEqual(self.interview.state, 'submitted')

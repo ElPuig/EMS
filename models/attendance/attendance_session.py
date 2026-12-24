@@ -178,7 +178,7 @@ class EmsAttendanceSessionHeader(models.Model):
         decision never is."""
         self.ensure_one()
         user = self.env.user
-        if user.has_group('ems.group_academic_admin') or user.has_group('base.group_system'):
+        if user._ems_is_top_admin():
             return True
         session = self.sudo()
         if session._ems_open_to_guard():
@@ -835,6 +835,7 @@ class EmsAttendanceSessionLine(models.Model):
         string="Status", comodel_name="ems.attendance_status", required=True,
         default=lambda self: self.env.ref("ems.attendance_status_attended", raise_if_not_found=False),
     )
+    status_color = fields.Char(string="Status color", related="status_id.color")
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     image_1920 = fields.Binary(string="Image", related='student_id.image_1920')
     attendance_session_id = fields.Many2one(string="Session", comodel_name="ems.attendance_session_header", ondelete="cascade")
@@ -1048,8 +1049,7 @@ class EmsAttendanceSessionLine(models.Model):
     @api.model
     def _ems_unlimited_roll_call(self):
         """Whether the roll-call screen's limits don't apply: system code and administrators."""
-        return (self.env.su or self.env.user.has_group('ems.group_academic_admin')
-                or self.env.user.has_group('base.group_system'))
+        return self.env['ems.base'].get_user_is_top_admin()
 
     def _ems_check_roll_call_write(self, vals):
         """What the roll-call screen allows on a line: its status, its notes and removing or

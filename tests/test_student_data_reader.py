@@ -453,7 +453,7 @@ class TestStudentDataReader(TransactionCase):
         with self.assertRaises(AccessError):
             self.year_record.with_user(self.hos_user).write({'study_name': 'nope'})
 
-    # ------------------------------------------------ special educational needs (issue #465)
+    # ------------------------------------------------ specific educational support needs (issue #465)
 
     def test_orientation_reads_special_needs_of_a_student_it_does_not_tutor(self):
         self.student.special_needs = 'nee_a'

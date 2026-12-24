@@ -2,12 +2,14 @@
 
 import re
 
-from odoo import http
+from odoo import _, http
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from odoo.addons.ems.models.erasmus.application import ANSWER_FIELDS, PORTAL_STATE_BADGES
+from odoo.addons.ems.models.erasmus.application import (ANSWER_FIELDS, FEWER_OPPORTUNITIES_SCORE,
+                                                       LANGUAGE_SCORES, PORTAL_STATE_BADGES)
+from odoo.addons.ems.models.erasmus.call import DRIVE_ORGANISATION
 from odoo.addons.ems.models.erasmus.mobility import PROPOSAL_FIELDS
 from odoo.addons.ems.models.erasmus.satisfaction import LOW_SCORE
 
@@ -64,14 +66,17 @@ class EmsPortalErasmusController(CustomerPortal):
         # The issue-#682 review: the person's own applications first, then the calls they can apply
         # to now, and the rest (not open yet, or closed) folded away at the end.
         open_calls = calls.filtered(lambda call: call.is_accepting) - applications.call_id
+        progress = {application.call_id: application._ems_portal_progress() for application in applications}
         values = self._prepare_portal_layout_values()
         values.update({
             'page_name': 'erasmus',
             'calls': calls,
+            # Issue #1066: what asks something goes first, and alone gets the large drawing.
+            'things': sorted(self._ems_portal_things(partner, applications, progress), key=lambda thing: thing['rank']),
             'my_calls': applications.call_id,
             'open_calls': open_calls,
             'other_calls': calls - applications.call_id - open_calls,
-            'progress': {application.call_id: application._ems_portal_progress() for application in applications},
+            'progress': progress,
             'state_badges': PORTAL_STATE_BADGES,
             'applications': {application.call_id: application for application in applications},
             'state_labels': dict(applications._fields['state']._description_selection(request.env)),
@@ -84,6 +89,13 @@ class EmsPortalErasmusController(CustomerPortal):
             'satisfaction_answered': kwargs.get('satisfaction_answered'),
         })
         return request.render('ems.portal_erasmus', values)
+
+    def _ems_portal_things(self, partner, applications, progress):
+        """The person's own things on /my/erasmus: {'kind', 'record', 'rank', 'view'}, `rank` 0 for
+        something to do, 2 for nothing asked (the group mobilities add 1: it can be enrolled in)."""
+        return [{'kind': 'call', 'record': application.call_id, 'view': False,
+                 'rank': 0 if progress[application.call_id]['next']['level'] == 'warning' else 2}
+                for application in applications]
 
     # --- satisfaction survey (docs/en/developers/erasmus/quality.md) ------------------------------
 
@@ -154,25 +166,60 @@ class EmsPortalErasmusController(CustomerPortal):
         partner = request.env.user.partner_id
         application = request.env['ems.erasmus.application'].sudo().search([
             ('call_id', '=', call.id), ('partner_id', '=', partner.id)])
+        is_minor = call.audience == 'student' and not partner.is_adult
+        lines = {line.call_document_id: line for line in application.document_ids}
+        progress = None
+        if application:
+            progress = application._ems_portal_progress()
+        elif call.is_accepting:
+            # Issue #1066: the path from the first visit, before there is anything saved.
+            progress = application.new({'call_id': call.id, 'partner_id': partner.id})._ems_portal_progress()
+        checklist = application._ems_portal_checklist(
+            call, lines, is_minor, application.fewer_opportunities, application.declared_language_level)
+        required = [item for item in checklist if item['when'] == 'always']
+        missing = [item['label'] for item in checklist if item['active'] and not item['has_file']]
+        # The sentence by the send button; the script (erasmus_application_form.js) recomposes it with
+        # the same three texts as files are chosen.
+        missing_formats = {'one': _("Missing: %s"), 'many': _("Several missing: %s"),
+                           'and': _("%(most)s and %(last)s")}
+        joined = missing and (missing[0] if len(missing) == 1 else missing_formats['and'] % {
+            'most': ', '.join(missing[:-1]), 'last': missing[-1]})
+        missing_text = missing and missing_formats['one' if len(missing) == 1 else 'many'] % joined
+        decimal_point = request.env['res.lang']._lang_get(request.env.lang).decimal_point
         values = self._prepare_portal_layout_values()
         values.update({
             'page_name': 'erasmus',
             'erasmus_breadcrumb': call,
+            # Issue #1066: what the form shows beside each document and by the send button.
+            'checklist': {item['document']: item for item in checklist},
+            'required_total': len(required),
+            'required_done': len([item for item in required if item['done']]),
+            'missing_formats': missing_formats,
+            'missing_text': missing_text or '',
+            'guides': {document: application._ems_portal_document_guide(document) for document in call.document_ids},
+            'cycle': call.audience == 'student' and partner.sudo()._ems_level_study_in_force()[1],
+            'language_points': {level: f'{points:g}'.replace('.', decimal_point)
+                                for level, points in LANGUAGE_SCORES.items() if points},
+            'fewer_points': f'{FEWER_OPPORTUNITIES_SCORE:g}',
+            'drive_organisation': DRIVE_ORGANISATION,
             'call': call,
             'application': application,
             'modality': application.modality_id or call._ems_modality_for(partner),
             'editable': application._ems_portal_editable() if application else call.is_accepting,
             'correctable': application._ems_portal_correctable() if application else application.document_ids.browse(),
             'documents': call.document_ids,
-            'lines': {line.call_document_id: line for line in application.document_ids},
-            'is_minor': call.audience == 'student' and not partner.is_adult,
+            'lines': lines,
+            'is_minor': is_minor,
             'language_labels': request.env['ems.erasmus.application']._ems_language_levels(call.audience),
             'activity_labels': dict(request.env['ems.erasmus.mobility']._fields['proposal_activity']._description_selection(
                 request.env)),
             'state_labels': dict(request.env['ems.erasmus.application']._fields['state']._description_selection(
                 request.env)),
             'state_badges': PORTAL_STATE_BADGES,
-            'progress': application._ems_portal_progress() if application else None,
+            'progress': progress,
+            # Issue #1066: the applicant's own line about fewer opportunities, only if they said yes.
+            'fewer_state': (application._ems_fewer_opportunities() or 'pending')
+                           if application and application.state != 'draft' and application.fewer_opportunities else False,
             'tz': request.env['ems.datetime_utils'].company_tz_name(),
             'error': kwargs.get('error'),
             'error_message': self._ems_error_message(kwargs),

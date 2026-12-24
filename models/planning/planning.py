@@ -25,7 +25,7 @@ class EmsPlanning(models.Model):
     # NOT required=True at the field level: a data-file-created row (the centre's own
     # data/custom/ccff/ems.planning-*.csv) is created before current_course_id can be resolved
     # for a fresh install (post_init_hook, which backfills it there, runs strictly after every
-    # data file has already loaded - see plans/current_course_auto_seed.md), so a hard DB NOT
+    # data file has already loaded), so a hard DB NOT
     # NULL would break a clean install outright. Required at the application level instead, via
     # _check_course_id_required below, using the exact same install_mode escape hatch
     # check_ponderation already relies on for the same reason.

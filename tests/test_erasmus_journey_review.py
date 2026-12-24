@@ -7,7 +7,7 @@ class TestErasmusJourneyReview(TransactionCase):
 
     def test_portal_step_counter_is_translated(self):
         """A06m: "Step 6 of 8" read in English on the mobile portal (its "of" had no translation)."""
-        view = self.env.ref('ems.portal_erasmus_progress')
+        view = self.env.ref('ems.portal_erasmus_hero')
         for lang, step, of in (('ca_ES', 'Pas', 'de'), ('es_ES', 'Paso', 'de')):
             if not self.env['res.lang']._lang_get(lang):
                 continue

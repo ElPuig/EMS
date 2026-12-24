@@ -19,11 +19,6 @@ registry.category("web_tour.tours").add("ems_erasmus_file_viewer", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a.nav-link[name='documents']",
-            content: "The documents and admission tab",
-            run: "click",
-        },
-        {
             trigger: `${LINES} .o_data_row:contains('Europass CV') .o_ems_attachment_download`,
             content: "A normal document's file card offers the download",
         },

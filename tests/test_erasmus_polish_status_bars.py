@@ -54,17 +54,23 @@ class TestErasmusStatusBars(ErasmusMobilityCase):
 
     def test_status_bars_show_the_phases(self):
         """2.8, 4.11, 5.5, 5.7: the bars, and the two checkboxes gone. The team's mobility form
-        shows the path's blocks instead of the bar (issue #1002)."""
-        for xmlid in ('view_erasmus_call_form', 'view_erasmus_mobility_staff_form'):
-            self.assertTrue(view_arch(self.env, xmlid).xpath("//header/field[@name='phase'][@widget='statusbar']"), xmlid)
+        shows the path's blocks instead of the bar (issue #1002), and so do the call's and the
+        teacher's own mobility (#1065)."""
+        staff = view_arch(self.env, 'view_erasmus_mobility_staff_form')
+        self.assertFalse(staff.xpath("//field[@widget='statusbar']"))
+        self.assertTrue(staff.xpath("//field[@name='staff_rail_html']"))
+        # Issue #1065: the call's form shows its six phases in the path's bar, and no second bar.
+        call = view_arch(self.env, 'view_erasmus_call_form')
+        self.assertFalse(call.xpath("//field[@widget='statusbar']"))
+        self.assertTrue(call.xpath("//field[@name='steps_rail_html']"))
         mobility = view_arch(self.env, 'view_erasmus_mobility_form')
         self.assertFalse(mobility.xpath("//field[@widget='statusbar']"))
         self.assertTrue(mobility.xpath("//field[@name='steps_rail_html']"))
         for xmlid in ('view_erasmus_mobility_form', 'view_erasmus_mobility_list'):
             arch = view_arch(self.env, xmlid)
             self.assertFalse(arch.xpath("//field[@name='preparation_complete' or @name='return_complete']"), xmlid)
-        # Issue #1056: the cards have the path's bar, in two groups: under way and finished.
-        self.assertEqual(view_arch(self.env, 'view_erasmus_mobility_kanban').get('default_group_by'), 'card_group')
+        # Issue #1056: the groups' cards have the path's bar, in two groups: under way and finished.
+        self.assertEqual(view_arch(self.env, 'view_erasmus_group_mobility_kanban').get('default_group_by'), 'card_group')
         offer = view_arch(self.env, 'view_erasmus_offer_form').xpath("//header/field[@name='state']")[0]
         self.assertIn('expired', offer.get('statusbar_visible').split(','))
 

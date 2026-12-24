@@ -4,31 +4,40 @@
 
 # Inscribirse en una movilidad de grupo Erasmus+
 
-Algunas movilidades Erasmus+ son de **grupo**: va un grupo de alumnos con dos docentes acompañantes. Si hay una para tu grupo, la verás en el portal, en la página **Erasmus+**.
+Va un grupo de alumnos con dos docentes acompañantes. Si hay una para tu grupo, la ves en el portal, en **Erasmus+**. No hace falta CV, carta ni entrevista. Las imágenes muestran el portal en catalán.
 
 ---
 
-## Inscribirte
+## 1. Inscribirte
 
-1. Entra en el portal y ve a **Erasmus+**.
-2. En la tarjeta de la movilidad de grupo están el proyecto, el destino y las fechas (cuando estén confirmadas), las plazas y el periodo de inscripción. Abre **Criterios de selección** para ver cómo se hace la selección.
-3. Haz clic en **Inscribirme**. Si estás en una situación de menos oportunidades, puedes marcarlo (es opcional y solo lo ve el equipo Erasmus). Tu inscripción se muestra entonces como **Recibida**.
-4. Mientras la inscripción esté abierta, puedes hacer clic en **Retirar mi inscripción** y volver a inscribirte.
+La tarjeta muestra el destino, las fechas, las plazas y hasta cuándo puedes inscribirte. **Cómo se hace la selección** e **Información de la movilidad** se abren con un clic.
 
-No hace falta ningún currículum, carta ni entrevista. La coordinación Erasmus puede excluir, indicando el motivo, al alumnado con expedientes disciplinarios o con incidencias graves de convivencia este curso.
+![La inscripción y la pregunta de menos oportunidades](../../assets/families/portal-grup-inscripcio.png)
 
-## El resultado
+1. Responde **Sí** o **No** a **¿Tienes una situación de menos oportunidades?** Si respondes Sí, el equipo Erasmus te contactará para acreditarlo; una vez acreditado, suma 1 punto. Solo lo ve el equipo.
+2. Haz clic en **Inscribirme**.
 
-Primero la coordinación Erasmus publica una **lista provisional**: recibirás un correo con tu resultado provisional y, en la tarjeta del portal, lo verás con el enlace a la lista. La lista solo muestra cuatro cifras del documento de identidad de cada alumno. Si no estás de acuerdo, abre **Quiero reclamar** debajo de tu resultado provisional, escribe qué reclamas y por qué, adjunta los archivos que lo justifiquen si tienes y haz clic en **Enviar la reclamación** antes del plazo de reclamaciones que se indica. Recibirás un correo que confirma que ha llegado, y otro con la respuesta del equipo Erasmus (si la reclamación se estima, se estima en parte o se desestima, y por qué), que también verás en la tarjeta.
+Mientras la inscripción está abierta, puedes hacer clic en **Retirar mi inscripción** y volver a inscribirte. La coordinación Erasmus puede excluir, indicando el motivo, al alumnado con expediente disciplinario o incidencias graves de convivencia este curso.
 
-Después la coordinación publica la **lista definitiva** y recibirás un correo con tu resultado (seleccionado, en lista de reserva con tu número, o sin los requisitos). También lo verás en la tarjeta del portal, con el enlace a las dos listas. Solo ves tu resultado. Si eres menor de edad, tu familia recibe una copia del resultado provisional y del definitivo.
+## 2. El resultado
 
-Si estás en la lista de reserva y no quieres ninguna plaza (por ejemplo, porque has encontrado trabajo), abre **No quiero ninguna plaza: salgo de la lista de reserva** en la tarjeta, escribe el motivo si quieres y haz clic en **Salir de la lista de reserva**. Así la plaza pasa a la siguiente reserva sin esperarte. Si queda una plaza libre y te proponen, la tarjeta te lo dice; cuando la coordinación lo aprueba, recibes un correo.
+Primero se publica una **lista provisional** y recibirás tu resultado por correo y en la tarjeta. La lista solo muestra cuatro cifras del documento de identidad. Si no estás de acuerdo, haz clic en **Quiero reclamar** antes del plazo.
 
-## Si te seleccionan
+Después se publica la **lista definitiva**: seleccionado o seleccionada, en reserva con tu número, o sin los requisitos. Si estás en la reserva y no quieres plaza, haz clic en **No quiero plaza: salir de la lista de reserva**. Si eres menor, tu familia recibe una copia de los resultados.
 
-Haz clic en **Ver mis documentos**: encontrarás los documentos que tienes que entregar (por ejemplo la tarjeta sanitaria europea, el convenio de subvención firmado o, si eres menor de edad, la autorización oficial de viaje al extranjero), quién los firma (y si el equipo Erasmus ya ha comprobado cada firma) y los plazos, y los documentos del grupo que pone el equipo Erasmus. Sube cada archivo y haz clic en **Subir**. Un documento que primero tiene que subir el equipo Erasmus (por ejemplo el convenio de subvención para firmar) se muestra como **Lo sube el equipo Erasmus** hasta que está.
+## 3. Si te seleccionan
 
-En la misma página encontrarás la **carta de compromiso** de la movilidad (destino y fechas, participación en las actividades, normas de convivencia e instrucciones de los docentes, qué pasa ante un incumplimiento grave y la comunicación con el centro). Léela (**Lee la carta** la despliega), marca que la aceptas y haz clic en **Aceptar y firmar**. Si eres menor de edad, también tiene que aceptarla tu familia: recibe un correo y encuentra la carta en su portal, en **Erasmus+**. Si el destino o las fechas aún no están confirmados, la aceptación es provisional: cuando se confirmen, o si después cambian las condiciones (destino, fechas, viajes o docentes), tendrás que aceptar la carta nueva (y tu familia, si eres menor). La aceptación anterior se guarda. La carta no sustituye la autorización oficial de viaje al extranjero para menores, que entregas como documento. Si no puedes ir, abre **No puedo ir: renuncio a la plaza** cuanto antes, para que la plaza pase a la siguiente reserva.
+Haz clic en **Ver mis documentos**. En **Te toca a ti** está lo que tienes que hacer:
 
-**Tu beca y el dinero de bolsillo.** Una vez te seleccionan, la página también muestra tu beca Erasmus+, la parte que paga el centro por ti (tu parte de los vuelos y el alojamiento del grupo), lo que recibes tú (tu **dinero de bolsillo**) y sus pagos. En **Cuenta bancaria para tu dinero de bolsillo**, escribe el IBAN y el titular de la cuenta a la que debe ir y haz clic en **Guardar la cuenta**. Si lo dejas vacío, se usa la cuenta de tu matrícula (la página muestra sus cuatro últimas cifras).
+- **Carta de compromiso:** léela y fírmala. Si eres menor, también la firma tu familia, desde su acceso al portal. Si el destino o las fechas todavía no están confirmados, la aceptación es provisional, y si cambian las condiciones tendrás que volver a aceptarla.
+- **Documentos** (por ejemplo la tarjeta sanitaria europea y, si eres menor, la autorización oficial de viaje al extranjero): súbelos antes del plazo.
+
+En la misma página están **Programa y datos prácticos** (entidad de acogida, viaje, docente responsable) y **Tu dinero de bolsillo**: en **Cuenta bancaria para tu dinero de bolsillo** puedes escribir el IBAN y el titular y hacer clic en **Guardar la cuenta**; si no, se usa la cuenta de la matrícula.
+
+Si no puedes ir, **renuncia a la plaza** cuanto antes, para que pase a la reserva siguiente.
+
+Dudas: **erasmus@elpuig.xeill.net**.
+
+---
+
+[← Volver a los manuales de familias y alumnos](index.md)

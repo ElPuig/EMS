@@ -251,7 +251,10 @@ class TestPortalErasmus(HttpCase):
         page = self.url_open(f'/my/erasmus/call/{self.call.id}').text
         self.assertIn('o_ems_erasmus_form_details" open="open"', page)
         self._save(submit=True)
+        folded = '<details class="o_ems_ep_fold o_ems_erasmus_form_details">'
+        self.assertIn(folded, self.url_open(f'/my/erasmus/call/{self.call.id}').text,
+                      "Folded once sent, though it can still be changed (issue #1066).")
         self.call.action_close()
         page = self.url_open(f'/my/erasmus/call/{self.call.id}').text
-        self.assertIn('<details class="mb-4 o_ems_erasmus_form_details">', page, "Folded once sent and closed.")
+        self.assertIn(folded, page, "Folded once sent and closed.")
         self.assertIn('o_ems_erasmus_next', page)

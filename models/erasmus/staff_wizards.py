@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""The dialogs a staff member fills in from the backend (see staff_backend.py): each one collects
+"""The forms a staff member fills in from the backend (see staff_backend.py): each one collects
 what the portal's form did and calls the same model method, once the record is checked to be the
 user's own (`_ems_staff_check`)."""
+
+from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -21,7 +23,9 @@ def wizard_files(attachments):
 
 
 class EmsErasmusStaffApplicationWizard(models.TransientModel):
-    """The answers of a staff application (ANSWER_FIELDS['staff']), while the call accepts them."""
+    """The answers of a staff application (ANSWER_FIELDS['staff']), while the call accepts them: a page in
+    three steps over the application (issue #1065), which keeps every answer as soon as this form is
+    saved: on each step, on leaving the page and on closing the tab."""
     _name = 'ems.erasmus.staff.application.wizard'
     _description = 'Erasmus+ staff application form'
 
@@ -48,40 +52,92 @@ class EmsErasmusStaffApplicationWizard(models.TransientModel):
     applicant_notes = fields.Text(string="Notes")
     open_application = fields.Boolean(string="Open the application after saving",
                                       help="Opened from the call: saving opens the application.")
+    step = fields.Selection(string="Step", selection=[('plan', "Your plan"), ('about', "About you"),
+                                                      ('review', "Review and submit")], default='plan', required=True)
+    rail_html = fields.Html(string="Steps", compute='_compute_step', sanitize=False)
+    until_text = fields.Char(string="Until when", compute='_compute_step')
+    missing_html = fields.Html(string="Still missing", compute='_compute_missing_html', sanitize=False)
+    application_state = fields.Selection(related='application_id.state', string="Application state")
+    document_ids = fields.One2many(related='application_id.document_ids', string="Documents")
     identity_missing = fields.Boolean(related='application_id.staff_identity_missing')
 
-    @api.model
-    def default_get(self, fields_list):
-        values = super().default_get(fields_list)
-        application_id = values.get('application_id') or self.env.context.get('default_application_id')
-        if application_id:
-            own = self.env['ems.erasmus.application'].browse(application_id)._ems_staff_check()
-            values.update({name: own[name] for name in ANSWER_FIELDS['staff'] if name in fields_list})
-        return values
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Opened with what the application already says."""
+        filled = []
+        for vals in vals_list:
+            own = self.env['ems.erasmus.application'].browse(
+                vals.get('application_id') or self.env.context.get('default_application_id'))._ems_staff_check()
+            filled.append({**{name: own[name] for name in ANSWER_FIELDS['staff']}, **vals})
+        forms = super().create(filled)
+        for form, vals in zip(forms, vals_list):
+            form._ems_keep(vals)
+        return forms
 
-    def _ems_save(self):
-        self.ensure_one()
+    def write(self, vals):
+        result = super().write(vals)
+        for form in self:
+            form._ems_keep(vals)
+        return result
+
+    def _ems_keep(self, vals):
+        """The answers written in this form (`vals`, never the ones it was opened with) go to the application."""
         own = self.application_id._ems_staff_check()
-        answers = {name: self[name] for name in ANSWER_FIELDS['staff']}
-        if answers['declared_centre_start_date']:
+        answers = {name: vals[name] for name in ANSWER_FIELDS['staff'] if name in vals}
+        if answers.get('declared_centre_start_date'):
             # The month counts (criterion 5), as on the form's month field.
-            answers['declared_centre_start_date'] = answers['declared_centre_start_date'].replace(day=1)
-        own._ems_portal_save(answers, {})
-        return own
+            answers['declared_centre_start_date'] = fields.Date.to_date(
+                answers['declared_centre_start_date']).replace(day=1)
+        if answers:
+            own._ems_portal_save(answers, {})
+
+    @api.depends_context('lang')
+    def _compute_display_name(self):
+        self.display_name = _("My application")
+
+    @api.depends_context('lang')
+    @api.depends('step', 'application_id')
+    def _compute_step(self):
+        steps = self._fields['step']._description_selection(self.env)
+        keys = [key for key, _label in steps]
+        for form in self:
+            here = keys.index(form.step)
+            form.rail_html = self.env['ems.erasmus.steps.mixin']._ems_rail_html(
+                [(key, label, 'past' if index < here else 'now' if index == here else 'next')
+                 for index, (key, label) in enumerate(steps)])
+            call = form.application_id.sudo().call_id
+            form.until_text = _("Until %s. You can change it until then.", call._ems_local_format(call.date_close))
+
+    @api.depends_context('lang')
+    @api.depends('step', 'application_id', *ANSWER_FIELDS['staff'])
+    def _compute_missing_html(self):
+        for form in self:
+            missing = form.application_id._ems_staff_check()._ems_staff_missing()
+            form.missing_html = missing and Markup("<ul>{}</ul>").format(
+                Markup('').join(Markup("<li>{}</li>").format(name) for name in missing))
+
+    def action_go_plan(self):
+        self.step = 'plan'
+
+    def action_go_about(self):
+        self.step = 'about'
+
+    def action_go_review(self):
+        self.step = 'review'
 
     def action_save(self):
-        self._ems_save()
-        return self.application_id._ems_staff_form() if self.open_application else REOPEN
+        """Back to the application: pressing the button has already saved the form."""
+        self.ensure_one()
+        return self.application_id._ems_staff_form()
 
     def action_open_profile(self):
-        self._ems_save()
         return self.application_id.action_staff_open_profile()
 
     def action_save_submit(self):
-        self._ems_save().action_submit()
+        self.ensure_one()
+        self.application_id._ems_staff_check().action_submit()
         return self.application_id._ems_staff_reload(
-            _("Application submitted. You will receive a receipt by email."),
-            self.application_id._ems_staff_form() if self.open_application else None)
+            _("Application submitted. You will receive a receipt by email."), self.application_id._ems_staff_form())
 
 
 class EmsErasmusStaffDocumentWizard(models.TransientModel):

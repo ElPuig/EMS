@@ -40,7 +40,7 @@ class EmsWithdrawalExpectedPartner(models.Model):
         """The student's tutor and everyone above them (tutor scope: Department/Seminar Chief,
         JE/JEA, the Director), plus whoever registers withdrawals (secretary, Head of Studies, the
         academic administrator) and the administrator (base.group_system), always at the top."""
-        registers_exits = self._ems_user_can_register_exits() or self.env.user.has_group('base.group_system')
+        registers_exits = self._ems_user_can_register_exits() or self.env.user._ems_is_top_admin()
         base = self.env['ems.base']
         for partner in self:
             partner.can_mark_withdrawal_expected = (

@@ -1473,6 +1473,21 @@ class TestConvalidation(TransactionCase):
                 'student_id': self.student.id, 'study_id': self.study.id, 'course_id': self.course.id,
                 'line_ids': [(0, 0, {'subject_id': self.subject.id})]})
 
+    def test_tutor_cannot_reopen_a_cancelled_request_by_rpc(self):
+        """Issue #1069: reading a request gives no right to move it."""
+        tutor = self._tutor_of()
+        request = self._request()
+        self._cancel(request, self.secretary)
+        with self.assertRaises(UserError):
+            request.with_user(tutor).action_reopen()
+        self.assertEqual(request.state, 'cancelled')
+        request.with_user(self.head_of_studies).action_reopen()
+        self.assertEqual(request.state, 'pending')
+        # Nor is a button offered that the dialog would refuse.
+        arch = request.with_user(tutor).get_view(view_type='form')['arch']
+        self.assertNotIn('action_cancel', arch)
+        self.assertNotIn('action_reopen', arch)
+
     def test_tutor_cannot_read_the_decisions_by_rpc(self):
         tutor = self._tutor_of()
         request = self._proposed()

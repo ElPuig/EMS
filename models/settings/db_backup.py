@@ -146,13 +146,17 @@ class EmsDbBackup(models.Model):
     # ---- starting a backup ----------------------------------------------------------------------
 
     @api.model
+    def _check_encryption_key(self, company):
+        if company.backup_encrypt and not company.backup_gpg_public_key:
+            raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
+
+    @api.model
     def _check_can_start(self):
         """Checked before the record exists, so a missing key or a destination that cannot work is
         told at once instead of ending as a failed job."""
         self._check_administrator()
         company = self.env.company.sudo()
-        if company.backup_encrypt and not company.backup_gpg_public_key:
-            raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
+        self._check_encryption_key(company)
         if company.backup_mode_target:
             raise UserError(_("The backups are being moved to another place: wait until it ends."))
         # The dump, the zip and the encrypted file can exist at the same time: refuse to start when
@@ -206,8 +210,7 @@ class EmsDbBackup(models.Model):
         encrypted copy in `encrypted` (removed again if encrypting fails, so no half file stays on
         the server). Without encryption `plain` and `encrypted` are the same file."""
         company = self.env.company.sudo()
-        if company.backup_encrypt and not company.backup_gpg_public_key:
-            raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
+        self._check_encryption_key(company)
         try:
             with open(plain, 'wb') as stream:
                 dump_database(self.env.cr.dbname, stream, self.backup_format)
@@ -254,12 +257,11 @@ class EmsDbBackup(models.Model):
         with open(plain_zip, 'wb') as stream:
             dump_database(self.env.cr.dbname, stream, 'zip')
         try:
-            if not company.backup_encrypt:
-                shutil.copyfile(plain_zip, encrypted)
-            elif company.backup_gpg_public_key:
+            self._check_encryption_key(company)
+            if company.backup_encrypt:
                 backup_crypto.encrypt_file(company.backup_gpg_public_key, plain_zip, encrypted)
             else:
-                raise UserError(_("Set the backup encryption key in Settings first, or choose not to encrypt the backups."))
+                shutil.copyfile(plain_zip, encrypted)
             info['file_size'] = os.path.getsize(encrypted)
             info.update(backup._store(encrypted))
         except Exception as error:  # noqa: BLE001 - the rollback copy exists; this only costs the archive

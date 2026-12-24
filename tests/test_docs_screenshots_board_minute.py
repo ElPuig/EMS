@@ -119,7 +119,9 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_board_tutor', wait_for="div[name='block_board_analysis'] .o_data_row",
                       run=self.SHOW_STUDENTS.replace('block_board_students', 'block_board_analysis'),
                       wait_after="div[name='block_board_analysis']", viewport_width=1440, beyond_viewport=False)
-        # Issue #959: the tutor clicks the pending subject's line and writes its analysis.
+        # Issue #959: the tutor clicks the pending subject's line and writes its analysis. Nothing is
+        # written in a board before its session is started (issue #951), whatever time it is now.
+        minute.with_user(self.tutor_user).action_board_start_session()
         open_pending = ("Array.from(document.querySelectorAll(\"div[name='block_board_analysis'] td[name='subject_id']\"))"
                         ".find((cell) => cell.textContent.includes('Bases de dades')).click()")
         self._capture('/odoo/action-ems.action_minute/%d' % minute.id, '.modal-content', 'acta-junta-05-analisi-dialeg.png',

@@ -1,0 +1,135 @@
+// Issue #1065 - "Projects": the support left on top, three cards in a row and a line per closed project. The
+// cards are erasmus_record_cards.scss's, the title erasmus_tabs.scss's; colours: shared/erasmus_palette.scss.
+.o_kanban_view.o_ems_erasmus_projects {
+    // Creating a project is not what the screen is for: outlined.
+    .o_ems_app_header .o_ems_app_admit,
+    .o_ems_support_add,
+    .o_ems_project_open { @include ems-ep-button-outlined; }
+
+    .o_ems_support_left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        @include ems-ep-column;
+        margin: 26px auto 4px;
+        padding: 26px 28px;
+        border-radius: $ems-ep-radius;
+        background: $ems-ep-surface;
+
+        h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+
+        strong {
+            color: $ems-ep-blue;
+            font-size: 2.6rem;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        p { margin: 4px 0 0; color: $ems-ep-muted; }
+    }
+
+    .o_kanban_renderer {
+        min-height: 0;
+
+        &.o_kanban_ungrouped,
+        .o_kanban_group:not(.o_column_folded) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .o_kanban_group { max-width: 1024px !important; }
+        .o_kanban_record { padding: 24px !important; }
+
+        .o_kanban_record:has(.o_ems_project_line) {
+            grid-column: 1 / -1;
+            padding: 16px 0 !important;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid $ems-ep-line;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .o_kanban_group:has(.o_ems_project_line):not(.o_column_folded) { row-gap: 0; }
+    }
+
+    .o_kanban_header .o_column_title {
+        color: $ems-ep-ink !important;
+        font-weight: 700 !important;
+    }
+
+    // Grouped as it opens, the ones under way need no heading.
+    &.o_ems_projects_by_state .o_kanban_group:not(:has(.o_ems_project_line)) > .o_kanban_header { display: none; }
+
+    .o_ems_card_label { color: $ems-ep-ink; font-size: 1.35rem; line-height: 1.2; }
+
+    .o_ems_project_figures {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+
+        strong, span { display: block; }
+
+        strong {
+            color: $ems-ep-blue;
+            font-size: 1.45rem;
+            line-height: 1.3;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        span { color: $ems-ep-muted; }
+        .o_ems_project_low strong { color: $ems-ep-late; }
+    }
+
+    .o_ems_project_account {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid $ems-ep-line;
+        color: $ems-ep-muted;
+
+        strong { color: $ems-ep-ink; font-variant-numeric: tabular-nums; }
+    }
+
+    // The rest of the card, with its button at the bottom: the cards of a row line up.
+    .o_ems_project_now {
+        @include ems-ep-now($soft: true);
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 20px;
+        padding: 18px 20px;
+    }
+
+    .o_ems_project_figures { margin-top: 18px; }
+    .o_ems_project_now .o_ems_card_title { display: block; margin-bottom: 12px; font-size: 1.05rem; }
+    .o_ems_project_now .btn { margin-top: auto; }
+    .o_ems_project_mine { @include ems-ep-button; }
+
+    .o_ems_project_line {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+        gap: 4px 16px;
+    }
+
+    .o_ems_project_line_name { color: $ems-ep-ink; font-size: 1.05rem; font-weight: 600; }
+
+    .o_ems_project_line_money {
+        margin: 0;
+        color: $ems-ep-muted;
+
+        > * { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+    }
+
+    @media (max-width: 991.98px) {
+        .o_kanban_renderer.o_kanban_ungrouped,
+        .o_kanban_renderer .o_kanban_group:not(.o_column_folded),
+        .o_ems_project_line { grid-template-columns: minmax(0, 1fr); }
+    }
+}

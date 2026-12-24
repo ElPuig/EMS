@@ -10,24 +10,20 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { deserializeDate, deserializeDateTime, formatDate, formatDateTime } from "@web/core/l10n/dates";
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { isMyTurn } from "./erasmus_board_header";
 import { serverNow, syncServerClock } from "./server_clock";
 
-// Issue #1056 - "Inici" ("Pendent" until then, #1001), the first entry of Erasmus+: the one thing to do
-// now with the screen's one main button and, for the Erasmus+ team, a row per process with its blocks,
-// the rest folded. Whoever is not in the team reads their own tasks, "Per fer" and "En espera", five each
-// and "Mostra'n més". It keeps nothing but whether the groups were unfolded: the server computes it all
-// when the screen opens (ems.erasmus.pending.get_pending, see models/erasmus/pending.py), and this only
-// paints it and calls its actions.
+// Issues #1056 and #1065 - "Inici" ("Pendent" until #1056, #1001), the first entry of Erasmus+. The
+// Erasmus+ team reads a large card per call under way, each with its own button, and below, folded in one
+// line each, the group mobilities and the other tasks. Whoever is not in the team reads the most urgent of
+// their tasks and then "Per fer" and "En espera", five each and "Mostra'n més". It keeps nothing but
+// whether the groups were unfolded: the server computes it all when the screen opens
+// (ems.erasmus.pending.get_pending, see models/erasmus/pending.py), and this only paints it and calls its
+// actions.
 
 const VISIBLE_ROWS = 5;
 const GROUPS_OPEN_KEY = "ems.erasmus_inici.groups_open";
-const ICONS = {
-    staff: "fa-briefcase",
-    student: "fa-graduation-cap",
-    group: "fa-users",
-    groups: "fa-users",
-    task: "fa-file-text-o",
-};
+const ICONS = { group: "fa-users", task: "fa-file-text-o" };
 
 // Postpone a task (the prototype's "Ajorna"): until a later day, saying why.
 class ErasmusPostponeDialog extends Component {
@@ -50,22 +46,25 @@ class ErasmusPostponeDialog extends Component {
     }
 }
 
-// A process's row, and the first thing whatever it is (issue #1056).
+// A group mobility's row, and the first thing of whoever is not in the team (issue #1056).
 class ErasmusProcessRow extends Component {
     static template = "ems.ErasmusProcessRow";
     static components = { Dropdown, DropdownItem };
     static props = {
         row: Object,
         first: { type: Boolean, optional: true },
-        unfolded: { type: Boolean, optional: true },
         open: Function,
         postpone: Function,
         recover: Function,
-        toggle: { type: Function, optional: true },
     };
 
     get icon() {
         return ICONS[this.props.row.kind] || ICONS.task;
+    }
+
+    // "Continue" when it is the reader's turn; "Open" when it is somebody else's.
+    get isMine() {
+        return isMyTurn(this.props.row.turn);
     }
 
     get dateText() {
@@ -76,23 +75,16 @@ class ErasmusProcessRow extends Component {
         const day = formatDate(deserializeDate(date));
         return late || turn === "late" ? _t("It was due on %s", day) : _t("Until %s", day);
     }
+}
 
-    // The bar in words, for a screen reader: colours alone say nothing.
-    blockTitle(block) {
-        return {
-            past: _t("Done"),
-            mine: _t("Your turn"),
-            late: _t("Late: your turn"),
-            waiting: _t("Waiting for somebody else"),
-            next: _t("Not started yet"),
-            skip: _t("Not applicable"),
-        }[block.state];
-    }
+// A call under way (issue #1065): how many applied, where it is and what comes now.
+class ErasmusCallCard extends ErasmusProcessRow {
+    static template = "ems.ErasmusCallCard";
 }
 
 export class ErasmusPending extends Component {
     static template = "ems.ErasmusPending";
-    static components = { Dropdown, DropdownItem, ErasmusProcessRow };
+    static components = { Dropdown, DropdownItem, ErasmusProcessRow, ErasmusCallCard };
     static props = ["*"];
 
     setup() {
@@ -115,7 +107,8 @@ export class ErasmusPending extends Component {
         this.state.data = await this.orm.call("ems.erasmus.pending", "get_pending", []);
     }
 
-    // Everything that is the reader's, the folded tasks included.
+    // Everything that is the reader's, the folded tasks included. The team's cards say it themselves:
+    // only when there is nothing.
     get summary() {
         const { total } = this.state.data;
         if (!total) {
@@ -126,9 +119,49 @@ export class ErasmusPending extends Component {
             : _t("%s things are your turn. Start with this one.", total);
     }
 
-    toggleGroups() {
-        this.state.groupsOpen = !this.state.groupsOpen;
-        browser.localStorage.setItem(GROUPS_OPEN_KEY, this.state.groupsOpen ? "1" : "0");
+    // What the folded line of the groups says: how many there are and how many need the reader.
+    get groupsSummary() {
+        const { groups } = this.state.data;
+        const mine = groups.filter((row) => isMyTurn(row.turn)).length;
+        const late = groups.filter((row) => row.late).length;
+        const parts = [_t("%s under way.", groups.length)];
+        if (!mine) {
+            parts.push(_t("None needs anything from you."));
+        } else {
+            parts.push(mine === 1 ? _t("1 needs something from you.") : _t("%s need something from you.", mine));
+        }
+        if (late) {
+            parts.push(late === 1 ? _t("1 is late.") : _t("%s are late.", late));
+        }
+        return parts.join(" ");
+    }
+
+    // The documents to review together are work to do too, a row per type of document.
+    get pendingCount() {
+        return this.state.data.todo.length + this.state.data.joint_review.length;
+    }
+
+    get othersSummary() {
+        const pending = this.pendingCount;
+        if (pending) {
+            return pending === 1 ? _t("1 pending") : _t("%s pending", pending);
+        }
+        const waiting = this.state.data.waiting.length;
+        return waiting ? _t("Nothing pending. %s waiting for others.", waiting) : _t("Nothing pending");
+    }
+
+    get hasOthers() {
+        const { todo, waiting, upcoming, joint_review } = this.state.data;
+        return Boolean(todo.length || waiting.length || upcoming.length || joint_review.length);
+    }
+
+    onToggleGroups(ev) {
+        this.state.groupsOpen = ev.target.open;
+        browser.localStorage.setItem(GROUPS_OPEN_KEY, ev.target.open ? "1" : "0");
+    }
+
+    openCalls() {
+        return this.action.doAction("ems.action_erasmus_call");
     }
 
     rows(group) {
@@ -163,6 +196,8 @@ export class ErasmusPending extends Component {
             res_model: item.res_model,
             res_id: item.res_id,
             views: [[item.view_id || false, "form"]],
+            // The step the row names, which the path's card then shows (issue #1065).
+            context: item.step_key ? { ems_step_key: item.step_key } : {},
         });
     }
 

@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import openpyxl
+from lxml import etree, html
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -675,6 +676,20 @@ class TestErasmusGroupFiles(ErasmusGroupMobilityCase):
         self.mobility._ems_sync_requirements()
         self.assertEqual(participants.document_ids, lines, "Updating never duplicates a document.")
 
+    def test_the_leader_completes_the_renounce_and_file_removal_forms(self):
+        """Issue #1065: with every form only its author's, a leader who is not in the team still completes them."""
+        self._approved()
+        line = self.mobility.participant_ids[:1].document_ids[:1]
+        line.sudo()._ems_add_files([('wrong.pdf', PDF)])
+        action = line.with_user(self.leader_user).action_remove_file()
+        self.env[action['res_model']].with_user(self.leader_user).with_context(**action['context']).create(
+            {'attachment_id': line.attachment_ids.id, 'reason': 'Wrong file'}).action_confirm()
+        self.assertFalse(line.attachment_ids)
+        registration = self.mobility.registration_ids.filtered(lambda registration: registration.result == 'selected')[:1]
+        self.env['ems.erasmus.group.renounce.wizard'].with_user(self.leader_user).create(
+            {'registration_id': registration.id, 'reason': 'Test reason'}).action_confirm()
+        self.assertEqual(registration.result, 'renounced')
+
     def test_teachers_join_without_a_staff_call(self):
         self.assertEqual(self.mobility.participant_ids.mapped('role'), ['leader', 'companion'])
         self.assertIn(self.env.ref('ems.group_erasmus_group_teacher'), self.leader_user.groups_id)
@@ -742,6 +757,23 @@ class TestErasmusGroupFiles(ErasmusGroupMobilityCase):
             line.with_user(self.companion_user).action_mark_valid()
         line.with_user(self.leader_user).action_mark_valid()
         self.assertEqual(line.review_state, 'valid')
+
+    def test_only_who_reviews_is_offered_the_buttons(self):
+        """Issue #1065: a participant's file offered the review to whoever only reads it."""
+        self._approved()
+        participant = self.mobility.participant_ids[:1]
+        for user, role in ((self.technician_user, 'team'), (self.leader_user, 'leader'),
+                           (self.companion_user, 'companion'),
+                           (create_role_user(self, 'head_of_studies', 'test_group_hos'), False),
+                           (create_role_user(self, 'director', 'test_group_director'), False)):
+            self.assertEqual(participant.with_user(user).user_role, role, user.login)
+        arch = etree.fromstring(self.env['ems.erasmus.group.participant'].with_user(self.leader_user).get_view(
+            self.env.ref('ems.view_erasmus_group_participant_form').id, 'form')['arch'])
+        for button in ('action_mark_valid', 'action_mark_needs_change', 'action_open_signatures', 'action_remove_file'):
+            nodes = arch.xpath(f"//field[@name='document_ids']//button[@name='{button}']")
+            self.assertTrue(nodes, button)
+            for node in nodes:
+                self.assertIn("parent.user_role not in ('team', 'leader')", node.get('invisible'), button)
 
     def test_eu_survey_and_closure(self):
         self._approved()
@@ -1041,6 +1073,86 @@ class TestPortalErasmusGroup(HttpCase, ErasmusGroupMobilityCase):
 
     def _post(self, url, **data):
         return self.url_open(url, data={'csrf_token': Request.csrf_token(self), **data})
+
+    def _outside_the_letter(self, url):
+        """The page's source without the commitment letter, where the project is named."""
+        page = html.fromstring(self.url_open(url).content)
+        for letter in page.xpath("//*[contains(@class, 'o_ems_erasmus_commitment_letter')]"):
+            letter.drop_tree()
+        return html.tostring(page, encoding='unicode')
+
+    def test_nobody_else_opens_a_students_group_file(self):
+        """Issue #1066 closing audit: another student and another's family, by the address."""
+        self._approved()
+        participant = self.mobility.participant_ids.filtered(lambda p: p.partner_id == self.students[0])
+        family = self._family()
+        family_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': family.name, 'login': 'test_group_privacy_family', 'password': 'test_group_privacy_family',
+            'partner_id': family.id, 'lang': 'en_US', 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        url = f'/my/erasmus/group/{self.mobility.id}'
+        for user in (self.afternoon_user, family_user):
+            self.authenticate(user.login, user.login)
+            response = self.url_open(url)
+            self.assertNotIn('o_ems_portal_erasmus_group', response.text, user.login)
+            self._post(f'{url}/commitment', accepted='on')
+            self._post(f'{url}/renounce')
+            self._post(f'/my/erasmus/group/commitment/{participant.id}', accepted='on')
+        self.assertEqual(participant.state, 'active')
+        self.assertFalse(participant.commitment_signed_date)
+        self.assertFalse(participant.commitment_guardian_signed_date)
+        # A classmate, selected too, opens their own page only.
+        self.authenticate(self.classmate_user.login, self.classmate_user.login)
+        self.assertNotIn(self.students[0].name, self.url_open(url).text)
+
+    def test_the_project_is_never_shown_to_the_student(self):
+        """Issue #1066: the project's name and number stay in the commitment letter only."""
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = self.url_open('/my/erasmus').text
+        self.assertNotIn(self.project.name, page)
+        self.assertNotIn('KA121', page)
+        self._approved()
+        for url in ('/my/erasmus', f'/my/erasmus/group/{self.mobility.id}'):
+            page = self._outside_the_letter(url)
+            self.assertNotIn(self.project.name, page)
+            self.assertNotIn('KA121', page)
+
+    def test_fewer_opportunities_is_asked_with_nothing_marked(self):
+        """Issue #1066: an answer is asked for, none chosen beforehand; the student then reads EMS's check."""
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open('/my/erasmus').content)
+        radios = page.xpath("//form[contains(@class, 'o_ems_erasmus_group_enrol_form')]//input[@name='fewer_opportunities']")
+        self.assertEqual([radio.get('value') for radio in radios], ['1', ''])
+        self.assertTrue(all(radio.get('required') and not radio.get('checked') for radio in radios))
+        self._post(f'/my/erasmus/group/{self.mobility.id}/enrol', fewer_opportunities='1')
+        registration = self.mobility.registration_ids
+        self.assertTrue(registration.fewer_opportunities)
+        self.assertIn('will contact you to accredit it', self.url_open('/my/erasmus').text)
+        registration.sudo().fewer_opportunities_check = 'yes'
+        self.assertIn('accredited by the Erasmus team', self.url_open('/my/erasmus').text)
+
+    def test_what_asks_something_goes_first_and_alone_is_large(self):
+        """Issue #1066: a selected student with documents to hand in, and another mobility open."""
+        self._approved()
+        other = self.mobility.copy({'name': 'Test other group', 'city': 'Zagreb', 'group_ids': [(6, 0, self.group_b.ids)],
+                                    'enrolment_open': fields.Datetime.now() - timedelta(days=1),
+                                    'enrolment_close': fields.Datetime.now() + timedelta(days=5)})
+        other.with_user(self.coordinator_user).action_open_enrolment()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open('/my/erasmus').content)
+        cards = page.xpath("//div[contains(@class, 'o_ems_erasmus_group_card')]")
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(len(page.xpath("//div[contains(concat(' ', normalize-space(@class), ' '), ' o_ems_ep_hero ')]")), 1, "One large drawing only.")
+        self.assertIn(self.mobility.name, cards[0].text_content())
+        self.assertIn('Zagreb', cards[1].text_content())
+        self.assertTrue(cards[1].xpath(".//form[contains(@class, 'o_ems_erasmus_group_enrol_form')]"))
+
+    def test_the_selected_student_reads_what_is_asked_first(self):
+        self._approved()
+        self.authenticate(self.student_user.login, self.student_user.login)
+        page = html.fromstring(self.url_open(f'/my/erasmus/group/{self.mobility.id}').content)
+        cards = page.xpath("//li[contains(@class, 'o_ems_ep_task')]")
+        self.assertEqual(cards[0].get('data-ems-task'), 'commitment')
+        self.assertIn('document', [card.get('data-ems-task') for card in cards])
 
     def test_enrol_and_withdraw_with_one_click(self):
         self.authenticate(self.student_user.login, self.student_user.login)

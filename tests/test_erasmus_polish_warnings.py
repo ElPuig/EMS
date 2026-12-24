@@ -128,7 +128,6 @@ class TestErasmusStaffSteps(ErasmusStaffMobilityCase):
     def test_the_teacher_mobility_says_what_to_do(self):
         mobility = self._accepted_staff()
         own = self.env(user=self.staff_users[0])['ems.erasmus.mobility'].browse(mobility.id).with_context(lang='en_US')
-        self.assertEqual(own.staff_next_level, 'warning')
         self.assertIn("proposal", own.staff_next_step)
         self.assertIn("proposes the activity", mobility.with_context(lang='en_US').step_text)
         self._send_proposal(mobility)

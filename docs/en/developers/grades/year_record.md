@@ -273,7 +273,7 @@ flowchart TD
     D -- "'title': still in a group, alumni, expelled" --> H["only the mark"]
 ```
 
-- **The generator never triggers it:** `_generate_one()` writes through `with_context(ems_skip_title_effects=True)`. The title it writes belongs to a graduation the transition or the withdrawal is already processing, and the student still has its group at that point.
+- **Only server code can skip it** (`server_flag()`). **The generator never triggers it:** `_generate_one()` writes through `with_context(ems_skip_title_effects=True)`. The title it writes belongs to a graduation the transition or the withdrawal is already processing, and the student still has its group at that point.
 - **A record without modules never triggers it** (issue #983): `_ems_register_title()` filters `is_document_only` out, since such a record is kept for consultation only.
 - **Unticking undoes nothing:** `has_graduated` is permanent (see [exit_wizards.md](../contacts/exit_wizards.md)).
 - **No history regeneration on the way out:** a student with no group has nothing to regenerate from (`_generate_one()` would return the existing record untouched anyway), so the graduate exit calls `res.partner._ems_leave_centre()` directly, the part of the withdrawal cascade that follows the history freeze.

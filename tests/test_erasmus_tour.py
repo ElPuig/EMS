@@ -24,6 +24,11 @@ class TestErasmusTour(HttpCase):
         application.action_submit()
         return application
 
+    def test_portal_apply_on_a_phone_tour(self):
+        """Issue #1066: many students apply with their phone."""
+        self.browser_size = '390x844'
+        self.test_portal_apply_tour()
+
     def test_portal_apply_tour(self):
         self.certificate.requirement = 'language_declared'
         self.start_tour('/my/erasmus', 'ems_portal_erasmus_apply', login='test_portal_erasmus_student')

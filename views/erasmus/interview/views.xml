@@ -26,7 +26,7 @@
             <field name="name">ems.erasmus.interview.kanban</field>
             <field name="model">ems.erasmus.interview</field>
             <field name="arch" type="xml">
-                <kanban string="Interviews to score" class="o_ems_erasmus_cards" create="false" records_draggable="false" quick_create="false">
+                <kanban string="Interviews to score" class="o_ems_erasmus_cards o_ems_erasmus_scores" js_class="ems_erasmus_scores" create="false" records_draggable="false" quick_create="false">
                     <field name="state"/>
                     <templates>
                         <t t-name="card">
@@ -69,76 +69,62 @@
             <field name="name">ems.erasmus.interview.form</field>
             <field name="model">ems.erasmus.interview</field>
             <field name="arch" type="xml">
-                <form string="Interview" create="false">
+                <!-- Issue #1065: one screen for a computer and a tablet. The widget scores and submits; what else
+                     there is stays below, folded. -->
+                <form string="Interview" create="false" class="o_ems_erasmus_path o_ems_interview">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_submit" type="object" string="Submit" class="btn-primary"
-                                    invisible="state != 'draft'"/>
-                            <button name="action_submit_next" type="object" string="Submit and next"
-                                    invisible="state != 'draft'"
-                                    help="Submits this interview and opens the next one you still have to score."/>
                             <button name="action_reopen" type="object" string="Reopen"
                                     invisible="state != 'submitted'"/>
                         </div>
-                        <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>
-                        <div class="oe_title">
-                            <h1><field name="partner_id" readonly="1"/></h1>
-                        </div>
+                        <!-- The state is a text badge in the widget's head, no status bar. -->
+                        <field name="state" invisible="1"/>
                         <field name="is_locked" invisible="1"/>
+                        <!-- Not invisible="1": the widget needs the name, which a hidden many2one does not load. -->
+                        <field name="partner_id" class="d-none" readonly="1"/>
+                        <field name="modality_name" invisible="1"/>
+                        <field name="motivation" invisible="1"/>
+                        <field name="maturity" invisible="1"/>
+                        <field name="difficulties" invisible="1"/>
+                        <field name="money_management" invisible="1"/>
+                        <field name="comprehension" invisible="1"/>
+                        <field name="fluency" invisible="1"/>
+                        <field name="accuracy" invisible="1"/>
                         <div class="alert alert-warning" role="alert" invisible="not is_locked">
                             The review deadline has passed: only the Erasmus team can reopen this interview.
                         </div>
-                        <group>
-                            <group>
-                                <field name="call_name"/>
-                                <field name="modality_name"/>
-                                <field name="evaluator_id" readonly="1"/>
-                            </group>
-                            <group>
-                                <field name="interview_date" options="{'show_seconds': False}"/>
-                                <field name="interview_place"/>
-                                <field name="submit_date" options="{'show_time': False}"/>
-                            </group>
+                        <widget name="ems_erasmus_interview_scoring" class="o_ems_interview_widget"/>
+                        <group invisible="not is_locked" groups="ems.group_erasmus,ems.group_academic_admin">
+                            <field name="rectification_note"/>
                         </group>
-                        <group>
-                            <!-- Issue #970: every interview asks the same questions, read aloud as written,
-                                 so the scores can be compared; the level descriptors are each field's "?". -->
-                            <group string="General part (0-5 each)">
-                                <div colspan="2" name="motivation_question" class="mt-2"><strong>Why do you want to do your work placement abroad? What do you want to learn there that you would not learn here?</strong></div>
-                                <field name="motivation" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" name="maturity_question" class="mt-2"><strong>Imagine you share accommodation and there are problems living together: your flatmate is sloppy, does not help... How would you handle it?</strong></div>
-                                <field name="maturity" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" name="difficulties_question" class="mt-2"><strong>Imagine that at the company you do not do the tasks you had in mind, or you do repetitive ones and you do not feel comfortable. How would you handle it?</strong></div>
-                                <field name="difficulties" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <div colspan="2" name="money_management_question" class="mt-2"><strong>How will you organise the trip, the accommodation and the money for the month? What budget do you think you will need?</strong></div>
-                                <field name="money_management" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <field name="general_score"/>
-                            </group>
-                            <group string="English part (0-5 each)">
-                                <!-- One conversation; the three criteria are scored at the end, over all of it.
-                                     The questions are asked in English, so they are not translated. -->
-                                <div colspan="2" name="english_questions">
-                                    <ol class="fw-bold mb-2">
-                                        <li>Tell us about yourself and what you are studying.</li>
-                                        <li>What tasks would you like to do in a company in your field?</li>
-                                        <li>How would you tell your supervisor, in an appropriate way, about a problem or a situation that worries you?</li>
-                                    </ol>
-                                </div>
-                                <field name="comprehension" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <field name="fluency" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <field name="accuracy" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
-                                <field name="english_score"/>
-                            </group>
-                        </group>
-                        <group>
+                        <details class="o_ems_path_fold o_ems_fold_notes">
+                            <summary><div class="o_ems_fold_title">Notes</div>
+                                <div class="o_ems_fold_summary">Evaluator's notes</div></summary>
                             <field name="notes" readonly="state != 'draft'"/>
-                            <field name="rectification_note" invisible="not is_locked"
-                                   groups="ems.group_erasmus,ems.group_academic_admin"/>
-                        </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_fold_record">
+                            <summary><div class="o_ems_fold_title">Interview details</div>
+                                <div class="o_ems_fold_summary">Call, evaluator and date</div></summary>
+                            <group>
+                                <group>
+                                    <field name="call_name"/>
+                                    <field name="evaluator_id" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="interview_date" options="{'show_seconds': False}"/>
+                                    <field name="interview_place"/>
+                                    <field name="submit_date" options="{'show_time': False}"/>
+                                </group>
+                            </group>
+                        </details>
+                        <details class="o_ems_path_fold o_ems_call_history" invisible="not id">
+                            <summary><div class="o_ems_fold_title">Interview history</div>
+                                <div class="o_ems_fold_summary">Messages, notes and changes</div></summary>
+                        </details>
+                        <chatter/>
                     </sheet>
-                    <chatter/>
                 </form>
             </field>
         </record>
@@ -148,7 +134,7 @@
             <field name="res_model">ems.erasmus.interview</field>
             <field name="view_mode">kanban,list,form</field>
             <field name="domain">[('evaluator_id', '=', uid)]</field>
-            <field name="context">{'search_default_to_score': 1, 'ems_my_evaluations': 1}</field>
+            <field name="context">{'ems_my_evaluations': 1}</field>
             <field name="search_view_id" ref="view_erasmus_interview_search"/>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">No interview to score</p>

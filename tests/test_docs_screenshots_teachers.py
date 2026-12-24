@@ -1844,8 +1844,6 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with
         # Employee Attendances - where absences live - marked and under the pointer.
         item = ".o-dropdown--menu [data-menu-xmlid='hr_attendance.menu_hr_attendance_root']"
-        # The other manual screenshots show Odoo's own look, whatever this database has set.
-        self.env.company.ems_custom_style_enabled = False
         self._capture(
             '/odoo', '.o_web_client', 'teachers-06-menu-absencies.png', login='doc_shot_teacher',
             wait_for='.o_action_manager .o_list_renderer .o_data_row, .o_action_manager .o_view_nocontent', max_height=220, beyond_viewport=False,

@@ -681,11 +681,7 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             wait_after=['#backup_mode', '#backup_rotation'], beyond_viewport=False)
 
     def test_capture_custom_style(self):
-        self.env.company.write({
-            'ems_custom_style_enabled': True,
-            'ems_custom_style_css': "/* Colors del centre */\n"
-                                    "body.o_web_client { --ems-chart-color-1: #970a2c; --ems-chart-color-2: #e58a12; }\n",
-        })
+        self.env.company.write({'ems_custom_style_enabled': True, 'ems_custom_style_css': False})
         self._capture(
             '/odoo/action-base_setup.action_general_configuration',
             '.o_settings_container:has([name="ems_custom_style_css"])', 'admin-custom-style.png',

@@ -8,16 +8,21 @@ EMS puede mostrarse con los colores y el aspecto del centro mediante una hoja de
 
 Solo puede configurarlo el administrador.
 
-## Activar el estilo
+## Activar, cambiar o desactivar el estilo
+
+El estilo viene activado: no hay que hacer nada para verlo.
 
 1. Vaya a **Ajustes** y abra el apartado de EMS.
-2. En **Apariencia**, marque **Estilo personalizado**.
-3. Despliegue **Hoja de estilo (CSS)** y pegue la hoja. La del Institut Puig Castellar está en el archivo [institute.css](https://github.com/ElPuig/EMS/blob/main/static/src/custom_style/institute.css).
+2. En **Apariencia**, la opción **Estilo personalizado** lo activa o lo desactiva.
+3. Despliegue **Hoja de estilo (CSS)** para ver la hoja en uso. Puede editarla allí mismo.
 4. Guarde y recargue la página.
+5. Para volver a la que trae EMS, pulse **Restaurar predeterminado**.
+
+Mientras no cambie la hoja, las mejoras llegan solas con cada nueva versión. Si la cambia, se usa la suya y las mejoras no llegan hasta que restaure la predeterminada.
 
 ![La opción Estilo personalizado en los ajustes, con la hoja de estilo desplegada](../../assets/admin/admin-custom-style.png)
 
-Para volver al aspecto de Odoo, desmarque la opción y guarde. La hoja se conserva.
+Si desmarca la opción y guarda, vuelve el aspecto de Odoo. Su hoja se conserva.
 
 ## Si una pantalla deja de funcionar
 

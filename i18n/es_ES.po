@@ -69260,5 +69260,15 @@ msgstr "Apariencia"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
-msgid "Changes how EMS looks with your own style sheet, without updating the module. If it leaves a screen unusable, add ?ems_nocss=1 to the address to load it without the style."
-msgstr "Cambia el aspecto de EMS con una hoja de estilo propia, sin actualizar el módulo. Si deja alguna pantalla inservible, añada ?ems_nocss=1 a la dirección para cargarla sin el estilo."
+msgid "Gives EMS its own look. You can edit the style sheet, and restore the one that comes with EMS. If a screen is left unusable, add ?ems_nocss=1 to the address to load it without the style."
+msgstr "Da a EMS un aspecto propio. Puede editar la hoja de estilo y restaurar la que trae EMS. Si alguna pantalla queda inservible, añada ?ems_nocss=1 a la dirección para cargarla sin el estilo."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Restore default"
+msgstr "Restaurar predeterminado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Your changes to the style sheet will be lost. Restore the one that comes with EMS?"
+msgstr "Se perderán sus cambios en la hoja de estilo. ¿Restaurar la que trae EMS?"

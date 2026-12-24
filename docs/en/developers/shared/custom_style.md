@@ -13,6 +13,13 @@ flowchart LR
 ```
 
 - The sheet goes after every asset bundle, so it wins over them.
+- It is on by default, on new and existing installations (the column is filled with the default when
+  it is created). Settings shows the sheet in use, but
+  `static/src/custom_style/institute.css` is never copied to the company: only a sheet that differs
+  from it is stored (`res.company._ems_set_custom_style_sheet`), so its improvements keep arriving
+  with each deploy. A centre with its own sheet gets no more of them until it restores the default.
+- The settings field uses `ems_css_code` (`static/src/js/backend/css_code_field.js`), Odoo's code
+  field with a 25-line editor: the native one grows to 200 lines and has no option to change it.
 - The browser asks for it on every page and gets a 304 while it has not changed (`ETag`).
 - Changing it means writing `res.company`: the administrator from Settings, and by RPC also
   Odoo's "Access Rights" level (`ems.group_settings`), which can give itself any right anyway. The
@@ -20,8 +27,7 @@ flowchart LR
 - Why not `ir.asset` or SCSS variables: both need a change in the module or a bundle rebuild, and
   Community has no theme setting. A centre has to be able to change its look on its own.
 - `?ems_nocss=1` in the address skips it, to recover from a sheet that leaves the settings unusable.
-- `static/src/custom_style/institute.css` holds Institut Puig Castellar's sheet. It is not loaded by
-  itself: it is pasted into the setting.
+- `static/src/custom_style/institute.css` holds Institut Puig Castellar's sheet, the default one.
 
 ## Chart colours
 

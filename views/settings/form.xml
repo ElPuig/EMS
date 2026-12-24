@@ -355,11 +355,13 @@
                             </setting>
                         </block>
                         <block title="Appearance Settings" name="ems_appearance_settings">
-                            <setting string="Custom style" help="Changes how EMS looks with your own style sheet, without updating the module. If it leaves a screen unusable, add ?ems_nocss=1 to the address to load it without the style." id="ems_custom_style">
+                            <setting string="Custom style" help="Gives EMS its own look. You can edit the style sheet, and restore the one that comes with EMS. If a screen is left unusable, add ?ems_nocss=1 to the address to load it without the style." id="ems_custom_style">
                                 <field name="ems_custom_style_enabled"/>
                                 <details invisible="not ems_custom_style_enabled" class="mt8">
                                     <summary class="text-primary">Style sheet (CSS)</summary>
-                                    <field name="ems_custom_style_css" widget="code" options="{'mode': 'scss'}" class="w-100"/>
+                                    <button name="action_ems_reset_custom_style" type="object" string="Restore default"
+                                            class="btn-link d-block px-0" icon="fa-undo" confirm="Your changes to the style sheet will be lost. Restore the one that comes with EMS?"/>
+                                    <field name="ems_custom_style_css" widget="ems_css_code" options="{'mode': 'scss'}" class="w-100"/>
                                 </details>
                             </setting>
                         </block>

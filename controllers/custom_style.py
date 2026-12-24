@@ -12,7 +12,7 @@ class EmsCustomStyle(http.Controller):
     @http.route('/ems/custom_style.css', type='http', auth='public')
     def custom_style(self, **kwargs):
         company = request.env.company.sudo()
-        css = (company.ems_custom_style_css if company.ems_custom_style_enabled else '') or ''
+        css = company._ems_custom_style_sheet() if company.ems_custom_style_enabled else ''
         response = request.make_response(css, headers=[
             ('Content-Type', 'text/css; charset=utf-8'),
             ('Cache-Control', 'no-cache'),

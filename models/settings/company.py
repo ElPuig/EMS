@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from markupsafe import Markup
 from pytz import UTC
 
-from odoo.tools import config, email_normalize, format_datetime
+from odoo.tools import config, email_normalize, file_open, format_datetime
 from odoo import _, api, fields, models
 from odoo.addons.base.models.res_partner import _lang_get
 from odoo.exceptions import UserError, ValidationError
@@ -27,6 +27,10 @@ MONTHS = [
     ('7', 'July'), ('8', 'August'), ('9', 'September'), ('10', 'October'), ('11', 'November'),
     ('12', 'December'),
 ]
+
+# Issue #597: the style sheet that comes with EMS, used while a company has none of its own.
+CUSTOM_STYLE_SHEET = 'ems/static/src/custom_style/institute.css'
+
 
 class ems_company(models.Model):
     _inherit = 'res.company'
@@ -171,7 +175,7 @@ class ems_company(models.Model):
     # (_ems_convalidation_attendance_notice).
     convalidation_attendance_notice = fields.Html(translate=True, sanitize=True)
 
-    ems_custom_style_enabled = fields.Boolean(string="Custom style")
+    ems_custom_style_enabled = fields.Boolean(string="Custom style", default=True)
     ems_custom_style_css = fields.Text(string="Style sheet (CSS)")
     current_course_id = fields.Many2one(comodel_name="ems.course")
     # Issue #881: the share of a course's hours a student must pass for the second sitting's
@@ -508,6 +512,23 @@ class ems_company(models.Model):
                     [('calendar_id', '=', calendar.id)], limit=1):
             return
         calendar.sudo().active = False
+
+    def _ems_custom_style_sheet(self):
+        """The style sheet in use: the company's own or, without one, the one that comes with EMS."""
+        self.ensure_one()
+        if self.ems_custom_style_css:
+            return self.ems_custom_style_css
+        with file_open(CUSTOM_STYLE_SHEET) as sheet:
+            return sheet.read()
+
+    def _ems_set_custom_style_sheet(self, css):
+        """The sheet that comes with EMS is never copied to the company, so that its improvements keep
+        arriving with each deploy: only a sheet that differs from it is stored."""
+        self.ensure_one()
+        with file_open(CUSTOM_STYLE_SHEET) as sheet:
+            default = sheet.read()
+        normalized = (css or '').replace('\r\n', '\n').strip()
+        self.ems_custom_style_css = False if normalized in ('', default.strip()) else css
 
     def _register_hook(self):
         """Freezes the centre's own data and, outside automated test runs (a throwaway test

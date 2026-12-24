@@ -25,7 +25,9 @@ class ems_settings(models.TransientModel):
 
    # NOTE: check within company why this filed has been created as a related one, and also where is the string property defined.
    ems_custom_style_enabled = fields.Boolean(related="company_id.ems_custom_style_enabled", readonly=False)
-   ems_custom_style_css = fields.Text(related="company_id.ems_custom_style_css", readonly=False)
+   # Shows the sheet in use, the one that comes with EMS included, so it can be edited right there.
+   ems_custom_style_css = fields.Text(string="Style sheet (CSS)", compute="_compute_ems_custom_style_css",
+                                      inverse="_inverse_ems_custom_style_css", readonly=False)
    attendance_issue_status_delay = fields.Integer(related="company_id.attendance_issue_status_delay", readonly=False)
    attendance_issue_tutor_default = fields.Float(related="company_id.attendance_issue_tutor_default", readonly=False)
    attendance_manual_justified = fields.Boolean(related="company_id.attendance_manual_justified", readonly=False)
@@ -173,6 +175,19 @@ class ems_settings(models.TransientModel):
 
    # Like base_setup's language_count: a compute with no dependency is never computed for the new
    # record the settings form opens (onchange), so the count showed 0 whatever the levels said.
+   @api.depends('company_id')
+   def _compute_ems_custom_style_css(self):
+      for settings in self:
+         settings.ems_custom_style_css = settings.company_id._ems_custom_style_sheet()
+
+   def _inverse_ems_custom_style_css(self):
+      for settings in self:
+         settings.company_id._ems_set_custom_style_sheet(settings.ems_custom_style_css)
+
+   def action_ems_reset_custom_style(self):
+      self.company_id.ems_custom_style_css = False
+      return {'type': 'ir.actions.client', 'tag': 'reload'}
+
    @api.depends('company_id')
    def _compute_walkout_level_count(self):
       count = self.env['ems.level'].search_count([('walkout_allowed', '=', True)])

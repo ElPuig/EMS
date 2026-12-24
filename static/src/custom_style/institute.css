@@ -742,26 +742,26 @@ body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav
 
 /* ===== EMS · ERASMUS+ · NAVEGACIÓ INSTITUCIONAL ===== */
 /* Blau Erasmus només quan el menú actiu és Erasmus+ */
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar { --Navbar-entry-backgroundColor:#003399; background-color:#003399 !important; border-bottom-color:#FFCC00 !important; }
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections .o_nav_entry,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections .dropdown-toggle,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_brand { background-color:#003399 !important; }
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections .o_nav_entry:hover,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections .dropdown-toggle:hover,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections .dropdown-toggle[aria-expanded="true"],
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_brand:hover { background-color:#002677 !important; }
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_brand,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections > a,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections > button,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_navbar_apps_menu > button,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_systray > button,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_systray > .o-dropdown > button,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_systray .oe_topbar_name { color:#ffffff !important; }
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections > a:hover,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections > button:hover,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_menu_sections > button[aria-expanded="true"],
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_navbar_apps_menu > button:hover,
-body.o_web_client:has(header.o_navbar .o_menu_brand[data-menu-xmlid="ems.menu_erasmus"]) header.o_navbar .o_main_navbar .o_navbar_apps_menu > button[aria-expanded="true"] { background-color:#002677 !important; }
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar { --Navbar-entry-backgroundColor:#003399; background-color:#003399 !important; border-bottom-color:#FFCC00 !important; }
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections .o_nav_entry,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections .dropdown-toggle,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_brand { background-color:#003399 !important; }
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections .o_nav_entry:hover,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections .dropdown-toggle:hover,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections .dropdown-toggle[aria-expanded="true"],
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_brand:hover { background-color:#002677 !important; }
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_brand,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections > a,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections > button,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_navbar_apps_menu > button,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_systray > button,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_systray > .o-dropdown > button,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_systray .oe_topbar_name { color:#ffffff !important; }
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections > a:hover,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections > button:hover,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_menu_sections > button[aria-expanded="true"],
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_navbar_apps_menu > button:hover,
+body.o_web_client header.o_navbar.o_ems_erasmus_bar .o_main_navbar .o_navbar_apps_menu > button[aria-expanded="true"] { background-color:#002677 !important; }
 
 /* ===== EMS · ERASMUS+ · FORMULARI PREMIUM V4 ===== */
 /* Àmbit exclusiu del modal de sol·licitud Erasmus+ */
@@ -1024,8 +1024,8 @@ body.o_web_client .o_action_manager .o_form_view:has(.o_ems_erasmus_staff_next) 
 .o_field_widget[name="ems_custom_style_css"] { display: block; width: min(1100px, 100%); }
 .o_setting_box:has(.o_field_widget[name="ems_custom_style_css"]) { width: 100% !important; max-width: none !important; flex-basis: 100% !important; }
 /* ===== INSTITUT PUIG CASTELLAR · ORANGE ACCENT ===== */
-body.o_web_client header.o_navbar .o_main_navbar { position: relative; border-bottom: 0 !important; }
-body.o_web_client header.o_navbar .o_main_navbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #EF902A; pointer-events: none; }
+body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar { position: relative; border-bottom: 0 !important; }
+body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #EF902A; pointer-events: none; }
 .o_web_client .btn-outline-primary { color: #970A2C !important; border-color: #970A2C !important; }
 .o_web_client .btn-outline-primary:hover { color: #FFFFFF !important; background-color: #970A2C !important; }
 .o_database_list { border-top: 4px solid #EF902A !important; }

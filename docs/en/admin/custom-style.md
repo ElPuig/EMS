@@ -8,16 +8,21 @@ EMS can be shown with the centre's colours and look through a style sheet (CSS).
 
 Only the administrator can set it up.
 
-## Turn the style on
+## Turn the style on or off, or change it
+
+The style comes turned on: there is nothing to do to see it.
 
 1. Go to **Settings** and open the EMS section.
-2. Under **Appearance Settings**, tick **Custom style**.
-3. Unfold **Style sheet (CSS)** and paste the sheet. Institut Puig Castellar's is the file [institute.css](https://github.com/ElPuig/EMS/blob/main/static/src/custom_style/institute.css).
+2. Under **Appearance Settings**, the **Custom style** option turns it on or off.
+3. Unfold **Style sheet (CSS)** to see the sheet in use. You can edit it right there.
 4. Save and reload the page.
+5. To go back to the one that comes with EMS, press **Restore default**.
+
+While you do not change the sheet, its improvements arrive with every new version. If you change it, yours is used and they no longer arrive until you restore the default.
 
 ![The Custom style option in the settings, with the style sheet unfolded](../../assets/admin/admin-custom-style.png)
 
-To go back to Odoo's look, untick the option and save. The sheet is kept.
+If you untick the option and save, Odoo's look comes back. Your sheet is kept.
 
 ## If a screen stops working
 

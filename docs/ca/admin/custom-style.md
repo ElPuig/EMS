@@ -8,16 +8,21 @@ L'EMS es pot mostrar amb els colors i l'aspecte del centre mitjançant un full d
 
 Només ho pot configurar l'administrador.
 
-## Activar l'estil
+## Activar, canviar o desactivar l'estil
+
+L'estil ve activat: no cal fer res per veure'l.
 
 1. Aneu a **Configuració** i obriu l'apartat de l'EMS.
-2. A **Aparença**, marqueu **Estil personalitzat**.
-3. Desplegueu **Full d'estil (CSS)** i enganxeu-hi el full. El de l'Institut Puig Castellar és al fitxer [institute.css](https://github.com/ElPuig/EMS/blob/main/static/src/custom_style/institute.css).
+2. A **Aparença**, l'opció **Estil personalitzat** l'activa o el desactiva.
+3. Desplegueu **Full d'estil (CSS)** per veure el full en ús. Podeu editar-lo allà mateix.
 4. Deseu i recarregueu la pàgina.
+5. Per tornar al que porta l'EMS, premeu **Restaura el predeterminat**.
+
+Mentre no canvieu el full, les millores arriben soles amb cada nova versió. Si el canvieu, es fa servir el vostre i les millores no arriben fins que restaureu el predeterminat.
 
 ![L'opció Estil personalitzat a la configuració, amb el full d'estil desplegat](../../assets/admin/admin-custom-style.png)
 
-Per tornar a l'aspecte d'Odoo, desmarqueu l'opció i deseu. El full es conserva.
+Si desmarqueu l'opció i deseu, torna l'aspecte d'Odoo. El vostre full es conserva.
 
 ## Si una pantalla deixa de funcionar
 

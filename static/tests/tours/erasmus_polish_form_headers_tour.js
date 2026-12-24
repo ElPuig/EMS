@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, APPLICATIONS, ANSWERS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
-import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issues #783 and #784 - empty lists, help texts, form headers and smart buttons. Records seeded by
 // tests/test_erasmus_polish_form_headers_tour.py; structural selectors (field and button names).
@@ -21,43 +21,37 @@ function openTab(name) {
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_call", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_mobilities'] .o_stat_value:contains('2')",
             content: "The mobilities button counts them",
         },
         {
-            // Odoo puts the buttons that do not fit in its own "More" dropdown.
-            trigger: ".o-form-buttonbox .o_button_more",
-            content: "The rest of the buttons",
-            run: "click",
-        },
-        {
-            trigger: ".o-dropdown--menu button[name='action_view_ranking'] .o_stat_value",
+            trigger: ".o_form_view .o_ems_call_links button[name='action_view_ranking'] .o_stat_value",
             content: "The ranking, with its number, after the definitive resolution too",
         },
         {
-            trigger: ".o-dropdown--menu button[name='action_view_resolutions'] .o_stat_value",
+            trigger: ".o_form_view .o_ems_call_links button[name='action_view_resolutions'] .o_stat_value",
             content: "The resolutions, counted",
         },
     ],
 });
 
-// 3.4, issue #1003: what decides the application on top; the documents with the admission.
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_application", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .o_group .o_field_widget[name='rank']",
-            content: "The rank on top",
+            trigger: ".o_form_view details.o_ems_path_fold > summary .o_field_widget[name='rank']",
+            content: "The rank, on the scoring's line",
+        },
+        openFold(ANSWERS, "The application's details"),
+        {
+            trigger: ".o_form_view details.o_ems_fold_answers:has(.o_field_widget[name='image_consent']):has(.o_field_widget[name='exclusion_reason'])",
+            content: "What they declared and what else admits or excludes the application",
         },
         {
-            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='image_consent']):not(:has(.o_field_widget[name='document_ids']))",
-            content: "What they declared",
-        },
-        openTab("documents"),
-        {
-            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='document_ids']):has(.o_field_widget[name='exclusion_reason'])",
-            content: "The documents and what else admits or excludes the application",
+            trigger: ".o_form_view .o_ems_application_card .o_field_widget[name='document_ids']",
+            content: "The documents, first",
         },
     ],
 });
@@ -152,8 +146,7 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_host", {
 registry.category("web_tour.tours").add("ems_erasmus_form_headers_group", {
     test: true,
     steps: () => [
-        openRecord(),
-        openTab("expenses"),
+        openFold("o_ems_group_money"),
         {
             trigger: ".o_field_widget[name='travel_paid_by'] input[data-value='centre']:checked",
             content: "Who pays the travel and accommodation, asked in positive",
@@ -184,9 +177,10 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_horizontal_separator",
+            trigger: ".o_form_view .o_ems_fold_information > summary .o_ems_fold_title:not(:empty)",
             content: "The information for applicants has its title",
         },
+        openFold("o_ems_fold_information", "Read it"),
         {
             trigger: ".o_form_view .o_field_widget[name='description']:contains('Tour information for applicants')",
             content: "And the team's text",
@@ -195,8 +189,12 @@ registry.category("web_tour.tours").add("ems_erasmus_form_headers_teacher", {
             trigger: ".o_form_view:not(:has(.o_field_widget[name='is_accepting']:visible))",
             content: "No grey checkbox",
         },
-        ...clickAction("action_staff_apply", "Open my application"),
-        openTab("documents"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_staff_apply']",
+            content: "Open my application, from the blue block",
+            run: "click",
+        },
+        openFold("o_ems_fold_documents", "The documents"),
         {
             trigger: ".o_field_widget[name='document_ids'] .o_data_row:first button[name='action_staff_upload']",
             content: "Hand in a document",

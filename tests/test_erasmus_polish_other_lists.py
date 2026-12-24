@@ -78,7 +78,7 @@ class TestErasmusOtherLists(ErasmusMobilityCase):
     def test_group_participants_seven_columns_no_red_on_withdrawals(self):
         """9.10"""
         lst = self._arch('view_erasmus_group_mobility_form').xpath("//field[@name='participant_ids']/list")[0]
-        self.assertEqual(self._shown(lst), ['role', 'partner_id', 'group_id', 'is_minor', 'documents_missing',
+        self.assertEqual(self._shown(lst), ['role', 'partner_id', 'group_id', 'is_minor', 'documents_pending',
                                             'preparation_complete', 'state'])
-        missing = lst.xpath("field[@name='documents_missing']")[0]
+        missing = lst.xpath("field[@name='documents_pending']")[0]
         self.assertIn("state != 'withdrawn'", missing.get('decoration-danger'))

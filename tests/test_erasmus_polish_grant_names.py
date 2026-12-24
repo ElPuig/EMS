@@ -72,8 +72,7 @@ class TestErasmusGrantNamesGroup(ErasmusPocketMoneyCase):
         self.assertEqual((self.mobility.pocket_paid_total, self.mobility.pocket_pending_total),
                          (0, self.mobility.pocket_total))
         arch = form_arch(self.env, 'ems.erasmus.group.mobility', 'ems.view_erasmus_group_mobility_form')
-        page = arch.xpath("//page[@name='expenses']")[0]
-        self.assertEqual(page.get('string'), "Grant and expenses")
+        self.assertTrue(arch.xpath("//details[@name='expenses']"), "Folded, under \"Money\" (issue #1065).")
         self.assertEqual(block(arch, "//group[@name='grant_block']"), ['grant_amount', 'expense_amount', 'pocket_total'])
         self.assertFalse(arch.xpath("//field[@name='econ_committed']"))
 

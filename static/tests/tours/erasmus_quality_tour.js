@@ -21,20 +21,29 @@ registry.category("web_tour.tours").add("ems_erasmus_quality", {
             content: "The bar marks Quality, and only it",
         },
         {
-            trigger: ".o_ems_quality_cards .o_ems_money_tile:contains('Student interest'):contains('2 individual and 2 group (1 in both)')",
+            trigger: ".o_ems_quality_cards .o_ems_quality_card:contains('Student interest'):contains('2 individual and 2 group (1 in both)')",
             content: "The student interest, by person",
         },
         {
-            trigger: ".o_ems_quality_cards .o_ems_money_tile:contains('8,0') .o_ems_quality_not_met:contains('Not met')",
+            trigger: ".o_ems_quality_cards .o_ems_quality_card:contains('8,0') .o_ems_quality_not_met:contains('Not met')",
             content: "The satisfaction, below its target",
         },
         {
-            trigger: ".o_field_widget[name='interest_chart'] canvas[aria-label*='2092-2093: 5,4']",
-            content: "The evolution, drawn",
+            trigger: ".o_ems_quality_card:contains('Student interest') canvas[aria-label*='2092-2093: 5,4']",
+            content: "Its evolution, drawn in its card",
         },
         {
-            trigger: ".o_field_widget[name='criterion_note']:contains('Up to 2092-2093')",
+            trigger: ".o_ems_quality_card:contains('Satisfaction') canvas[aria-label*='2092-2093: 8,1']",
+            content: "And the satisfaction's in its own",
+        },
+        {
+            trigger: ".o_ems_quality_card:contains('Student interest') .o_field_widget[name='criterion_note']:contains('Up to 2092-2093')",
             content: "Why the line is cut",
+        },
+        unfold("table"),
+        {
+            trigger: ".o_ems_quality_table[open] td:contains('2092-2093 (manual load)')",
+            content: "Every course's figures, in a table",
         },
         unfold("surveys"),
         {
@@ -52,7 +61,7 @@ registry.category("web_tour.tours").add("ems_erasmus_quality", {
             content: "Only the breakdown changes",
         },
         {
-            trigger: ".o_ems_quality_cards .o_ems_money_tile:contains('8,0')",
+            trigger: ".o_ems_quality_cards .o_ems_quality_card:contains('8,0')",
             content: "The course's figures do not",
         },
         unfold("diffusion"),
@@ -99,7 +108,7 @@ registry.category("web_tour.tours").add("ems_erasmus_quality", {
             run: "selectByLabel 2094-2095",
         },
         {
-            trigger: ".o_ems_quality_cards .o_ems_money_tile:contains('No data yet'):not(:has(.o_ems_quality_badge))",
+            trigger: ".o_ems_quality_cards .o_ems_quality_card:contains('No data yet'):not(:has(.o_ems_quality_badge))",
             content: "It says so, with no badge",
         },
         {

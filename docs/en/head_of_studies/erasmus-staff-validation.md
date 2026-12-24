@@ -10,16 +10,19 @@ The staff call says that the Direction validates the activity, the host entity o
 
 ---
 
-1. When a staff member sends their proposal with the exact dates, you get a to-do. Open it from **Erasmus+ > Home**, or go to **Erasmus+ > Mobilities > Individual mobilities** with the **Proposal to validate** filter: it lists the proposals waiting for a decision, with what each one proposes: the participant, the entity or course, the country, the dates and when it was sent.
-2. Open the mobility and check the **Proposal** tab: activity, host entity or course, contact, country, city, dates and notes.
-3. To validate it, you can write a **Comment on the decision** (optional: the staff member reads it) and click **Actions > Validate the proposal**. The mobility moves to *Preparation* with those dates, the Erasmus team prepares it with the staff member, and EMS requests their absence for training for those days, with the responsible declaration they gave with the proposal.
-4. If you don't validate it, write the **Comment on the decision** first and click **Actions > Reject the proposal**. The staff member receives the reason by email and proposes another activity from their mobility in EMS; you get a new to-do.
+1. When a staff member sends the proposal with the exact dates, you receive a pending task. Open it from **Erasmus+ > Home**, or go to **Erasmus+ > Mobilities**: the staff are in the **Staff** line, which says how many are waiting for you. The search filter **Proposal to validate** keeps only those waiting for a decision.
+2. Open the mobility. You only see what is proposed: the **Activity**, **Where**, **When** (with the number of days) and, if there are any, the **Contact**, the **Notes** and the **Files**. The rest is folded below: **Record**, **Summary of the mobility** and **Mobility history**.
 
-**A change after validating it:** until the mobility starts, the staff member can propose another course, host entity or dates from their mobility in EMS (or the Erasmus team changes them and clicks **Actions > Ask the Direction to validate it again**). You get a new to-do and validate or reject it as above. Until you decide, the mobility stays as it was validated; if you validate it, the dates and the absence for training follow the new proposal.
+![The Direction's block: what is proposed, the comment and the two buttons](../../assets/erasmus/validacio-direccio.png)
+
+3. To validate it, you can write a **Comment** (optional: the person reads it) and click **Validate it**. EMS asks **Do you want to validate this activity?** before doing anything: confirm with **Yes, validate it**, or go back with **Not yet**. The mobility moves to *Preparation* with these dates, the Erasmus team prepares it with the person concerned and EMS requests their absence for training for those days, with the responsible declaration they gave with the proposal, and sends them an email.
+4. If you do not validate it, first write the **Comment** (it is the reason, and it is required) and click **Send it back**. The person receives the reason by email and proposes another activity from their mobility in EMS; you receive a new pending task.
+
+**A change after validating it:** until the mobility starts, the person can propose from their mobility in EMS another course, another host or other dates (or the Erasmus team changes them and clicks **Actions > Ask the Direction to validate it again**). You receive a new pending task and validate it or send it back as before. The blue block says what stays until you decide: the mobility stays as it was validated. If you validate it, the change replaces what was validated, the person receives an email and the absence takes the new dates only if it is not decided yet; if it is, EMS says in the mobility that it has to be corrected.
 
 EMS records who decided and when. You can read the rest of the mobility, but the Erasmus team manages it.
 
-While the panel is still rating the plans, a staff application's **Scoring** tab says the points are hidden until the panel has rated every plan of the call: no member sees the others' marks before giving theirs. The place offers and the claims are not in your menu: if you need them, open them from the call.
+While the panel is still rating the plans, the **Scoring** line of a staff application says the points are hidden until the panel has rated every plan of the call: no member sees the others' marks before giving theirs. The place offers and the claims are not in your menu: if you need them, open them from the call.
 
 ---
 

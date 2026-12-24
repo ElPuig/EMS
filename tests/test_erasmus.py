@@ -386,9 +386,11 @@ class TestErasmusApplication(TransactionCase):
 
     def test_the_calls_applications_open_on_the_submitted_ones(self):
         """Issue #978: the call's list mixed the drafts and the ones never submitted with the rest;
-        it opens filtered on the submitted ones, and removing the filter shows them all."""
+        the calm view opens on a tab, where they only show under "All" (issue #1065), and the full list
+        keeps the filter on the submitted ones."""
         action = self.call.with_user(self.erasmus_user).action_view_applications()
-        self.assertEqual(action['context'].get('search_default_submitted_only'), 1)
+        self.assertNotIn('search_default_submitted_only', action['context'])
+        self.assertEqual([mode for _view, mode in action['views']], ['kanban', 'list', 'form'])
         search = self.env['ems.erasmus.application'].get_views([(False, 'search')])['views']['search']['arch']
         self.assertIn('name="submitted_only"', search)
         self.assertIn("('state', 'not in', ('draft', 'not_submitted'))", search)

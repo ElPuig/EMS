@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #774 - the Erasmus team pastes a prepared information card (Bootstrap classes) into the
@@ -61,6 +62,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_info_codeview", {
             content: "Open the call from its card",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook a.nav-link[name='description']",
             content: "Open the Information for applicants tab",

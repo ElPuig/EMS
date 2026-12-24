@@ -236,8 +236,7 @@ class TestErasmusCommittee(TransactionCase):
             return [row for row in pending.get_pending()[section] if row.get('step_key') == 'committee'
                     and row['res_id'] == self.call.id]
 
-        first = pending.get_pending()['now']
-        self.assertEqual(len(rows('todo')) + (first.get('step_key') == 'committee'), 1, "On Inici, once.")
+        self.assertEqual(len(rows('todo')), 1, "On Inici, once.")
         self.assertFalse(rows('waiting'))
         # With its thread open it waits, and its task is closed at once.
         minute = self._prepare()

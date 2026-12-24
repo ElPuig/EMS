@@ -207,7 +207,7 @@ class EmsErasmusCall(models.Model):
             count_text = _("minute to prepare")
             text = _("Prepare the minute that names the committee: EMS fills it in and sends nothing until you open its "
                      "thread.") if self.panel_ids else \
-                _("Add its members in the Evaluation committee tab, then prepare the minute that names them.")
+                _("Add its members in Configuration, Evaluation committee, then prepare the minute that names them.")
             action = self.panel_ids and 'action_prepare_committee_minute'
             if action and not self.can_write_minutes:
                 text, action = self._ems_cannot_write_minutes(), False

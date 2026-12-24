@@ -43,7 +43,7 @@ HEADERS = [
     ('view_erasmus_staff_ranking_list', 'state', "Situació actual"),
     ('view_erasmus_group_mobility_list', 'group_ids', "Grups"),
     ('view_erasmus_group_mobility_list', 'selected_count', "Seleccionats"),
-    ('view_erasmus_group_mobility_list', 'documents_missing', "Docs. pendents"),
+    ('view_erasmus_group_mobility_list', 'documents_pending', "Docs. pendents"),
     ('view_erasmus_group_mobility_list', 'documents_to_review', "Per revisar"),
     ('view_erasmus_economy_panel_list', 'call_year', "Any"),
     ('view_erasmus_economy_panel_list', 'grant_current', "Subvenció"),

@@ -2,7 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
-import { openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
+import { openMobility, openRecord } from "@ems/../tests/tours/erasmus_path_helpers";
 
 // Issue #697 - Erasmus+ grants. Records are seeded by tests/test_erasmus_grant_tour.py; the
 // selectors are structural (field names, classes) or fixture names, so the language doesn't matter.
@@ -67,11 +67,7 @@ registry.category("web_tour.tours").add("ems_erasmus_grant_team", {
                 window.location.href = "/odoo/action-ems.action_erasmus_mobility";
             },
         },
-        {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Test Student')",
-            content: "Open the first student's mobility",
-            run: "click",
-        },
+        ...openMobility("Erasmus Test Student"),
         openRecord(),
         {
             trigger: ".o_form_view .o_notebook a[name='grant']",

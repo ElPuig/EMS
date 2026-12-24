@@ -58,15 +58,6 @@ class TestErasmusMobilityActions(ErasmusMobilityCase):
             first.action_renounce()
         self.assertEqual(first.state, 'preparing')
 
-    def test_status_bar_follows_the_application(self):
-        """Issue #786: the bar shows the way the application really went, not a fixed list."""
-        application = self._accepted()[0].application_id
-        self.assertEqual(application.status_path, 'draft,submitted,admitted,selected,accepted')
-        application.sudo().state = 'excluded'
-        self.assertEqual(application.status_path, 'draft,submitted,excluded')
-        application.sudo().state = 'reserve'
-        self.assertEqual(application.status_path, 'draft,submitted,admitted,reserve,accepted')
-
     def test_setting_the_agreed_destination_asks_for_it(self):
         """5.16: the country, city, host entity and dates in the dialog."""
         first, _second = self._accepted()

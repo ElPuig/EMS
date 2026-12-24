@@ -19,7 +19,7 @@ Quan s'acaba el termini de sol·licitud, l'EMS tanca sol les sol·licituds (dins
 
 Els avisos posteriors no modifiquen la F. La mitjana, en canvi, la pots tornar a calcular quan vulguis (per exemple, després de la 1a avaluació): fes clic a **Accions > Recalcula la mitjana de l'expedient** a la convocatòria. L'EMS la torna a calcular per a totes les sol·licituds presentades amb les notes que té en aquell moment, i a l'historial de la convocatòria apunta quines mitjanes han canviat, de quant a quant. Ho pots fer tantes vegades com calgui, fins que es publica la resolució provisional.
 
-Aquests valors els veuràs a la pestanya **Baremació** de cada sol·licitud, amb la llista de mòduls utilitzats.
+Aquests valors els veuràs a la línia plegada **Baremació** de cada sol·licitud, amb la llista de mòduls utilitzats.
 
 Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Mitjana i amonestacions agafades el**.
 
@@ -27,11 +27,11 @@ Cada criteri mostra els punts sobre el màxim (*36 / 40*), i la data és a **Mit
 
 > **Consell:** tanca la convocatòria just després de la data de tancament. Si vols que la mitjana compti notes posteriors, recalcula-la abans de la resolució provisional.
 
-Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa; mentre està pendent, **Mitjana de l'expedient** surt buida. Llavors escriu a **Mitjana del certificat** (pestanya **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
+Un alumne que s'ha incorporat al centre aquest curs només té els mòduls d'aquest curs: la seva mitjana és la nota provisional dels resultats d'aprenentatge que ja tenen nota. Si un alumne no té cap resultat d'aprenentatge amb nota, la mitjana queda *pendent* i la sol·licitud no té la puntuació completa; mentre està pendent, **Mitjana de l'expedient** surt buida. Llavors escriu a **Mitjana del certificat** (línia **Baremació**) la mitjana del certificat acadèmic dels estudis anteriors que aporti (article 12 de la convocatòria): compta com a criteri A, i l'EMS registra qui l'ha posada i quan. Si més endavant l'EMS troba una mitjana en recalcular-la, preval la de l'EMS.
 
 ## 2. Comprovar els criteris C, D i E
 
-L'EMS calcula els criteris C, D i E a partir del que declara l'alumne i dels documents que valideu. Només heu d'omplir **Corregeix** quan el que calcula l'EMS no és correcte. A la pestanya **Baremació** de cada sol·licitud admesa, el bloc **Comprovat per l'equip Erasmus** mostra el que té l'EMS i, a sota de cada criteri, la seva **Corregeix**:
+L'EMS calcula els criteris C, D i E a partir del que declara l'alumne i dels documents que valideu. Només heu d'omplir **Corregeix** quan el que calcula l'EMS no és correcte. A la línia **Baremació** de cada sol·licitud admesa, el bloc **Comprovat per l'equip Erasmus** mostra el que té l'EMS i, a sota de cada criteri, la seva **Corregeix**:
 
 | Criteri | Què fa servir l'EMS | Punts |
 |---|---|---|
@@ -65,34 +65,34 @@ Si alguna franja acaba després del **Termini d'entrevistes** de la convocatòri
 
 Una entrevista només es pot enviar a partir de la seva hora d'inici (ni les persones avaluadores ni l'equip Erasmus la poden enviar abans), i mai si no té data d'entrevista.
 
-**Una per una**, a la pestanya **Entrevista** de cada sol·licitud admesa (mentre no en té cap, la pestanya ho diu):
+**Una per una**, a la línia **Entrevista** de cada sol·licitud admesa (mentre no en té cap, la línia ho diu):
 
 1. Omple la **Data de l'entrevista** i el **Lloc de l'entrevista**.
 2. A la llista, afegeix les **dues persones avaluadores** (qualsevol membre del personal). Cadascuna rep una tasca a l'EMS i veu l'entrevista a **Erasmus+ > La meva participació > Entrevistes per puntuar**. Només veuen la seva entrevista: ni la puntuació de l'altra persona avaluadora ni la resta de la sol·licitud.
 3. Fes clic a **Accions > Envia la citació a l'entrevista**. L'alumne rep un correu amb la data i el lloc. S'ha d'enviar com a mínim 24 hores abans de l'entrevista. Si l'alumne no té adreça electrònica, l'EMS t'avisa i no anota la citació com a enviada: digues-l'hi tu, o afegeix l'adreça i torna-la a enviar.
 
-Cada persona avaluadora fa les preguntes fixes que mostra el formulari (una per criteri general, tres per a la conversa en anglès), puntua els 7 criteris de la rúbrica (annex 4) amb 0, 1, 3 o 5 (els descriptors surten a l'**?** de cada criteri) i l'envia. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
+Cada persona avaluadora puntua en una sola pantalla: els botons 0, 1, 3 i 5 de cada un dels 7 criteris de la rúbrica (annex 4) i, al costat, la pregunta fixa i els descriptors del criteri que puntua (una pregunta per criteri general, tres per a la conversa en anglès). Cada puntuació es desa al moment, i **Envia la puntuació** obre una revisió abans d'enviar-la. La puntuació de l'entrevista és la mitjana de les dues. Si per una causa justificada només l'ha pogut valorar una persona, escriu-ho a **Motiu d'una sola valoració**.
 
-A la llista de la pestanya **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
+A la llista de la línia **Entrevista**, les parts general i d'anglès d'una persona avaluadora surten buides mentre no n'ha enviat la puntuació, i no compten per a la mitjana.
 
-A la convocatòria, el **Termini d'entrevistes** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** de la convocatòria, escrivint una **Nota de rectificació**.
+A la convocatòria, el **Termini d'entrevistes** fixa fins quan les persones avaluadores poden reobrir i canviar la seva valoració. Després, només l'equip Erasmus pot reobrir una entrevista, des del botó **Entrevistes** (línia **Sol·licituds** de la convocatòria), escrivint una **Nota de rectificació**.
 
 Si un alumne no es presenta a l'entrevista, escriu-ne el motiu i fes clic a **Accions > Exclou**.
 
 ## 4. La classificació
 
-Fes clic a **Classificació** a la convocatòria: les sol·licituds admeses, agrupades per modalitat i per ordre, amb la puntuació de cada criteri.
+Fes clic a **Classificació** a la línia **Sol·licituds** de la convocatòria. S'obre en una pantalla pròpia, amb una pestanya per modalitat, i mostra per ordre la posició, el nom, el grup, la puntuació i el resultat: *Dins de les places*, *Reserva* o per què encara no es pot dir (per exemple, *Puntuació incompleta* o *Empat*). La línia *Fins aquí, les N places* marca el tall. Quan toca, a dalt hi ha el botó **Prepara la resolució provisional**.
 
-![La classificació d'una convocatòria, agrupada per modalitat](../../assets/erasmus/classificacio-convocatoria.png)
+![La classificació d'una convocatòria, amb una pestanya per modalitat](../../assets/erasmus/classificacio-convocatoria.png)
 
-**Una puntuació incompleta es veu en gris**, amb el que encara falta a la columna **Falta** (per exemple *Expedient, entrevista*; només la veu l'equip Erasmus). La seva posició encara no és la definitiva. La llista de sol·licituds fa el mateix, i al formulari el total diu, per exemple, *15 / 100 (incompleta)*.
+La **llista completa** (icona de llista, a dalt a la dreta) mostra la puntuació de cada criteri, agrupada per modalitat. Allà, **una puntuació incompleta es veu en gris**, amb el que encara falta a la columna **Falta** (per exemple *Expedient, entrevista*; només la veu l'equip Erasmus). La seva posició encara no és la definitiva. La llista de sol·licituds fa el mateix, i al formulari el total diu, per exemple, *15 / 100 (incompleta)*.
 
- **Resultat** marca el tall: en verd les sol·licituds que entren a les places de la modalitat (*Seleccionada*) i, després, les de *Reserva*.
+En aquesta llista, la columna **Resultat** diu qui entra a les places de la modalitat (*Seleccionada*) i qui queda de *Reserva*.
 
 - Una modalitat només es classifica quan **totes** les seves sol·licituds admeses tenen la puntuació completa. Fins llavors la posició és 0.
 - Els empats es desfan, per aquest ordre, amb menys oportunitats, primera mobilitat, la part en anglès de l'entrevista i la mitjana de l'expedient.
 - Si dues sol·licituds continuen empatades, queden marcades amb **Cal un sorteig**. La coordinació Erasmus fa clic a **Accions > Sorteja els empats** a la convocatòria (pestanya Resolucions): l'EMS ordena a l'atzar cada grup empatat i en guarda el sorteig (qui, quan, les sol·licituds empatades i l'ordre sortit), que ningú no pot canviar. L'ordre queda a **Sorteig** (el número més baix va primer). Si una correcció (per exemple, una reclamació acceptada) fa que algú empati amb sol·licituds ja sortejades, tornen a quedar marcades amb **Cal un sorteig** i es torna a sortejar tot l'empat; es conserven tots dos sortejos.
-- Les sol·licituds per sota de la **Puntuació mínima** de la convocatòria (50 per defecte) surten en vermell: no són elegibles.
+- Les sol·licituds per sota de la **Puntuació mínima** de la convocatòria (50 per defecte) diuen *Per sota de la puntuació mínima* a la classificació: no són elegibles.
 
 ---
 

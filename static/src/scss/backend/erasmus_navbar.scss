@@ -1,22 +1,20 @@
-// Issue #1002: the top bar inside Erasmus+, as the V13 prototype's: the programme's blue, a yellow
-// line under it and the current section marked. The classes come from erasmus_navbar.js; the colours,
+// Issue #1002: the top bar inside Erasmus+, as the V13 prototype's: the programme's blue, with the
+// current section underlined in white. The classes come from navbar_current.js; the colours,
 // from erasmus_colors.scss.
 .o_ems_erasmus_bar .o_main_navbar {
-    $-line: 3px;
-
     --o-navbar-height: 51px;
     --NavBar-entry-backgroundColor: transparent;
     --NavBar-entry-backgroundColor--hover: #{$ems-ep-blue-dark};
     --NavBar-entry-backgroundColor--focus: #{$ems-ep-blue-dark};
     --NavBar-entry-backgroundColor--active: #{$ems-ep-blue-dark};
 
-    height: calc(var(--o-navbar-height) + #{$-line});
+    height: var(--o-navbar-height);
     background: $ems-ep-blue;
-    border-bottom: $-line solid $ems-ep-yellow;
+    border-bottom: 0;
 
     .o_menu_sections .o_ems_section_active {
         background: $ems-ep-blue-dark;
-        box-shadow: inset 0 -4px $ems-ep-yellow;
+        box-shadow: inset 0 -3px #fff;
         color: #fff;
     }
 
@@ -30,7 +28,49 @@
         margin-right: 9px;
         border-radius: 9px;
         background: rgba(#fff, 0.15);
-        color: $ems-ep-yellow;
+        color: #fff;
         font: 16px FontAwesome;
+    }
+}
+
+// Issue #1065: the main button of an Erasmus+ screen (and of its dialogs) in the programme's blue,
+// instead of Odoo's purple. Only while the top bar is Erasmus+'s.
+body:has(> .o_navbar.o_ems_erasmus_bar) .btn-primary {
+    background-color: $ems-ep-blue;
+    border-color: $ems-ep-blue;
+    color: #fff;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: $ems-ep-blue-dark;
+        border-color: $ems-ep-blue-dark;
+        color: #fff;
+    }
+}
+
+// And the rest of Odoo's purple on those screens: outlined buttons, links and tabs.
+body:has(> .o_navbar.o_ems_erasmus_bar) {
+    .btn-outline-primary {
+        border-color: $ems-ep-blue;
+        color: $ems-ep-blue;
+
+        &:hover,
+        &:focus,
+        &:active {
+            background-color: $ems-ep-surface;
+            border-color: $ems-ep-blue;
+            color: $ems-ep-blue;
+        }
+    }
+
+    .breadcrumb a,
+    .o_form_sheet summary.text-primary,
+    .o_notebook .nav-link:not(.active) {
+        color: $ems-ep-link !important;
+    }
+
+    .o_notebook .nav-link.active {
+        color: $ems-ep-blue;
     }
 }

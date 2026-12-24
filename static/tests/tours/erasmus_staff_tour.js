@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, APPLICATIONS, STAFF_SCORING } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { inputFiles } from "@web/../tests/utils";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
@@ -9,8 +10,8 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // classes), so the logged-in user's language does not matter.
 
 // The 2026-11-04 review: a teacher applies to the staff call in the backend (never the portal):
-// Staff calls, Apply (the form's dialog opens straight away, issue #802), the identity document,
-// Submit, and My applications.
+// Staff calls, Apply (the application opens where it is written, in three steps, issues #802 and
+// #1065), the identity document, Submit, and My applications.
 // The tour's user writes in English (tests/test_erasmus_staff_tour.py), for the date fields.
 const STAFF_CALL = "Test Erasmus Staff Call";
 
@@ -23,6 +24,23 @@ function listFits(field) {
             const renderer = document.querySelector(`.o_form_view .o_field_widget[name='${field}'] .o_list_renderer`);
             if (renderer.scrollWidth > renderer.clientWidth + 1) {
                 throw new Error(`The ${field} list is wider than the form: ${renderer.scrollWidth} > ${renderer.clientWidth}`);
+            }
+        },
+    };
+}
+
+// Issue #1065: the application in three steps, a page of its own.
+const FORM = ".o_form_view.o_ems_staff_application_form";
+
+/** What comes before the screen in the breadcrumb. */
+function breadcrumbSteps(expected, content) {
+    return {
+        trigger: ".o_form_view:not(.o_ems_staff_application_form)",
+        content,
+        run() {
+            const steps = [...document.querySelectorAll(".o_control_panel .o_breadcrumb .breadcrumb-item")];
+            if (steps.length !== expected) {
+                throw new Error(`${expected} steps expected in the breadcrumb: ${steps.map((step) => step.textContent)}`);
             }
         },
     };
@@ -51,53 +69,60 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             content: "The open staff call is listed",
             run: "click",
         },
-        closesWithItsHour(".o_form_view .o_field_widget[name='date_close']"),
-        ...clickAction("action_staff_apply", "Apply"),
-        // Issue #802: nothing filled in yet, so the form's dialog opens straight away.
+        closesWithItsHour(".o_form_view .o_ems_path_now .o_field_widget[name='staff_now_text']"),
+        {
+            // Issue #1065: what one can apply for, and one button, in view and not in "Actions".
+            trigger: ".o_form_view:has(.o_ems_staff_kinds .o_ems_staff_card + .o_ems_staff_card + .o_ems_staff_card):not(:has(.o_ems_actions_toggle)) .o_ems_path_now button[name='action_staff_apply']:only-of-type",
+            content: "Apply",
+            run: "click",
+        },
+        // Issues #802 and #1065: it opens where it is written, a page in three steps.
         {
             // Issue #810: every field shows its line and an example of what to write.
-            trigger: ".modal .o_field_highlight .o_field_widget[name='proposal_a'] textarea[placeholder]",
-            content: "The empty form shows where and what to write",
+            trigger: `${FORM} .o_ems_rail_now[data-block='plan']`,
+            content: "The first step is the plan",
         },
         {
-            trigger: ".modal .o_field_widget[name='proposal_a'] textarea",
+            trigger: `${FORM}:has(.o_ems_staff_guide_plan):not(:has(.o_field_widget[name='declared_language_level'])) .o_field_widget[name='proposal_a'] textarea[placeholder*='Exemplo']`,
+            content: "The empty form shows where and what to write, with nothing of the other steps",
+        },
+        {
+            trigger: `${FORM} .o_field_widget[name='proposal_a'] textarea`,
             content: "Proposal A, in your own words",
             run: "edit Job shadowing at the Tour host school, in April",
         },
         {
-            trigger: ".modal .o_field_widget[name='proposal_b'] textarea",
+            trigger: `${FORM} .o_field_widget[name='proposal_b'] textarea`,
             content: "Proposal B, the backup",
             run: "edit An English course in Malta, in July",
         },
         {
-            trigger: ".modal .o_field_widget[name='declared_never_staff_mobility'] input",
+            trigger: `${FORM} button[name='action_go_about']:contains('Continue')`,
+            content: "On to the second step",
+            run: "click",
+        },
+        {
+            trigger: `${FORM}:has(.o_ems_rail_now[data-block='about']):has(.o_ems_staff_guide_about) .o_field_widget[name='declared_never_staff_mobility'] input`,
             content: "No Erasmus+ mobility at the centre yet",
             run: "click",
         },
         {
-            trigger: ".modal .o_field_widget[name='declared_centre_start_date'] input",
+            trigger: `${FORM} .o_field_widget[name='declared_centre_start_date'] input`,
             content: "At the centre since September 2015",
             run: "edit 09/17/2015",
         },
         {
-            // P03: both buttons, sending is the highlighted one.
-            trigger: ".modal-footer:has(button[name='action_save'].btn-secondary) button[name='action_save_submit'].btn-primary",
-            content: "Save and submit is the highlighted button",
-        },
-        {
-            trigger: ".modal-footer button[name='action_save']",
-            content: "Save the form",
+            trigger: `${FORM} button[name='action_save']`,
+            content: "Save and exit half way",
             run: "click",
         },
+        breadcrumbSteps(2, "Staff calls and the call, not the form it was written in"),
+        openFold("o_ems_fold_sent", "What they have written so far"),
         {
-            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='proposal_a']:contains('Tour host school')",
+            trigger: ".o_form_view:not(.o_ems_staff_application_form) .o_field_widget[name='proposal_a']:contains('Tour host school')",
             content: "The answers are on the application",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='documents']",
-            content: "Open the documents",
-            run: "click",
-        },
+        openFold("o_ems_fold_documents", "Open the documents"),
         {
             // Issue #810: only what the applicant handed in and what is left to do, nothing of the
             // team's review before submitting.
@@ -132,19 +157,39 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             run: "click",
         },
         {
+            trigger: "body:not(:has(.modal)) .o_ems_staff_follow_form .o_field_widget[name='staff_documents_text']:contains('Nothing left')",
+            content: "Nothing left to hand in",
+        },
+        openFold("o_ems_fold_documents", "The documents again"),
+        {
             trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Identity document') .o_attachment",
             content: "The document has its file",
         },
         // Issue #786: while the application can be changed, filling in the form is the one action
-        // (a plain button), and its dialog submits it.
+        // (a plain button), and the form's last step submits it.
         {
-            trigger: ".o_form_view .o_form_statusbar:not(:has(.o_ems_actions_toggle)) button[name='action_staff_edit']",
-            content: "Fill in the form is the one action, in view",
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_form_statusbar)) .o_ems_path_now button[name='action_staff_edit'].o_ems_path_primary:only-child",
+            content: "Continuing the form is the one action, in view",
             run: "click",
         },
         {
-            trigger: ".modal-footer button[name='action_save_submit']",
-            content: "Save and submit the application",
+            trigger: `${FORM}:has(.o_field_widget[name='proposal_a'] textarea:value(Tour host school)) button[name='action_go_about']:contains('Continue')`,
+            content: "It comes back as it was",
+            run: "click",
+        },
+        {
+            trigger: `${FORM} button[name='action_go_review']`,
+            content: "On to the last step",
+            run: "click",
+        },
+        {
+            trigger: `${FORM}:has(.o_ems_rail_now[data-block='review']):not(:has(.o_ems_staff_missing)):not(:has(textarea)) .o_field_widget[name='proposal_b']:contains('Malta')`,
+            content: "Everything to read before submitting, and nothing missing",
+        },
+        {
+            // P03: both buttons, sending is the highlighted one.
+            trigger: `${FORM}:has(button[name='action_save'].o_ems_staff_outlined) button[name='action_save_submit'].o_ems_staff_primary`,
+            content: "Submit it",
             run: "click",
         },
         {
@@ -153,12 +198,13 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_apply", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='submitted'].o_arrow_button_current",
-            content: "The application is submitted",
+            trigger: ".o_ems_staff_follow_form .o_ems_rail_past[data-block='application'] + .o_ems_rail_now[data-block='review']",
+            content: "The application is submitted: the path goes on to its review",
         },
+        breadcrumbSteps(2, "Back to the application, once in the breadcrumb"),
         {
             // P05, P08: once sent and still changeable, the same dialog says what it does now.
-            trigger: ".o_form_view .o_form_statusbar button[name='action_staff_edit']:contains('Modify the application')",
+            trigger: ".o_ems_staff_follow_form .o_ems_path_now button[name='action_staff_edit']:contains('Modify the application')",
             content: "Modify the application, once submitted",
         },
         {
@@ -186,6 +232,15 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_ems_actions_toggle)):has(.o_ems_rail_now[data-block='choosing']) .o_ems_staff_line button[name='action_staff_renounce']",
+            content: "Issue #1065: the path on top, no Actions menu, and the place can be renounced",
+        },
+        {
+            trigger: ".o_form_view .o_ems_fold_documents > summary",
+            content: "Unfold the documents",
+            run: "click",
+        },
+        {
             // Issue #810: only what the teacher hands in, in words; no empty columns of the team.
             trigger: ".o_form_view .o_field_widget[name='staff_record_summary']:contains('You have handed in 0 of')",
             content: "The record says what the teacher has handed in",
@@ -194,7 +249,11 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             trigger: ".o_form_view .o_field_widget[name='document_ids'] table:has(td[name='todo_state']):not(:has(th[data-name='review_comment'])):not(:has(th[data-name='prepared_attachment_ids']))",
             content: "No empty team columns",
         },
-        ...clickAction("action_staff_propose", "Send the activity proposal"),
+        {
+            trigger: ".o_form_view .o_ems_path_now button[name='action_staff_propose'].o_ems_path_primary:only-child",
+            content: "Send the activity proposal, the one thing to do now",
+            run: "click",
+        },
         {
             trigger: ".modal .o_field_widget[name='proposal_activity'] select:has(option:checked:contains('E.g.'))",
             content: "The activity has an example too (issue #810), greyed like the others",
@@ -244,7 +303,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
-            trigger: "body:not(:has(.modal)) .o_form_view .o_field_widget[name='proposal_host']:contains('Tour Course Provider')",
+            trigger: "body:not(:has(.modal)) .o_form_view:not(:has(button[name='action_staff_propose'])) .o_ems_fold_activity > summary:contains('Tour Course Provider')",
             content: "The proposal waits for the Direction",
             run() {
                 window.location.href = "/odoo/action-ems.action_erasmus_my_applications";
@@ -256,10 +315,10 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_notebook a[name='results']",
-            content: "Its results",
-            run: "click",
+            trigger: ".o_ems_staff_follow_form .o_ems_path_now button[name='action_staff_open_mobility']",
+            content: "Its mobility, in view",
         },
+        openFold("o_ems_fold_result", "Its results"),
         {
             trigger: ".o_form_view .o_field_widget[name='resolution_line_ids'] .o_data_row button[name='action_staff_download']",
             content: "Each list can be downloaded",
@@ -268,17 +327,52 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_backend_mobility", {
     ],
 });
 
+// Issue #1065: the place is accepted from the blue block, after the same question as ever.
+registry.category("web_tour.tours").add("ems_erasmus_staff_backend_offer", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_staff_follow_form:not(:has(.o_ems_actions_toggle)):has(.o_ems_rail_now[data-block='place']) .o_ems_path_now button[name='action_staff_renounce_offer']",
+            content: "Renouncing is in view too, and asks in its dialog",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='reason']",
+            content: "Its reason, optional",
+        },
+        {
+            trigger: ".modal .modal-header .btn-close",
+            content: "Not renouncing",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_ems_path_now button[name='action_staff_accept_offer'].o_ems_path_primary",
+            content: "Accept the place",
+            run: "click",
+        },
+        {
+            trigger: ".modal:has(.modal-body:contains('Accept the place offered?')) .modal-footer .btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_staff_follow_form:has(.o_ems_rail_now[data-block='mobility']) .o_ems_path_now button[name='action_staff_open_mobility']",
+            content: "On to the mobility",
+        },
+    ],
+});
+
 // Issue #810: the teacher reads their grant in their mobility: due, paid and still to receive.
 registry.category("web_tour.tours").add("ems_erasmus_staff_grant", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_form_view .o_notebook a[name='grant']",
-            content: "The grant tab",
+            trigger: ".o_form_view .o_ems_fold_grant > summary:contains('1,000.00')",
+            content: "The grant, folded, with what the teacher receives",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='grant_net']:contains('1,000.00')",
+            trigger: ".o_form_view .o_inner_group .o_field_widget[name='grant_net']:contains('1,000.00')",
             content: "What the teacher is due",
         },
         {
@@ -297,21 +391,29 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_grant", {
 registry.category("web_tour.tours").add("ems_erasmus_staff_resolution", {
     test: true,
     steps: () => [
+        openFold("o_ems_fold_selected", "The selected"),
         {
-            trigger: ".o_form_view .o_field_widget[name='line_ids'] table:has(th[data-name='score_total']):not(:has(th[data-name='modality_id'])) .o_data_row",
+            trigger: ".o_form_view .o_field_widget[name='selected_line_ids'] table:has(th[data-name='score_total']):not(:has(th[data-name='modality_id'])) .o_data_row",
             content: "The staff resolution lists ranks, people and scores, without modalities",
         },
-        listFits("line_ids"),
+        listFits("selected_line_ids"),
     ],
 });
 
 // A panel member (a plain teacher) rates a mobility plan from Erasmus+ > My plan ratings.
+const PLAN_FORM = ".o_ems_plan_rating_form";
+const answer = (name, points, content) => ({
+    trigger: `${PLAN_FORM} .o_field_widget[name='${name}'] .o_radio_item:has(input[data-value='${points}']) label`,
+    content,
+    run: "click",
+});
+
 registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
     test: true,
     url: "/odoo/action-ems.action_erasmus_my_plan_ratings",
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Erasmus Staff 1')",
+            trigger: ".o_ems_erasmus_scores .o_ems_scores_line:contains('Erasmus Staff 1')",
             content: "The plan to rate is listed",
             run: "click",
         },
@@ -321,28 +423,65 @@ registry.category("web_tour.tours").add("ems_erasmus_my_plan_rating", {
             content: "The mobility plan is on screen",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='concreteness'] input[data-value='1']",
-            content: "Concreteness: 1",
-            run: "click",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('Three answers left')`,
+            content: "Nothing answered yet, which is not a 0",
         },
+        answer("concreteness", "1", "Concreteness: 1"),
+        answer("relevance", "0.5", "Relevance to the job: 0.5"),
         {
-            trigger: ".o_form_view .o_field_widget[name='relevance'] input[data-value='0.5']",
-            content: "Relevance to the job: 0.5",
-            run: "click",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('1.5 of 2.5 points. 1 answer left.')`,
+            content: "The points add up before saving, and one answer is left",
         },
+        answer("activity_kind", "0.5", "Activity of proposal A: a job shadowing, 0.5"),
         {
-            trigger: ".o_form_view .o_field_widget[name='activity_kind'] input[data-value='0.5']",
-            content: "Activity of proposal A: a job shadowing, 0.5",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_field_widget[name='score']:contains('2.0')",
+            trigger: `${PLAN_FORM} .o_field_widget[name='score_summary']:contains('2 of 2.5 points')`,
             content: "The rating adds up",
         },
-        ...clickAction("action_submit", "Submit the rating"),
         {
-            trigger: ".o_form_view .o_statusbar_status button[data-value='submitted'].o_arrow_button_current",
-            content: "The rating is submitted",
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit'])) button[name='action_submit_next']`,
+            content: "One button: submit the rating and go to the next plan",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM} h1:contains('Erasmus Staff 2')`,
+            content: "The next plan opens",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='header_line']:contains('1 of 2 done')`,
+            content: "One of the two is done",
+        },
+        {
+            trigger: ".o_control_panel .o_breadcrumb:contains('Plans to rate'):not(:contains('Erasmus Staff 1'))",
+            content: "The way back is the list, not the plan just rated",
+        },
+        {
+            trigger: ".o_control_panel .o_pager_value:contains('2')",
+            content: "The pager follows",
+        },
+        answer("concreteness", "0.5", "Concreteness: 0.5"),
+        answer("relevance", "0.5", "Relevance: 0.5"),
+        answer("activity_kind", "0", "A course: 0"),
+        {
+            trigger: `${PLAN_FORM} button[name='action_submit_next']`,
+            content: "Submit the last one",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_erasmus_scores:contains('All done')",
+            content: "None left: the list says so",
+        },
+        {
+            trigger: ".o_ems_erasmus_scores .o_ems_scores_line:contains('Erasmus Staff 1')",
+            content: "Open a submitted one",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit_next'])) .o_field_widget[name='score_summary']:contains('Submitted.')`,
+            content: "It is submitted and has no button to submit",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='concreteness'] input[data-value='1']:disabled`,
+            content: "Its answers cannot change unless it is reopened",
         },
     ],
 });
@@ -357,11 +496,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
             content: "The admitted staff application is listed",
             run: "click",
         },
-        {
-            trigger: ".o_form_view .o_notebook a[name='staff_scoring']",
-            content: "Open the staff scoring tab",
-            run: "click",
-        },
+        openFold(STAFF_SCORING, "Open the staff scoring tab"),
         {
             // Selection values are JSON-encoded in the <select>, hence the quotes.
             trigger: ".o_form_view .o_field_widget[name='first_mobility'] select",
@@ -369,7 +504,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_scoring", {
             run: 'select "no"',
         },
         {
-            trigger: ".o_form_view .o_notebook .o_field_widget[name='language_level'] select",
+            trigger: ".o_form_view details.o_ems_fold_staff_scoring .o_field_widget[name='language_level'] select",
             content: "C1 certificate",
             run: 'select "c1"',
         },
@@ -421,6 +556,7 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
             content: "The staff call is listed",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_notebook a[name='panel']",
             content: "Open the panel tab",
@@ -431,9 +567,15 @@ registry.category("web_tour.tours").add("ems_erasmus_staff_call", {
             content: "The panel is listed",
         },
         ...clickAction("action_send_to_panel", "Send the plans to the panel"),
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view button[name='action_view_ranking']",
             content: "Open the ranking",
+            run: "click",
+        },
+        {
+            trigger: ".o_switch_view.o_list",
+            content: "The full list",
             run: "click",
         },
         {
@@ -459,8 +601,30 @@ registry.category("web_tour.tours").add("ems_erasmus_plan_ratings", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='panel_member_id']",
-            content: "The rating form opens",
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit_next'])) button[name='action_submit']`,
+            content: "Somebody else's rating: the team submits it, without going on to the next one",
+        },
+        openFold("o_ems_fold_record", "The rating's details"),
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='panel_member_id']`,
+            content: "Who rates it",
+        },
+        {
+            trigger: `${PLAN_FORM} .o_field_widget[name='abstention_reason'] textarea`,
+            content: "The team records an abstention",
+            run: "edit Relative of the applicant",
+        },
+        {
+            trigger: ".o_form_button_save",
+            run: "click",
+        },
+        {
+            trigger: `${PLAN_FORM}:not(:has(button[name='action_submit'])) .o_field_widget[name='score_summary']:contains('Abstention')`,
+            content: "It says so and has nothing to submit",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
         },
     ],
 });
@@ -469,9 +633,18 @@ registry.category("web_tour.tours").add("ems_erasmus_plan_ratings", {
 registry.category("web_tour.tours").add("ems_erasmus_staff_application_columns", {
     test: true,
     steps: () => [
+        openFold(APPLICATIONS, "The applications' block"),
         {
             trigger: ".o_form_view .oe_stat_button[name='action_view_applications']",
             content: "Open the call's applications",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_erasmus_applications",
+            content: "The calm view opens first: go to the full list",
+        },
+        {
+            trigger: ".o_cp_switch_buttons button.o_list",
             run: "click",
         },
         {

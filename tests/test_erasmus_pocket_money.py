@@ -121,6 +121,23 @@ class TestErasmusPocketMoney(ErasmusPocketMoneyCase):
         self._undo(payments[:1], self.secretary_user)
         self.assertEqual(len(self._secretary_tasks()), 1, "An undone transfer asks again.")
 
+    def test_the_accounts_are_read_together(self):
+        """Who has no account yet is asked on every screen listing the groups: no query per person."""
+        self._ready()
+
+        def queries(participants):
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            for participant in participants:
+                self.assertTrue(participant._ems_payee_bank()[0])
+            return self.env.cr.sql_log_count - before
+
+        students = self.students.ids
+        queries(self.students)
+        Participant = self.env['ems.erasmus.group.participant']
+        self.assertEqual(queries(Participant.browse(students)), queries(Participant.browse(students[:1])))
+
     def test_without_a_bank_account_the_request_names_who_is_missing(self):
         self._ready(iban=False)
         self.teachers.write({'bank_account': TEACHER_IBAN})

@@ -12,7 +12,7 @@ For each Erasmus+ project EMS shows how much grant it has, how much has been rec
 
 ## The projects
 
-**Erasmus+ > Projects**, its own entry in the bar after Mobilities, shows one card per project, with what comes next on its path, the **support left** and what there is **in the account**. The closed ones are under **Finished**, folded.
+**Erasmus+ > Projects**, its own entry in the bar after Mobilities, shows on top the **organisational support to spend** of every project, the closed ones included, with the **Add an expense** button (it asks which project). Below there is one card per project under way, with what is available for grants, the **support left**, what there is **in the account** and what comes next, with its button (**Continue** if it is your turn, **Open** if not). The closed ones are one line each under **Closed projects**. **New project** creates one. Only those who read the economy see the amounts.
 
 ![The projects as cards](../../assets/erasmus/projectes-targetes.png)
 
@@ -42,7 +42,7 @@ A project's form has the same shape as a mobility's: on top, the six blocks of t
 | <a id="step-final_report"></a>**Add the final report** | The team | Shows once every mobility is closed, while the balance is awaited. |
 | <a id="step-close"></a>**Close the project** | The team | When everything else is done (see *A closed project*). |
 
-The team's steps show in **Home**, under **More things to do**, and the ones waiting for somebody else, under **Waiting**.
+The team's steps show in **Home**, under **Other tasks**, and the ones waiting for somebody else, under **Waiting for others**.
 
 ## The three cards of the money
 
@@ -66,7 +66,7 @@ For example, a project of €100,000, of which €20,000 belong to a partner:
 
 ### Adding an expense
 
-Click **Add an expense**, on the support card. A short dialog opens: the project (with the support it has left), the concept, the amount, the date and the invoice; the supplier and the notes are folded. It is an organisational support expense. If it is above what is left, EMS warns you, but you can save it. The Secretary gets the task to pay it.
+Click **Add an expense**, on top of **Projects** or on a project's support card. A short dialog opens: the project (with the support it has left), the concept, the amount, the date and the invoice; the supplier and the notes are folded. It is an organisational support expense. If it is above what is left, EMS warns you, but you can save it. The Secretary gets the task to pay it.
 
 You can choose any project with support, a closed one too: an expense of this year can be charged to a project of two years ago, and it only lowers that project's support.
 
@@ -113,11 +113,11 @@ It is in the project's **Record**. It reads from top to bottom in the order the 
 
 ## Each mobility
 
-On the **Grant** tab of a mobility, the *economic state* (forecast, committed, partially paid, paid, cancelled) shows as a tag on top, and two blocks read from left to right with the same names as the participant's portal: **Grant** (the grant, what is **Paid directly by the centre** such as the flights or the accommodation, and what is left **To transfer**) and **Payments to the person** (what has been **Transferred**, what is **Pending transfer** and the percentage paid **Before leaving**). Below, the services the centre paid for them and the payments. What the mobility commits of the budget is counted on the project. *Organisational support as* (money for the centre, not for the person) is folded away at the bottom: open it only to correct the kind of mobility by hand. If you change the grant, the commitment changes by the difference. If you move the mobility to another project, its figures move with it.
+On the **Grant** tab (in the **Record**) of a mobility, the *economic state* (forecast, committed, partially paid, paid, cancelled) shows as a tag on top, and two blocks read from left to right with the same names as the participant's portal: **Grant** (the grant, what is **Paid directly by the centre** such as the flights or the accommodation, and what is left **To transfer**) and **Payments to the person** (what has been **Transferred**, what is **Pending transfer** and the percentage paid **Before leaving**). Below, the services the centre paid for them and the payments. What the mobility commits of the budget is counted on the project. *Organisational support as* (money for the centre, not for the person) is folded away at the bottom: open it only to correct the kind of mobility by hand. If you change the grant, the commitment changes by the difference. If you move the mobility to another project, its figures move with it.
 
 **A cancelled mobility** only keeps committed what has already been paid. What the participant has to give back shows in the mobility's **Refund** step: when the money arrives, click **Record a refund**. Until then, the project shows a warning.
 
-**Group mobilities:** each participant, student or accompanying teacher, has their own grant, as calculated in the Beneficiary Module. Enter them on the **Grant and expenses** tab, in *Participants' grants* (once the selection is approved). The group's figures add them up, each one once: the group's grant above the list is the total (a withdrawn participant never counts). What has been spent of them is the group's collective invoices plus each participant's pocket money (their grant minus their equal share of the invoices), requested from the group and paid by the Secretary: nothing is counted twice. See *Grants and pocket money* in [Group mobilities](group-mobilities.md).
+**Group mobilities:** each participant, student or accompanying teacher, has their own grant, as calculated in the Beneficiary Module. Enter them in the folded **Money** block of the group mobility, in *Participants' grants* (once the selection is approved). The group's figures add them up, each one once: the group's grant above the list is the total (a withdrawn participant never counts). What has been spent of them is the group's collective invoices plus each participant's pocket money (their grant minus their equal share of the invoices), requested from the group and paid by the Secretary: nothing is counted twice. See *Grants and pocket money* in [Group mobilities](group-mobilities.md).
 
 ## Services paid by the centre
 
@@ -125,7 +125,7 @@ The project's **Services paid by the centre** tab holds the invoices the centre 
 
 1. Click **New** and fill in the invoice number, the supplier, the concept, the amount and the project.
 2. Answer **Who it is for**: *Participants* (choose them: the amount is split equally among them and shows in their *Paid directly by the centre*) or *A group mobility* (choose it: the amount is split among its participants through their pocket money). Only the field of the answer shows. While nobody is chosen, a warning suggests registering it as a project expense instead.
-3. **Review it.** A new invoice is *To review* and the Erasmus team gets a task, whoever entered it. Check its amount and who it is for, and click **Actions > Review and request the payment**: it becomes *Payment requested*. Reviewing it **doesn't pay it**. If its amount, its supplier, its project or who it is for changes afterwards, it goes back to *To review*.
+3. **Review it.** A new invoice is *To review* and the Erasmus team gets a task, whoever entered it. Check its amount and who it is for, and click **Review and request the payment**: it becomes *Payment requested*. Reviewing it **doesn't pay it**. If its amount, its supplier, its project or who it is for changes afterwards, it goes back to *To review*.
 4. The Secretary pays it like a grant payment, with the transfer's reference. Its history, at the bottom of the form, keeps every change, for example a transfer undone with its reason; the grant payments show theirs too.
 
 The project's **Services paid by the centre** tab lists every invoice that touches the project: its own, its participants' and its group mobilities', the same ones its figures count. **The cents.** When the amount can't be split exactly, the odd cent always goes to the mobility created first: 100.01 € between two people is 50.01 € and 50.00 €, each share on its own person's project. An invoice for participants of two projects shows in both, with *Various* in its *Project* column (in the column picker); leave its own project empty.
@@ -138,16 +138,18 @@ The project's **Project expenses** tab, next to *Services paid by the centre*, h
 
 1. Click **New** and fill in the project, the concept, the category (*Organisational support*, already chosen, or *Other project expenses*), the date and the amount. Optionally, the supplier, the mobility it is about (only the Erasmus team can choose it) and the invoice or receipt.
 2. The expense counts as committed as soon as it is saved, and the Secretary gets a task to pay it. Paying it doesn't take it off the budget again.
-3. While it is not paid you can change it. Once paid, its figures only change with **Actions > Correct**: write the new figures and the reason. The reason stays in its history and the project warns that it was changed after payment.
+3. While it is not paid you can change it. Once paid, its figures only change with **Correct**: write the new figures and the reason. The reason stays in its history and the project warns that it was changed after payment.
    - **If the new amount is higher than what was transferred**, the expense keeps the amount already paid and EMS creates a new expense for the difference, *to pay*, with a task for the Secretary. Example: a working meal of 75 € was paid, but the real ticket was 80 €. You correct it to 80 €: the original stays at 75 € (paid) and a new expense of 5 € is to pay. The original's history says so.
-   - **If the new amount is lower than what was transferred**, the expense takes the new amount, but the project keeps counting what was really transferred and warns that the difference has to be reconciled. The payment is not touched: with **Actions > Reconcile the difference** you say whether the money comes back (**Refund**) or is accepted as a cost (**Adjustment**), with the amount, the date and a reference or explanation. Example: 220 € were paid and the corrected invoice is 180 €. If the supplier gives the 40 € back, the project counts 180; if they are accepted as an adjustment, it keeps counting 220. It can be done in parts, and the difference shows on the project's path until it is 0.
+   - **If the new amount is lower than what was transferred**, the expense takes the new amount, but the project keeps counting what was really transferred and warns that the difference has to be reconciled. The payment is not touched: with **Reconcile the difference** you say whether the money comes back (**Refund**) or is accepted as a cost (**Adjustment**), with the amount, the date and a reference or explanation. Example: 220 € were paid and the corrected invoice is 180 €. If the supplier gives the 40 € back, the project counts 180; if they are accepted as an adjustment, it keeps counting 220. It can be done in parts, and the difference shows on the project's path until it is 0.
    The expense lists show one amount per row, **Amount**: the one that counts (a cancelled expense counts 0; a corrected one, what was really transferred). The amount typed in is on the expense, or in the *Amount entered* column of the column selector.
 4. **A disproportionate amount.** If an expense is more than what the project has left (for example, 99,999 €), EMS warns while you type it and on the project, but doesn't block it.
-5. An expense that won't be paid: **Actions > Cancel the expense** and write why; the reason stays on the expense and in its history (it stops counting). **Restore** brings it back.
+5. An expense that won't be paid: **Cancel the expense** and write why; the reason stays on the expense and in its history (it stops counting). **Restore** brings it back.
 
 ## Organisational support
 
-The organisational support is money to manage the mobilities, separate from the participants' grants. EMS calculates it per participant with the **rates of the project's call year**, not the current year's. The rates of KA121-VET 2025 and 2026 and KA131-HED 2026 are already in **Erasmus+ > Configuration > Organisational support rates**, grouped by year, the newest year first; when a new call comes, add its year's rates there.
+The organisational support is money to manage the mobilities, separate from the participants' grants. EMS calculates it per participant with the **rates of the project's call year**, not the current year's. The rates of KA121-VET 2025 and 2026 and KA131-HED 2026 are already there. In **Erasmus+ > Configuration**, the **Organisational support rates** line shows those of the latest call year; **See and change the rates of every year** opens the list, grouped by year, the newest first. When a new call comes, add its year's rates.
+
+![The Configuration screen](../../assets/erasmus/configuracio-pantalla.png)
 
 **The 100-participant rule (the "From participant / Up to participant" columns):** some rates drop after the 100th participant. In KA121-VET it counts the participants of the same kind of activity: a short-term student or a job shadowing is 350 € up to the 100th and 200 € from the 101st. In KA131-HED it counts everyone in the project, students and staff together: 400 € for the first 100 and 230 € from the 101st. EMS counts them by start date and fills in who counts (the hidden column **Count the participants of**) from the action; you don't need to do anything.
 

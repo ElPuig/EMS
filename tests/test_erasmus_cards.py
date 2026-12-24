@@ -37,6 +37,12 @@ class ErasmusCardsMixin:
         cls.closed_project.write({'active': False, 'closed_date': fields.Date.today()})
         cls.technician = create_role_user(cls, 'erasmus', 'test_cards_technician', email='cards@example.com')
 
+    def _two_courses(self):
+        """A current course and the one before, of the test's own: no call of the database's in them."""
+        earlier, current = self.env['ems.course'].create([{'start': 2089, 'end': 2090}, {'start': 2090, 'end': 2091}])
+        self.env.company.current_course_id = current
+        return current, earlier
+
     def _open(self, user, xmlid):
         """What the screen reads when `user` opens it, on its cards."""
         env = self.env(user=user)
@@ -89,8 +95,48 @@ class TestErasmusCards(ErasmusCardsMixin, TransactionCase):
     def test_the_card_of_a_draft_call(self):
         # A published call's card against its form and row: test_erasmus_inici.
         draft = self.draft.with_user(self.technician)
-        self.assertIn('o_ems_card_title', str(draft.steps_card_html))
-        self.assertNotIn("<div class='o_ems_card_muted'></div>", str(draft.steps_card_html))
+        self.assertEqual(draft.state, 'draft')
+        self.assertIn('Step 1 of 6', str(draft.card_path_html))
+
+    def _calls_screen(self, calls):
+        """The cards of `calls` as the technician's "Calls" screen orders and draws them."""
+        view = self.env.ref('ems.view_erasmus_call_kanban')
+        arch = self.env['ems.erasmus.call'].with_user(self.technician).get_view(view.id, 'kanban')['arch']
+        order = arch.split('default_order="')[1].split('"')[0]
+        return self.env['ems.erasmus.call'].with_user(self.technician).search([('id', 'in', calls.ids)], order=order)
+
+    def test_the_cards_of_the_calls(self):
+        """Issue #1065: the course under way first, students before staff, short names; an earlier course
+        is a line that says where it is."""
+        current, earlier = self._two_courses()
+        staff = self.call.copy({'name': 'Cards staff call', 'audience': 'staff', 'course_id': current.id,
+                                'date_open': self.call.date_open, 'date_close': self.call.date_close})
+        self.call.course_id = current
+        (self.draft | self.finished).course_id = earlier
+        self.finished.audience = 'student'
+        self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, self.student)
+        screen = self._calls_screen(self.call | staff | self.finished)
+        self.assertEqual(screen.ids, [self.call.id, staff.id, self.finished.id])
+        student, personal, old = screen
+        self.assertEqual((student.card_past, student.card_name, student.card_type), (False, "Students", "Internships"))
+        self.assertEqual((personal.card_name, personal.card_type), ("Staff", "Mobilities"))
+        self.assertEqual((old.card_past, old.card_name), (True, f"Students {earlier.name}"))
+        self.assertEqual(old.card_state, "Call finished")
+        self.assertFalse(old.card_path_html, "A line has no path to compute.")
+        self.assertEqual(student.application_count, 1)
+        self.assertEqual(student.applications_text, self.call._ems_applications_text(1, self.call._ems_places()))
+        self.assertIn('o_ems_ep_segments', str(student.card_path_html))
+        self.assertIn('of 6', str(student.card_path_html))
+        groups = self.env['ems.erasmus.call'].web_read_group(
+            [('id', 'in', screen.ids)], [], ['course_id'], orderby='course_id')['groups']
+        self.assertEqual([group['course_id'][1] for group in groups], [f"Course {current.name}", f"Course {earlier.name}"])
+
+    def test_two_calls_of_one_audience_are_told_apart(self):
+        course = self.env['ems.course'].create({'start': 2090, 'end': 2091})
+        (self.call | self.draft).course_id = course
+        first, second = self.call.with_user(self.technician), self.draft.with_user(self.technician)
+        self.assertEqual((first.card_type, second.card_type), ('Cards tour call', 'Cards draft call'))
+        self.assertEqual(first.card_name, "Students")
 
     def test_the_dates_stay_in_one_line(self):
         """A line may break after the dash, even before a no-break space: the word joiner forbids it."""
@@ -123,12 +169,39 @@ class TestErasmusCards(ErasmusCardsMixin, TransactionCase):
 @tagged('post_install', '-at_install')
 class TestErasmusIniciTour(ErasmusCardsMixin, HttpCase):
 
+    def _only_these_calls(self, calls):
+        """Only the tour's calls under way, whatever the database has (rolled back)."""
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE ems_erasmus_call SET phase = 'finished' WHERE id NOT IN %s",
+                            (tuple(calls.ids) or (0,),))
+        self.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled', phase = 'cancelled'")
+        self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET state = 'cancelled' WHERE id != %s",
+                            (self.mobility.id,))
+        self.env.invalidate_all()
+
     def test_inici_tour(self):
         self.call.name = 'Inici tour call'
+        staff = self.env['ems.erasmus.call'].create({
+            'name': 'Inici tour staff call', 'audience': 'staff',
+            'staff_level_ids': [(6, 0, self.env.ref('ems.level_cfgm').ids)],
+            'validator_ids': [(6, 0, self.technician.ids)],
+            'date_open': fields.Datetime.now() - timedelta(days=1),
+            'date_close': fields.Datetime.now() + timedelta(days=10)})
+        staff.action_publish()
+        staff.sudo().committee_asked = False  # the minute's reminder is the team's turn
+        self._only_these_calls(self.call | staff)
         self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_inici', login=self.technician.login)
+
+    def test_inici_with_no_call_tour(self):
+        self._only_these_calls(self.env['ems.erasmus.call'])
+        self.start_tour('/odoo/erasmus-pending', 'ems_erasmus_inici_empty', login=self.technician.login)
 
     def test_cards_tour(self):
         self.mobility.copy({'name': 'Cards old group'})._ems_set_state('cancelled')
+        current, earlier = self._two_courses()
+        self.call.course_id = current
+        self.draft.course_id = current
+        self.finished.course_id = earlier
         for kind, action in (('call', 'action_erasmus_call'), ('project', 'action_erasmus_project')):
             with self.subTest(kind=kind):
                 self.start_tour(f'/odoo/action-ems.{action}', f'ems_erasmus_cards_{kind}', login=self.technician.login)

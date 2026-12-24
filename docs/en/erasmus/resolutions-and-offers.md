@@ -32,28 +32,32 @@ Each one needs the previous one published. A published resolution can never be c
 
 ## 3. Prepare and publish a resolution
 
-1. When the call's path reaches the list (admission, provisional or definitive), its button opens it **already prepared**: EMS creates it if it doesn't exist yet and freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. A rectification is created from the call's **Resolutions** button, choosing its **Kind**.
+A resolution has the call's three lists at the top, with where each one is, a blue block with what comes now and its button, and the people in folded lines.
+
+![A resolution: the three lists, the blue block and the folded lines](../../assets/erasmus/resolucio-passos.png)
+
+1. When the call's path reaches the list (admission, provisional or definitive), its button opens it **already prepared**: EMS creates it if it doesn't exist yet and freezes the list as the applications are now. If something is missing (an application not decided, a score incomplete, an identity document), EMS tells you who. A rectification is created from the **Resolutions** button (the call's **Applications** line): click **New**, choose the **Kind** and click **Prepare the list**.
 2. If the applications change before publishing, click the path's button again, or **Actions > Update the list** on the list: it is prepared again as many times as you need while it is a draft. If you forget, EMS notices when you publish: it publishes nothing, says how many lines of the list changed and asks you to update it and check it.
 3. For a rectification, explain in **Notes for applicants** what it corrects. The notes are published with the list and emailed to everyone on it: never write anyone's name.
-4. The Erasmus coordinator reviews the list and clicks **Actions > Publish**. EMS keeps who published it and when, and the published list shows that date as the approval date.
+4. The Erasmus coordinator reviews the list and clicks **Publish** in the blue block. EMS keeps who published it and when, and the published list shows that date as the approval date.
 
 When it is published:
 
 - Every applicant on it receives their result by email and sees it on the portal, with the detail of their score.
-- The list is published on the portal without names. To post it on the centre's website, click **Actions > Print the published list** on the resolution to get the PDF (from the list of resolutions, **Print > Published list**).
+- The list is published on the portal without names. To post it on the centre's website, click **Print the published list** on the resolution to get the PDF (from the list of resolutions, **Print > Published list**).
 - With the **provisional** resolution, every interview of the call is locked: only the Erasmus team can reopen one, with a rectification note.
 - With the **definitive** resolution (or a rectification), each application gets its result. The selected get a place offer with the acceptance deadline: the result email already asks them to accept it on the portal, and the family of a minor gets a copy. The email and the portal also say that the list can be appealed before the Head of Studies within a month. A reserve's email gives their number on the reserve list of their modality. On the call, the **Places accepted** button shows how many places are accepted out of the total, and a notice says how many offers are still waiting for an answer: when none is left, you can open the destination choice.
 
 > **Who is selected:** the eligible applications (at least the minimum score) within the places of their modality. The rest of the eligible ones are on the reserve list, in order. Below the minimum score: not selected.
 
-In the resolution, the lines are coloured: green, admitted or selected; orange, reserve; red, excluded; black, not selected. An excluded line has no rank nor score, and the **Exclusion reason** column shows why (only to the Erasmus team: the published list and its PDF never show it; each applicant reads their own reason in the result email and on the portal). Applicants see their own row highlighted in the published list on the portal (never in the PDF).
+In the resolution, people are in folded lines, each with its count: **Selected** (on the admission list, **Admitted**), **Reserves**, **Not selected** (only if there are any) and **Excluded**. An excluded person has no position and no score, and the **Exclusion reason** column says why (for the Erasmus team only: the published list and its PDF never show it; each person reads their reason in the result email and on the portal). On the portal, each person sees their row highlighted in the published list (never in the PDF).
 
 ## 4. Claims and appeals
 
-Applicants claim from the portal, under their provisional result, until the claims deadline (a teacher, from their application in EMS). Whoever is on the provisional resolution can claim, the excluded too: the email and the *What to do now* box tell each one so, with the deadline. When a claim is sent, EMS records the claim with its files and the moment it arrived, and everyone in the Erasmus team gets a task to answer it, marked done when it is resolved. A claim that arrives by email is recorded by hand from the call's **Claims** button (or on the **Results** tab of the application):
+Applicants claim from the portal, under their provisional result, until the claims deadline (a teacher, from their application in EMS). Whoever is on the provisional resolution can claim, the excluded too: the email and the *What to do now* box tell each one so, with the deadline. When a claim is sent, EMS records the claim with its files and the moment it arrived, and everyone in the Erasmus team gets a task to answer it, marked done when it is resolved. A claim that arrives by email is recorded by hand from the call's **Claims** button (or on the **Results** line of the application):
 
 1. **Application**, **Against** (the resolution), **Kind** (claim or appeal before the Head of Studies), **Received on**, **What is claimed** and the files.
-2. Choose the **Result** (*Upheld*, *Partially upheld* or *Dismissed*), write the **Response** and click **Actions > Resolve**. It cannot be resolved without both.
+2. Choose the **Result** (*Upheld*, *Partially upheld* or *Dismissed*), write the **Response** and click **Resolve**. It cannot be resolved without both.
 
 The applicant receives an email when the claim is recorded (their proof that it arrived in time) and another one with the result and the response, which they also see on the portal, under **My claims**.
 
@@ -67,7 +71,7 @@ The call's **Places accepted** button lists every offer and its answer: *Waiting
 
 - Students accept or renounce on the portal before the deadline, and receive an email confirming their answer (with a copy to the family of a minor). Without an answer by then, EMS marks the place as renounced and tells the student by email that the deadline passed; the portal says they did not answer in time, not that they renounced.
 - When a student accepts, their group tutor gets a notice (not a task) saying they will go on an Erasmus+ stay.
-- When a place becomes free and there is a reserve, everyone in the Erasmus team gets a task on the call (*Erasmus+: free place in ...*). It is marked done once the place is offered. **EMS never offers it on its own**. On the call, the **Resolutions** tab shows the free places of each modality and the **Next reserve**. Click **Actions > Offer a free place**: check the proposed student and the **Answer before** deadline (it comes with as long as the definitive offers had, or three days; change it if needed) and click **Offer the place**. The student receives an email.
+- When a place becomes free and there is a reserve, everyone in the Erasmus team gets a task on the call (*Erasmus+: free place in ...*). It is marked done once the place is offered. **EMS never offers it on its own**. On the call, under **Configuration**, the **Resolutions** tab shows the free places of each modality and the **Next reserve**. Click **Actions > Offer a free place**: check the proposed student and the **Answer before** deadline (it comes with as long as the definitive offers had, or three days; change it if needed) and click **Offer the place**. The student receives an email.
 - To withdraw an offer still waiting (for example, made by mistake), click **Withdraw** on it. The answer's date is an optional column, and the colour is in the status label, not in the row.
 
 A rectification never undoes an offer already accepted or renounced: those students are told they keep the place they accepted (or that they had renounced). If a student with an offer still waiting is no longer selected after the rectification, EMS withdraws that offer and the place goes to whoever the rectification selects.

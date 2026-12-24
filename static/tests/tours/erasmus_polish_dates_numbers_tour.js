@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #778 - dates without a time and blank zeros. Records seeded by
 // tests/test_erasmus_polish_dates_numbers_tour.py.
@@ -39,6 +40,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_dates", {
             content: "Open the call",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_field_widget[name='date_close'] input",
             content: "The editable deadline keeps the hour that decides it",

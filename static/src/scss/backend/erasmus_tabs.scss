@@ -1,0 +1,142 @@
+// Issue #1065 - a call's applications: title, tabs as pills and one white card with a line each. The title is
+// also that of "Mobilities" and "Configuration" (erasmus_mobilities.scss) and "Projects" (erasmus_projects.scss).
+// Colours and card: erasmus_colors.scss.
+.o_kanban_view:is(.o_ems_erasmus_applications, .o_ems_erasmus_mobilities, .o_ems_erasmus_projects),
+.o_ems_erasmus_config {
+    .o_content { background: $ems-ep-background; color: $ems-ep-ink; }
+
+    .o_ems_app_header {
+        width: 100%;
+        max-width: 1056px;
+        margin: 0 auto;
+        padding: 32px 16px 0;
+    }
+
+    .o_ems_app_title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+
+        h1 { margin: 0; font-size: 2.3rem; font-weight: 700; }
+    }
+
+    .o_ems_app_admit {
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: $ems-ep-blue;
+        border-color: $ems-ep-blue;
+        font-weight: 600;
+    }
+
+    .o_ems_app_tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 26px 0 14px;
+
+        button {
+            padding: 8px 16px;
+            border: 1px solid $ems-ep-line;
+            border-radius: 20px;
+            background: #fff;
+            color: $ems-ep-muted;
+
+            &.active {
+                background: $ems-ep-blue;
+                border-color: $ems-ep-blue;
+                color: #fff;
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+.o_kanban_view:is(.o_ems_erasmus_applications, .o_ems_erasmus_mobilities) {
+    .o_kanban_renderer {
+        width: 100%;
+        max-width: 1056px;
+        margin: 0 auto;
+        padding-left: 16px;
+        padding-right: 16px;
+        display: block;
+        flex: none;
+        min-height: 0;
+        background: transparent;
+        --KanbanRecord-width: 100%;
+
+        // Each line is the card's template root itself (.o_ems_app_line): one card out of them all.
+        .o_kanban_record.o_ems_app_line {
+            position: relative;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            min-height: 0;
+            margin: 0;
+            padding: 17px 28px;
+            border: solid $ems-ep-line;
+            border-width: 0 1px;
+            border-radius: 0;
+            background: #fff;
+
+            &::after {
+                content: "";
+                position: absolute;
+                left: 28px;
+                right: 28px;
+                bottom: 0;
+                border-bottom: 1px solid $ems-ep-line;
+            }
+
+            &:first-child {
+                border-top-width: 1px;
+                border-radius: $ems-ep-radius $ems-ep-radius 0 0;
+                padding-top: 24px;
+            }
+
+            // The last line: the ghosts that fill the grid come after it.
+            &:has(+ .o_kanban_ghost), &:last-child {
+                border-bottom-width: 1px;
+                border-radius: 0 0 $ems-ep-radius $ems-ep-radius;
+                padding-bottom: 24px;
+                box-shadow: $ems-ep-shadow;
+
+                &::after { display: none; }
+            }
+
+            // A single line is both.
+            &:first-child:has(+ .o_kanban_ghost), &:only-child { border-radius: $ems-ep-radius; }
+        }
+
+        .o_kanban_ghost { display: none; }
+    }
+
+    .o_ems_app_name { flex: 0 0 300px; font-weight: 600; font-size: 1.05rem; }
+    .o_ems_app_summary { flex: 1; color: $ems-ep-muted; }
+    .o_ems_app_open { color: $ems-ep-link; font-weight: 600; }
+}
+
+// The ranking's line (issue #1065): position, name, group, total, result; the places line below.
+.o_kanban_view.o_ems_erasmus_ranking .o_kanban_renderer .o_kanban_record.o_ems_app_line {
+    flex-wrap: wrap;
+
+    .o_ems_rank_position { flex: 0 0 36px; color: $ems-ep-muted; }
+    .o_ems_rank_total { flex: 0 0 90px; text-align: right; font-weight: 700; }
+    .o_ems_rank_result { flex: 0 0 170px; text-align: right; color: $ems-ep-muted; }
+    .o_ems_rank_in { color: $ems-ep-blue; font-weight: 600; }
+
+    .o_ems_rank_places {
+        display: flex;
+        flex: 0 0 100%;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: -8px;
+        color: $ems-ep-link;
+        font-weight: 600;
+
+        &::after { content: ""; flex: 1; border-bottom: 2px solid rgba($ems-ep-link, .25); }
+    }
+}

@@ -38,8 +38,10 @@ class EmsErasmusQualityPanel(models.TransientModel):
                                       domain="[('is_erasmus_host', '=', True)]")
     news_url = fields.Char(string="Link of the news")
 
-    cards_html = fields.Html(string="Indicators", compute='_compute_course', sanitize=False)
+    # Issue #1065: a card per indicator, its figure over its chart.
+    interest_card_html = fields.Html(string="Student interest", compute='_compute_course', sanitize=False)
     interest_chart = fields.Json(string="Student interest (%)", compute='_compute_course')
+    satisfaction_card_html = fields.Html(string="Satisfaction", compute='_compute_course', sanitize=False)
     satisfaction_chart = fields.Json(string="Satisfaction (1-10)", compute='_compute_course')
     criterion_note = fields.Char(string="Change of criterion", compute='_compute_course')
     evolution_html = fields.Html(string="Evolution by course", compute='_compute_course', sanitize=False)
@@ -71,7 +73,7 @@ class EmsErasmusQualityPanel(models.TransientModel):
         rows = self._ems_evolution_rows(figures)
         for panel in self:
             course = panel.course_id
-            panel.cards_html = Markup('').join(panel._ems_card(card) for card in panel._ems_cards(figures))
+            panel.interest_card_html, panel.satisfaction_card_html = map(panel._ems_card, panel._ems_cards(figures))
             panel.interest_chart = panel._ems_chart(figures, 'interest', STUDENT_INTEREST_TARGET)
             panel.satisfaction_chart = panel._ems_chart(figures, 'satisfaction', SATISFACTION_TARGET)
             panel.criterion_note = panel._ems_criterion_note(figures)
@@ -261,17 +263,17 @@ class EmsErasmusQualityPanel(models.TransientModel):
 
     @api.model
     def _ems_card(self, card):
+        """The top of an indicator's card: its name, target, figure, whether it is met and where it comes from."""
         if card['value'] is None:
-            figure = Markup('<div class="o_ems_quality_empty">{}</div>').format(_("No data yet"))
-            badge = Markup('')
+            figure = Markup('<span class="o_ems_quality_empty">{}</span>').format(_("No data yet"))
         else:
-            figure = Markup('<div class="o_ems_money_number">{}</div>').format(card['number'])
-            badge = Markup('<span class="o_ems_quality_badge {}"><i class="fa {}" aria-hidden="true"></i> {}</span>').format(
-                *(('o_ems_quality_met', 'fa-check', _("Met")) if card['met']
-                  else ('o_ems_quality_not_met', 'fa-times', _("Not met"))))
-        return Markup('<div class="o_ems_money_tile"><h2>{}</h2>{}<div class="o_ems_quality_goal">{}</div><div>{}</div>'
-                      '<p class="o_ems_money_why">{}</p></div>').format(
-            card['name'], figure, _("Target: %s", card['target']), badge, card['source'])
+            figure = Markup('<strong>{}</strong><span class="o_ems_quality_badge {}"><i class="fa {}" aria-hidden="true"></i> {}'
+                            '</span>').format(card['number'], *(
+                                ('o_ems_quality_met', 'fa-check', _("Met")) if card['met']
+                                else ('o_ems_quality_not_met', 'fa-times', _("Not met"))))
+        return Markup('<h2>{}</h2><p class="o_ems_quality_goal">{}</p><div class="o_ems_quality_figure">{}</div>'
+                      '<p class="o_ems_money_why">{}</p>').format(
+            card['name'], _("Target: %s", card['target']), figure, card['source'])
 
     @api.model
     def _ems_chart(self, figures, name, target):

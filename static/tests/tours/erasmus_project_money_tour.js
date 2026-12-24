@@ -20,7 +20,7 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_team", {
         card("account_card", "10,000", "What there is in the account"),
         {
             trigger: ".o_form_view .o_ems_path_now .o_ems_path_primary[name='action_add_agreement']",
-            content: "The step has its own yellow button",
+            content: "The step has its own main button",
         },
         {
             trigger: addExpense("secondary"),
@@ -160,7 +160,7 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_list", {
         ...checkActions({ offered: ["action_open_reopen_wizard"], notOffered: ["action_open_balance_wizard"] }, "Only what a closed project admits"),
         {
             trigger: addExpense("primary"),
-            content: "Its only button is yellow",
+            content: "Its only button is the main one",
             run: "click",
         },
         {
@@ -207,13 +207,8 @@ registry.category("web_tour.tours").add("ems_erasmus_project_money_phone_list", 
     test: true,
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_group:contains('Finished') .o_kanban_load_more button",
-            content: "The closed ones are folded (issue #1056)",
-            run: "click",
-        },
-        {
             trigger: ".o_kanban_view .o_kanban_record:contains('2019-VET'):contains('13,000')",
-            content: "The closed project, with its support left",
+            content: "The closed project is one line, with its support left",
             run: "click",
         },
         card("account_card", "13,000", "opens its form"),

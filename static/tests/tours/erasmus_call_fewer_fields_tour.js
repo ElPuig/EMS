@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #767 - fewer fields when opening a call, as the Mobility technician. Records seeded by
 // tests/test_erasmus_call_fewer_fields_tour.py.
@@ -12,6 +13,7 @@ function openCall(name) {
             content: "Open the call from its card",
             run: "click",
         },
+        openFold(CONFIG, "The configuration"),
         {
             trigger: ".o_form_view .o_inner_group:has(details.o_ems_erasmus_call_settings .o_field_widget[name='audience']):not(:has(.o_field_widget[name='date_close']))",
             content: "Settings block (note 2.3), folded once published (issue #1003)",

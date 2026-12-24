@@ -1,0 +1,63 @@
+// Issue #1065 - "Mobilities": one card of folded lines (a month, the staff, the groups) and, unfolded, a
+// line per person or group. "Configuration" is the same card with its three sections.
+// Its title is the applications' (erasmus_tabs.scss); colours: erasmus_colors.scss.
+.o_kanban_view.o_ems_erasmus_mobilities,
+.o_ems_erasmus_config {
+    // Adding a group is not what the screen is for: outlined.
+    .o_ems_app_header .o_ems_app_admit { @include ems-ep-button-outlined; }
+
+    .o_ems_mob_board {
+        @include ems-ep-card;
+        @include ems-ep-column;
+        margin: 26px auto 40px;
+        padding: 8px 28px;
+    }
+
+    .o_ems_mob_fold { @include ems-ep-fold; }
+    .o_ems_mob_fold:last-child, .o_ems_mob_finished { border-bottom: 0; }
+
+    .o_ems_mob_fold > summary, .o_ems_mob_finished { font-size: 1.05rem; }
+    .o_ems_mob_title { flex: 0 0 374px; color: $ems-ep-ink; font-weight: 600; }
+
+    .o_ems_mob_finished {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 0;
+
+        .o_ems_fold_summary { color: $ems-ep-muted; }
+        .btn-link { margin-left: auto; padding-right: 0; color: $ems-ep-link; font-weight: 600; }
+    }
+
+    .o_ems_mob_rows { padding: 0 0 12px 20px; }
+
+    .o_ems_mob_row {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        width: 100%;
+        padding: 15px 0;
+        border: 0;
+        border-bottom: 1px solid $ems-ep-line;
+        background: none;
+        color: $ems-ep-muted;
+        text-align: left;
+
+        &:last-child { border-bottom: 0; }
+        &:hover .o_ems_mob_name, &:focus-visible .o_ems_mob_name { color: $ems-ep-link; }
+    }
+
+    .o_ems_mob_name { flex: 0 0 276px; color: $ems-ep-ink; font-weight: 600; font-size: 1.05rem; }
+    .o_ems_mob_place { flex: 0 1 260px; }
+    .o_ems_mob_state { flex: 1; text-align: right; }
+    .o_ems_mob_mine { color: $ems-ep-link; font-weight: 600; }
+    .o_ems_mob_late { color: $ems-ep-late; }
+    .o_ems_mob_groups { padding-left: 0; color: $ems-ep-link; font-weight: 600; }
+
+    // "Configuration": what each row says, and the section's buttons.
+    .o_ems_config_heading { margin: 16px 0 0; color: $ems-ep-muted; font-size: 1rem; font-weight: 600; }
+    .o_ems_config_detail { flex: 1; }
+    .o_ems_config_value { color: $ems-ep-ink; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .o_ems_config_buttons { display: flex; align-items: center; gap: 20px; padding: 16px 0 8px; }
+    .o_ems_config_new { @include ems-ep-button-outlined; }
+}

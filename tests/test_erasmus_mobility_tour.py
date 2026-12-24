@@ -56,3 +56,11 @@ class TestErasmusStaffMobilityTour(HttpCase, ErasmusStaffMobilityCase):
         self.start_tour('/odoo/action-ems.action_erasmus_mobility', 'ems_erasmus_mobility_director',
                         login=self.director_user.login)
         self.assertEqual(mobility.state, 'preparing')
+
+    def test_director_sends_back_tour(self):
+        mobility = self._accepted_staff()
+        self._send_proposal(mobility)
+        self.start_tour('/odoo/action-ems.action_erasmus_mobility', 'ems_erasmus_mobility_director_sends_back',
+                        login=self.director_user.login)
+        self.assertEqual((mobility.state, mobility.proposal_state, mobility.decision_note),
+                         ('choosing', 'rejected', 'The dates clash with the exams'))

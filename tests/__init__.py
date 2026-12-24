@@ -345,9 +345,13 @@ from . import test_quality_daily_summary
 from . import test_title_registration
 from . import test_title_registration_tour
 from . import test_erasmus
+from . import test_erasmus_application_board
+from . import test_erasmus_ranking_board
+from . import test_erasmus_application_form
 from . import test_erasmus_confidential_view
 from . import test_erasmus_file_viewer_tour
 from . import test_erasmus_scoring
+from . import test_erasmus_score_board
 from . import test_erasmus_resolution
 from . import test_erasmus_student_call_e2e
 from . import test_erasmus_staff_call_e2e
@@ -388,12 +392,16 @@ from . import test_erasmus_history
 from . import test_erasmus_satisfaction
 from . import test_erasmus_call_announce
 from . import test_erasmus_staff_backend
+from . import test_erasmus_staff_screens
 from . import test_docs_screenshots_student_card
 from . import test_docs_screenshots_certificates
 from . import test_docs_screenshots_schedule_declaration
 from . import test_docs_screenshots_substitution
 from . import test_docs_screenshots_ex_officio_withdrawal
 from . import test_docs_screenshots_erasmus_interview
+from . import test_docs_screenshots_erasmus_mobilities
+from . import test_docs_screenshots_erasmus_scores
+from . import test_docs_screenshots_erasmus_staff
 from . import test_docs_screenshots_erasmus
 from . import test_ex_officio_withdrawal
 from . import test_ex_officio_withdrawal_tour
@@ -467,6 +475,9 @@ from . import test_erasmus_menu
 from . import test_erasmus_pending
 from . import test_erasmus_inici
 from . import test_erasmus_cards
+from . import test_erasmus_mobility_board
+from . import test_erasmus_project_board
+from . import test_erasmus_configuration
 from . import test_erasmus_mobility_path
 from . import test_erasmus_step_manuals
 from . import test_portal_selected_student
@@ -476,3 +487,5 @@ from . import test_teacher_roles_fold_tour
 from . import test_graph_css_colors_tour
 from . import test_custom_style
 from . import test_custom_style_tour
+from . import test_erasmus_resolution_form
+from . import test_docs_screenshots_erasmus_resolution

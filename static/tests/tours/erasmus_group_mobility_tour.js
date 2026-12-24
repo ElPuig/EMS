@@ -2,6 +2,7 @@
 
 import { registry } from "@web/core/registry";
 import { openRecord, pathBlock } from "@ems/../tests/tours/erasmus_path_helpers";
+import { openFold } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { checkActions, clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issues #701-#704 - Erasmus+ group mobilities. Records are seeded by
@@ -160,12 +161,7 @@ registry.category("web_tour.tours").add("ems_erasmus_group_coordinator_approve",
             run: "click",
         },
         pathBlock("record", "now", "The selection is published and the files open"),
-        openRecord(),
-        {
-            trigger: ".o_form_view .o_notebook a.nav-link[name='participants']",
-            content: "Open the Participants tab",
-            run: "click",
-        },
+        openFold("o_ems_group_participants", "Unfold the participants"),
         {
             trigger: ".o_form_view .o_field_widget[name='participant_ids'] .o_data_row:nth-child(10)",
             content: "Eight students and two teachers",

@@ -35,22 +35,6 @@ NOT_APPLIED = ('draft', 'not_submitted')
 MAIL_COPY_MODELS = ('ems.erasmus.application', 'ems.erasmus.resolution.line', 'ems.erasmus.offer',
                     'ems.erasmus.claim')
 RANKED_STATES = ('admitted', 'selected', 'reserve', 'not_selected', 'accepted', 'renounced')
-# The steps the status bar shows for each state (ems_statusbar_path widget, as on a detected absence):
-# the way an application of that state really went, and the ones still ahead. A fixed list showed
-# "Selected" and "Place accepted" ahead of an excluded or a not-selected application.
-STATUS_PATHS = {
-    'draft': 'draft,submitted,admitted,selected,accepted',
-    'submitted': 'draft,submitted,admitted,selected,accepted',
-    'subsanation': 'draft,submitted,subsanation,admitted,selected,accepted',
-    'admitted': 'draft,submitted,admitted,selected,accepted',
-    'excluded': 'draft,submitted,excluded',
-    'not_submitted': 'draft,not_submitted',
-    'selected': 'draft,submitted,admitted,selected,accepted',
-    'reserve': 'draft,submitted,admitted,reserve,accepted',
-    'not_selected': 'draft,submitted,admitted,not_selected',
-    'accepted': 'draft,submitted,admitted,selected,accepted',
-    'renounced': 'draft,submitted,admitted,selected,renounced',
-}
 # The colour of each state's badge on the portal (the issue-#682 review).
 PORTAL_STATE_BADGES = {
     'draft': 'secondary', 'submitted': 'info', 'subsanation': 'warning', 'admitted': 'info', 'excluded': 'danger',
@@ -112,6 +96,8 @@ CENTRE_PROJECTS_HELP = ("If you coordinate or take part in them: the centre proj
 # The activities of a staff mobility's proposal (ems.erasmus.mobility.proposal_activity).
 STAFF_ACTIVITIES = [('job_shadowing', "Job shadowing"), ('course', "Structured course"),
                     ('teaching', "Teaching assignment")]
+# Issue #1065: the tabs of a call's applications, in the order it opens on them (application_board.py).
+TAB_ORDER = ('review', 'ready', 'waiting')
 
 
 class EmsErasmusApplication(models.Model):
@@ -155,7 +141,6 @@ class EmsErasmusApplication(models.Model):
                              ])
     submit_date = fields.Datetime(string="Submitted on", readonly=True, copy=False)
     is_minor = fields.Boolean(string="Minor", compute='_compute_is_minor')
-    status_path = fields.Char(string="Status steps", compute='_compute_status_path')
 
     # Audit D-4: what the applicant declares is the team's, as the accredited check (the Head of Studies reads
     # the conduct warnings and the exclusion reason, not this).
@@ -382,11 +367,6 @@ class EmsErasmusApplication(models.Model):
     def _compute_is_minor(self):
         for application in self:
             application.is_minor = application.audience == 'student' and not application.partner_id.is_adult
-
-    @api.depends('state')
-    def _compute_status_path(self):
-        for application in self:
-            application.status_path = STATUS_PATHS.get(application.state, '')
 
     @api.depends_context('uid')
     def _compute_permissions(self):
@@ -1664,6 +1644,11 @@ class EmsErasmusApplicationDocument(models.Model):
         ('complete', "Complete"), ('optional', "Optional"), ('not_applicable', "Not applicable")],
         help="Complete: valid after the team's review (a signed document is only complete once checked, not when "
              "uploaded); one the team provides, once it is uploaded.")
+    # Issue #1065: on the application's form a checked document reads "Valid"; elsewhere file_state.
+    check_state = fields.Selection(string="Status, once checked", compute='_compute_check_state', selection=[
+        ('missing', "To hand in"), ('to_review', "Pending review"), ('needs_change', "Needs changes"),
+        ('complete', "Complete"), ('valid', "Valid"), ('optional', "Optional"),
+        ('not_applicable', "Not applicable")])
     can_mark_needs_change = fields.Boolean(string="Can send it back to correct", compute='_compute_review_actions',
                                            help="The team can send the file back to be corrected.")
     can_reopen = fields.Boolean(string="Can reopen the document", compute='_compute_review_actions',
@@ -1725,6 +1710,16 @@ class EmsErasmusApplicationDocument(models.Model):
                 line.file_state = 'missing'
             else:
                 line.file_state = 'optional' if line.call_document_id.requirement == 'optional' else 'not_applicable'
+
+    def _ems_pending(self, stage):
+        """The required documents of `stage` still not complete: what every screen calls pending."""
+        return self.filtered(lambda line: line.stage == stage and line.is_required and line.file_state != 'complete')
+
+    @api.depends('file_state', 'review_state')
+    def _compute_check_state(self):
+        for line in self:
+            checked = line.file_state == 'complete' and line.review_state == 'valid'
+            line.check_state = 'valid' if checked else line.file_state
 
     @api.depends('file_state', 'review_state', 'handled_by', 'signers')
     def _compute_review_actions(self):

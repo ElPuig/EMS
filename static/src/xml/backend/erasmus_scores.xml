@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.ErasmusScoreView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="replace">
+            <EmsErasmusScoreList resModel="props.resModel" domain="props.domain" open.bind="openScore"
+                                help="props.info.noContentHelp"/>
+        </xpath>
+    </t>
+
+    <t t-name="ems.ErasmusScoreList">
+        <div class="o_ems_scores">
+            <t t-if="board.calls.length">
+                <div class="o_ems_scores_title">
+                    <h1 t-esc="board.title"/>
+                    <button t-if="board.button" type="button" class="btn btn-primary o_ems_scores_next"
+                            t-on-click="() => this.open(board.next_id)" t-esc="board.button"/>
+                    <strong t-elif="board.all_done" class="o_ems_scores_all_done" t-esc="board.all_done"/>
+                </div>
+                <section t-foreach="board.calls" t-as="call" t-key="call.id">
+                    <p class="o_ems_scores_call" t-esc="call.subtitle"/>
+                    <div t-if="call.segments" class="o_ems_scores_bar" aria-hidden="true">
+                        <span t-foreach="call.segments" t-as="segment" t-key="segment_index" t-attf-class="o_ems_seg_{{ segment }}"/>
+                    </div>
+                    <div t-else="" class="o_ems_scores_bar o_ems_scores_continuous" aria-hidden="true">
+                        <span class="o_ems_seg_rest">
+                            <span class="o_ems_seg_done" t-attf-style="width: {{ call.percent }}%"/>
+                        </span>
+                    </div>
+                    <div class="o_ems_scores_progress" t-esc="call.progress"/>
+                    <div t-if="call.lines.length" class="o_ems_scores_card">
+                        <button t-foreach="call.lines" t-as="line" t-key="line.id" type="button" class="o_ems_scores_line"
+                                t-on-click="() => this.open(line.id)">
+                            <span class="o_ems_scores_name" t-esc="line.name"/>
+                            <span class="o_ems_scores_when" t-esc="line.when or ''"/>
+                            <span class="o_ems_scores_status" t-esc="line.status or ''"/>
+                            <span t-if="line.link" class="o_ems_scores_link" t-esc="line.link"/>
+                            <span t-else="" class="o_ems_scores_points" t-esc="line.points or ''"/>
+                        </button>
+                    </div>
+                </section>
+                <p t-if="board.note" class="o_ems_scores_note" t-esc="board.note"/>
+            </t>
+            <div t-else="" class="o_view_nocontent">
+                <div class="o_nocontent_help">
+                    <t t-out="props.help"/>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

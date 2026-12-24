@@ -31,7 +31,7 @@ satisfacción con tu experiencia de movilidad Erasmus+?»*, del 1 al 10, con un 
 - Una puntuación de 6 o menos pide confirmarla y explicar qué no ha funcionado.
 
 Una movilidad no se puede cerrar hasta que la encuesta está respondida. Si un participante no
-responde de ninguna manera, la **coordinación** abre la encuesta (desde la movilidad, *Encuesta de satisfacción › Abrir*), escribe el motivo en el apartado *Sin respuesta* y después pulsa **Cerrar sin respuesta** (no pide confirmación; sin motivo, EMS lo pide). El resto del equipo puede abrir la encuesta, pero no cerrarla.
+responde de ninguna manera, la **coordinación** abre la encuesta (desde la movilidad, en el **Expediente**, el botón **Abre la encuesta**), escribe el motivo en el apartado *Sin respuesta* y después pulsa **Cerrar sin respuesta** (no pide confirmación; sin motivo, EMS lo pide). El resto del equipo puede abrir la encuesta, pero no cerrarla.
 
 ## La pantalla de Calidad
 
@@ -39,10 +39,9 @@ responde de ninguna manera, la **coordinación** abre la encuesta (desde la movi
 
 Se abre con el curso actual. Para ver otro, elígelo arriba a la derecha.
 
-1. **Los dos indicadores:** la cifra, el objetivo, si se cumple (**Cumple** o **No cumple**) y de dónde sale la cifra. Si el curso todavía no tiene datos, dice **Todavía no hay datos**.
-2. **Evolución por curso:** un gráfico por indicador, con el objetivo en línea discontinua. La línea del interés se corta donde cambia la manera de contar, y una nota lo explica. **Ver las cifras en una tabla** muestra las mismas cifras escritas, y también el interés del profesorado.
-3. **Puntuaciones bajas sin mejora:** una línea que solo sale si las hay. **Revisar** las abre.
-4. **El resto, plegado:** las encuestas, la difusión, el desglose y la explicación del cálculo. Haz clic en un título para abrirlo.
+1. **Los dos indicadores**, cada uno en su tarjeta: la cifra, el objetivo, si se cumple (**Cumple** o **No cumple**), de dónde sale la cifra y el gráfico de la evolución por curso, con el objetivo en línea discontinua. La línea del interés se corta donde cambia la manera de contar, y una nota lo explica. Si el curso todavía no tiene datos, dice **Todavía no hay datos**.
+2. **Puntuaciones bajas sin mejora:** una línea que solo sale si las hay. **Revisar** las abre.
+3. **El resto, plegado:** las encuestas, la difusión, la **Evolución por curso** (las mismas cifras en una tabla, y también el interés del profesorado), el desglose y **¿Cómo se calcula?**. Haz clic en un título para abrirlo.
 
 ### Desglose y filtros
 
@@ -63,8 +62,8 @@ El interés de un proyecto es el de las convocatorias de sus movilidades, compar
 
 El bloque **Encuestas de satisfacción** lista las del curso, con las puntuaciones de 6 o menos en rojo. **Abrir** muestra la encuesta, y **Ver todas las encuestas** abre la lista entera, con sus filtros. Todo el equipo Erasmus+ (la coordinación y el técnico de movilidad) ve la puntuación, los comentarios y quién ha respondido; nadie más.
 
-Cuando hay puntuaciones de 6 o menos sin acción de mejora, la pantalla lo dice debajo de la evolución. Pulsa **Revisar**, abre una
-y elige **Acciones › Crear una acción de mejora**: EMS la crea en la aplicación **Calidad**, sin el
+Cuando hay puntuaciones de 6 o menos sin acción de mejora, la pantalla lo dice debajo de las dos tarjetas. Pulsa **Revisar**, abre una
+y haz clic en **Crear una acción de mejora**: EMS la crea en la aplicación **Calidad**, sin el
 nombre del participante, y la sigues allí como cualquier otra acción. Es la evidencia que pide la
 auditoría ISO. Un miembro del equipo que no es docente no puede abrir las acciones de Calidad: EMS
 le dice que se ha creado, y la gestiona la comisión de calidad. En la encuesta, ve su nombre y su estado sin enlace.
@@ -104,11 +103,11 @@ Para añadir una acción sin enlace (una sesión, un evento), abre **Ver todas l
 
 ## Indicadores de cursos anteriores
 
-**Erasmus+ › Configuración › Indicadores de cursos anteriores** guarda los indicadores de los cursos de antes de que EMS
+En **Erasmus+ › Configuración**, la línea **Indicadores de cursos anteriores** guarda los indicadores de los cursos de antes de que EMS
 los guardara, introducidos por la coordinación con su fuente. Salen en la evolución por curso
 marcados como *carga manual*. Los cursos 2022-2023 a 2025-2026 ya están.
 
-Las cabeceras son cortas (*Solic.*, *Dest.*); el nombre entero aparece al pasar el ratón. Las columnas de profesorado (*Prof. solic.*, *Prof. dest.*) están ocultas de entrada: muéstralas desde el menú de columnas, a la derecha de las cabeceras. Quedan vacías cuando no hay dato: una celda vacía y un 0 significan lo mismo, y el panel deja esos cursos en blanco.
+**Abrir** muestra un curso, **Curso nuevo** (solo la coordinación) añade uno y **Ver la lista completa** abre la lista. En la lista, las cabeceras son cortas (*Solic.*, *Dest.*); el nombre entero aparece al pasar el ratón. Las columnas de profesorado (*Prof. solic.*, *Prof. dest.*) están ocultas de entrada: muéstralas desde el menú de columnas, a la derecha de las cabeceras. Quedan vacías cuando no hay dato: una celda vacía y un 0 significan lo mismo, y el panel deja esos cursos en blanco.
 
 Haz clic en una línea para verla entera, con la fuente: la lista oculta la fuente para que se lea bien.
 

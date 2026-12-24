@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, ALL_STEPS, HISTORY } from "@ems/../tests/tours/erasmus_call_form_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // Issue #1000 - the call's path, as the Mobility technician: the call list shows its next step, the
@@ -10,6 +11,7 @@ import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 // Issue #1045 - the committee's minute, prepared from the step's own button and opened. Also run on a
 // phone, from the published call's form.
 const prepareTheMinute = [
+    openFold(ALL_STEPS, "Every step"),
     {
         trigger: ".o_form_view .o_ems_call_path details[data-block='open'][open] [data-step='committee'][data-state='now']",
         content: "The committee's minute, reminded of while the call waits for its closing date",
@@ -34,7 +36,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_kanban_view .o_kanban_record:contains('Tour path call') .o_ems_bar",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Tour path call') .o_ems_ep_segments",
             content: "Its card has the path as a bar (issue #1056)",
         },
         {
@@ -51,6 +53,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Open the call",
             run: "click",
         },
+        openFold(ALL_STEPS, "Every step"),
         {
             trigger: ".o_form_view .o_ems_call_path details[data-block='prepare'][open] [data-step='publish'][data-state='now']",
             content: "Publishing is the current step, in the open block",
@@ -60,7 +63,11 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Each step links its section of the manual",
         },
         {
-            trigger: ".o_form_view .o_form_statusbar:not(:has(button[name='action_publish'], .o_ems_actions_toggle))",
+            trigger: ".o_form_view .o_ems_call_config[open] .o_field_widget[name='name'] input",
+            content: "A draft's configuration is open (issue #1065)",
+        },
+        {
+            trigger: ".o_form_view:not(:has(.o_form_statusbar button[name='action_publish'], .o_form_statusbar .o_ems_actions_toggle)) .o_ems_call_head",
             content: "No second Publish in the header (issue #1047)",
         },
         {
@@ -78,6 +85,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Back to the call",
             run: "click",
         },
+        openFold(ALL_STEPS, "Every step"),
         {
             trigger: ".o_form_view .o_ems_call_path [data-step='committee'] a[href*='action_minute']",
             content: "The step links the minute",
@@ -115,6 +123,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_path", {
             content: "Replace",
             run: "click",
         },
+        openFold(HISTORY, "The history"),
         {
             trigger: "body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentCard, body:not(:has(.o_dialog)) .o-mail-Message:contains('Tour reason') .o-mail-AttachmentList",
             content: "The reason, with what it replaces, in the call's history",

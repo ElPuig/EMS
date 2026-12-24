@@ -118,13 +118,16 @@ the action's field is a link; otherwise its name and state show without one.
 
 | Part | Field | Follows |
 |------|-------|---------|
-| The two cards: figure, target, met or not (icon and text), where it comes from | `cards_html` | The course |
-| Evolution: a chart per indicator with its target line, and the same figures in a table | `interest_chart`, `satisfaction_chart`, `criterion_note`, `evolution_html` | Every course |
+| A card per indicator (issue #1065): target, figure, met or not (icon and text) and where it comes from | `interest_card_html`, `satisfaction_card_html` | The course |
+| Inside the same card, its evolution: a chart with its target line and, for the interest, why the line is cut | `interest_chart`, `satisfaction_chart`, `criterion_note` | Every course |
 | "2 low scores without improvement · Review", only with some | `low_note`, `action_open_low_scores` | The course |
 | Folded: the surveys and the diffusion actions that count | `survey_ids`, `diffusion_ids` | The course |
+| Folded: the same figures of every course in a table, with the staff's interest | `evolution_html` | Every course |
 | Folded: breakdown and filters | `breakdown_html` | The course and the filters (`FILTERS`) |
 | Folded: how it is calculated | static text | - |
 
+- **Look:** the calm Erasmus+ forms' one (`erasmus_path.scss`, the `.o_ems_call_form` list of selectors); what only this
+  screen has is in `erasmus_quality.scss`.
 - **One calculation:** `_ems_course_figures()` returns every course's figures at once; the cards, the evolution
   and the PDF all read it, so they cannot disagree. No query per course, call or group mobility
   (`test_no_query_per_call_nor_per_group_mobility`).
@@ -141,7 +144,7 @@ the action's field is a link; otherwise its name and state show without one.
 `widget="ems_target_line"` on a `Json` field, drawn with the Chart.js Odoo bundles. Odoo's own graph view was ruled
 out: it draws the rows of a stored model (these figures come from three models and a manual load), and it has no
 target line, no cut in the line and no value over each point. The canvas carries the figures in its `aria-label`,
-and the table under it shows them as text.
+and the folded "Evolution by course" shows them as text.
 
 ### Cost
 

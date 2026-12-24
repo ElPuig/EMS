@@ -23,12 +23,25 @@ from .test_portal_erasmus import create_portal_erasmus_fixtures
 
 # The tabs of a mobility are folded under its path (issue #1002).
 OPEN_RECORD = "document.querySelector('.o_ems_path_record').open = true"
+# A block under the window's height is not drawn until the page is scrolled to it.
+SCROLL_TO = "document.querySelector('%s').scrollIntoView()"
 INFO_CARD = (
     '<div class="card border-primary"><div class="card-body">'
     '<h5 class="card-title">Mobilitats Erasmus+ 2026-2027</h5>'
     '<p class="card-text">Estades de pràctiques de 30 dies a empreses europees, per a l\'alumnat de '
     'segon curs de cicles formatius.</p></div></div>'
 )
+
+
+def catalan_names(cls):
+    """Invented Catalan names for the call fixtures' English ones, as the manuals show them."""
+    cls.student.name, cls.minor.name = 'Marina Exemple', 'Arnau Mostra'
+    cls.student.main_group_id.name = 'SMX2A'
+    cls.call.modality_ids.name = 'Grau mitjà'
+    for document, name in ((cls.cv, 'Currículum Europass'), (cls.certificate, 'Certificat de llengua'),
+                           (cls.authorization, 'Autorització familiar'),
+                           (cls.evidence, 'Acreditació de menys oportunitats')):
+        document.name = name
 
 
 @tagged('-standard', 'ems_screenshots', 'post_install', '-at_install')
@@ -44,6 +57,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         mock_outgoing_email(cls)
         create_portal_erasmus_fixtures(cls)
         cls.call.write({'name': 'Mobilitats de pràctiques 2026-2027', 'description': INFO_CARD})
+        catalan_names(cls)
         technician = create_role_user(cls, 'erasmus', cls.TECHNICIAN, lang='ca_ES', tz='Europe/Madrid', name='Laia Exemple')
         # The team's members are teachers too: the contact form needs it (see erasmus.md).
         technician.groups_id = [(4, cls.env.ref('ems.group_teacher').id)]
@@ -73,32 +87,48 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
         self.call.write({'date_open': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(
             fields.Date.to_date('2026-11-09'), 9.0)), 'date_close': close, **self.call._ems_deadlines(close)})
         summary = '.o_form_sheet details.o_ems_erasmus_call_deadlines > summary'
+        config = '.o_form_sheet details.o_ems_call_config > summary'
         self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}',
+                      '.o_form_sheet .o_group:has(> .o_inner_group details.o_ems_erasmus_call_deadlines), '
                       '.o_form_sheet .o_group:has(details.o_ems_erasmus_call_deadlines)',
-                      'convocatoria-calendari.png', login=self.TECHNICIAN, wait_for=summary, click=[summary],
-                      wait_after=['.o_form_sheet details.o_ems_erasmus_call_deadlines[open] [name=claims_deadline]'])
+                      'convocatoria-calendari.png', login=self.TECHNICIAN, wait_for=config, click=[config, summary],
+                      wait_after=[summary, '.o_form_sheet details.o_ems_erasmus_call_deadlines[open] [name=claims_deadline]'])
 
     def test_capture_published_call(self):
         """Issue #1003: a published call, its settings in one folded line and only the tabs of its phase."""
         self.call.modality_ids.write({'name': 'GM', 'level_ids': [(6, 0, self.env.ref('ems.level_cfgm').ids)]})
         self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_form_sheet',
                       'convocatoria-publicada.png', login=self.TECHNICIAN,
-                      wait_for='.o_form_sheet details.o_ems_erasmus_call_settings',
-                      run=["document.querySelector('.o_ems_call_next_step').remove()"], max_height=620)
+                      wait_for='.o_form_sheet .o_ems_call_next_step', max_height=620)
+
+    def test_capture_applications_list(self):
+        """Issue #1065: a call's applications, in tabs, with the button that admits the ready ones."""
+        for name, group in (('Arnau Mostra', 'ready'), ('Jana Prova', 'ready'), ('Pol Fictici', 'ready'),
+                            ('Laia Inventada', 'review'), ('Nil Suposat', 'review'), ('Ona Figurada', 'waiting')):
+            partner = self.env['res.partner'].create({
+                'name': name, 'contact_type': 'student', 'student_id': next_student_id(),
+                'main_group_id': self.student.main_group_id.id, 'birth_date': '2000-01-01'})
+            application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, partner)
+            application._ems_portal_save({}, {self.cv.id: [('cv-exemple.pdf', PDF)]})
+            application.action_submit()
+            if group != 'review':
+                application.document_ids.filtered('attachment_ids').review_state = (
+                    'valid' if group == 'ready' else 'needs_change')
+        button = '.o_form_view .oe_stat_button[name=action_view_applications]'
+        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_action_manager',
+                      'sollicituds-llista.png', login=self.TECHNICIAN, wait_for=button, click=[button],
+                      wait_after=['.o_ems_app_tabs button.active[data-tab=review]'], max_height=420)
 
     def test_capture_application_documents(self):
         """Issue #1003: the documents, the conduct and the exclusion reason in one tab."""
-        for document, name in ((self.cv, 'Currículum Europass'), (self.certificate, 'Certificat de llengua'),
-                               (self.authorization, 'Autorització familiar'),
-                               (self.evidence, 'Acreditació de menys oportunitats')):
-            document.name = name
         application = self.env['ems.erasmus.application']._ems_portal_get_or_create(self.call, self.student)
         application._ems_portal_save({}, {self.cv.id: [('cv-exemple.pdf', PDF)]})
         application.action_submit()
-        tab = '.o_notebook a.nav-link[name=documents]'
-        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet .o_notebook',
-                      'sollicitud-documents-admissio.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
-                      wait_after=['.o_field_widget[name=exclusion_reason]'], max_height=620)
+        card = '.o_ems_application_card'
+        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '#ems-clip',
+                      'sollicitud-documents-admissio.png', login=self.TECHNICIAN, wait_for=card,
+                      run=[self._union_clip_js((card, '.o_ems_fold_answers', '.o_ems_fold_conduct'))],
+                      wait_after=['#ems-clip'])
 
     def test_capture_host_entity(self):
         """Issue #777: the host entity's address, country, website and OID, for the Erasmus team."""
@@ -117,10 +147,10 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'fewer_opportunities_check': 'yes', 'first_mobility': 'yes', 'language_level': 'b2', 'state': 'admitted',
             'scoring_frozen_date': fields.Datetime.now()})
-        tab = '.o_notebook a.nav-link[name=scoring]'
-        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_notebook .tab-content',
-                      'puntuacio-sobre-maxim.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
-                      wait_after=['.o_field_widget[name=score_total]'], max_height=320)
+        fold = 'details.o_ems_fold_scoring'
+        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', fold,
+                      'puntuacio-sobre-maxim.png', login=self.TECHNICIAN, wait_for=f'{fold} > summary',
+                      click=[f'{fold} > summary'], wait_after=[f'{fold}[open] [name=score_total]'], max_height=380)
 
     def test_capture_team_checked_criteria(self):
         """Issue #982: criteria C, D and E as EMS works them out, each with the team's correction."""
@@ -129,7 +159,7 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
             'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
             'declared_language_level': 'b2', 'fewer_opportunities': True, 'first_mobility_ems': 'yes',
             'state': 'admitted', 'scoring_frozen_date': fields.Datetime.now()})
-        tab = '.o_notebook a.nav-link[name=scoring]'
+        tab = 'details.o_ems_fold_scoring > summary'
         block = '.o_inner_group:has(.o_field_widget[name=first_mobility_ems])'
         self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', block,
                       'barem-comprovat-equip.png', login=self.TECHNICIAN, wait_for=tab, click=[tab],
@@ -157,16 +187,69 @@ class TestDocsScreenshotsErasmus(DocsScreenshotMixin, HttpCase):
                       wait_for='.o_field_widget[name=score_total]', max_height=420)
 
     def test_capture_ranking_of_a_call(self):
-        """Issue #781: a call's ranking, grouped by modality, the row with no colour."""
-        self.call.state = 'closed'
-        self.env['ems.erasmus.application'].create({
-            'call_id': self.call.id, 'partner_id': self.student.id, 'modality_id': self.call.modality_ids.id,
-            'fewer_opportunities_check': 'yes', 'first_mobility': 'yes', 'language_level': 'b2', 'state': 'admitted',
-            'scoring_frozen_date': fields.Datetime.now()})
-        ranking = 'button[name=action_view_ranking]'
-        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_list_renderer',
+        """Issue #1065: a call's ranking, one tab per modality and the line after the last place."""
+        modality = self.call.modality_ids
+        modality.places = 2
+        higher = self.env['ems.erasmus.call.modality'].create(
+            {'call_id': self.call.id, 'name': 'Grau superior', 'places': 3, 'sequence': 99})
+        self.call.write({'state': 'closed', 'min_score': 0})
+        applications = self.env['ems.erasmus.application']
+        scores = []
+        for name, score, of in (('Marina Exemple', 72, modality), ('Arnau Mostra', 66, modality),
+                                ('Jana Prova', 58, modality), ('Pol Fictici', 49, modality),
+                                ('Laia Inventada', 70, higher)):
+            partner = self.env['res.partner'].create({
+                'name': name, 'contact_type': 'student', 'student_id': next_student_id(),
+                'main_group_id': self.student.main_group_id.id, 'birth_date': '2000-01-01'})
+            application = self.env['ems.erasmus.application'].create(
+                {'call_id': self.call.id, 'partner_id': partner.id, 'modality_id': of.id, 'state': 'admitted'})
+            applications |= application
+            scores.append(score)
+        # Scores are stored computes over data these shots do not build: written, then ranked.
+        self.env.flush_all()
+        for application, score in zip(applications, scores):
+            self.env.cr.execute("UPDATE ems_erasmus_application SET score_total = %s, score_complete = true, "
+                                "is_eligible = true WHERE id = %s", (score, application.id))
+        self.env.invalidate_all()
+        for field in ('rank', 'needs_draw'):
+            self.env.add_to_compute(applications._fields[field], applications)
+        applications.mapped('rank')
+        ranking = '.o_form_view button[name=action_view_ranking]'
+        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_action_manager',
                       'classificacio-convocatoria.png', login=self.TECHNICIAN, wait_for=ranking, click=[ranking],
-                      wait_after=['.o_list_renderer .o_data_row'], max_height=220)
+                      wait_after=['.o_ems_erasmus_ranking .o_kanban_record:not(.o_kanban_ghost)'], max_height=520)
+
+    def test_capture_call_path(self):
+        """Issue #1000: the call's path, the step that comes now with its button."""
+        self._closed_call_with_applications()
+        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_form_sheet', 'convocatoria-cami.png',
+                      login=self.TECHNICIAN, wait_for='.o_ems_call_next_step button[name=action_admit_ready]',
+                      max_height=560)
+
+    def test_capture_call_path_blocked(self):
+        """Issue #1000: the path waiting for the Secretary, an applicant with no identity document."""
+        applications = self._closed_call_with_applications()
+        for application in applications:
+            application.document_ids.filtered('attachment_ids').action_mark_valid()
+            application.action_admit()
+        self._capture(f'/odoo/action-ems.action_erasmus_call/{self.call.id}', '.o_form_sheet',
+                      'convocatoria-cami-bloquejat.png', login=self.TECHNICIAN,
+                      wait_for='.o_ems_call_next_step .o_ems_path_waiting', max_height=560)
+
+    def _closed_call_with_applications(self):
+        self.student.document_id = '00000000T'
+        applications = self.env['ems.erasmus.application']
+        for partner in self.student | self.minor:
+            application = applications._ems_portal_get_or_create(self.call, partner)
+            application._ems_portal_save({}, {line.call_document_id.id: [('document.pdf', PDF)]
+                                              for line in application.document_ids.filtered('is_required')})
+            application.action_submit()
+            applications |= application
+        self.call.date_close = fields.Datetime.now() - timedelta(minutes=5)
+        self.call.action_close()
+        # The committee's own reminder is out of these shots (see the committee's class).
+        self.call.committee_asked = False
+        return applications
 
     def test_capture_interview_schedule(self):
         """Issue #966: the interview schedule, its list of applicants with the drag handle."""
@@ -218,20 +301,13 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
         rating = application.plan_rating_ids[:1]
         rating.write({'concreteness': '1', 'relevance': '1', 'activity_kind': '0.5'})
         rating.sudo().with_user(rating.panel_member_id).action_submit()
+        self.staff_users[0].partner_id.name = 'Marta Vidal Roig'
+        self.env['ir.rule'].create({
+            'name': "Only the shot's", 'domain_force': [('id', 'in', application.plan_rating_ids.ids)],
+            'model_id': self.env['ir.model']._get_id('ems.erasmus.plan_rating')})
         self._capture('/odoo/action-ems.action_erasmus_plan_rating', '.o_list_renderer',
                       'valoracions-per-sollicitant.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
                       wait_for='.o_list_renderer .o_group_header', max_height=180)
-
-    def test_capture_staff_application_form(self):
-        """Issue #824: the staff form, the mobility plan explained and what to learn inside each proposal."""
-        teacher = self.staff_users[0]
-        teacher.write({'lang': 'ca_ES', 'tz': 'Europe/Madrid'})
-        application = self.env['ems.erasmus.application']._ems_portal_get_or_create(
-            self.staff_call, teacher.partner_id)
-        self._capture(f'/odoo/action-ems.action_erasmus_my_applications/{application.id}', '.modal-content',
-                      'sollicitud-personal-formulari.png', login=teacher.login,
-                      wait_for='.o_form_view button[name=action_staff_edit]',
-                      click=['.o_form_view button[name=action_staff_edit]'], wait_after=['.modal .o_field_widget[name=proposal_a]'])
 
     def test_capture_plan_rubric(self):
         """Issue #824: criterion 1's rubric in the panel member's rating, as annex 2."""
@@ -267,11 +343,13 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
         application.write({'state': 'accepted'})
         self.env['ems.erasmus.mobility'].create({'application_id': application.id,
                                                  'project_id': self.staff_vet_project.id})
-        field = '.o_field_widget[name=project_place_ids]'
+        config = 'details.o_ems_call_config'
+        field = f'{config} .o_field_widget[name=project_place_ids]'
+        tab = f'{config} .o_notebook a.nav-link[name=project_places]'
         self._capture(f'/odoo/action-ems.action_erasmus_call/{self.staff_call.id}', field,
                       'convocatoria-personal-places-projecte.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
-                      wait_for='.o_notebook a.nav-link[name=project_places]',
-                      click=['.o_notebook a.nav-link[name=project_places]'], wait_after=[f'{field} .o_data_row'])
+                      wait_for=tab, click=[f'{config} > summary', tab],
+                      wait_after=[f'{config}[open]', f'{field} .o_data_row'])
 
     def test_capture_staff_criteria(self):
         """Issue #1003: criterion 2 as EMS says with the team's correction, and the merits with their title."""
@@ -289,10 +367,14 @@ class TestDocsScreenshotsErasmusStaff(DocsScreenshotMixin, HttpCase):
         application.write({'merits_checked': True, 'merit_ids': [(0, 0, {
             'kind': 'project_coordination', 'name': 'Equip de millora de biblioteca, 2025-2026',
             'document': base64.b64encode(PDF), 'document_filename': 'acta-exemple.pdf'})]})
-        tab = '.o_notebook a.nav-link[name=staff_scoring]'
-        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', '.o_form_sheet .o_notebook',
-                      'personal-criteris-merits.png', login=TestDocsScreenshotsErasmus.TECHNICIAN, wait_for=tab,
-                      click=[tab], wait_after=['.o_field_widget[name=merit_ids] .o_data_row'], max_height=1400)
+        fold = 'details.o_ems_fold_staff_scoring'
+        self._capture(f'/odoo/action-ems.action_erasmus_application/{application.id}', fold,
+                      'personal-criteris-merits.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
+                      wait_for=f'{fold} > summary',
+                      run=["document.head.insertAdjacentHTML('beforeend', '<style>.o_ems_application_card, "
+                           ".o_ems_fold_answers, .o_ems_call_next_step {display: none !important}</style>')",
+                           f"document.querySelector('{fold} > summary').click()"],
+                      wait_after=[f'{fold} > summary', f'{fold}[open] [name=merit_ids] .o_data_row'], max_height=1400)
 
 
 
@@ -315,12 +397,15 @@ class TestDocsScreenshotsErasmusGroup(DocsScreenshotMixin, HttpCase):
         field = '.o_field_widget[name=tie_break]'
         self._capture(f'/odoo/action-ems.action_erasmus_group_mobility/{self.mobility.id}',
                       '.o_notebook .tab-content', 'mobilitat-grup-criteris.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
-                      wait_for='.o_ems_path_record', run=[OPEN_RECORD], wait_after=[field], max_height=260)
+                      wait_for='.o_ems_path_record', run=[OPEN_RECORD, SCROLL_TO % '.o_notebook'],
+                      wait_after=[field, field], max_height=295)
 
     def test_capture_selection_score(self):
         """Issue #773: the selection ranked by the score, next to the average."""
         for student, name in zip(self.students, ('Marina Model', 'Arnau Mostra', 'Jana Prova', 'Pol Fictici')):
             student.name = name
+        for group, name in zip(self.students[:4].main_group_id, ('SMX2A', 'SMX2B')):
+            group.name = name
         Registration = self.env['ems.erasmus.group.registration']
         first = Registration._ems_portal_enrol(self.mobility, self.students[0], fewer_opportunities=True)
         for student in self.students[1:4]:
@@ -333,8 +418,9 @@ class TestDocsScreenshotsErasmusGroup(DocsScreenshotMixin, HttpCase):
             self.mobility.with_user(self.coordinator_user).action_close_enrolment()
         first.fewer_opportunities_check = 'yes'
         field = '.o_field_widget[name=registration_ids]'
-        self._capture(f'/odoo/action-ems.action_erasmus_group_mobility/{self.mobility.id}', field,
+        self._capture(f'/odoo/action-ems.action_erasmus_group_mobility/{self.mobility.id}', f'{field} table',
                       'mobilitat-grup-puntuacio.png', login=TestDocsScreenshotsErasmus.TECHNICIAN,
                       wait_for='.o_ems_path_record',
-                      run=[OPEN_RECORD, "document.querySelector('.o_notebook a.nav-link[name=selection]').click()"],
-                      wait_after=['.o_notebook a.nav-link[name=selection]', f'{field} .o_data_row'])
+                      run=[OPEN_RECORD, "document.querySelector('.o_notebook a.nav-link[name=selection]').click()",
+                           SCROLL_TO % field],
+                      wait_after=['.o_notebook a.nav-link[name=selection]', f'{field} .o_data_row:nth-child(4)', field])

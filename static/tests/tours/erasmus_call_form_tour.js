@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { openFold, CONFIG, ALL_STEPS } from "@ems/../tests/tours/erasmus_call_form_helpers";
 
 // Issue #1003 - the call and application forms only show what their phase needs, as the Mobility
 // technician. Records seeded by tests/test_erasmus_call_form_tour.py; structural selectors.
@@ -23,6 +24,32 @@ function checkTabs(names) {
         },
     };
 }
+
+/** One path, no status bar in view, and the three folded lines. */
+const onePath = {
+    trigger: ".o_form_view.o_ems_call_form .o_ems_rail",
+    content: "One path only, and three folded lines (issue #1065)",
+    run() {
+        const form = document.querySelector(".o_form_view");
+        const count = (selector) => form.querySelectorAll(selector).length;
+        if (count(".o_ems_rail") !== 1 || count(".o_statusbar_status") !== 0) {
+            throw new Error("Expected one path and no status bar");
+        }
+        const folds = [...form.querySelectorAll(".o_form_sheet > details.o_ems_path_fold")];
+        if (folds.length !== 3) {
+            throw new Error(`Expected three folded lines, got ${folds.length}`);
+        }
+    },
+};
+
+const openedConfig = [
+    onePath,
+    {
+        trigger: ".o_form_view details.o_ems_call_config:not([open])",
+        content: "The configuration of a published call is folded",
+    },
+    openFold(CONFIG, "Unfold the configuration"),
+];
 
 const settingsFolded = [
     {
@@ -49,6 +76,11 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_draft", {
             trigger: ".o_kanban_view .o_kanban_record:contains('Test Erasmus Call')",
             content: "Open the call",
             run: "click",
+        },
+        onePath,
+        {
+            trigger: ".o_form_view details.o_ems_call_config[open] .o_field_widget[name='name'] input",
+            content: "A draft opens with its configuration unfolded",
         },
         checkTabs(["modalities", "documents", "description"]),
         {
@@ -90,6 +122,7 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_draft", {
 registry.category("web_tour.tours").add("ems_erasmus_call_form_published", {
     test: true,
     steps: () => [
+        ...openedConfig,
         checkTabs(["modalities", "documents", "description", "panel"]),
         ...settingsFolded,
         {
@@ -129,12 +162,13 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_published", {
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_closed", {
     test: true,
-    steps: () => [checkTabs(["modalities", "documents", "description", "resolutions", "panel"]), ...settingsFolded],
+    steps: () => [...openedConfig, checkTabs(["modalities", "documents", "description", "resolutions", "panel"]), ...settingsFolded],
 });
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_resolved", {
     test: true,
     steps: () => [
+        ...openedConfig,
         checkTabs([
             "resolutions",
             "panel", "destinations", "preparation_documents", "commitment_letter", "checklist", "self_assessment",
@@ -163,12 +197,13 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_resolved", {
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_closed", {
     test: true,
-    steps: () => [checkTabs(["project_places", "description", "resolutions", "panel"])],
+    steps: () => [...openedConfig, checkTabs(["project_places", "description", "resolutions", "panel"])],
 });
 
 registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_resolved", {
     test: true,
     steps: () => [
+        ...openedConfig,
         checkTabs(["resolutions", "panel", "preparation_documents", "checklist", "self_assessment"]),
         {
             trigger: ".o_form_view .o_field_widget[name='project_place_ids'] .o_data_row td[name='places']",
@@ -181,15 +216,97 @@ registry.category("web_tour.tours").add("ems_erasmus_call_form_staff_resolved", 
 registry.category("web_tour.tours").add("ems_erasmus_application_no_interview", {
     test: true,
     steps: () => [
-        checkTabs(["answers", "documents", "interview"]),
         {
-            trigger: ".o_form_view .o_notebook a.nav-link[name='interview']",
-            content: "The interview tab",
+            trigger: ".o_form_view details.o_ems_fold_interview > summary",
+            content: "Only what its phase has: details and interview, neither scoring nor results",
+            run() {
+                const folds = [...document.querySelectorAll(".o_form_view details.o_ems_path_fold")]
+                    .map((fold) => fold.className);
+                for (const name of ["o_ems_fold_scoring", "o_ems_fold_staff_scoring", "o_ems_fold_results"]) {
+                    if (folds.some((classes) => classes.includes(name))) {
+                        throw new Error(`${name} is shown before its phase`);
+                    }
+                }
+                this.anchor.closest("details").open = true;
+            },
+        },
+        {
+            trigger: ".o_form_view details.o_ems_fold_interview:has(.alert-info):has(.o_field_widget[name='interview_date']):not(:has(.o_field_widget[name='interview_general']))",
+            content: "It says there is none yet, with only what schedules one",
+        },
+    ],
+});
+
+// Issue #1065: a required field missing on save opens the fold that holds it.
+registry.category("web_tour.tours").add("ems_erasmus_call_form_missing_field", {
+    test: true,
+    steps: () => [
+        openFold(CONFIG, "Unfold the configuration"),
+        {
+            trigger: ".o_form_view .o_field_widget[name='name'] input",
+            content: "Empty the name",
+            run: "clear && press Tab",
+        },
+        {
+            trigger: ".o_form_view details.o_ems_call_config > summary",
+            content: "Fold the configuration again",
             run: "click",
         },
         {
-            trigger: ".o_notebook .tab-pane.active:has(.alert-info):has(.o_field_widget[name='interview_date']):not(:has(.o_field_widget[name='interview_general']))",
-            content: "It says there is none yet, with only what schedules one",
+            trigger: ".o_form_view details.o_ems_call_config:not([open])",
+            content: "Folded",
+        },
+        {
+            trigger: ".o_form_button_save",
+            content: "Save",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view details.o_ems_call_config[open] .o_field_invalid[name='name']",
+            content: "The fold opens on the missing field",
+        },
+        {
+            trigger: ".o_form_button_cancel",
+            content: "Discard",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "Discarded",
+        },
+    ],
+});
+
+// Issue #1065: a new call opens unfolded, its three lines down to the configuration alone.
+registry.category("web_tour.tours").add("ems_erasmus_call_form_new", {
+    test: true,
+    url: "/odoo/action-ems.action_erasmus_call/new",
+    steps: () => [
+        {
+            trigger: ".o_form_view details.o_ems_call_config[open] .o_field_widget[name='name'] input",
+            content: "A new call's configuration is open",
+        },
+        {
+            trigger: ".o_form_view details.o_ems_call_applications:not(:visible), .o_form_view:not(:has(details.o_ems_call_applications))",
+            content: "Nothing about applications yet",
+        },
+    ],
+});
+
+// Issue #1065: the Head of Studies reads the same form, without the step's buttons.
+registry.category("web_tour.tours").add("ems_erasmus_call_form_reader", {
+    test: true,
+    steps: () => [
+        ...openedConfig,
+        checkTabs(["modalities", "documents", "description", "panel"]),
+        {
+            trigger: ".o_form_view .o_ems_call_next_step:not(:has(.o_ems_path_now_buttons button))",
+            content: "What comes now, with no button",
+        },
+        openFold(ALL_STEPS, "Every step"),
+        {
+            trigger: ".o_form_view .o_ems_call_path [data-step='publish'][data-state='done']",
+            content: "And every step",
         },
     ],
 });

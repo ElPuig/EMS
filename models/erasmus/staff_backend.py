@@ -95,14 +95,13 @@ class EmsErasmusCall(models.Model):
     def action_staff_apply(self):
         """The staff member opens their application to this call, created as a draft the first
         time (same rules as ever: published, accepting applications, and they may apply to it).
-        While nothing is filled in and it can still be changed, its form's dialog opens straight
-        away, so they know where to write (issue #802)."""
+        A draft that can still be changed opens where it is written (issues #802 and #1065)."""
         self.ensure_one()
         if self.env.user.share or self.audience != 'staff':
             raise UserError(_("You cannot apply to this call."))
         application = self.env['ems.erasmus.application'].sudo()._ems_portal_get_or_create(
             self.sudo(), self.env.user.partner_id).with_env(self.env)
-        if application.staff_editable and not application.staff_answered:
+        if application.staff_editable and application.state == 'draft':
             return application.action_staff_edit(open_application=True)
         return application._ems_staff_form()
 
@@ -131,7 +130,6 @@ class EmsErasmusApplication(models.Model):
     staff_mobility_id = fields.Many2one(string="My mobility", comodel_name='ems.erasmus.mobility',
                                         compute='_compute_staff')
     staff_next_step = fields.Char(string="What to do now", compute='_compute_staff')
-    staff_next_level = fields.Char(string="Next step colour", compute='_compute_staff')
     staff_next_deadline = fields.Char(string="Before", compute='_compute_staff')
     # Issue #999: no DNI/NIE nor passport in their employee file, which they fill in in My Profile.
     staff_identity_missing = fields.Boolean(string="Identity document missing", compute='_compute_staff')
@@ -151,8 +149,7 @@ class EmsErasmusApplication(models.Model):
         partner = self.env.user.partner_id
         empty = {'staff_own': False, 'staff_editable': False, 'staff_answered': False, 'staff_can_submit': False,
                  'staff_claimable': False, 'staff_offer_id': False, 'staff_mobility_id': False, 'staff_next_step': False,
-                 'staff_next_level': False, 'staff_next_deadline': False, 'staff_support_needs': False,
-                 'staff_identity_missing': False}
+                 'staff_next_deadline': False, 'staff_support_needs': False, 'staff_identity_missing': False}
         for application in self:
             own = application.sudo()
             if own.partner_id != partner or own.audience != 'staff' or self.env.user.share:
@@ -189,7 +186,7 @@ class EmsErasmusApplication(models.Model):
         return own
 
     def _ems_staff_form(self):
-        """The application opened in its form (after a dialog launched from the call)."""
+        """The application opened in its form."""
         return staff_action(self.env, 'ems.action_erasmus_my_applications', self)
 
     def _ems_staff_reload(self, message, next_action=None):
@@ -203,22 +200,20 @@ class EmsErasmusApplication(models.Model):
         """The portal's "what to do now" box, for the teacher's own application and mobility forms."""
         self.ensure_one()
         nxt = self._ems_portal_progress()['next']
-        if self.state == 'draft' and self._ems_portal_editable():
-            # The portal's "Complete your application", with where to do it in the backend.
-            nxt = {**nxt, 'text': _("Fill in your application with the Fill in the form button, and submit it.")}
         deadline = nxt['deadline']
         deadline = deadline.strftime('%d/%m/%Y') if nxt['is_date'] else self.call_id._ems_local_format(deadline)
-        return {'staff_next_step': nxt['text'], 'staff_next_level': nxt['level'],
-                'staff_next_deadline': deadline or False}
+        return {'staff_next_step': nxt['text'], 'staff_next_deadline': deadline or False}
 
     def action_staff_edit(self, open_application=False):
-        """The form's dialog. `open_application`: launched from the call, so saving opens the
-        application instead of refreshing the screen behind the dialog."""
+        """The application's form in three steps, on its own page (issue #1065): created here, so that
+        reloading the page comes back to the same step. `open_application`: launched from the call."""
         own = self._ems_staff_check()
         if not own._ems_portal_editable():
             raise UserError(_("The application can no longer be changed."))
-        return staff_wizard(self.env, 'ems.erasmus.staff.application.wizard', _("My application"),
-                            application_id=self.id, open_application=open_application)
+        form = self.env['ems.erasmus.staff.application.wizard'].create({
+            'application_id': self.id, 'open_application': open_application})
+        return {'type': 'ir.actions.act_window', 'res_model': form._name, 'res_id': form.id, 'view_mode': 'form',
+                'views': [(False, 'form')], 'target': 'current', 'name': _("My application")}
 
     def action_staff_open_profile(self):
         """Issue #999: My Profile, where the teacher adds their DNI/NIE or passport (Private
@@ -291,7 +286,6 @@ class EmsErasmusMobility(models.Model):
     staff_can_renounce = fields.Boolean(string="Can renounce", compute='_compute_staff')
     # Issue #787 (P11, P14): the same "what to do now" box as on the application, in every state.
     staff_next_step = fields.Char(string="What to do now", compute='_compute_staff')
-    staff_next_level = fields.Char(string="Next step colour", compute='_compute_staff')
     staff_next_deadline = fields.Char(string="Before", compute='_compute_staff')
 
     @api.depends('state', 'proposal_state', 'self_assessment_ids', 'eu_survey_state', 'date_start', 'date_end')
@@ -309,7 +303,7 @@ class EmsErasmusMobility(models.Model):
                 'staff_eu_survey_open': mine and own._ems_eu_survey_open() and own.eu_survey_state == 'pending',
                 'staff_can_renounce': mine and own._ems_can_renounce(),
                 **(own.application_id._ems_staff_next() if mine else
-                   {'staff_next_step': False, 'staff_next_level': False, 'staff_next_deadline': False}),
+                   {'staff_next_step': False, 'staff_next_deadline': False}),
             })
 
     def get_formview_id(self, access_uid=None):

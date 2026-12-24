@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The style sheet set in the settings goes after every asset bundle of the backend, the login
+         page and the portal, so it wins over them. ?ems_nocss=1 skips it, to recover from a sheet
+         that leaves the settings unusable. -->
+    <template id="custom_style_layout" inherit_id="web.layout" name="EMS custom style">
+        <xpath expr="//head" position="inside">
+            <t t-if="request and not request.params.get('ems_nocss') and request.env.company.sudo().ems_custom_style_enabled">
+                <link rel="stylesheet" type="text/css" href="/ems/custom_style.css"/>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

@@ -11082,8 +11082,8 @@ msgstr "Noms de tutoria"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_employee_kanban
-msgid "Tutorship:"
-msgstr "Tutoria:"
+msgid "<span class=\"o_ems_kanban_label\">Tutorship:</span>"
+msgstr "<span class=\"o_ems_kanban_label\">Tutoria:</span>"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_employee__tutorship_ids model:ir.model.fields,field_description:ems.field_hr_employee_base__tutorship_ids model:ir.model.fields,field_description:ems.field_hr_employee_public__tutorship_ids model_terms:ir.ui.view,arch_db:ems.view_employee_form
@@ -13737,13 +13737,13 @@ msgstr "Files omeses (no assignades a aquest centre):"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__special_needs model:ir.model.fields,field_description:ems.field_res_users__special_needs model_terms:ir.ui.view,arch_db:ems.view_contact_form
-msgid "Special educational needs"
-msgstr "Necessitats educatives especials"
+msgid "Specific educational support needs"
+msgstr "Necessitats específiques de suport educatiu"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__special_needs model:ir.model.fields,help:ems.field_res_users__special_needs
-msgid "Special educational needs typology from the preinscription: type A (disability, ASD, serious behavioural/developmental/mental disorders); type B (specially disadvantaged socio-economic or socio-cultural situation). Leave empty for ordinary students."
-msgstr "Tipologia de necessitats educatives especials de la preinscripció: tipus A (discapacitat, TEA, trastorns greus de conducta/desenvolupament/mentals); tipus B (situació socioeconòmica o sociocultural especialment desafavorida). Deixeu-ho buit per a alumnes ordinaris."
+msgid "Specific educational support needs typology from the preinscription: type A (disability, ASD, serious behavioural/developmental/mental disorders); type B (specially disadvantaged socio-economic or socio-cultural situation). Leave empty for ordinary students."
+msgstr "Tipologia de necessitats específiques de suport educatiu de la preinscripció: tipus A (discapacitat, TEA, trastorns greus de conducta/desenvolupament/mentals); tipus B (situació socioeconòmica o sociocultural especialment desafavorida). Deixeu-ho buit per a alumnes ordinaris."
 
 #. module: ems
 #. odoo-python
@@ -18491,13 +18491,13 @@ msgstr "Sol·licita la convalidació dels mòduls que ja has superat"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0
-msgid "As a member of the guidance team you can only change a student's special educational needs."
-msgstr "Com a membre de l'equip d'orientació, només pots canviar les necessitats educatives especials d'un alumne."
+msgid "As a member of the guidance team you can only change a student's specific educational support needs."
+msgstr "Com a membre de l'equip d'orientació, només pots canviar les necessitats específiques de suport educatiu d'un alumne."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__special_needs_readonly model:ir.model.fields,field_description:ems.field_res_users__special_needs_readonly
 msgid "Special needs read-only"
-msgstr "Necessitats educatives especials només de lectura"
+msgstr "Necessitats específiques de suport educatiu només de lectura"
 
 #. module: ems
 #: model:ir.actions.server,name:ems.action_google_credentials_download_bulk
@@ -69191,3 +69191,46 @@ msgstr "El quiosc s'obre per avançat des de la pàgina de reunions."
 #: code:addons/ems/models/settings/company.py:0
 msgid "Where the backups are kept is changed from Settings, which moves them first."
 msgstr "El lloc on es desen les còpies es canvia a Configuració, que primer les trasllada."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_enabled model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_enabled
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Custom style"
+msgstr "Estil personalitzat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__ems_custom_style_css model:ir.model.fields,field_description:ems.field_res_config_settings__ems_custom_style_css
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Style sheet (CSS)"
+msgstr "Full d'estil (CSS)"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/hex_color_tags_list.xml:0
+msgid "Show or hide all roles"
+msgstr "Mostra o amaga tots els càrrecs"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__status_color
+msgid "Status color"
+msgstr "Color de l'estat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Appearance Settings"
+msgstr "Aparença"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Gives EMS its own look. You can edit the style sheet, and restore the one that comes with EMS. If a screen is left unusable, add ?ems_nocss=1 to the address to load it without the style."
+msgstr "Dona a l'EMS un aspecte propi. Podeu editar el full d'estil i restaurar el que porta l'EMS. Si alguna pantalla queda inservible, afegiu ?ems_nocss=1 a l'adreça per carregar-la sense l'estil."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Restore default"
+msgstr "Restaura el predeterminat"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Your changes to the style sheet will be lost. Restore the one that comes with EMS?"
+msgstr "Es perdran els vostres canvis al full d'estil. Voleu restaurar el que porta l'EMS?"

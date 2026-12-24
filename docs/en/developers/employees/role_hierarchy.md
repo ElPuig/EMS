@@ -139,10 +139,10 @@ Odoo ORs record rules across the groups a user belongs to, so a domain of `[]` o
 already allow, rather than fighting them. Nothing narrows: every rule below is `perm_read` only,
 with write/create/unlink left to the groups that already own them.
 
-### Guidance edits a student's special educational needs (issue #465)
+### Guidance edits a student's specific educational support needs (issue #465)
 
 The one exception to "read only" above, and only for `group_orientation` (coexistence still
-cannot even read it): the special educational needs typology (`res.partner.special_needs`,
+cannot even read it): the specific educational support needs typology (`res.partner.special_needs`,
 NEE-A/NEE-B) is the guidance team's own subject, so they read **and edit** it on every student
 and applicant, not only their tutees'.
 

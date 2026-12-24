@@ -60,7 +60,7 @@ class TestStudentDataReaderTour(HttpCase):
                         login="tour_guidance")
 
     def test_guidance_edits_special_needs_tour(self):
-        """Issue #465: guidance sets the special educational needs of a student it does not tutor."""
+        """Issue #465: guidance sets the specific educational support needs of a student it does not tutor."""
         self.assertFalse(self.student.special_needs)
 
         self.start_tour(f"/odoo/res.partner/{self.student.id}", "ems_guidance_special_needs",

@@ -95,7 +95,7 @@ registry.category("web_tour.tours").add("ems_attendance_session_continuation", {
             run: "click",
         },
         {
-            trigger: ".ems-av-line:has(.ems-av-name:contains('Zoe Aguilar')) .ems-av-td-status:nth-child(3) .ems-av-status-btn--active",
+            trigger: ".ems-av-line:has(.ems-av-name:contains('Zoe Aguilar')) .ems-av-td-status:nth-child(3) .ems-av-status-btn--active[style*='--ems-status-color: #']",
             content: "Minor Delay is now the active status for Zoe Aguilar",
         },
         {

@@ -679,3 +679,15 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             run=['document.querySelector(\'a.tab[data-key="ems"]\').click()',
                  "document.querySelector('#backup_mode').scrollIntoView({block: 'start'})"],
             wait_after=['#backup_mode', '#backup_rotation'], beyond_viewport=False)
+
+    def test_capture_custom_style(self):
+        self.env.company.write({'ems_custom_style_enabled': True, 'ems_custom_style_css': False})
+        self._capture(
+            '/odoo/action-base_setup.action_general_configuration',
+            '.o_settings_container:has([name="ems_custom_style_css"])', 'admin-custom-style.png',
+            login='doc_shot_admin', wait_for='a.tab[data-key="ems"]',
+            run=['document.querySelector(\'a.tab[data-key="ems"]\').click()',
+                 "document.querySelector('#ems_custom_style details').open = true",
+                 "document.querySelector('#ems_custom_style').scrollIntoView({block: 'start'})"],
+            wait_after=['#ems_custom_style', '#ems_custom_style .ace_content', '#ems_custom_style'],
+            beyond_viewport=False)

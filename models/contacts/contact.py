@@ -163,15 +163,15 @@ class ResPartner(models.Model):
         selection=[('1', '1r'), ('2', '2n'), ('3', '3r'), ('4', '4t')],
         string='Preinscription course',
         help="Course granted to the applicant at pre-enrollment (1st to 4th).")
-    # Special educational needs (NEE) typology, as reported by the preinscription
+    # Specific educational support needs typology, as reported by the preinscription
     # ("Tipus alumne"). Sensitive data: the ORM `groups` restrict it to tutors,
     # secretary, admin and guidance (which also edits it on any student, issue #465),
     # and it is never rendered on the portal. Empty = ordinary.
     special_needs = fields.Selection(
         selection=[('nee_a', 'NEE-A'), ('nee_b', 'NEE-B')],
-        string='Special educational needs',
+        string='Specific educational support needs',
         groups='ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation',
-        help="Special educational needs typology from the preinscription: type A "
+        help="Specific educational support needs typology from the preinscription: type A "
              "(disability, ASD, serious behavioural/developmental/mental disorders); "
              "type B (specially disadvantaged socio-economic or socio-cultural "
              "situation). Leave empty for ordinary students.")
@@ -438,7 +438,7 @@ class ResPartner(models.Model):
     # NOTE: this field is computed when loaded within a form or list
     read_only_user = fields.Boolean(default=lambda self:self._get_read_only_user(), store=False)
     is_tutor_readonly = fields.Boolean(default=lambda self:self._get_is_tutor_readonly(), store=False)
-    # read_only_user minus guidance, which edits the special educational needs of any student
+    # read_only_user minus guidance, which edits the specific educational support needs of any student
     # (issue #465) - same default()-only idiom as the two booleans above.
     special_needs_readonly = fields.Boolean(
         string='Special needs read-only', default=lambda self: self._get_special_needs_readonly(), store=False)
@@ -2085,7 +2085,7 @@ class ResPartner(models.Model):
             lambda partner: partner.contact_type in ('student', 'applicant') and not partner._user_is_tutor_of_record())
         if blocked:
             raise AccessError(_(
-                "As a member of the guidance team you can only change a student's special educational needs."))
+                "As a member of the guidance team you can only change a student's specific educational support needs."))
 
     def _user_is_tutor_of_record(self):
         # True when the current user is a tutor of this student, or a tutor of a

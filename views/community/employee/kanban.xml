@@ -71,10 +71,9 @@
                 </xpath>
 
                 <field name="job_title" position="after">
-                    <span t-if="record.tutorships.raw_value != ''">
-                        <!-- TODO: this text should be translated, check how to do it -->
-                        Tutorship: <t t-esc="record.tutorships.value"/>
-                    </span>
+                    <div t-if="record.tutorships.raw_value != ''" class="o_ems_kanban_tutorship">
+                        <span class="o_ems_kanban_label">Tutorship:</span> <t t-esc="record.tutorships.value"/>
+                    </div>
                 </field>
 
                 <!-- Presence icon: hr_holidays swaps this field's widget to

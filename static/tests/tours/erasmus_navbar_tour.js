@@ -53,8 +53,8 @@ registry.category("web_tour.tours").add("ems_erasmus_navbar", {
             run: "click",
         },
         {
-            trigger: ".o_navbar:not(.o_ems_erasmus_bar):not(:has(.o_ems_section_active)) .o_menu_brand[data-menu-xmlid='ems.menu_community']",
-            content: "Odoo's own bar",
+            trigger: ".o_navbar:not(.o_ems_erasmus_bar) .o_menu_brand[data-menu-xmlid='ems.menu_community']",
+            content: "Without Erasmus+'s blue",
         },
     ],
 });

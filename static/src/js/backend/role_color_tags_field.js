@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Many2ManyTagsField, many2ManyTagsField } from "@web/views/fields/many2many_tags/many2many_tags_field";
 import { HexColorTagsList } from "./hex_color_tags_list";
@@ -22,6 +23,17 @@ function contrastTextColor(hex) {
 
 export class RoleColorTagsField extends Many2ManyTagsField {
     static components = { ...Many2ManyTagsField.components, TagsList: HexColorTagsList };
+    static template = "ems.RoleColorTagsField";
+
+    setup() {
+        super.setup();
+        this.roles = useState({ open: false });
+    }
+
+    // The button is hidden unless the style sheet in use shows it (and folds the tags).
+    toggleRoles() {
+        this.roles.open = !this.roles.open;
+    }
 
     getTagProps(record) {
         const props = super.getTagProps(record);

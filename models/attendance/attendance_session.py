@@ -835,6 +835,7 @@ class EmsAttendanceSessionLine(models.Model):
         string="Status", comodel_name="ems.attendance_status", required=True,
         default=lambda self: self.env.ref("ems.attendance_status_attended", raise_if_not_found=False),
     )
+    status_color = fields.Char(string="Status color", related="status_id.color")
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     image_1920 = fields.Binary(string="Image", related='student_id.image_1920')
     attendance_session_id = fields.Many2one(string="Session", comodel_name="ems.attendance_session_header", ondelete="cascade")

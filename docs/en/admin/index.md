@@ -23,6 +23,7 @@ This section contains the manuals for **administrators**.
 - [Database backups](backups.md) — Taking an encrypted backup from Settings, to Drive, to a download, or both.
 - [Compression of uploaded files](uploaded-files-compression.md) — PDF files and images are made lighter automatically after they are uploaded.
 - [Appearance of EMS emails](email-appearance.md) — What every email EMS sends looks like, and where its colours are changed.
+- [Custom style (centre colours)](custom-style.md) — Show EMS in the centre's colours with a style sheet.
 - [Workgroups](workgroups.md) — Free-form employee groupings (project teams, committees).
 - [Spaces and Space Types](facilities.md) — Physical rooms and their types, used across sessions/groups/minutes/schedules.
 - [Teacher Roles and Permission Levels](teacher-roles.md) — How to assign roles (Tutor, Department Chief, Head of Studies, Director...) to grant permission levels.

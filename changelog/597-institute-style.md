@@ -39,3 +39,7 @@
 ## Guard duty absences table:
 
 - With the custom style sheet on, each absence stays on one line and the table takes the width its content needs.
+
+## Charts:
+
+- Graph views take their series colours from the custom style sheet (--ems-chart-color-1, -2...), in the institute colours; without it they keep the Odoo ones.

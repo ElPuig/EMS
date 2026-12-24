@@ -148,6 +148,7 @@ Technical reference for developers working on the EMS module.
 | Topic | Description |
 |-------|-------------|
 | [Free-pick color widget](shared/color_widget.md) | `widget="color"` + the `ems_color_swatch` styling, the `role_color_tags` badge widget, and `ems.hex_color_mixin` — used by `ems.role`, `ems.attendance_template`, and `hr.department`'s `custom_color` |
+| [Custom style sheet](shared/custom_style.md) | The CSS sheet set in the settings, and `--ems-chart-color-N`, the graph views' colours |
 | [A record's own files](shared/attachments.md) | `ems.attachment_mixin` + the `ems_attachments` widget: direct upload, preview/download/delete, files tied to their record and deleted when removed - used by `ems.attendance_justification` and `ems.study` |
 | [Form "Actions" dropdown](shared/actions_dropdown.md) | One header button listing a form's actions on its record, each entry keeping its own `invisible=`/`groups=`/`confirm=` - used instead of loose header buttons or the cog menu on the contact form |
 | [Archive instead of delete](shared/in_use_guard.md) | `ems.in_use_guard.mixin`: a record can only be deleted while nothing points at it; the academic catalog is archived instead (issue #52) |

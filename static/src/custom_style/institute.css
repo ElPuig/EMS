@@ -1350,3 +1350,9 @@ body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disab
 body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled:checked { opacity: 1 !important; background-color: #970A2C; border-color: #970A2C; }
 body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_item:has(.o_radio_input:disabled:checked) { background: #F7ECEF; border-radius: 6px; }
 body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disabled:checked ~ .o_form_label { color: #2F2F2F; }
+
+/* ==========================================================================
+   EMS · GRÁFICOS: colores de las series (los lee static/src/views/graph_css_colors)
+   ========================================================================== */
+body.o_web_client { --ems-chart-color-1: #970a2c; --ems-chart-color-2: #e58a12; --ems-chart-color-3: #2b6cb0; --ems-chart-color-4: #3f9b6e; --ems-chart-color-5: #8a4fb3; --ems-chart-color-6: #d96a8f; }
+body.o_web_client .o_graph_renderer .btn.btn-secondary.active { border-color: #970A2C; color: #970A2C; background-color: #F7ECEF; }

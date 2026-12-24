@@ -28,7 +28,7 @@ Navegad a: **Ajustes → Gestión EMS → Configuración de las copias de seguri
 ### Guardarlas en Drive
 
 1. Elegid **En Drive**: aparece el ajuste **Carpeta de copias de seguridad en Drive** (hace falta tener activada la integración de Google Workspace). Rellenadlo (una carpeta de una unidad compartida con acceso restringido, con la cuenta de servicio de la integración de Google Workspace como **Gestor de contenido**; ved [Carpeta de copias de seguridad en Drive](backup-drive.md)).
-2. Guardad. EMS **prueba primero la carpeta**: sube un fichero diminuto, lo encuentra y lo borra. Si Drive no lo acepta, se muestra el motivo y no cambia nada. La prueba se repite también cada día mientras se usa Drive: si Drive deja de aceptar ficheros (una credencial caducada, una carpeta movida), los administradores lo saben por el resumen diario.
+2. Guardad. EMS **prueba primero la carpeta**: sube un fichero diminuto, lo encuentra y lo envía a la papelera. Si Drive no lo acepta, se muestra el motivo y no cambia nada. La prueba se repite también cada día mientras se usa Drive: si Drive deja de aceptar ficheros (una credencial caducada, una carpeta movida), los administradores lo saben por el resumen diario.
 
 Cambiar el sitio **mueve todas las copias existentes** al nuevo en segundo plano: del servidor a Drive se suben y después se borran del disco; de Drive al servidor se bajan (EMS comprueba antes que hay espacio) y después van a la papelera de Drive. El sitio solo cambia cuando todas se han movido; si una falla, el motivo se muestra en Ajustes y todo queda donde estaba. Si cambiáis la carpeta de Drive, se prueba de nuevo al guardar.
 

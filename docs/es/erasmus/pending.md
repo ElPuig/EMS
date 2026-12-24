@@ -58,6 +58,8 @@ Cada sección solo sale cuando tiene algo. Haz clic en el nombre para abrirla.
 
 ![Actividad reciente](../../assets/erasmus/inici-activitat-recent.png)
 
+Cuando una convocatoria solo espera a otra persona o una fecha y todavía falta el acta de la [comisión evaluadora](process-and-deadlines.md#la-comisión-evaluadora-y-su-acta), su fila te recuerda el acta. Si la convocatoria tiene otro paso por hacer, el acta sale aparte, en **Cosas más por hacer**.
+
 Las tareas del camino son de todo el equipo: si la tiene otro miembro, también la ves como tuya. Las entrevistas por puntuar y los planes de movilidad por valorar, en cambio, son de cada persona:
 
 - Los tuyos salen en una sola fila por convocatoria, con los que quedan: **Puntuar entrevistas: 5** o **Valorar planes de movilidad: 7**. Cuando solo queda uno, la fila lleva el nombre de la persona candidata.

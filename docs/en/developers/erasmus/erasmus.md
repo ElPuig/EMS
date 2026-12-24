@@ -106,7 +106,8 @@ flowchart LR
         publish
     end
     subgraph open[Open]
-        announce[announce, optional] -.-> applications[wait for the closing]
+        committee[committee, reminder] -.-> applications[wait for the closing]
+        announce[announce, optional] -.-> applications
     end
     subgraph admission[Admission]
         corrections --> admit --> admission_list
@@ -153,6 +154,10 @@ HTML field and native buttons.
   *Wait for the closing (date)*, blocked by the closing date. `skip` steps are not shown (no
   corrections step when nothing is to correct, no draw without ties, no free place step without a
   free place).
+- A step marked `reminder` (the committee's minute, issue #1045) never stops the process either: it is `todo`, `late`
+  or `blocked` by itself, whatever the order says. It takes the *Next step* card only while the current step waits
+  for somebody else, keeps its own task (`_ems_sync_step_tasks`) and, when the call's row is about another step, its
+  own row in "Inici". `link` ((url, text)) shows what a step is about, here the minute.
 - Colours: red (`late`) is overdue and the team's to take; orange (`blocked`) waits for somebody
   else. A legend under the blocks and the badges' tooltips say so.
 - The steps are built as superuser (`call.sudo()._ems_call_steps`): they read draws, destinations
@@ -239,6 +244,50 @@ nobody has submitted.
 course is the one the new opening date is in, and the rules' PDF, modalities, documents, panel and the
 other lists are copied. Applications, interviews, resolutions, the corrections deadline and the
 notices are not.
+
+**Replacing the rules** (issue #1045, `models/erasmus/call_rules.py`): *Actions > Replace the rules*
+(`action_replace_rules`, `ems.erasmus.call.rules_wizard`; Erasmus team and administration, any state but draft) is the
+only way to change `rules_document` or `description` of a published call. `_ems_replace_rules()` requires a reason and a
+real change, checks that the file is a PDF, writes as superuser (what `_ems_check_config_open()` lets through) and posts
+a note with the reason and the previous PDF and text attached. It checks the role and the state again, so an RPC call
+gets no further than the window. Nobody is notified, and the window says so.
+
+**Copying the applicants' emails** (issue #1045, `models/erasmus/call_emails.py`): *Actions > Copy the applicants'
+emails* (`ems.erasmus.call.emails_wizard`) shows `_ems_erasmus_email()` of everybody past draft (`NOT_APPLIED` out,
+the excluded in), once each, and names whoever has none. EMS sends nothing: the copy button is Odoo's
+`CopyClipboardButton`.
+
+### The evaluation committee and its minute (issue #1045)
+
+`panel_ids` (`ems.erasmus.call.panel`) is the evaluation committee of **both** audiences: the default evaluators of the
+interviews' wizard for students, who rates every plan for staff. The tab shows once the call is published, and a new
+call starts with the latest one's of its audience, without whoever has left the centre (`_ems_proposed_committee`).
+
+`models/erasmus/committee.py` adds the minute that names it: `committee_minute_id`, an `ems.minute` of the kind
+*meeting*, held by email (issue #822).
+
+```mermaid
+stateDiagram-v2
+    [*] --> to_prepare: call published (committee_asked)
+    to_prepare --> draft: Prepare the minute, or link one
+    draft --> meeting: the team opens its thread (the only thing that emails)
+    meeting --> to_approve: finished and sent for approval
+    to_approve --> approved: step done
+```
+
+- `action_prepare_committee_minute()` creates it as the user, in the centre's language, with the members convened, the
+  four items of the agenda and a deadline of `ANSWER_DAYS` school days. It locks the call's row, so two clicks give one
+  minute. **It never opens the thread.** No applicant is named in it.
+- The type is the first generic one the user can start with a section of the kind `requests` (what a meeting by email
+  needs); with none, the error says whom to ask.
+- Members without an employee record or a work email are named in a warning and in the call's history.
+- When the committee changes, a draft minute held by email follows it (`_ems_sync_committee_minute`: the convened and the
+  item with their names, unless rewritten by hand); an open one is not touched and `committee_difference` says who differs.
+- `committee_asked` is set on publishing: a call published before this field existed shows the step as optional, with no
+  task. The step's deadline is the closing date.
+- **Access.** Preparing, linking and seeing the minute's field: the Erasmus team and the administration (`PATH_READERS`
+  read it). Writing a minute needs what `ems.minute` asks for (a teacher): `can_write_minutes` hides the button from any other
+  member of the team, and the step says whom to ask. Being a member gives no access to the call.
 
 ### Notice of the open call and reminder before closing
 
@@ -1388,6 +1437,8 @@ the call when it can't resolve it, and deletes the staff modalities (references 
 
 The call's **Plan ratings** button shows `plan_rating_done_count / plan_rating_count` (issue #999:
 an abstention is done too), both from `_compute_step_counts()`'s read_groups.
+
+The members are the call's [evaluation committee](#the-evaluation-committee-and-its-minute-issue-1045).
 
 **Actions > Send plans to the panel** (`action_send_to_panel`, staff call in its *Scoring* phase:
 closed and before the provisional resolution, which freezes the scores; issue #786) creates one

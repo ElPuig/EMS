@@ -42,8 +42,8 @@ Les pestanyes de la convocatòria són només les de la fase en què és:
 
 | Fase | Pestanyes |
 |---|---|
-| Fins a la resolució definitiva | Modalitats, Documents i Informació per als sol·licitants (al personal, Places per projecte i Informació); un cop tancada, també Resolucions (i Comissió, al personal) |
-| Després de la resolució definitiva | Resolucions (amb les places, que encara es poden canviar) i les de la mobilitat: Destinacions, Documents de la mobilitat, Carta de compromís, Llista de passos i Autoavaluació setmanal |
+| Fins a la resolució definitiva | Modalitats, Documents i Informació per als sol·licitants (al personal, Places per projecte i Informació); un cop tancada, també Resolucions. Des que es publica, també Comissió avaluadora |
+| Després de la resolució definitiva | Resolucions (amb les places, que encara es poden canviar), Comissió avaluadora i les de la mobilitat: Destinacions, Documents de la mobilitat, Carta de compromís, Llista de passos i Autoavaluació setmanal |
 
 Una convocatòria nova ja porta el que cal a les pestanyes de la mobilitat. Els botons de dalt segueixen la fase de la convocatòria, la més recent primer: abans de la resolució definitiva, la classificació i les entrevistes (o les valoracions dels plans); després, les mobilitats i les ofertes de plaça; les reclamacions, a partir de la resolució provisional. Un empat per sortejar s'avisa a dalt de tot de la convocatòria.
 
@@ -80,9 +80,21 @@ Pestanya **Informació per als sol·licitants**: el text que es mostra al portal
 
 Al requadre **Ara toca** de la convocatòria, fes clic a **Publica**. La convocatòria apareix al portal de tot l'alumnat que pot sol·licitar-la. Mentre no s'hagi enviat cap sol·licitud, encara pots fer **Torna a esborrany**.
 
-Un cop publicada, ja no canvien per a qui és, el curs, qui pot sol·licitar, la puntuació mínima, el PDF, la informació per als sol·licitants, les modalitats ni els documents que es demanen. Sí que pots canviar les places, el calendari, qui valida les activitats (personal) i tot el que és de la mobilitat. Si hi ha un error i encara no s'ha presentat ningú, fes **Torna a esborrany**, corregeix-lo i torna a publicar.
+Un cop publicada, ja no canvien per a qui és, el curs, qui pot sol·licitar, la puntuació mínima, el PDF, la informació per als sol·licitants, les modalitats ni els documents que es demanen. Sí que pots canviar les places, el calendari, qui valida les activitats (personal) i tot el que és de la mobilitat. Si hi ha un error i encara no s'ha presentat ningú, fes **Torna a esborrany**, corregeix-lo i torna a publicar. Si ja s'hi ha presentat algú, [substitueix les bases](#substituir-les-bases-duna-convocatòria-publicada).
 
 ![Una convocatòria publicada: els ajustos en una línia plegada i només les pestanyes de la fase](../../assets/erasmus/convocatoria-publicada.png)
+
+### Substituir les bases d'una convocatòria publicada
+
+Si les bases o la informació per als sol·licitants tenen un error, fes clic a **Accions > Substituir les bases**. Funciona amb la convocatòria publicada o tancada.
+
+![La finestra per substituir les bases, amb el motiu obligatori](../../assets/erasmus/convocatoria-substituir-bases.png)
+
+1. Puja el PDF nou a **Bases noves (PDF)**, canvia la **Informació per als sol·licitants** o fes totes dues coses.
+2. Escriu el **Motiu**. És obligatori.
+3. Fes clic a **Substituir**.
+
+El portal i la pantalla del personal mostren el nou des d'aquell moment. El PDF i el text anteriors queden adjunts a l'historial de la convocatòria, amb el motiu, qui ho ha fet i quan. **L'EMS no avisa ningú:** si el canvi afecta qui ja ha fet la sol·licitud, [escriu-los tu](#copiar-els-correus-dels-sollicitants).
 
 ## Avisar qui s'hi pot presentar
 
@@ -94,6 +106,16 @@ Publicar no avisa ningú. Per avisar tothom qui s'hi pot presentar, fes clic a *
 El pots enviar abans que s'obri la convocatòria; si el tornes a enviar (per exemple després d'afegir un nivell), tothom el torna a rebre: l'assistent t'ho avisa.
 
 **Recordatori abans del tancament:** a **Recordatori (dies abans del tancament)** (3 per defecte), l'EMS ho recorda a qui es pot presentar i encara no ha enviat la sol·licitud (un esborrany no compta), tants dies abans del tancament i a partir de les 9:00, de la mateixa manera que l'avís. S'envia una sola vegada, i només si l'avís s'ha enviat des de l'EMS. Posa-hi 0 perquè no n'hi hagi. La convocatòria mostra quan s'ha enviat cadascun i a quantes persones.
+
+## Copiar els correus dels sol·licitants
+
+Per escriure un correu teu a qui s'ha presentat, fes clic a **Accions > Copiar els correus dels sol·licitants** i després a **Còpia**.
+
+![Les adreces per copiar, amb el recordatori d'enganxar-les a CCO](../../assets/erasmus/convocatoria-copiar-correus.png)
+
+- **Enganxa-les sempre a CCO, mai a «Per a»:** si no, tothom veu les adreces dels altres.
+- Hi ha tothom qui ha enviat la sol·licitud, també les persones excloses. No hi ha els esborranys ni les famílies.
+- Són les mateixes adreces que fa servir l'EMS: la del Puig per a l'alumnat. Si algú no en té cap, la finestra diu qui és.
 
 ## 3. Revisar les sol·licituds
 

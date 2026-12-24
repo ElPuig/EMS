@@ -14,7 +14,7 @@ LABELS = {
     ('ems.erasmus.application', 'strike_count'): ("Amonestacions", "Amonestaciones"),
     ('ems.erasmus.application', 'strike_ids'): ("Amonestacions", "Amonestaciones"),
     ('ems.erasmus.call', 'staff_level_ids'): ("Poden sol·licitar", "Pueden solicitar"),
-    ('ems.erasmus.call', 'panel_ids'): ("Comissió", "Comisión"),
+    ('ems.erasmus.call', 'panel_ids'): ("Comissió avaluadora", "Comisión evaluadora"),
     ('ems.erasmus.call.document', 'panel_visible'): ("La veu la comissió", "La ve la comisión"),
     ('ems.erasmus.group.draw', 'tied_count'): ("Empatats", "Empatados"),
     ('ems.erasmus.application.document', 'signature_progress'): ("Signatures", "Firmas"),

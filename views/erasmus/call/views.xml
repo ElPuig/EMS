@@ -58,11 +58,25 @@
                             <button name="action_announce" type="object" string="Notify who can apply"
                                     invisible="state != 'published'"
                                     help="Emails the call to every person who can apply to it."/>
+                            <!-- Issue #1045: also once the call has gone on and its card is about another step. -->
+                            <button name="action_prepare_committee_minute" type="object" string="Prepare the committee's minute"
+                                    invisible="state == 'draft' or committee_minute_id or not can_write_minutes"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
                             <button name="action_close" type="object" string="Close applications"
                                     invisible="state != 'published'"
                                     confirm="Nobody will be able to apply any more and applications still in draft will be marked as not submitted. EMS does this on its own at the closing date. Close the applications now?"/>
                             <button name="action_back_to_draft" type="object" string="Back to draft"
                                     invisible="state != 'published'"/>
+                            <!-- Issue #1045: what applicants read, corrected with a reason once it is published. -->
+                            <button name="action_replace_rules" type="object" string="Replace the rules"
+                                    invisible="state == 'draft'"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."/>
+                            <button name="action_copy_applicant_emails" type="object" string="Copy the applicants' emails"
+                                    invisible="not has_applicants"
+                                    groups="ems.group_erasmus,ems.group_academic_admin"
+                                    help="The addresses of everybody who submitted an application, to paste in an email of your own."/>
                             <button name="action_send_to_panel" type="object" string="Send plans to the panel"
                                     invisible="audience != 'staff' or phase != 'scoring'"
                                     groups="ems.group_erasmus,ems.group_academic_admin"
@@ -101,6 +115,7 @@
                                     help="The selected who accepted their place choose their destination on the portal, by turns in rank order."/>
                         </div>
                         <field name="state" invisible="1"/>
+                        <field name="has_applicants" invisible="1"/>
                         <field name="phase" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -174,6 +189,11 @@
                                 <button name="action_publish" type="object" string="Publish" class="btn-primary"
                                         invisible="step_action != 'action_publish'"
                                         help="Shows the call on the portal to the students of its modalities' levels."/>
+                                <button name="action_prepare_committee_minute" type="object" string="Prepare the minute" class="btn-primary"
+                                        invisible="step_action != 'action_prepare_committee_minute'"
+                                        help="Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."/>
+                                <button name="action_open_committee_minute" type="object" string="Open the minute" class="btn-primary"
+                                        invisible="step_action != 'action_open_committee_minute'"/>
                                 <button name="action_request_subsanation" type="object" string="Request corrections" class="btn-primary"
                                         invisible="step_action != 'action_request_subsanation'"
                                         confirm="The corrections will be asked for of every application with documents marked as needing changes or missing, with the same deadline. Continue?"/>
@@ -362,17 +382,6 @@
                                 <field name="description" widget="ems_html_codeview" readonly="state != 'draft'"
                                        placeholder="Shown on the portal before applying: who can apply, destinations, dates and what to prepare..."/>
                             </page>
-                            <!-- Issue #686: who rates the staff's mobility plans. -->
-                            <!-- Issue #767: only used once closed ("Send plans to the panel"). -->
-                            <page string="Panel" name="panel" invisible="audience != 'staff' or state != 'closed' or has_final_resolution">
-                                <field name="panel_ids">
-                                    <list editable="bottom">
-                                        <field name="sequence" widget="handle"/>
-                                        <field name="user_id" options="{'no_create': True}"/>
-                                        <field name="post"/>
-                                    </list>
-                                </field>
-                            </page>
                             <page string="Resolutions" name="resolutions" invisible="state != 'closed'">
                                 <field name="resolution_ids" context="{'default_call_id': id}">
                                     <!-- A published resolution is never deleted: no bin here (a draft one, from its own form). -->
@@ -418,6 +427,25 @@
                                         </list>
                                     </field>
                                 </group>
+                            </page>
+                            <!-- Issue #1045: who interviews the students or rates the staff's plans, and the minute
+                                 that names them. Not the Secretary's: they read the call, not its committee. -->
+                            <page string="Evaluation committee" name="panel" invisible="state == 'draft'"
+                                  groups="ems.group_erasmus,ems.group_academic_admin,ems.group_head_of_studies">
+                                <div class="alert alert-warning" role="alert" invisible="not committee_difference">
+                                    <field name="committee_difference"/>
+                                </div>
+                                <group>
+                                    <field name="committee_minute_id" string="Minute" options="{'no_create': True}"
+                                           placeholder="Link the one already written"/>
+                                </group>
+                                <field name="panel_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="user_id" options="{'no_create': True}"/>
+                                        <field name="post"/>
+                                    </list>
+                                </field>
                             </page>
                             <!-- Issue #687: mobility preparation. -->
                             <page string="Destinations" name="destinations" invisible="audience != 'student' or not has_final_resolution">
@@ -567,6 +595,52 @@
                         <button name="action_send" type="object" string="Send the notice" class="btn-primary"
                                 invisible="not recipient_count"/>
                         <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_rules_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.rules_wizard.form</field>
+            <field name="model">ems.erasmus.call.rules_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Replace the rules">
+                    <field name="call_id" invisible="1"/>
+                    <p class="text-muted">Change the PDF, the information or both. Applicants read the new ones from now on, and the ones they read until now stay in the call's history.</p>
+                    <div class="alert alert-info" role="alert">EMS tells nobody: if the change affects whoever has already applied, write to them yourself.</div>
+                    <group>
+                        <field name="current_filename" invisible="not current_filename"/>
+                        <field name="rules_document" filename="rules_filename" options="{'accepted_file_extensions': '.pdf'}"/>
+                        <field name="rules_filename" invisible="1"/>
+                        <field name="reason" placeholder="E.g. the claims deadline was wrong"/>
+                    </group>
+                    <separator string="Information for applicants"/>
+                    <field name="description" widget="ems_html_codeview" class="d-block w-100"/>
+                    <footer>
+                        <button name="action_replace" type="object" string="Replace" class="btn-primary"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_erasmus_call_emails_wizard_form" model="ir.ui.view">
+            <field name="name">ems.erasmus.call.emails_wizard.form</field>
+            <field name="model">ems.erasmus.call.emails_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Copy the applicants' emails">
+                    <field name="call_id" invisible="1"/>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Paste them in BCC, never in "To"</strong>: otherwise everybody reads the others' addresses.
+                    </div>
+                    <p class="text-muted">Everybody who submitted an application, the excluded too: <field name="email_count" class="oe_inline"/> addresses. Neither the drafts nor the families are here.</p>
+                    <field name="emails" readonly="1" class="border rounded p-2 bg-white d-block" invisible="not emails"/>
+                    <field name="emails" widget="CopyClipboardButton" class="mt-2" invisible="not emails"/>
+                    <div class="alert alert-info mt-2" role="alert" invisible="not without_email">
+                        Without an email address: <field name="without_email" class="oe_inline"/>
+                    </div>
+                    <footer>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
                     </footer>
                 </form>
             </field>

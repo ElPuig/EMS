@@ -38,14 +38,14 @@ Els passos d'una convocatòria estan repartits en diverses pantalles (sol·licit
 
 - **Ara toca:** el pas que toca ara, per què, fins quan i **un botó** per fer-lo. És la mateixa acció que hi ha a **Accions**, amb la mateixa confirmació: el camí només te la posa a mà. Quan el pas depèn d'algú altre (les persones que esmenen, la comissió que valora, la secretaria que ha de registrar un document d'identitat), diu de qui, i no hi ha botó.
 - **Els passos, per blocs** (*Preparar*, *Oberta*, *Admissió*, *Baremació* o *Valoració*, *Resolucions*, *Places*): els blocs acabats queden plegats amb una ✓, l'actual queda obert i els següents, en gris. Cada pas mostra quants registres té fets (per exemple, *3 de 28*) i el seu termini. Una llegenda sota els blocs recorda els colors: **vermell** vol dir que va tard i et toca a tu; **taronja**, que espera una altra persona (també ho diu si hi passes el ratolí).
-- Mentre la convocatòria és oberta, **Ara toca** diu *Esperar el tancament* amb la data, en taronja: fins aleshores no hi ha res a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt al camí, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
+- Mentre la convocatòria és oberta, **Ara toca** et recorda primer l'acta de la [comissió avaluadora](#la-comissió-avaluadora-i-la-seva-acta) i després diu *Esperar el tancament* amb la data, en taronja: fins aleshores no hi ha res més a fer. **Avisar qui s'hi pot presentar** és un pas *opcional*: surt al camí, però no passa mai a ser el que toca; envia'l des d'**Accions** si vols.
 - Els passos que no toquen en aquesta convocatòria no surten: no hi ha pas d'esmena si no s'ha d'esmenar res, ni sorteig sense empats, ni pas de plaça lliure si no n'hi ha cap.
 - L'**?** del costat de cada pas obre la seva explicació en aquest manual.
 - La pantalla **Convocatòries** té una targeta per convocatòria, amb el pas que ve ara, la data, de qui és el torn i la barra dels sis blocs: veus on és cadascuna sense obrir-la. Les que no tenen cap pas més per fer són a **Acabades**, plegades. La vista de llista té una columna **Ara toca**.
 
 ![Les convocatòries com a targetes](../../assets/erasmus/convocatories-targetes.png)
 
-![Una convocatòria oberta: Ara toca espera la data de tancament, en taronja; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
+![Una convocatòria oberta amb l'acta de la comissió enviada: tot espera, en taronja; l'avís és opcional](../../assets/erasmus/convocatoria-cami-oberta.png)
 
 **Per què un pas i no un altre:** el camí segueix l'ordre del procés. Un pas posterior amb el termini passat surt en vermell, però no es queda el botó: el pas que va abans continua sent el que toca (per exemple, el termini de reclamacions no vol dir res mentre no hi ha resolució provisional).
 
@@ -95,7 +95,7 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 
 ## Convocatòria d'alumnat, pas a pas
 
-<a id="step-publish"></a><a id="step-announce"></a>Abans que s'obri, **publica** la convocatòria i, si vols, **avisa qui s'hi pot presentar** (no cal per continuar).
+<a id="step-publish"></a><a id="step-announce"></a>Abans que s'obri, **publica** la convocatòria i, si vols, **avisa qui s'hi pot presentar** (no cal per continuar). Un cop publicada, prepara l'[acta de la comissió avaluadora](#la-comissió-avaluadora-i-la-seva-acta).
 
 1. **Les sol·licituds es tanquen** soles en arribar la data de tancament. Les no enviades queden com a *No presentada* i l'EMS desa la mitjana i les amonestacions. <a id="step-average"></a>La mitjana la pots tornar a calcular més endavant (per exemple, després de la 1a avaluació) amb **Recalcula la mitjana de l'expedient**, fins a la resolució provisional.
 2. **Revisa els documents** de cada sol·licitud: ✓ *Vàlid* o ✗ *Cal corregir*, amb un comentari. El filtre *Per revisar* et mostra les pendents. (Mentre la convocatòria és oberta, **Avisa l'alumne del que ha de corregir** diu a l'alumne què ha de canviar, perquè ho arregli abans del tancament.)
@@ -111,6 +111,30 @@ L'EMS omple els terminis a partir de la data de tancament (a les 14:00 d'un dia 
 12. <a id="step-destinations"></a>**Destinacions:** afegeix-les i obre l'elecció de destinació: les persones seleccionades que han acceptat trien la seva al portal, per torns.
 
 > **Consell:** la barra de dalt de la convocatòria et diu en quina fase és (*Baremació*, *Resolució*, *Ofertes*, *Places assignades*), i [el camí de la convocatòria](#el-camí-de-la-convocatòria-on-és-i-què-toca-ara) et diu quin pas toca ara.
+
+---
+
+## La comissió avaluadora i la seva acta
+
+<a id="step-committee"></a>La **comissió avaluadora** són les persones que entrevisten l'alumnat o, en una convocatòria de personal, les que valoren els plans de mobilitat. És a la pestanya **Comissió avaluadora** des que publiques la convocatòria. Una convocatòria nova o duplicada comença amb la comissió de l'última, sense qui ja no és al centre: revisa-la i afegeix o treu qui calgui.
+
+Just després de publicar, el camí et recorda que cal l'**acta que nomena la comissió**. És una reunió per correu, sense trobar-se:
+
+![El pas de la comissió avaluadora, amb el botó per preparar-ne l'acta](../../assets/erasmus/convocatoria-comissio-acta.png)
+
+1. Fes clic a **Preparar l'acta**. L'EMS la crea omplerta: els membres convocats, el termini per respondre (5 dies lectius) i els punts a tractar (els membres, els criteris i la rúbrica, el calendari i l'abstenció). No hi surt cap persona sol·licitant.
+2. Revisa-la, tria qui l'aprova i obre'n el fil. **És aleshores quan els membres en reben el correu:** l'EMS no l'envia mai sol.
+3. Quan hagin respost, acaba-la i envia-la a aprovar.
+
+El pas diu en quin punt és l'acta: *acta per preparar*, *acta en preparació*, *respostes fins al* (i la data), qui l'ha d'aprovar i, un cop aprovada, ✓.
+
+- **No atura la convocatòria:** és un recordatori. El termini és la data de tancament; si passa, surt en vermell, però pots continuar.
+- **Ja teniu l'acta feta?** Enllaça-la al camp **Acta** de la pestanya. La mateixa acta pot nomenar les comissions de dues convocatòries.
+- **Si la comissió canvia:** una acta en preparació s'actualitza sola. Si el fil ja és obert, no es toca, i el pas diu qui hi falta o hi sobra.
+- **Un membre sense fitxa d'empleat o sense correu de la feina** no rep els correus de l'acta: l'EMS et diu qui és.
+- Només pot preparar-la l'equip Erasmus, i ha de ser docent (qui no ho és no pot redactar actes).
+- Ser de la comissió no dona accés a la convocatòria: cada membre només veu les seves entrevistes o els seus plans.
+- Les convocatòries que ja eren publicades quan es va afegir aquest pas no reben el recordatori: hi surt com a *opcional*.
 
 ---
 
@@ -143,9 +167,9 @@ La convocatòria del personal no té entrevistes: la comissió (la direcció i e
 
 **Quan arriba la data de tancament:**
 
-1. **Les sol·licituds es tanquen** soles. Fins aleshores, no apareix la pestanya **Comissió** ni es poden enviar els plans.
+1. **Les sol·licituds es tanquen** soles. Fins aleshores no es poden enviar els plans.
 2. **Admet** o **Exclou** cada sol·licitud (demanant l'esmena, si cal, com a l'alumnat).
-3. Omple la pestanya **Comissió** amb les persones que valoren els plans.
+3. Revisa la pestanya **Comissió avaluadora**: hi ha d'haver totes les persones que valoren els plans.
 4. <a id="step-panel"></a><a id="step-ratings"></a>**Envia els plans a la comissió** (Accions). Ara és quan la direcció i els caps reben la tasca de valorar els plans, a **Erasmus+ → La meva participació → Plans per valorar**, amb venciment el **Termini de la comissió**. Si després admets més sol·licituds, torna a fer clic: només crea les valoracions que falten.
 5. <a id="step-merits"></a>Posa el **Títol** de cada mèrit i marca **Mèrits revisats** a cada sol·licitud i omple les **Places per projecte** (sense elles no es pot preparar la resolució provisional).
 6. <a id="step-projects"></a>Quan les places estiguin acceptades, assigna a cada mobilitat el projecte que la paga.

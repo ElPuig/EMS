@@ -10,6 +10,10 @@ from . import pending
 # evaluation first: the models below inherit it (and call imports application, which imports plan_rating).
 from . import (evaluation, call, application, interview, plan_rating, partner, resolution, offer, claim,
                mobility, self_assessment, project, grant, export)
+# committee after plan_rating: the call's evaluation committee and its minute (issue #1045).
+from . import committee
+# What the team does on a call already published: correct its rules, copy the applicants' emails (issue #1045).
+from . import call_rules, call_emails
 from . import group_mobility
 # economy after group_mobility: it adds the economic figures to both kinds of mobility (issue #762).
 from . import economy

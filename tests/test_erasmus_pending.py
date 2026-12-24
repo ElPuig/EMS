@@ -32,7 +32,9 @@ class ErasmusPendingMixin:
 
     def _without_the_databases_own(self):
         """Only what the test makes: the database's own calls and mobilities (e.g. cases somebody is
-        trying by hand) have their row and give the team its tasks. All of it is rolled back."""
+        trying by hand) have their row and give the team its tasks. All of it is rolled back. The
+        reminder of the committee's minute (issue #1045) has its own tests, in test_erasmus_committee."""
+        self._own_calls().sudo().committee_asked = False
         self.env.flush_all()
         self.env.cr.execute("UPDATE ems_erasmus_mobility SET state = 'cancelled', phase = 'cancelled'")
         self.env.cr.execute("UPDATE ems_erasmus_group_mobility SET state = 'cancelled'")
@@ -597,6 +599,7 @@ class TestErasmusPendingPanel(ErasmusPendingMixin, ErasmusStaffCase):
     def setUp(self):
         super().setUp()
         shift_ems_clock(self)
+        self.staff_call.sudo().committee_asked = False  # its reminder: test_erasmus_committee
         self.staff_call.panel_ids.filtered(lambda member: member.user_id == self.staff_users[2]).unlink()
         for index in (0, 1):
             self._admitted(index)

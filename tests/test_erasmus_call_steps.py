@@ -40,7 +40,12 @@ class TestErasmusCallStepsStudent(StudentCallJourney, CallPathMixin):
         self.apps = {}
         # The fixture sets every deadline; the corrections one is only set when they are asked for.
         self.call.sudo().subsanation_deadline = False
-        # Published: the call waits for its closing date; the notice is optional, never the current step.
+        # Published: while the call waits for its closing date, the card reminds of the committee's minute
+        # (issue #1045, tests/test_erasmus_committee.py); without it, the call's own wait. The notice is
+        # optional, never the current step.
+        self.call.sudo().panel_ids = [(5, 0, 0)]
+        self.assertCurrent(call, 'committee', action=False)
+        self.call.sudo().committee_asked = False
         self.assertCurrent(call, 'applications', state='blocked', action=False)
         self.assertEqual(steps(call)['publish']['state'], 'done')
         self.assertEqual(steps(call)['announce']['state'], 'optional')
@@ -145,9 +150,10 @@ class TestErasmusCallStepsStaff(StaffCallJourney, CallPathMixin):
         call = self.call.with_user(self.technician)
         # Its opening date has passed: publishing is late.
         self.assertCurrent(call, 'publish', state='late', action='action_publish')
-        call.write({'panel_ids': [(0, 0, {'user_id': user.id}) for user in (
+        call.write({'panel_ids': [(5, 0, 0)] + [(0, 0, {'user_id': user.id}) for user in (
             self.director, self.hos, self.chief_a, self.users['chief'])]})
         call.action_publish()
+        self.call.sudo().committee_asked = False  # The committee's own reminder: test_erasmus_committee.
         self.certificate = self.call.document_ids
         apps = {name: self._apply(name) for name in ('best', 'chief', 'fix')}
         self.call.sudo().date_close = fields.Datetime.now() - timedelta(minutes=5)

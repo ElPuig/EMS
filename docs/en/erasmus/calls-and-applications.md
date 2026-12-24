@@ -42,8 +42,8 @@ The call's tabs are only those of its phase:
 
 | Phase | Tabs |
 |---|---|
-| Until the definitive resolution | Modalities, Documents and Information for applicants (for staff, Places per project and Information); once closed, also Resolutions (and Panel, for staff) |
-| After the definitive resolution | Resolutions (with the places, which can still change) and the mobility ones: Destinations, Mobility documents, Commitment letter, Checklist and Weekly self-assessment |
+| Until the definitive resolution | Modalities, Documents and Information for applicants (for staff, Places per project and Information); once closed, also Resolutions. From publishing on, also Evaluation committee |
+| After the definitive resolution | Resolutions (with the places, which can still change), Evaluation committee and the mobility ones: Destinations, Mobility documents, Commitment letter, Checklist and Weekly self-assessment |
 
 A new call already brings what the mobility tabs need. The buttons at the top follow the call's phase, the latest first: before the definitive resolution, the ranking and the interviews (or plan ratings); then the mobilities and place offers; the claims, from the provisional resolution. A tie to draw is warned at the top of the call.
 
@@ -80,9 +80,21 @@ The default documents, the checklist and the questions are already on a new call
 
 In the call's **Next step** box, click **Publish**. The call appears on the portal of every student who can apply. While no application has been submitted you can still go **Back to draft**.
 
-Once published, who it is for, the course, who can apply, the minimum score, the PDF, the information for applicants, the modalities and the documents asked for no longer change. You can still change the places, the calendar, who validates the activities (staff) and everything about the mobility. If there is a mistake and nobody has applied yet, go **Back to draft**, correct it and publish again.
+Once published, who it is for, the course, who can apply, the minimum score, the PDF, the information for applicants, the modalities and the documents asked for no longer change. You can still change the places, the calendar, who validates the activities (staff) and everything about the mobility. If there is a mistake and nobody has applied yet, go **Back to draft**, correct it and publish again. If somebody has already applied, [replace the rules](#replace-the-rules-of-a-published-call).
 
 ![A published call: its settings in one folded line and only the tabs of its phase](../../assets/erasmus/convocatoria-publicada.png)
+
+### Replace the rules of a published call
+
+If the rules or the information for applicants have a mistake, click **Actions > Replace the rules**. It works with the call published or closed.
+
+![The window to replace the rules, with its required reason](../../assets/erasmus/convocatoria-substituir-bases.png)
+
+1. Upload the new PDF in **New rules (PDF)**, change the **Information for applicants**, or both.
+2. Write the **Reason**. It is required.
+3. Click **Replace**.
+
+The portal and the staff's screen show the new ones from that moment. The previous PDF and text stay attached to the call's history, with the reason, who did it and when. **EMS tells nobody:** if the change affects whoever has already applied, [write to them yourself](#copy-the-applicants-emails).
 
 ## Notify who can apply
 
@@ -94,6 +106,16 @@ Publishing tells nobody. To tell everyone who can apply, click **Actions > Notif
 You can send it before the call opens; if you send it again (for example after adding a level), everybody receives it again: the assistant warns you.
 
 **Reminder before closing:** in **Reminder (days before closing)** (3 by default), EMS reminds whoever can apply and has not submitted an application yet (a draft does not count), that many days before the closing date and from 9:00, the same way as the notice. It is sent once, and only if the notice was sent from EMS. Set it to 0 for no reminder. The call shows when each one was sent and to how many people.
+
+## Copy the applicants' emails
+
+To write an email of your own to everybody who applied, click **Actions > Copy the applicants' emails** and then **Copy**.
+
+![The addresses to copy, with the reminder to paste them in BCC](../../assets/erasmus/convocatoria-copiar-correus.png)
+
+- **Always paste them in BCC, never in "To":** otherwise everybody reads the others' addresses.
+- Everybody who submitted an application is there, the excluded too. Neither the drafts nor the families are.
+- They are the same addresses EMS uses: the Puig one for students. If somebody has none, the window says who.
 
 ## 3. Review the applications
 

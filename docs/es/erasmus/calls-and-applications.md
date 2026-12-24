@@ -42,8 +42,8 @@ Las pestañas de la convocatoria son solo las de la fase en que está:
 
 | Fase | Pestañas |
 |---|---|
-| Hasta la resolución definitiva | Modalidades, Documentos e Información para los solicitantes (en el personal, Plazas por proyecto e Información); una vez cerrada, también Resoluciones (y Comisión, en el personal) |
-| Después de la resolución definitiva | Resoluciones (con las plazas, que todavía se pueden cambiar) y las de la movilidad: Destinos, Documentos de la movilidad, Carta de compromiso, Lista de pasos y Autoevaluación semanal |
+| Hasta la resolución definitiva | Modalidades, Documentos e Información para los solicitantes (en el personal, Plazas por proyecto e Información); una vez cerrada, también Resoluciones. Desde que se publica, también Comisión evaluadora |
+| Después de la resolución definitiva | Resoluciones (con las plazas, que todavía se pueden cambiar), Comisión evaluadora y las de la movilidad: Destinos, Documentos de la movilidad, Carta de compromiso, Lista de pasos y Autoevaluación semanal |
 
 Una convocatoria nueva ya trae lo necesario en las pestañas de la movilidad. Los botones de arriba siguen la fase de la convocatoria, la más reciente primero: antes de la resolución definitiva, la clasificación y las entrevistas (o las valoraciones de los planes); después, las movilidades y las ofertas de plaza; las reclamaciones, a partir de la resolución provisional. Un empate por sortear se avisa arriba del todo de la convocatoria.
 
@@ -80,9 +80,21 @@ Pestaña **Información para los solicitantes**: el texto que se muestra en el p
 
 En el recuadro **Ahora toca** de la convocatoria, haz clic en **Publicar**. La convocatoria aparece en el portal de todo el alumnado que puede solicitarla. Mientras no se haya enviado ninguna solicitud, todavía puedes **Volver a borrador**.
 
-Una vez publicada, ya no cambian para quién es, el curso, quién puede solicitar, la puntuación mínima, el PDF, la información para los solicitantes, las modalidades ni los documentos que se piden. Sí puedes cambiar las plazas, el calendario, quién valida las actividades (personal) y todo lo que es de la movilidad. Si hay un error y todavía no se ha presentado nadie, usa **Volver a borrador**, corrígelo y vuelve a publicar.
+Una vez publicada, ya no cambian para quién es, el curso, quién puede solicitar, la puntuación mínima, el PDF, la información para los solicitantes, las modalidades ni los documentos que se piden. Sí puedes cambiar las plazas, el calendario, quién valida las actividades (personal) y todo lo que es de la movilidad. Si hay un error y todavía no se ha presentado nadie, usa **Volver a borrador**, corrígelo y vuelve a publicar. Si ya se ha presentado alguien, [sustituye las bases](#sustituir-las-bases-de-una-convocatoria-publicada).
 
 ![Una convocatoria publicada: los ajustes en una línea plegada y solo las pestañas de la fase](../../assets/erasmus/convocatoria-publicada.png)
+
+### Sustituir las bases de una convocatoria publicada
+
+Si las bases o la información para los solicitantes tienen un error, haz clic en **Acciones > Sustituir las bases**. Funciona con la convocatoria publicada o cerrada.
+
+![La ventana para sustituir las bases, con el motivo obligatorio](../../assets/erasmus/convocatoria-substituir-bases.png)
+
+1. Sube el PDF nuevo en **Bases nuevas (PDF)**, cambia la **Información para los solicitantes** o haz las dos cosas.
+2. Escribe el **Motivo**. Es obligatorio.
+3. Haz clic en **Sustituir**.
+
+El portal y la pantalla del personal muestran lo nuevo desde ese momento. El PDF y el texto anteriores quedan adjuntos en el historial de la convocatoria, con el motivo, quién lo ha hecho y cuándo. **EMS no avisa a nadie:** si el cambio afecta a quien ya ha hecho la solicitud, [escríbeles tú](#copiar-los-correos-de-los-solicitantes).
 
 ## Avisar a quien puede presentarse
 
@@ -94,6 +106,16 @@ Publicar no avisa a nadie. Para avisar a todas las personas que pueden presentar
 Puedes enviarlo antes de que se abra la convocatoria; si lo vuelves a enviar (por ejemplo después de añadir un nivel), todo el mundo lo vuelve a recibir: el asistente te avisa.
 
 **Recordatorio antes del cierre:** en **Recordatorio (días antes del cierre)** (3 por defecto), EMS se lo recuerda a quien puede presentarse y aún no ha enviado la solicitud (un borrador no cuenta), tantos días antes del cierre y a partir de las 9:00, igual que el aviso. Se envía una sola vez, y solo si el aviso se ha enviado desde EMS. Pon 0 para que no haya. La convocatoria muestra cuándo se ha enviado cada uno y a cuántas personas.
+
+## Copiar los correos de los solicitantes
+
+Para escribir un correo tuyo a quien se ha presentado, haz clic en **Acciones > Copiar los correos de los solicitantes** y después en **Copiar**.
+
+![Las direcciones para copiar, con el recordatorio de pegarlas en CCO](../../assets/erasmus/convocatoria-copiar-correus.png)
+
+- **Pégalas siempre en CCO, nunca en «Para»:** si no, todo el mundo ve las direcciones de los demás.
+- Está todo el que ha enviado la solicitud, también las personas excluidas. No están los borradores ni las familias.
+- Son las mismas direcciones que usa EMS: la del Puig para el alumnado. Si alguien no tiene ninguna, la ventana dice quién es.
 
 ## 3. Revisar las solicitudes
 

@@ -95,8 +95,8 @@ registry.category("web_tour.tours").add("ems_erasmus_call_fewer_fields_staff", {
             content: "Places per project, no modalities",
         },
         {
-            trigger: ".o_form_view .o_notebook:not(:has(a.nav-link[name='documents'])):not(:has(a.nav-link[name='panel'])):not(:has(a.nav-link[name='preparation_documents']))",
-            content: "No Documents, Panel nor Mobility while the call is open",
+            trigger: ".o_form_view .o_notebook:has(a.nav-link[name='panel']):not(:has(a.nav-link[name='documents'])):not(:has(a.nav-link[name='preparation_documents']))",
+            content: "The committee, but no Documents nor Mobility while the call is open",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='staff_level_ids']",

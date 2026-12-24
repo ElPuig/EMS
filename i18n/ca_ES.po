@@ -2602,6 +2602,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
 #: code:addons/ems/models/meetings/presence.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -2801,6 +2802,7 @@ msgstr "Aula de referència:"
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_review_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_portal_access_result_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 msgid "Close"
 msgstr "Tancar"
 
@@ -3180,8 +3182,8 @@ msgstr "Crea sessions"
 msgid "Create your first Authorization Template!"
 msgstr "Crea la teva primera plantilla d'autorització!"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_uid
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_justification__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__create_uid model:ir.model.fields,field_description:ems.field_ems_attendance_template__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization_field__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization_response__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__create_uid model:ir.model.fields,field_description:ems.field_ems_authorization_template__create_uid model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_content__create_uid model:ir.model.fields,field_description:ems.field_ems_course__create_uid model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__create_uid model:ir.model.fields,field_description:ems.field_ems_criteria__create_uid model:ir.model.fields,field_description:ems.field_ems_csv_column__create_uid model:ir.model.fields,field_description:ems.field_ems_enrollment__create_uid model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_enrollment_view__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_outcome__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_subject__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__create_uid model:ir.model.fields,field_description:ems.field_ems_group__create_uid model:ir.model.fields,field_description:ems.field_ems_level__create_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__create_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__create_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__create_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__create_uid model:ir.model.fields,field_description:ems.field_ems_minute__create_uid model:ir.model.fields,field_description:ems.field_ems_notice__create_uid model:ir.model.fields,field_description:ems.field_ems_notice_line__create_uid model:ir.model.fields,field_description:ems.field_ems_outcome__create_uid model:ir.model.fields,field_description:ems.field_ems_planning__create_uid model:ir.model.fields,field_description:ems.field_ems_planning_outcome__create_uid model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__create_uid model:ir.model.fields,field_description:ems.field_ems_role__create_uid model:ir.model.fields,field_description:ems.field_ems_space__create_uid model:ir.model.fields,field_description:ems.field_ems_space_type__create_uid model:ir.model.fields,field_description:ems.field_ems_student_benefit__create_uid model:ir.model.fields,field_description:ems.field_ems_student_document__create_uid model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_study__create_uid model:ir.model.fields,field_description:ems.field_ems_subject__create_uid model:ir.model.fields,field_description:ems.field_ems_teaching__create_uid model:ir.model.fields,field_description:ems.field_ems_tracking__create_uid model:ir.model.fields,field_description:ems.field_ems_workgroup__create_uid model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__create_uid
@@ -3388,11 +3390,13 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_date
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_justification__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__create_date model:ir.model.fields,field_description:ems.field_ems_attendance_template__create_date model:ir.model.fields,field_description:ems.field_ems_authorization__create_date model:ir.model.fields,field_description:ems.field_ems_authorization_field__create_date model:ir.model.fields,field_description:ems.field_ems_authorization_response__create_date model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__create_date model:ir.model.fields,field_description:ems.field_ems_authorization_template__create_date model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_content__create_date model:ir.model.fields,field_description:ems.field_ems_course__create_date model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__create_date model:ir.model.fields,field_description:ems.field_ems_criteria__create_date model:ir.model.fields,field_description:ems.field_ems_csv_column__create_date model:ir.model.fields,field_description:ems.field_ems_enrollment__create_date model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_enrollment_view__create_date model:ir.model.fields,field_description:ems.field_ems_grade_outcome__create_date model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__create_date model:ir.model.fields,field_description:ems.field_ems_grade_subject__create_date model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__create_date model:ir.model.fields,field_description:ems.field_ems_group__create_date model:ir.model.fields,field_description:ems.field_ems_level__create_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__create_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__create_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__create_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__create_date model:ir.model.fields,field_description:ems.field_ems_minute__create_date model:ir.model.fields,field_description:ems.field_ems_notice__create_date model:ir.model.fields,field_description:ems.field_ems_notice_line__create_date model:ir.model.fields,field_description:ems.field_ems_outcome__create_date model:ir.model.fields,field_description:ems.field_ems_planning__create_date model:ir.model.fields,field_description:ems.field_ems_planning_outcome__create_date model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__create_date model:ir.model.fields,field_description:ems.field_ems_role__create_date model:ir.model.fields,field_description:ems.field_ems_space__create_date model:ir.model.fields,field_description:ems.field_ems_space_type__create_date model:ir.model.fields,field_description:ems.field_ems_student_benefit__create_date model:ir.model.fields,field_description:ems.field_ems_student_document__create_date model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_study__create_date model:ir.model.fields,field_description:ems.field_ems_subject__create_date model:ir.model.fields,field_description:ems.field_ems_teaching__create_date model:ir.model.fields,field_description:ems.field_ems_tracking__create_date model:ir.model.fields,field_description:ems.field_ems_workgroup__create_date model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__create_date
@@ -3599,6 +3603,8 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3943,8 +3949,8 @@ msgstr "Desactivar la foto de perfil"
 msgid "Disabled"
 msgstr "Desactivat"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__display_name
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_justification__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__display_name model:ir.model.fields,field_description:ems.field_ems_attendance_template__display_name model:ir.model.fields,field_description:ems.field_ems_authorization__display_name model:ir.model.fields,field_description:ems.field_ems_authorization_field__display_name model:ir.model.fields,field_description:ems.field_ems_authorization_response__display_name model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__display_name model:ir.model.fields,field_description:ems.field_ems_authorization_template__display_name model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_content__display_name model:ir.model.fields,field_description:ems.field_ems_course__display_name model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__display_name model:ir.model.fields,field_description:ems.field_ems_criteria__display_name model:ir.model.fields,field_description:ems.field_ems_csv_column__display_name model:ir.model.fields,field_description:ems.field_ems_enrollment__display_name model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_enrollment_view__display_name model:ir.model.fields,field_description:ems.field_ems_grade_outcome__display_name model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__display_name model:ir.model.fields,field_description:ems.field_ems_grade_subject__display_name model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__display_name model:ir.model.fields,field_description:ems.field_ems_group__display_name model:ir.model.fields,field_description:ems.field_ems_level__display_name model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__display_name model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__display_name model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__display_name model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__display_name model:ir.model.fields,field_description:ems.field_ems_minute__display_name model:ir.model.fields,field_description:ems.field_ems_notice__display_name model:ir.model.fields,field_description:ems.field_ems_notice_line__display_name model:ir.model.fields,field_description:ems.field_ems_outcome__display_name model:ir.model.fields,field_description:ems.field_ems_planning__display_name model:ir.model.fields,field_description:ems.field_ems_planning_outcome__display_name model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__display_name model:ir.model.fields,field_description:ems.field_ems_role__display_name model:ir.model.fields,field_description:ems.field_ems_space__display_name model:ir.model.fields,field_description:ems.field_ems_space_type__display_name model:ir.model.fields,field_description:ems.field_ems_student_benefit__display_name model:ir.model.fields,field_description:ems.field_ems_student_document__display_name model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_study__display_name model:ir.model.fields,field_description:ems.field_ems_subject__display_name model:ir.model.fields,field_description:ems.field_ems_teaching__display_name model:ir.model.fields,field_description:ems.field_ems_tracking__display_name model:ir.model.fields,field_description:ems.field_ems_workgroup__display_name model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__display_name
@@ -4153,6 +4159,8 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5678,8 +5686,8 @@ msgstr "IBAN"
 msgid "IBAN data"
 msgstr "Dades IBAN"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__id
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__id
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__id model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__id model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__id model:ir.model.fields,field_description:ems.field_ems_attendance_justification__id model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__id model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__id model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__id model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__id model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__id model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__id model:ir.model.fields,field_description:ems.field_ems_attendance_template__id model:ir.model.fields,field_description:ems.field_ems_authorization__id model:ir.model.fields,field_description:ems.field_ems_authorization_field__id model:ir.model.fields,field_description:ems.field_ems_authorization_response__id model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__id model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__id model:ir.model.fields,field_description:ems.field_ems_authorization_template__id model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__id model:ir.model.fields,field_description:ems.field_ems_content__id model:ir.model.fields,field_description:ems.field_ems_course__id model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__id model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__id model:ir.model.fields,field_description:ems.field_ems_criteria__id model:ir.model.fields,field_description:ems.field_ems_csv_column__id model:ir.model.fields,field_description:ems.field_ems_enrollment__id model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__id model:ir.model.fields,field_description:ems.field_ems_enrollment_view__id model:ir.model.fields,field_description:ems.field_ems_grade_outcome__id model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__id model:ir.model.fields,field_description:ems.field_ems_grade_subject__id model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__id model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__id model:ir.model.fields,field_description:ems.field_ems_group__id model:ir.model.fields,field_description:ems.field_ems_level__id model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__id model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__id model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__id model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__id model:ir.model.fields,field_description:ems.field_ems_minute__id model:ir.model.fields,field_description:ems.field_ems_notice__id model:ir.model.fields,field_description:ems.field_ems_notice_line__id model:ir.model.fields,field_description:ems.field_ems_outcome__id model:ir.model.fields,field_description:ems.field_ems_planning__id model:ir.model.fields,field_description:ems.field_ems_planning_outcome__id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__id model:ir.model.fields,field_description:ems.field_ems_role__id model:ir.model.fields,field_description:ems.field_ems_space__id model:ir.model.fields,field_description:ems.field_ems_space_type__id model:ir.model.fields,field_description:ems.field_ems_student_benefit__id model:ir.model.fields,field_description:ems.field_ems_student_document__id model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__id model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__id model:ir.model.fields,field_description:ems.field_ems_study__id model:ir.model.fields,field_description:ems.field_ems_subject__id model:ir.model.fields,field_description:ems.field_ems_teaching__id model:ir.model.fields,field_description:ems.field_ems_tracking__id model:ir.model.fields,field_description:ems.field_ems_workgroup__id model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__id
@@ -5888,6 +5896,8 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__id
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__id
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6502,8 +6512,8 @@ msgstr "Família nombrosa (General)"
 msgid "Large Family (Special)"
 msgstr "Família nombrosa (Especial)"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_uid
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_justification__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__write_uid model:ir.model.fields,field_description:ems.field_ems_attendance_template__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization_field__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization_response__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__write_uid model:ir.model.fields,field_description:ems.field_ems_authorization_template__write_uid model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_content__write_uid model:ir.model.fields,field_description:ems.field_ems_course__write_uid model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__write_uid model:ir.model.fields,field_description:ems.field_ems_criteria__write_uid model:ir.model.fields,field_description:ems.field_ems_csv_column__write_uid model:ir.model.fields,field_description:ems.field_ems_enrollment__write_uid model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_enrollment_view__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_outcome__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_subject__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__write_uid model:ir.model.fields,field_description:ems.field_ems_group__write_uid model:ir.model.fields,field_description:ems.field_ems_level__write_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__write_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__write_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__write_uid model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__write_uid model:ir.model.fields,field_description:ems.field_ems_minute__write_uid model:ir.model.fields,field_description:ems.field_ems_notice__write_uid model:ir.model.fields,field_description:ems.field_ems_notice_line__write_uid model:ir.model.fields,field_description:ems.field_ems_outcome__write_uid model:ir.model.fields,field_description:ems.field_ems_planning__write_uid model:ir.model.fields,field_description:ems.field_ems_planning_outcome__write_uid model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__write_uid model:ir.model.fields,field_description:ems.field_ems_role__write_uid model:ir.model.fields,field_description:ems.field_ems_space__write_uid model:ir.model.fields,field_description:ems.field_ems_space_type__write_uid model:ir.model.fields,field_description:ems.field_ems_student_benefit__write_uid model:ir.model.fields,field_description:ems.field_ems_student_document__write_uid model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_study__write_uid model:ir.model.fields,field_description:ems.field_ems_subject__write_uid model:ir.model.fields,field_description:ems.field_ems_teaching__write_uid model:ir.model.fields,field_description:ems.field_ems_tracking__write_uid model:ir.model.fields,field_description:ems.field_ems_workgroup__write_uid model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__write_uid
@@ -6710,11 +6720,13 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
-#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_date
 #. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_google_deactivation_postpone_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_justification__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_group_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_student_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_report_subject_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__write_date model:ir.model.fields,field_description:ems.field_ems_attendance_template__write_date model:ir.model.fields,field_description:ems.field_ems_authorization__write_date model:ir.model.fields,field_description:ems.field_ems_authorization_field__write_date model:ir.model.fields,field_description:ems.field_ems_authorization_response__write_date model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard_line__write_date model:ir.model.fields,field_description:ems.field_ems_authorization_template__write_date model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_content__write_date model:ir.model.fields,field_description:ems.field_ems_course__write_date model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__write_date model:ir.model.fields,field_description:ems.field_ems_criteria__write_date model:ir.model.fields,field_description:ems.field_ems_csv_column__write_date model:ir.model.fields,field_description:ems.field_ems_enrollment__write_date model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_enrollment_view__write_date model:ir.model.fields,field_description:ems.field_ems_grade_outcome__write_date model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__write_date model:ir.model.fields,field_description:ems.field_ems_grade_subject__write_date model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__write_date model:ir.model.fields,field_description:ems.field_ems_group__write_date model:ir.model.fields,field_description:ems.field_ems_level__write_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_block__write_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__write_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__write_date model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__write_date model:ir.model.fields,field_description:ems.field_ems_minute__write_date model:ir.model.fields,field_description:ems.field_ems_notice__write_date model:ir.model.fields,field_description:ems.field_ems_notice_line__write_date model:ir.model.fields,field_description:ems.field_ems_outcome__write_date model:ir.model.fields,field_description:ems.field_ems_planning__write_date model:ir.model.fields,field_description:ems.field_ems_planning_outcome__write_date model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__write_date model:ir.model.fields,field_description:ems.field_ems_role__write_date model:ir.model.fields,field_description:ems.field_ems_space__write_date model:ir.model.fields,field_description:ems.field_ems_space_type__write_date model:ir.model.fields,field_description:ems.field_ems_student_benefit__write_date model:ir.model.fields,field_description:ems.field_ems_student_document__write_date model:ir.model.fields,field_description:ems.field_ems_student_import_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_student_update_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_study__write_date model:ir.model.fields,field_description:ems.field_ems_subject__write_date model:ir.model.fields,field_description:ems.field_ems_teaching__write_date model:ir.model.fields,field_description:ems.field_ems_tracking__write_date model:ir.model.fields,field_description:ems.field_ems_workgroup__write_date model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__write_date
@@ -6921,6 +6933,8 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -7374,6 +7388,7 @@ msgstr "Beca ministeri"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__pdf_attachment_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_difficulty__minute_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__minute_id
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Minute"
 msgstr "Acta"
 
@@ -8798,6 +8813,7 @@ msgstr "Motiu de rebuig (obligatori abans de rebutjar)"
 #. odoo-python
 #: code:addons/ems/static/src/js/backend/attendance_session_view.js:0 code:addons/ems/models/contacts/student_document.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "Reason:"
 msgstr "Motiu:"
 
@@ -12593,6 +12609,7 @@ msgstr "Sortida original"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_turn_wizard__reason
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__reason
 msgid "Reason"
 msgstr "Motiu"
 
@@ -31858,6 +31875,8 @@ msgstr "Demanat al sol·licitant en el requeriment d'esmena actual."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_diffusion__call_id
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_project__call_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__call_id
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__call_id
 msgid "Call"
 msgstr "Convocatòria"
 
@@ -32063,9 +32082,13 @@ msgid "Image consent"
 msgstr "Consentiment d'imatge"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__description
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: code:addons/ems/models/erasmus/call_rules.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__description
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
 msgid "Information for applicants"
 msgstr "Informació per als sol·licitants"
 
@@ -34027,12 +34050,6 @@ msgid "Only the students' call has interviews."
 msgstr "Només la convocatòria de l'alumnat té entrevistes."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__panel_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
-msgid "Panel"
-msgstr "Comissió"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__panel_member_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_search
 msgid "Panel member"
@@ -34144,11 +34161,6 @@ msgstr "Convocatòria del personal: la reserva millor classificada sense cap ofe
 #: model:ir.model.fields,help:ems.field_ems_erasmus_call_document__panel_visible
 msgid "Staff call: the panel members see these files when they rate (the mobility plan), and nothing else of the application."
 msgstr "Convocatòria del personal: els membres de la comissió veuen aquests fitxers quan valoren (el pla de mobilitat), i res més de la sol·licitud."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_call__panel_ids
-msgid "Staff call: who rates the mobility plans (all of them rate every plan)."
-msgstr "Convocatòria del personal: qui valora els plans de mobilitat (tots valoren cada pla)."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__staff_activity__course
@@ -42070,6 +42082,7 @@ msgstr "El recordatori no pot ser després del tancament."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_contact_wizard__missing_email
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__without_email
 msgid "Without an email address"
 msgstr "Sense adreça de correu"
 
@@ -42332,11 +42345,6 @@ msgstr "No hi ha ningú per programar."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__todo
 msgid "To do"
 msgstr "Per fer"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__evaluator_ids
-msgid "Usually two: each one scores every interview of these slots."
-msgstr "Normalment dues: cadascuna puntua totes les entrevistes d'aquestes franges."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__ranking_result
@@ -43244,6 +43252,7 @@ msgstr "%s: enganxa l'enllaç sencer, que comenci per https://."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/application.py:0
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "%s: upload it as a PDF file."
 msgstr "%s: puja'l en format PDF."
 
@@ -43269,8 +43278,10 @@ msgid "About one minute: why would you like to take part in Erasmus+ and what ta
 msgstr "Un minut aproximadament: «Why would you like to take part in Erasmus+ and what tasks would you like to do in your host company?». Desa'l a Google Drive amb el compte del centre, fes clic a Comparteix i, a Accés general, tria Institut Puig Castellar amb el rol Lector. Copia l'enllaç i enganxa'l aquí."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__rules_document
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__rules_document
+#: code:addons/ems/models/erasmus/call_rules.py:0
 msgid "Call rules (PDF)"
 msgstr "Bases de la convocatòria (PDF)"
 
@@ -60432,6 +60443,7 @@ msgstr "Els canvis es desen sols"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Open the minute"
 msgstr "Obre l'acta"
 
@@ -62384,12 +62396,6 @@ msgstr "Hi ha una plaça lliure a %s: ofereix-la a la següent persona de reserv
 #: code:addons/ems/models/erasmus/call.py:0
 msgid "Add the destinations, then open the destination choice."
 msgstr "Afegeix les destinacions i després obre l'elecció de destinació."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/erasmus/call.py:0
-msgid "Add the panel members in the Panel tab, then send them the mobility plans."
-msgstr "Afegeix els membres de la comissió a la pestanya Comissió i després envia'ls els plans de mobilitat."
 
 #. module: ems
 #. odoo-python
@@ -69354,3 +69360,403 @@ msgstr "No teniu permís per gestionar els comptes de Google del personal."
 #: code:addons/ems/models/employees/google_workspace_integration.py:0
 msgid "The state of an employee's Google account is only changed by EMS itself."
 msgstr "L'estat del compte de Google d'un empleat només el canvia l'EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Abstention: whoever is a candidate, or has a conflict of interest with one, says so and does not evaluate them"
+msgstr "Abstenció: qui és candidat, o té un conflicte d'interès amb algun, ho diu i no l'avalua"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Add its members in the Evaluation committee tab, then prepare the minute that names them."
+msgstr "Afegeix-ne els membres a la pestanya Comissió avaluadora i després prepara l'acta que els nomena."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call.py:0
+msgid "Add its members in the Evaluation committee tab, then send them the mobility plans."
+msgstr "Afegeix-ne els membres a la pestanya Comissió avaluadora i després envia'ls els plans de mobilitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Add the members of the evaluation committee first."
+msgstr "Primer afegeix els membres de la comissió avaluadora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar of the interviews"
+msgstr "Calendari de les entrevistes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar of the plan ratings"
+msgstr "Calendari de les valoracions dels plans"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar: the interviews are held and scored until %s"
+msgstr "Calendari: les entrevistes es fan i es puntuen fins al %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Calendar: the mobility plans are rated until %s"
+msgstr "Calendari: els plans de mobilitat es valoren fins al %s"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_difference
+msgid "Committee and minute differ"
+msgstr "La comissió i l'acta no coincideixen"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_minute_id
+msgid "Committee's minute"
+msgstr "Acta de la comissió"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__committee_asked
+msgid "Committee's minute asked for"
+msgstr "Acta de la comissió demanada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Creates the minute that names the evaluation committee, held by email and filled in, and opens it. It sends nothing."
+msgstr "Crea l'acta que nomena la comissió avaluadora, per correu i ja omplerta, i l'obre. No envia res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Criteria and rubric of this call"
+msgstr "Criteris i rúbrica d'aquesta convocatòria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__erasmus_call_ids
+msgid "Erasmus+ calls"
+msgstr "Convocatòries Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__panel_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Evaluation committee"
+msgstr "Comissió avaluadora"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Evaluation committee: %s"
+msgstr "Comissió avaluadora: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Finish the minute and send it for approval."
+msgstr "Acaba l'acta i envia-la a aprovar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "In the committee but not in the minute: %s."
+msgstr "A la comissió però no a l'acta: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "In the minute but not in the committee: %s."
+msgstr "A l'acta però no a la comissió: %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "It is written by %s."
+msgstr "La redacta %s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Link the one already written"
+msgstr "Enllaça la que ja està feta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Members of the committee: %s"
+msgstr "Membres de la comissió: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "No generic type of minute you can start has a section of the kind \"Any other business\", which a meeting held by email needs. Ask the quality coordination to add it."
+msgstr "Cap tipus d'acta genèric que puguis començar té una secció de la mena \"Precs i preguntes\", que cal per a una reunió per correu. Demana a la coordinació de qualitat que l'hi afegeixi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Only the minute of a meeting can name the evaluation committee."
+msgstr "Només l'acta d'una reunió pot nomenar la comissió avaluadora."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Prepare the committee's minute"
+msgstr "Preparar l'acta de la comissió"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Prepare the minute"
+msgstr "Preparar l'acta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Prepare the minute that names the committee: EMS fills it in and sends nothing until you open its thread."
+msgstr "Prepara l'acta que nomena la comissió: EMS l'omple i no envia res fins que n'obres el fil."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "Review the minute, choose who approves it and open its thread: the members get its email then."
+msgstr "Revisa l'acta, tria qui l'aprova i obre'n el fil: els membres en reben el correu llavors."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_interview_schedule__evaluator_ids
+msgid "The call's evaluation committee: leave only those who do these slots, usually two. Each one scores every interview of them."
+msgstr "La comissió avaluadora de la convocatòria: deixa-hi només qui fa aquestes franges, normalment dues persones. Cadascuna en puntua totes les entrevistes."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__erasmus_call_ids
+msgid "The calls whose evaluation committee this minute names."
+msgstr "Les convocatòries la comissió avaluadora de les quals nomena aquesta acta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The committee's minute comes after the call is published."
+msgstr "L'acta de la comissió es fa un cop publicada la convocatòria."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The members answer the minute's thread."
+msgstr "Els membres responen al fil de l'acta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "The minute is waiting for approval."
+msgstr "L'acta espera l'aprovació."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__committee_minute_id
+msgid "The minute that names the evaluation committee: \"Prepare the minute\" creates it, or link here the one already written. The same minute can name the committees of two calls."
+msgstr "L'acta que nomena la comissió avaluadora: \"Preparar l'acta\" la crea, o enllaça aquí la que ja està feta. La mateixa acta pot nomenar les comissions de dues convocatòries."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "They will not get the minute's emails, without an employee record or a work email: %s. The minute names them all the same."
+msgstr "No rebran els correus de l'acta, perquè no tenen fitxa d'empleat o correu de la feina: %s. L'acta els nomena igualment."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call__panel_ids
+msgid "Who interviews the students, or rates the staff's mobility plans (all of them rate every plan). A new call starts with the latest call's."
+msgstr "Qui entrevista l'alumnat, o valora els plans de mobilitat del personal (tots valoren cada pla). Una convocatòria nova comença amb la de l'última."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "You cannot write minutes in EMS: ask a teacher of the Erasmus+ team to prepare it."
+msgstr "No pots redactar actes a EMS: demana a un docent de l'equip Erasmus+ que la prepari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "answers until %s"
+msgstr "respostes fins al %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute in preparation"
+msgstr "acta en preparació"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute to prepare"
+msgstr "acta per preparar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "minute to send for approval"
+msgstr "acta per enviar a aprovar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "the committee and the minute differ"
+msgstr "la comissió i l'acta no coincideixen"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/committee.py:0
+msgid "whoever approves it"
+msgstr "qui l'aprova"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Change the PDF, the information or both. Applicants read the new ones from now on, and the ones they read until now stay in the call's history."
+msgstr "Canvia el PDF, la informació o totes dues coses. A partir d'ara els sol·licitants llegeixen el nou, i el que llegien fins ara queda a l'historial de la convocatòria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Changes the call's PDF or the information for applicants, with a reason. The ones it had stay in the call's history."
+msgstr "Canvia el PDF de la convocatòria o la informació per als sol·licitants, amb un motiu. El que hi havia queda a l'historial de la convocatòria."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__current_filename
+msgid "Current rules"
+msgstr "Bases actuals"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "E.g. the claims deadline was wrong"
+msgstr "P. ex. el termini de reclamacions era incorrecte"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "EMS tells nobody: if the change affects whoever has already applied, write to them yourself."
+msgstr "EMS no avisa ningú: si el canvi afecta qui ja ha fet la sol·licitud, escriu-los tu."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_call_rules_wizard
+msgid "Erasmus+ replacement of the rules of a published call"
+msgstr "Substitució de les bases d'una convocatòria Erasmus+ publicada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_erasmus_call_rules_wizard__rules_document
+msgid "Leave it empty to keep the current PDF."
+msgstr "Deixa-ho buit per mantenir el PDF actual."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__rules_document
+msgid "New rules (PDF)"
+msgstr "Bases noves (PDF)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__rules_filename
+msgid "New rules file name"
+msgstr "Nom del fitxer de les bases noves"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Nothing changes: upload another PDF or change the information for applicants."
+msgstr "No canvia res: puja un altre PDF o canvia la informació per als sol·licitants."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Replace"
+msgstr "Substituir"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+msgid "Replace the rules"
+msgstr "Substituir les bases"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Replaced:"
+msgstr "Substituït:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "The rules of a draft are changed on the call itself."
+msgstr "Les bases d'un esborrany es canvien a la mateixa convocatòria."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "What applicants read until now is attached."
+msgstr "S'hi adjunta el que els sol·licitants llegien fins ara."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_rules.py:0
+msgid "Write why the rules change: it stays in the call's history."
+msgstr "Escriu per què canvien les bases: queda a l'historial de la convocatòria."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "<strong>Paste them in BCC, never in \"To\"</strong>: otherwise everybody reads the others' addresses."
+msgstr "<strong>Enganxa'ls a CCO, mai a «Per a»</strong>: si no, tothom veu les adreces dels altres."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_emails.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "Copy the applicants' emails"
+msgstr "Copiar els correus dels sol·licitants"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__emails
+msgid "Emails"
+msgstr "Correus"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_erasmus_call_emails_wizard
+msgid "Erasmus+ applicants' emails of a call"
+msgstr "Correus dels sol·licitants d'una convocatòria Erasmus+"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "Everybody who submitted an application, the excluded too:"
+msgstr "Tothom qui ha enviat la sol·licitud, també els exclosos:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__has_applicants
+msgid "Has submitted applications"
+msgstr "Té sol·licituds enviades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/erasmus/call_emails.py:0
+msgid "Nobody has submitted an application to this call yet."
+msgstr "Encara ningú no ha enviat cap sol·licitud a aquesta convocatòria."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__email_count
+msgid "Number of addresses"
+msgstr "Nombre d'adreces"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
+msgid "The addresses of everybody who submitted an application, to paste in an email of your own."
+msgstr "Les adreces de tothom qui ha enviat la sol·licitud, per enganxar-les en un correu teu."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "Without an email address:"
+msgstr "Sense adreça de correu:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
+msgid "addresses. Neither the drafts nor the families are here."
+msgstr "adreces. No hi ha els esborranys ni les famílies."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_erasmus_call__can_write_minutes
+msgid "Can write minutes"
+msgstr "Pot redactar actes"

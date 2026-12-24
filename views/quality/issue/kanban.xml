@@ -7,7 +7,7 @@
             <field name="name">ems.quality.issue.kanban</field>
             <field name="model">ems.quality.issue</field>
             <field name="arch" type="xml">
-                <kanban records_draggable="false" groups_draggable="false" group_create="false" group_edit="false"
+                <kanban js_class="ems_quality_issue_kanban" records_draggable="false" groups_draggable="false" group_create="false" group_edit="false"
                         group_delete="false" quick_create="false" archivable="false">
                     <templates>
                         <!-- Three blocks of a fixed height each (quality_dashboard.scss), so that every fact is

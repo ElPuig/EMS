@@ -3,6 +3,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
+from odoo.tools import SQL
 
 from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES
 
@@ -13,6 +14,10 @@ CODE_PREFIXES = {'risk': 'RISC', 'nc': 'NC', 'om': 'OM', 'obs': 'OM', 'change': 
 
 # The factors' range in each registry's scale (risks were revised to 1-5 on 30/11/2026).
 RISK_RANGE, OPPORTUNITY_RANGE = (1, 5), (0, 10)
+
+# The selections sorted in the order they are declared, which means something (low to high, new to
+# closed), and not by their key.
+RANKED_FIELDS = ('type', 'state', 'rating')
 
 
 class EmsQualityIssue(models.Model):
@@ -133,6 +138,25 @@ class EmsQualityIssue(models.Model):
             raise UserError(_("Unsupported search on \"My processes\"."))
         domain = self._ems_my_process_domain()
         return domain if (operator == '=') == bool(value) else ['!', *expression.normalize_domain(domain)]
+
+    def _rank_to_sql(self, field_name, sql_field):
+        """ The position of a selection's value in its list; one with no value, before the first. """
+        keys = [key for key, _label in self._fields[field_name].selection]
+        return SQL("COALESCE(array_position(%s::text[], %s::text), 0)", keys, sql_field)
+
+    def _order_field_to_sql(self, alias, field_name, direction, nulls, query):
+        if field_name not in RANKED_FIELDS:
+            return super()._order_field_to_sql(alias, field_name, direction, nulls, query)
+        sql_field = self._field_to_sql(alias, field_name, query)
+        if query.groupby:
+            query.groupby = SQL('%s, %s', query.groupby, sql_field)
+        return SQL("%s %s %s", self._rank_to_sql(field_name, sql_field), direction, nulls)
+
+    def _read_group_orderby(self, order, groupby_terms, query):
+        """ The groups (a list's, a kanban's columns) in that same order. """
+        return super()._read_group_orderby(order, {
+            term: self._rank_to_sql(term, sql_field) if term in RANKED_FIELDS else sql_field
+            for term, sql_field in groupby_terms.items()}, query)
 
     @api.model
     def get_dashboard(self, my_processes=True, origin_id=False, rating=False):

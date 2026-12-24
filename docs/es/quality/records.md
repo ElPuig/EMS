@@ -36,6 +36,9 @@ Los tres filtros de arriba a la derecha se aplican a todo el panel:
 
 ![Panel de control de los registros de calidad](../../assets/quality/registres-04-panell.png)
 
+Para ordenar las tarjetas, elegid un criterio en **Ordenar por**, arriba a la derecha: fecha de entrada, tipo, valoración, estado o código.
+Si están en columnas, se ordenan dentro de cada columna.
+
 ![Registros en tarjetas, con una columna por tipo](../../assets/quality/registres-05-targetes.png)
 
 ## La lista de registros

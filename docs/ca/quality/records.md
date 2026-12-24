@@ -36,6 +36,9 @@ Els tres filtres de dalt a la dreta s'apliquen a tot el tauler:
 
 ![Tauler de control dels registres de qualitat](../../assets/quality/registres-04-panell.png)
 
+Per ordenar les targetes, trieu un criteri a **Ordena per**, a dalt a la dreta: data d'entrada, tipus, valoració, estat o codi.
+Si estan en columnes, s'ordenen dins de cada columna.
+
 ![Registres en targetes, amb una columna per tipus](../../assets/quality/registres-05-targetes.png)
 
 ## La llista de registres

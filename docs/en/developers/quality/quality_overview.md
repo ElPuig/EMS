@@ -667,6 +667,11 @@ the kanban of `action_quality_issue` (cards, in columns by type unless the figur
 is three blocks of a fixed height, the top one in a pastel of its type) with the matching `search_default_*` filters, so a state, rating or type needs its filter in
 `view_quality_issue_search`. Its filters survive going back through the breadcrumbs (`getLocalState`).
 
+**Sorting the cards.** Odoo's kanban has no control to sort with, so the view's `js_class`, `ems_quality_issue_kanban`
+(`static/src/js/backend/quality_issue_kanban.js`), adds a *Sort by* that loads the model with the chosen order, as
+sorting a list by a header does, so Odoo keeps it on filtering and on coming back from a record. `type`, `state` and `rating` sort in the order their selection declares them, not by key (`RANKED_FIELDS`,
+`_order_field_to_sql()` and `_read_group_orderby()` in `models/quality/issue.py`), in the list and in the groups too.
+
 ```mermaid
 flowchart LR
     F["My processes / Origin / Rating"] --> G["get_dashboard()"] --> C["Cards by type, table by process"]

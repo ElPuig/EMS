@@ -2815,6 +2815,7 @@ msgid "Closing surveys"
 msgstr "Tancant enquestes"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_content__code model:ir.model.fields,field_description:ems.field_ems_criteria__code model:ir.model.fields,field_description:ems.field_ems_outcome__code model:ir.model.fields,field_description:ems.field_ems_space__code model:ir.model.fields,field_description:ems.field_ems_study__code model:ir.model.fields,field_description:ems.field_ems_subject__code model:ir.model.fields,field_description:ems.field_ems_non_teaching_type__code model:ir.model.fields,field_description:ems.field_ems_teaching_reduction_type__code
 #: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
@@ -2827,6 +2828,7 @@ msgstr "Tancant enquestes"
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__code
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
 msgid "Code"
 msgstr "Codi"
 
@@ -9917,6 +9919,7 @@ msgid "Starting process in the background, you'll be notified on completion (it 
 msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (pot trigar una estona)."
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_contact_relation_wizard__state_id model:ir.model.fields,field_description:ems.field_ems_grade_subject__state model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__state model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__state model:ir.model.fields,field_description:ems.field_ems_notice__state model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__state model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__state
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
@@ -9978,6 +9981,7 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__state
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
 msgid "State"
 msgstr "Estat"
 
@@ -11168,6 +11172,7 @@ msgid "Tutorships"
 msgstr "Tutories"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__kind
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_search
@@ -11185,6 +11190,7 @@ msgstr "Tutories"
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__type
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
 msgid "Type"
 msgstr "Tipus"
 
@@ -70230,3 +70236,27 @@ msgstr "Cap registre coincideix amb aquests filtres."
 #: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "See every process"
 msgstr "Mostra tots els processos"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
+msgid "Newest first"
+msgstr "Més recents primer"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
+msgid "Oldest first"
+msgstr "Més antics primer"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
+msgid "Highest rating first"
+msgstr "Valoració més alta"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/quality_issue_kanban.xml:0
+msgid "Sort by"
+msgstr "Ordena per"

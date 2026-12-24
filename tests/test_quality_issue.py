@@ -168,6 +168,25 @@ class TestQualityIssue(TransactionCase):
             self._entry(late, 'closed', today)
             self.assertFalse(overdue())
 
+    def test_type_state_and_rating_are_sorted_by_what_they_mean(self):
+        Issue = self.env['ems.quality.issue']
+        unrated, low, high, medium = [self._issue(type='nc', impact=impact) for impact in (0, 2, 9, 5)]
+        self.assertEqual([issue.rating for issue in (unrated, low, high, medium)], [False, 'low', 'high', 'medium'])
+        rated = [('id', 'in', (unrated | low | high | medium).ids)]
+        self.assertEqual(list(Issue.search(rated, order='rating desc')), [high, medium, low, unrated])
+        self.assertEqual([group['rating'] for group in Issue.read_group(rated, [], ['rating'])], [False, 'low', 'medium', 'high'])
+
+        self._entry(high, 'closed', date(2026, 10, 1))
+        self._entry(low, 'in_progress', date(2026, 10, 1))
+        self._entry(medium, 'review', date(2026, 10, 1))
+        self.assertEqual(list(Issue.search(rated, order='state')), [unrated, low, medium, high])
+
+        kinds = ['risk', 'nc', 'om', 'obs', 'change']
+        by_type = [('id', 'in', [self._issue(type=kind).id for kind in reversed(kinds)])]
+        self.assertEqual(Issue.search(by_type, order='type').mapped('type'), kinds, "as in the dashboard")
+        self.assertEqual([group['type'] for group in Issue.web_read_group(by_type, [], ['type'])['groups']], kinds)
+        self.assertEqual([group['type'] for group in Issue.web_read_group(by_type, [], ['type'], orderby='type desc')['groups']], kinds[::-1])
+
     def test_a_change_plan_may_derive_from_another_record(self):
         observation = self._issue(type='obs')
         plan = self._issue(type='change', parent_id=observation.id)

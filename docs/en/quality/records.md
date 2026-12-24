@@ -35,6 +35,9 @@ The three filters at the top right apply to the whole dashboard:
 
 ![Dashboard of the quality records](../../assets/quality/registres-04-panell.png)
 
+To sort the cards, choose a criterion in **Sort by**, at the top right: entry date, type, rating, state or code.
+In columns, they are sorted within each column.
+
 ![Records as cards, one column per type](../../assets/quality/registres-05-targetes.png)
 
 ## The list of records

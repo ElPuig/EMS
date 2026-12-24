@@ -63,18 +63,53 @@ registry.category("web_tour.tours").add("ems_quality_dashboard", {
             content: "With the filters it had",
         },
         {
+            trigger: ".o_ems_qd_rating",
+            content: "Whatever the rating",
+            // The tour's own select helpers skip an option with no value.
+            run({ anchor }) {
+                anchor.value = "";
+                anchor.dispatchEvent(new Event("change"));
+            },
+        },
+        {
+            trigger: ".o_ems_qd_card[data-type='nc'] .o_ems_qd_card_head .o_ems_qd_number:contains(/^2$/)",
+            content: "The two again",
+        },
+        {
             trigger: ".o_ems_qd_tile[data-tile='open']",
             content: "Every open record",
             run: "click",
         },
         {
-            trigger: ".o_kanban_view .o_kanban_group .o_kanban_record:contains('Tour high nonconformity')",
-            content: "In columns by type",
+            trigger: ".o_kanban_group .o_kanban_record:contains('Tour low nonconformity') ~ .o_kanban_record:contains('Tour high nonconformity')",
+            content: "In columns by type, the newest first",
+        },
+        {
+            trigger: ".o_ems_issue_sort select",
+            content: "Sort them by rating",
+            run: "select rating",
+        },
+        {
+            trigger: ".o_kanban_group .o_kanban_record:contains('Tour high nonconformity'):has(~ .o_kanban_record:contains('Tour low nonconformity'))",
+            content: "The high one first",
             run: "click",
         },
         {
             trigger: ".o_form_view .o_ems_quality_issue",
             content: "The card opens its record",
+        },
+        {
+            trigger: ".breadcrumb-item:last-of-type a, .o_back_button",
+            content: "Back to the cards",
+            run: "click",
+        },
+        {
+            trigger: ".o_kanban_group .o_kanban_record:contains('Tour high nonconformity') ~ .o_kanban_record:contains('Tour low nonconformity')",
+            content: "Still by rating",
+        },
+        {
+            trigger: ".o_ems_issue_sort select:has(option[value='rating']:checked)",
+            content: "As the control says",
         },
     ],
 });

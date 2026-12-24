@@ -264,3 +264,12 @@
         }
     }
 }
+
+// The records' cards, which the dashboard opens (views/quality/issue/kanban.xml): the first lines of
+// what was detected, the rest is in the record.
+.o_ems_issue_card_text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+}

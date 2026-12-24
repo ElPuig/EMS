@@ -6,7 +6,7 @@
         <record model="ir.actions.act_window" id="action_quality_issue">
             <field name="name">Records</field>
             <field name="res_model">ems.quality.issue</field>
-            <field name="view_mode">list,form</field>
+            <field name="view_mode">list,kanban,form</field>
             <field name="search_view_id" ref="ems.view_quality_issue_search"/>
             <field name="context">{'search_default_my_processes': 1, 'search_default_open': 1, 'search_default_group_by_type': 1, 'search_default_group_by_process': 2}</field>
             <field name="help" type="html">

@@ -24,7 +24,8 @@ Muestra de un vistazo cómo están los registros:
   los registros abiertos repartidos por estado, los cerrados y los de valoración alta que siguen abiertos.
 - **Registros abiertos por proceso**, con cuántos hay de cada tipo.
 
-Haced clic en cualquier cifra para abrir la lista con esos registros. Al volver atrás, el panel conserva los filtros.
+Haced clic en cualquier cifra para ver esos registros en tarjetas; si los hay de más de un tipo, salen en una columna por tipo. Haced clic en una tarjeta
+para abrir el registro, o en el icono de lista de arriba a la derecha para verlos en lista. Al volver atrás, el panel conserva los filtros.
 
 Los tres filtros de arriba a la derecha se aplican a todo el panel:
 
@@ -34,6 +35,8 @@ Los tres filtros de arriba a la derecha se aplican a todo el panel:
 - **Valoración**: alta, media, baja o sin valorar.
 
 ![Panel de control de los registros de calidad](../../assets/quality/registres-04-panell.png)
+
+![Registros en tarjetas, con una columna por tipo](../../assets/quality/registres-05-targetes.png)
 
 ## La lista de registros
 

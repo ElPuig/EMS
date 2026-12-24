@@ -24,7 +24,8 @@ Mostra d'un cop d'ull com estan els registres:
   els registres oberts repartits per estat, els tancats i els de valoració alta que continuen oberts.
 - **Registres oberts per procés**, amb quants n'hi ha de cada tipus.
 
-Feu clic a qualsevol xifra per obrir la llista amb aquells registres. En tornar enrere, el tauler conserva els filtres.
+Feu clic a qualsevol xifra per veure aquells registres en targetes; si n'hi ha de més d'un tipus, surten en una columna per tipus. Feu clic a una targeta
+per obrir el registre, o a la icona de llista de dalt a la dreta per veure'ls en llista. En tornar enrere, el tauler conserva els filtres.
 
 Els tres filtres de dalt a la dreta s'apliquen a tot el tauler:
 
@@ -34,6 +35,8 @@ Els tres filtres de dalt a la dreta s'apliquen a tot el tauler:
 - **Valoració**: alta, mitjana, baixa o sense valorar.
 
 ![Tauler de control dels registres de qualitat](../../assets/quality/registres-04-panell.png)
+
+![Registres en targetes, amb una columna per tipus](../../assets/quality/registres-05-targetes.png)
 
 ## La llista de registres
 

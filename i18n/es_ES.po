@@ -37914,6 +37914,7 @@ msgstr "Pregunta de la convocatoria"
 #. odoo-python
 #: code:addons/ems/models/erasmus/call.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 #: code:addons/ems/static/src/xml/backend/quality_dashboard.xml:0
 msgid "Rating"

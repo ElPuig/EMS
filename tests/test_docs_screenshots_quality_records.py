@@ -147,6 +147,10 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
         self.env['ems.quality.process'].browse([process.id for process in processes]).owner_role_id = self.env['ems.role'].search([('name', '=', 'Càrrec de prova')])
         self._capture('/odoo/action-ems.action_quality_dashboard', '.o_ems_qd_wrap', 'registres-04-panell.png',
                       login=self.COORDINATION, wait_for='.o_ems_qd_panel', padding=0, viewport_width=1500)
+        self._capture('/odoo/action-ems.action_quality_dashboard', '.o_action_manager', 'registres-05-targetes.png',
+                      login=self.COORDINATION, wait_for='.o_ems_qd_panel',
+                      run="document.querySelector('.o_ems_qd_tile[data-tile=open]').click()",
+                      wait_after='.o_kanban_view .o_kanban_record', max_height=700, viewport_width=1800)
 
     def test_capture_proposal(self):
         self._capture(f'/odoo/action-ems.action_quality_issue_proposal/{self.proposal.id}', '.o_form_sheet',

@@ -24,7 +24,8 @@ stand at a glance:
   records by state, the closed ones and the high-rated ones still open.
 - **Open records by process**, with how many there are of each type.
 
-Click any figure to open the list on those records. On going back, the dashboard keeps its filters.
+Click any figure to see those records as cards; if they are of more than one type, there is one column per type. Click a card to
+open its record, or the list icon at the top right to see them as a list. On going back, the dashboard keeps its filters.
 
 The three filters at the top right apply to the whole dashboard:
 
@@ -33,6 +34,8 @@ The three filters at the top right apply to the whole dashboard:
 - **Rating**: high, medium, low or not rated.
 
 ![Dashboard of the quality records](../../assets/quality/registres-04-panell.png)
+
+![Records as cards, one column per type](../../assets/quality/registres-05-targetes.png)
 
 ## The list of records
 

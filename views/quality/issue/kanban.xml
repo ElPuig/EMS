@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- What a figure of the dashboard opens. Nothing is dragged: the type never changes and the state
+             comes from the evolution. -->
+        <record model="ir.ui.view" id="view_quality_issue_kanban">
+            <field name="name">ems.quality.issue.kanban</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="arch" type="xml">
+                <kanban records_draggable="false" groups_draggable="false" group_create="false" group_edit="false"
+                        group_delete="false" quick_create="false" archivable="false">
+                    <templates>
+                        <t t-name="card">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <field name="code" class="fw-bold me-auto"/>
+                                <!-- The colours of the record's own form and list. -->
+                                <field name="type" widget="badge" decoration-danger="type == 'nc'" decoration-warning="type == 'risk'"
+                                       decoration-success="type == 'om'" decoration-info="type in ('obs', 'change')"/>
+                            </div>
+                            <field name="description" class="o_ems_issue_card_text"/>
+                            <field name="process_id" class="text-muted mt-1"/>
+                            <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
+                                <field name="state" widget="badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
+                                <field name="deadline_state" widget="badge" invisible="not deadline_state" decoration-danger="deadline_state"/>
+                                <field name="entry_date" class="text-muted small ms-auto"/>
+                            </div>
+                            <!-- A div, not a span: next to a field, Odoo joins an inline label with it in one term to translate. -->
+                            <div class="d-flex align-items-center gap-1 mt-1" invisible="not rating">
+                                <div class="text-muted small">Rating</div>
+                                <field name="rating" widget="badge" decoration-success="rating == 'low'" decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+    </data>
+</odoo>

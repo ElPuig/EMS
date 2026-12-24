@@ -46,11 +46,11 @@ registry.category("web_tour.tours").add("ems_quality_dashboard", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row td:contains('Tour high nonconformity')",
-            content: "The list, on that record",
+            trigger: ".o_kanban_view .o_kanban_record:contains('Tour high nonconformity')",
+            content: "Its card",
         },
         {
-            trigger: ".o_list_view:not(:has(.o_data_row ~ .o_data_row))",
+            trigger: ".o_kanban_view:not(:has(.o_kanban_record:contains('Tour low nonconformity')))",
             content: "And nothing else",
         },
         {
@@ -61,6 +61,20 @@ registry.category("web_tour.tours").add("ems_quality_dashboard", {
         {
             trigger: ".o_ems_qd_card[data-type='nc'] .o_ems_qd_card_head .o_ems_qd_number:contains(/^1$/)",
             content: "With the filters it had",
+        },
+        {
+            trigger: ".o_ems_qd_tile[data-tile='open']",
+            content: "Every open record",
+            run: "click",
+        },
+        {
+            trigger: ".o_kanban_view .o_kanban_group .o_kanban_record:contains('Tour high nonconformity')",
+            content: "In columns by type",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_ems_quality_issue",
+            content: "The card opens its record",
         },
     ],
 });

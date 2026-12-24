@@ -120,6 +120,7 @@
             'views/quality/process_map/menu.xml',
             # Quality records and their proposals (issue #889).
             'views/quality/issue/list.xml',
+            'views/quality/issue/kanban.xml',
             'views/quality/issue/form.xml',
             'views/quality/issue/search.xml',
             'views/quality/issue/menu.xml',

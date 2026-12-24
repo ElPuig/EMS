@@ -8,13 +8,13 @@ import { useSetupAction } from "@web/search/action_hook";
 import { Component, onWillStart, useState } from "@odoo/owl";
 
 // Quality > Records > Dashboard (issue #889): the state of the quality records at a glance. The server
-// counts (ems.quality.issue.get_dashboard); every figure opens the records list on just those records,
-// with the list's own filters, so they can be taken off there one by one.
+// counts (ems.quality.issue.get_dashboard); every figure opens the cards of just those records,
+// with the records' own filters, so they can be taken off there one by one.
 
 // The colours of the labels in the records list and form (views/quality/issue/list.xml).
 const TYPE_COLORS = { risk: "warning", nc: "danger", om: "success", obs: "info", change: "info" };
 const STATE_COLORS = { new: "primary", analysed: "secondary", in_progress: "info", review: "warning" };
-// The list's filter for each state (views/quality/issue/search.xml).
+// The records' filter for each state (views/quality/issue/search.xml).
 const STATE_FILTERS = { new: "to_analyse", analysed: "analysed", in_progress: "in_progress", review: "review", closed: "closed" };
 
 export class QualityDashboard extends Component {
@@ -29,7 +29,7 @@ export class QualityDashboard extends Component {
         this.stateColors = STATE_COLORS;
         this.state = useState({
             data: null,
-            // Coming back from the list hands the filters back as props.state.
+            // Coming back from the records hands the filters back as props.state.
             filters: { myProcesses: true, originId: 0, rating: "", ...this.props.state?.filters },
         });
         useSetupAction({ getLocalState: () => ({ filters: { ...this.state.filters } }) });
@@ -62,7 +62,7 @@ export class QualityDashboard extends Component {
         return (100 * count) / this.state.data.processes[0].open;
     }
 
-    // The records list on what was clicked, plus the dashboard's own filters.
+    // The records' cards on what was clicked, plus the dashboard's own filters.
     async openRecords({ type, state = "open", rating, late, process } = {}) {
         const { myProcesses, originId } = this.state.filters;
         const band = rating || this.state.filters.rating;
@@ -85,13 +85,13 @@ export class QualityDashboard extends Component {
         if (process) {
             context[process.id ? "search_default_process_id" : "search_default_no_process"] = process.id || 1;
         }
-        // Of a single type, straight to the records: a group would be one more click.
+        // Of a single type, no columns: there would be a single one.
         if (!type) {
             context.search_default_group_by_type = 1;
         }
         // Loaded and not named: the action's own context (its default filters) would win over this one.
         const action = await this.action.loadAction("ems.action_quality_issue");
-        return this.action.doAction({ ...action, context: { ...user.context, ...context } });
+        return this.action.doAction({ ...action, context: { ...user.context, ...context } }, { viewType: "kanban" });
     }
 }
 

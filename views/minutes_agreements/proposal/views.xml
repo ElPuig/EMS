@@ -29,10 +29,9 @@
                         <field name="state" widget="statusbar" readonly="1" invisible="not id"/>
                     </header>
                     <sheet class="o_ems_quality_issue">
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not id">
-                            <h2 class="mb-0 me-2"><field name="code" readonly="1"/></h2>
-                            <field name="type" widget="badge" readonly="1" class="fs-5"
-                                   decoration-danger="type == 'nc'" decoration-success="type == 'om'" decoration-info="type == 'obs'"/>
+                        <field name="type" widget="ems_quality_issue_head" readonly="1" invisible="not id"/>
+                        <div class="mb-2" invisible="not id">
+                            <label for="entry_date" class="me-2"/>
                             <field name="entry_date" readonly="1"/>
                         </div>
                         <!-- Chosen on opening it and never changed afterwards (write() refuses it). -->

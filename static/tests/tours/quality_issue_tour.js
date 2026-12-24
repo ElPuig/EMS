@@ -39,7 +39,7 @@ registry.category("web_tour.tours").add("ems_quality_proposal", {
         },
         {
             // Issued by sequence on create: empty here would mean the code helper did not run.
-            trigger: ".o_form_view .o_field_widget[name='code'] span:not(:empty)",
+            trigger: ".o_form_view .o_ems_issue_card_head.o_ems_issue_card_om .fw-bold:not(:empty)",
             content: "The code has been issued",
         },
         {
@@ -90,8 +90,8 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
-            // Once open, the type is a label: nothing to click on.
-            trigger: ".o_form_view .o_ems_quality_issue:not(:has(.o_field_widget[name='type'] input)) .o_field_widget[name='type'] .badge",
+            // Once open, the type is in the band at the top: nothing to click on.
+            trigger: ".o_form_view .o_ems_quality_issue:not(:has(.o_field_widget[name='type'] input)) .o_ems_issue_card_head",
             content: "Its type cannot be changed",
         },
         {
@@ -112,6 +112,11 @@ registry.category("web_tour.tours").add("ems_quality_records", {
         {
             trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='analysed']",
             content: "Analysed: it has actions and no evolution yet",
+        },
+        {
+            // The save reloads the record: a line added before it ends would be lost.
+            trigger: ".o_form_view .o_form_saved",
+            content: "Saved",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='followup_ids'] .o_field_x2many_list_row_add a",

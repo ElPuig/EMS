@@ -659,8 +659,10 @@ responsible people keep their task while the record is open and lose it when it 
 it writes an entry of the record (`ems.quality.followup.create()` moves an entry aimed at such an action to
 its record, server-side as well). A follow-up entry belongs to exactly one of an action or a record.
 
-**The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs: the description first and larger,
-then a strip with the brief facts and the rating (`o_ems_issue_facts`), analysis (nonconformities), actions, evolution, and efficacy beside documents. Its texts use the `list.text` widget, as tall as
+**The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs. At the top, the same band as on
+the record's card (code, type and *Overdue*, on the type's pastel), painted by the `ems_quality_issue_head` widget of `type`
+(`static/src/js/backend/quality_issue_head.js`), with the cards' own styles; a form's arch cannot set a class from a value, hence the widget.
+Then the description, larger, a strip with the brief facts and the rating (`o_ems_issue_facts`), analysis (nonconformities), actions, evolution, and efficacy beside documents. Its texts use the `list.text` widget, as tall as
 their content, so that a record fits in little more than one screen. The actions are
 cards (`ems_record_cards`), written in place; its `hide_empty` option leaves the blank facts out for whoever only
 reads them, as in *My proposals*, which follows the same layout.

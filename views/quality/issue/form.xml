@@ -16,15 +16,11 @@
                     <!-- One page, no tabs: what was detected first and large, then everything done about it
                          in the order it happens. -->
                     <sheet class="o_ems_quality_issue">
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                            <h2 class="mb-0 me-2"><field name="code" readonly="1"/></h2>
-                            <!-- The type is chosen on opening the record and never changes (write() refuses it). -->
-                            <field name="type" widget="radio" options="{'horizontal': true}" invisible="id"/>
-                            <field name="type" widget="badge" readonly="1" invisible="not id" class="fs-5"
-                                   decoration-danger="type == 'nc'" decoration-warning="type == 'risk'"
-                                   decoration-success="type == 'om'" decoration-info="type in ('obs', 'change')"/>
-                            <field name="deadline_state" widget="badge" class="fs-5" invisible="not deadline_state" decoration-danger="deadline_state"/>
-                        </div>
+                        <!-- The type is chosen on opening the record and never changes (write() refuses it): from then
+                             on, the same band as on its card. -->
+                        <field name="type" widget="radio" options="{'horizontal': true}" invisible="id"/>
+                        <field name="type" widget="ems_quality_issue_head" readonly="1" invisible="not id"/>
+                        <field name="deadline_state" invisible="1"/>
                         <div class="o_ems_issue_lead">
                             <label for="description" string="What was detected"/>
                             <field name="description" widget="list.text" placeholder="What was detected"/>

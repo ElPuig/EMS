@@ -275,6 +275,12 @@ $o-ems-issue-card-colors: (risk: #fdf1cf, nc: #fbdfe0, om: #dff2e1, obs: #dcecfa
     margin-bottom: 0.625rem;
 }
 
+// The institute's style (institute.css) pads every card, which would leave the band inset.
+.o_kanban_record.o_ems_issue_card:not(.o_kanban_ghost) {
+    padding: 0 !important;
+    gap: 0;
+}
+
 .o_ems_issue_card_head {
     display: flex;
     justify-content: space-between;
@@ -287,6 +293,25 @@ $o-ems-issue-card-colors: (risk: #fdf1cf, nc: #fbdfe0, om: #dff2e1, obs: #dcecfa
 @each $type, $color in $o-ems-issue-card-colors {
     .o_ems_issue_card_#{$type} {
         background-color: $color;
+    }
+}
+
+// The same band at the top of the record's form (quality_issue_head.js).
+.o_form_view .o_field_ems_quality_issue_head {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.75rem;
+
+    .o_ems_issue_card_head {
+        align-items: center;
+        padding: 0.625rem 0.9rem;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    .badge {
+        font-size: 0.875rem;
     }
 }
 

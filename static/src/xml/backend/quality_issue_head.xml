@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.QualityIssueHeadField">
+        <div t-attf-class="o_ems_issue_card_head o_ems_issue_card_{{type}}">
+            <span class="fw-bold" t-esc="code"/>
+            <span t-if="label('deadline_state')" class="badge rounded-pill text-bg-danger me-auto" t-esc="label('deadline_state')"/>
+            <span t-esc="label(props.name)"/>
+        </div>
+    </t>
+</templates>

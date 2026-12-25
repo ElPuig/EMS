@@ -1,4 +1,4 @@
-# Technical Reference: shared test utilities (`tests/common.py`)
+# Technical Reference: running tests and shared test utilities
 
 ## Overview
 
@@ -8,6 +8,83 @@ the same fixture/mock boilerplate hand-written identically across dozens of file
 exact patterns had already independently drifted or been subtly wrong in more than one file
 before being unified here. Not a test framework — just four plain functions imported where
 needed (`from .common import ...`), no base class required.
+
+## Running tests in parallel (`./test.sh`)
+
+```mermaid
+flowchart TD
+    A[./test.sh] --> B{What was asked?}
+    B -->|one class, short list, --sequential, anything not understood| S[one process against ems, -u ems]
+    B -->|everything, or a long list of classes| U[-u ems once, service stopped]
+    U --> T[copy ems into ems_shard_template]
+    T --> M{Machine profile up to date?}
+    M -->|no| C[benchmark this machine and save the profile]
+    M -->|yes| R[start the service again]
+    C --> R
+    R --> P[one clone and one Odoo process per shard, within the profile's limits]
+    P --> F[retry what failed, report, drop every clone]
+```
+
+| Command | What it does |
+|---|---|
+| `./test.sh` | Every test, in parallel |
+| `./test.sh TestClass` | One class, one process against `ems` |
+| `./test.sh '/ems:A,/ems:B,...'` | In parallel when estimated at 45 s or more, else one process |
+| `./test.sh '-/ems:A'` | Every test but `A`, in parallel |
+| `./test.sh --sequential '<tags>'` | Always one process (CI uses it: it can't clone its database this way) |
+| `./test.sh --calibrate` | Only measure the machine again |
+
+Only `/ems`, `/ems:Class`, `/ems:Class.method` and `-/ems:Class` are split; any other
+`--test-tags` expression (`*/ems:X`, a tag name, an unknown class) runs in one process.
+
+There is one shard per slot of the machine profile (fewer for short or few classes): every shard
+pays its own Odoo start-up, so more of them are slower. The longest single class bounds the run,
+since a class is never split.
+
+Measured on a 6-core, 31 GB machine with a development database holding real-sized data: 126 test
+classes (1066 tests) took 308 s in parallel and 621 s in one process, with the same result.
+
+Neither Odoo nor OCA run a module's tests in parallel (`--test-enable` is one process against one
+database), hence these scripts.
+
+### Machine profile and benchmark
+
+`benchmark_machine.py` runs 1, 2, 3... simultaneous copies of the same classes, first tours and
+then backend tests, each on its own clone. It keeps the last level with no failure, where each copy
+is at most 1.6 times slower than alone for tours (a tour step fails after 10 s) or 2 times for
+backend tests, where at least 2 GB stay free and throughput grew by 10 % or more. The result
+(`max_processes`, `max_browsers` and every level measured) is kept in
+`~/.config/ems/test_machine.json`, outside the repository. It is measured by the first parallel
+run, again when the CPU cores or the total RAM change, or with `--calibrate`. A run with little
+free memory lowers those limits, never raises them.
+
+Class durations decide the split and whether a list is worth it. `test_timings.json` comes from CI,
+which runs on an empty database; a development database with real data can be many times slower for
+some classes, so every parallel run saves its own durations in `~/.config/ems/test_timings.json`,
+which take precedence.
+
+### Clones and safety
+
+- The clones are made from a template copied while the service is stopped. The service starts again
+  as soon as the template exists, only if `odoo.conf` has `db_name = ems`: a service serving every
+  database would run the clones' pending jobs and send their emails.
+- Each process gets `--db-filter=^<clone>$`: `odoo.conf`'s `dbfilter = ^ems$` rejects the clone's
+  web requests, which fails every tour.
+- A lock stops two `./test.sh` from running at once. Clones are dropped at the end; those of a run
+  that was killed are dropped by the next one.
+- What fails is retried twice before it counts: with the rest that failed, then one at a time.
+  Only the failed classes of a shard run again; the whole shard does when a failure can't be traced
+  to a class (a crash, a module-level error, a skipped tour). CI never retries.
+
+### PostgreSQL memory
+
+`devel.sh` raises a local PostgreSQL's `shared_buffers` to 1/8 of the RAM (never lowers it). On
+the machine it was measured on (6 cores, 31 GB), 126 test classes in parallel took about 12 % less
+with 4 GB than with the default 128 MB.
+
+The decisions (what to split, how many shards, which benchmark level) are pure functions in
+`sharding.py`, tested without Odoo:
+`python3 -m unittest discover -s scripts/testing -p 'test_sharding.py'`.
 
 ## `create_level_study(cls, prefix, **overrides)` / `create_level_study_group(cls, prefix, **overrides)`
 

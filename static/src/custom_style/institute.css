@@ -1219,6 +1219,10 @@ body.o_web_client .o_graph_renderer .btn.btn-secondary.active { border-color: #9
 body.o_web_client .o_ems_minute_block, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block { border-color: #E3DDDE; }
 body.o_web_client .o_ems_minute_block > h3, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
 
+/* ===== EMS · REJILLA SEMANAL DE UN ESPACIO Y NAVEGACIÓN DE LA EVALUACIÓN ===== */
+body.o_web_client .o_ems_week_grid .o_ems_week_grid_head { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
+body.o_web_client .o_grade_tutor_navbtn:hover:not(:disabled) { background-color: #F1EDEE; border-color: #970A2C; color: #970A2C; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is

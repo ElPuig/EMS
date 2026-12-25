@@ -195,6 +195,10 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record:not(.o_kanban_ghost) { background: #fff !important; border: 1px solid #E3DDDE !important; border-radius: 10px !important; overflow: hidden; padding: 10px !important; gap: 12px; min-height: 158px; box-shadow: 0 1px 3px rgba(0,0,0,.04); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
 .o_kanban_record:not(.o_kanban_ghost):hover { border-color: #970A2C !important; box-shadow: 0 5px 18px rgba(80,20,35,.12) !important; transform: translateY(-2px); }
 
+/* El banderín flota en la esquina, pero su contenedor es un hijo más de la tarjeta: sin esto, la
+   separación entre hijos desplaza la foto y deja fuera de sitio la franja del grupo. */
+.o_kanban_record:not(.o_kanban_ghost) > :has(.ribbon) { margin-right: -12px; }
+
 /* Fotografía */
 .o_kanban_record .o_kanban_aside_full { flex: 0 0 96px; width: 96px; padding: 4px 0 0 4px; }
 .o_kanban_record .o_kanban_image_fill { height: 116px; border-radius: 7px; overflow: hidden; background: #f1f2f4; }
@@ -1209,6 +1213,12 @@ body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disab
 body.o_web_client { --ems-chart-color-1: #970a2c; --ems-chart-color-2: #e58a12; --ems-chart-color-3: #2b6cb0; --ems-chart-color-4: #3f9b6e; --ems-chart-color-5: #8a4fb3; --ems-chart-color-6: #d96a8f; }
 body.o_web_client .o_graph_renderer .btn.btn-secondary.active { border-color: #970A2C; color: #970A2C; background-color: #F7ECEF; }
 
+/* ===== EMS · ACTAS: CABECERAS DE LOS BLOQUES ===== */
+/* Las mismas que las cabeceras de las listas. El bloque de textos libres no tiene cabecera propia:
+   la lleva cada una de sus tarjetas. */
+body.o_web_client .o_ems_minute_block, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block { border-color: #E3DDDE; }
+body.o_web_client .o_ems_minute_block > h3, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is
@@ -1230,3 +1240,4 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .form-control:focus, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_input:focus { border-color: #1456C8 !important; box-shadow: 0 0 0 .2rem rgba(20, 86, 200, .2) !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview_dropdown_toggler { border-color: #003399 !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_switch_buttons .o_switch_view.active { border-color: #003399 !important; color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block > h3, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #EDF5FF; color: #14213D; border-bottom-color: #003399; }

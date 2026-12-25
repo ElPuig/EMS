@@ -8,3 +8,4 @@
 - Secondary buttons (Actions, Cancel, attach a file, previous/next, etc.) follow the style instead of Odoo's grey.
 - A notice above a form no longer touches it, and the absence type at the top of an absence has some room above.
 - The empty-list drawing, the information badge and today's mark in the calendar use the style's colours.
+- The tabs of every form and the header of the grade tables use the style, as the student and teacher records and the lists do.

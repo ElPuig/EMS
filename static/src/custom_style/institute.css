@@ -1242,7 +1242,7 @@ body.o_web_client .o_form_sheet_bg > .alert ~ .o_form_sheet { margin-top: 0.75re
 /* Es lo primero de la ficha y quedaba pegado a su borde superior. */
 body.o_web_client .o_form_view div[name="ems_absence_type"] { padding-top: 0.75rem; }
 
-/* ===== EMS · REVISIÓN DE PANTALLAS (propuesta) ===== */
+/* ===== EMS · REVISIÓN DE PANTALLAS ===== */
 /* El dibujo de las listas vacías venía en el lila de Odoo. */
 body.o_web_client .o_view_nocontent_smiling_face::before { filter: hue-rotate(40deg) saturate(1.5); }
 /* La etiqueta informativa venía en turquesa: el azul de los avisos informativos. */
@@ -1250,6 +1250,14 @@ body.o_web_client .badge.text-bg-info { background-color: #2B6CB0 !important; co
 /* El día de hoy del calendario, en el granate de la casa. */
 body.o_web_client .o_calendar_renderer .fc-day-today { --o-cw-bg: #970A2C !important; }
 body.o_web_client .o_action_manager .o_content .o_calendar_renderer .fc-day-today a.fc-daygrid-day-number:not(.btn):not(.o-mail-ActivityButton) { color: #FFFFFF !important; }
+
+/* ===== EMS · REVISIÓN DE PANTALLAS 2 ===== */
+/* Las pestañas de cualquier formulario, como las de la ficha del alumnado y del profesorado */
+body.o_web_client .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
+body.o_web_client .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
+body.o_web_client .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
+/* Las tablas de notas, con la misma cabecera que las listas */
+body.o_web_client :is(.o_grade_matrix, .o_grade_tutor_scroll) table thead th { background-color: #F1EDEE !important; color: #71233a !important; border-bottom: 2px solid #970A2C !important; }
 
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
@@ -1276,3 +1284,5 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #EDF5FF; --o-statusbar-border-active: #003399; --o-statusbar-background-hover: #EDF5FF; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #003399; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .btn-secondary:not(.o_arrow_button) { --btn-color: #003399; --btn-border-color: #CBD8EE; --btn-hover-color: #002979; --btn-hover-bg: #EDF5FF; --btn-hover-border-color: #003399; --btn-focus-shadow-rgb: 0, 51, 153; --btn-active-color: #003399; --btn-active-bg: #DFE8F7; --btn-active-border-color: #003399; --btn-disabled-color: #003399; --btn-disabled-border-color: #CBD8EE; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link:hover { color: #003399 !important; background: #EDF5FF; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link.active { color: #003399 !important; background: #EDF5FF !important; border-bottom-color: #003399 !important; }

@@ -39,6 +39,8 @@ keep another app's bar).
 
 - A new Erasmus+ screen needs such a class on its root (e.g. `<form class="o_ems_erasmus_host">`).
 - Rules added to the sheet go before that block, which stays last.
+- A general rule that paints something burgundy (tabs, status bars, secondary buttons, pivot
+  headers...) needs its blue counterpart in that block.
 - A centre's own sheet replaces the whole file, so it brings its own version of that block if it
   wants Erasmus+ in blue.
 - Guarded by the `ems_erasmus_navbar` tour (accent colour inside and outside Erasmus+).

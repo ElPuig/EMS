@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Screenshots of the quality records (issue #889), for the quality manual
-(docs/{en,ca,es}/quality/records.md, shots in docs/assets/quality/) and the teachers' manual
-(docs/{en,ca,es}/teachers/quality-proposals.md, shots in docs/assets/teachers/). Same mechanism and same
+(docs/{en,ca,es}/quality/records.md, shots in docs/assets/quality/). Same mechanism and same
 rules as `test_docs_screenshots.py`: tagged '-standard' (never part of a normal run), every person and
 record made up inside the test's own rolled-back transaction, the records list narrowed to them, and PNGs
 written to /tmp/ems_doc_screenshots, copied into docs/assets/ by hand. Run it with:
@@ -23,7 +22,6 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
     BROWSER_TIMEZONE = 'Europe/Madrid'
 
     COORDINATION = 'doc_shot_quality_coordination'
-    TEACHER = 'doc_shot_quality_teacher'
 
     HIDE_CHATTER = "(function () { var c = document.querySelector('.o-mail-Form-chatter'); if (c) { c.style.display = 'none'; } })()"
 
@@ -39,7 +37,6 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
             return user, create_role_employee(cls, user, employee_type=employee_type, name=name)
 
         cls.coordination, _ = _user('quality_admin', cls.COORDINATION, 'Biel Exemple', employee_type='asp')
-        cls.teacher, cls.teacher_employee = _user('teacher', cls.TEACHER, 'Nerea Prova')
         _, cls.colleague = _user('teacher', 'doc_shot_quality_colleague', 'Jordi Mostra')
 
         ref = cls.env.ref
@@ -76,15 +73,15 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
             'origin_id': ref('__import__.quality_origin_survey').id, 'impact': 6, 'opportunity': 8,
             'description': "Les famílies demanen rebre el calendari de reunions a l'inici de curs.",
         })
-        # A teacher's proposal, still to be analysed.
-        cls.proposal = cls.env['ems.quality.issue'].with_user(cls.teacher).create({
-            'type': 'om',
+        # Still to be analysed.
+        waiting = Issue.create({
+            'type': 'om', 'process_id': ref('__import__.quality_process_ps2').id, 'origin_id': ref('__import__.quality_origin_survey').id,
             'description': "Els horaris de les aules d'informàtica es podrien publicar a la intranet per "
                            "reservar-les sense haver de preguntar a consergeria.",
             'links': '<p><a href="https://example.com/horaris">Horaris de les aules</a></p>',
         })
 
-        records = Issue.sudo().search([('description', 'in', [cls.nc.description, cls.proposal.description,
+        records = Issue.sudo().search([('description', 'in', [cls.nc.description, waiting.description,
                                                        "Avaria dels ordinadors de l'aula d'informàtica en període d'exàmens.",
                                                        "Les famílies demanen rebre el calendari de reunions a l'inici de curs."])])
         cls.records_action = cls.env['ir.actions.act_window'].create({
@@ -158,8 +155,3 @@ class TestDocsScreenshotsQualityRecords(DocsScreenshotMixin, HttpCase):
                       login=self.COORDINATION, wait_for='.o_ems_qd_panel',
                       run="document.querySelector('.o_ems_qd_tile[data-tile=open]').click()",
                       wait_after='.o_kanban_view .o_kanban_record', max_height=700, viewport_width=1800)
-
-    def test_capture_proposal(self):
-        self._capture(f'/odoo/action-ems.action_quality_issue_proposal/{self.proposal.id}', '.o_form_sheet',
-                      'propostes-01-formulari.png', login=self.TEACHER, wait_for='.o_field_widget[name=links]',
-                      run=self.HIDE_CHATTER, wait_after='.o_form_sheet')

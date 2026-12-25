@@ -634,7 +634,7 @@ graph TD
 | `code` | `NC-2026-27-007`, `OM-…` (improvements, observations and change plans share it), `RISC-…`; one `ir.sequence` per prefix and course |
 | `type` | `risk`, `nc`, `om`, `obs`, `change`; chosen on creating the record and fixed from then on, for every role (`_ems_check_identity()` in `write()`, which protects `code` too): the code, the counter and the rating scale come from it |
 | `entry_date`, `course_id` | The course follows the entry date on import |
-| `process_id` | The registry tab it lived in; optional, since a teacher's proposal does not know it |
+| `process_id` | The registry tab it lived in; asked for on opening a record; some imported ones have none |
 | `description` | |
 | `impact`, `probability`, `opportunity` | See *Rating* |
 | `total`, `rating` | Computed, stored |
@@ -674,19 +674,19 @@ every stored computed field (state, total, rating...) of a record or an action, 
 changes through an entry that says why.
 
 **What each phase needs.** `_ems_missing()` says what a record lacks for the phase it is in: its process and origin to be
-opened by quality (a proposal has neither yet); with a plan, the rating, the date of the proposal, who answers for each
+opened; with a plan, the rating, the date of the proposal, who answers for each
 action and a nonconformity's cause; with an evolution, the whole plan, *When will it be finished* and *How will efficacy
 be measured*. `_ems_guard_phase()` wraps every change to a record, its actions or its entries: a new action or entry
 needs everything, and nothing needed may be emptied, but what an imported record already lacked does not stop any other
 change. Saving the form writes the actions and the entries in one go, so the record checks once at the end and its
 lines skip it (`PHASE_FLAG`, unforgeable, which the import uses too); sudo is not checked. A record with no action whose
-entries are all *Closed* is a proposal quality turned down, and needs nothing.
+entries are all *Closed* is a discarded one, and needs nothing.
 
 ```mermaid
 flowchart LR
     N["New"] -- "action: rating, proposal date, responsible, cause (NC)" --> A["Analysed"]
     A -- "entry: whole plan, efficacy criteria" --> E["State of the latest entry"]
-    N -- "quality only: a Closed entry" --> D["Closed, turned down"]
+    N -- "quality only: a Closed entry" --> D["Closed, discarded"]
 ```
 
 **Entries** read oldest first and new ones go last. Each is signed by whoever writes it: `create()` drops any other author
@@ -697,8 +697,7 @@ is chosen with `ems_editable_badge` (`static/src/js/backend/editable_badge_field
 repair and corrective ones (`PLAN_ACTION_TYPES` in `models/quality/issue.py`; `_check_issue_plan()` on the action refuses anything
 else, and the import reports it). Another plan is another record that derives from this one. In the form the actions are cards
 (`ems_record_cards`) with one slot per type: `slot_field` names the selection and the context's `ems_card_slots` its values, and
-only the ones missing have a button to add them. Its `hide_empty` option leaves the blank facts out for whoever only reads them, as
-in *My proposals*, which follows the same layout.
+only the ones missing have a button to add them. Its `hide_empty` option leaves the blank facts out for whoever only reads them.
 
 **The dashboard** (`Quality > Records > Dashboard`, what clicking *Quality* opens: the root menu carries its action, as Documentation is the first entry) is a
 client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard.js`), painting what
@@ -743,11 +742,9 @@ record (`MANAGER_GROUPS` in `models/quality/common.py`) and are the only ones wi
 menu; the Director plans their actions through `rule_quality_action_director_issue` (the action oversight
 rule leaves the Director out, since agreements reach them through the chain of command). A record's actions
 hang off no scope, not even the centre's: the staff read every centre-wide agreement, so a scope would show
-the actions of a risk to the whole staff. Any teacher opens an improvement or an observation, nonconformities start at
-Department Chief, from *Meetings > My proposals*: a short form (type, description, documents and links),
-editable by its author while it is *New*, then read-only for them with its state and actions shown. The
-responsible people of a record's actions read the record and write its evolution, like the responsible people
-of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
+the actions of a risk to the whole staff. Nobody else opens a record. The
+responsible people of a record's actions read the record, read-only, and write its evolution with *Add
+follow-up* on their action, like the responsible people of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
 the records are reached from their record, from *Quality > Actions and agreements* and from their task.
 
 ### Importing records from a template (`ems.quality.issue.import`)

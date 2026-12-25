@@ -10,27 +10,31 @@ from .test_quality_issue_import import filled_template
 @tagged('post_install', '-at_install')
 class TestQualityIssueTour(HttpCase):
     """Browser coverage of the quality records (issue #889), each screen with the least-privileged
-    role it is meant for: a teacher for "My proposals", quality coordination for Quality > Records and importing records from the template."""
+    role it is meant for: quality coordination for Quality > Records and importing records from the
+    template, the committee for the dashboard, a teacher for a record whose action they answer for."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         mock_outgoing_email(cls)
         cls.teacher = create_role_user(cls, 'teacher', 'qissue.tour.teacher@example.com', name='QIssue Tour Teacher')
-        create_role_employee(cls, cls.teacher)
+        teacher = cls.env['hr.employee.public'].browse(create_role_employee(cls, cls.teacher).id)
         cls.coordination = create_role_user(cls, 'quality_admin', 'qissue.tour.coordination@example.com', name='QIssue Tour Coordination')
         create_role_employee(cls, cls.coordination, employee_type='asp')
-        proposal = cls.env['ems.quality.issue'].with_user(cls.teacher).create({
-            'type': 'om', 'description': 'Tour proposal to analyse: the syllabuses are hard to find'})
-        # The rest of what its phases need is filled in by the tour.
-        proposal.sudo().write({
+        answered = cls.env['ems.quality.issue'].create({'type': 'om', 'description': 'Tour record the teacher answers for'})
+        cls.answered_action = cls.env['ems.quality.action'].create({
+            'issue_id': answered.id, 'type': 'improvement', 'name': 'Tour action of the teacher', 'responsible_employee_ids': [(6, 0, teacher.ids)]})
+        # With no process, as an imported one: the tour fills it in, with its rating and its action.
+        cls.env['ems.quality.issue'].create({
+            'type': 'om', 'description': 'Tour record to analyse: the syllabuses are hard to find',
             'origin_id': cls.env['ems.quality.origin'].create({'name': 'Tour source'}).id, 'proposal_date': '2026-01-10',
             'completion_criteria': 'Once published', 'efficacy_criteria': 'Nobody asks for them'})
 
-    def test_a_teacher_proposes_an_improvement(self):
-        self.start_tour("/odoo", "ems_quality_proposal", login="qissue.tour.teacher@example.com")
+    def test_a_teacher_reads_the_record_whose_action_they_answer_for(self):
+        self.start_tour(f"/odoo/ems.quality.action/{self.answered_action.id}", "ems_quality_record_of_my_action",
+                        login="qissue.tour.teacher@example.com")
 
-    def test_quality_coordination_analyses_a_proposal(self):
+    def test_quality_coordination_analyses_a_record(self):
         self.start_tour("/odoo", "ems_quality_records", login="qissue.tour.coordination@example.com")
 
     def test_the_dashboard_opens_first_and_leads_to_the_records(self):

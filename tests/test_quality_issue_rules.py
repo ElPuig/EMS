@@ -9,10 +9,9 @@ from .common import create_role_employee, create_role_user, mock_outgoing_email
 
 
 class TestQualityIssueRules(TransactionCase):
-    """Issue #889: any teacher proposes an improvement or an observation and follows their own
-    proposal; nonconformities start at Department Chief; the responsible people of a record's
-    actions write its evolution; quality coordination, the committee, the Director and the
-    administrator manage every record. Risks reach nobody else."""
+    """Issue #889: quality coordination, the committee, the Director and the administrator open and
+    manage every record; the responsible people of its actions read it and write its evolution.
+    Nobody else reaches it."""
 
     @classmethod
     def setUpClass(cls):
@@ -25,9 +24,9 @@ class TestQualityIssueRules(TransactionCase):
             return user, cls.env['hr.employee.public'].browse(create_role_employee(cls, user).id)
 
         cls.teacher, _employee = person('teacher', 'teacher')
-        cls.other_teacher, _employee = person('teacher', 'other')
         cls.responsible, cls.responsible_employee = person('teacher', 'responsible')
         cls.chief, _employee = person('department_chief', 'chief')
+        cls.head_of_studies, _employee = person('head_of_studies', 'hos')
         cls.secretary = create_role_user(cls, 'secretary', 'qirules.secretary@example.com', name='QIRules Secretary')
         create_role_employee(cls, cls.secretary, employee_type='asp')
         cls.committee = create_role_user(cls, 'quality', 'qirules.committee@example.com', name='QIRules Committee')
@@ -48,9 +47,9 @@ class TestQualityIssueRules(TransactionCase):
             'issue_id': cls.risk.id, 'type': 'preventive', 'name': 'Ask for the posts to be covered', 'course_id': cls.course.id,
             'responsible_employee_ids': [(6, 0, cls.responsible_employee.ids)]})
 
-    def _propose(self, user, kind='om', **vals):
-        return self.env['ems.quality.issue'].with_user(user).create({
-            'type': kind, 'description': f'Proposal by {user.name}', 'course_id': self.course.id, **vals})
+    def _bare(self, **vals):
+        """A record without the rest of its data, as an imported one."""
+        return self.env['ems.quality.issue'].create({'type': 'om', 'description': 'Bare', 'course_id': self.course.id, **vals})
 
     def _plan(self, issue, **vals):
         return self.env['ems.quality.action'].with_user(self.coordination).create({
@@ -60,33 +59,15 @@ class TestQualityIssueRules(TransactionCase):
     def _reads(self, user, record):
         return bool(record.with_user(user).search([('id', '=', record.id)]))
 
-    def test_a_teacher_proposes_and_follows_their_own_improvement(self):
-        proposal = self._propose(self.teacher)
-        self._propose(self.teacher, 'obs')
-        self.assertTrue(self._reads(self.teacher, proposal))
-        self.assertFalse(self._reads(self.other_teacher, proposal), "a proposal is its author's and quality's")
-        proposal.with_user(self.teacher).write({'description': 'Better worded'})
-
-    def test_once_analysed_the_proposal_is_read_only_for_its_author(self):
-        proposal = self._propose(self.teacher)
-        proposal.with_user(self.coordination).write(self.complete)
-        self._plan(proposal)
-        self.assertEqual(proposal.state, 'analysed')
-        self.assertTrue(self._reads(self.teacher, proposal))
-        with self.assertRaises(AccessError):
-            proposal.with_user(self.teacher).write({'description': 'Changed after the analysis'})
-
-    def test_a_teacher_opens_neither_nonconformities_nor_risks(self):
-        for kind in ('nc', 'risk', 'change'):
-            with self.assertRaises(AccessError, msg=kind):
-                self._propose(self.teacher, kind)
-
-    def test_a_department_chief_opens_a_nonconformity(self):
-        nonconformity = self._propose(self.chief, 'nc')
-        self.assertTrue(self._reads(self.chief, nonconformity))
-
-    def test_the_secretariat_proposes_an_improvement(self):
-        self.assertTrue(self._reads(self.secretary, self._propose(self.secretary)))
+    def test_only_quality_and_the_director_open_records(self):
+        for kind in ('om', 'obs', 'nc', 'risk', 'change'):
+            vals = {'type': kind, 'description': f'A {kind}', 'process_id': self.complete['process_id'],
+                    'origin_id': self.complete['origin_id']}
+            for user in (self.teacher, self.responsible, self.chief, self.head_of_studies, self.secretary):
+                with self.assertRaises(AccessError, msg=f'{kind} {user.name}'):
+                    self.env['ems.quality.issue'].with_user(user).create(vals)
+            for user in (self.committee, self.coordination, self.director, self.administrator):
+                self.assertEqual(self.env['ems.quality.issue'].with_user(user).create(vals).state, 'new', user.name)
 
     def test_risks_reach_only_quality_and_the_people_answering_for_them(self):
         """Their actions neither: a record's action hangs off no scope, not even the centre's, which
@@ -185,9 +166,9 @@ class TestQualityIssueRules(TransactionCase):
         self.assertTrue(self._entry(today))
 
     def test_quality_and_the_director_manage_every_record(self):
-        proposal = self._propose(self.teacher)
+        record = self._bare()
         for user in (self.committee, self.coordination, self.director, self.administrator):
-            self.assertTrue(self._reads(user, proposal), user.name)
+            self.assertTrue(self._reads(user, record), user.name)
             self.risk.with_user(user).write({'analysis': f'Checked by {user.name}'})
             self.env['ems.quality.followup'].with_user(user).create({
                 'issue_id': self.risk.id, 'description': f'Reviewed by {user.name}'})
@@ -205,22 +186,21 @@ class TestQualityIssueRules(TransactionCase):
         self.assertEqual((issue.state, bool(issue.course_id), bool(issue.entry_date)), ('new', True, True))
         with self.assertRaises(ValidationError):
             issue.origin_id = False
-        self.assertTrue(Issue.create({'proposal_type': 'om', 'description': 'From the short form'}))
 
     def test_a_plan_needs_the_record_analysed_and_somebody_to_answer_for_it(self):
-        proposal = self._propose(self.teacher)
+        record = self._bare()
         needed = ('process_id', 'origin_id', 'impact', 'opportunity', 'proposal_date')
         for name in needed:
-            proposal.sudo().write({key: self.complete[key] for key in needed} | {name: False})
+            record.sudo().write({key: self.complete[key] for key in needed} | {name: False})
             with self.assertRaises(ValidationError, msg=name), self.cr.savepoint():
-                self._plan(proposal)
-        proposal.write(self.complete)
+                self._plan(record)
+        record.write(self.complete)
         with self.assertRaises(ValidationError), self.cr.savepoint():
-            self._plan(proposal, responsible_employee_ids=False)
-        action = self._plan(proposal)
-        for record, vals in ((proposal, {'impact': 0}), (action, {'responsible_employee_ids': [(5,)]})):
+            self._plan(record, responsible_employee_ids=False)
+        action = self._plan(record)
+        for changed, vals in ((record, {'impact': 0}), (action, {'responsible_employee_ids': [(5,)]})):
             with self.assertRaises(ValidationError, msg=vals), self.cr.savepoint():
-                record.with_user(self.coordination).write(vals)
+                changed.with_user(self.coordination).write(vals)
 
     def test_an_evolution_needs_the_whole_plan(self):
         """Checked once the form is saved, whatever the order its lines are written in."""
@@ -250,17 +230,17 @@ class TestQualityIssueRules(TransactionCase):
                 record.with_user(self.coordination).write(vals)
         for vals in ({'state': 'closed'}, {'code': 'FORGED'}):
             with self.assertRaises(AccessError, msg=vals), self.cr.savepoint():
-                self._propose(self.teacher, **vals)
+                self.env['ems.quality.issue'].with_user(self.coordination).create({'description': 'Forged', **self.complete, **vals})
 
-    def test_quality_turns_a_proposal_down_without_a_plan(self):
-        proposal = self._propose(self.teacher)
+    def test_quality_discards_a_record_without_a_plan(self):
+        record = self._bare()
         Followup = self.env['ems.quality.followup'].with_user(self.coordination)
         with self.assertRaises(ValidationError), self.cr.savepoint():
-            Followup.create({'issue_id': proposal.id, 'description': 'Started'})
+            Followup.create({'issue_id': record.id, 'description': 'Started'})
         with self.assertRaises(AccessError), self.cr.savepoint():
-            Followup.with_user(self.teacher).create({'issue_id': proposal.id, 'state': 'closed', 'description': 'Never mind'})
-        entry = Followup.create({'issue_id': proposal.id, 'state': 'closed', 'description': 'Already done elsewhere'})
-        self.assertEqual(proposal.state, 'closed')
+            Followup.with_user(self.teacher).create({'issue_id': record.id, 'state': 'closed', 'description': 'Never mind'})
+        entry = Followup.create({'issue_id': record.id, 'state': 'closed', 'description': 'Already done elsewhere'})
+        self.assertEqual(record.state, 'closed')
         with self.assertRaises(ValidationError), self.cr.savepoint():
             entry.write({'state': 'review'})
 
@@ -289,18 +269,17 @@ class TestQualityIssueRules(TransactionCase):
         self.assertEqual(entry.author_employee_id.user_id, self.responsible, "correcting it does not sign it")
 
     def test_what_the_form_does_not_offer_is_refused_by_rpc_too(self):
-        """The short form offers a teacher only improvements and observations and no plan; the
-        record's responsible people only its progress. A direct write does not get round it."""
-        proposal = self._propose(self.teacher)
-        with self.assertRaises(AccessError):
-            proposal.with_user(self.teacher).write({'type': 'risk'})
-        with self.assertRaises(AccessError):
-            self.env['ems.quality.action'].with_user(self.teacher).create({
-                'issue_id': proposal.id, 'name': 'My own plan', 'type': 'improvement', 'course_id': self.course.id})
+        """The responsible people only report progress; nobody changes the type of an open record. A
+        direct write does not get round it."""
+        for user in (self.teacher, self.responsible):
+            with self.assertRaises(AccessError, msg=user.name):
+                self.risk.with_user(user).write({'description': 'Something easier'})
+            with self.assertRaises(AccessError, msg=user.name):
+                self.env['ems.quality.action'].with_user(user).create({
+                    'issue_id': self.risk.id, 'name': 'My own plan', 'type': 'preventive', 'course_id': self.course.id})
         with self.assertRaises(AccessError):
             self.action.with_user(self.responsible).write({'name': 'Something easier'})
-        for user in (self.teacher, self.coordination, self.director, self.administrator):
+        for user in (self.coordination, self.director, self.administrator):
             with self.assertRaises(ValidationError, msg=user.name):
-                proposal.with_user(user).write({'type': 'obs'})
-        self.assertEqual(proposal.type, 'om')
-        self.assertFalse(proposal.action_ids)
+                self.risk.with_user(user).write({'type': 'obs'})
+        self.assertEqual((self.risk.type, self.risk.action_ids), ('risk', self.action))

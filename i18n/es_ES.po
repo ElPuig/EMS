@@ -21802,7 +21802,6 @@ msgstr "Propuesta devuelta al jefe de estudios por la dirección:"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validated_by_id
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Proposed by"
 msgstr "Propuesta por"
 
@@ -22709,7 +22708,6 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__action_ids
 msgid "Actions"
@@ -23408,7 +23406,6 @@ msgstr "Correctivas y preventivas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__deadline
 #: code:addons/ems/models/erasmus/satisfaction.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid "Deadline"
 msgstr "Fecha límite"
@@ -23624,7 +23621,6 @@ msgstr "Responsabilidad"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_agreement_review__responsible_employee_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible people"
 msgstr "Personas responsables"
@@ -23635,7 +23631,6 @@ msgstr "Personas responsables"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_action_search
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid "Responsible post"
 msgstr "Cargo responsable"
@@ -51932,6 +51927,7 @@ msgstr "Preaviso (horas)"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_student_walkout_document
+#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Opened by"
 msgstr "Abierto por"
 
@@ -73261,15 +73257,6 @@ msgid "Another record already uses this code."
 msgstr "Otro registro ya usa este código."
 
 #. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
-msgid ""
-"Anything that could work better, or something that went wrong: quality "
-"coordination analyses it and you follow here what is done."
-msgstr ""
-"Cualquier cosa que podría funcionar mejor, o algo que ha salido mal: la "
-"coordinación de calidad lo analiza y aquí sigues lo que se hace."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Assessment of efficacy"
 msgstr "Valoración de la eficacia"
@@ -73343,7 +73330,6 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__links
 msgid "Documents and links"
@@ -73364,7 +73350,6 @@ msgstr "Fecha de entrada"
 #. module: ems
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__followup_ids
 msgid "Evolution"
@@ -73443,11 +73428,6 @@ msgid "Indicators that trigger it"
 msgstr "Indicadores que la provocan"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
-msgid "Links to documents that help understand it (optional)"
-msgstr "Enlaces a documentos que ayuden a entenderlo (opcional)"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__links
 msgid ""
 "Links to the documents behind it: titles, addresses or both, as written."
@@ -73460,12 +73440,6 @@ msgstr ""
 #: code:addons/ems/models/quality/issue_import.py:0
 msgid "Lists"
 msgstr "Listas"
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_quality_issue_proposal
-#: model:ir.ui.menu,name:ems.menu_quality_issue_proposals
-msgid "My proposals"
-msgstr "Mis propuestas"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__state
@@ -73531,11 +73505,6 @@ msgstr "Otros documentos: pega un enlace, o un título con su enlace"
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__probability
 msgid "Probability"
 msgstr "Probabilidad"
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_quality_issue_proposal
-msgid "Propose an improvement"
-msgstr "Proponer una mejora"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__issue_id
@@ -73627,7 +73596,6 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 #: code:addons/ems/models/quality/issue_import.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_quality_action__responsible_workgroup_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_minute_form
@@ -73706,15 +73674,6 @@ msgstr ""
 " proviene del registro."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_quality_issue__process_id
-msgid ""
-"The process it concerns. Quality coordination sets it on analysing a "
-"proposal."
-msgstr ""
-"El proceso al que se refiere. La coordinación de calidad lo indica al "
-"analizar una propuesta."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_import_form
 msgid ""
 "The records will be created now. Records already imported are left as they "
@@ -73762,20 +73721,9 @@ msgid "Upload the filled template first."
 msgstr "Primero sube la plantilla rellenada."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_quality_issue__proposal_type
-msgid "What is it"
-msgstr "Qué es"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 msgid "What was detected"
 msgstr "Qué se ha detectado"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
-msgid "What you have seen, and what could be done better"
-msgstr "Qué has visto y qué se podría hacer mejor"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__proposal_date
@@ -73786,12 +73734,6 @@ msgstr "Cuándo se propusieron las acciones."
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
 msgid "Why it happened"
 msgstr "Por qué ha ocurrido"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/quality/issue.py:0
-msgid "You may not turn this record into that type."
-msgstr "No puedes convertir este registro en ese tipo."
 
 #. module: ems
 #. odoo-python
@@ -73807,7 +73749,6 @@ msgstr "El código de %(code)s no se puede cambiar."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_form
-#: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_proposal_form
 msgid "What will be done"
 msgstr "Qué se hará"
 

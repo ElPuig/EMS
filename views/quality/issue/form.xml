@@ -29,8 +29,8 @@
                         <div class="o_ems_issue_facts" name="facts">
                             <div class="o_ems_issue_fact_wide">
                                 <label for="process_id"/>
-                                <!-- What each phase needs: _ems_missing(), which checks it on the server. A proposal may be
-                                     closed as turned down without them. -->
+                                <!-- What each phase needs: _ems_missing(), which checks it on the server. A record may be
+                                     closed as discarded without them. -->
                                 <field name="process_id" required="not id or action_ids" options="{'no_create': True}"/>
                             </div>
                             <div>
@@ -42,9 +42,9 @@
                                 <label for="course_id"/>
                                 <field name="course_id"/>
                             </div>
-                            <!-- An imported one was not proposed by whoever imported it. -->
+                            <!-- An imported one was not opened by whoever imported it. -->
                             <div invisible="not id or legacy_ref">
-                                <label for="create_uid" string="Proposed by"/>
+                                <label for="create_uid" string="Opened by"/>
                                 <field name="create_uid" readonly="1"/>
                             </div>
                             <div>

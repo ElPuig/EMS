@@ -262,6 +262,9 @@ ACCESS_MATRIX = {
     'ems.quality.origin': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'quality_admin': 'rwcu'},
     'ems.quality.followup': {'teacher': 'rwc', 'quality': 'rwc'},
     'ems.quality.document.link.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
+    # Issue #889: only whoever manages the records opens them; the staff's reading is narrowed by rule.
+    'ems.quality.issue': {'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r', 'secretary': 'r',
+                          'director': 'rwc', 'academic_admin': 'rwc', 'quality': 'rwc', 'quality_admin': 'rwcu'},
     # Issue #889: importing the registries is quality coordination's job alone.
     'ems.quality.issue.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # The minute's catalogue: read by whoever writes minutes, maintained by quality coordination and the Director.

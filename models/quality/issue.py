@@ -65,8 +65,7 @@ class EmsQualityIssue(models.Model):
         required=True,
         default=lambda self: self.env['ems.course'].search([('is_current', '=', True)], limit=1),
     )
-    process_id = fields.Many2one(string="Process", comodel_name="ems.quality.process", tracking=True,
-                                 help="The process it concerns. Quality coordination sets it on analysing a proposal.")
+    process_id = fields.Many2one(string="Process", comodel_name="ems.quality.process", tracking=True)
     description = fields.Text(string="Description", required=True)
     impact = fields.Integer(string="Impact on the system", tracking=True)
     probability = fields.Integer(string="Probability", tracking=True)
@@ -105,33 +104,16 @@ class EmsQualityIssue(models.Model):
     # Optional by design: a change plan may derive from an observation, an improvement or a nonconformity.
     parent_id = fields.Many2one(string="Derives from", comodel_name="ems.quality.issue", index=True, ondelete='set null')
     child_ids = fields.One2many(string="Records derived from it", comodel_name="ems.quality.issue", inverse_name="parent_id")
-    # The type as the short proposal form offers it: only those the user may open (issue #889).
-    proposal_type = fields.Selection(string="What is it", selection='_selection_proposal_type',
-                                     compute='_compute_proposal_type', inverse='_inverse_proposal_type')
     legacy_ref = fields.Char(string="Import reference", readonly=True, copy=False, index=True,
                              help="The reference the record had in the template it was imported from.")
     is_my_process = fields.Boolean(string="My processes", compute='_compute_is_my_process', search='_search_is_my_process')
     active = fields.Boolean(string="Active", default=True)
 
     @api.model
-    def _ems_proposable_types(self):
-        """The types the current user may open: any member of staff an improvement or an
-        observation, a Department or Seminar Chief a nonconformity too; quality, every type."""
-        user = self.env.user
-        if self.env.su or any(user.has_group(group) for group in MANAGER_GROUPS):
-            return [key for key, _label in self._fields['type'].selection]
-        return ['om', 'obs', 'nc'] if user.has_group('ems.group_department_chief') else ['om', 'obs']
-
-    @api.model
-    def _selection_proposal_type(self):
-        labels = dict(self._fields['type']._description_selection(self.env))
-        return [(key, labels[key]) for key in self._ems_proposable_types()]
-
-    @api.model
     def _ems_my_process_domain(self):
-        """The records of the processes whose owner is a post the user holds. Those with no process yet
-        (the staff's proposals) are quality coordination's, which has to give them one: otherwise a new
-        proposal would be under nobody's processes."""
+        """The records of the processes whose owner is a post the user holds. Those with no process
+        (some imported ones) are quality coordination's, which has to give them one: otherwise they would
+        be under nobody's processes."""
         processes = self.env['ems.quality.process'].sudo().search([('owner_role_id.employee_ids.user_id', '=', self.env.uid)])
         domain = [('process_id', 'in', processes.ids)]
         if self.env.user.has_group('ems.group_quality_admin'):
@@ -224,15 +206,6 @@ class EmsQualityIssue(models.Model):
             'ratings': [{'key': key, 'label': label} for key, label in self._fields['rating']._description_selection(self.env)],
         }
 
-    @api.depends('type')
-    def _compute_proposal_type(self):
-        for issue in self:
-            issue.proposal_type = issue.type
-
-    def _inverse_proposal_type(self):
-        for issue in self.filtered('proposal_type'):
-            issue.type = issue.proposal_type
-
     @api.depends('type', 'impact', 'probability', 'opportunity')
     def _compute_rating(self):
         for issue in self:
@@ -258,7 +231,7 @@ class EmsQualityIssue(models.Model):
     @api.depends('action_ids', 'followup_ids', 'followup_ids.state', 'followup_ids.date')
     def _compute_state(self):
         """The rule of the centre's registries: the state of the latest evolution entry, after
-        "New" (no action proposed yet) and "Analysed" (actions, no entry yet)."""
+        "New" (no action planned yet) and "Analysed" (actions, no entry yet)."""
         for issue in self:
             latest = issue.followup_ids.sorted(key=lambda entry: (entry.date, entry.id))[-1:]
             issue.state = latest.state if latest else 'analysed' if issue.action_ids else 'new'
@@ -304,7 +277,7 @@ class EmsQualityIssue(models.Model):
         """{field or action: label} of what the record needs for the phase it is in and does not have: to
         open it, its process and origin; with a plan, its rating, the date of the proposal, who answers for
         each action and a nonconformity's cause; with an evolution, the whole plan and how it will be
-        assessed. One that quality closes with no plan (a proposal turned down) needs nothing."""
+        assessed. One that quality closes with no plan (a discarded one) needs nothing."""
         self.ensure_one()
         issue = self.sudo()
         if not issue.action_ids and issue.followup_ids and set(issue.followup_ids.mapped('state')) == {QUALITY_STATE_CLOSED}:
@@ -355,8 +328,8 @@ class EmsQualityIssue(models.Model):
 
     @api.model
     def _ems_check_manager(self):
-        """The plan of a record (its actions) is quality's to decide: the record's own rules let its
-        author write it while New, but adding actions is analysing it."""
+        """The plan of a record (its actions) is quality's to decide: the rules of the
+        actions, shared with the agreements, would let its responsible people change it."""
         if not self._ems_is_manager():
             raise AccessError(_("Only quality coordination, the quality committee and the Director plan the actions of a quality record."))
 
@@ -368,18 +341,11 @@ class EmsQualityIssue(models.Model):
             issue.code = issue._ems_next_code()
         issues.action_ids._ems_code_from_issue()
         if not (self.env.su or server_flag(self.env, PHASE_FLAG)):
-            for issue, vals in zip(issues, vals_list):
-                # A proposal (the staff's, or anybody's from the short form) has no process nor origin yet.
-                proposal = not self._ems_is_manager() or 'proposal_type' in vals
-                if not proposal or issue.action_ids or issue.followup_ids:
-                    issue._ems_raise_missing(issue._ems_missing())
+            for issue in issues:
+                issue._ems_raise_missing(issue._ems_missing())
         return issues
 
     def write(self, vals):
-        # The record rules let the author write their proposal while it is New: not into a type
-        # they could not have opened.
-        if vals.get('type') and vals['type'] not in self._ems_proposable_types():
-            raise AccessError(_("You may not turn this record into that type."))
         self._ems_check_identity(vals)
         refuse_worked_out(self, [vals])
         with self._ems_guard_phase():
@@ -388,7 +354,7 @@ class EmsQualityIssue(models.Model):
     def _ems_check_identity(self, vals):
         """A record keeps the type it was opened with, whoever asks: its code, its registry's counter
         and its rating scale all come from it. The code is what tells an open record from one still
-        being created (create() issues it last, after the short form's type has been applied)."""
+        being created (create() issues it last)."""
         for issue in self.filtered('code'):
             if 'type' in vals and vals['type'] != issue.type:
                 raise ValidationError(_(

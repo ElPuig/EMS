@@ -47,7 +47,7 @@ Si estan en columnes, s'ordenen dins de cada columna.
 tipus, per **procés**, amb el nombre de registres de cadascun. Feu clic a un procés per veure'n els registres:
 
 - **Els meus processos**: els registres dels processos dels quals respon el vostre càrrec. A la coordinació de
-  qualitat, a més, li surten els que encara no tenen procés, com ara les propostes noves del professorat.
+  qualitat, a més, li surten els que encara no tenen procés, com ara alguns d'importats.
 - **Oberta**: els que no estan tancats.
 
 Per veure els registres de tots els processos, traieu el filtre **Els meus processos** amb la creu. El càrrec
@@ -55,8 +55,7 @@ que respon de cada procés es posa a la [fitxa del procés](document-registry.md
 
 - Per tipus: **Riscos**, **No conformitats**, **Oportunitats de millora**, **Observacions**,
   **Planificació de canvis**.
-- **Per analitzar**: els registres encara en estat *Nou*, com ara les propostes que envia el professorat
-  (vegeu [Les meves propostes](../teachers/quality-proposals.md)).
+- **Per analitzar**: els registres encara en estat *Nou*, sense cap acció.
 - **Fora de termini**: els registres oberts amb alguna acció que ha passat la seva data límit. A la llista porten
   l'etiqueta vermella *Fora de termini*. Només compten les dates: un termini escrit amb paraules no en té.
 - Per estat (**Per analitzar**, **Analitzats**, **En procés**, **En revisió**, **Tancats**) i per valoració.
@@ -104,12 +103,10 @@ L'EMS demana les dades a mesura que el registre avança. Si en falta alguna, no 
 | Afegir-hi l'acció | A més, la valoració completa, la data de la proposta i qui respon de cada acció. En una no conformitat, també l'anàlisi de la causa arrel |
 | Afegir-hi evolució | A més, l'acció (les dues, en una no conformitat), quan estarà finalitzada i com es mesurarà l'eficàcia |
 
-Les propostes del professorat arriben sense procés ni origen: els posa qui les analitza.
-
 Un registre importat sense alguna d'aquestes dades es pot corregir igualment. L'EMS demana el que hi falta quan s'hi
 afegeix una acció o una entrada d'evolució.
 
-**Per descartar una proposta**, afegiu-hi una entrada d'evolució amb l'estat *Tancada* que n'expliqui el motiu. És
+**Per descartar un registre**, afegiu-hi una entrada d'evolució amb l'estat *Tancada* que n'expliqui el motiu. És
 l'únic cas en què un registre es tanca sense cap acció.
 
 ## Anàlisi i accions

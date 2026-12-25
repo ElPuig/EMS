@@ -46,7 +46,7 @@ In columns, they are sorted within each column.
 by **process**, with how many records each has. Click a process to see its records:
 
 - **My processes**: the records of the processes your post answers for. Quality coordination also gets those with
-  no process yet, such as the teachers' new proposals.
+  no process yet, such as some imported ones.
 - **Open**: those that are not closed.
 
 To see the records of every process, remove the **My processes** facet with its cross. The post answering for
@@ -54,8 +54,7 @@ each process is set in the [process form](document-registry.md). Other useful fa
 
 - By type: **Risks**, **Nonconformities**, **Improvement opportunities**, **Observations**, **Change
   plans**.
-- **To analyse**: the records still *New*, such as the proposals teachers send (see
-  [My proposals](../teachers/quality-proposals.md)).
+- **To analyse**: the records still *New*, with no action.
 - **Overdue**: the open records with an action past its deadline. In the list they carry the red *Overdue* label.
   Only dates count: a deadline written in words has none.
 - By state (**To analyse**, **Analysed**, **In progress**, **In review**, **Closed**) and by rating.
@@ -103,12 +102,10 @@ EMS asks for the details as the record moves forward. If any is missing, it is n
 | Add the action | Also the complete rating, the date of the proposal and who answers for each action. For a nonconformity, the root cause analysis too |
 | Add evolution | Also the action (both, for a nonconformity), when it will be finished and how its efficacy will be measured |
 
-The staff's proposals arrive with no process or origin: whoever analyses them fills them in.
-
 An imported record without some of these can still be corrected. EMS asks for what is missing when an action or an
 evolution entry is added to it.
 
-**To turn a proposal down**, add an evolution entry with the state *Closed* explaining why. It is the only case in
+**To discard a record**, add an evolution entry with the state *Closed* explaining why. It is the only case in
 which a record is closed with no action.
 
 ## Analysis and actions

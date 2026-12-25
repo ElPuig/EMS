@@ -47,7 +47,7 @@ Si están en columnas, se ordenan dentro de cada columna.
 tipo, por **proceso**, con el número de registros de cada uno. Haced clic en un proceso para ver sus registros:
 
 - **Mis procesos**: los registros de los procesos de los que responde vuestro cargo. A la coordinación de calidad,
-  además, le salen los que todavía no tienen proceso, como las propuestas nuevas del profesorado.
+  además, le salen los que todavía no tienen proceso, como algunos importados.
 - **Abierta**: los que no están cerrados.
 
 Para ver los registros de todos los procesos, quitad el filtro **Mis procesos** con la cruz. El cargo que
@@ -55,8 +55,7 @@ responde de cada proceso se pone en la [ficha del proceso](document-registry.md)
 
 - Por tipo: **Riesgos**, **No conformidades**, **Oportunidades de mejora**, **Observaciones**,
   **Planificación de cambios**.
-- **Por analizar**: los registros todavía en estado *Nuevo*, como las propuestas que envía el profesorado
-  (ver [Mis propuestas](../teachers/quality-proposals.md)).
+- **Por analizar**: los registros todavía en estado *Nuevo*, sin ninguna acción.
 - **Fuera de plazo**: los registros abiertos con alguna acción que ha pasado su fecha límite. En la lista llevan
   la etiqueta roja *Fuera de plazo*. Solo cuentan las fechas: un plazo escrito con palabras no la tiene.
 - Por estado (**Por analizar**, **Analizados**, **En proceso**, **En revisión**, **Cerrados**) y por valoración.
@@ -104,12 +103,10 @@ EMS pide los datos a medida que el registro avanza. Si falta alguno, no lo guard
 | Añadir la acción | Además, la valoración completa, la fecha de la propuesta y quién responde de cada acción. En una no conformidad, también el análisis de la causa raíz |
 | Añadir evolución | Además, la acción (las dos, en una no conformidad), cuándo estará finalizada y cómo se medirá la eficacia |
 
-Las propuestas del profesorado llegan sin proceso ni origen: los pone quien las analiza.
-
 Un registro importado sin alguno de estos datos se puede corregir igualmente. EMS pide lo que le falta cuando se le
 añade una acción o una entrada de evolución.
 
-**Para descartar una propuesta**, añadid una entrada de evolución con el estado *Cerrada* que explique el motivo. Es el
+**Para descartar un registro**, añadid una entrada de evolución con el estado *Cerrada* que explique el motivo. Es el
 único caso en que un registro se cierra sin ninguna acción.
 
 ## Análisis y acciones

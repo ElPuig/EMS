@@ -127,7 +127,6 @@
             'views/quality/dashboard/action.xml',
             'views/quality/issue_import/form.xml',
             'views/quality/origin/views.xml',
-            'views/minutes_agreements/proposal/views.xml',
 
         # Before form.xml: the settings button references this action by XML ID.
         'views/settings/course.xml',

@@ -5,51 +5,30 @@ import { registry } from "@web/core/registry";
 // Quality records (issue #889). Structural selectors and text the tests themselves typed, so the
 // tours do not depend on the session's language (CLAUDE.md, "Tour tests and language").
 
-// A teacher proposes an improvement from Meetings > My proposals: list, then the short form.
-registry.category("web_tour.tours").add("ems_quality_proposal", {
-    url: "/odoo/action-ems.action_quality_issue_proposal",
+// A teacher goes from the action they answer for to its record, which they only read.
+registry.category("web_tour.tours").add("ems_quality_record_of_my_action", {
     steps: () => [
         {
-            trigger: ".o_list_view, .o_view_nocontent",
-            content: "My proposals",
-        },
-        {
-            trigger: ".o_list_button_add, .o-kanban-button-new, .o_control_panel_main_buttons button.btn-primary",
-            content: "Propose something",
+            trigger: ".o_form_view .o_field_widget[name='issue_id'] a",
+            content: "Its record",
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='proposal_type'] input[type='radio']:first",
-            content: "An improvement: the first of the types offered",
-            run: "click",
+            trigger: ".o_form_view .o_ems_quality_issue .o_field_widget[name='description']:not(:has(textarea)):contains('Tour record the teacher answers for')",
+            content: "What was detected, read-only",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='description'] textarea",
-            content: "Say what could work better",
-            run: "edit The tour's proposal: publish the syllabuses in one place",
+            trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card:not(:has(textarea, input)):contains('Tour action of the teacher')",
+            content: "Their action, read-only",
         },
         {
-            trigger: ".o_form_button_save",
-            content: "Save",
-            run: "click",
-        },
-        {
-            trigger: ".o_form_view .o_form_saved",
-            content: "Saved",
-        },
-        {
-            // Issued by sequence on create: empty here would mean the code helper did not run.
-            trigger: ".o_form_view .o_ems_issue_card_head.o_ems_issue_card_om .fw-bold:not(:empty)",
-            content: "The code has been issued",
-        },
-        {
-            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='new']",
-            content: "New: quality has not analysed it yet",
+            trigger: "body:not(:has(.o_form_button_create, .o_field_x2many_list_row_add, .o_ems_record_card_add))",
+            content: "Nothing to add nor create",
         },
     ],
 });
 
-// Quality coordination analyses a teacher's proposal in Quality > Records: it plans an action,
+// Quality coordination analyses a new record in Quality > Records: it plans an action,
 // which makes it Analysed, and writes an evolution entry, which then sets its state.
 registry.category("web_tour.tours").add("ems_quality_records", {
     url: "/odoo/action-ems.action_quality_issue",
@@ -70,7 +49,7 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
-            // It opens by type, each with its processes folded; the proposal has no process yet, so it
+            // It opens by type, each with its processes folded; the new one has no process, so it
             // is among quality coordination's own ("My processes").
             trigger: ".o_list_view .o_group_header.o_group_open",
             content: "Grouped, and its types open",
@@ -85,8 +64,8 @@ registry.category("web_tour.tours").add("ems_quality_records", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_row:has(td[name='state'] .badge) td.o_data_cell:contains('Tour proposal to analyse')",
-            content: "Open the proposal waiting to be analysed",
+            trigger: ".o_list_view .o_data_row:has(td[name='state'] .badge) td.o_data_cell:contains('Tour record to analyse')",
+            content: "Open the record waiting to be analysed",
             run: "click",
         },
         {

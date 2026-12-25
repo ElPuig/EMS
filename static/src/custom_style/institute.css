@@ -1242,6 +1242,15 @@ body.o_web_client .o_form_sheet_bg > .alert ~ .o_form_sheet { margin-top: 0.75re
 /* Es lo primero de la ficha y quedaba pegado a su borde superior. */
 body.o_web_client .o_form_view div[name="ems_absence_type"] { padding-top: 0.75rem; }
 
+/* ===== EMS · REVISIÓN DE PANTALLAS (propuesta) ===== */
+/* El dibujo de las listas vacías venía en el lila de Odoo. */
+body.o_web_client .o_view_nocontent_smiling_face::before { filter: hue-rotate(40deg) saturate(1.5); }
+/* La etiqueta informativa venía en turquesa: el azul de los avisos informativos. */
+body.o_web_client .badge.text-bg-info { background-color: #2B6CB0 !important; color: #FFFFFF !important; }
+/* El día de hoy del calendario, en el granate de la casa. */
+body.o_web_client .o_calendar_renderer .fc-day-today { --o-cw-bg: #970A2C !important; }
+body.o_web_client .o_action_manager .o_content .o_calendar_renderer .fc-day-today a.fc-daygrid-day-number:not(.btn):not(.o-mail-ActivityButton) { color: #FFFFFF !important; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is

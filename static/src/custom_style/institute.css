@@ -302,7 +302,7 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .hr_presence { font-size: 13px; }
 /* Tarjetas de información */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start { display: flex !important; flex-wrap: wrap; align-items: flex-start !important; justify-content: flex-start; gap: 16px; margin: 0 0 28px !important; }
-.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border: 1px solid #E3DDDE; border-radius: 10px; background: #F5F5F5; align-content: start; }
+.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border: 1px solid #D9D3D5; border-top: 3px solid #970A2C; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(47,47,47,.07); align-content: start; }
 /* Títulos de las tarjetas */
 /* Campos y valores */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start .o_wrap_field { margin-bottom: 8px !important; }

@@ -12,3 +12,6 @@
 - Erasmus+ screens keep their blue on the "Send message" button, the empty-list drawing, the pivot table and the search filter.
 - On the portal, information notices use the same blue as the rest of EMS, and on phones the active tab of the chat is burgundy.
 - "Cancel" on the schedule import window is no longer red, like on every other window.
+- The cards on a teacher record are white with a burgundy edge, like the ones on a student card.
+- The "Import" button of the schedule import window uses the style's burgundy instead of green.
+- On phones, each field of the portal's bank account form has its label right above it.

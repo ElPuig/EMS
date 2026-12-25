@@ -1,272 +1,364 @@
 #!/usr/bin/env python3
-"""Runs the full EMS test suite locally, sharded in parallel across throwaway clones of the
-`ems` database - the local-dev counterpart to ci-unit-testing.yml's matrix. Only invoked by
-test.sh's no-argument ("run everything") form; a scoped run (a class name or an explicit
---test-tags expression) stays sequential against the real `ems` database directly (see
-test.sh) - cloning overhead isn't worth paying for a run that's already a few seconds long.
+"""Runs EMS tests in parallel, each process on its own throwaway clone of the `ems` database -
+the local counterpart of ci-unit-testing.yml's matrix. Called by test.sh, which stops the Odoo
+service before and starts it again after.
 
-Each shard's clone uses Postgres "CREATE DATABASE ... TEMPLATE ems", not pg_dump/restore -
-empirically much faster (a few seconds even for a sizeable dev database) and pg_dump/restore
-was tried first and found too slow/lock-contentious when cloning several times concurrently
-from one live source (see chat history 2026-07-31). Clones (database + filestore copy) are
-always dropped again at the end, pass or fail - this never writes to the real `ems` database,
-only reads from it once per shard to seed the clone.
+Usage: run_sharded_tests.py                    every test
+       run_sharded_tests.py '<test tags>'      a list of classes, when it is worth it
+       run_sharded_tests.py --calibrate        only measure this machine again
 
-Must run with the real Odoo service already stopped (test.sh does this before calling in) -
-CREATE DATABASE ... TEMPLATE requires no other connections to the template database.
+Exit code: 0 passed, 1 failed, SEQUENTIAL (75) when test.sh must run the expression itself in
+one process.
 
-Browser (tour) shard concurrency is throttled based on THIS machine's own CPU/RAM, unlike
-CI's fixed shard count - see max_concurrent_chrome_shards() below for why the two can't use
-the same knob: CI gives each shard its own dedicated runner (no shared-resource contention
-possible between shards), while every local shard fights the same physical cores/RAM. Even
-throttled, CPU contention between concurrently-running Chrome instances can still
-occasionally push one past the tour engine's fixed step timeout - a real, if rare, resource
-ceiling, not a script bug (see chat history 2026-07-31: the identical shard split always runs
-clean sequentially, and CI never hits this at all since every one of its shards gets its own
-dedicated runner).
+How many processes and browsers run at once comes from a benchmark of this machine
+(benchmark_machine.py), saved in ~/.config/ems/test_machine.json and measured again only when
+the CPU cores or the RAM change. See docs/en/developers/shared/testing.md.
 
-A failed shard escalates through up to 3 attempts before being reported as a real failure -
-each level trading a bit more time for a bit more isolation, since a failed shard retried
-under the exact same contention that caused it has no particular reason to fare better:
-  1. First pass - all shards at the resource-based concurrency limit (max_concurrent_chrome_
-     shards()), tuned for speed.
-  2. Retry - only the shards that failed pass 1, all launched together with NO throttling
-     (there's real spare CPU/RAM now that most of the first pass has already finished).
-  3. Second retry - anything that still failed runs one at a time, fully serial - the same
-     isolation a sequential run gets, so this level is expected to always succeed baring a
-     genuine bug (not a resource one).
-This is deliberately a LOCAL-ONLY leniency the developer explicitly asked for (dev
-environment, not CI: "esas cosas se pueden asumir [...] pero en GitHub, ahí sí que debería
-funcionar bien a la primera" - CI's own workflow never retries, a first-try CI failure there
-is always a real signal). Never silent: which level a shard finally passed at is always
-called out by name in the final summary.
+Neither Odoo nor OCA run a module's tests in parallel (--test-enable is one process against one
+database), hence this script.
+
+`ems` is upgraded once (`-u ems`, as a scoped run does), then copied into a template database
+while the service is stopped; every process gets a clone of that template ("CREATE DATABASE ...
+TEMPLATE", a few seconds; pg_dump/restore was tried and is too slow). Clones are always dropped
+at the end.
+
+What fails is run again up to twice before it counts as a failure: first together, then one at a
+time (browser steps have a fixed timeout, which a busy machine can miss). Only the failed classes
+of a shard run again. This leniency is local only: CI never retries. What needed it is always
+named in the summary.
 """
+import json
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
-from compute_test_shards import compute_shards
+from benchmark_machine import PROFILE_FILE, load_or_measure
+from compute_test_shards import build_shards, discover_classes, load_timings
+from sharding import (Selection, estimate_seconds, next_to_launch, parse_expression,
+                      parse_result, retry_of, runtime_limits, shard_count, should_parallelize)
+from update_test_timings import class_durations
 
-FILESTORE_ROOT = Path("/var/lib/odoo/.local/share/Odoo/filestore")
+SEQUENTIAL = 75
+CONF = '/etc/odoo/odoo.conf'
+FILESTORE_ROOT = Path('/var/lib/odoo/.local/share/Odoo/filestore')
 SCRIPT_DIR = Path(__file__).resolve().parent
+TEMPLATE_DB = 'ems_shard_template'
+# This machine's own class durations: they depend on the data of its database, so they can be
+# far from CI's (test_timings.json, measured on an empty one).
+LOCAL_TIMINGS_FILE = PROFILE_FILE.with_name('test_timings.json')
 BASE_HTTP_PORT = 18069
-RESULT_RE = re.compile(r"odoo\.tests\.result: (\d+) failed, (\d+) error\(s\) of (\d+) tests")
-
-# Empirically found 2026-07-31 on a 12-core/~13GB-available machine: level-1 concurrency drives
-# the failure rate NON-linearly, not gently - 2 concurrent Chrome-driven (tour) shards produced
-# 1-2 flaky failures out of 8-9 shards, but 4 concurrent produced 6 (mostly the same class of
-# "TIMEOUT step failed to complete within 10000 ms." tour-step failure, CPU/RAM contention
-# between browsers, not a script bug - the identical shard split always runs clean sequentially,
-# and CI never hits this at all since every shard there gets its own dedicated runner). Since
-# every level-1 failure gets fully redone at level 2, a high level-1 failure rate roughly
-# doubles the work for those shards - so level 1 is deliberately tuned CONSERVATIVE (favor most
-# shards passing first try) rather than aggressive-with-retry-as-safety-net; the latter measured
-# strictly worse in wall-clock terms (20m45s vs. 10m19s for an otherwise-equal 2-concurrent run
-# with a simpler single retry) despite the 3-level escalation itself working exactly as
-# intended (every shard eventually passed, none needed level 3).
-#
-# RAM is the deliberately dominant factor here (developer's explicit request 2026-07-31), with
-# CPU cores only as a looser backstop - each concurrent Chrome+Odoo pair's realistic memory
-# footprint matters more directly than raw core count for how many can safely coexist. Tune
-# both ratios based on observed flakiness on a given machine: raise GB_PER_CHROME_SHARD /
-# CORES_PER_CHROME_SHARD if flaky failures keep showing up even at level 1 (more headroom per
-# shard, fewer concurrent), lower them if level 1 comfortably passes clean and finishes with
-# spare capacity to spend.
-CORES_PER_CHROME_SHARD = 2
-GB_PER_CHROME_SHARD = 6
+LEVEL_NAMES = {2: 'retry', 3: 'retry, one at a time'}
 
 
 def available_ram_gb():
+    with open('/proc/meminfo') as handle:
+        for line in handle:
+            if line.startswith('MemAvailable:'):
+                return int(line.split()[1]) / (1024 * 1024)
+    return 4.0
+
+
+def conf_value(key):
+    match = re.search(rf'^\s*{key}\s*=\s*(.*?)\s*$', Path(CONF).read_text(), re.M)
+    return match.group(1) if match else None
+
+
+def sh(*command, **kwargs):
+    # cwd: the odoo and postgres users can't enter every developer's folder.
+    return subprocess.run(command, cwd='/tmp', **kwargs)
+
+
+def copy_db(source, target):
+    drop_db(target)
+    sh('sudo', '-u', 'odoo', 'psql', '-q', '-d', 'postgres',
+       '-c', f'CREATE DATABASE {target} TEMPLATE {source};', check=True)
+    if (FILESTORE_ROOT / source).exists():
+        sh('sudo', '-u', 'odoo', 'cp', '-r', str(FILESTORE_ROOT / source),
+           str(FILESTORE_ROOT / target), check=True)
+
+
+def drop_db(name):
+    sh('sudo', '-u', 'odoo', 'dropdb', '--if-exists', '--force', name,
+       stderr=subprocess.DEVNULL)
+    sh('sudo', '-u', 'odoo', 'rm', '-rf', str(FILESTORE_ROOT / name))
+
+
+def remove_leftovers():
+    """Drops the clones of a run that was killed before it could (test.sh's lock guarantees no
+    other run is using them)."""
+    names = sh('sudo', '-u', 'odoo', 'psql', '-At', '-d', 'postgres', '-c',
+               r"SELECT datname FROM pg_database WHERE datname LIKE 'ems\_shard\_%'",
+               capture_output=True, text=True, check=True).stdout.split()
+    for name in names:
+        drop_db(name)
+    for folder in Path(tempfile.gettempdir()).glob('ems_test_shards_*'):
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def all_timings():
     try:
-        with open('/proc/meminfo') as handle:
-            for line in handle:
-                if line.startswith('MemAvailable:'):
-                    return int(line.split()[1]) / (1024 * 1024)
-    except OSError:
-        pass
-    return 4.0  # conservative fallback if /proc/meminfo is ever unavailable
+        local = json.loads(LOCAL_TIMINGS_FILE.read_text())
+    except (OSError, ValueError):
+        local = {}
+    return {**load_timings(), **local}
 
 
-def max_concurrent_chrome_shards(chrome_shard_count):
-    cpu = os.cpu_count() or 2
-    ram_gb = available_ram_gb()
-    limit = max(1, min(
-        cpu // CORES_PER_CHROME_SHARD or 1,
-        int(ram_gb // GB_PER_CHROME_SHARD) or 1,
-        chrome_shard_count,
-    ))
-    return limit, cpu, ram_gb
+def save_local_timings(runs):
+    """Keeps how long each class took here, for the next split. The classes ran side by side,
+    so these are a bit longer than alone: what matters is how they compare."""
+    measured = {}
+    for run in runs:
+        if run.tests:
+            measured.update({cls: round(seconds, 1)
+                             for cls, seconds in class_durations(run.log_path).items()})
+    try:
+        previous = json.loads(LOCAL_TIMINGS_FILE.read_text())
+    except (OSError, ValueError):
+        previous = {}
+    LOCAL_TIMINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL_TIMINGS_FILE.write_text(json.dumps(dict(sorted({**previous, **measured}.items())),
+                                             indent=1) + '\n')
 
 
-def sh(cmd, **kwargs):
-    return subprocess.run(cmd, shell=True, **kwargs)
+def process_tree(pid):
+    """pid and every process started under it."""
+    children = {}
+    for stat in Path('/proc').glob('[0-9]*/stat'):
+        try:
+            parent = int(stat.read_text().rsplit(')', 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            continue
+        children.setdefault(parent, []).append(int(stat.parent.name))
+    tree = [pid]
+    for process in tree:
+        tree += children.get(process, [])
+    return tree
 
 
-def clone_shard_db(db_name):
-    sh(f"sudo -u odoo dropdb --if-exists {db_name}", check=True)
-    sh(f"sudo -u odoo psql -d postgres -c 'CREATE DATABASE {db_name} TEMPLATE ems;'",
-       check=True, stdout=subprocess.DEVNULL)
-    sh(f"sudo -u odoo rm -rf {FILESTORE_ROOT / db_name}")
-    sh(f"sudo -u odoo cp -r {FILESTORE_ROOT / 'ems'} {FILESTORE_ROOT / db_name}", check=True)
+def odoo_command(database, *options):
+    # as_odoo.sh: the environment Chrome needs to start in tour tests (issue #563).
+    return [str(SCRIPT_DIR / 'as_odoo.sh'), 'odoo', '-d', database, '-c', CONF, '--logfile=',
+            '--stop-after-init', *options]
 
 
-def drop_shard_db(db_name):
-    sh(f"sudo -u odoo dropdb --if-exists {db_name}")
-    sh(f"sudo -u odoo rm -rf {FILESTORE_ROOT / db_name}")
+class Run:
+    """One Odoo test process on its own clone."""
 
-
-class ShardRun:
-    def __init__(self, shard, db_name, log_path, log_file, proc):
+    def __init__(self, shard, database, log_path):
         self.shard = shard
-        self.db_name = db_name
+        self.database = database
         self.log_path = log_path
-        self.log_file = log_file
-        self.proc = proc
+        self.process = self.started = self.seconds = None
+        self.tests = self.failed = self.errors = 0
+        self.result = None
+        self.ok = False
+
+    def start(self, port):
+        self.started = time.monotonic()
+        with open(self.log_path, 'w') as log:
+            self.process = subprocess.Popen(
+                # --db-filter: odoo.conf's own (^ems$) would reject the clone's web requests.
+                odoo_command(self.database, f'--db-filter=^{self.database}$', '--test-enable',
+                             f"--test-tags={self.shard['tags']}", f'--http-port={port}'),
+                cwd='/tmp', stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+
+    def finish(self):
+        self.seconds = time.monotonic() - self.started
+        result = self.result = parse_result(self.log_path.read_text(errors='replace'),
+                                            self.database)
+        if result:
+            self.failed, self.errors, self.tests = result
+        self.ok = bool(result) and not self.failed and not self.errors and not self.process.returncode
+        if self.ok and self.shard['needs_chrome'] and 'Tour' in self.shard['tags']:
+            # A skipped tour still ends in "0 failed" (issue #563).
+            self.ok = not sh(str(SCRIPT_DIR / 'check_no_skipped_tours.sh'), str(self.log_path),
+                             stdout=subprocess.DEVNULL).returncode
 
 
-class ShardBatchRunner:
-    """Runs a list of shards with the same non-browser-unthrottled /
-    browser-throttled-by-N-at-a-time policy, reusable for both the first pass and the
-    retry-failed-shards pass. Every ShardRun it launches (across every call to run()) is
-    tracked in self.all_runs so the caller can guarantee cleanup regardless of how many
-    passes actually happened."""
+class Runner:
+    """Creates the clones, runs shards within the limits and removes everything it created."""
 
     def __init__(self, work_dir):
         self.work_dir = work_dir
-        self.port_counter = 0
-        self.all_runs = []
+        self.runs = []
 
-    def _launch(self, shard):
-        db_name = f"ems_shard_{shard['name'].replace('-', '_')}"
-        clone_shard_db(db_name)
-        log_path = self.work_dir / f"{shard['name']}-{len(self.all_runs)}.log"
-        port = BASE_HTTP_PORT + self.port_counter
-        self.port_counter += 1
-        cmd = (
-            # as_odoo.sh: the environment Chrome needs to start in tour tests (issue #563).
-            f"{SCRIPT_DIR / 'as_odoo.sh'} bash -c "
-            f"\"odoo -d {db_name} --test-enable --test-tags='{shard['tags']}' "
-            f"--http-port={port} --stop-after-init -c /etc/odoo/odoo.conf\""
-        )
-        log_file = open(log_path, 'w')
-        proc = subprocess.Popen(cmd, shell=True, stdout=log_file, stderr=subprocess.STDOUT)
-        run = ShardRun(shard, db_name, log_path, log_file, proc)
-        self.all_runs.append(run)
+    def prepare(self, shard):
+        number = len(self.runs)
+        run = Run(shard, f'ems_shard_{number}', self.work_dir / f"{shard['name']}-{number}.log")
+        self.runs.append(run)
+        copy_db(TEMPLATE_DB, run.database)
         return run
 
-    def run(self, shards, chrome_limit):
-        """Runs `shards` to completion (browser ones throttled to `chrome_limit` at a time,
-        non-browser ones launched immediately/unthrottled) and returns the finished ShardRuns."""
-        chrome_shards = [s for s in shards if s['needs_chrome']]
-        other_shards = [s for s in shards if not s['needs_chrome']]
-        queue = list(chrome_shards)
+    def run(self, queue, max_processes, max_browsers):
+        """Runs the queue (shards, or runs already prepared) to the end. Returns the finished
+        runs and the least memory that was free while they ran."""
+        def shard_of(item):
+            return item.shard if isinstance(item, Run) else item
 
-        active = [self._launch(shard) for shard in other_shards]
-        active += [self._launch(shard) for shard in queue[:chrome_limit]]
-        queue = queue[chrome_limit:]
-
-        finished = []
-        while active:
+        queue, active, finished, free_gb = list(queue), [], [], available_ram_gb()
+        while queue or active:
+            index = next_to_launch([shard_of(item) for item in queue],
+                                   [run.shard for run in active], max_processes, max_browsers)
+            if index is not None:
+                item = queue.pop(index)
+                run = item if isinstance(item, Run) else self.prepare(item)
+                run.start(BASE_HTTP_PORT + self.runs.index(run))
+                active.append(run)
+                continue
             time.sleep(1)
-            still_active = []
-            for shard_run in active:
-                if shard_run.proc.poll() is None:
-                    still_active.append(shard_run)
-                    continue
-                shard_run.log_file.close()
-                finished.append(shard_run)
-                if queue:
-                    still_active.append(self._launch(queue.pop(0)))
-            active = still_active
-        return finished
+            free_gb = min(free_gb, available_ram_gb())
+            for run in [run for run in active if run.process.poll() is not None]:
+                active.remove(run)
+                run.finish()
+                drop_db(run.database)
+                finished.append(run)
+        return finished, free_gb
 
     def cleanup(self):
-        for shard_run in self.all_runs:
-            drop_shard_db(shard_run.db_name)
-            if not shard_run.log_file.closed:
-                shard_run.log_file.close()
+        running = [run for run in self.runs if run.process and run.process.poll() is None]
+        if running:
+            pids = [str(pid) for run in running for pid in process_tree(run.process.pid)]
+            sh('sudo', 'kill', '-KILL', *pids, stderr=subprocess.DEVNULL)
+        for run in self.runs:
+            drop_db(run.database)
 
 
-def shard_passed(shard_run):
-    text = shard_run.log_path.read_text(errors='replace')
-    match = RESULT_RE.search(text)
-    ok = bool(match) and match.group(1) == '0' and match.group(2) == '0'
-    return ok, text, match
+def upgrade_ems(work_dir):
+    """`-u ems` on the real database, so the clones run the code and data of the working copy."""
+    print('Upgrading ems...', flush=True)
+    log_path = work_dir / 'upgrade.log'
+    with open(log_path, 'w') as log:
+        code = sh(*odoo_command('ems', '-u', 'ems'), stdout=log, stderr=subprocess.STDOUT).returncode
+    text = log_path.read_text(errors='replace')
+    for line in text.splitlines():
+        if re.search(r' (WARNING|ERROR|CRITICAL) ', line):
+            print(line)
+    if code or ' CRITICAL ' in text:
+        print(text[-5000:])
+        sys.exit('The upgrade of ems failed: no test was run.')
 
 
-# (limit, level label, description) for each escalation level - see the module docstring.
-# Level 1's limit is computed at runtime from actual CPU/RAM; levels 2/3 are fixed policies
-# (no throttling, then fully serial) rather than resource-based, since by the time either
-# runs there are only a handful of shards left and the goal shifts from "fast" to "isolated".
-LEVEL_NAMES = {1: "first attempt", 2: "retry (loosened)", 3: "retry (serial)"}
+def what_to_run(arguments, backend, tours, timings):
+    if not arguments:
+        return Selection({cls: [f'/ems:{cls}'] for cls in backend + tours}, True, set())
+    selection = parse_expression(arguments[0], backend, tours)
+    if selection and should_parallelize(selection, timings, backend, tours):
+        return selection
+    return None
 
 
-def main():
-    shards = compute_shards()
-    chrome_shard_count = sum(1 for s in shards if s['needs_chrome'])
-    level1_limit, cpu, ram_gb = max_concurrent_chrome_shards(chrome_shard_count)
+def shards_for(selection, backend, tours, timings, max_processes, max_browsers):
+    chosen_backend = [cls for cls in backend if cls in selection.selectors]
+    chosen_tours = [cls for cls in tours if cls in selection.selectors]
+    counts = [shard_count(estimate_seconds(classes, timings, backend, tours), slots, len(classes))
+              for classes, slots in ((chosen_backend, max_processes), (chosen_tours, max_browsers))]
+    shards = build_shards(chosen_backend, chosen_tours, timings, *counts,
+                          selectors=selection.selectors, catch_all=selection.catch_all,
+                          all_tours=tours, excluded=selection.excluded)
+    # The browser ones first: they are the scarcest slots.
+    return sorted(shards, key=lambda shard: not shard['needs_chrome'])
 
-    print(f"Detected {cpu} CPU core(s), {ram_gb:.1f} GB available RAM.")
-    print(f"Level 1: running {len(shards) - chrome_shard_count} non-browser shard(s) "
-          f"immediately, plus up to {level1_limit} of {chrome_shard_count} "
-          f"browser-tour shard(s) at a time.")
 
-    work_dir = Path(tempfile.mkdtemp(prefix="ems_test_shards_"))
-    runner = ShardBatchRunner(work_dir)
-    try:
-        results = {}  # name -> (ok, text, match, level)
-        pending = list(shards)
-        level = 1
-        level_limit = level1_limit
+def run_with_retries(runner, shards, max_processes, max_browsers, selectors):
+    """{shard name: [its runs, one per level it needed]}."""
+    attempts, pending = {shard['name']: [] for shard in shards}, shards
+    for level in (1, 2, 3):
+        if level > 1:
+            print(f"\n{len(pending)} shard(s) failed ({LEVEL_NAMES[level]}): "
+                  f"{', '.join(shard['name'] for shard in pending)}", flush=True)
+        limits = (1, 1) if level == 3 else (max_processes, max_browsers)
+        finished = runner.run(pending, *limits)[0]
+        pending = []
+        for run in finished:
+            attempts[run.shard['name']].append(run)
+            if not run.ok:
+                pending.append(retry_of(run.shard, run.log_path.read_text(errors='replace'),
+                                        run.database, run.result, selectors))
+        if not pending:
+            break
+    return attempts
 
-        while pending:
-            for shard_run in runner.run(pending, level_limit):
-                ok, text, match = shard_passed(shard_run)
-                results[shard_run.shard['name']] = (ok, text, match, level)
 
-            pending = [s for s in pending if not results[s['name']][0]]
-            if not pending:
-                break
+def report(shards, attempts, seconds):
+    for shard in shards:
+        for level, run in enumerate(attempts[shard['name']], start=1):
+            note = f' ({LEVEL_NAMES[level]})' if level > 1 else ''
+            print(f"\n===== shard: {shard['name']}{note} =====")
+            print(run.log_path.read_text(errors='replace'))
+    tests = failed = errors = 0
+    ok = True
+    for shard in shards:
+        runs = attempts[shard['name']]
+        last = runs[-1]
+        state = 'ok' if last.ok else 'FAILED'
+        note = f' ({LEVEL_NAMES[len(runs)]})' if len(runs) > 1 else ''
+        # A retry may run only part of the shard: the first run says how many tests it has.
+        shard_tests = max(run.tests for run in runs)
+        print(f"{shard['name']}: {state}{note}, {shard_tests} tests, {last.failed} failed, "
+              f"{last.errors} error(s), {sum(run.seconds for run in runs):.0f} s")
+        ok = ok and last.ok
+        tests, failed, errors = tests + shard_tests, failed + last.failed, errors + last.errors
+    print(f"\n{'PASSED' if ok else 'FAILED'}: {tests} tests, {failed} failed, {errors} error(s) "
+          f"in {len(shards)} shards, {seconds:.0f} s")
+    return 0 if ok else 1
 
-            level += 1
-            if level > 3:
-                break
-            level_limit = len(pending) if level == 2 else 1  # 2: all together, unthrottled; 3: serial
-            names = ', '.join(s['name'] for s in pending)
-            print(f"\n{len(pending)} shard(s) still failing, escalating to level {level} "
-                  f"({LEVEL_NAMES[level]}, {level_limit} at a time): {names}")
 
-        overall_ok = True
-        escalated = []
-        for shard in shards:
-            ok, text, match, level_reached = results[shard['name']]
-            suffix = f" ({LEVEL_NAMES[level_reached]})" if level_reached > 1 else ""
-            print(f"\n===== shard: {shard['name']}{suffix} =====")
-            print(text)
-            if ok:
-                if level_reached > 1:
-                    escalated.append(f"{shard['name']} (level {level_reached})")
-                continue
-            overall_ok = False
-            label = ("no clean result line found" if not match else
-                     f"{match.group(1)} failed, {match.group(2)} error(s)")
-            print(f"===== shard {shard['name']}: FAILED even at level {level_reached} "
-                  f"({label}) - this is no longer presumed to be resource contention =====")
+def interrupt(signum, frame):
+    raise KeyboardInterrupt
 
-        if escalated:
-            print(f"\nNOTE: needed escalation to pass: {', '.join(escalated)} - if this keeps "
-                  "happening, this machine's CORES_PER_CHROME_SHARD/GB_PER_CHROME_SHARD "
-                  "(run_sharded_tests.py) may need to be more conservative.")
 
-        return 0 if overall_ok else 1
-    finally:
-        runner.cleanup()
-        subprocess.run(f"rm -rf {work_dir}", shell=True)
+def main(arguments):
+    calibrate = '--calibrate' in arguments
+    arguments = [argument for argument in arguments if argument != '--calibrate']
+    os.chdir(SCRIPT_DIR.parent.parent)  # discover_classes reads tests/ from the module's root
+    backend, tours = discover_classes()
+    timings = all_timings()
+    selection = None
+    if not calibrate:
+        selection = what_to_run(arguments, backend, tours, timings)
+        if not selection:
+            print('Running in one process.')
+            return SEQUENTIAL
+
+    # SIGINT too: a process started in the background inherits it ignored.
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, interrupt)
+    remove_leftovers()
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix='ems_test_shards_') as folder:
+        work_dir = Path(folder)
+        os.chmod(work_dir, 0o755)
+        runner = Runner(work_dir)
+        try:
+            upgrade_ems(work_dir)
+            copy_db('ems', TEMPLATE_DB)
+            profile = load_or_measure(runner, backend, tours, timings, force=calibrate)
+            if calibrate:
+                return 0
+            # The service can come back now, but only one pinned to 'ems': any other would run
+            # the clones' pending jobs and send their emails (issue #590).
+            if conf_value('db_name') == 'ems':
+                sh('sudo', 'service', 'odoo', 'start')
+            max_processes, max_browsers = runtime_limits(profile, available_ram_gb())
+            shards = shards_for(selection, backend, tours, timings, max_processes, max_browsers)
+            print(f"Running {len(shards)} shards, up to {max_processes} at once "
+                  f"({max_browsers} with a browser).", flush=True)
+            attempts = run_with_retries(runner, shards, max_processes, max_browsers,
+                                        selection.selectors)
+            save_local_timings(run for runs in attempts.values() for run in runs)
+            return report(shards, attempts, time.monotonic() - started)
+        finally:
+            for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                signal.signal(signum, signal.SIG_IGN)
+            runner.cleanup()
+            drop_db(TEMPLATE_DB)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

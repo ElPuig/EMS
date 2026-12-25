@@ -1230,6 +1230,18 @@ body.o_web_client .o_field_statusbar .o_arrow_button.o_arrow_button_current:disa
 body.o_web_client .o_grade_evaluation_progress .o_arrow_button.o_arrow_button_current:disabled { background-color: #F7ECEF; color: #970A2C; }
 body.o_web_client .o_grade_tutor_center { color: #970A2C; }
 
+/* ===== EMS · BOTONES SECUNDARIOS ===== */
+/* Los pasos de las barras de estado también son .btn-secondary: tienen su propio aspecto, arriba. */
+body.o_web_client .btn-secondary:not(.o_arrow_button) { --btn-color: #71233a; --btn-bg: #FFFFFF; --btn-border-color: #D8CFD2; --btn-hover-color: #970A2C; --btn-hover-bg: #F1EDEE; --btn-hover-border-color: #970A2C; --btn-focus-shadow-rgb: 151, 10, 44; --btn-active-color: #970A2C; --btn-active-bg: #F7ECEF; --btn-active-border-color: #970A2C; --btn-disabled-color: #71233a; --btn-disabled-bg: #FFFFFF; --btn-disabled-border-color: #D8CFD2; }
+
+/* ===== EMS · AVISOS SOBRE LA FICHA ===== */
+/* Un aviso entre la cabecera y la ficha no queda pegado a ella. */
+body.o_web_client .o_form_sheet_bg > .alert ~ .o_form_sheet { margin-top: 0.75rem; }
+
+/* ===== EMS · AUSENCIA: TIPO DE AUSENCIA ===== */
+/* Es lo primero de la ficha y quedaba pegado a su borde superior. */
+body.o_web_client .o_form_view div[name="ems_absence_type"] { padding-top: 0.75rem; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is
@@ -1254,3 +1266,4 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block > h3, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #EDF5FF; color: #14213D; border-bottom-color: #003399; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #EDF5FF; --o-statusbar-border-active: #003399; --o-statusbar-background-hover: #EDF5FF; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #003399; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .btn-secondary:not(.o_arrow_button) { --btn-color: #003399; --btn-border-color: #CBD8EE; --btn-hover-color: #002979; --btn-hover-bg: #EDF5FF; --btn-hover-border-color: #003399; --btn-focus-shadow-rgb: 0, 51, 153; --btn-active-color: #003399; --btn-active-bg: #DFE8F7; --btn-active-border-color: #003399; --btn-disabled-color: #003399; --btn-disabled-border-color: #CBD8EE; }

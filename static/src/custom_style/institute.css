@@ -1259,6 +1259,13 @@ body.o_web_client .o_notebook_headers .nav-link.active { color: #970A2C !importa
 /* Las tablas de notas, con la misma cabecera que las listas */
 body.o_web_client :is(.o_grade_matrix, .o_grade_tutor_scroll) table thead th { background-color: #F1EDEE !important; color: #71233a !important; border-bottom: 2px solid #970A2C !important; }
 
+/* ===== EMS · REVISIÓN DE PANTALLAS 3 (portal y móvil) ===== */
+/* El color principal de Bootstrap (texto y fondos "primary", pestaña activa del chat en el móvil) */
+body.o_web_client { --primary-rgb: 151, 10, 44; }
+body.o_web_client .o-mail-MessagingMenu-tab.o-active { color: #970A2C !important; border-top: 2px solid #970A2C !important; }
+/* En el portal, los avisos informativos como en la aplicación */
+#wrapwrap main .alert-info { background: #EAF2FB !important; border: 1px solid #B9D3EE !important; border-left: 5px solid #2B6CB0 !important; border-radius: 6px !important; color: #1F3A5F !important; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is
@@ -1286,3 +1293,12 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .btn-secondary:not(.o_arrow_button) { --btn-color: #003399; --btn-border-color: #CBD8EE; --btn-hover-color: #002979; --btn-hover-bg: #EDF5FF; --btn-hover-border-color: #003399; --btn-focus-shadow-rgb: 0, 51, 153; --btn-active-color: #003399; --btn-active-bg: #DFE8F7; --btn-active-border-color: #003399; --btn-disabled-color: #003399; --btn-disabled-border-color: #CBD8EE; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link:hover { color: #003399 !important; background: #EDF5FF; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link.active { color: #003399 !important; background: #EDF5FF !important; border-bottom-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-primary { background: #003399 !important; border-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-primary:hover { background: #002979 !important; border-color: #002979 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-secondary:hover, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-link:hover { color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_searchview_facet .o_searchview_facet_label { background-color: #003399 !important; border-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_view_nocontent_smiling_face::before { filter: grayscale(1) sepia(1) hue-rotate(175deg) saturate(2.2); }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot thead th { background: #EDF5FF !important; color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot thead tr:last-child th { border-bottom-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot tbody tr:first-child > * { background: #DFE8F7 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot tbody tr:hover > * { background-color: #F5F9FF !important; }

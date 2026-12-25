@@ -174,7 +174,7 @@
                             invisible="state == 'summary' or not continue_disabled"/>
                         <button name="import_planner_data" string="Import" type="object" class="btn-success"
                             icon="fa-calendar-plus-o" invisible="state != 'summary'"/>
-                        <button name="cancel" string="Cancel" special="cancel" class="btn-danger"/>
+                        <button name="cancel" string="Cancel" special="cancel"/>
                     </footer>
                 </form>
             </field>

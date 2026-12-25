@@ -9,3 +9,6 @@
 - A notice above a form no longer touches it, and the absence type at the top of an absence has some room above.
 - The empty-list drawing, the information badge and today's mark in the calendar use the style's colours.
 - The tabs of every form and the header of the grade tables use the style, as the student and teacher records and the lists do.
+- Erasmus+ screens keep their blue on the "Send message" button, the empty-list drawing, the pivot table and the search filter.
+- On the portal, information notices use the same blue as the rest of EMS, and on phones the active tab of the chat is burgundy.
+- "Cancel" on the schedule import window is no longer red, like on every other window.

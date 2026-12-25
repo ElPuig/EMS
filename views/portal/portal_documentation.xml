@@ -98,31 +98,22 @@
                                     <p class="fw-bold small text-muted mb-1 text-uppercase">
                                         <i class="fa fa-pencil me-1"/>Update billing account
                                     </p>
-                                    <div class="row g-2 mb-1">
-                                        <div class="col-md-4">
-                                            <span class="form-label small">IBAN <span class="text-danger">*</span></span>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <span class="form-label small">Account holder <span class="text-danger">*</span></span>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <span class="form-label small">Expiry date <span class="text-muted">(optional)</span></span>
-                                        </div>
-                                        <div class="col-md-3"/>
-                                    </div>
                                     <form action="/my/documentacion/submit" method="post" enctype="multipart/form-data" class="ems-loading-form">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <input type="hidden" name="doc_type" value="iban"/>
-                                        <div class="row g-2 align-items-center">
+                                        <div class="row g-2 align-items-end">
                                             <div class="col-md-4">
+                                                <span class="form-label small">IBAN <span class="text-danger">*</span></span>
                                                 <input type="text" name="doc_value" class="form-control form-control-sm"
                                                        placeholder="ES00 0000 0000 0000 0000 0000" required="required"/>
                                             </div>
                                             <div class="col-md-3">
+                                                <span class="form-label small">Account holder <span class="text-danger">*</span></span>
                                                 <input type="text" name="doc_value2" class="form-control form-control-sm"
                                                        placeholder="Full name" required="required"/>
                                             </div>
                                             <div class="col-md-2">
+                                                <span class="form-label small">Expiry date <span class="text-muted">(optional)</span></span>
                                                 <input type="date" name="expiry_date" class="form-control form-control-sm"/>
                                             </div>
                                             <div class="col-md-3">

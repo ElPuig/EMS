@@ -195,6 +195,10 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record:not(.o_kanban_ghost) { background: #fff !important; border: 1px solid #E3DDDE !important; border-radius: 10px !important; overflow: hidden; padding: 10px !important; gap: 12px; min-height: 158px; box-shadow: 0 1px 3px rgba(0,0,0,.04); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
 .o_kanban_record:not(.o_kanban_ghost):hover { border-color: #970A2C !important; box-shadow: 0 5px 18px rgba(80,20,35,.12) !important; transform: translateY(-2px); }
 
+/* El banderín flota en la esquina, pero su contenedor es un hijo más de la tarjeta: sin esto, la
+   separación entre hijos desplaza la foto y deja fuera de sitio la franja del grupo. */
+.o_kanban_record:not(.o_kanban_ghost) > :has(.ribbon) { margin-right: -12px; }
+
 /* Fotografía */
 .o_kanban_record .o_kanban_aside_full { flex: 0 0 96px; width: 96px; padding: 4px 0 0 4px; }
 .o_kanban_record .o_kanban_image_fill { height: 116px; border-radius: 7px; overflow: hidden; background: #f1f2f4; }
@@ -276,9 +280,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_studentpopup_expand_button_view .o-form-buttonbox .o_button_icon { color: #970A2C !important; }
 .o_studentpopup_expand_button_view .o-form-buttonbox .o_stat_text { color: #4A4A48; }
 /* Pestañas */
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Responsive */
 @media (max-width: 800px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(2, minmax(0, 280px)); } }
 @media (max-width: 600px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { max-width: 100% !important; } .o_studentpopup_expand_button_view .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_studentpopup_expand_button_view .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
@@ -298,7 +299,7 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .hr_presence { font-size: 13px; }
 /* Tarjetas de información */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start { display: flex !important; flex-wrap: wrap; align-items: flex-start !important; justify-content: flex-start; gap: 16px; margin: 0 0 28px !important; }
-.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border: 1px solid #E3DDDE; border-radius: 10px; background: #F5F5F5; align-content: start; }
+.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border-radius: 10px; align-content: start; }
 /* Títulos de las tarjetas */
 /* Campos y valores */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start .o_wrap_field { margin-bottom: 8px !important; }
@@ -313,9 +314,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 /* Miniavatar del gestor */
 .o_form_sheet:has(> .row .o_employee_avatar) [name="parent_id"] .o_avatar img { width: 25px; height: 25px; object-fit: cover; border-radius: 6px !important; }
 /* Pestañas */
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Adaptación a pantallas estrechas */
 @media (max-width: 700px) { .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 1 1 100% !important; width: 100% !important; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar { width: 96px; max-width: 96px; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
 
@@ -455,9 +453,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_form_uri { color: #970A2C !important; text-decoration: none; }
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_form_uri:hover { color: #5C0000 !important; text-decoration: underline; }
 /* Navegación por pestañas */
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Tarjetas interiores de las pestañas */
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_content .tab-pane > .o_group.row.align-items-start { display: flex !important; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start !important; gap: 16px; margin: 20px 0 28px !important; }
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_content .tab-pane > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; background: #F5F5F5; border: 1px solid #E3DDDE; border-radius: 10px; align-content: start; }
@@ -1052,7 +1047,8 @@ body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar::after 
 
 /* ===== Student form ===== */
 .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)) !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { background: #fff !important; border: 1px solid #D9D3D5 !important; box-shadow: 0 2px 8px rgba(47,47,47,.07); border-top: 3px solid #970A2C !important; align-self: stretch !important; grid-template-rows: none !important; grid-auto-rows: min-content !important; align-content: start !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group, .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { background: #fff !important; border: 1px solid #D9D3D5 !important; box-shadow: 0 2px 8px rgba(47,47,47,.07); border-top: 3px solid #970A2C !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { align-self: stretch !important; grid-template-rows: none !important; grid-auto-rows: min-content !important; align-content: start !important; }
 .o_studentpopup_expand_button_view .o_horizontal_separator { font-size: 13px !important; border-bottom-color: #E3DDDE !important; }
 .o_studentpopup_expand_button_view .o_form_sheet .o_form_label { font-size: 13px !important; font-weight: 400 !important; color: #5F5A5C !important; }
 .o_studentpopup_expand_button_view .o_form_sheet .o_inner_group .o_field_widget { font-size: 14px; color: #2F2F2F; font-weight: 500; }
@@ -1209,6 +1205,59 @@ body.o_web_client .o_form_view div[name="ems_absence_type"] .o_radio_input:disab
 body.o_web_client { --ems-chart-color-1: #970a2c; --ems-chart-color-2: #e58a12; --ems-chart-color-3: #2b6cb0; --ems-chart-color-4: #3f9b6e; --ems-chart-color-5: #8a4fb3; --ems-chart-color-6: #d96a8f; }
 body.o_web_client .o_graph_renderer .btn.btn-secondary.active { border-color: #970A2C; color: #970A2C; background-color: #F7ECEF; }
 
+/* ===== EMS · ACTAS: CABECERAS DE LOS BLOQUES ===== */
+/* Las mismas que las cabeceras de las listas. El bloque de textos libres no tiene cabecera propia:
+   la lleva cada una de sus tarjetas. */
+body.o_web_client .o_ems_minute_block, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block { border-color: #E3DDDE; }
+body.o_web_client .o_ems_minute_block > h3, body.o_web_client .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
+
+/* ===== EMS · REJILLA SEMANAL DE UN ESPACIO Y NAVEGACIÓN DE LA EVALUACIÓN ===== */
+body.o_web_client .o_ems_week_grid .o_ems_week_grid_head { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
+body.o_web_client .o_grade_tutor_navbtn:hover:not(:disabled) { background-color: #F1EDEE; border-color: #970A2C; color: #970A2C; }
+
+/* ===== EMS · BARRAS DE ESTADO (PASOS) ===== */
+/* Las de Odoo en la cabecera de las fichas y la de solo lectura de la evaluación: el paso actual. */
+body.o_web_client .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #F7ECEF; --o-statusbar-border-active: #970A2C; --o-statusbar-background-hover: #F1EDEE; }
+body.o_web_client .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #970A2C; }
+body.o_web_client .o_grade_evaluation_progress .o_arrow_button.o_arrow_button_current:disabled { background-color: #F7ECEF; color: #970A2C; }
+body.o_web_client .o_grade_tutor_center { color: #970A2C; }
+
+/* ===== EMS · BOTONES SECUNDARIOS ===== */
+/* Los pasos de las barras de estado también son .btn-secondary: tienen su propio aspecto, arriba. */
+body.o_web_client .btn-secondary:not(.o_arrow_button) { --btn-color: #71233a; --btn-bg: #FFFFFF; --btn-border-color: #D8CFD2; --btn-hover-color: #970A2C; --btn-hover-bg: #F1EDEE; --btn-hover-border-color: #970A2C; --btn-focus-shadow-rgb: 151, 10, 44; --btn-active-color: #970A2C; --btn-active-bg: #F7ECEF; --btn-active-border-color: #970A2C; --btn-disabled-color: #71233a; --btn-disabled-bg: #FFFFFF; --btn-disabled-border-color: #D8CFD2; }
+
+/* ===== EMS · AVISOS SOBRE LA FICHA ===== */
+/* Un aviso entre la cabecera y la ficha no queda pegado a ella. */
+body.o_web_client .o_form_sheet_bg > .alert ~ .o_form_sheet { margin-top: 0.75rem; }
+
+/* ===== EMS · AUSENCIA: TIPO DE AUSENCIA ===== */
+/* Es lo primero de la ficha y quedaba pegado a su borde superior. */
+body.o_web_client .o_form_view div[name="ems_absence_type"] { padding-top: 0.75rem; }
+
+/* ===== EMS · REVISIÓN DE PANTALLAS ===== */
+/* El dibujo de las listas vacías venía en el lila de Odoo. */
+body.o_web_client .o_view_nocontent_smiling_face::before { filter: hue-rotate(40deg) saturate(1.5); }
+/* La etiqueta informativa venía en turquesa: el azul de los avisos informativos. */
+body.o_web_client .badge.text-bg-info { background-color: #2B6CB0 !important; color: #FFFFFF !important; }
+/* El día de hoy del calendario, en el granate de la casa. */
+body.o_web_client .o_calendar_renderer .fc-day-today { --o-cw-bg: #970A2C !important; }
+body.o_web_client .o_action_manager .o_content .o_calendar_renderer .fc-day-today a.fc-daygrid-day-number:not(.btn):not(.o-mail-ActivityButton) { color: #FFFFFF !important; }
+
+/* ===== EMS · REVISIÓN DE PANTALLAS 2 ===== */
+/* Las pestañas de cualquier formulario, como las de la ficha del alumnado y del profesorado */
+body.o_web_client .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
+body.o_web_client .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
+body.o_web_client .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
+/* Las tablas de notas, con la misma cabecera que las listas */
+body.o_web_client :is(.o_grade_matrix, .o_grade_tutor_scroll) table thead th { background-color: #F1EDEE !important; color: #71233a !important; border-bottom: 2px solid #970A2C !important; }
+
+/* ===== EMS · REVISIÓN DE PANTALLAS 3 (portal y móvil) ===== */
+/* El color principal de Bootstrap (texto y fondos "primary", pestaña activa del chat en el móvil) */
+body.o_web_client { --primary-rgb: 151, 10, 44; }
+body.o_web_client .o-mail-MessagingMenu-tab.o-active { color: #970A2C !important; border-top: 2px solid #970A2C !important; }
+/* En el portal, los avisos informativos como en la aplicación */
+#wrapwrap main .alert-info { background: #EAF2FB !important; border: 1px solid #B9D3EE !important; border-left: 5px solid #2B6CB0 !important; border-radius: 6px !important; color: #1F3A5F !important; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is
@@ -1230,3 +1279,18 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .form-control:focus, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_input:focus { border-color: #1456C8 !important; box-shadow: 0 0 0 .2rem rgba(20, 86, 200, .2) !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview_dropdown_toggler { border-color: #003399 !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_switch_buttons .o_switch_view.active { border-color: #003399 !important; color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block > h3, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #EDF5FF; color: #14213D; border-bottom-color: #003399; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #EDF5FF; --o-statusbar-border-active: #003399; --o-statusbar-background-hover: #EDF5FF; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #003399; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .btn-secondary:not(.o_arrow_button) { --btn-color: #003399; --btn-border-color: #CBD8EE; --btn-hover-color: #002979; --btn-hover-bg: #EDF5FF; --btn-hover-border-color: #003399; --btn-focus-shadow-rgb: 0, 51, 153; --btn-active-color: #003399; --btn-active-bg: #DFE8F7; --btn-active-border-color: #003399; --btn-disabled-color: #003399; --btn-disabled-border-color: #CBD8EE; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link:hover { color: #003399 !important; background: #EDF5FF; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_notebook_headers .nav-link.active { color: #003399 !important; background: #EDF5FF !important; border-bottom-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-primary { background: #003399 !important; border-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-primary:hover { background: #002979 !important; border-color: #002979 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-secondary:hover, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o-mail-Chatter-topbar .btn-link:hover { color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_searchview_facet .o_searchview_facet_label { background-color: #003399 !important; border-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_view_nocontent_smiling_face::before { filter: grayscale(1) sepia(1) hue-rotate(175deg) saturate(2.2); }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot thead th { background: #EDF5FF !important; color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot thead tr:last-child th { border-bottom-color: #003399 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot tbody tr:first-child > * { background: #DFE8F7 !important; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_action_manager .o_content .o_pivot tbody tr:hover > * { background-color: #F5F9FF !important; }

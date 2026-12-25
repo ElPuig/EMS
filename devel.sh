@@ -70,6 +70,19 @@ echo ">> Stopping the Odoo service:"
 sudo service odoo stop
 echo "<< Odoo service stopped."
 
+# PostgreSQL ships with 128 MB of shared_buffers. An eighth of the RAM made a parallel test run
+# of 1000 tests 12% faster (issue #1061). Only for a PostgreSQL of this machine, and never lowered.
+db_host="$(odoo_conf_get "$CONF" db_host)"
+if [[ -z "$db_host" || "$db_host" == "False" ]]; then
+    wanted_mb=$(awk '/^MemTotal:/ { print int($2 / 1024 / 8) }' /proc/meminfo)
+    current_mb=$(sudo -u postgres psql -At -c "SELECT setting::bigint * 8 / 1024 FROM pg_settings WHERE name = 'shared_buffers';")
+    if ((wanted_mb > current_mb)); then
+        echo ">> Raising PostgreSQL shared_buffers from ${current_mb} MB to ${wanted_mb} MB:"
+        sudo -u postgres psql -q -c "ALTER SYSTEM SET shared_buffers = '${wanted_mb}MB';"
+        sudo service postgresql restart
+    fi
+fi
+
 echo ">> Checking debugpy availability:"
 if ! python3 -c "import debugpy" 2>/dev/null; then
     echo "debugpy not found for /usr/bin/python3, installing via apt..."

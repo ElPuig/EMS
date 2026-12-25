@@ -1223,6 +1223,13 @@ body.o_web_client .o_ems_minute_block > h3, body.o_web_client .o_ems_minute_bloc
 body.o_web_client .o_ems_week_grid .o_ems_week_grid_head { background: #F1EDEE; color: #71233a; border-bottom: 2px solid #970A2C; }
 body.o_web_client .o_grade_tutor_navbtn:hover:not(:disabled) { background-color: #F1EDEE; border-color: #970A2C; color: #970A2C; }
 
+/* ===== EMS · BARRAS DE ESTADO (PASOS) ===== */
+/* Las de Odoo en la cabecera de las fichas y la de solo lectura de la evaluación: el paso actual. */
+body.o_web_client .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #F7ECEF; --o-statusbar-border-active: #970A2C; --o-statusbar-background-hover: #F1EDEE; }
+body.o_web_client .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #970A2C; }
+body.o_web_client .o_grade_evaluation_progress .o_arrow_button.o_arrow_button_current:disabled { background-color: #F7ECEF; color: #970A2C; }
+body.o_web_client .o_grade_tutor_center { color: #970A2C; }
+
 /* ===== EMS · ERASMUS+ KEEPS THE PROGRAMME'S BLUE ===== */
 /* Erasmus+ draws its own screens and dialogs (scss/shared/erasmus_palette.scss), and this sheet goes
    after them: everything above that would paint them burgundy goes back to blue while the top bar is
@@ -1245,3 +1252,5 @@ body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manag
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_searchview:focus-within .o_searchview_dropdown_toggler { border-color: #003399 !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_control_panel .o_cp_switch_buttons .o_switch_view.active { border-color: #003399 !important; color: #003399 !important; }
 body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block > h3, body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_ems_minute_block[name="block_texts"] .o_ems_text_block_title { background: #EDF5FF; color: #14213D; border-bottom-color: #003399; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar > .o_statusbar_status { --o-statusbar-background-active: #EDF5FF; --o-statusbar-border-active: #003399; --o-statusbar-background-hover: #EDF5FF; }
+body.o_web_client:is(:has(> .o_navbar.o_ems_erasmus_bar), :has(> .o_action_manager [class*="o_ems_erasmus_"])) .o_field_statusbar .o_arrow_button.o_arrow_button_current:disabled { color: #003399; }

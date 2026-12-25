@@ -280,9 +280,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_studentpopup_expand_button_view .o-form-buttonbox .o_button_icon { color: #970A2C !important; }
 .o_studentpopup_expand_button_view .o-form-buttonbox .o_stat_text { color: #4A4A48; }
 /* Pestañas */
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_studentpopup_expand_button_view .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Responsive */
 @media (max-width: 800px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(2, minmax(0, 280px)); } }
 @media (max-width: 600px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { max-width: 100% !important; } .o_studentpopup_expand_button_view .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_studentpopup_expand_button_view .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
@@ -302,7 +299,7 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .hr_presence { font-size: 13px; }
 /* Tarjetas de información */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start { display: flex !important; flex-wrap: wrap; align-items: flex-start !important; justify-content: flex-start; gap: 16px; margin: 0 0 28px !important; }
-.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border: 1px solid #D9D3D5; border-top: 3px solid #970A2C; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(47,47,47,.07); align-content: start; }
+.o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; border-radius: 10px; align-content: start; }
 /* Títulos de las tarjetas */
 /* Campos y valores */
 .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start .o_wrap_field { margin-bottom: 8px !important; }
@@ -317,9 +314,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 /* Miniavatar del gestor */
 .o_form_sheet:has(> .row .o_employee_avatar) [name="parent_id"] .o_avatar img { width: 25px; height: 25px; object-fit: cover; border-radius: 6px !important; }
 /* Pestañas */
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_form_sheet:has(> .row .o_employee_avatar) .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Adaptación a pantallas estrechas */
 @media (max-width: 700px) { .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { flex: 1 1 100% !important; width: 100% !important; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar { width: 96px; max-width: 96px; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_form_sheet:has(> .row .o_employee_avatar) .o_employee_avatar .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
 
@@ -459,9 +453,6 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_form_uri { color: #970A2C !important; text-decoration: none; }
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_form_uri:hover { color: #5C0000 !important; text-decoration: underline; }
 /* Navegación por pestañas */
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link { color: #4A4A48 !important; padding: 12px 16px; border-radius: 6px 6px 0 0; }
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link:hover { color: #970A2C !important; background: #F1EDEE; }
-.o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_headers .nav-link.active { color: #970A2C !important; background: #F1EDEE !important; border-bottom: 2px solid #970A2C !important; font-weight: 600; }
 /* Tarjetas interiores de las pestañas */
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_content .tab-pane > .o_group.row.align-items-start { display: flex !important; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start !important; gap: 16px; margin: 20px 0 28px !important; }
 .o_form_sheet:has(> .oe_title + .row [name="job_title"]) .o_notebook_content .tab-pane > .o_group.row.align-items-start > .o_inner_group { flex: 0 1 390px !important; width: 390px !important; max-width: 100% !important; min-width: 0; padding: 16px 20px !important; background: #F5F5F5; border: 1px solid #E3DDDE; border-radius: 10px; align-content: start; }
@@ -1056,7 +1047,8 @@ body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar::after 
 
 /* ===== Student form ===== */
 .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)) !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { background: #fff !important; border: 1px solid #D9D3D5 !important; box-shadow: 0 2px 8px rgba(47,47,47,.07); border-top: 3px solid #970A2C !important; align-self: stretch !important; grid-template-rows: none !important; grid-auto-rows: min-content !important; align-content: start !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group, .o_form_sheet:has(> .row .o_employee_avatar) > .o_group.row.align-items-start > .o_inner_group { background: #fff !important; border: 1px solid #D9D3D5 !important; box-shadow: 0 2px 8px rgba(47,47,47,.07); border-top: 3px solid #970A2C !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start > .o_inner_group { align-self: stretch !important; grid-template-rows: none !important; grid-auto-rows: min-content !important; align-content: start !important; }
 .o_studentpopup_expand_button_view .o_horizontal_separator { font-size: 13px !important; border-bottom-color: #E3DDDE !important; }
 .o_studentpopup_expand_button_view .o_form_sheet .o_form_label { font-size: 13px !important; font-weight: 400 !important; color: #5F5A5C !important; }
 .o_studentpopup_expand_button_view .o_form_sheet .o_inner_group .o_field_widget { font-size: 14px; color: #2F2F2F; font-weight: 500; }

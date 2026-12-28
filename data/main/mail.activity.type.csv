@@ -4,6 +4,7 @@ ems.mail_activity_student_document_review,Review student document,default,ems.st
 ems.mail_activity_attendance_correction,Review attendance correction request,default,ems.attendance_correction,fa-clock-o,False
 ems.mail_activity_convalidation_review,Review convalidation request,default,ems.convalidation,fa-exchange,False
 ems.mail_activity_convalidation_registration,Register convalidation in Esfera,default,ems.convalidation,fa-pencil-square-o,False
+ems.mail_activity_convalidation_verification,Verify original documents,default,ems.convalidation,fa-check-square-o,False
 ems.mail_activity_convalidation_resolution,Resolve convalidation proposal,default,ems.convalidation,fa-gavel,False
 ems.mail_activity_certificate_step,Certificate request step,default,ems.certificate,fa-certificate,False
 ems.mail_activity_absence_document_upload,Attach the absence's supporting document,default,hr.leave,fa-paperclip,False

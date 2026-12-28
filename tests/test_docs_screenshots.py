@@ -529,7 +529,12 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
         pending = new_request(self.portal_student, subjects[3:])
         self.env['ems.convalidation.info_wizard'].create({
             'convalidation_id': pending.id,
-            'message': "Adjunta el certificat de notes del CFGM, segellat pel centre on el vas cursar.",
+            'line_ids': [(0, 0, {
+                'reason_id': self.env.ref(f'ems.convalidation_info_reason_{name}').id, 'details': details,
+                'requires_verification': verified,
+            }) for name, details, verified in (
+                ('previous_centre', "CFGM, segellat pel centre on el vas cursar", True),
+                ('syllabus', False, False))],
         }).action_send()
         # Issue #644: one module marked, not attended until the resolution; the attendance notice below.
         # The form only lists what the student hasn't asked for yet (issue #719): one more module.

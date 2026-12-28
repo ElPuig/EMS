@@ -82,7 +82,7 @@ ACCESS_MATRIX = {
     # maintains the Google groups staff belong to.
     'ems.google_group': {'teacher': 'r', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Heads of Studies maintain the reasons they pick from, archiving instead of deleting (issue #654).
-    'ems.convalidation.info_reason': {'teacher': '', 'tutor': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.convalidation.info_reason': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.convalidation.rejection_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #835: the administrator configures certificate types and their circuits; whoever
     # takes part in a circuit reads them. The wizard asks for a step's text; whether its user may
@@ -230,6 +230,10 @@ ACCESS_MATRIX = {
     'ems.non_teaching_type': {'teacher': 'r', 'department_chief': 'rwcu', 'settings_admin': 'rwcu'},
     'ems.outcome': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # Issue #720: whoever handles convalidation requests in the backend cancels them saying why.
+    'ems.convalidation.info_wizard.line': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #1080: only the secretariat verifies originals, and nobody writes the documents directly.
+    'ems.convalidation.document': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    'ems.convalidation.verification_wizard': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': '', 'director': '', 'academic_admin': 'rwcu'},
     'ems.convalidation.cancel_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard.line': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},

@@ -226,6 +226,8 @@ SELECT pg_temp.anon('ems_notice', 'signature', 'NULL');
 SELECT pg_temp.anon('ems_student_benefit', 'document_name', 'NULL');
 SELECT pg_temp.anon('ems_attendance_justification', 'details', 'NULL');
 SELECT pg_temp.anon('ems_convalidation', 'student_notes', 'NULL');
+SELECT pg_temp.anon('ems_convalidation_document', 'details', 'NULL');
+SELECT pg_temp.anon('ems_convalidation_document', 'verification_notes', 'NULL');
 SELECT pg_temp.anon('ems_strike', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_minute_board_student', 'comments', 'NULL');
 SELECT pg_temp.anon('ems_student_private_note', 'notes', 'NULL');

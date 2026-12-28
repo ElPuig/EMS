@@ -45,7 +45,7 @@ FILED_FIELDS = {'student_id', 'course_id', 'study_id', 'basis', 'prior_studies_o
 
 # States in which the Head of Studies still decides the subjects, and in which the applicant can
 # be asked for (and send) more documentation: before the resolution exists.
-REVIEW_STATES = ('pending', 'documentation', 'ministry')
+REVIEW_STATES = ('pending', 'documentation', 'verification', 'ministry')
 
 # States in which the resolution comments can still change (issue #657): until the Director
 # issues the resolution, whose PDF prints them. From then on the PDF, the email the secretariat's
@@ -54,10 +54,11 @@ RESOLUTION_NOTES_STATES = REVIEW_STATES + ('direction',)
 
 # Whose turn each state is (issue #610): what each role finds when opening the list. 'ministry' is
 # the Head of Studies' too (they record the Ministry's answer); 'documentation' is nobody's - the
-# request waits for the applicant - and the closed states need no one.
+# request waits for the applicant - and the closed states need no one. 'verification' is the
+# secretariat's: the original documents they have to check (issue #1080).
 HEAD_OF_STUDIES_STATES = ('pending', 'ministry')
 DIRECTOR_STATES = ('direction',)
-SECRETARY_STATES = ('in_progress',)
+SECRETARY_STATES = ('verification', 'in_progress')
 
 
 class EmsConvalidation(models.Model):
@@ -127,11 +128,13 @@ class EmsConvalidation(models.Model):
     # resolution, or by the Ministry, which the request waits for. Every resolution then goes to
     # the secretariat, who registers it in Esfera and closes the request. Only then does the grade
     # reach the student's own grades. While under review it can wait for the applicant's
-    # documentation (issue #577), then goes back to where it was.
+    # documentation (issue #577), or for the secretariat to verify the originals of what was asked
+    # for (issue #1080), then goes back to where it was.
     state = fields.Selection(string="State", default='pending', required=True, index=True,
                              copy=False, readonly=True, tracking=True, selection=[
                                  ('pending', 'Pending'),
                                  ('documentation', 'Pending documentation'),
+                                 ('verification', 'Pending verification'),
                                  ('ministry', 'In process at the Ministry'),
                                  ('direction', 'Pending the Director'),
                                  ('in_progress', 'Pending the secretariat'),
@@ -153,12 +156,18 @@ class EmsConvalidation(models.Model):
                                         groups=DECISION_GROUPS)
     ministry_resolution_filename = fields.Char(string="Ministry resolution file name", copy=False,
                                                groups=DECISION_GROUPS)
-    info_request_reason_id = fields.Many2one(string="Reason for the request", comodel_name='ems.convalidation.info_reason',
-                                             readonly=True, copy=False, ondelete='set null',
-                                             help="Why the applicant was last asked for more documentation.")
-    info_request = fields.Text(string="Documentation requested", readonly=True, copy=False,
-                               help="The details of the last request for information sent to the applicant, "
-                                    "shown on the portal next to the answer form while the request is under review.")
+    # What the applicant was asked for (issue #1080), one record per document. `attachment_ids` is
+    # what the applicant provided; the secretariat's scans stay on the document they verify.
+    document_ids = fields.One2many(string="Documents asked for", comodel_name='ems.convalidation.document',
+                                   inverse_name='convalidation_id', readonly=True, copy=False,
+                                   groups=DECISION_GROUPS)
+    verification_document_ids = fields.One2many(string="Checked by the secretariat",
+                                                comodel_name='ems.convalidation.document',
+                                                inverse_name='convalidation_id', readonly=True, copy=False,
+                                                domain=[('requires_verification', '=', True)],
+                                                groups=DECISION_GROUPS)
+    unverified_html = fields.Html(string="Documents that could not be verified",
+                                  compute='_compute_unverified_html', sanitize=False, groups=DECISION_GROUPS)
     info_request_date = fields.Date(string="Documentation requested on", readonly=True, copy=False)
     cancel_reason = fields.Text(string="Reason for cancelling", readonly=True, copy=False,
                                 help="Why the centre cancelled the request, shown to the student too. "
@@ -245,6 +254,15 @@ class EmsConvalidation(models.Model):
             convalidation.granted_count = len(convalidation.line_ids.filtered(lambda line: line.state == 'granted'))
             convalidation.pending_count = len(convalidation.line_ids.filtered(lambda line: line.state == 'pending'))
 
+    @api.depends('document_ids.state', 'document_ids.verification_notes', 'document_ids.is_superseded')
+    def _compute_unverified_html(self):
+        for convalidation in self:
+            unverified = convalidation.document_ids.filtered(
+                lambda document: document.state == 'not_verified' and not document.is_superseded)
+            convalidation.unverified_html = self.env['ems.base'].build_html_list(
+                [f"{document.display_name} - {document.verification_notes}" for document in unverified]
+            ) if unverified else False
+
     @api.depends('resolution_pdf_id')
     def _compute_resolution_pdf_link(self):
         for convalidation in self:
@@ -264,7 +282,7 @@ class EmsConvalidation(models.Model):
         for convalidation in self:
             convalidation.can_see_decisions = can_see
 
-    @api.depends('state', 'line_ids')
+    @api.depends('state', 'line_ids', 'document_ids.state')
     @api.depends_context('uid', 'lang')
     def _compute_student_view_html(self):
         """The request as the portal shows it to the student (same template, so the two never
@@ -366,8 +384,10 @@ class EmsConvalidation(models.Model):
         return res
 
     def unlink(self):
-        # The lines' own unlink keeps the grades in sync; the database cascade would not.
+        # The lines' own unlink keeps the grades in sync, and the documents' deletes their files;
+        # the database cascade would do neither.
         self.line_ids.unlink()
+        self.sudo().document_ids.unlink()
         return super().unlink()
 
     def _ems_link_attachments(self):
@@ -453,8 +473,8 @@ class EmsConvalidation(models.Model):
 
     # --- tasks ---------------------------------------------------------------
 
-    # Task type -> the position (ems.role) whose holder gets it. The registration in Esfera is
-    # the whole secretariat's instead, see _ems_task_recipients().
+    # Task type -> the position (ems.role) whose holder gets it. The registration in Esfera and the
+    # verification of originals are the whole secretariat's instead, see _ems_task_recipients().
     _EMS_TASK_ROLES = {
         'ems.mail_activity_convalidation_review': 'ems.role_dhos',
         'ems.mail_activity_convalidation_resolution': 'ems.role_director',
@@ -463,6 +483,7 @@ class EmsConvalidation(models.Model):
         'ems.mail_activity_convalidation_review',
         'ems.mail_activity_convalidation_resolution',
         'ems.mail_activity_convalidation_registration',
+        'ems.mail_activity_convalidation_verification',
     )
 
     def _ems_task_recipients(self, xmlid):
@@ -474,11 +495,12 @@ class EmsConvalidation(models.Model):
         - the review is the Deputy Head of Studies' (ems.role_dhos), who handles vocational
           training;
         - the official resolution is the Director's (ems.role_director);
-        - the registration in Esfera is the whole secretariat's (ems.group_secretary)."""
+        - the registration in Esfera and the verification of original documents are the whole
+          secretariat's (ems.group_secretary)."""
         base = self.env['ems.base']
         if xmlid in self._EMS_TASK_ROLES:
             return base.role_task_users(self._EMS_TASK_ROLES[xmlid])
-        if xmlid == 'ems.mail_activity_convalidation_registration':
+        if xmlid in ('ems.mail_activity_convalidation_registration', 'ems.mail_activity_convalidation_verification'):
             return base.secretariat_task_users()
         return self.env['res.users']
 
@@ -654,9 +676,11 @@ class EmsConvalidation(models.Model):
 
     def _ems_is_cancellable(self):
         """The applicant can withdraw a request until the Head of Studies proposes a resolution
-        or files it with the Ministry - waiting for their documentation included."""
+        or files it with the Ministry - waiting for their documentation, or for the
+        secretariat to verify it, included."""
         self.ensure_one()
-        return self.state == 'pending' or (self.state == 'documentation' and not self.resolved_by_ministry)
+        return self.state == 'pending' or (
+            self.state in ('documentation', 'verification') and not self.resolved_by_ministry)
 
     def _ems_resolution_is_official(self):
         """Whether the applicant may see the resolution: what was decided for each subject, the
@@ -708,6 +732,8 @@ class EmsConvalidation(models.Model):
                 _("Convalidation request reopened"),
                 _("The request has been reopened by %s.") % self.env.user.name)
         self._ems_schedule_task('ems.mail_activity_convalidation_review')
+        # Back to waiting for the documents that were still pending when it was cancelled.
+        self._ems_sync_documentation_state()
 
     def action_send_to_ministry(self):
         """The Head of Studies has filed the request with the Ministry, which resolves it. It
@@ -868,37 +894,50 @@ class EmsConvalidation(models.Model):
             self.env['ems.info_notice']._ems_queue(user, student, lambda _user, body=body: body)
 
     def action_request_info(self):
-        """Ask the student (or the family) for more documentation, by email and on the portal."""
+        """Ask the student (or the family) for documents, by email and on the portal."""
         self.ensure_one()
         self._ems_check_state(REVIEW_STATES)
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Request information"),
+            'name': _("Request documentation"),
             'res_model': 'ems.convalidation.info_wizard',
             'view_mode': 'form',
             'target': 'new',
             'context': {'default_convalidation_id': self.id},
         }
 
-    def _ems_wait_for_documentation(self):
-        """The applicant has been asked for documentation: the request waits for it, and the
-        review task leaves the Head of Studies' to-do list until it arrives."""
-        self.sudo().write({'state': 'documentation'})
-        self._ems_close_tasks()
+    def _ems_sync_documentation_state(self):
+        """Put each request under review where its pending documents say: with the secretariat while
+        there is an original to verify, waiting for the applicant while something is to be attached,
+        and otherwise back where it was - the Ministry's hands, or the Head of Studies' review. The
+        task follows: the previous step's is closed and the next one's, if any, scheduled."""
+        for convalidation in self.filtered(lambda convalidation: convalidation.state in REVIEW_STATES):
+            pending = convalidation.sudo().document_ids.filtered(lambda document: document.state == 'pending')
+            under_review = not pending
+            if pending.filtered('requires_verification'):
+                state, task = 'verification', 'ems.mail_activity_convalidation_verification'
+            elif pending:
+                state, task = 'documentation', False
+            else:
+                state = 'ministry' if convalidation.resolved_by_ministry else 'pending'
+                task = 'ems.mail_activity_convalidation_review'
+            if convalidation.state == state:
+                continue
+            convalidation.sudo().state = state
+            convalidation._ems_close_tasks()
+            if task:
+                convalidation._ems_schedule_task(task)
+            if under_review:
+                convalidation._ems_post_note(_("Documentation received: the request is back under review."))
 
     def action_documentation_received(self):
-        """The documentation arrived some other way (on paper, by email): back to review."""
+        """What was to be attached on the portal arrived some other way (on paper, by email). The
+        originals still need the secretariat's own result."""
         self._ems_check_head_of_studies()
         self._ems_check_state(('documentation',))
-        self._ems_resume_review()
-
-    def _ems_resume_review(self):
-        """Back to where the request was when the documentation was asked for - the Ministry's
-        hands, or the Head of Studies' review - with the review task scheduled again."""
-        for convalidation in self.filtered(lambda convalidation: convalidation.state == 'documentation'):
-            convalidation.sudo().write({'state': 'ministry' if convalidation.resolved_by_ministry else 'pending'})
-            convalidation._ems_schedule_task('ems.mail_activity_convalidation_review')
-            convalidation._ems_post_note(_("Documentation received: the request is back under review."))
+        self.sudo().document_ids.filtered(
+            lambda document: document.state == 'pending' and not document.requires_verification).state = 'received'
+        self._ems_sync_documentation_state()
 
     # --- portal helpers ------------------------------------------------------
 
@@ -954,17 +993,34 @@ class EmsConvalidation(models.Model):
         ]).mapped('subject_id')
         return enrolled - taken
 
-    def _ems_portal_add_documents(self, attachments, message):
-        """A reply from the portal: the files land in the request's own documents, and the text
-        in the chatter, where the Head of Studies reads it."""
+    def _ems_portal_pending_documents(self):
+        """What the applicant still has to attach on the portal."""
         self.ensure_one()
+        return self.sudo().document_ids.filtered(
+            lambda document: document.state == 'pending' and not document.requires_verification)
+
+    def _ems_portal_add_documents(self, attachments, message, by_document=None):
+        """A reply from the portal: the files land in the request's own documents, and the text
+        in the chatter, where the Head of Studies reads it. `by_document` ({document: its files,
+        already among `attachments`}) says which document asked for each file is. One answer is
+        enough for the portal's part: whatever it leaves out reads as not provided, so an applicant
+        who does not have a document can say so, and the Head of Studies asks again if needed."""
+        self.ensure_one()
+        by_document = by_document or {}
+        general = attachments.filtered(lambda attachment: not any(attachment in files for files in by_document.values()))
+        for document in self._ems_portal_pending_documents():
+            files = by_document.get(document, attachments.browse())
+            document.write({
+                'state': 'received' if files or general else 'missing',
+                'attachment_ids': [(6, 0, files.ids)],
+            })
         if attachments:
             self.sudo().attachment_ids = [(4, attachment.id) for attachment in attachments]
         body = Markup("<p>{}</p>{}").format(
             message or _("New documentation attached."),
             self.env['ems.base'].build_html_list(attachments.mapped('name')) if attachments else Markup(""))
         self._ems_post_communication(_("Documentation added by the applicant"), body)
-        self._ems_resume_review()
+        self._ems_sync_documentation_state()
 
 
 class EmsConvalidationLine(models.Model):

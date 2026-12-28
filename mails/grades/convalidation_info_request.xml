@@ -4,8 +4,8 @@
 
         <!-- Sent when the Head of Studies asks the applicant for more documentation
              (ems.convalidation.info_wizard), to the student when adult and to the family when a
-             minor. The text itself travels in the context ('ems_info_request'), written by
-             whoever asks: the template only wraps it. No <field name="lang">, for the same
+             minor. The documents travel in the context, already in the recipient's language:
+             'ems_documents_to_attach' and 'ems_original_documents' (issue #1080). No <field name="lang">, for the same
              reason as mails/grades/convalidation_resolved.xml: the sender sets the recipient's
              language. -->
         <record id="email_template_convalidation_info_request" model="mail.template">
@@ -23,13 +23,23 @@
                         <p>Hello,</p>
                         <p>
                             To resolve the convalidation request of <strong t-out="object.student_id.name"/>
-                            for <strong t-out="object.study_id.name"/> we need some more information:
+                            for <strong t-out="object.study_id.name"/> we need these documents:
                         </p>
-                        <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
-                        <p>
-                            You can answer and attach the documents on the school portal:
-                            <a t-attf-href="{{ object.student_id._ems_portal_url('/my/convalidaciones') }}">Convalidations</a>.
-                        </p>
+                        <t t-if="ctx.get('ems_documents_to_attach')">
+                            <p>
+                                Attach on the school portal,
+                                <a t-attf-href="{{ object.student_id._ems_portal_url('/my/convalidaciones') }}">Convalidations</a>:
+                            </p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_documents_to_attach')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
+                        <t t-if="ctx.get('ems_original_documents')">
+                            <p>Take the original to the secretariat, which will check it and scan it:</p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_original_documents')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
                         <p>
                             Kind regards,<br/>
                             <t t-out="user.company_id.name"/>
@@ -49,13 +59,23 @@
                         <p>Hola,</p>
                         <p>
                             Per resoldre la sol·licitud de convalidació de <strong t-out="object.student_id.name"/>
-                            per a <strong t-out="object.study_id.name"/> ens cal més informació:
+                            per a <strong t-out="object.study_id.name"/> ens cal aquesta documentació:
                         </p>
-                        <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
-                        <p>
-                            Podeu respondre i adjuntar la documentació al portal del centre:
-                            <a t-attf-href="{{ object.student_id._ems_portal_url('/ca/my/convalidaciones') }}">Convalidacions</a>.
-                        </p>
+                        <t t-if="ctx.get('ems_documents_to_attach')">
+                            <p>
+                                Adjunteu al portal del centre,
+                                <a t-attf-href="{{ object.student_id._ems_portal_url('/ca/my/convalidaciones') }}">Convalidacions</a>:
+                            </p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_documents_to_attach')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
+                        <t t-if="ctx.get('ems_original_documents')">
+                            <p>Porteu l'original a la secretaria, que el comprovarà i l'escanejarà:</p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_original_documents')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
                         <p>
                             Ben cordialment,<br/>
                             <t t-out="user.company_id.name"/>
@@ -75,13 +95,23 @@
                         <p>Hola:</p>
                         <p>
                             Para resolver la solicitud de convalidación de <strong t-out="object.student_id.name"/>
-                            para <strong t-out="object.study_id.name"/> necesitamos algo más de información:
+                            para <strong t-out="object.study_id.name"/> necesitamos esta documentación:
                         </p>
-                        <p style="white-space: pre-line;" t-out="ctx.get('ems_info_request')"/>
-                        <p>
-                            Podéis responder y adjuntar la documentación desde el portal del centro:
-                            <a t-attf-href="{{ object.student_id._ems_portal_url('/es/my/convalidaciones') }}">Convalidaciones</a>.
-                        </p>
+                        <t t-if="ctx.get('ems_documents_to_attach')">
+                            <p>
+                                Adjuntad en el portal del centro,
+                                <a t-attf-href="{{ object.student_id._ems_portal_url('/es/my/convalidaciones') }}">Convalidaciones</a>:
+                            </p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_documents_to_attach')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
+                        <t t-if="ctx.get('ems_original_documents')">
+                            <p>Llevad el original a la secretaría, que lo comprobará y lo escaneará:</p>
+                            <ul>
+                                <li t-foreach="ctx.get('ems_original_documents')" t-as="document" style="white-space: pre-line;" t-out="document"/>
+                            </ul>
+                        </t>
                         <p>
                             Un cordial saludo,<br/>
                             <t t-out="user.company_id.name"/>

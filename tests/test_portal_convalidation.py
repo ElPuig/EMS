@@ -413,19 +413,27 @@ class TestPortalConvalidation(HttpCase):
         self._login(self.student_user)
         self._submit(self.subject, with_file=False)
         request = self._requests(self.student)
-        self.env['ems.convalidation.info_wizard'].create({
-            'convalidation_id': request.id, 'message': 'Attach the SMX certificate'}).action_send()
+        document, original = self._ask_for(
+            request, ('syllabus', 'Attach the SMX certificate', False), ('title', None, True))
+        self.assertEqual(request.state, 'verification')
+        original.sudo()._ems_set_verification('not_verified', self.env['ir.attachment'], 'It is a photocopy')
         self.assertEqual(request.state, 'documentation')
         page = self.url_open('/my/convalidaciones').text
         self.assertIn('o_ems_convalidation_info_request', page)
         self.assertIn('Attach the SMX certificate', page)
-        self.assertIn(request.info_request_reason_id.with_context(lang=self.student_user.lang).name, page)
+        self.assertIn(document.reason_id.with_context(lang=self.student_user.lang).name, page)
+        # One file input per document to attach, none for the original; and why the secretariat could
+        # not verify it is not the applicant's to read here (issue #1080).
+        self.assertIn(f'name="document_{document.id}"', page)
+        self.assertNotIn(f'name="document_{original.id}"', page)
+        self.assertNotIn('photocopy', page)
         # Still the applicant's to withdraw while the centre waits for them.
         self.assertIn(f'/my/convalidaciones/cancel/{request.id}', page)
         response = self.url_open(f'/my/convalidaciones/reply/{request.id}', data={
             'csrf_token': Request.csrf_token(self), 'message': 'Here is the certificate',
-        }, files=[('documents', ('smx.pdf', PDF, 'application/pdf'))])
+        }, files=[(f'document_{document.id}', ('smx.pdf', PDF, 'application/pdf'))])
         self.assertIn('replied=1', response.url)
+        self.assertEqual((document.state, document.attachment_ids.mapped('name')), ('received', ['smx.pdf']))
         # The answer puts the request back under review.
         self.assertEqual(request.state, 'pending')
         self.assertEqual(request.attachment_ids.mapped('name'), ['smx.pdf'])
@@ -434,6 +442,33 @@ class TestPortalConvalidation(HttpCase):
             lambda message: 'Here is the certificate' in (message.body or '')))
         # It reaches the student's own Communications page, like every other message.
         self.assertIn('Documentation added by the applicant', self.url_open('/my/comunicaciones').text)
+
+    def _ask_for(self, request, *lines):
+        """Ask for documents: (reason, details, verified by the secretariat) each. Returns them."""
+        self.env['ems.convalidation.info_wizard'].create({
+            'convalidation_id': request.id,
+            'line_ids': [(0, 0, {'reason_id': self.env.ref(f'ems.convalidation_info_reason_{name}').id,
+                                 'details': details, 'requires_verification': verified})
+                         for name, details, verified in lines]}).action_send()
+        return request.document_ids
+
+    def test_a_file_only_answers_this_requests_portal_documents(self):
+        """Issue #1080: a forged input name reaches neither another request's document nor an original."""
+        self._login(self.student_user)
+        self._submit(self.subject, with_file=False)
+        request = self._requests(self.student)
+        _attach, original = self._ask_for(request, ('syllabus', None, False), ('title', None, True))
+        self.assertIn('o_ems_convalidation_take_original', self.url_open('/my/convalidaciones').text)
+        other = self.env['ems.convalidation'].create({
+            'student_id': self.student.id, 'study_id': self.study.id, 'course_id': self.course.id,
+            'line_ids': [(0, 0, {'subject_id': self.other_subject.id})],
+        })
+        theirs = self._ask_for(other, ('syllabus', None, False))
+        self.url_open(f'/my/convalidaciones/reply/{request.id}', data={
+            'csrf_token': Request.csrf_token(self), 'message': 'Here they are',
+        }, files=[(f'document_{document.id}', ('forged.pdf', PDF, 'application/pdf')) for document in (original, theirs)])
+        self.assertEqual((original.state, theirs.state), ('pending', 'pending'))
+        self.assertFalse((original | theirs).attachment_ids)
 
     def test_empty_answers_and_closed_requests_are_refused(self):
         self._login(self.student_user)

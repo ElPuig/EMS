@@ -23,6 +23,10 @@ class TestConvalidationTour(HttpCase):
         # The reason the refusal dialog preselects: first by order whatever reasons the database
         # already holds (a centre adds its own).
         cls.env.ref('ems.convalidation_rejection_reason_contents').sequence = 0
+        # Issue #1080: the one the documentation dialog starts with, and another to add.
+        cls.usual_document, cls.other_document = cls.env['ems.convalidation.info_reason'].create([
+            {'name': 'Usual tour document', 'sequence': -10},
+            {'name': 'Other tour document', 'sequence': -9, 'requires_verification': True}])
         # Issue #657: the request shows both, to the Head of Studies and the secretariat.
         cls.student.document_id = '00000657T'
         cls.env['ems.student.year_record'].create({
@@ -88,9 +92,28 @@ class TestConvalidationTour(HttpCase):
     def test_head_of_studies_requests_documentation(self):
         self.start_tour("/odoo", "ems_convalidation_request_info", login=self.head_of_studies.login)
         self.assertEqual(self.request.state, 'pending')
-        self.assertEqual(self.request.info_request_reason_id,
-                         self.env.ref('ems.convalidation_info_reason_previous_centre'))
-        self.assertEqual(self.request.info_request, 'Name and code of the previous centre')
+        document = self.request.document_ids
+        self.assertEqual((document.reason_id, document.details, document.state),
+                         (self.usual_document, 'With the hours of each module', 'received'))
+
+    def _ask_for_originals(self):
+        self.env['ems.convalidation.info_wizard'].create({
+            'convalidation_id': self.request.id,
+            'line_ids': [(0, 0, {'reason_id': reason.id, 'requires_verification': True})
+                         for reason in (self.usual_document, self.other_document)]}).action_send()
+
+    def test_secretary_verifies_the_originals(self):
+        self._ask_for_originals()
+        self.start_tour("/odoo", "ems_convalidation_verify", login=self.secretary.login)
+        self.assertEqual(self.request.document_ids.mapped('state'), ['verified', 'not_verified'])
+        self.assertEqual(self.request.document_ids[0].attachment_ids.mapped('name'), ['scan.pdf'])
+        self.assertEqual(self.request.state, 'pending')
+        self.start_tour(f"/odoo/action-ems.action_convalidation/{self.request.id}", "ems_convalidation_unverified",
+                        login=self.head_of_studies.login)
+
+    def test_portal_shows_the_originals_to_take(self):
+        self._ask_for_originals()
+        self.start_tour("/my/convalidaciones", "ems_portal_convalidation_originals", login=self.student_user.login)
 
     def test_director_resolves(self):
         self._propose()

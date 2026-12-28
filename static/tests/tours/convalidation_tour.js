@@ -197,8 +197,8 @@ registry.category("web_tour.tours").add("ems_convalidation_ministry", {
     ],
 });
 
-// The Head of Studies asks the applicant for more documentation (issue #577): the most usual
-// reason comes preselected, and the request waits for it until it arrives - here on paper.
+// The Head of Studies asks the applicant for documents (issues #577 and #1080), drops one of them, and
+// the request waits for the other until it arrives - here on paper.
 registry.category("web_tour.tours").add("ems_convalidation_request_info", {
     test: true,
     url: "/odoo/action-ems.action_convalidation",
@@ -209,20 +209,39 @@ registry.category("web_tour.tours").add("ems_convalidation_request_info", {
             content: "Open the pending request",
             run: "click",
         },
-        ...clickAction("action_request_info", "Ask for more documentation"),
+        ...clickAction("action_request_info", "Ask for documents"),
         {
-            trigger: ".modal .o_field_widget[name='reason_id'] input",
-            content: "A reason comes preselected",
-            run() {
-                if (!this.anchor.value) {
-                    throw new Error("No reason preselected");
-                }
-            },
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row td[name='reason_id']:contains('Usual tour document')",
+            content: "The most usual document comes preselected",
         },
         {
-            trigger: ".modal .o_field_widget[name='message'] textarea",
-            content: "Add the details",
-            run: "edit Name and code of the previous centre",
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row td[name='details']",
+            content: "Add its details",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='details'] textarea",
+            content: "Say what exactly is needed",
+            run: "edit With the hours of each module",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_field_x2many_list_row_add a",
+            content: "Add another document",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='reason_id'] input",
+            content: "Look it up",
+            run: "edit Other tour document",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-menu .dropdown-item:contains('Other tour document')",
+            content: "Pick it",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='requires_verification'] input:checked",
+            content: "The secretariat verifies this one, as the catalog says",
         },
         {
             trigger: ".modal footer button[name='action_send']",
@@ -230,13 +249,142 @@ registry.category("web_tour.tours").add("ems_convalidation_request_info", {
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='verification'].o_arrow_button_current",
+            content: "The request waits for the secretariat",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='info_request']",
+            content: "Open what was asked for",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_discard']",
+            content: "The second document is no longer needed",
+            run: "click",
+        },
+        {
+            trigger: ".modal footer button.btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
             trigger: ".o_form_view .o_statusbar_status button[data-value='documentation'].o_arrow_button_current",
-            content: "The request waits for the documentation",
+            content: "Only the applicant's document is left",
         },
         ...clickAction("action_documentation_received", "It arrived on paper"),
         {
             trigger: ".o_form_view .o_statusbar_status button[data-value='pending'].o_arrow_button_current",
             content: "The request is back under review",
+        },
+    ],
+});
+
+// Issue #1080: the secretariat finds the request under its default filter, scans one original and says
+// why the other one could not be verified.
+registry.category("web_tour.tours").add("ems_convalidation_verify", {
+    test: true,
+    url: "/odoo/action-ems.action_convalidation",
+    steps: () => [
+        ...searchTestCourse,
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Convalidation Student')",
+            content: "The request is listed for the secretariat",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='verification'].o_arrow_button_current",
+            content: "It waits for the originals",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
+            content: "Open the supporting documents",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='attachment_ids'] .o_attachment",
+            content: "The applicant's own files are listed apart",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verified']",
+            content: "The first original is right",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='attachment_ids'] input[type='file']:not(:visible)",
+            content: "Upload its scan",
+            run() {
+                const transfer = new DataTransfer();
+                transfer.items.add(new File(["%PDF-1.4 tour"], "scan.pdf", { type: "application/pdf" }));
+                this.anchor.files = transfer.files;
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
+            trigger: ".modal .o_field_widget[name='attachment_ids'] .o_attachment:contains('scan')",
+            content: "It is uploaded",
+        },
+        {
+            trigger: ".modal footer button[name='action_confirm']",
+            content: "Save it",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:has(td[name='state'] .text-bg-success) td[name='attachment_ids'] .o_ems_attachment:contains('scan.pdf')",
+            content: "Verified, with its scan",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_not_verified']",
+            content: "The second one is not",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='notes'] textarea",
+            content: "Say why",
+            run: "edit It is a photocopy",
+        },
+        {
+            trigger: ".modal footer button[name='action_confirm']",
+            content: "Save it, without any file",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row td[name='state'] .text-bg-danger",
+            content: "It reads as not verified",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='pending'].o_arrow_button_current",
+            content: "Nothing pending: the request is back under review",
+        },
+    ],
+});
+
+// ...and the Head of Studies is told, without being offered the secretariat's buttons.
+registry.category("web_tour.tours").add("ems_convalidation_unverified", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_ems_convalidation_unverified:contains('Other tour document'):contains('It is a photocopy')",
+            content: "The document that could not be verified, and why",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
+            content: "Open the supporting documents",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='verification_document_ids']:not(:has(button[name='action_open_verified']))",
+            content: "Only the secretariat verifies",
+        },
+    ],
+});
+
+// The applicant sees which originals to take to the secretariat.
+registry.category("web_tour.tours").add("ems_portal_convalidation_originals", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_convalidation_info_request:has(.o_ems_convalidation_asked_document:nth-child(2)) .o_ems_convalidation_take_original",
+            content: "Both documents are listed, to be taken to the secretariat",
         },
     ],
 });

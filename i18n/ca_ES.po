@@ -2613,6 +2613,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
 #: code:addons/ems/models/meetings/presence.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3418,6 +3419,9 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3631,6 +3635,9 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3934,7 +3941,6 @@ msgstr "Descripció i notes"
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_strike__notes model_terms:ir.ui.view,arch_db:ems.attendance_report_group model_terms:ir.ui.view,arch_db:ems.attendance_report_student model_terms:ir.ui.view,arch_db:ems.attendance_report_subject
 #: model_terms:ir.ui.view,arch_db:ems.view_strike_form_issue
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__message
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_reject_wizard__details
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_detail_section
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_log__description
@@ -3946,6 +3952,8 @@ msgstr "Descripció i notes"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_answer_wizard__details
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_rows
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_task_card
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__details
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__details
 msgid "Details"
 msgstr "Detalls"
 
@@ -4189,6 +4197,9 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4216,6 +4227,9 @@ msgstr "Nom del fitxer"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_kind
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__line_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__document
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__reason_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__reason_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__document_id
 msgid "Document"
 msgstr "Document"
 
@@ -4310,6 +4324,7 @@ msgstr "Documentació"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__document_ids
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__line_ids
 msgid "Documents"
 msgstr "Documents"
 
@@ -5941,6 +5956,9 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6765,6 +6783,9 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -6978,6 +6999,9 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_emails_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8536,6 +8560,7 @@ msgstr "Pla de pagament"
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__pending_amount
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__pending
 msgid "Pending"
 msgstr "Pendent"
 
@@ -9431,6 +9456,7 @@ msgstr "Dissabte"
 #: code:addons/ems/static/src/xml/backend/grade_autosave.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 msgid "Save"
 msgstr "Desar"
 
@@ -10057,6 +10083,7 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__state
 msgid "State"
 msgstr "Estat"
 
@@ -11752,6 +11779,7 @@ msgstr "Indica si hi ha nota final (la nota calculada està disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
 
@@ -12674,7 +12702,6 @@ msgstr "Sortida original"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
 #: model:ir.model.fields,field_description:ems.field_ems_absence_document_return_wizard__reason
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__reason_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_reject_wizard__reason_id
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_detail_section
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_cancel_wizard__reason
@@ -15423,6 +15450,7 @@ msgstr "Previsualitzar"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__result
 msgid "Result"
 msgstr "Resultat"
 
@@ -18491,6 +18519,8 @@ msgstr "Certificat de professionalitat o acreditació de competències"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__resolution_notes
 #: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__verification_notes
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__notes
 msgid "Remarks"
 msgstr "Observacions"
 
@@ -18501,6 +18531,7 @@ msgstr "Observacions"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__convalidation_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_cancel_wizard__convalidation_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__certificate_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__convalidation_id
 msgid "Request"
 msgstr "Sol·licitud"
 
@@ -19208,11 +19239,6 @@ msgid "Answer or add documentation"
 msgstr "Respon o afegeix documentació"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_convalidation_info_wizard
-msgid "Ask the applicant of a convalidation request for more information."
-msgstr "Demanar més informació al sol·licitant d'una convalidació."
-
-#. module: ems
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: code:addons/ems/models/erasmus/export.py:0
@@ -19284,16 +19310,10 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/convalidation_info_wizard.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__info_request
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__info_request
 msgid "Documentation requested"
 msgstr "Documentació sol·licitada"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
-msgid "Documents or clarifications the applicant must provide..."
-msgstr "Documents o aclariments que ha d'aportar el sol·licitant..."
 
 #. module: ems
 #: model:mail.template,name:ems.email_template_convalidation_info_request
@@ -19380,15 +19400,8 @@ msgid "Register convalidation in Esfera"
 msgstr "Registrar la convalidació a l'Esfera"
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/convalidation.py:0
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
-msgid "Request information"
-msgstr "Demana informació"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__request_state
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__request_state
 msgid "Request state"
 msgstr "Estat de la sol·licitud"
 
@@ -19426,15 +19439,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
 msgid "Supporting documents <span class=\"text-muted\">(optional)</span>"
 msgstr "Documentació justificativa <span class=\"text-muted\">(opcional)</span>"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_convalidation_info_wizard__message
-msgid ""
-"Sent to the student (or the family of a minor) by email, and shown on the "
-"portal, where they can answer and attach the documents asked for."
-msgstr ""
-"S'envia per correu a l'alumne (o a la família, si és menor) i es mostra al "
-"portal, on pot respondre i adjuntar els documents demanats."
 
 #. module: ems
 #. odoo-python
@@ -19496,16 +19500,6 @@ msgstr ""
 #: code:addons/ems/models/certificates/certificate.py:0
 msgid "This request cannot be processed in its current state (%s)."
 msgstr "Aquesta sol·licitud no es pot processar en l'estat actual (%s)."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/convalidation_info_wizard.py:0
-msgid ""
-"To resolve your convalidation request we need the following documentation:\n"
-"\n"
-msgstr ""
-"Per resoldre la sol·licitud de convalidació ens cal la documentació següent:\n"
-"\n"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__validated_by_id
@@ -24812,17 +24806,6 @@ msgid "The delegate and the sub-delegate of a group must be different students."
 msgstr "El delegat/da i el sotsdelegat/da d'un grup han de ser alumnes diferents."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
-msgid ""
-"<i class=\"fa fa-info-circle me-1\"/>The applicant receives it by email and can answer,\n"
-"                        attaching the documents, from the portal. The request waits as Pending documentation\n"
-"                        until they answer."
-msgstr ""
-"<i class=\"fa fa-info-circle me-1\"/>El sol·licitant ho rep per correu i pot"
-" respondre, adjuntant-hi els documents, des del portal. La sol·licitud queda"
-" Pendent de documentació fins que respongui."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 msgid "Documentation received"
@@ -24844,79 +24827,12 @@ msgid "Documentation received: the request is back under review."
 msgstr "Documentació rebuda: la sol·licitud torna a revisió."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_reason_form
-msgid "Documentation request reason"
-msgstr "Motiu de petició de documentació"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_convalidation_info_reason
-msgid ""
-"Documentation request reason: predefined reasons to ask a convalidation "
-"applicant for more documentation."
-msgstr ""
-"Motiu de petició de documentació: motius predefinits per demanar més "
-"documentació a qui sol·licita una convalidació."
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_convalidation_info_reason_list
-#: model:ir.ui.menu,name:ems.menu_ems_convalidation_info_reasons
-msgid "Documentation request reasons"
-msgstr "Motius de petició de documentació"
-
-#. module: ems
-#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_previous_centre
-msgid "Missing official grade certificate from the previous centre"
-msgstr "Falta el certificat de notes oficial del centre de procedència"
-
-#. module: ems
-#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_title
-msgid "Missing title (or title receipt) of the previous studies"
-msgstr "Falta el títol (o el resguard del títol) dels estudis previs"
-
-#. module: ems
-#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_syllabus
-msgid "Missing syllabus of the subjects studied"
-msgstr "Falta el programa de les matèries cursades"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__documentation
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate__state__documentation
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
 msgid "Pending documentation"
 msgstr "Pendent de documentació"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__info_request_reason_id
-msgid "Reason for the request"
-msgstr "Motiu de la petició"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_convalidation_info_wizard__message
-msgid ""
-"Sent to the student (and their family, when it follows their convalidations)"
-" by email after the reason, and shown on the portal, where they can answer "
-"and attach the documents asked for."
-msgstr ""
-"S'envia a l'alumne (i a la seva família, quan en segueix les convalidacions)"
-" per correu després del motiu, i es mostra al portal, on poden respondre i "
-"adjuntar els documents demanats."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_convalidation__info_request
-msgid ""
-"The details of the last request for information sent to the applicant, shown"
-" on the portal next to the answer form while the request is under review."
-msgstr ""
-"El detall de l'última petició d'informació enviada al sol·licitant, que es "
-"mostra al portal al costat del formulari de resposta mentre la sol·licitud "
-"està en revisió."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_convalidation__info_request_reason_id
-msgid "Why the applicant was last asked for more documentation."
-msgstr ""
-"Per què es va demanar més documentació al sol·licitant l'última vegada."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -32128,6 +32044,7 @@ msgstr "Motiu d'exclusió"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__current_attachment_ids
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__attachment_ids
 msgid "Files"
 msgstr "Fitxers"
 
@@ -38706,6 +38623,7 @@ msgstr "Destinació i dates"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_mobility__requirement_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation__document_ids
 msgid "Documents asked for"
 msgstr "Documents demanats"
 
@@ -47361,6 +47279,7 @@ msgstr "Justificants"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__received_amount
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__received_amount
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__received
 msgid "Received"
 msgstr "Rebut"
 
@@ -52803,6 +52722,9 @@ msgstr "Sol·licitud cancel·lada per %s."
 #: code:addons/ems/models/certificates/certificate.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_wizard__mode__info
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
+#: code:addons/ems/models/grades/convalidation.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
 msgid "Request documentation"
 msgstr "Demanar documentació"
 
@@ -63157,51 +63079,6 @@ msgstr ""
 "            "
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_convalidation_info_request
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello,</p>\n"
-"                        <p>\n"
-"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
-"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
-"                        </p>\n"
-"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
-"                        <p>\n"
-"                            You can answer and attach the documents on the school portal:\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
-"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola,</p>\n"
-"                        <p>\n"
-"                            To resolve the convalidation request of <strong t-out=\"object.student_id.name\"/>\n"
-"                            for <strong t-out=\"object.study_id.name\"/> we need some more information:\n"
-"                        </p>\n"
-"                        <p style=\"white-space: pre-line;\" t-out=\"ctx.get('ems_info_request')\"/>\n"
-"                        <p>\n"
-"                            You can answer and attach the documents on the school portal:\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
-"                        </p>\n"
-"                        <p>\n"
-"                            Salutacions cordials,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
-"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model:mail.template,body_html:ems.mail_phone_not_stored_student
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-family: Arial, sans-serif; font-size: 14px;\">\n"
@@ -72898,3 +72775,326 @@ msgstr "Només un administrador pot canviar el grup, el mòdul, l'avaluació o e
 #: code:addons/ems/models/grades/convalidation.py:0
 msgid "Only the Head of Studies or the secretariat can reopen a request."
 msgstr "Només el cap d'estudis o la secretaria poden reobrir una sol·licitud."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation__verification_document_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Checked by the secretariat"
+msgstr "Comprovats per la secretaria"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation__unverified_html
+msgid "Documents that could not be verified"
+msgstr "Documents que no s'han pogut verificar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_reason__requires_verification
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__requires_verification
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__requires_verification
+msgid "Verified by the secretariat"
+msgstr "El verifica la secretaria"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_info_reason__requires_verification
+msgid ""
+"Ticked by default when this document is asked for: the applicant takes the "
+"original to the secretariat, which checks it and scans it. It can be changed"
+" on each request."
+msgstr ""
+"Marcat per defecte quan es demana aquest document: el sol·licitant porta "
+"l'original a la secretaria, que el comprova i l'escaneja. Es pot canviar a "
+"cada petició."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_document__requires_verification
+#: model:ir.model.fields,help:ems.field_ems_convalidation_info_wizard_line__requires_verification
+msgid ""
+"The applicant takes the original to the secretariat, which checks it and "
+"scans it. Otherwise the applicant attaches the document on the portal."
+msgstr ""
+"El sol·licitant porta l'original a la secretaria, que el comprova i "
+"l'escaneja. Si no es marca, el sol·licitant adjunta el document al portal."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__verification_date
+msgid "Checked on"
+msgstr "Comprovat el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__verified_by_id
+msgid "Checked by"
+msgstr "Comprovat per"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__is_superseded
+msgid "Asked for again"
+msgstr "Tornat a demanar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_info_wizard_line__details
+msgid "Sent to the applicant after the document's name."
+msgstr "S'envia al sol·licitant després del nom del document."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__attachment_ids
+msgid "Scanned document"
+msgstr "Document escanejat"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_verification_wizard__notes
+msgid ""
+"Only the staff read them. Required when the document could not be verified."
+msgstr ""
+"Només les llegeix el personal del centre. Obligatòries quan el document no "
+"s'ha pogut verificar."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__verification
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_search
+msgid "Pending verification"
+msgstr "Pendent de verificació"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__missing
+msgid "Not provided"
+msgstr "No aportat"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__verified
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_verification_wizard__result__verified
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Verified"
+msgstr "Verificat"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__not_verified
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_verification_wizard__result__not_verified
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Could not be verified"
+msgstr "No s'ha pogut verificar"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_document
+msgid "A document asked for on a convalidation request."
+msgstr "Document demanat en una sol·licitud de convalidació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_info_wizard_line
+msgid "A document to ask the applicant of a convalidation request for."
+msgstr "Document per demanar al sol·licitant d'una convalidació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_verification_wizard
+msgid ""
+"The secretariat checks the original of a document asked for on a "
+"convalidation request."
+msgstr ""
+"La secretaria comprova l'original d'un document demanat en una sol·licitud "
+"de convalidació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_info_wizard
+msgid "Ask the applicant of a convalidation request for documents."
+msgstr "Demanar documents al sol·licitant d'una convalidació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_info_reason
+msgid "Document that can be asked for on a convalidation request."
+msgstr "Document que es pot demanar en una sol·licitud de convalidació."
+
+#. module: ems
+#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_previous_centre
+msgid "Official grade certificate from the previous centre"
+msgstr "Certificat de notes oficial del centre de procedència"
+
+#. module: ems
+#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_title
+msgid "Title (or title receipt) of the previous studies"
+msgstr "Títol (o resguard del títol) dels estudis previs"
+
+#. module: ems
+#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_language
+msgid "Official language certificate"
+msgstr "Títol oficial d'idiomes"
+
+#. module: ems
+#: model:ems.convalidation.info_reason,name:ems.convalidation_info_reason_syllabus
+msgid "Syllabus of the subjects studied"
+msgstr "Programa de les matèries cursades"
+
+#. module: ems
+#: model:mail.activity.type,name:ems.mail_activity_convalidation_verification
+msgid "Verify original documents"
+msgstr "Verificar documents originals"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_convalidation_info_reason_list
+#: model:ir.ui.menu,name:ems.menu_ems_convalidation_info_reasons
+msgid "Documents that can be requested"
+msgstr "Documents que es poden demanar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Under review by the centre"
+msgstr "En revisió pel centre"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Document verified"
+msgstr "Document verificat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "The document could not be verified"
+msgstr "El document no s'ha pogut verificar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Document verified by the secretariat:"
+msgstr "Document verificat per la secretaria:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "The secretariat could not verify the document:"
+msgstr "La secretaria no ha pogut verificar el document:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid ""
+"The applicant attaches this document on the portal: there is no original to "
+"verify."
+msgstr ""
+"El sol·licitant adjunta aquest document al portal: no hi ha cap original per"
+" verificar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Attach the scanned document."
+msgstr "Adjunta el document escanejat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Write why the document could not be verified."
+msgstr "Escriu per què no s'ha pogut verificar el document."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Only a pending document can be removed."
+msgstr "Només es pot treure un document pendent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "Document no longer needed: %s"
+msgstr "Document que ja no cal: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_info_wizard.py:0
+msgid "Add at least one document."
+msgstr "Afegeix com a mínim un document."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_info_wizard.py:0
+msgid "To attach on the portal:"
+msgstr "Per adjuntar al portal:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_info_wizard.py:0
+msgid "Originals to take to the secretariat, which will check and scan them:"
+msgstr ""
+"Originals per portar a la secretaria, que els comprovarà i els escanejarà:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
+msgid ""
+"<i class=\"fa fa-building-o me-1\"/>Take the original to the secretariat, "
+"which will check it and scan it."
+msgstr ""
+"<i class=\"fa fa-building-o me-1\"/>Porteu l'original a la secretaria, que "
+"el comprovarà i l'escanejarà."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
+msgid "<i class=\"fa fa-paperclip me-1\"/>Attach it on the portal."
+msgstr "<i class=\"fa fa-paperclip me-1\"/>Adjunteu-lo al portal."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_convalidations
+msgid ""
+"If you don't have one of them, say so above: the centre will see which ones "
+"are missing."
+msgstr "Si no en teniu algun, digueu-ho a dalt: el centre veurà quins falten."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid ""
+"<strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the\n"
+"                            Supporting documents tab. The request goes back under review once every document has its result."
+msgstr ""
+"<strong>Documents originals per verificar:</strong> la secretaria comprova "
+"cada document i l'escaneja a la pestanya Documentació justificativa. La "
+"sol·licitud torna a revisió quan tots els documents tenen el seu resultat."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "<strong>The secretariat could not verify:</strong>"
+msgstr "<strong>La secretaria no ha pogut verificar:</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Provided by the applicant"
+msgstr "Aportats pel sol·licitant"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "No longer needed"
+msgstr "Ja no cal"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "The document will no longer be asked for. Continue?"
+msgstr "El document es deixarà de demanar. Voleu continuar?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_reason_form
+msgid "Document that can be asked for"
+msgstr "Document que es pot demanar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
+msgid "What exactly is needed..."
+msgstr "Què cal exactament..."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_info_wizard_form
+msgid ""
+"<i class=\"fa fa-info-circle me-1\"/>The applicant receives the list by email. The documents marked as\n"
+"                        verified by the secretariat are taken there, where they are checked and scanned; the rest are\n"
+"                        attached on the portal. The request comes back under review once nothing is pending."
+msgstr ""
+"<i class=\"fa fa-info-circle me-1\"/>El sol·licitant rep la llista per "
+"correu. Els documents marcats perquè els verifiqui la secretaria s'hi han de"
+" portar, i allà es comproven i s'escanegen; la resta s'adjunten al portal. "
+"La sol·licitud torna a revisió quan no queda res pendent."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
+msgid "Only the staff read it..."
+msgstr "Només ho llegeix el personal del centre..."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
+msgid "Verify document"
+msgstr "Verificar document"

@@ -25,7 +25,7 @@
                     <field name="resolution_date" optional="hide" groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"/>
                     <field name="state" widget="badge"
                            decoration-info="state in ('pending', 'ministry')"
-                           decoration-warning="state in ('documentation', 'direction', 'in_progress')"
+                           decoration-warning="state in ('documentation', 'verification', 'direction', 'in_progress')"
                            decoration-success="state == 'completed'"
                            decoration-danger="state == 'rejected'"/>
                 </list>
@@ -69,15 +69,15 @@
                                     groups="ems.group_secretary,ems.group_academic_admin"
                                     confirm="The resolution will be sent to the student and the grades published. Continue?"
                                     help="Confirm the resolution is registered in the student's record: the request closes and the student is notified."/>
-                            <button name="action_request_info" type="object" string="Request information"
-                                    invisible="state not in ('pending', 'documentation', 'ministry')"
+                            <button name="action_request_info" type="object" string="Request documentation"
+                                    invisible="state not in ('pending', 'documentation', 'verification', 'ministry')"
                                     groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"/>
                             <button name="action_documentation_received" type="object" string="Documentation received"
                                     invisible="state != 'documentation'"
                                     groups="ems.group_head_of_studies,ems.group_academic_admin"
                                     help="The documentation arrived some other way (on paper, by email): the request goes back under review."/>
                             <button name="action_cancel" type="object" string="Cancel request"
-                                    invisible="state != 'pending' and (state != 'documentation' or resolved_by_ministry)"
+                                    invisible="state != 'pending' and (state not in ('documentation', 'verification') or resolved_by_ministry)"
                                     groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"/>
                             <button name="action_reopen" type="object" string="Reopen"
                                     invisible="state != 'cancelled'"
@@ -95,6 +95,18 @@
                         </div>
                         <div class="alert alert-warning" role="alert" groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin" invisible="state != 'pending' or not return_reason">
                             <strong>Returned by the Director:</strong> <field name="return_reason" class="d-inline"/>
+                        </div>
+                        <!-- Issue #1080: the secretariat's step, and what it could not verify. -->
+                        <div class="alert alert-info" role="alert" invisible="state != 'verification'"
+                             groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin">
+                            <strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the
+                            Supporting documents tab. The request goes back under review once every document has its result.
+                        </div>
+                        <div class="alert alert-warning o_ems_convalidation_unverified" role="alert"
+                             groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"
+                             invisible="not unverified_html or state not in ('pending', 'documentation', 'verification', 'ministry')">
+                            <strong>The secretariat could not verify:</strong>
+                            <field name="unverified_html" nolabel="1"/>
                         </div>
                         <div class="oe_title">
                             <div class="text-muted" invisible="not name"><field name="name"/></div>
@@ -141,7 +153,7 @@
                                         <field name="subject_id"
                                                domain="[('id', 'in', parent.allowed_subject_ids)]"
                                                options="{'no_create': True}"
-                                               readonly="state != 'pending' or request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="state != 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <!-- Issue #644: the applicant's choice, only set when the line is added. -->
                                         <field name="attendance_choice" optional="show" readonly="id"/>
                                         <field name="state" widget="badge" readonly="1"
@@ -150,34 +162,34 @@
                                         <!-- Issue #738: the secretariat needs it to register the subject in Esfera. -->
                                         <field name="grade_type"
                                                invisible="state != 'granted'"
-                                               readonly="request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <field name="grade"
                                                invisible="state != 'granted' or grade_type != 'grade'"
-                                               readonly="request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <field name="rejection_reason_id"
                                                invisible="state != 'rejected'"
                                                options="{'no_create': True, 'no_open': True}"
-                                               readonly="request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <field name="rejection_reason" optional="show"
                                                invisible="state != 'rejected'"
-                                               readonly="request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <field name="resolution_notes" optional="hide"
-                                               readonly="request_state not in ('pending', 'documentation', 'ministry')"/>
+                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <button name="action_open_grant" type="object" title="Convalidate"
                                                 icon="fa-check" class="text-success"
-                                                invisible="state == 'granted' or request_state not in ('pending', 'documentation', 'ministry')"
+                                                invisible="state == 'granted' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                 groups="ems.group_head_of_studies,ems.group_academic_admin"/>
                                         <button name="action_open_reject" type="object" title="Reject"
                                                 icon="fa-times" class="text-danger"
-                                                invisible="state == 'rejected' or request_state not in ('pending', 'documentation', 'ministry')"
+                                                invisible="state == 'rejected' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                 groups="ems.group_head_of_studies,ems.group_academic_admin"/>
                                         <button name="action_reset" type="object" title="Back to pending"
                                                 icon="fa-undo"
-                                                invisible="state == 'pending' or request_state not in ('pending', 'documentation', 'ministry')"
+                                                invisible="state == 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                 groups="ems.group_head_of_studies,ems.group_academic_admin"/>
                                     </list>
                                 </field>
-                                <div class="text-muted mt-2" invisible="state not in ('pending', 'documentation', 'ministry')">
+                                <div class="text-muted mt-2" invisible="state not in ('pending', 'documentation', 'verification', 'ministry')">
                                     <i class="fa fa-info-circle me-1"/>Convalidating a subject asks for its grade: 5 by
                                     default, or the one the previous studies hold, or none at all ("Convalidated", which
                                     does not count towards the average). It can still be changed here afterwards.
@@ -192,14 +204,64 @@
                                        context="{'list_view_ref': 'ems.view_student_history_line_list'}"/>
                             </page>
                             <page name="documents" string="Supporting documents">
+                                <separator string="Provided by the applicant"/>
                                 <field name="attachment_ids" widget="many2many_binary"/>
+                                <!-- Issue #1080: never mixed with the applicant's own files. -->
+                                <div groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"
+                                     invisible="not verification_document_ids">
+                                    <separator string="Checked by the secretariat"/>
+                                    <field name="verification_document_ids" readonly="1">
+                                        <list decoration-success="state == 'verified'"
+                                              decoration-danger="state == 'not_verified'"
+                                              decoration-muted="is_superseded" no_open="1">
+                                            <field name="request_state" column_invisible="1"/>
+                                            <field name="is_superseded" column_invisible="1"/>
+                                            <field name="reason_id" options="{'no_open': True}" class="text-wrap" width="200px"/>
+                                            <field name="details" width="90px"/>
+                                            <field name="attachment_ids" widget="ems_attachments" width="200px"/>
+                                            <field name="state" widget="badge"
+                                                   decoration-success="state == 'verified'"
+                                                   decoration-danger="state == 'not_verified'"/>
+                                            <field name="verification_notes" width="150px"/>
+                                            <field name="verified_by_id" optional="show" class="text-wrap" width="90px"/>
+                                            <field name="verification_date" optional="show"/>
+                                            <button name="action_open_verified" type="object" title="Verified"
+                                                    icon="fa-check" class="text-success"
+                                                    invisible="is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                    groups="ems.group_secretary,ems.group_academic_admin"/>
+                                            <button name="action_open_not_verified" type="object" title="Could not be verified"
+                                                    icon="fa-times" class="text-danger"
+                                                    invisible="is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                    groups="ems.group_secretary,ems.group_academic_admin"/>
+                                        </list>
+                                    </field>
+                                </div>
                             </page>
-                            <page name="info_request" string="Documentation requested" invisible="not info_request_date">
+                            <page name="info_request" string="Documentation requested" invisible="not info_request_date"
+                                  groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin">
                                 <group>
                                     <field name="info_request_date"/>
-                                    <field name="info_request_reason_id" invisible="not info_request_reason_id"/>
                                 </group>
-                                <field name="info_request"/>
+                                <field name="document_ids" readonly="1">
+                                    <list decoration-success="state in ('received', 'verified')"
+                                          decoration-danger="state in ('missing', 'not_verified')"
+                                          decoration-muted="is_superseded" no_open="1">
+                                        <field name="request_state" column_invisible="1"/>
+                                        <field name="is_superseded" column_invisible="1"/>
+                                        <field name="reason_id" options="{'no_open': True}"/>
+                                        <field name="details"/>
+                                        <field name="requires_verification"/>
+                                        <field name="state" widget="badge"
+                                               decoration-success="state in ('received', 'verified')"
+                                               decoration-danger="state in ('missing', 'not_verified')"/>
+                                        <field name="attachment_ids" widget="ems_attachments" width="240px"/>
+                                        <button name="action_discard" type="object" title="No longer needed"
+                                                icon="fa-trash-o"
+                                                invisible="state != 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                confirm="The document will no longer be asked for. Continue?"
+                                                groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+                                    </list>
+                                </field>
                             </page>
                             <page name="applicant" string="Applicant's comments">
                                 <field name="student_notes" placeholder="Comments from the student or the family..."
@@ -228,7 +290,7 @@
                                 </group>
                                 <!-- The resolution's PDF prints them: frozen once the Director issues it. -->
                                 <field name="resolution_notes"
-                                       readonly="state not in ('pending', 'documentation', 'ministry', 'direction')"
+                                       readonly="state not in ('pending', 'documentation', 'verification', 'ministry', 'direction')"
                                        placeholder="Comments for the student, sent with the resolution..."/>
                             </page>
                         </notebook>
@@ -255,6 +317,7 @@
                     <separator/>
                     <filter name="to_resolve" string="Pending the Head of Studies" domain="[('state', '=', 'pending')]"/>
                     <filter name="documentation" string="Pending documentation" domain="[('state', '=', 'documentation')]"/>
+                    <filter name="verification" string="Pending verification" domain="[('state', '=', 'verification')]"/>
                     <filter name="ministry" string="In process at the Ministry" domain="[('state', '=', 'ministry')]"/>
                     <filter name="pending_direction" string="Pending the Director" domain="[('state', '=', 'direction')]"/>
                     <filter name="pending_secretariat" string="Pending the secretariat"
@@ -275,22 +338,45 @@
             <field name="name">ems.convalidation.info_wizard.form</field>
             <field name="model">ems.convalidation.info_wizard</field>
             <field name="arch" type="xml">
-                <form string="Request information">
+                <form string="Request documentation">
                     <field name="convalidation_id" invisible="1"/>
                     <group>
                         <field name="student_id" readonly="1"/>
                     </group>
-                    <group>
-                        <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
-                    </group>
-                    <field name="message" placeholder="Documents or clarifications the applicant must provide..."/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="details" placeholder="What exactly is needed..."/>
+                            <field name="requires_verification"/>
+                        </list>
+                    </field>
                     <div class="text-muted">
-                        <i class="fa fa-info-circle me-1"/>The applicant receives it by email and can answer,
-                        attaching the documents, from the portal. The request waits as Pending documentation
-                        until they answer.
+                        <i class="fa fa-info-circle me-1"/>The applicant receives the list by email. The documents marked as
+                        verified by the secretariat are taken there, where they are checked and scanned; the rest are
+                        attached on the portal. The request comes back under review once nothing is pending.
                     </div>
                     <footer>
                         <button name="action_send" type="object" string="Send" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_convalidation_verification_wizard_form" model="ir.ui.view">
+            <field name="name">ems.convalidation.verification_wizard.form</field>
+            <field name="model">ems.convalidation.verification_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Verify document">
+                    <group>
+                        <field name="document_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                        <field name="result" widget="radio"/>
+                        <field name="attachment_ids" widget="many2many_binary" required="result == 'verified'"/>
+                        <field name="notes" required="result == 'not_verified'"
+                               placeholder="Only the staff read it..."/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Save" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

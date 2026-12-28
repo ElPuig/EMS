@@ -19,7 +19,6 @@ PRESELECTING_FIELDS = (
     ('ems.strike', 'reason_id', 'ems.strike.reason'),
     ('ems.attendance_justification', 'reason_id', 'ems.attendance_justification_reason'),
     ('ems.convalidation.reject_wizard', 'reason_id', 'ems.convalidation.rejection_reason'),
-    ('ems.convalidation.info_wizard', 'reason_id', 'ems.convalidation.info_reason'),
     ('ems.absence_pending.discard_wizard', 'reason_id', 'ems.absence_pending.discard_reason'),
 )
 

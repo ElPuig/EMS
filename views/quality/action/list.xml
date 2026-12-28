@@ -5,8 +5,8 @@
             <field name="name">ems.quality.action.list</field>
             <field name="model">ems.quality.action</field>
             <field name="arch" type="xml">
-                <list class="o_ems_long_code_list" decoration-muted="state == 'closed'">
-                    <field name="code"/>
+                <list decoration-muted="state == 'closed'">
+                    <field name="code" width="190px"/>
                     <field name="name"/>
                     <field name="type"/>
                     <field name="scope_name"/>

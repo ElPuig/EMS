@@ -7,7 +7,7 @@
             <field name="arch" type="xml">
                 <list>
                     <field name="sequence" widget="handle"/>
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="kind"/>
                     <field name="owner_role_id"/>

@@ -18,7 +18,7 @@
                 <list class="o_ems_erasmus_list" string="Projects" decoration-muted="not active and not closed_date">
                     <!-- Its code, or its name when the agreement number gives none. -->
                     <field name="display_name" string="Project"/>
-                    <field name="code" optional="hide"/>
+                    <field name="code" width="125px" optional="hide"/>
                     <field name="project_state" widget="badge" class="o_ems_project_state" decoration-success="project_state == 'running'"/>
                     <field name="name" optional="hide"/>
                     <field name="kind" optional="hide"/>

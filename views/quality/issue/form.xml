@@ -156,7 +156,7 @@
                             <label for="child_ids" invisible="not child_ids"/>
                             <field name="child_ids" readonly="1" invisible="not child_ids">
                                 <list>
-                                    <field name="code"/>
+                                    <field name="code" width="190px"/>
                                     <field name="type"/>
                                     <field name="description"/>
                                     <field name="state"/>

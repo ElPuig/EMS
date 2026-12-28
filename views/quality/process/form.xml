@@ -38,7 +38,7 @@
                             <page string="Procedures" name="procedures">
                                 <field name="procedure_ids" widget="ems_quality_linked_rows" readonly="not edit_mode">
                                     <list editable="bottom">
-                                        <field name="code"/>
+                                        <field name="code" width="125px"/>
                                         <field name="name"/>
                                     </list>
                                 </field>
@@ -46,7 +46,7 @@
                             <page string="Documents" name="documents">
                                 <field name="document_ids" widget="ems_quality_linked_rows" readonly="not edit_mode">
                                     <list editable="bottom">
-                                        <field name="code"/>
+                                        <field name="code" width="125px"/>
                                         <field name="name"/>
                                         <field name="procedure_id"/>
                                         <field name="url" widget="url"/>

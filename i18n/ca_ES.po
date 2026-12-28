@@ -73987,3 +73987,8 @@ msgstr "El registre encara no està complet. Demaneu a la coordinació de qualit
 #: code:addons/ems/models/quality/common.py:0
 msgid "EMS works this out by itself, it cannot be written: %(fields)s."
 msgstr "Aquestes dades les calcula l'EMS i no es poden escriure: %(fields)s."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "<span invisible=\"not is_company\">Address</span>"
+msgstr "<span invisible=\"not is_company\">Adreça</span>"

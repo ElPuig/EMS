@@ -13,7 +13,7 @@
                         <button name="%(ems.action_quality_issue_import)d" type="action" string="Import records"
                                 display="always" groups="ems.group_quality_admin" class="btn-secondary o_ems_quality_import"/>
                     </header>
-                    <field name="code"/>
+                    <field name="code" width="190px"/>
                     <field name="type"/>
                     <field name="entry_date"/>
                     <field name="process_id"/>

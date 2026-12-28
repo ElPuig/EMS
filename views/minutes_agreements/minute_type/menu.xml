@@ -7,7 +7,7 @@
             <field name="arch" type="xml">
                 <list>
                     <field name="sequence" widget="handle"/>
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="kind"/>
                     <field name="scope_kind"/>
@@ -64,7 +64,7 @@
             <field name="model">ems.minute.section</field>
             <field name="arch" type="xml">
                 <list editable="bottom">
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="kind"/>
                     <field name="in_agenda"/>

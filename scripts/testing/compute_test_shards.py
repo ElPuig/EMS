@@ -13,9 +13,9 @@ Used by two consumers, both invoked with the repo root as the working directory:
 - CI (ci-unit-testing.yml): `python3 scripts/testing/compute_test_shards.py` prints a single
   JSON line, `{"include": [{"name": ..., "tags": ..., "needs_chrome": bool}, ...]}`, for
   GitHub Actions' `strategy.matrix: ${{ fromJson(...) }}`.
-- Local dev (test.sh's no-argument "run everything" form, via run_sharded_tests.py, which
-  lives alongside this file): imports `compute_shards()` directly to drive the same split
-  against local database clones.
+- Local dev (test.sh, via run_sharded_tests.py, which lives alongside this file): imports
+  `build_shards()` to split what it was asked to run (everything, or a list of classes) into as
+  many shards as this machine can run, against local database clones.
 """
 import glob
 import json
@@ -66,40 +66,55 @@ def balance(classes, shard_count, timings):
     return [sorted(shard['classes']) for shard in shards]
 
 
-def compute_shards():
-    backend_classes, tour_classes = discover_classes()
-    timings = load_timings()
+def build_shards(backend, tours, timings, backend_count, tour_count, selectors=None,
+                 catch_all=False, all_tours=(), excluded=()):
+    """Splits the backend and tour classes into at most backend_count + tour_count shards.
+
+    With catch_all, the last backend shard is "every ems test not listed elsewhere": not in
+    another backend shard, not a tour (all_tours) and not excluded. selectors maps a class to
+    the --test-tags entries that run it, when they are not just '/ems:Class'."""
+    selectors = selectors or {}
+
+    def tags(classes):
+        return ','.join(tag for cls in classes for tag in selectors.get(cls, [f'/ems:{cls}']))
 
     # "name" must be safe as a job-display suffix, an artifact name and (locally) a database
     # name suffix: no spaces or punctuation beyond '-'.
-    # The last backend shard uses a leading '/ems' positive selector, required, not decorative:
-    # a --test-tags expression made of ONLY negative selectors means "everything in the current
-    # default test scope except these", which pulls in every other installed module's own tests
-    # too (confirmed the hard way, 2026-07-31: it once ran Odoo core's 'web' JS suite for 38
-    # minutes). '/ems' alone means "every ems test".
     include = []
-    backend_shards = balance(backend_classes, BACKEND_SHARDS, timings)
+    backend_shards = balance(backend, backend_count, timings)
+    if catch_all:
+        backend_shards = backend_shards[:-1]
     listed = []
-    for index, shard_classes in enumerate(backend_shards[:-1], start=1):
-        listed += shard_classes
+    for index, shard_classes in enumerate(backend_shards, start=1):
+        if shard_classes:
+            listed += shard_classes
+            include.append({'name': f'backend-{index}', 'tags': tags(shard_classes),
+                            'needs_chrome': False})
+    if catch_all:
+        # The last backend shard uses a leading '/ems' positive selector, required, not
+        # decorative: a --test-tags expression made of ONLY negative selectors means
+        # "everything in the current default test scope except these", which pulls in every
+        # other installed module's own tests too (confirmed the hard way, 2026-07-31: it once
+        # ran Odoo core's 'web' JS suite for 38 minutes). '/ems' alone means "every ems test".
+        left_out = sorted(set(all_tours) | set(tours)) + listed
+        left_out += sorted(set(excluded) - set(left_out))
         include.append({
-            'name': f'backend-{index}',
-            'tags': ','.join(f'/ems:{cls}' for cls in shard_classes),
+            'name': f'backend-{backend_count}',
+            'tags': '/ems,' + ','.join(f'-/ems:{cls}' for cls in left_out),
             'needs_chrome': False,
         })
-    include.append({
-        'name': f'backend-{BACKEND_SHARDS}',
-        'tags': '/ems,' + ','.join(f'-/ems:{cls}' for cls in tour_classes + listed),
-        'needs_chrome': False,
-    })
-    for index, shard_classes in enumerate(balance(tour_classes, TOUR_SHARDS, timings), start=1):
+    for index, shard_classes in enumerate(balance(tours, tour_count, timings), start=1):
         if shard_classes:
-            include.append({
-                'name': f'tours-{index}',
-                'tags': ','.join(f'/ems:{cls}' for cls in shard_classes),
-                'needs_chrome': True,
-            })
+            include.append({'name': f'tours-{index}', 'tags': tags(shard_classes),
+                            'needs_chrome': True})
     return include
+
+
+def compute_shards():
+    """CI's split: every test, in a fixed number of shards."""
+    backend_classes, tour_classes = discover_classes()
+    return build_shards(backend_classes, tour_classes, load_timings(), BACKEND_SHARDS,
+                        TOUR_SHARDS, catch_all=True, all_tours=tour_classes)
 
 
 if __name__ == '__main__':

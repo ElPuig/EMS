@@ -1,15 +1,10 @@
-th.o_column_sortable[data-name="code"],
-th.o_column_sortable[data-name="acronym"]{ 
-    width:125px !important; 
-    max-width:125px !important;
-}
-
 th.o_image_cell[data-name="image_1920"]{ 
     width:100px !important; 
     max-width:100px !important;
 }
 
-th.o_list_button{ 
+/* Icon-only buttons. A list whose buttons carry their text gets the width Odoo works out for it. */
+:where(.o_list_table:not(:has(> tbody > tr > td.o_list_button button > span))) th.o_list_button{
     width:32px !important; 
     max-width:32px !important;
 }

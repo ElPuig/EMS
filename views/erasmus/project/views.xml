@@ -12,7 +12,7 @@
                      from Actions, as everywhere in Odoo. -->
                 <list string="Projects" decoration-muted="not active">
                     <!-- Issue #772: the short name first, the agreement number next to it. -->
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="kind"/>
                     <field name="date_start"/>

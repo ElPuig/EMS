@@ -29,6 +29,22 @@ flowchart LR
 - `?ems_nocss=1` in the address skips it, to recover from a sheet that leaves the settings unusable.
 - `static/src/custom_style/institute.css` holds Institut Puig Castellar's sheet, the default one.
 
+## Rules that reach every screen
+
+The sheet loads on all of them, native Odoo's included, so a rule meant for one card or form names it:
+
+- **Column widths belong to Odoo** (`column_width_hook.js`): it sets them inline, which is also what
+  makes a column resizable. Never set `table-layout` or a width on `.o_list_table` or its `th` for
+  every list; one column that needs a width of its own gets `width="125px"` in its view.
+- **Long texts** wrap up to three lines, with or without the sheet: `xml/backend/list_wrap.xml` gives
+  the cell's text a box (`o_ems_cell_text`) and `css/backend/list_wrap.css` limits it, also while Odoo
+  measures the columns, so that one long text doesn't leave the others at their minimum.
+- **Cards**: heights, and a footer laid over the corner, only on cards with a photo
+  (`:has(.o_kanban_aside_full)`).
+- **Contact form**: the header of every contact shares the student's cards
+  (`justify-content-start`); the authorizations' own layout is on `o_ems_student_authorizations`.
+- Guarded by the `ems_screen_layout` tour.
+
 ## Erasmus+ keeps its blue
 
 Erasmus+ has its own palette (`static/src/scss/shared/erasmus_palette.scss`), which the sheet would

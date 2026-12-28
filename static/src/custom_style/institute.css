@@ -192,7 +192,9 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 /* ===== EMS · TARJETAS DE ALUMNOS ===== */
 
 /* Tarjeta */
-.o_kanban_record:not(.o_kanban_ghost) { background: #fff !important; border: 1px solid #E3DDDE !important; border-radius: 10px !important; overflow: hidden; padding: 10px !important; gap: 12px; min-height: 158px; box-shadow: 0 1px 3px rgba(0,0,0,.04); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.o_kanban_record:not(.o_kanban_ghost) { background: #fff !important; border: 1px solid #E3DDDE !important; border-radius: 10px !important; overflow: hidden; padding: 10px !important; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.04); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+/* Sitio para la foto y la franja del grupo; las tarjetas sin foto miden lo que su contenido */
+.o_kanban_record:has(.o_kanban_aside_full) { min-height: 158px; }
 .o_kanban_record:not(.o_kanban_ghost):hover { border-color: #970A2C !important; box-shadow: 0 5px 18px rgba(80,20,35,.12) !important; transform: translateY(-2px); }
 
 /* El banderín flota en la esquina, pero su contenedor es un hijo más de la tarjeta: sin esto, la
@@ -225,17 +227,13 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record main > span.o_ems_kanban_group .ems-kanban-label > span > span { font-style: normal; font-weight: 700; }
 
 /* Actividades */
-.o_kanban_record footer { position: absolute; bottom: 0; right: 0; margin: 0; }
+.o_kanban_record:where(:has(.o_kanban_aside_full)) footer { position: absolute; bottom: 0; right: 0; margin: 0; }
 .o_kanban_record .o-mail-ActivityButton { opacity: .55; transition: opacity .2s ease; }
 .o_kanban_record:hover .o-mail-ActivityButton { opacity: 1; }
 
 /* ===== EMS · TABLAS Y COLUMNAS ===== */
-.o_list_renderer { overflow-x: auto; }
-.o_list_renderer table.o_list_table { table-layout: auto !important; width: 100% !important; min-width: 100% !important; }
-.o_list_renderer .o_list_table th { width: auto !important; min-width: 0 !important; white-space: nowrap; }
-.o_list_renderer .o_list_table td { white-space: normal; }
-.o_list_renderer .o_list_table td .text-truncate { max-width: 100% !important; text-overflow: ellipsis; }
-.o_list_renderer .o_list_table td:has(.o_field_many2many_tags) { min-width: 220px; }
+/* Los anchos los reparte Odoo (y se pueden arrastrar): la hoja no los toca. El texto largo se parte
+   en varias líneas en css/backend/list_wrap.css, también con otra hoja o sin ninguna. */
 .o_list_renderer .o_list_table td .o_field_many2many_tags .o_field_tags { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* ===== EMS · TABLAS: CABECERAS E INTERRUPTORES ===== */
@@ -249,7 +247,7 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 
 /* ===== EMS · FICHA INDIVIDUAL DEL ALUMNO ===== */
 /* Fotografía */
-.o_studentpopup_expand_button_view .oe_avatar { width: 128px !important; max-width: 128px !important; height: auto !important; margin: 0 0 16px auto !important; float: right !important; }
+.o_studentpopup_expand_button_view .oe_avatar { width: 128px !important; max-width: 128px !important; height: auto !important; margin: 0 0 16px 16px !important; float: right !important; }
 .o_studentpopup_expand_button_view .oe_avatar img { display: block; width: auto !important; height: auto !important; max-width: 128px !important; max-height: 128px !important; object-fit: contain; border-radius: 10px; border: 1px solid #E3DDDE; margin-left: auto; }
 /* Nombre y cabecera */
 .o_studentpopup_expand_button_view .oe_title { margin-bottom: 22px !important; }
@@ -265,12 +263,12 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 
 .o_studentpopup_expand_button_view .o_form_sheet .o_field_char { font-size: 14px; font-weight: 600; color: #2F2F2F; }
 /* Autorizaciones */
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { display: grid !important; justify-content: start; gap: 12px; margin: 0 0 24px; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_horizontal_separator { grid-column: 1 / -1; margin: 0 0 2px !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { width: 100% !important; min-width: 0; background: #fff; border: 1px solid #E3DDDE; border-radius: 8px; display: block !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_wrap_field { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_cell { min-width: 0; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_form_label { font-size: 13px; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations { display: grid !important; justify-content: start; gap: 12px; margin: 0 0 24px; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations > .o_horizontal_separator { grid-column: 1 / -1; margin: 0 0 2px !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations > .o_inner_group { width: 100% !important; min-width: 0; background: #fff; border: 1px solid #E3DDDE; border-radius: 8px; display: block !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_wrap_field { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_cell { min-width: 0; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_form_label { font-size: 13px; }
 /* Estados de autorización */
 .o_studentpopup_expand_button_view .o_form_sheet .badge { border-radius: 5px; padding: 5px 10px; font-weight: 600; }
 .o_studentpopup_expand_button_view .o_form_sheet .badge.text-bg-secondary { background: #edf0f3 !important; color: #4A4A48 !important; }
@@ -281,8 +279,8 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_studentpopup_expand_button_view .o-form-buttonbox .o_stat_text { color: #4A4A48; }
 /* Pestañas */
 /* Responsive */
-@media (max-width: 800px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(2, minmax(0, 280px)); } }
-@media (max-width: 600px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { max-width: 100% !important; } .o_studentpopup_expand_button_view .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_studentpopup_expand_button_view .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
+@media (max-width: 800px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations { grid-template-columns: repeat(2, minmax(0, 280px)); } }
+@media (max-width: 600px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.justify-content-start { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations { grid-template-columns: minmax(0, 1fr); } .o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations > .o_inner_group { max-width: 100% !important; } .o_studentpopup_expand_button_view .oe_avatar { width: 96px !important; max-width: 96px !important; } .o_studentpopup_expand_button_view .oe_avatar img { max-width: 96px !important; max-height: 96px !important; } }
 
 /* ===== EMS · FICHA INDIVIDUAL DEL PROFESORADO ===== */
 /* Ámbito exclusivo de las fichas del profesorado */
@@ -406,7 +404,7 @@ body.o_web_client .o_action_manager a:not(.btn):not(.o-mail-ActivityButton):focu
 .o_kanban_record:has(.o_field_background_image) .o_ems_kanban_tutorship { font-size: 12px; color: #4A4A48; }
 .o_kanban_record:has(.o_field_background_image) .o_ems_kanban_tutorship .o_ems_kanban_label { color: #970A2C; font-weight: 600; }
 /* La foto no se estira y desplegar una tarjeta no agranda las de su fila */
-.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) { align-self: flex-start; min-height: 224px; }
+.o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) { align-self: flex-start; min-height: 164px; }
 .o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) .o_kanban_aside_full { flex: 0 0 91px !important; width: 91px !important; align-self: flex-start; }
 .o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) .o_field_background_image { width: 91px !important; height: 142px !important; }
 .o_kanban_record:has([name="role_ids"], .o_ems_kanban_tutorship) main { padding-bottom: 28px !important; }
@@ -1058,12 +1056,12 @@ body.o_web_client header.o_navbar:not(.o_ems_erasmus_bar) .o_main_navbar::after 
 .o_studentpopup_expand_button_view .o_address_format > .o_address_city { flex: 1 1 13em !important; width: auto !important; }
 .o_studentpopup_expand_button_view .o_address_format > .o_address_state { flex: 1 1 8em !important; width: auto !important; }
 .o_studentpopup_expand_button_view .o_address_format > .o_address_country { flex: 1 1 100% !important; width: 100% !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-@media (max-width: 700px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) > .o_inner_group { max-width: none !important; padding: 10px 16px !important; border-color: #D9D3D5; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_wrap_field { flex-direction: row !important; text-align: left; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_wrap_field > * { width: auto !important; }
-.o_studentpopup_expand_button_view .o_form_sheet > .o_group.align-items-start:not(.justify-content-start) .o_form_label { color: #2F2F2F !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 700px) { .o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations > .o_inner_group { max-width: none !important; padding: 10px 16px !important; border-color: #D9D3D5; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_wrap_field { flex-direction: row !important; text-align: left; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_wrap_field > * { width: auto !important; }
+.o_studentpopup_expand_button_view .o_form_sheet > .o_group.o_ems_student_authorizations .o_form_label { color: #2F2F2F !important; }
 .o_studentpopup_expand_button_view .o_form_sheet .badge { font-size: 12px !important; min-width: 3em; }
 .o_studentpopup_expand_button_view .o_form_sheet .badge.text-bg-secondary { border: 1px solid #C9C3C5; }
 body .o_form_view .o_schedule_grid_grid { grid-template-columns: 60px repeat(5, minmax(120px, 1fr)) !important; }

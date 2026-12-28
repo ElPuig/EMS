@@ -6,7 +6,7 @@
             <field name="model">ems.level</field>
             <field name="arch" type="xml">
                 <list expand="True" default_order="acronym asc" duplicate="0">
-                    <field name="acronym" class="w-25"/>
+                    <field name="acronym" width="125px" class="w-25"/>
                     <field name="name"/>
                     <field name="card_color" optional="hide"/>
                 </list>

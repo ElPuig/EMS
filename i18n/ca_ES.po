@@ -72898,3 +72898,8 @@ msgstr "Només un administrador pot canviar el grup, el mòdul, l'avaluació o e
 #: code:addons/ems/models/grades/convalidation.py:0
 msgid "Only the Head of Studies or the secretariat can reopen a request."
 msgstr "Només el cap d'estudis o la secretaria poden reobrir una sol·licitud."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "<span invisible=\"not is_company\">Address</span>"
+msgstr "<span invisible=\"not is_company\">Adreça</span>"

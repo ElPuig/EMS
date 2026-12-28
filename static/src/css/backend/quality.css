@@ -1,14 +1,3 @@
-/* ems.css gives every list column named 'code' a fixed 125px, sized for short catalogue codes
-   (ESO, PE3.01.15). A minute's or an agreement's code is longer (ACTA-INF-2026-27-003), so their
-   lists ask for the room it needs; the same !important is what it takes to win over that rule. */
-.o_ems_long_code_list th.o_column_sortable[data-name="code"],
-.o_field_widget[name="agreement_ids"] th.o_column_sortable[data-name="code"],
-.o_field_widget[name="followed_agreement_ids"] th.o_column_sortable[data-name="code"],
-.o_field_widget[name="agreement_review_ids"] th.o_column_sortable[data-name="code"] {
-    width: 190px !important;
-    max-width: 190px !important;
-}
-
 /* A minute written from top to bottom. Every part of the agenda is a framed block with a marked
    header, and inside it every item is a card of its own (header + what belongs to it), so the
    screen reads as separate pieces rather than as one long page. */
@@ -79,10 +68,6 @@
 }
 .o_ems_text_block_title input {
     font-weight: 600;
-}
-.o_field_widget[name="agreement_review_ids"] th.o_column_sortable[data-name="code"] {
-    width: 215px !important;
-    max-width: 215px !important;
 }
 
 /* A long item scrolls inside its own box, so its toolbar and the rest of the minute stay in sight. */

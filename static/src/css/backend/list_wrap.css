@@ -1,0 +1,27 @@
+/* Lists: a long text wraps, up to three lines (the whole text shows on hover, Odoo's own tooltip),
+   instead of being cut at the first one. The span comes from xml/backend/list_wrap.xml. A single
+   long word (an email) isn't broken: it ends in an ellipsis. */
+.o_ems_cell_text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+}
+
+/* A group's name may span only its first, narrow column. */
+.o_list_table tr.o_group_header .o_group_name {
+    white-space: normal !important;
+}
+
+/* While Odoo measures the columns: one line each, and no text asks for more than this, or a single
+   long one would leave every other column at its minimum width. */
+.o_list_table.o_list_computing_widths .o_ems_cell_text {
+    white-space: nowrap;
+    max-width: 26rem;
+}
+.o_list_renderer .o_list_table.o_list_computing_widths > tbody > tr > td.o_list_text {
+    max-width: 40rem;
+}

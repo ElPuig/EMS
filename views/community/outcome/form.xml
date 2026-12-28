@@ -22,8 +22,8 @@
                             <page string="Evaluation criteria">
                                 <field name="criteria_ids" widget="one2many" context="{'default_outcome_id': id, 'default_code': code}">
                                     <list editable="bottom" default_order="acronym asc, name asc" duplicate="0">
-                                        <field name="code"/>
-                                        <field name="acronym"/>
+                                        <field name="code" width="125px"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>                                               
                                         <button class="oe_stat_button" title="Edit criteria" icon="fa-pencil-square-o" name="open_form" type="object" />
 

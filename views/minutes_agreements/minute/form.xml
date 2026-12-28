@@ -207,7 +207,7 @@
                                 <separator string="Agreements still open, carried over"/>
                                 <field name="followed_agreement_ids" widget="many2many" readonly="1" force_save="1">
                                     <list>
-                                        <field name="code"/>
+                                        <field name="code" width="190px"/>
                                         <field name="name"/>
                                         <field name="responsible_role_id"/>
                                         <field name="deadline_date"/>

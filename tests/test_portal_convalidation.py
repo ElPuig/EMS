@@ -436,8 +436,8 @@ class TestPortalConvalidation(HttpCase):
         self.assertEqual((document.state, document.attachment_ids.mapped('name')), ('received', ['smx.pdf']))
         # The answer puts the request back under review.
         self.assertEqual(request.state, 'pending')
-        self.assertEqual(request.attachment_ids.mapped('name'), ['smx.pdf'])
-        self.assertEqual(request.attachment_ids.res_id, request.id)
+        self.assertFalse(request.attachment_ids)
+        self.assertEqual(document.attachment_ids.res_id, request.id)
         self.assertTrue(request.message_ids.filtered(
             lambda message: 'Here is the certificate' in (message.body or '')))
         # It reaches the student's own Communications page, like every other message.

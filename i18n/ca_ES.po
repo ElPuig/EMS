@@ -4230,6 +4230,7 @@ msgstr "Nom del fitxer"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__reason_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__reason_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__document_id
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Document"
 msgstr "Document"
 
@@ -4304,6 +4305,7 @@ msgstr "Tipus de document"
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: code:addons/ems/models/contacts/portal.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Documentation"
 msgstr "Documentació"
 
@@ -9566,6 +9568,7 @@ msgstr "Segon pagament"
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate__origin__secretariat
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_secretariat
 #: code:addons/ems/models/erasmus/pending.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__provided_by__secretariat
 msgid "Secretariat"
 msgstr "Secretaria"
 
@@ -13236,6 +13239,7 @@ msgstr "openpyxl és necessari per importar fitxers xlsx."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__application_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__provided_by__applicant
 msgid "Applicant"
 msgstr "Sol·licitant"
 
@@ -18607,7 +18611,6 @@ msgstr "Data de presentació"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__attachment_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Supporting documents"
 msgstr "Documentació justificativa"
 
@@ -19310,7 +19313,6 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/convalidation_info_wizard.py:0
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__info_request
 msgid "Documentation requested"
 msgstr "Documentació sol·licitada"
@@ -72777,12 +72779,6 @@ msgid "Only the Head of Studies or the secretariat can reopen a request."
 msgstr "Només el cap d'estudis o la secretaria poden reobrir una sol·licitud."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__verification_document_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Checked by the secretariat"
-msgstr "Comprovats per la secretaria"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__unverified_html
 msgid "Documents that could not be verified"
 msgstr "Documents que no s'han pogut verificar"
@@ -73041,21 +73037,16 @@ msgstr "Si no en teniu algun, digueu-ho a dalt: el centre veurà quins falten."
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid ""
 "<strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the\n"
-"                            Supporting documents tab. The request goes back under review once every document has its result."
+"                            Documentation tab. The request goes back under review once every document has its result."
 msgstr ""
 "<strong>Documents originals per verificar:</strong> la secretaria comprova "
-"cada document i l'escaneja a la pestanya Documentació justificativa. La "
+"cada document i l'escaneja a la pestanya Documentació. La "
 "sol·licitud torna a revisió quan tots els documents tenen el seu resultat."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "<strong>The secretariat could not verify:</strong>"
 msgstr "<strong>La secretaria no ha pogut verificar:</strong>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Provided by the applicant"
-msgstr "Aportats pel sol·licitant"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -73098,3 +73089,24 @@ msgstr "Només ho llegeix el personal del centre..."
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 msgid "Verify document"
 msgstr "Verificar document"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Submitted with the request"
+msgstr "Presentada amb la sol·licitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Requested by the centre"
+msgstr "Sol·licitada pel centre"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__provided_by
+msgid "Provided by"
+msgstr "L'aporta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The applicant's files cannot be changed while the secretariat verifies the originals: attach each scan to its document."
+msgstr "Els fitxers del sol·licitant no es poden canviar mentre la secretaria verifica els originals: adjunta cada escaneig al seu document."

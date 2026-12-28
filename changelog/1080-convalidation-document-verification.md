@@ -7,8 +7,9 @@
 
 # Changes:
 
-## Convalidations, documents separated by origin:
-- The Supporting documents tab shows what the applicant provided and what the secretariat checked in two separate blocks.
+## Convalidations, all the documentation in one tab:
+- The "Supporting documents" and "Documentation requested" tabs are now a single "Documentation" tab: what was submitted with the request, and a table with every document the centre asked for, who provides it, its state, its files and the secretariat's result. Each file appears only once.
+- The files submitted with the request cannot be changed while the secretariat is verifying the originals.
 - The portal shows each document asked for with its state, and a file input for each one to attach. A document left out of the answer reads as not provided.
 - The catalog of documentation request reasons is now "Documents that can be requested": the entries are document names, "Official language certificate" is new, and each one says whether the secretariat verifies it by default.
 

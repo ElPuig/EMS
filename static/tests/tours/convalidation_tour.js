@@ -253,7 +253,7 @@ registry.category("web_tour.tours").add("ems_convalidation_request_info", {
             content: "The request waits for the secretariat",
         },
         {
-            trigger: ".o_form_view .o_notebook .nav-link[name='info_request']",
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
             content: "Open what was asked for",
             run: "click",
         },
@@ -305,7 +305,7 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             content: "The applicant's own files are listed apart",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verified']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verified']",
             content: "The first original is right",
             run: "click",
         },
@@ -329,11 +329,11 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:has(td[name='state'] .text-bg-success) td[name='attachment_ids'] .o_ems_attachment:contains('scan.pdf')",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:has(td[name='state'] .text-bg-success) td[name='attachment_ids'] .o_ems_attachment:contains('scan.pdf')",
             content: "Verified, with its scan",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_not_verified']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_not_verified']",
             content: "The second one is not",
             run: "click",
         },
@@ -348,7 +348,7 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='verification_document_ids'] .o_data_row td[name='state'] .text-bg-danger",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='state'] .text-bg-danger",
             content: "It reads as not verified",
         },
         {
@@ -372,7 +372,7 @@ registry.category("web_tour.tours").add("ems_convalidation_unverified", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='verification_document_ids']:not(:has(button[name='action_open_verified']))",
+            trigger: ".o_form_view .o_field_widget[name='document_ids']:not(:has(button[name='action_open_verified']))",
             content: "Only the secretariat verifies",
         },
     ],

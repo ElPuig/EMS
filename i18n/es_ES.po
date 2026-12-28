@@ -4230,6 +4230,7 @@ msgstr "Nombre del archivo"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__reason_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__reason_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__document_id
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Document"
 msgstr "Documento"
 
@@ -4304,6 +4305,7 @@ msgstr "Tipo de documento"
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: code:addons/ems/models/contacts/portal.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -9566,6 +9568,7 @@ msgstr "Segundo pago"
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate__origin__secretariat
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_secretariat
 #: code:addons/ems/models/erasmus/pending.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__provided_by__secretariat
 msgid "Secretariat"
 msgstr "Secretaría"
 
@@ -13236,6 +13239,7 @@ msgstr "openpyxl es necesario para importar ficheros xlsx."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_interview_schedule_line__application_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_interview_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_plan_rating_kanban
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__provided_by__applicant
 msgid "Applicant"
 msgstr "Solicitante"
 
@@ -18609,7 +18613,6 @@ msgstr "Fecha de presentación"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__attachment_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Supporting documents"
 msgstr "Documentación justificativa"
 
@@ -19317,7 +19320,6 @@ msgstr ""
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/convalidation_info_wizard.py:0
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__info_request
 msgid "Documentation requested"
 msgstr "Documentación solicitada"
@@ -72816,12 +72818,6 @@ msgid "Only the Head of Studies or the secretariat can reopen a request."
 msgstr "Solo el jefe de estudios o la secretaría pueden reabrir una solicitud."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__verification_document_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Checked by the secretariat"
-msgstr "Comprobados por secretaría"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__unverified_html
 msgid "Documents that could not be verified"
 msgstr "Documentos que no han podido ser verificados"
@@ -73080,21 +73076,16 @@ msgstr "Si no tenéis alguno, decidlo arriba: el centro verá cuáles faltan."
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid ""
 "<strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the\n"
-"                            Supporting documents tab. The request goes back under review once every document has its result."
+"                            Documentation tab. The request goes back under review once every document has its result."
 msgstr ""
 "<strong>Documentos originales por verificar:</strong> secretaría comprueba "
-"cada documento y lo escanea en la pestaña Documentación justificativa. La "
+"cada documento y lo escanea en la pestaña Documentación. La "
 "solicitud vuelve a revisión cuando todos los documentos tienen su resultado."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "<strong>The secretariat could not verify:</strong>"
 msgstr "<strong>Secretaría no ha podido verificar:</strong>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Provided by the applicant"
-msgstr "Aportados por el solicitante"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -73137,3 +73128,24 @@ msgstr "Solo lo lee el personal del centro..."
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 msgid "Verify document"
 msgstr "Verificar documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Submitted with the request"
+msgstr "Aportada con la solicitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Requested by the centre"
+msgstr "Solicitada por el centro"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__provided_by
+msgid "Provided by"
+msgstr "Lo aporta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The applicant's files cannot be changed while the secretariat verifies the originals: attach each scan to its document."
+msgstr "Los ficheros del solicitante no se pueden cambiar mientras secretaría verifica los originales: adjunta cada escaneo a su documento."

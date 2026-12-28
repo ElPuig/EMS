@@ -957,11 +957,23 @@ class TestConvalidation(TransactionCase):
             'name': 'syllabus.pdf', 'raw': b'%PDF-1.4', 'res_model': request._name, 'res_id': request.id})
         request._ems_portal_add_documents(upload, "", {syllabus: upload})
         self._verify(title)
-        self.assertEqual(request.attachment_ids, upload)
-        self.assertEqual(request.verification_document_ids, title)
-        self.assertNotIn(upload, request.verification_document_ids.attachment_ids)
+        self.assertEqual((syllabus.provided_by, syllabus.attachment_ids), ('applicant', upload))
+        self.assertEqual(title.provided_by, 'secretariat')
+        # Each file in one place only: what was asked for is not repeated among what came with the request.
+        self.assertFalse(request.attachment_ids)
         self.assertEqual((title.attachment_ids.res_model, title.attachment_ids.res_id), (title._name, title.id))
         self.assertTrue(title.with_user(self.head_of_studies).attachment_ids.name)
+
+    def test_no_scan_joins_the_applicants_files_while_the_originals_are_verified(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        scan = {'attachment_ids': [(0, 0, {'name': 'scan.pdf', 'raw': b'%PDF-1.4'})]}
+        for user in (self.secretary, self.head_of_studies):
+            with self.assertRaises(UserError):
+                request.with_user(user).write(scan)
+        self._verify(document)
+        request.with_user(self.secretary).write(scan)
+        self.assertEqual(request.attachment_ids.mapped('name'), ['scan.pdf'])
 
     def test_mixed_request_ends_when_both_sides_are_done(self):
         """The secretariat and the applicant finish in any order, the Ministry's requests included."""
@@ -1076,7 +1088,7 @@ class TestConvalidation(TransactionCase):
         request = self._request()
         document = self._ask_for(request, ('title', None, True))
         self._verify(document, 'not_verified', files=self._scan(), notes="It is a photocopy")
-        for field_name in ('document_ids', 'verification_document_ids', 'unverified_html'):
+        for field_name in ('document_ids', 'unverified_html'):
             with self.assertRaises(AccessError, msg=field_name):
                 request.with_user(tutor).read([field_name])
         self.assertFalse(self.env['ir.attachment'].with_user(tutor).search([('id', 'in', document.attachment_ids.ids)]))

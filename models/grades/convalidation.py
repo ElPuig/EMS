@@ -156,16 +156,11 @@ class EmsConvalidation(models.Model):
                                         groups=DECISION_GROUPS)
     ministry_resolution_filename = fields.Char(string="Ministry resolution file name", copy=False,
                                                groups=DECISION_GROUPS)
-    # What the applicant was asked for (issue #1080), one record per document. `attachment_ids` is
-    # what the applicant provided; the secretariat's scans stay on the document they verify.
+    # What the applicant was asked for (issue #1080), one record per document, each holding its own
+    # files, whoever provided them. `attachment_ids` is what came with the request, without being asked.
     document_ids = fields.One2many(string="Documents asked for", comodel_name='ems.convalidation.document',
                                    inverse_name='convalidation_id', readonly=True, copy=False,
                                    groups=DECISION_GROUPS)
-    verification_document_ids = fields.One2many(string="Checked by the secretariat",
-                                                comodel_name='ems.convalidation.document',
-                                                inverse_name='convalidation_id', readonly=True, copy=False,
-                                                domain=[('requires_verification', '=', True)],
-                                                groups=DECISION_GROUPS)
     unverified_html = fields.Html(string="Documents that could not be verified",
                                   compute='_compute_unverified_html', sanitize=False, groups=DECISION_GROUPS)
     info_request_date = fields.Date(string="Documentation requested on", readonly=True, copy=False)
@@ -373,6 +368,10 @@ class EmsConvalidation(models.Model):
             # The state only moves through the circuit's own actions, which write it with sudo.
             if 'state' in vals:
                 raise UserError(_("The state of a request only changes through its buttons."))
+            # The scans go on the document they verify, never among the applicant's own files.
+            if 'attachment_ids' in vals and 'verification' in self.mapped('state'):
+                raise UserError(_("The applicant's files cannot be changed while the secretariat verifies the "
+                                  "originals: attach each scan to its document."))
             if 'resolution_notes' in vals and self.filtered(
                     lambda convalidation: convalidation.state not in RESOLUTION_NOTES_STATES):
                 raise UserError(_("The resolution comments cannot be changed once the resolution is issued."))
@@ -1000,9 +999,9 @@ class EmsConvalidation(models.Model):
             lambda document: document.state == 'pending' and not document.requires_verification)
 
     def _ems_portal_add_documents(self, attachments, message, by_document=None):
-        """A reply from the portal: the files land in the request's own documents, and the text
-        in the chatter, where the Head of Studies reads it. `by_document` ({document: its files,
-        already among `attachments`}) says which document asked for each file is. One answer is
+        """A reply from the portal: the text lands in the chatter, where the Head of Studies reads it,
+        and each file on the document it was asked for as (`by_document`, {document: its files, already
+        among `attachments`}), or among the request's own files when it answers none. One answer is
         enough for the portal's part: whatever it leaves out reads as not provided, so an applicant
         who does not have a document can say so, and the Head of Studies asks again if needed."""
         self.ensure_one()
@@ -1014,8 +1013,8 @@ class EmsConvalidation(models.Model):
                 'state': 'received' if files or general else 'missing',
                 'attachment_ids': [(6, 0, files.ids)],
             })
-        if attachments:
-            self.sudo().attachment_ids = [(4, attachment.id) for attachment in attachments]
+        if general:
+            self.sudo().attachment_ids = [(4, attachment.id) for attachment in general]
         body = Markup("<p>{}</p>{}").format(
             message or _("New documentation attached."),
             self.env['ems.base'].build_html_list(attachments.mapped('name')) if attachments else Markup(""))

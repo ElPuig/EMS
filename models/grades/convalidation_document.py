@@ -26,6 +26,10 @@ class EmsConvalidationDocument(models.Model):
         string="Verified by the secretariat",
         help="The applicant takes the original to the secretariat, which checks it and scans it. "
              "Otherwise the applicant attaches the document on the portal.")
+    provided_by = fields.Selection(string="Provided by", compute='_compute_provided_by', selection=[
+        ('applicant', 'Applicant'),
+        ('secretariat', 'Secretariat'),
+    ])
     state = fields.Selection(string="State", required=True, default='pending', selection=[
         ('pending', 'Pending'),
         ('received', 'Received'),
@@ -43,6 +47,12 @@ class EmsConvalidationDocument(models.Model):
     verified_by_id = fields.Many2one(string="Checked by", comodel_name='res.users')
     # Asked for again after it could not be verified: the new request replaces this result.
     is_superseded = fields.Boolean(string="Asked for again")
+
+    @api.depends('requires_verification')
+    def _compute_provided_by(self):
+        """Whose the files are: the applicant's own, or the secretariat's scan of the original."""
+        for document in self:
+            document.provided_by = 'secretariat' if document.requires_verification else 'applicant'
 
     @api.depends('reason_id', 'details')
     @api.depends_context('lang')

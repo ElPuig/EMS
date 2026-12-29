@@ -46858,7 +46858,6 @@ msgstr "Condiciones"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_correct_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Correct"
 msgstr "Corregir"
 
@@ -73062,11 +73061,11 @@ msgstr "Si no tenéis alguno, decidlo arriba: el centro verá cuáles faltan."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid ""
-"<strong>Original documents to verify:</strong> the secretariat presses Verify on each one, in the\n"
+"<strong>Original documents to verify:</strong> the secretariat presses Manage on each one, in the\n"
 "                            Documentation tab, to upload its scan and record the result. The request goes back under review once every document has its result."
 msgstr ""
 "<strong>Documentos originales por verificar:</strong> secretaría pulsa "
-"Verificar en cada documento, en la pestaña Documentación, para subir el "
+"Gestionar en cada documento, en la pestaña Documentación, para subir el "
 "escaneo e indicar el resultado. La solicitud vuelve a revisión cuando todos "
 "los documentos tienen su resultado."
 
@@ -73142,5 +73141,5 @@ msgstr "Los ficheros del solicitante no se pueden cambiar mientras secretaría v
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Verify"
-msgstr "Verificar"
+msgid "Manage"
+msgstr "Gestionar"

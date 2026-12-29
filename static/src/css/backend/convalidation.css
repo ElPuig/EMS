@@ -12,3 +12,10 @@
 .o_ems_convalidation_form .o_field_widget[name="document_ids"] .o_ems_attachment_name {
     max-width: 7rem !important;
 }
+
+/* Its buttons stay in sight at the end of the row when the table is wider than the form. */
+.o_ems_convalidation_form .o_field_widget[name="document_ids"] td.o_list_button {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+}

@@ -46831,7 +46831,6 @@ msgstr "Condicions"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_correct_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Correct"
 msgstr "Corregeix"
 
@@ -73023,11 +73022,11 @@ msgstr "Si no en teniu algun, digueu-ho a dalt: el centre veurà quins falten."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid ""
-"<strong>Original documents to verify:</strong> the secretariat presses Verify on each one, in the\n"
+"<strong>Original documents to verify:</strong> the secretariat presses Manage on each one, in the\n"
 "                            Documentation tab, to upload its scan and record the result. The request goes back under review once every document has its result."
 msgstr ""
 "<strong>Documents originals per verificar:</strong> la secretaria prem "
-"Verifica a cada document, a la pestanya Documentació, per pujar-ne "
+"Gestiona a cada document, a la pestanya Documentació, per pujar-ne "
 "l'escaneig i indicar-ne el resultat. La sol·licitud torna a revisió quan "
 "tots els documents tenen el seu resultat."
 
@@ -73103,5 +73102,5 @@ msgstr "Els fitxers del sol·licitant no es poden canviar mentre la secretaria v
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
-msgid "Verify"
-msgstr "Verifica"
+msgid "Manage"
+msgstr "Gestiona"

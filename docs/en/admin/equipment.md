@@ -1,0 +1,96 @@
+[Català](../../ca/admin/equipment.md) | [Castellano](../../es/admin/equipment.md) | [English](equipment.md)
+
+---
+
+# Laptop inventory
+
+Which laptops the centre has, where they are and whether they are still there. Everything is in the **Equipment** menu.
+
+**Who uses it:** the TAC coordination (may do everything), Direction and the Heads of Studies (register, edit, count and retire) and the Secretariat (read only).
+
+---
+
+## Looking up the laptops
+
+**Equipment → Inventory → Equipment**
+
+Search by serial number, SACE code, model or place. The filters tell students' laptops from teachers', and show those not checked yet and those retired.
+
+![List of laptops](../../assets/admin/admin-equipment-list.png)
+
+---
+
+## Reading a label
+
+**Equipment → Inventory → Read a label**
+
+1. Type the serial number, use the barcode reader, or click **Camera** and point it at the code.
+2. If the laptop is registered, its form opens.
+3. If it is not, a new form opens with the serial number filled in: check it, complete the form and save.
+
+![Reading a label](../../assets/admin/admin-equipment-scan.png)
+
+> A phone's camera only works if you opened EMS through its usual address (https).
+
+---
+
+## A laptop's form
+
+![A laptop's form](../../assets/admin/admin-equipment-form.png)
+
+- **For**: whether it is lent to students or to teachers. Set it before writing the VPN address.
+- **VPN address**: given by the TAC coordination. It cannot be repeated or fall outside the ranges of its audience.
+- **Place**: the classroom or store where it is kept.
+- **Last seen**: the last day somebody read its label. Empty means nobody has checked yet that it is at the centre.
+
+---
+
+## Importing the laptops you already have
+
+1. In the list, click the cog ⚙ → **Import records**.
+2. Download the **Template for the equipment** and fill in one row per laptop. Only the serial number (`serial`) is required.
+3. In the `audience` column write `student` or `staff`.
+4. Upload the file, click **Test** and, if there are no errors, **Import**.
+
+Imported laptops stay unchecked until somebody reads their label.
+
+---
+
+## Counting what there is in a place
+
+**Equipment → Inventory → Counts**
+
+1. Click **New** and choose the place.
+2. Read the labels one by one. For each, EMS says whether it is in the right place, belongs somewhere else, is retired or is not registered.
+3. If it is not registered, click **Register** on its line.
+4. The **Not read yet** tab shows what is left.
+5. Click **Finish the count**.
+
+When you finish, everything read is registered in that place with today's date, and what was not read is listed as **Missing**. No laptop is retired by itself.
+
+![Counting a classroom](../../assets/admin/admin-equipment-count.png)
+
+---
+
+## Retiring a laptop
+
+1. On its form, click **Retire**. For several at once, tick them in the list.
+2. Choose the reason (stolen, lost, withdrawn, returned to the Generalitat...), the date and the details, such as the police report number.
+
+Its form is kept with its whole history. Use the **Retired** filter to find it.
+
+- **Undo the retirement**: the laptop goes back to the inventory, without a place.
+- **Release its addresses**: its VPN can be given to another laptop. Do it only once its key has been revoked.
+
+---
+
+## Configuration (TAC coordination)
+
+- **Equipment → Configuration → VPN ranges**: the first and last address kept for students and for teachers. Each may have more than one. While there is none, any address is accepted.
+- **Equipment → Configuration → Categories**: to keep track of other things besides laptops. Untick **Has a serial number** if they are identified by a code of your own (keys, for instance).
+
+![VPN ranges](../../assets/admin/admin-equipment-vpn.png)
+
+---
+
+[← Back to index](index.md)

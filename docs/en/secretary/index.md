@@ -37,6 +37,7 @@ This section contains the manuals for **secretariat staff**.
 - [Erasmus+: Home, your tasks](../teachers/erasmus-pending.md) — The first entry of Erasmus+: the task to do now, your other ones and how to postpone one.
 - [Erasmus+: services paid by the centre, project expenses and projects](erasmus-economy.md) — Registering the invoices the centre pays for participants, registering and paying the Erasmus+ projects' other expenses, recording the participants' refunds, and checking each project's budget.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
+- [Laptop inventory](../admin/equipment.md) — Looking up the centre's laptops: where they are and in what state (read only).
 
 ## Planned Topics
 

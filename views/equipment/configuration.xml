@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_equipment_category_list" model="ir.ui.view">
+            <field name="name">ems.equipment.category.list</field>
+            <field name="model">ems.equipment.category</field>
+            <field name="arch" type="xml">
+                <list string="Categories" editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="serial_required"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_category_search" model="ir.ui.view">
+            <field name="name">ems.equipment.category.search</field>
+            <field name="model">ems.equipment.category</field>
+            <field name="arch" type="xml">
+                <search string="Categories">
+                    <field name="name"/>
+                    <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_category" model="ir.actions.act_window">
+            <field name="name">Categories</field>
+            <field name="res_model">ems.equipment.category</field>
+            <field name="view_mode">list</field>
+        </record>
+
+        <record id="view_equipment_vpn_range_list" model="ir.ui.view">
+            <field name="name">ems.equipment.vpn_range.list</field>
+            <field name="model">ems.equipment.vpn_range</field>
+            <field name="arch" type="xml">
+                <list string="VPN ranges" editable="bottom">
+                    <field name="audience"/>
+                    <field name="ip_from" placeholder="e.g. 10.0.0.1"/>
+                    <field name="ip_to" placeholder="e.g. 10.0.0.254"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_equipment_vpn_range" model="ir.actions.act_window">
+            <field name="name">VPN ranges</field>
+            <field name="res_model">ems.equipment.vpn_range</field>
+            <field name="view_mode">list</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No ranges yet</p>
+                <p>Write the VPN addresses kept for students' and for teachers' laptops. Until then, EMS accepts any address.</p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -47,6 +47,7 @@ This section contains the manuals for **administrators**.
 - [Configuring staff absences](absences.md) — The two settings, the absence type catalogue and where the approver comes from.
 - [Notices: Sending Bulk Emails to Students and Families](notice.md) — Composing and sending a Notice, and who sees which notices.
 - [Surveys: LimeSurvey Integration](survey.md) — The survey lifecycle (draft → recipients → upload → open → close → download) and who can manage which surveys.
+- [Laptop inventory](equipment.md) — Registering, importing, counting and retiring the centre's laptops.
 
 ---
 

@@ -119,6 +119,30 @@
             <field name="visible">True</field>
         </record>
 
+        <!-- Issue #1082: the equipment inventory. Transversal to the teacher/tutor/HoS hierarchy, like
+             the blocks above: it comes with the post (group_tac_admin, group_head_of_studies). -->
+        <record model="ir.module.category" id="category_equipment">
+            <field name="name">Equipment</field>
+            <field name="description">Educational Management System - Equipment inventory and loans</field>
+            <field name="parent_id" ref="ems.category_main"/>
+            <field name="sequence">8</field>
+            <field name="visible">True</field>
+        </record>
+
+        <record model="res.groups" id="group_equipment">
+            <field name="name">Manager</field>
+            <field name="comment">Registers, edits, counts and retires the centre's equipment.</field>
+            <field name="category_id" ref="ems.category_equipment"/>
+        </record>
+
+        <record model="res.groups" id="group_equipment_admin">
+            <field name="name">Administrator</field>
+            <field name="comment">The TAC coordination's: those of the Manager, plus the categories, the VPN ranges and deleting what was registered by mistake.</field>
+            <field name="category_id" ref="ems.category_equipment"/>
+            <field name="implied_ids" eval="[(4, ref('ems.group_equipment'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
         <!-- Technical group, deliberately with no category_id: it never appears as a pickable
              role selector on the user form, and is granted only by implication (group_orientation,
              group_coexistence and group_head_of_studies below). It owns the whole read-only surface
@@ -190,6 +214,7 @@
                 (4, ref('hr.group_hr_user')),
                 (4, ref('ems.group_student_data_reader')),
                 (4, ref('base.group_partner_manager')),
+                (4, ref('ems.group_equipment')),
             ]"/>
         </record>
 
@@ -331,7 +356,7 @@
             <field name="name">Administrator</field>
             <field name="comment">Access rights for the TAC coordinator. Currently identical to Manager.</field>
             <field name="category_id" ref="ems.category_tac"/>
-            <field name="implied_ids" eval="[(4, ref('ems.group_tac'))]"/>
+            <field name="implied_ids" eval="[(4, ref('ems.group_tac')), (4, ref('ems.group_equipment_admin'))]"/>
             <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>
 
@@ -461,6 +486,7 @@
             <field name="category_id" ref="ems.category_roles"/>
             <field name="implied_ids" eval="[(6, 0, [
                 ref('ems.group_director'),
+                ref('ems.group_equipment_admin'),
             ])]"/>
             <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         </record>

@@ -37,6 +37,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [Erasmus+: Inicio, tus tareas](../teachers/erasmus-pending.md) — La primera entrada de Erasmus+: la tarea que toca hacer ahora, las otras que tienes y cómo aplazar una.
 - [Erasmus+: servicios pagados por el centro, gastos y proyectos](erasmus-economy.md) — Registrar las facturas que el centro paga para los participantes, registrar y pagar los otros gastos de los proyectos Erasmus+, registrar las devoluciones de los participantes y consultar el presupuesto de cada proyecto.
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
+- [Inventario de portátiles](../admin/equipment.md) — Consultar los portátiles del centro: dónde están y en qué estado (solo consulta).
 
 ## Temas previstos
 

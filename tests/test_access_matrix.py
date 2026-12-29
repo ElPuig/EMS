@@ -54,6 +54,17 @@ ACCESS_MATRIX = {
     # set_state(), which checks the class and the student and writes with sudo().
     'ems.student_phone_check': {
         'teacher': 'r', 'department_chief': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    # Issue #1082: the management team manages the equipment, the TAC coordination administers it too
+    # (categories, VPN ranges, deletion) and the secretariat reads it all.
+    'ems.equipment': {'teacher': '', 'tac': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'director': 'rwc',
+                      'tac_admin': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.equipment.category': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'tac_admin': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.equipment.vpn_range': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'tac_admin': 'rwcu'},
+    'ems.equipment.count': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'tac_admin': 'rwcu'},
+    # Written by the count's own methods only; a label read by mistake may be removed.
+    'ems.equipment.count.line': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'ru', 'tac_admin': 'ru'},
+    'ems.equipment.retire_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.scan_wizard': {'teacher': '', 'secretary': 'rwc', 'head_of_studies': 'rwc'},
     'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.

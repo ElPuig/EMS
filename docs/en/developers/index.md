@@ -37,6 +37,14 @@ Technical reference for developers working on the EMS module.
 
 ---
 
+## Equipment
+
+| Topic | Description |
+|-------|-------------|
+| [Equipment inventory](equipment/equipment.md) | `ems.equipment` and why it is not `maintenance`: identifiers and label formats, retirement, VPN ranges, counts of a place, the scanner widget |
+
+---
+
 ## Contacts
 
 | Model | Description |

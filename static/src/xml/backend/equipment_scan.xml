@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.EquipmentScan">
+        <div class="o_ems_equipment_scan mb-3">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-barcode" role="img" aria-label="Label"/></span>
+                <input type="text" class="form-control" t-ref="autofocus" autocomplete="off" autocapitalize="characters"
+                       t-att-placeholder="placeholder" t-model="state.code" t-on-keydown="onKeydown"/>
+                <button type="button" class="btn btn-primary o_ems_scan_read" t-att-disabled="state.busy"
+                        t-on-click="() => this.read(state.code)">Read</button>
+                <button t-if="cameraSupported" type="button" class="btn btn-secondary o_ems_scan_camera"
+                        t-att-disabled="state.busy" t-on-click="onCamera">
+                    <i class="fa fa-camera me-1"/>Camera
+                </button>
+            </div>
+            <div t-if="state.message" role="status" t-attf-class="alert alert-{{state.type}} mt-2 mb-0" t-esc="state.message"/>
+        </div>
+    </t>
+</templates>

@@ -67,7 +67,10 @@ class TestConvalidationTour(HttpCase):
         return session
 
     def _propose(self, grade_type='grade'):
-        self.request.line_ids.sudo().write({'state': 'granted', 'grade_type': grade_type})
+        if grade_type == 'em_pending':
+            self.request.line_ids.sudo()._ems_grant_em_pending({self.outcome: 8})
+        else:
+            self.request.line_ids.sudo().write({'state': 'granted', 'grade_type': grade_type})
         self.request.sudo().action_propose()
 
     def _resolve(self, grade_type='grade'):
@@ -183,6 +186,30 @@ class TestConvalidationTour(HttpCase):
     def test_grade_tutor_matrix_shows_cv_alone_without_grade(self):
         self._convalidated_session(grade_type='without_grade')
         self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix_without_grade", login=self.teacher.login)
+
+    def test_head_of_studies_leaves_the_placement_pending(self):
+        self.request.line_ids = [(0, 0, {'subject_id': self.other_subject.id})]
+        self.start_tour(f"/odoo/action-ems.action_convalidation/{self.request.id}", "ems_convalidation_em_pending",
+                        login=self.head_of_studies.login)
+        line = self.request.line_ids.filtered(lambda line: line.subject_id == self.subject)
+        self.assertEqual((line.state, line.grade_type, line.outcomes_summary), ('granted', 'em_pending', 'RA1: 8'))
+
+    def test_grade_views_wait_for_the_placement(self):
+        session = self._convalidated_session(grade_type='em_pending')
+        self.start_tour(grade_subject_form_url(self.env, session), "ems_convalidation_grade_matrix_em_pending",
+                        login=self.teacher.login)
+        self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix_em_pending", login=self.teacher.login)
+        session.grade_subject_line_ids.with_context(ems_em_grading=True).sudo().write(
+            {'external_score': 3, 'external_is_scored': True})
+        self.start_tour(grade_subject_form_url(self.env, session), "ems_convalidation_grade_matrix_em_failed",
+                        login=self.teacher.login)
+
+    def test_tutor_grades_the_pending_placement(self):
+        self._convalidated_session(grade_type='em_pending')
+        self.start_tour("/odoo", "ems_convalidation_grade_placement", login=self.teacher.login)
+        record = self.env['ems.student.year_record.subject'].search([
+            ('record_id.student_id', '=', self.student.id), ('subject_id', '=', self.subject.id)])
+        self.assertEqual((record.external_grade, record.final_display), (7, '8'))
 
     def test_portal_student_submits(self):
         self.request._ems_cancel()

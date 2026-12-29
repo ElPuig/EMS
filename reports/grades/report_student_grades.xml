@@ -31,6 +31,10 @@
                                 <t t-if="subject['status'] == 'convalidated'">
                                     <span class="badge" style="background-color: #0dcaf0; color: #000;"><t t-if="subject['score']" t-out="subject['score']"/> CV</span>
                                 </t>
+                                <!-- Issue #1079: the centre part convalidated, the work placement still to be graded. -->
+                                <t t-elif="subject['status'] == 'placement_pending'">
+                                    <span class="badge" style="background-color: #0dcaf0; color: #000;">PQ CV</span>
+                                </t>
                                 <t t-elif="subject['status'] == 'pending'">
                                     <span class="badge" style="background-color: #f8f9fa; color: #000;">Pending</span>
                                 </t>
@@ -77,6 +81,9 @@
         <template id="student_grades_legend">
             <p class="text-muted small mb-0">
                 * Orientative grade: something is still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. Grey: the module has no such outcome.
+            </p>
+            <p class="text-muted small mb-0">
+                PQ CV: convalidated, and the final grade waits for the work placement (EM).
             </p>
             <p class="text-muted small mb-0">
                 <i class="fa fa-lock me-1"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>

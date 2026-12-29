@@ -599,6 +599,92 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_wi
         gradelessCvStep(".o_grade_tutor"),
     ],
 });
+
+// Issue #1079: only a subject with a work placement can leave it pending, and that asks for the grade
+// of every learning outcome. The pencil at the end of the row opens the dialog again.
+const EM_SUBJECT = ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('Test Subject One')";
+const GRANT_MODE = ".modal .o_field_widget[name='mode'] select";
+registry.category("web_tour.tours").add("ems_convalidation_em_pending", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('Test Subject Two') button[name='action_open_grant']",
+            content: "Convalidate the subject without a work placement",
+            run: "click",
+        },
+        {
+            trigger: `${GRANT_MODE}:not(:has(option[value='"em_pending"']))`,
+            content: "Leaving the placement pending is not offered",
+        },
+        { trigger: ".modal footer button.o_form_button_cancel, .modal footer button[special='cancel']", content: "Leave it", run: "click" },
+        {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} button[name='action_open_grant']`,
+            content: "Convalidate the subject with one",
+            run: "click",
+        },
+        { trigger: GRANT_MODE, content: "Leave the placement pending", run: 'select "em_pending"' },
+        {
+            trigger: ".modal .o_field_widget[name='outcome_line_ids'] .o_data_row:contains('RA1') td[name='grade']",
+            content: "The learning outcomes are listed",
+            run: "click",
+        },
+        { trigger: ".modal .o_field_widget[name='outcome_line_ids'] td[name='grade'] select", content: "Grade it", run: 'select "8"' },
+        { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The centre grade follows" },
+        { trigger: ".modal footer button[name='action_grant']", content: "Convalidate", run: "click" },
+        {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='outcomes_summary']:contains('RA1: 8')`,
+            content: "The grade of each outcome is on the request",
+        },
+        { trigger: `${EM_SUBJECT} button[name='action_open_grant'].fa-pencil, ${EM_SUBJECT} button[name='action_open_grant']:has(.fa-pencil)`, content: "Edit it", run: "click" },
+        { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The dialog starts from what was entered" },
+        { trigger: ".modal footer button[name='action_grant']", content: "Keep it", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_form_view .o_form_saved", content: "Saved" },
+    ],
+});
+
+// Until its placement is graded, the subject reads "PQ CV" in both grade views; graded and failed, it
+// is no longer a passed one.
+const emPendingStep = (table) => ({
+    trigger: `${table} tbody tr td.o_grade_matrix_final:not(.o_grade_cell_pass):contains('PQ CV')`,
+    content: "The final grade waits for the work placement",
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_pending", {
+    test: true,
+    steps: () => [emPendingStep(".o_grade_matrix")],
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_em_pending", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [openEvaluation(), emPendingStep(".o_grade_tutor")],
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_failed", {
+    test: true,
+    steps: () => [{
+        trigger: ".o_grade_matrix tbody tr td.o_grade_matrix_final.o_grade_cell_fail:contains('4 CV')",
+        content: "Failed because of the placement",
+    }],
+});
+
+// The student's tutor grades it from the usual work placement screen.
+registry.category("web_tour.tours").add("ems_convalidation_grade_placement", {
+    test: true,
+    url: "/odoo/action-ems.action_em_grading_wizard",
+    steps: () => [
+        { trigger: ".o_form_view .o_field_widget[name='group_id'] input", content: "Look for the group", run: "edit TCVL2TCV" },
+        { trigger: ".o-autocomplete--dropdown-item:contains('TCVL2TCV')", content: "Pick it", run: "click" },
+        {
+            trigger: ".o_em_matrix tbody tr:contains('Convalidation') input[data-column='0']",
+            content: "Grade the student's placement",
+            run: "edit 7",
+        },
+        { trigger: ".o_form_statusbar button[name='action_apply']", content: "Apply changes", run: "click" },
+        { trigger: ".o_em_matrix tbody tr input[data-column='0']:value(7)", content: "Applied" },
+    ],
+});
+
 // Whether the documents are required, and that only the guidance for these grounds is shown.
 function assertGuidance(basis, origin, required) {
     const input = document.querySelector(".o_ems_convalidation_new input[name='documents']");

@@ -27,6 +27,16 @@ div[name="attachment_ids"] th.o_list_button{
     max-width: 9.5rem !important;
 }
 
+/* The same, for a list with up to three icon-only buttons per row: side by side, not stacked. */
+.o_ems_list_icon_buttons th.o_list_button{
+    width: 100px !important;
+    max-width: 100px !important;
+}
+
+.o_ems_list_icon_buttons td.o_list_button > div{
+    flex-wrap: nowrap !important;
+}
+
 div.ems-kanban-label > span {
     font-style: italic;
 }

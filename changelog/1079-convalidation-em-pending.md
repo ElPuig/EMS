@@ -1,0 +1,16 @@
+# What's new:
+
+## Convalidations, work placement pending:
+- When convalidating a subject, the Head of Studies or Deputy Head of Studies can leave its work placement (EM) pending: they enter the grade of every learning outcome (5 to 10) and the centre grade is calculated from the teaching plan. It is only offered for subjects whose teaching plan has a work placement.
+- Once the request is completed the subject reads "PQ" in the academic record until the student's tutor grades the placement in the usual screen; then it gets its final grade. A failed placement leaves the subject failed and only the placement has to be done again.
+- The resolution, the portal, the email and the teachers' notice say that the placement is pending; the first three also show the grade of each learning outcome.
+
+# Changes:
+
+## Convalidations, editing a convalidated subject:
+- A pencil at the end of each convalidated subject opens the dialog again to change how it is convalidated. The grade type is no longer changed directly in the list.
+
+# Internal changes:
+
+## Convalidated subjects use the teaching plan of the request's course:
+- The teaching plan of a study, subject and course is now looked up in a single method, shared by the convalidations and the previous academic records.

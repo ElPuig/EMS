@@ -57,6 +57,10 @@ class EmsGradeSubjectLine(models.Model):
     convalidation_grade = fields.Integer(string="Convalidation grade", default=0, readonly=True,
                                          help="Grade the convalidation was resolved with, 0 when it has none. "
                                               "Only meaningful while 'Convalidated' is set.")
+    # Issue #1079: only the centre part is convalidated, with convalidation_grade; the final grade
+    # waits for the work placement, as in any other module.
+    convalidated_without_em = fields.Boolean(string="Convalidated without the placement", default=False, readonly=True,
+                                             help="The convalidation leaves the work placement (EM) to be graded.")
 
     # Read by the tutors' view, whose rows belong to several sessions.
     can_override = fields.Boolean(string="Can override the centre grade", related="grade_subject_id.can_override")
@@ -217,10 +221,11 @@ class EmsGradeSubjectLine(models.Model):
         "external_ponderation",
         "is_convalidated",
         "convalidation_grade",
+        "convalidated_without_em",
     )
     def _compute_computed_score(self):
         for subject_line in self:
-            if subject_line.is_convalidated:
+            if subject_line.is_convalidated and not subject_line.convalidated_without_em:
                 # 0 when convalidated without a grade: the grade views read it as a plain CV.
                 subject_line.computed_score = subject_line.final_score = subject_line.convalidation_grade
                 subject_line.computed_is_scored = True
@@ -228,8 +233,10 @@ class EmsGradeSubjectLine(models.Model):
             planned = subject_line.grade_subject_id.planning_id
             internal_ponderation = subject_line.internal_ponderation if planned else 100.0
             external_ponderation = subject_line.external_ponderation if planned else 0.0
+            centre = (subject_line.convalidation_grade, True) if subject_line.is_convalidated \
+                else (subject_line.internal_score, subject_line.internal_is_scored)
             subject_line.computed_score, subject_line.computed_is_scored = self._final_from_parts(
-                subject_line.internal_score, subject_line.internal_is_scored,
+                *centre,
                 subject_line.external_score, subject_line.external_is_scored,
                 internal_ponderation, external_ponderation)
             # Assigned in the same compute (not aliased from a separate one): a stored
@@ -276,9 +283,10 @@ class EmsGradeSubjectLine(models.Model):
                 raise sessions._ems_ready_error()
             return super().write(vals)
         # Same for a convalidation: resolved by the Head of Studies whenever the Department answers,
-        # whatever state the evaluation is in. Only the convalidation flag is let through.
-        if server_flag(self.env, 'ems_convalidation_sync') and set(vals) <= {'is_convalidated',
-                                                                            'convalidation_grade'}:
+        # whatever state the evaluation is in. Only what the convalidation says is let through, and the
+        # placement grade of the ones that left it pending, which their academic record holds.
+        if server_flag(self.env, 'ems_convalidation_sync') and set(vals) <= {
+                'is_convalidated', 'convalidation_grade', 'convalidated_without_em', 'external_score', 'external_is_scored'}:
             return super().write(vals)
         check_typed_grade_fields(self.env, vals, SUBJECT_TYPED_FIELDS)
         for subject_line in self:
@@ -291,7 +299,30 @@ class EmsGradeSubjectLine(models.Model):
         if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
                 and not all(self.grade_subject_id.mapped("can_override")):
             raise UserError(_("Only the Head of Studies above this teacher (until the evaluation is published) or an administrator can override the centre grade."))
-        return super().write(vals)
+        result = super().write(vals)
+        if {"external_score", "external_is_scored"} & set(vals):
+            self.filtered("convalidated_without_em")._ems_placement_to_record()
+        return result
+
+    def _ems_placement_to_record(self):
+        """The placement of a module convalidated without it (issue #1079) is kept on the academic
+        record of the course: one graded here, in an evaluation that still lists it, goes there too."""
+        subject_records = self.env["ems.student.year_record.subject"].sudo()
+        for subject_line in self:
+            subject_records.search([
+                ("record_id.student_id", "=", subject_line.student_id.id),
+                ("subject_id", "=", subject_line.grade_subject_id.subject_id.id),
+                ("record_id.is_provisional", "=", True), ("convalidated_without_em", "=", True),
+            ]).apply_external_grade(subject_line.external_score, subject_line.external_is_scored)
+
+    @api.model
+    def _ems_placement_grade(self, student, subject):
+        """The work placement grade the student already has in `subject` this course (its latest
+        round's), None when it is not graded yet."""
+        lines = self.sudo().search([
+            ("student_id", "=", student.id), ("grade_subject_id.subject_id", "=", subject.id),
+            ("external_is_scored", "=", True)])
+        return max(lines, key=lambda line: line.round).external_score if lines else None
 
     @api.constrains("internal_score", "external_score", "final_score")
     def _check_scores(self):

@@ -15,15 +15,20 @@ CONVALIDATED_GRADE = 5
 # How a subject is convalidated. Without grade, it reads as a plain "Convalidated" (CV) and does
 # not count towards the average. With a fixed 5 (issue #738), it counts as a 5 whatever the
 # previous studies hold, and the resolution says so: the secretariat registers it differently
-# in Esfera.
+# in Esfera. With the placement pending (issue #1079), only the centre part is convalidated, with
+# the grade of every learning outcome: the module stays pending qualification until its work
+# placement (EM) is graded.
 GRADE_TYPES = [
     ('grade', 'With grade'),
     ('without_grade', 'Without grade'),
     ('fixed_five', 'With a fixed 5'),
+    ('em_pending', 'With the work placement pending'),
 ]
 GRADE_TYPE_HELP = ("Without grade, the resolution shows the subject as \"Convalidated (CV)\" and the grades as "
                    "CV, and it does not count towards the average. With a fixed 5, it counts as a 5 whatever the "
-                   "previous studies hold, and the resolution shows it as \"Convalidated (5)\".")
+                   "previous studies hold, and the resolution shows it as \"Convalidated (5)\". With the work "
+                   "placement pending, every learning outcome gets its grade and the subject has no final grade "
+                   "until the placement is graded.")
 
 # States a request can no longer move on from.
 CLOSED_STATES = ('completed', 'rejected', 'cancelled')
@@ -1045,6 +1050,13 @@ class EmsConvalidationLine(models.Model):
                                 "student's grades once the secretariat completes the request.")
     grade_type = fields.Selection(string="Grade type", selection=GRADE_TYPES, required=True, default='grade',
                                   help=GRADE_TYPE_HELP)
+    # Issue #1079: the grade of every learning outcome, when the work placement stays pending. Only
+    # written by _ems_grant_em_pending(), in sudo after checking who decides.
+    outcome_ids = fields.One2many(string="Learning outcomes", comodel_name='ems.convalidation.line.outcome',
+                                  inverse_name='line_id', readonly=True)
+    centre_grade = fields.Integer(string="Centre grade", compute='_compute_centre_grade',
+                                  help="What the learning outcomes' grades yield with the teaching plan's weights.")
+    outcomes_summary = fields.Char(string="Learning outcomes' grades", compute='_compute_centre_grade')
     resolution_notes = fields.Char(string="Remarks",
                                    help="Where the resolution comes from, e.g. \"Granted by the Department, "
                                         "file no. 1234\". Shown to the student with the resolution.")
@@ -1068,6 +1080,24 @@ class EmsConvalidationLine(models.Model):
     def _compute_display_name(self):
         for line in self:
             line.display_name = line.subject_id.display_name or ""
+
+    @api.depends('grade_type', 'outcome_ids.grade', 'outcome_ids.weight')
+    def _compute_centre_grade(self):
+        GradeLine = self.env['ems.grade_subject_line']
+        for line in self:
+            outcomes = line.outcome_ids if line.grade_type == 'em_pending' else line.outcome_ids.browse()
+            line.centre_grade = GradeLine._internal_from_outcomes(
+                [(outcome.grade, outcome.weight) for outcome in outcomes])
+            line.outcomes_summary = ", ".join(
+                f"{outcome.outcome_id.acronym}: {outcome.grade}" for outcome in outcomes)
+
+    def _ems_planning(self):
+        """The teaching plan the subject is convalidated against: which outcomes it has, how much
+        each weighs, and whether it has a work placement."""
+        self.ensure_one()
+        convalidation = self.convalidation_id
+        return self.env['ems.planning']._ems_of_course(
+            convalidation.study_id, self.subject_id, convalidation.course_id, or_latest=True)
 
     @api.constrains('subject_id', 'convalidation_id')
     def _check_subject_in_study(self):
@@ -1101,6 +1131,20 @@ class EmsConvalidationLine(models.Model):
                 raise ValidationError(_("A convalidated subject's grade must be between %(min)s and 10.")
                                       % {'min': CONVALIDATED_GRADE})
 
+    @api.constrains('state', 'grade_type', 'subject_id')
+    def _check_em_pending(self):
+        """Convalidated with the work placement pending: the subject must have one, and every
+        learning outcome its grade."""
+        for line in self.filtered(lambda line: line.state == 'granted' and line.grade_type == 'em_pending'):
+            planning = line._ems_planning()
+            if not planning.external_ponderation:
+                raise ValidationError(_("%s has no work placement in its teaching plan: convalidate it another way.")
+                                      % line.subject_id.display_name)
+            missing = planning.planning_outcome_ids.outcome_id - line.sudo().outcome_ids.outcome_id
+            if missing or not line.sudo().outcome_ids:
+                raise ValidationError(_("Enter the grade of every learning outcome. Missing: %s")
+                                      % ", ".join(missing.mapped('acronym')))
+
     @api.model_create_multi
     def create(self, vals_list):
         decided = [vals for vals in vals_list if vals.get('state', 'pending') != 'pending']
@@ -1131,6 +1175,9 @@ class EmsConvalidationLine(models.Model):
         # A changed subject leaves its previous one to be re-evaluated too.
         previous_pairs, courses = self._ems_grade_keys()
         moved = self.filtered(lambda line: line.subject_id.id != vals.get('subject_id', line.subject_id.id))
+        # The outcomes' grades belong to that subject, convalidated that way.
+        stale = moved if vals.get('grade_type', 'em_pending') == 'em_pending' else self
+        stale.sudo().outcome_ids.unlink()
         res = super().write(vals)
         moved._ems_check_enrolled()
         self._ems_sync_grades(previous_pairs, courses)
@@ -1195,6 +1242,21 @@ class EmsConvalidationLine(models.Model):
     def action_grant(self):
         self.write({'state': 'granted'})
 
+    def _ems_grant_em_pending(self, grades):
+        """Convalidate the centre part of the subject with the grade of each learning outcome
+        ({outcome: grade}), leaving its work placement to be graded (issue #1079). Each outcome's
+        weight is frozen with it: the teaching plan may change after the resolution."""
+        self.ensure_one()
+        self._ems_check_can_decide()
+        line = self.sudo()
+        line.outcome_ids.unlink()
+        line.outcome_ids = [(0, 0, {
+            'outcome_id': planned.outcome_id.id,
+            'weight': planned.ponderation,
+            'grade': grades[planned.outcome_id],
+        }) for planned in self._ems_planning().planning_outcome_ids if grades.get(planned.outcome_id)]
+        self.write({'state': 'granted', 'grade_type': 'em_pending'})
+
     def action_reject(self):
         self.write({'state': 'rejected'})
 
@@ -1209,6 +1271,8 @@ class EmsConvalidationLine(models.Model):
             return self.env._("%(subject)s, convalidated (CV)", subject=subject)
         if self.grade_type == 'fixed_five':
             return self.env._("%(subject)s, convalidated (5)", subject=subject)
+        if self.grade_type == 'em_pending':
+            return self.env._("%(subject)s, convalidated with the work placement (EM) pending", subject=subject)
         return self.env._("%(subject)s, with a %(grade)s", subject=subject, grade=self.grade)
 
     def _ems_rejection_text(self):
@@ -1223,8 +1287,11 @@ class EmsConvalidationLine(models.Model):
 
     def _ems_resolved_grade(self):
         """The grade the subject reaches the student's grades with: 0 when convalidated without
-        a grade, which the grades read as a plain CV, and 5 when the 5 is fixed."""
+        a grade, which the grades read as a plain CV, 5 when the 5 is fixed, and the centre part's
+        grade when the work placement is pending."""
         self.ensure_one()
+        if self.grade_type == 'em_pending':
+            return self.centre_grade
         return {'without_grade': 0, 'fixed_five': CONVALIDATED_GRADE}.get(self.grade_type, self.grade)
 
     # --- grades sync ---------------------------------------------------------
@@ -1242,17 +1309,19 @@ class EmsConvalidationLine(models.Model):
             ('convalidation_id.state', '=', 'completed'),
         ], limit=1)
 
-    @api.model
-    def _ems_convalidation_grade(self, student, subject):
-        """The grade 'subject' is convalidated with for 'student' (0 when without a grade), or None
-        when it is not convalidated."""
-        line = self._ems_convalidation_line(student, subject)
-        return line._ems_resolved_grade() if line else None
+    def _ems_grade_mirror(self):
+        """What the student's grades and history copy from the line their subject is convalidated
+        through; the empty recordset when it is not."""
+        return {
+            'is_convalidated': bool(self),
+            'convalidation_grade': self._ems_resolved_grade() if self else 0,
+            'convalidated_without_em': self.grade_type == 'em_pending',
+        }
 
     @api.model
     def _ems_is_convalidated(self, student, subject):
         """Whether 'subject' is convalidated for 'student'."""
-        return self._ems_convalidation_grade(student, subject) is not None
+        return bool(self._ems_convalidation_line(student, subject))
 
     def _ems_grade_keys(self):
         """The (student, subject) pairs and the courses these lines touch, read before a change
@@ -1271,21 +1340,18 @@ class EmsConvalidationLine(models.Model):
         YearRecord = self.env['ems.student.year_record'].sudo()
         for student, subject in pairs:
             line = self._ems_convalidation_line(student, subject)
-            grade = line._ems_resolved_grade() if line else None
-            convalidated = grade is not None
-            GradeLine.search([
+            mirror = line._ems_grade_mirror()
+            convalidated = mirror['is_convalidated']
+            differs = expression.OR([[(field, '!=', value)] for field, value in mirror.items()])
+            GradeLine.search(expression.AND([differs, [
                 ('student_id', '=', student.id),
                 ('grade_subject_id.subject_id', '=', subject.id),
-                '|', ('is_convalidated', '!=', convalidated),
-                ('convalidation_grade', '!=', grade or 0),
-            ]).write({'is_convalidated': convalidated, 'convalidation_grade': grade or 0})
-            changed = SubjectRecord.search([
+            ]])).write(mirror)
+            changed = SubjectRecord.search(expression.AND([differs, [
                 ('record_id.student_id', '=', student.id),
                 ('record_id.course_id', 'in', courses.ids),
                 ('subject_id', '=', subject.id),
-                '|', ('is_convalidated', '!=', convalidated),
-                ('convalidation_grade', '!=', grade or 0),
-            ])
+            ]]))
             # Revoked on a course still running: the subject was only there because of the
             # convalidation, so it goes (and the record with it once nothing is left).
             dropped = changed.filtered(lambda record: record.record_id.is_provisional and not convalidated)
@@ -1293,7 +1359,7 @@ class EmsConvalidationLine(models.Model):
                 records = dropped.record_id
                 dropped.unlink()
                 records.filtered(lambda record: not record.subject_record_ids).unlink()
-            (changed - dropped)._ems_set_convalidated(convalidated, grade or 0, line.convalidation_id)
+            (changed - dropped)._ems_set_convalidated(line)
             # The convalidation's own course records the subject, whether its history is frozen
             # already (the student was withdrawn before any round was graded) or not generated
             # yet: then a provisional record is opened, so the grade shows in the history - the
@@ -1305,7 +1371,8 @@ class EmsConvalidationLine(models.Model):
                 for year_record in year_records:
                     if subject not in year_record.subject_record_ids.subject_id:
                         year_record.subject_record_ids = [
-                            (0, 0, SubjectRecord._convalidated_vals(line, year_record.study_id))]
+                            (0, 0, SubjectRecord._convalidated_vals(
+                                line, year_record.study_id, GradeLine._ems_placement_grade(student, subject)))]
 
     # --- attendance while the request is open (issue #644) --------------------------------------
 
@@ -1346,6 +1413,31 @@ class EmsConvalidationLine(models.Model):
                               "in your roll-calls again, and the sessions they were not required to attend count as "
                               "absences.", student=student.name),
                 self.env['ems.base'].build_html_list(lines.subject_id.with_env(student.env).mapped('display_name'))))
+
+
+class EmsConvalidationLineOutcome(models.Model):
+    """Read-only for everybody: ems.convalidation.line._ems_grant_em_pending() writes it."""
+    _name = 'ems.convalidation.line.outcome'
+    _description = "Convalidation request line: the grade of one learning outcome, with the work placement pending."
+    _order = 'outcome_id'
+    _sql_constraints = [
+        ('unique_outcome_per_line', 'unique (line_id, outcome_id)',
+         'A learning outcome is only graded once per convalidated subject.'),
+        ('grade_range', f'CHECK (grade BETWEEN {CONVALIDATED_GRADE} AND 10)',
+         'The grade of a convalidated learning outcome must be between 5 and 10.'),
+    ]
+
+    line_id = fields.Many2one(string="Subject", comodel_name='ems.convalidation.line', required=True,
+                              ondelete='cascade', index=True)
+    outcome_id = fields.Many2one(string="Learning outcome", comodel_name='ems.outcome', required=True,
+                                 ondelete='restrict')
+    grade = fields.Integer(string="Grade", required=True)
+    weight = fields.Float(string="Weight (%)", help="The outcome's weight in the teaching plan when it was decided.")
+
+    @api.depends('outcome_id')
+    def _compute_display_name(self):
+        for line_outcome in self:
+            line_outcome.display_name = line_outcome.outcome_id.display_name or ""
 
 
 class EmsConvalidationAttachment(models.Model):

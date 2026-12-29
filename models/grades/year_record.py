@@ -308,9 +308,14 @@ class EmsStudentYearRecord(models.Model):
             decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
         board_line = decisions.get(student.id)
         attendance_rate, subject_rates = self._attendance_rates(student)
-        subject_vals = self._subject_vals(student, subject_rates)
+        # The placements graded on the provisional record (issue #1079): nothing else holds them.
+        placements = {
+            subject_record.subject_id: subject_record.external_grade
+            for subject_record in existing.subject_record_ids
+            if subject_record.convalidated_without_em and subject_record.external_is_scored}
+        subject_vals = self._subject_vals(student, subject_rates, placements)
         subject_vals += self._convalidated_subject_vals(
-            student, course, group.study_id, {vals['subject_id'] for vals in subject_vals})
+            student, course, group.study_id, {vals['subject_id'] for vals in subject_vals}, placements)
         all_passed = all(vals['state'] == 'passed' for vals in subject_vals)
         academic_result, title_obtained = self._academic_result(student, course, all_passed)
         exited_this_course = student.exit_course_id == course
@@ -427,11 +432,12 @@ class EmsStudentYearRecord(models.Model):
         return frozen_grades
 
     @api.model
-    def _convalidated_subject_vals(self, student, course, study, taken_subject_ids):
+    def _convalidated_subject_vals(self, student, course, study, taken_subject_ids, placements):
         """One dict per subject convalidated for `course` that no grade line accounts for.
         Completing a convalidation deletes the student's enrollment in the subject (issue #276),
         and with it its open grade lines, so the subject would otherwise vanish from the year
-        it was convalidated in."""
+        it was convalidated in. `placements`: {subject: work placement grade}, for the ones
+        convalidated without it."""
         lines = self.env['ems.convalidation.line'].sudo().search([
             ('student_id', '=', student.id),
             ('course_id', '=', course.id),
@@ -439,24 +445,36 @@ class EmsStudentYearRecord(models.Model):
             ('convalidation_id.state', '=', 'completed'),
             ('subject_id', 'not in', list(taken_subject_ids)),
         ])
-        return [self.env['ems.student.year_record.subject']._convalidated_vals(line, study) for line in lines]
+        return [self.env['ems.student.year_record.subject']._convalidated_vals(
+            line, study, placements.get(line.subject_id)) for line in lines]
 
     @api.model
-    def _subject_vals(self, student, subject_rates):
+    def _subject_vals(self, student, subject_rates, placements):
         """One dict per subject with a grade line, copied from the LAST round's
-        ems.grade_subject_line, freezing the planning weights in force."""
+        ems.grade_subject_line, freezing the planning weights in force. `placements` as in
+        _convalidated_subject_vals."""
         lines = self.env['ems.grade_subject_line'].search([('student_id', '=', student.id)])
         vals_list = []
         for subject in lines.mapped('grade_subject_id.subject_id'):
             subject_lines = lines.filtered(lambda line: line.grade_subject_id.subject_id == subject)
             # round is a single-digit selection, so a string comparison is enough.
             last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
+            convalidation_line = self.env['ems.convalidation.line']
+            if last.is_convalidated:
+                convalidation_line = convalidation_line._ems_convalidation_line(student, subject)
+            if last.convalidated_without_em:
+                # Its outcomes are the convalidation's, not the ones graded here.
+                vals_list.append(dict(
+                    self.env['ems.student.year_record.subject']._convalidated_vals(
+                        convalidation_line, convalidation_line.convalidation_id.study_id,
+                        placements.get(subject, last.external_score if last.external_is_scored else None)),
+                    group_name=last.grade_subject_id.group_id.name,
+                    notes=last.notes,
+                    attendance_rate=subject_rates.get(subject, 0.0)))
+                continue
             outcome_vals, state = self._outcome_vals_and_state(student, subject)
-            convalidation = self.env['ems.convalidation']
             if last.is_convalidated:
                 state = 'passed'
-                convalidation = self.env['ems.convalidation.line']._ems_convalidation_line(
-                    student, subject).convalidation_id
             vals_list.append({
                 'subject_id': subject.id,
                 'subject_name': subject.display_name,
@@ -472,7 +490,7 @@ class EmsStudentYearRecord(models.Model):
                 'is_not_sat': last.is_not_sat,
                 'is_convalidated': last.is_convalidated,
                 'convalidation_grade': last.convalidation_grade,
-                'convalidation_number': convalidation.name or False,
+                'convalidation_number': convalidation_line.convalidation_id.name or False,
                 'state': state,
                 'notes': last.notes,
                 'attendance_rate': subject_rates.get(subject, 0.0),
@@ -652,6 +670,10 @@ class EmsStudentYearRecordSubject(models.Model):
     convalidation_grade = fields.Integer(string="Convalidation grade", default=0,
                                          help="Grade the convalidation was resolved with, 0 when it has none. "
                                               "Only meaningful while 'Convalidated' is set.")
+    # Issue #1079: the convalidation covers the centre part only. The outcomes and the internal grade
+    # are the resolution's; the work placement is graded here, and the final grade waits for it.
+    convalidated_without_em = fields.Boolean(string="Convalidated without the placement", default=False, readonly=True,
+                                             help="The convalidation leaves the work placement (EM) to be graded.")
     # Frozen as text, like the rest of the history (subject_name, tutor_name...): the record must
     # read the same for everyone, and most of its readers (teachers) cannot open a request.
     convalidation_number = fields.Char(string="Convalidation file", readonly=True,
@@ -675,15 +697,21 @@ class EmsStudentYearRecordSubject(models.Model):
                                          comodel_name='ems.student.year_record.outcome',
                                          inverse_name='subject_record_id')
 
-    @api.depends('external_weight', 'external_grade', 'external_is_scored', 'is_convalidated')
+    @api.depends('external_weight', 'external_grade', 'external_is_scored', 'is_convalidated',
+                 'convalidated_without_em')
     def _compute_final_pending(self):
         # The work placement is still to be done (or done again): whatever the outcomes, it is
         # only the placement that can be graded afterwards.
         for subject_record in self:
             subject_record.final_pending = (
                 subject_record.external_weight > 0
-                and not subject_record.is_convalidated
+                and not subject_record._ems_fully_convalidated()
                 and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
+
+    def _ems_fully_convalidated(self):
+        """Convalidated with nothing left to grade: not one whose work placement was left out."""
+        self.ensure_one()
+        return self.is_convalidated and not self.convalidated_without_em
 
     @api.depends('internal_grade', 'is_overridden', 'outcome_record_ids.final_is_scored')
     def _compute_has_internal_grade(self):
@@ -693,13 +721,13 @@ class EmsStudentYearRecordSubject(models.Model):
                 or any(subject_record.outcome_record_ids.mapped('final_is_scored')))
 
     @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade',
-                 'external_grade', 'external_is_scored', 'is_not_sat')
+                 'convalidated_without_em', 'external_grade', 'external_is_scored', 'is_not_sat')
     def _compute_result_display(self):
         for subject_record in self:
             result_state = self._ems_result_state(
-                subject_record.state, subject_record.has_final or subject_record.is_convalidated)
+                subject_record.state, subject_record.has_final or subject_record._ems_fully_convalidated())
             final = str(subject_record.final_grade) if subject_record.has_final else ""
-            if subject_record.is_convalidated:
+            if subject_record._ems_fully_convalidated():
                 # Convalidated without a grade: there is none to show.
                 final = final if subject_record.convalidation_grade else ""
             elif subject_record.is_not_sat:
@@ -720,7 +748,7 @@ class EmsStudentYearRecordSubject(models.Model):
         """Whether the centre part is closed: every outcome graded, or a grade set by hand. A record
         with no outcomes (imported, recognised) only has its internal grade."""
         self.ensure_one()
-        return self.is_overridden or all(self.outcome_record_ids.mapped('final_is_scored'))
+        return self.is_overridden or self.convalidated_without_em or all(self.outcome_record_ids.mapped('final_is_scored'))
 
     @api.model
     def _ems_final(self, internal_grade, internal_complete, external_grade, external_is_scored,
@@ -742,6 +770,8 @@ class EmsStudentYearRecordSubject(models.Model):
         """Whether the frozen outcomes are all passed; a record with none (imported, from another
         centre) only has its internal grade to say so."""
         self.ensure_one()
+        if self.convalidated_without_em:
+            return True
         outcomes = self.outcome_record_ids
         if not outcomes:
             return self.internal_grade >= 5
@@ -753,41 +783,74 @@ class EmsStudentYearRecordSubject(models.Model):
             subject_record.display_name = subject_record.subject_name or ""
 
     @api.model
-    def _convalidated_vals(self, line, study):
-        """An archived subject passed through a convalidation line: no learning outcomes of its
-        own, the grade the convalidation was resolved with, and the weights of the study's
-        teaching plan so the record reads like any other."""
-        planning = self.env['ems.planning'].sudo().with_context(active_test=False).search([
-            ('study_id', '=', study.id), ('subject_id', '=', line.subject_id.id)], limit=1)
-        return {
+    def _convalidated_vals(self, line, study, placement=None):
+        """An archived subject passed through a convalidation line: the grade the convalidation was
+        resolved with, and the weights of the study's teaching plan so the record reads like any
+        other. It has no learning outcomes of its own, unless the work placement was left to be
+        graded (issue #1079): then it carries the resolution's, and `placement`, its grade if any."""
+        planning = self.env['ems.planning']._ems_of_course(
+            study, line.subject_id, line.course_id, or_latest=True)
+        internal_weight = planning.internal_ponderation if planning else 100.0
+        external_weight = planning.external_ponderation if planning else 0.0
+        vals = {
             'subject_id': line.subject_id.id,
             'subject_name': line.subject_id.display_name,
-            'internal_weight': planning.internal_ponderation if planning else 100.0,
-            'external_weight': planning.external_ponderation if planning else 0.0,
-            'is_convalidated': True,
-            'convalidation_grade': line._ems_resolved_grade(),
+            'internal_weight': internal_weight,
+            'external_weight': external_weight,
+            **self._ems_resolution_vals(line, placement, internal_weight, external_weight),
+        }
+        if line.grade_type == 'em_pending':
+            vals['outcome_record_ids'] = [(0, 0, self._ems_line_outcome_vals(outcome)) for outcome in line.outcome_ids]
+        return vals
+
+    @api.model
+    def _ems_resolution_vals(self, line, placement, internal_weight, external_weight):
+        """What a convalidation line says of the subject: passed with its grade, or, with the work
+        placement pending, the centre grade and whatever `placement` (its grade, None while there is
+        none) and the weights yield."""
+        grade = line._ems_resolved_grade()
+        vals = {
+            **line._ems_grade_mirror(),
             'convalidation_number': line.convalidation_id.name or False,
-            'state': 'passed',
-            'final_grade': line._ems_resolved_grade(),
-            'has_final': True,
+        }
+        if line.grade_type != 'em_pending':
+            return dict(vals, state='passed', final_grade=grade, has_final=True)
+        is_scored = placement is not None
+        final_grade, has_final = self._ems_final(
+            grade, True, placement or 0, is_scored, internal_weight, external_weight)
+        return dict(
+            vals, internal_grade=grade, is_overridden=False, is_not_sat=False,
+            external_grade=placement or 0, external_is_scored=is_scored,
+            state=self._ems_state(True, placement or 0, is_scored, external_weight),
+            final_grade=final_grade, has_final=has_final)
+
+    @api.model
+    def _ems_line_outcome_vals(self, line_outcome):
+        return {
+            'outcome_id': line_outcome.outcome_id.id,
+            'outcome_name': line_outcome.outcome_id.display_name,
+            'weight': line_outcome.weight,
+            'final_score': line_outcome.grade,
+            'final_is_scored': True,
         }
 
-    def _ems_set_convalidated(self, convalidated, grade=0, convalidation=None):
-        """Apply a convalidation completed after this subject was frozen. Granting it passes the
-        subject with the grade the resolution carries (0 without a grade); revoking it rebuilds state and final from
-        what the record itself holds (its RAs, internal and external grades), exactly as the
-        generator and apply_external_grade() derive them."""
+    def _ems_set_convalidated(self, line):
+        """Apply the convalidation `line` completed after this subject was frozen: the subject is
+        passed with the grade the resolution carries (0 without a grade), or waits for its work
+        placement. An empty `line` revokes it: state and final are rebuilt from what the record
+        itself holds (its RAs, internal and external grades), exactly as the generator and
+        apply_external_grade() derive them."""
         for subject_record in self:
-            if convalidated:
-                subject_record.write({
-                    'is_convalidated': True,
-                    'convalidation_grade': grade,
-                    'convalidation_number': convalidation.name if convalidation else False,
-                    'state': 'passed',
-                    'final_grade': grade,
-                    'has_final': True,
-                })
+            if line:
+                if line.grade_type == 'em_pending':
+                    subject_record._ems_set_line_outcomes(line)
+                subject_record.write(self._ems_resolution_vals(
+                    line, subject_record.external_grade if subject_record.external_is_scored else None,
+                    subject_record.internal_weight, subject_record.external_weight))
                 continue
+            if subject_record.convalidated_without_em:
+                subject_record._ems_restore_round_outcomes()
+                subject_record.convalidated_without_em = False
             outcomes = subject_record.outcome_record_ids
             state = self._ems_state(
                 bool(outcomes) and subject_record._ems_outcomes_passed(), subject_record.external_grade,
@@ -805,6 +868,29 @@ class EmsStudentYearRecordSubject(models.Model):
                 'final_grade': final_grade,
                 'has_final': has_final,
             })
+
+    def _ems_set_line_outcomes(self, line):
+        """The outcomes the convalidation graded, over the frozen ones: only their resolved grade
+        changes, so the grades of each round stay as the trace _ems_restore_round_outcomes reads."""
+        self.ensure_one()
+        existing = {outcome.outcome_id: outcome for outcome in self.outcome_record_ids}
+        for line_outcome in line.outcome_ids:
+            vals = self._ems_line_outcome_vals(line_outcome)
+            if line_outcome.outcome_id in existing:
+                existing[line_outcome.outcome_id].write(vals)
+            else:
+                self.outcome_record_ids = [(0, 0, vals)]
+
+    def _ems_restore_round_outcomes(self):
+        """Undo _ems_set_line_outcomes: each outcome back to the last round that scored it, and the
+        internal grade to what they yield."""
+        self.ensure_one()
+        for outcome in self.outcome_record_ids:
+            scored = [outcome[f'round{number}_score'] for number in range(1, 5) if outcome[f'round{number}_is_scored']]
+            outcome.write({'final_score': scored[-1] if scored else 0, 'final_is_scored': bool(scored)})
+        self.internal_grade = self.env['ems.grade_subject_line']._internal_from_outcomes(
+            [(outcome.final_score, outcome.weight)
+             for outcome in self.outcome_record_ids.filtered('final_is_scored')])
 
     def _recompute_from_outcomes(self):
         """Recompute the internal grade, the state and the final grade of an archived subject
@@ -876,24 +962,33 @@ class EmsStudentYearRecordSubject(models.Model):
                 'has_final': has_final,
             })
 
-    def apply_external_grade(self, score):
+    def apply_external_grade(self, score, is_scored=True):
         """Write the work placement (EM) grade on an archived subject (called by the EM
         grading wizard), completing its final grade with the weights frozen in the record.
         A failed placement fails the subject until it is done again and passed (issue #927)."""
         for subject_record in self:
             final_grade, has_final = self._ems_final(
-                subject_record.internal_grade, subject_record._ems_internal_complete(), score, True,
+                subject_record.internal_grade, subject_record._ems_internal_complete(), score, is_scored,
                 subject_record.internal_weight, subject_record.external_weight)
             if subject_record.is_not_sat:
                 final_grade, has_final = 0, False
             subject_record.write({
                 'external_grade': score,
-                'external_is_scored': True,
+                'external_is_scored': is_scored,
                 'final_grade': final_grade,
                 'has_final': has_final,
                 'state': self._ems_state(
-                    subject_record._ems_outcomes_passed(), score, True, subject_record.external_weight),
+                    subject_record._ems_outcomes_passed(), score, is_scored, subject_record.external_weight),
             })
+            # The evaluations closed before a convalidation that left the placement pending (issue
+            # #1079) still list the module: they show the same final grade.
+            if subject_record.convalidated_without_em:
+                self.env['ems.grade_subject_line'].sudo().search([
+                    ('student_id', '=', subject_record.record_id.student_id.id),
+                    ('grade_subject_id.subject_id', '=', subject_record.subject_id.id),
+                    ('convalidated_without_em', '=', True),
+                ]).with_context(ems_convalidation_sync=True).write(
+                    {'external_score': score, 'external_is_scored': is_scored})
 
 
 class EmsStudentYearRecordOutcome(models.Model):

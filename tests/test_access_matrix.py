@@ -233,6 +233,9 @@ ACCESS_MATRIX = {
     'ems.convalidation.info_wizard.line': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Issue #1080: only the secretariat verifies originals, and nobody writes the documents directly.
     'ems.convalidation.document': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    # Issue #1079: written only through the convalidate dialog.
+    'ems.convalidation.line.outcome': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    'ems.convalidation.grant_wizard.outcome': {'teacher': '', 'tutor': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.convalidation.verification_wizard': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': '', 'director': '', 'academic_admin': 'rwcu'},
     'ems.convalidation.cancel_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},

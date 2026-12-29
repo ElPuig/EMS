@@ -52,6 +52,8 @@ flowchart TD
 
 A module that appears in both destinations (re-evaluated this course) is graded **live only**.
 
+**Convalidated with the placement pending** (issue #1079, see [`convalidation.md`](convalidation.md#work-placement-pending)): the student no longer takes the module, so its placement is graded on the academic record of the running course (`source = live`, but written to `subject_record_id`), corrected as many times as needed until the course closes, and copied to the module's closed evaluations (`apply_external_grade`); one entered in the grid of an evaluation that still lists it goes to the record too (`ems.grade_subject_line._ems_placement_to_record`). These students are listed by their main group even when they have no enrollment left in it.
+
 ## EM below 5: the module is failed (issue #927)
 
 A module is passed when every outcome **and** the work placement are passed. The wizard stores a grade below 5 as informed (`external_is_scored`), so:

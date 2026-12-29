@@ -29,6 +29,7 @@ from . import test_level
 from . import test_level_tour
 from . import test_student_document
 from . import test_convalidation
+from . import test_convalidation_em_pending
 from . import test_certificate
 from . import test_portal_certificate
 from . import test_certificate_tour

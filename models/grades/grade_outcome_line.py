@@ -273,7 +273,9 @@ class EmsGradeOutcomeLine(models.Model):
         (issue #881). Two searches. sudo: callers scope the domain to their students."""
         passed = self.sudo().search(domain)._ems_subjects_passed(placement)
         for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
-            passed[(line.student_id.id, line.grade_subject_id.subject_id.id)] = True
+            # Unless it left the work placement to be done and that was failed (issue #1079).
+            failed = placement and line.convalidated_without_em and line.has_final and line.final_score < 5
+            passed[(line.student_id.id, line.grade_subject_id.subject_id.id)] = not failed
         return passed
 
     def _ems_unchanged_from_earlier_round(self):

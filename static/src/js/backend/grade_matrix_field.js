@@ -8,7 +8,8 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
-    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedFinal, isCellConvalidated,
+    isFullyConvalidated,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
@@ -536,12 +537,8 @@ export class GradeMatrixField extends Component {
     }
 
     finalScore(row) {
-        if (row.subject && row.subject.data.is_convalidated) {
-            // The convalidation's own grade, marked as such: it is a resolution, not an evaluation.
-            // Convalidated without a grade, it is the mark alone.
-            return row.subject.data.final_score
-                ? `${this.formatScore(row.subject.data.final_score)} ${_t("CV")}`
-                : _t("CV");
+        if (row.subject?.data.is_convalidated) {
+            return convalidatedFinal(row.subject.data, (score) => this.formatScore(score));
         }
         if (row.subject?.data.is_not_sat) {
             return NOT_SAT_FINAL;
@@ -589,7 +586,7 @@ export class GradeMatrixField extends Component {
 
     _columnStatus(row, col) {
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
-        if (!is_scored && row.subject?.data.is_convalidated) {
+        if (!is_scored && row.subject && isCellConvalidated(row.subject.data, col.isExternal)) {
             return { state: "convalidated" };
         }
         return this._gradeStatus(score, is_scored, is_provisional);
@@ -607,7 +604,7 @@ export class GradeMatrixField extends Component {
     }
 
     _finalStatus(row) {
-        if (row.subject?.data.is_convalidated) {
+        if (row.subject && isFullyConvalidated(row.subject.data)) {
             return { state: "passed" };
         }
         return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row), this.isProvisional(row));

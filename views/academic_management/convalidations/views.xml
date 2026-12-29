@@ -36,7 +36,7 @@
             <field name="name">ems.convalidation.form</field>
             <field name="model">ems.convalidation</field>
             <field name="arch" type="xml">
-                <form string="Convalidation" class="o_ems_convalidation_form">
+                <form string="Convalidation" class="o_ems_convalidation_form o_ems_wrap_list_headers">
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_propose" type="object" string="Send proposal to the Director"
@@ -146,7 +146,7 @@
                             <page name="subjects" string="Subjects" groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin">
                                 <field name="allowed_subject_ids" invisible="1"/>
                                 <field name="line_ids">
-                                    <list editable="bottom"
+                                    <list editable="bottom" class="o_ems_list_icon_buttons"
                                           decoration-success="state == 'granted'"
                                           decoration-danger="state == 'rejected'">
                                         <field name="request_state" column_invisible="1"/>
@@ -159,13 +159,15 @@
                                         <field name="state" widget="badge" readonly="1"
                                                decoration-success="state == 'granted'"
                                                decoration-danger="state == 'rejected'"/>
-                                        <!-- Issue #738: the secretariat needs it to register the subject in Esfera. -->
-                                        <field name="grade_type"
-                                               invisible="state != 'granted'"
-                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
-                                        <field name="grade"
+                                        <!-- Issue #738: the secretariat needs it to register the subject in Esfera. Changed
+                                             through the dialog, which asks for what each mode needs. -->
+                                        <field name="grade_type" invisible="state != 'granted'" readonly="1"/>
+                                        <field name="grade" width="85px"
                                                invisible="state != 'granted' or grade_type != 'grade'"
                                                readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
+                                        <!-- Issue #1079: every learning outcome's, with the work placement pending. -->
+                                        <field name="outcomes_summary" string="RA grades" class="text-wrap"
+                                               invisible="state != 'granted' or grade_type != 'em_pending'"/>
                                         <field name="rejection_reason_id"
                                                invisible="state != 'rejected'"
                                                options="{'no_create': True, 'no_open': True}"
@@ -178,6 +180,10 @@
                                         <button name="action_open_grant" type="object" title="Convalidate"
                                                 icon="fa-check" class="text-success"
                                                 invisible="state == 'granted' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+                                        <button name="action_open_grant" type="object" title="Edit the grade"
+                                                icon="fa-pencil"
+                                                invisible="state != 'granted' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                 groups="ems.group_head_of_studies,ems.group_academic_admin"/>
                                         <button name="action_open_reject" type="object" title="Reject"
                                                 icon="fa-times" class="text-danger"
@@ -194,6 +200,10 @@
                                     default, or the one the previous studies hold, or none at all ("Convalidated", which
                                     does not count towards the average). It can still be changed here afterwards.
                                     Every refused subject needs its reason, which the resolution states.
+                                </div>
+                                <div class="text-muted mt-1" invisible="state not in ('pending', 'documentation', 'verification', 'ministry')">
+                                    <i class="fa fa-info-circle me-1"/>When the previous studies do not cover the work placement (EM),
+                                    choose "With the work placement pending" and enter the grade of every learning outcome.
                                 </div>
                             </page>
                             <!-- Issue #657: what the student studied before, for whoever decides the subjects
@@ -376,9 +386,27 @@
                 <form string="Convalidate">
                     <field name="line_id" invisible="1"/>
                     <group>
-                        <field name="mode"/>
+                        <field name="available_modes" invisible="1"/>
+                        <field name="mode" widget="filterable_selection" options="{'whitelist_fname': 'available_modes'}"/>
                         <field name="grade" invisible="mode != 'grade'" required="mode == 'grade'"/>
                     </group>
+                    <div invisible="mode != 'em_pending'">
+                        <p class="mb-2">Enter the grade of every learning outcome, from 5 to 10.</p>
+                        <field name="outcome_line_ids">
+                            <list editable="bottom" create="0" delete="0" no_open="1">
+                                <field name="outcome_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                                <field name="weight" readonly="1" force_save="1"/>
+                                <field name="grade" required="parent.mode == 'em_pending'" width="110px"/>
+                            </list>
+                        </field>
+                        <group>
+                            <field name="centre_grade" invisible="not centre_grade"/>
+                        </group>
+                        <div class="text-muted">
+                            <i class="fa fa-info-circle me-1"/>Only the centre part is convalidated. The subject stays pending
+                            qualification (PQ) until the student's tutor grades the work placement (EM).
+                        </div>
+                    </div>
                     <div class="text-muted" invisible="mode != 'without_grade'">
                         <i class="fa fa-info-circle me-1"/>Without a grade, the resolution shows the subject as "Convalidated (CV)"
                         and the student's grades as CV, and it does not count towards the average.

@@ -84,7 +84,11 @@ class ResPartner(models.Model):
             # A final grade only exists once every outcome is evaluated; until then the grids show
             # the internal grade as provisional, and so does the portal.
             score = line.final_score
-            if line.is_convalidated:
+            if line.is_convalidated and not line.convalidated_without_em:
+                status = "convalidated"
+            elif line.is_convalidated and not line.has_final:
+                status, score = "placement_pending", None
+            elif line.is_convalidated and line.final_score >= 5:
                 status = "convalidated"
             elif line.has_final:
                 status = "pass" if line.final_score >= 5 else "fail"

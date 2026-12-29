@@ -359,14 +359,12 @@ class EmsGradeSubject(models.Model):
         subject_cmds = []
         convalidation = self.env["ems.convalidation.line"]
         for student in students:
-            convalidation_grade = convalidation._ems_convalidation_grade(student, self.subject_id)
             placement = placements.get(student.id)
             subject_cmds.append((0, 0, {
                 "student_id": student.id,
                 "external_score": placement or 0,
                 "external_is_scored": placement is not None,
-                "is_convalidated": convalidation_grade is not None,
-                "convalidation_grade": convalidation_grade or 0,
+                **convalidation._ems_convalidation_line(student, self.subject_id)._ems_grade_mirror(),
             }))
         # The carried per-student orientative marks go in with the lines (issue #1041).
         self.with_context(**{STUDENT_MARK_FLAG: SERVER_FLAG}).write(

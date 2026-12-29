@@ -55,9 +55,29 @@ export function isCentreMissing(subject, overridden) {
     return !subject.is_convalidated && !overridden && !subject.internal_is_scored;
 }
 
+// Convalidated with nothing left to grade: not one whose work placement was left out (issue #1079).
+export function isFullyConvalidated(subject) {
+    return subject.is_convalidated && !subject.convalidated_without_em;
+}
+
+// Convalidated, and so with no grade to enter in this column: its placement may still be one.
+export function isCellConvalidated(subject, isExternal) {
+    return isExternal ? isFullyConvalidated(subject) : subject.is_convalidated;
+}
+
+// The final grade of a convalidated subject, marked as such: it is a resolution, not an evaluation.
+// Convalidated without a grade, it is the mark alone; waiting for the work placement, pending
+// qualification.
+export function convalidatedFinal(subject, format) {
+    if (!isFullyConvalidated(subject) && !subject.has_final) {
+        return `${_t("PQ")} ${_t("CV")}`;
+    }
+    return subject.final_score ? `${format(subject.final_score)} ${_t("CV")}` : _t("CV");
+}
+
 // A final grade still to come; a second sitting not sat has its own: "NP".
 export function isFinalMissing(subject) {
-    return !subject.is_convalidated && !subject.is_not_sat && !subject.has_final;
+    return !isFullyConvalidated(subject) && !subject.is_not_sat && !subject.has_final;
 }
 
 // What the final column reads for a second sitting with nothing sat (Esfera's code).

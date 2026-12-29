@@ -1,4 +1,5 @@
 from datetime import date
+from types import SimpleNamespace
 
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
@@ -567,8 +568,12 @@ class TestYearRecord(TransactionCase):
 
     def test_incomplete_module_gets_no_final_when_a_convalidation_is_revoked(self):
         subject_record = self._history_subject([3, None], external_weight=0.0)
-        subject_record._ems_set_convalidated(True, 6)
-        subject_record._ems_set_convalidated(False)
+        line = SimpleNamespace(
+            grade_type='grade', convalidation_id=SimpleNamespace(name='CONV'), _ems_resolved_grade=lambda: 6,
+            _ems_grade_mirror=lambda: {'is_convalidated': True, 'convalidation_grade': 6})
+        subject_record._ems_set_convalidated(line)
+        self.assertTrue(subject_record.has_final)
+        subject_record._ems_set_convalidated(self.env['ems.convalidation.line'])
         self.assertFalse(subject_record.has_final)
 
     def test_outcomes_are_listed_in_the_curriculum_order(self):

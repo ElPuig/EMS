@@ -298,6 +298,10 @@
                                 <t t-if="line.state == 'granted'">
                                     <strong t-if="line.grade_type == 'without_grade'">Convalidated (CV)</strong>
                                     <strong t-elif="line.grade_type == 'fixed_five'">Convalidated (5)</strong>
+                                    <t t-elif="line.grade_type == 'em_pending'">
+                                        <strong>Convalidated, work placement (EM) pending</strong>
+                                        <div class="small text-muted o_ems_convalidation_outcomes" t-esc="line.outcomes_summary"/>
+                                    </t>
                                     <strong t-else="" t-esc="line.grade"/>
                                 </t>
                             </td>

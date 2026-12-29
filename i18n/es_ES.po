@@ -3422,6 +3422,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3638,6 +3640,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4200,6 +4204,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5961,6 +5967,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__id
 msgid "ID"
 msgstr "ID"
 
@@ -6788,6 +6796,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7004,6 +7014,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -10450,6 +10462,7 @@ msgstr "Estudio: El tipo concreto de estudio (tipo de licenciatura, titulación 
 #: model_terms:ir.ui.view,arch_db:ems.attendance_template_details_table
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__line_id
 msgid "Subject"
 msgstr "Asignatura"
 
@@ -11783,6 +11796,7 @@ msgstr "Indica si hay nota final (la nota calculada está disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__wizard_id
 msgid "Wizard"
 msgstr "Asistente"
 
@@ -15006,6 +15020,8 @@ msgstr "Nombre del tutor/a"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_outcome__weight
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard_line__weight
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__weight
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__weight
 msgid "Weight (%)"
 msgstr "Ponderación (%)"
 
@@ -18944,11 +18960,15 @@ msgstr "Calificado"
 #: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard_line__kind__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__outcome_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__kind__outcome
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__outcome_id
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__outcome_id
 msgid "Learning outcome"
 msgstr "Resultado de aprendizaje"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__line_ids
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__outcome_ids
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard__outcome_line_ids
 msgid "Learning outcomes"
 msgstr "Resultados de aprendizaje"
 
@@ -19341,6 +19361,8 @@ msgstr "EMS: Convalidación, documentación solicitada"
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__grade
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__grade
 msgid "Grade"
 msgstr "Nota"
 
@@ -24911,8 +24933,8 @@ msgstr "Con nota"
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_convalidation_grant_wizard__mode
 #: model:ir.model.fields,help:ems.field_ems_convalidation_line__grade_type
-msgid "Without grade, the resolution shows the subject as \"Convalidated (CV)\" and the grades as CV, and it does not count towards the average. With a fixed 5, it counts as a 5 whatever the previous studies hold, and the resolution shows it as \"Convalidated (5)\"."
-msgstr "Sin nota, la resolución muestra el módulo como «Convalidado (CV)» y las notas como CV, y no cuenta para la media. Con un 5 fijado, cuenta como un 5 sea cual sea la nota de los estudios previos, y la resolución lo muestra como «Convalidado (5)»."
+msgid "Without grade, the resolution shows the subject as \"Convalidated (CV)\" and the grades as CV, and it does not count towards the average. With a fixed 5, it counts as a 5 whatever the previous studies hold, and the resolution shows it as \"Convalidated (5)\". With the work placement pending, every learning outcome gets its grade and the subject has no final grade until the placement is graded."
+msgstr "Sin nota, la resolución muestra el módulo como «Convalidado (CV)» y las notas como CV, y no cuenta para la media. Con un 5 fijado, cuenta como un 5 sea cual sea la nota de los estudios previos, y la resolución lo muestra como «Convalidado (5)». Con la estancia en la empresa pendiente, cada resultado de aprendizaje tiene su nota y el módulo no tiene nota final hasta que se califica la estancia."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_convalidation_reject_wizard__details
@@ -59467,7 +59489,9 @@ msgstr "Pendiente de calificar"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: code:addons/ems/models/grades/year_record.py:0
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
 msgid "PQ"
 msgstr "PQ"
 
@@ -62937,6 +62961,7 @@ msgid ""
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'em_pending'\">, work placement (EM) pending (<t t-out=\"line.outcomes_summary\"/>)</t>\n"
 "                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
 "                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
 "                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
@@ -62972,6 +62997,7 @@ msgstr ""
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'grade'\"> (grade <t t-out=\"line.grade\"/>)</t>\n"
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'fixed_five'\"> (5)</t>\n"
 "                                <t t-if=\"line.state == 'granted' and line.grade_type == 'without_grade'\"> (CV)</t>\n"
+"                                <t t-if=\"line.state == 'granted' and line.grade_type == 'em_pending'\">, work placement (EM) pending (<t t-out=\"line.outcomes_summary\"/>)</t>\n"
 "                                <strong t-if=\"line.state != 'granted'\">rejected</strong>\n"
 "                                <t t-if=\"line.state != 'granted' and line._ems_rejection_text()\">: <t t-out=\"line._ems_rejection_text()\"/></t>\n"
 "                                <t t-if=\"line.resolution_notes\"> (<t t-out=\"line.resolution_notes\"/>)</t>\n"
@@ -73149,3 +73175,122 @@ msgstr "Gestionar"
 #: code:addons/ems/models/grades/convalidation_document.py:0
 msgid "This document has been asked for again: record the result on the new request."
 msgstr "Este documento se ha vuelto a pedir: registra el resultado en la petición nueva."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__convalidated_without_em
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__convalidated_without_em
+msgid "Convalidated without the placement"
+msgstr "Convalidado sin la estancia"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__convalidated_without_em
+#: model:ir.model.fields,help:ems.field_ems_student_year_record_subject__convalidated_without_em
+msgid "The convalidation leaves the work placement (EM) to be graded."
+msgstr "La convalidación deja pendiente de calificar la estancia en la empresa (EM)."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__centre_grade
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard__centre_grade
+msgid "Centre grade"
+msgstr "Nota de centro"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_line__centre_grade
+#: model:ir.model.fields,help:ems.field_ems_convalidation_grant_wizard__centre_grade
+msgid "What the learning outcomes' grades yield with the teaching plan's weights."
+msgstr "La que dan las notas de los resultados de aprendizaje con las ponderaciones de la programación."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__outcomes_summary
+msgid "Learning outcomes' grades"
+msgstr "Notas de los resultados de aprendizaje"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard__available_modes
+msgid "Available Modes"
+msgstr "Modalidades disponibles"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_convalidation_line_outcome__weight
+msgid "The outcome's weight in the teaching plan when it was decided."
+msgstr "La ponderación del resultado de aprendizaje en la programación cuando se decidió."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_grant_wizard__mode__em_pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_line__grade_type__em_pending
+msgid "With the work placement pending"
+msgstr "Con la estancia en la empresa pendiente"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_line_outcome
+msgid "Convalidation request line: the grade of one learning outcome, with the work placement pending."
+msgstr "Línea de la solicitud de convalidación: la nota de un resultado de aprendizaje, con la estancia en la empresa pendiente."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_convalidation_grant_wizard_outcome
+msgid "Convalidate dialog: the grade of one learning outcome."
+msgstr "Diálogo de convalidar: la nota de un resultado de aprendizaje."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%s has no work placement in its teaching plan: convalidate it another way."
+msgstr "La programación de %s no tiene estancia en la empresa: convalídalo de otra manera."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+#: code:addons/ems/models/grades/convalidation_grant_wizard.py:0
+msgid "Enter the grade of every learning outcome. Missing: %s"
+msgstr "Introduce la nota de todos los resultados de aprendizaje. Faltan: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "%(subject)s, convalidated with the work placement (EM) pending"
+msgstr "%(subject)s, convalidado con la estancia en la empresa (EM) pendiente"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
+msgid "<strong>Convalidated, work placement (EM) pending</strong>"
+msgstr "<strong>Convalidado, pendiente de la estancia en la empresa (EM)</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
+msgid "Convalidated, work placement (EM) pending"
+msgstr "Convalidado, pendiente de la estancia en la empresa (EM)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
+msgid "PQ CV: convalidated, and the final grade waits for the work placement (EM)."
+msgstr "PQ CV: convalidado, y la nota final espera a la estancia en la empresa (EM)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+msgid "<span class=\"badge\" style=\"background-color: #0dcaf0; color: #000;\">PQ CV</span>"
+msgstr "<span class=\"badge\" style=\"background-color: #0dcaf0; color: #000;\">PQ CV</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Edit the grade"
+msgstr "Editar la nota"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "<i class=\"fa fa-info-circle me-1\"/>When the previous studies do not cover the work placement (EM),\n                                    choose \"With the work placement pending\" and enter the grade of every learning outcome."
+msgstr "<i class=\"fa fa-info-circle me-1\"/>Cuando los estudios previos no cubren la estancia en la empresa (EM), elige «Con la estancia en la empresa pendiente» e introduce la nota de cada resultado de aprendizaje."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_grant_wizard_form
+msgid "<i class=\"fa fa-info-circle me-1\"/>Only the centre part is convalidated. The subject stays pending\n                            qualification (PQ) until the student's tutor grades the work placement (EM)."
+msgstr "<i class=\"fa fa-info-circle me-1\"/>Solo se convalida la parte del centro. El módulo queda pendiente de calificar (PQ) hasta que el tutor del alumno califique la estancia en la empresa (EM)."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_grant_wizard_form
+msgid "Enter the grade of every learning outcome, from 5 to 10."
+msgstr "Introduce la nota de todos los resultados de aprendizaje, de 5 a 10."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "RA grades"
+msgstr "Notas de los RA"

@@ -79,6 +79,8 @@ When you finish, everything read is registered in that place with today's date, 
 1. On its form, click **Actions → Retire**. For several at once, tick them in the list.
 2. Choose the reason (stolen, lost, withdrawn, returned to the Generalitat...), the date and the details, such as the police report number.
 
+If you receive another one in its place after a breakdown, choose **Replaced after a breakdown** and set the new one in **Replaced by**. For a police report or the insurance company, see [Receiving laptops and delivery notes](equipment-delivery.md).
+
 If the laptop is lent, register its return first, unless it was stolen or lost.
 
 Its form is kept with its whole history. Use the **Retired** filter to find it.

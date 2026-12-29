@@ -13,11 +13,14 @@ RETIRE_REASONS = [
     ('stolen', "Stolen"),
     ('lost', "Lost"),
     ('withdrawn', "Withdrawn (broken or obsolete)"),
+    ('replaced', "Replaced after a breakdown"),
     ('returned', "Returned to the Generalitat"),
     ('other', "Other"),
 ]
+# The documents the insurance company accepts, as long as their file is there.
+INSURANCE_DOCUMENTS = ('delivery_note', 'invoice')
 # Only EMS's own flows (retiring, undoing it, a count) set these: see write().
-FLOW_FIELDS = frozenset({'state', 'retire_date', 'retire_reason', 'retire_note'})
+FLOW_FIELDS = frozenset({'state', 'retire_date', 'retire_reason', 'retire_note', 'replacement_id'})
 # What a person may type in different ways and must be compared as one: kept in a single form.
 IDENTIFIERS = ('serial', 'code', 'sace', 'mac', 'lan_ip', 'vpn_ip')
 # Lenovo's '1S' code: 1S + the 10 characters of the machine type + the 8 of the serial number.
@@ -79,6 +82,14 @@ class EmsEquipment(models.Model):
     retire_reason = fields.Selection(
         selection=RETIRE_REASONS, string="Reason for retiring", readonly=True, copy=False, tracking=True)
     retire_note = fields.Text(string="Retirement details", readonly=True, copy=False)
+    replacement_id = fields.Many2one(
+        string="Replaced by", comodel_name='ems.equipment', readonly=True, copy=False, index='btree_not_null', ondelete='restrict',
+        tracking=True, help="The one received in its place after a breakdown.")
+    delivery_line_ids = fields.One2many(
+        string="Delivery documents", comodel_name='ems.equipment.delivery.line', inverse_name='equipment_id')
+    documented = fields.Boolean(
+        string="Has a delivery document", compute='_compute_documented', store=True, compute_sudo=True,
+        help="A delivery note or an invoice, with its file, that lists its serial number: what the insurance company asks for.")
     loan_ids = fields.One2many(string="Loans", comodel_name='ems.equipment.loan', inverse_name='equipment_id')
     current_loan_id = fields.Many2one(
         string="Current loan", comodel_name='ems.equipment.loan', compute='_compute_current_loan_id', store=True, index=True)
@@ -98,6 +109,13 @@ class EmsEquipment(models.Model):
     def _compute_current_loan_id(self):
         for equipment in self:
             equipment.current_loan_id = equipment.loan_ids.filtered(lambda loan: loan.state in ACTIVE_STATES)[:1]
+
+    @api.depends('delivery_line_ids.listed', 'delivery_line_ids.delivery_id.has_file', 'delivery_line_ids.delivery_id.doc_type')
+    def _compute_documented(self):
+        for equipment in self:
+            equipment.documented = any(
+                line.listed and line.delivery_id.has_file and line.delivery_id.doc_type in INSURANCE_DOCUMENTS
+                for line in equipment.delivery_line_ids)
 
     @api.constrains('category_id', 'serial', 'code')
     def _check_identified(self):
@@ -202,7 +220,14 @@ class EmsEquipment(models.Model):
             raise UserError(_("Equipment is retired with its own action, once it is registered."))
         equipments = super().create([self._ems_normalize(vals) for vals in vals_list])
         equipments._ems_link_count_lines()
+        equipments._ems_link_delivery_lines()
         return equipments
+
+    def _ems_link_delivery_lines(self):
+        """What a delivery document lists and was not registered yet."""
+        self.env['ems.equipment.delivery.line'].sudo().search([
+            ('serial', 'in', self.filtered('serial').mapped('serial')), ('listed', '=', True), ('equipment_id', '=', False),
+        ])._ems_link_known()
 
     def _ems_link_count_lines(self):
         """What is registered while the place it was read in is still being counted counts as found."""
@@ -240,7 +265,7 @@ class EmsEquipment(models.Model):
 
     # --- actions -------------------------------------------------------------------------------
 
-    def _ems_retire(self, reason, date, note=False):
+    def _ems_retire(self, reason, date, note=False, replacement=None):
         """Retires the equipment. It keeps its addresses, so a stolen laptop's VPN is not given to
         another one while its key is still valid: see action_release_addresses()."""
         already = self.filtered(lambda equipment: equipment.state == 'retired')
@@ -254,7 +279,20 @@ class EmsEquipment(models.Model):
         delivered._ems_set_lost(date)
         (loans - delivered).action_cancel()
         self._ems_flow().write({
-            'state': 'retired', 'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False})
+            'state': 'retired', 'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False,
+            'replacement_id': replacement.id if replacement else False})
+
+    def action_claim_documents(self):
+        return {
+            'type': 'ir.actions.act_window', 'name': _("Documents for a claim"), 'res_model': 'ems.equipment.claim_wizard',
+            'view_mode': 'form', 'target': 'new', 'context': {'default_equipment_ids': self.ids},
+        }
+
+    def _ems_open_form(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form',
+            'views': [(False, 'form')], 'target': 'current'}
 
     def action_retire(self):
         return {
@@ -265,7 +303,7 @@ class EmsEquipment(models.Model):
     def action_undo_retire(self):
         retired = self.filtered(lambda equipment: equipment.state == 'retired')
         retired._ems_flow().write({
-            'state': 'in_centre', 'retire_reason': False, 'retire_date': False, 'retire_note': False})
+            'state': 'in_centre', 'retire_reason': False, 'retire_date': False, 'retire_note': False, 'replacement_id': False})
         for equipment in retired:
             equipment.loan_ids[:1]._ems_undo_lost()
 

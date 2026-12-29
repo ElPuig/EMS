@@ -125,3 +125,21 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_loan_teacher', wait_for=".o_field_widget[name='ems_equipment_label']")
         self._capture('/my/gestion-matriculas', '#portal_authorizations', 'portatil-custodia-portal.png',
                       login='doc_shot_loan_portal', wait_for='#portal_authorizations .ems-auth-answer')
+
+    def test_capture_delivery_screenshots(self):
+        delivery = self.env['ems.equipment.delivery'].with_user(self.manager).create({
+            'number': 'EX-2026-014', 'date': '2026-10-02', 'receive_date': '2026-10-05', 'file': base64.b64encode(b'%PDF-1.4'),
+            'file_name': 'albara.pdf', 'space_id': self.store.id, 'audience': 'student'})
+        self.env['ems.equipment.delivery_wizard'].with_user(self.manager).create({
+            'delivery_id': delivery.id, 'serials': 'EX0DLV01 EX0DLV02 EX0DLV03 EX0DLV04', 'model': '300w Gen 5'}).action_confirm()
+        for code in ('EX0DLV01', 'C8:95:CE:00:00:21', 'EX0DLV02', 'EX0DLV0E', 'EX0QRS99'):
+            delivery.ems_scan(code)
+        delivery.line_ids.filtered(lambda line: line.serial == 'EX0DLV04').unlink()
+        self._capture(f'/odoo/action-ems.action_equipment_delivery/{delivery.id}', '.o_form_sheet', 'admin-equipment-delivery.png',
+                      login=MANAGER, wait_for=".o_field_widget[name='line_ids'] .o_data_row button[name='action_pair']")
+        wizard = self.env['ems.equipment.claim_wizard'].with_user(self.manager).create({'equipment_ids': self.laptops[3].ids})
+        shown = self.env['ir.actions.act_window'].create({
+            'name': 'Documents per a una reclamació', 'res_model': wizard._name, 'view_mode': 'form', 'target': 'new',
+            'res_id': wizard.id})
+        self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-claim.png', login=MANAGER,
+                      wait_for=".modal .o_field_widget[name='equipment_ids']")

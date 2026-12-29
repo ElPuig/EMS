@@ -1196,6 +1196,7 @@ msgstr "Acción"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_needaction
 msgid "Action Needed"
 msgstr "Acción necesaria"
 
@@ -1531,6 +1532,7 @@ msgstr "Icono de tipo de actividad"
 #: code:addons/ems/static/src/xml/backend/asp_schedule_grid_field.xml:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_diffusion_news_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_quality_panel_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
 msgid "Add"
 msgstr "Añadir"
 
@@ -2050,6 +2052,7 @@ msgstr "Archivo adjunto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_attachment_count
 msgid "Attachment Count"
 msgstr "Cantidad de adjuntos"
 
@@ -2639,6 +2642,7 @@ msgstr "Puede editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_retire_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2743,6 +2747,9 @@ msgstr "Categorice sus empleados por tipo. Este campo también afectará a sus c
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_search
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__category_id
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__category_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__category_id
 msgid "Category"
 msgstr "Categoría"
 
@@ -2805,6 +2812,7 @@ msgid "Classroom"
 msgstr "Aula"
 
 #. module: ems
+#. odoo-python
 #: model:ems.space_type,name:ems.space_type_equipment
 #: model:ir.actions.act_window,name:ems.action_equipment
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count_line__equipment_id
@@ -2815,6 +2823,10 @@ msgstr "Aula"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__equipment_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__line_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Equipment"
 msgstr "Equipamiento"
 
@@ -2857,6 +2869,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3476,6 +3489,10 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3702,6 +3719,10 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -3850,6 +3871,8 @@ msgstr "Datos descargados"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_retire_wizard__date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__date
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Date"
 msgstr "Fecha"
 
@@ -4277,6 +4300,10 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -4304,6 +4331,9 @@ msgstr "Nombre del archivo"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_kind
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__line_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__document
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__doc_type
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Document"
 msgstr "Documento"
 
@@ -4382,6 +4412,7 @@ msgid "Documentation"
 msgstr "Documentación"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_res_partner__document_ids model:ir.model.fields,field_description:ems.field_res_users__document_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_process__document_ids model_terms:ir.ui.view,arch_db:ems.view_quality_process_form model:ir.actions.act_window,name:ems.action_quality_document model:ir.model.fields,field_description:ems.field_ems_quality_procedure__document_ids model:ir.ui.menu,name:ems.menu_quality_documents model_terms:ir.ui.view,arch_db:ems.view_quality_procedure_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__document_ids
@@ -4398,6 +4429,7 @@ msgstr "Documentación"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__document_ids
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Documents"
 msgstr "Documentos"
 
@@ -4437,6 +4469,7 @@ msgstr "Hecho"
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/attachments_field.xml:0
 #: code:addons/ems/models/communications/limesurvey.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
 msgid "Download"
 msgstr "Descargar"
 
@@ -5056,6 +5089,7 @@ msgstr "Campo para almacenar el color que se utilizará en la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
 #, python-format
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__file
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__file
 msgid "File"
 msgstr "Archivo"
 
@@ -5181,6 +5215,7 @@ msgstr "Seguimiento"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -5222,6 +5257,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Compañeros)"
 
@@ -5587,6 +5623,7 @@ msgstr "Grupo"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Group By"
 msgstr "Agrupar por"
 
@@ -5719,6 +5756,7 @@ msgstr "Tiene tasas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
 
@@ -6057,6 +6095,10 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -6188,6 +6230,7 @@ msgstr "Si el IBAN está mapeado y una fila tiene valor, todas las cuentas banca
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_equipment__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 
@@ -6261,6 +6304,8 @@ msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 #: model:ir.model.fields,help:ems.field_ems_equipment__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes fallaron al intentar ser entregados."
 
@@ -6569,6 +6614,7 @@ msgstr "Es tasa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
 
@@ -6911,6 +6957,10 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7137,6 +7187,10 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -7528,6 +7582,7 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
 
@@ -7570,6 +7625,7 @@ msgstr "Error de entrega del mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_ids
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -8095,6 +8151,8 @@ msgstr "Nota"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__note
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__note
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Notes"
 msgstr "Notas"
 
@@ -8169,6 +8227,7 @@ msgstr "Notificaciones"
 #: model_terms:ir.ui.view,arch_db:ems.portal_documentation
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_value__value_number
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate_type_field__field_type__number
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__number
 msgid "Number"
 msgstr "Número"
 
@@ -8210,6 +8269,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Cantidad de acciones"
 
@@ -8251,6 +8311,7 @@ msgstr "Cantidad de acciones"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_has_error_counter
 msgid "Number of errors"
 msgstr "Cantidad de errores"
 
@@ -8291,6 +8352,7 @@ msgstr "Cantidad de errores"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_equipment__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Cantidad de mensajes que requieren de una acción"
 
@@ -8331,6 +8393,7 @@ msgstr "Cantidad de mensajes que requieren de una acción"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_equipment__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Cantidad de mensajes con error de entrega"
 
@@ -9052,6 +9115,7 @@ msgstr "Plantilla de presupuesto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__rating_ids
 msgid "Ratings"
 msgstr "Cualificaciones"
 
@@ -9591,6 +9655,7 @@ msgstr "En ejecución"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de entrega de un SMS"
 
@@ -10256,6 +10321,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__state
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__state
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__state
 msgid "State"
 msgstr "Estado"
 
@@ -10900,6 +10966,7 @@ msgstr "Profesorado"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__teacher_names
 #: model:ir.actions.act_window,name:ems.action_employee_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__teacher_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__teacher_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__teachers model:ir.ui.menu,name:ems.menu_community_config_teachers model:ir.ui.menu,name:ems.menu_teachers
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__audience__staff
 msgid "Teachers"
 msgstr "Profesores"
 
@@ -11861,6 +11928,7 @@ msgstr "Estamos trabajando en esta sección para ofrecerte la mejor experiencia.
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -11901,6 +11969,7 @@ msgstr "Mensajes del sitio web"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_equipment__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery__website_message_ids
 msgid "Website communication history"
 msgstr "Historial de comunicaciones del sitio web"
 
@@ -15647,6 +15716,7 @@ msgstr "Previsualizar"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count_line__result
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__result
 msgid "Result"
 msgstr "Resultado"
 
@@ -19454,6 +19524,7 @@ msgstr "Completar"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__complete
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__complete
 msgid "Complete"
 msgstr "Completo"
 
@@ -20476,6 +20547,8 @@ msgstr "Último recordatorio"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_missing
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__missing_count
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_count_line__result__missing
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__missing_count
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__missing
 msgid "Missing"
 msgstr "Falta"
 
@@ -22838,6 +22911,7 @@ msgstr "No se puede poner un strike con fecha futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Actions"
 msgstr "Acciones"
 
@@ -23859,6 +23933,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_quality_document_link_import__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__file_name
 msgid "File name"
 msgstr "Nombre del fichero"
 
@@ -33814,7 +33889,10 @@ msgid "Reason for renouncing"
 msgstr "Motivo de la renuncia"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__received_date
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__receive_date
 msgid "Received on"
 msgstr "Recibida el"
 
@@ -36671,6 +36749,8 @@ msgstr "Tasas del curso"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__currency_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__currency_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__currency_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__currency_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__currency_id
 msgid "Currency"
 msgstr "Moneda"
 
@@ -36737,6 +36817,7 @@ msgstr "Pagos de becas"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_provision__invoice_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_form
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__invoice
 msgid "Invoice"
 msgstr "Factura"
 
@@ -36933,6 +37014,8 @@ msgstr "Partes"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_invoice__supplier_id
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_expense__supplier_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__supplier_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Supplier"
 msgstr "Proveedor"
 
@@ -39221,6 +39304,7 @@ msgstr "Lista definitiva de participantes y docentes acompañantes"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__group_audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_vpn_range__audience
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__audience
 msgid "For"
 msgstr "Para"
 
@@ -39574,6 +39658,8 @@ msgstr "Renuncia el"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_registration__substitute_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__superseded_by_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__replacement_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_retire_wizard__replacement_id
 msgid "Replaced by"
 msgstr "Sustituido por"
 
@@ -40609,9 +40695,13 @@ msgstr ""
 "proyectos."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_commitment_version__res_model
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__model
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__model
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__model
 msgid "Model"
 msgstr "Modelo"
 
@@ -47637,6 +47727,8 @@ msgstr "Justificantes"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__received_amount
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__received_amount
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__received_count
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__received
 msgid "Received"
 msgstr "Recibido"
 
@@ -48510,6 +48602,7 @@ msgstr "Enviada"
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_vpn_range__audience__student
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__audience__student
 msgid "Students"
 msgstr "Alumnado"
 
@@ -73250,6 +73343,7 @@ msgstr "%(equipment)s: está en su sitio."
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_count.py:0
 #: code:addons/ems/models/equipment/loan_wizards.py:0
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
 msgid "%(serial)s had already been read."
 msgstr "%(serial)s ya se había leído."
 
@@ -73286,7 +73380,11 @@ msgid "At the centre"
 msgstr "En el centro"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__brand
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__brand
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__brand
 msgid "Brand"
 msgstr "Marca"
 
@@ -73452,7 +73550,9 @@ msgid "Last address"
 msgstr "Última dirección"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__last_check_date
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Last seen"
 msgstr "Visto por última vez"
 
@@ -73508,6 +73608,7 @@ msgstr "No registrado"
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_count.py:0
 #: code:addons/ems/models/equipment/equipment_wizards.py:0
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
 msgid "Nothing was read."
 msgstr "No se ha leído nada."
 
@@ -73543,13 +73644,16 @@ msgid "Read an equipment label"
 msgstr "Lectura de una etiqueta de equipamiento"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__retire_reason
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Reason for retiring"
 msgstr "Motivo de la baja"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Register"
 msgstr "Registrar"
 
@@ -73592,7 +73696,9 @@ msgid "Retired"
 msgstr "De baja"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__retire_date
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Retired on"
 msgstr "Fecha de la baja"
 
@@ -73618,7 +73724,10 @@ msgid "Right place"
 msgstr "En su sitio"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__sace
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__sace
 msgid "SACE code"
 msgstr "Código SACE"
 
@@ -73629,11 +73738,15 @@ msgid "Say who the laptop is for before giving it a VPN address."
 msgstr "Indicad para quién es el portátil antes de darle una dirección de VPN."
 
 #. module: ems
+#. odoo-python
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/equipment_scan.js:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__serial
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count_line__serial
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__serial
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__serial
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Serial number"
 msgstr "Número de serie"
 
@@ -73805,6 +73918,7 @@ msgstr "Dirección IP de Wi-Fi"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__mac
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__mac
 msgid "WiFi MAC address"
 msgstr "Dirección MAC de Wi-Fi"
 
@@ -74117,6 +74231,8 @@ msgstr "Entregado con cargador"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_handover_wizard__kind__deliver
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__delivery_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Delivery"
 msgstr "Entrega"
 
@@ -74296,6 +74412,7 @@ msgstr "Otro préstamo"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__space_id
 msgid "Place where it is kept"
 msgstr "Lugar donde se guarda"
 
@@ -74343,6 +74460,7 @@ msgstr "Por entregar"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__return_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__receive_uid
 msgid "Received by"
 msgstr "Recogido por"
 
@@ -74671,3 +74789,414 @@ msgstr "Qué le falta"
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__previous_username
 msgid "Whose user the laptop had before this loan."
 msgstr "El usuario que tenía el portátil antes de este préstamo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s is not in the document, but %(other)s is: if it is a typing mistake, say so on its line."
+msgstr "%(serial)s no está en el documento, pero %(other)s sí: si es un error al escribirlo, indicadlo en su línea."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s is not in the document."
+msgstr "%(serial)s no está en el documento."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s: received."
+msgstr "%(serial)s: recibido."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+msgid "A ZIP with a spreadsheet of this equipment and the documents it was received with, for the police or the insurance company."
+msgstr "Un ZIP con una hoja de cálculo de este equipamiento y los documentos con los que se recibió, para la policía o la aseguradora."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "A delivery document is registered with its own action."
+msgstr "Un documento de entrega se registra con su propia acción."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__documented
+msgid "A delivery note or an invoice, with its file, that lists its serial number: what the insurance company asks for."
+msgstr "Un albarán o una factura, con su fichero, donde aparece su número de serie: es lo que pide la aseguradora."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery_line__suggestion_id
+msgid "A missing serial number of the document that only differs in one character: probably a typing mistake."
+msgstr "Un número de serie del documento que falta y solo se diferencia en un carácter: probablemente es un error al escribirlo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "A registered delivery document is kept: it is the proof of the delivery."
+msgstr "Un documento de entrega registrado se conserva: es la prueba de la entrega."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+msgid "Add the serial numbers"
+msgstr "Añadir los números de serie"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery_wizard
+msgid "Add the serial numbers of a delivery document"
+msgstr "Añadir los números de serie de un documento de entrega"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "Add the serial numbers of the document first."
+msgstr "Añadid primero los números de serie del documento."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__printed_serial
+msgid "As written in the document"
+msgstr "Tal como aparece en el documento"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
+msgid "Attach its file, add its serial numbers and read the labels of what is in the boxes: EMS tells you what is missing."
+msgstr "Adjuntad su fichero, añadid los números de serie y leed las etiquetas de lo que hay en las cajas: EMS os dice qué falta."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__draft
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+msgid "Being checked"
+msgstr "En comprobación"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__origin__purchase
+msgid "Bought by the centre"
+msgstr "Comprado por el centro"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+msgid "Choose the equipment first."
+msgstr "Elegid primero el equipamiento."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__equipment_count
+msgid "Chosen"
+msgstr "Elegidos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__origin
+msgid "Comes from"
+msgstr "Procedencia"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+msgid "Copy here the serial numbers of the document, or read them with a barcode reader: one per line."
+msgstr "Copiad aquí los números de serie del documento, o leedlos con un lector de códigos de barras: uno por línea."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__delivery_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "Delivery document"
+msgstr "Documento de entrega"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery
+msgid "Delivery document of equipment"
+msgstr "Documento de entrega de equipamiento"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_delivery
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__delivery_line_ids
+#: model:ir.ui.menu,name:ems.menu_equipment_delivery
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "Delivery documents"
+msgstr "Documentos de entrega"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__delivery_note
+msgid "Delivery note"
+msgstr "Albarán"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
+msgid "Documents for a claim"
+msgstr "Documentos para una reclamación"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_claim_wizard
+msgid "Documents of some equipment, for a claim"
+msgstr "Documentos de un equipamiento, para una reclamación"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/equipment_claim.py:0
+msgid "Equipment documents"
+msgstr "Documentos del equipamiento"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery_line
+msgid "Equipment of a delivery document"
+msgstr "Equipamiento de un documento de entrega"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__origin__generalitat
+msgid "Generalitat"
+msgstr "Generalitat"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__certificate
+msgid "Handover certificate"
+msgstr "Certificado de entrega"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__documented
+msgid "Has a delivery document"
+msgstr "Tiene documento de entrega"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__has_file
+msgid "Has its file"
+msgstr "Tiene el fichero"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__listed_count
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__listed
+msgid "In the document"
+msgstr "En el documento"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__incomplete
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+msgid "Incomplete"
+msgstr "Incompleto"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__suggestion_id
+msgid "Is it this one?"
+msgstr "¿Es este?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "It is that one"
+msgstr "Es este"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
+msgid "Keep the document some equipment arrived with"
+msgstr "Guardad el documento con el que ha llegado un equipamiento"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__read_date
+msgid "Label read on"
+msgstr "Etiqueta leída el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "MAC address of %(serial)s: %(mac)s."
+msgstr "Dirección MAC de %(serial)s: %(mac)s."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__unlisted_count
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__unlisted
+msgid "Not in the document"
+msgstr "No está en el documento"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+msgid "One per line"
+msgstr "Uno por línea"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__order_ref
+msgid "Order number"
+msgstr "Número de pedido"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__price_total
+msgid "Price of each one, with VAT"
+msgstr "Precio de cada uno, con IVA"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__price_untaxed
+msgid "Price of each one, without VAT"
+msgstr "Precio de cada uno, sin IVA"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__price_total
+msgid "Price with VAT"
+msgstr "Precio con IVA"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__price_untaxed
+msgid "Price without VAT"
+msgstr "Precio sin IVA"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__read_uid
+msgid "Read by"
+msgstr "Leída por"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "Register what was received"
+msgstr "Registrar lo recibido"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__equipment_id
+msgid "Registered as"
+msgstr "Registrado como"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__confirm_date
+msgid "Registered on"
+msgstr "Registrado el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "Registering equipment is up to whoever manages it."
+msgstr "Registrar equipamiento corresponde a quien lo gestiona."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__retire_reason__replaced
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_retire_wizard__reason__replaced
+msgid "Replaced after a breakdown"
+msgstr "Sustituido por una avería"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__serials
+msgid "Serial numbers"
+msgstr "Números de serie"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__serial_count
+msgid "Serial numbers read"
+msgstr "Números de serie leídos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "That is a MAC address: read first the serial number of its box."
+msgstr "Eso es una dirección MAC: leed primero el número de serie de su caja."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "That is the product's code. Read the one of the serial number."
+msgstr "Ese es el código del producto. Leed el del número de serie."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "The file is the proof of the delivery: it can be replaced, but not removed."
+msgstr "El fichero es la prueba de la entrega: se puede sustituir, pero no quitar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "The file of the document is missing: without it, the insurance company does not accept it as a proof."
+msgstr "Falta el fichero del documento: sin él, la aseguradora no lo acepta como prueba."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__replacement_id
+msgid "The one received in its place after a breakdown."
+msgstr "El que se ha recibido en su lugar después de una avería."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_retire_wizard__replacement_id
+msgid "The one received in its place, if it is already registered."
+msgstr "El que se ha recibido en su lugar, si ya está registrado."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+msgid "The same for all of them"
+msgstr "Igual para todos"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "The serial number of the document is corrected with the one of the label. Continue?"
+msgstr "El número de serie del documento se corrige con el de la etiqueta. ¿Continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "There is no similar serial number missing any more."
+msgstr "Ya no falta ningún número de serie parecido."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "This equipment is registered with this document."
+msgstr "Este equipamiento está registrado con este documento."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_delivery_line_unique_serial
+msgid "This serial number is already in the document."
+msgstr "Este número de serie ya está en el documento."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "To correct a serial number, delete its line and add it again."
+msgstr "Para corregir un número de serie, borrad su línea y volved a añadirlo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__to_register_count
+msgid "To register"
+msgstr "Por registrar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "What was received is added to the inventory, and what was not is left as missing. Continue?"
+msgstr "Lo recibido se añade al inventario, y lo que no, queda como pendiente de recibir. ¿Continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "What was received is registered by reading its label."
+msgstr "Lo recibido se registra leyendo su etiqueta."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery_line__printed_serial
+msgid "When the document has it with a mistake."
+msgstr "Cuando en el documento aparece con un error."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Without a delivery document"
+msgstr "Sin documento de entrega"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_ids
+msgid "Without a document"
+msgstr "Sin documento"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_count
+msgid "Without a document (count)"
+msgstr "Sin documento (cantidad)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+msgid "Without its file"
+msgstr "Sin el fichero"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+msgid "Without a delivery note or invoice with its file:"
+msgstr "Sin albarán ni factura con su fichero:"

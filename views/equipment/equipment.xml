@@ -8,6 +8,7 @@
                 <list string="Equipment" decoration-muted="state == 'retired'">
                     <header>
                         <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"/>
+                        <button name="action_claim_documents" type="object" string="Documents for a claim"/>
                     </header>
                     <field name="category_id" optional="hide"/>
                     <field name="serial"/>
@@ -43,6 +44,7 @@
                                     invisible="not id or state != 'in_centre' or current_loan_id"/>
                             <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"
                                     invisible="not id or state == 'retired'"/>
+                            <button name="action_claim_documents" type="object" string="Documents for a claim" invisible="not id"/>
                             <button name="action_undo_retire" type="object" string="Undo the retirement" groups="ems.group_equipment"
                                     invisible="state != 'retired'"
                                     confirm="It goes back to the inventory, without a place. Continue?"/>
@@ -87,6 +89,7 @@
                             <group string="Retirement" invisible="state != 'retired'">
                                 <field name="retire_date"/>
                                 <field name="retire_reason"/>
+                                <field name="replacement_id" invisible="not replacement_id"/>
                                 <field name="retire_note"/>
                             </group>
                         </group>
@@ -100,6 +103,17 @@
                                         <field name="return_date"/>
                                         <field name="vpn_ip" optional="hide"/>
                                         <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Delivery documents" name="deliveries" invisible="not delivery_line_ids">
+                                <field name="delivery_line_ids" readonly="1">
+                                    <list no_open="1">
+                                        <field name="delivery_id"/>
+                                        <field name="printed_serial" optional="hide"/>
+                                        <field name="price_untaxed" optional="show"/>
+                                        <field name="price_total" optional="show"/>
+                                        <field name="currency_id" column_invisible="1"/>
                                     </list>
                                 </field>
                             </page>
@@ -131,6 +145,7 @@
                     <filter string="Available to lend" name="available" domain="[('state', '=', 'in_centre'), ('current_loan_id', '=', False)]"/>
                     <separator/>
                     <filter string="Not checked yet" name="unchecked" domain="[('last_check_date', '=', False), ('state', '!=', 'retired')]"/>
+                    <filter string="Without a delivery document" name="undocumented" domain="[('documented', '=', False)]"/>
                     <filter string="Without a place" name="no_place" domain="[('space_id', '=', False), ('state', '=', 'in_centre')]"/>
                     <filter string="Without a VPN" name="no_vpn" domain="[('vpn_ip', '=', False), ('state', '!=', 'retired')]"/>
                     <separator/>
@@ -166,6 +181,7 @@
                     <group>
                         <field name="equipment_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                         <field name="reason"/>
+                        <field name="replacement_id" options="{'no_create': True}" invisible="reason != 'replaced' or len(equipment_ids) != 1"/>
                         <field name="date"/>
                         <field name="note" placeholder="Report number, what is wrong with it..."/>
                     </group>

@@ -13,10 +13,15 @@ class EmsEquipmentRetireWizard(models.TransientModel):
     date = fields.Date(string="Date", required=True, default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     reason = fields.Selection(selection=RETIRE_REASONS, string="Reason", required=True)
     note = fields.Text(string="Details")
+    replacement_id = fields.Many2one(
+        string="Replaced by", comodel_name='ems.equipment', ondelete='cascade',
+        domain="[('state', '!=', 'retired'), ('id', 'not in', equipment_ids)]",
+        help="The one received in its place, if it is already registered.")
 
     def action_confirm(self):
         self.ensure_one()
-        self.equipment_ids._ems_retire(self.reason, self.date, self.note)
+        self.equipment_ids._ems_retire(
+            self.reason, self.date, self.note, self.reason == 'replaced' and len(self.equipment_ids) == 1 and self.replacement_id)
         return {'type': 'ir.actions.act_window_close'}
 
 
@@ -29,9 +34,7 @@ class EmsEquipmentScanWizard(models.TransientModel):
         Equipment = self.env['ems.equipment']
         equipment = Equipment._ems_find_by_label(code)
         if equipment:
-            return {
-                'type': 'ir.actions.act_window', 'res_model': 'ems.equipment', 'res_id': equipment.id,
-                'view_mode': 'form', 'views': [(False, 'form')], 'target': 'current'}
+            return equipment._ems_open_form()
         serial = Equipment._ems_suggested_serial(code)
         if not serial:
             return {'type': 'warning', 'message': _("Nothing was read.")}

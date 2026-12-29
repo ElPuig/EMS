@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #1085. See docs/en/developers/equipment/equipment_delivery.md. -->
+        <record id="view_equipment_delivery_list" model="ir.ui.view">
+            <field name="name">ems.equipment.delivery.list</field>
+            <field name="model">ems.equipment.delivery</field>
+            <field name="arch" type="xml">
+                <list string="Delivery documents">
+                    <field name="date"/>
+                    <field name="doc_type"/>
+                    <field name="number"/>
+                    <field name="origin" optional="show"/>
+                    <field name="supplier_id" optional="show"/>
+                    <field name="receive_date" optional="hide"/>
+                    <field name="listed_count"/>
+                    <field name="missing_count" decoration-danger="missing_count"/>
+                    <field name="has_file"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'"
+                           decoration-warning="state == 'incomplete'" decoration-success="state == 'complete'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_delivery_form" model="ir.ui.view">
+            <field name="name">ems.equipment.delivery.form</field>
+            <field name="model">ems.equipment.delivery</field>
+            <field name="arch" type="xml">
+                <form string="Delivery document">
+                    <header>
+                        <div name="ems_actions" string="Actions">
+                            <button name="action_add_serials" type="object" string="Add the serial numbers" invisible="not id"/>
+                            <button name="action_confirm" type="object" string="Register what was received" class="btn-primary"
+                                    groups="ems.group_equipment"
+                                    invisible="not id or not listed_count or (state != 'draft' and not to_register_count)"
+                                    confirm="What was received is added to the inventory, and what was not is left as missing. Continue?"/>
+                        </div>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-warning" role="alert" invisible="has_file or not id">
+                            The file of the document is missing: without it, the insurance company does not accept it as a proof.
+                        </div>
+                        <group>
+                            <group string="Document">
+                                <field name="doc_type"/>
+                                <field name="number"/>
+                                <field name="date"/>
+                                <field name="has_file" invisible="1"/>
+                                <field name="file_name" invisible="1"/>
+                                <field name="file" filename="file_name"/>
+                                <field name="origin"/>
+                                <field name="supplier_id" options="{'no_quick_create': True}" context="{'default_contact_type': 'provider', 'default_is_company': True}"/>
+                                <field name="order_ref"/>
+                            </group>
+                            <group string="Delivery">
+                                <field name="receive_date"/>
+                                <field name="receive_uid" widget="many2one_avatar_user"/>
+                                <field name="audience"/>
+                                <field name="space_id" options="{'no_create': True}"/>
+                                <field name="confirm_date" invisible="not confirm_date"/>
+                                <field name="listed_count"/>
+                                <field name="received_count"/>
+                                <field name="missing_count" decoration-danger="missing_count"/>
+                                <field name="unlisted_count" invisible="not unlisted_count"/>
+                                <field name="to_register_count" invisible="1"/>
+                            </group>
+                        </group>
+                        <widget name="ems_equipment_scan" invisible="not id"/>
+                        <notebook>
+                            <page string="Equipment" name="lines">
+                                <field name="line_ids">
+                                    <list create="0" editable="bottom" no_open="1" limit="200">
+                                        <field name="serial" readonly="1"/>
+                                        <field name="printed_serial" optional="hide"/>
+                                        <field name="category_id" options="{'no_create': True}" optional="hide"/>
+                                        <field name="brand" optional="hide"/>
+                                        <field name="model" optional="show"/>
+                                        <field name="sace" optional="show"/>
+                                        <field name="mac" optional="show"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="price_untaxed" optional="hide"/>
+                                        <field name="price_total" optional="hide"/>
+                                        <field name="result" widget="badge" readonly="1" decoration-success="result == 'received'"
+                                               decoration-danger="result == 'missing'" decoration-warning="result == 'unlisted'"/>
+                                        <field name="equipment_id" optional="show"/>
+                                        <field name="suggestion_id" optional="show"/>
+                                        <button name="action_pair" type="object" string="It is that one" class="btn-link" invisible="not suggestion_id"
+                                                confirm="The serial number of the document is corrected with the one of the label. Continue?"/>
+                                        <button name="action_register" type="object" string="Register" class="btn-link"
+                                                groups="ems.group_equipment" invisible="result != 'unlisted' or suggestion_id"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Notes" name="notes">
+                                <field name="note" nolabel="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_delivery_search" model="ir.ui.view">
+            <field name="name">ems.equipment.delivery.search</field>
+            <field name="model">ems.equipment.delivery</field>
+            <field name="arch" type="xml">
+                <search string="Delivery documents">
+                    <field name="number" string="Document" filter_domain="['|', ('number', 'ilike', self), ('order_ref', 'ilike', self)]"/>
+                    <field name="line_ids" string="Serial number" filter_domain="[('line_ids.serial', 'ilike', self)]"/>
+                    <field name="supplier_id"/>
+                    <filter string="Being checked" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Incomplete" name="incomplete" domain="[('state', '=', 'incomplete')]"/>
+                    <filter string="Without its file" name="no_file" domain="[('has_file', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Document" name="group_type" context="{'group_by': 'doc_type'}"/>
+                        <filter string="Supplier" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'date'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_delivery" model="ir.actions.act_window">
+            <field name="name">Delivery documents</field>
+            <field name="res_model">ems.equipment.delivery</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Keep the document some equipment arrived with</p>
+                <p>Attach its file, add its serial numbers and read the labels of what is in the boxes: EMS tells you what is missing.</p>
+            </field>
+        </record>
+
+        <record id="view_equipment_delivery_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.delivery_wizard.form</field>
+            <field name="model">ems.equipment.delivery_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Add the serial numbers">
+                    <p class="text-muted">Copy here the serial numbers of the document, or read them with a barcode reader: one per line.</p>
+                    <group>
+                        <field name="delivery_id" invisible="1"/>
+                        <field name="serials" placeholder="One per line"/>
+                        <field name="serial_count"/>
+                    </group>
+                    <group string="The same for all of them">
+                        <group>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="brand"/>
+                            <field name="model"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="price_untaxed"/>
+                            <field name="price_total"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Add" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_claim_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.claim_wizard.form</field>
+            <field name="model">ems.equipment.claim_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Documents for a claim">
+                    <p class="text-muted">A ZIP with a spreadsheet of this equipment and the documents it was received with, for the police or the insurance company.</p>
+                    <div class="alert alert-warning" role="alert" invisible="not undocumented_count">
+                        <field name="undocumented_count" invisible="1"/>
+                        Without a delivery note or invoice with its file:
+                        <field name="undocumented_ids" widget="many2many_tags" readonly="1"/>
+                    </div>
+                    <group>
+                        <field name="equipment_count"/>
+                        <field name="equipment_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <footer>
+                        <button name="action_download" type="object" string="Download" class="btn-primary"/>
+                        <button special="cancel" string="Close" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

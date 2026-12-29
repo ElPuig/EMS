@@ -79,6 +79,8 @@ En acabar, tot el que s'ha llegit queda registrat en aquest lloc amb la data d'a
 1. A la fitxa, fes clic a **Accions → Dona de baixa**. Per a uns quants alhora, marca'ls a la llista.
 2. Tria el motiu (robat, perdut, retirat, retornat a la Generalitat...), la data i els detalls, com ara el número de denúncia.
 
+Si en rebeu un altre al seu lloc després d'una avaria, tria **Substituït per una avaria** i indica el nou a **Substituït per**. Per a una denúncia o l'asseguradora, vegeu [Recepció de portàtils i albarans](equipment-delivery.md).
+
 Si el portàtil està prestat, registra'n abans la devolució, excepte si l'han robat o s'ha perdut.
 
 La fitxa es conserva amb tot l'historial. Per trobar-la, fes servir el filtre **De baixa**.

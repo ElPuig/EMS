@@ -79,6 +79,8 @@ Al terminar, todo lo leído queda registrado en ese lugar con la fecha de hoy, y
 1. En la ficha, haz clic en **Acciones → Dar de baja**. Para varios a la vez, márcalos en la lista.
 2. Elige el motivo (robado, perdido, retirado, devuelto a la Generalitat...), la fecha y los detalles, como el número de denuncia.
 
+Si recibís otro en su lugar después de una avería, elige **Sustituido por una avería** e indica el nuevo en **Sustituido por**. Para una denuncia o la aseguradora, consulta [Recepción de portátiles y albaranes](equipment-delivery.md).
+
 Si el portátil está prestado, registra antes su devolución, salvo que lo hayan robado o se haya perdido.
 
 La ficha se conserva con todo el historial. Para encontrarla, usa el filtro **De baja**.

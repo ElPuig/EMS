@@ -286,4 +286,18 @@ DELETE FROM ir_config_parameter
                'mail.web_push_vapid_private_key', 'mail.web_push_vapid_public_key', 'auth_signup.reset_password')
     OR key LIKE 'ems.google%' OR key ~* '(password|api_key|credential)';
 
+-- Laptops: who has each one, the user created on it (the part before the @ of their email), what
+-- was written about it and the custody text they accepted, which names them.
+SELECT pg_temp.anon('ems_equipment', 'installed_username', $$'user' || id$$, 'installed_username IS NOT NULL');
+SELECT pg_temp.anon('ems_equipment', 'note', 'NULL');
+SELECT pg_temp.anon('ems_equipment', 'retire_note', 'NULL');
+SELECT pg_temp.anon('ems_equipment_delivery', 'note', 'NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'borrower_name', $$'Borrower ' || id$$);
+SELECT pg_temp.anon('ems_equipment_loan', 'username', $$'user' || id$$, 'username IS NOT NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'previous_username', $$'user' || id$$, 'previous_username IS NOT NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'note', 'NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'delivery_note', 'NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'return_note', 'NULL');
+SELECT pg_temp.anon('ems_equipment_loan', 'custody_text', 'NULL');
+
 COMMIT;

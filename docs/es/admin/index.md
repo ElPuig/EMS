@@ -50,6 +50,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Inventario de portátiles](equipment.md) — Registrar, importar, contar y dar de baja los portátiles del centro.
 - [Recepción de portátiles y albaranes](equipment-delivery.md) — Guardar el albarán o la factura, comprobar qué ha llegado, registrarlo y preparar los documentos de una reclamación.
 - [Préstamo de portátiles](equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
+- [Comparar los portátiles con INDIC y GLPI](equipment-external.md) — Subir sus ficheros y revisar qué no cuadra y qué hay que hacer.
 
 ---
 

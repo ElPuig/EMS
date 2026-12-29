@@ -19,11 +19,21 @@
                   parent="menu_equipment_section_inventory" action="action_equipment_delivery"/>
         <menuitem name="Counts" sequence="4" id="menu_equipment_count"
                   parent="menu_equipment_section_inventory" action="action_equipment_count"/>
+        <menuitem name="INDIC and GLPI" sequence="20" id="menu_equipment_section_external" parent="menu_equipment"
+                  groups="ems.group_equipment,ems.group_secretary"/>
+        <menuitem name="Warnings" sequence="1" id="menu_equipment_warning"
+                  parent="menu_equipment_section_external" action="action_equipment_warning"/>
+        <menuitem name="What INDIC and GLPI say" sequence="2" id="menu_equipment_external"
+                  parent="menu_equipment_section_external" action="action_equipment_external"/>
+        <menuitem name="Compare with a file" sequence="3" id="menu_equipment_import"
+                  parent="menu_equipment_section_external" action="action_equipment_import" groups="ems.group_equipment"/>
         <menuitem name="Configuration" sequence="90" id="menu_equipment_config" parent="menu_equipment"
                   groups="ems.group_equipment"/>
         <menuitem name="Categories" sequence="1" id="menu_equipment_category"
                   parent="menu_equipment_config" action="action_equipment_category"/>
         <menuitem name="VPN ranges" sequence="2" id="menu_equipment_vpn_range"
                   parent="menu_equipment_config" action="action_equipment_vpn_range"/>
+        <menuitem name="States of INDIC" sequence="3" id="menu_equipment_external_state"
+                  parent="menu_equipment_config" action="action_equipment_external_state"/>
     </data>
 </odoo>

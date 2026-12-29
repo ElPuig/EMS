@@ -40,6 +40,7 @@ Aquesta secció conté els manuals per al **personal de secretaria**.
 - [Inventari de portàtils](../admin/equipment.md) — Consultar els portàtils del centre: on són i en quin estat (només consulta).
 - [Recepció de portàtils i albarans](../admin/equipment-delivery.md) — Pujar albarans i factures de portàtils, comprovar què ha arribat i preparar els documents d'una reclamació.
 - [Préstec de portàtils](../admin/equipment-loans.md) — Consultar qui té cada portàtil i si n'ha acceptat la custòdia (només consulta).
+- [Comparar els portàtils amb INDIC i GLPI](../admin/equipment-external.md) — Consultar què no quadra (només consulta).
 
 ## Temes previstos
 

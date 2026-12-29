@@ -6,7 +6,7 @@ import zipfile
 
 from openpyxl import load_workbook
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
 
 from .common import create_role_user
@@ -172,7 +172,7 @@ class TestEquipmentDelivery(DeliveryCase, TransactionCase):
         self.assertEqual((old.state, old.replacement_id), ('retired', new))
         old.action_undo_retire()
         self.assertFalse(old.replacement_id)
-        with self.assertRaises(UserError):
+        with self.assertRaises(ValidationError):
             old.replacement_id = new
 
     def test_claim_has_each_document_once_and_says_what_lacks_one(self):

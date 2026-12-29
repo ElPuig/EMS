@@ -50,6 +50,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Inventari de portàtils](equipment.md) — Registrar, importar, comptar i donar de baixa els portàtils del centre.
 - [Recepció de portàtils i albarans](equipment-delivery.md) — Desar l'albarà o la factura, comprovar què ha arribat, registrar-ho i preparar els documents d'una reclamació.
 - [Préstec de portàtils](equipment-loans.md) — Prestar portàtils a l'alumnat i al personal, demanar-ne la custòdia, lliurar-los i recuperar-los.
+- [Comparar els portàtils amb INDIC i GLPI](equipment-external.md) — Pujar-ne els fitxers i revisar què no quadra i què cal fer.
 
 ---
 

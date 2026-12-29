@@ -40,6 +40,7 @@ This section contains the manuals for **secretariat staff**.
 - [Laptop inventory](../admin/equipment.md) — Looking up the centre's laptops: where they are and in what state (read only).
 - [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading delivery notes and invoices of laptops, checking what arrived and preparing the documents of a claim.
 - [Laptop loans](../admin/equipment-loans.md) — Looking up who has each laptop and whether they accepted its custody (read only).
+- [Comparing the laptops with INDIC and GLPI](../admin/equipment-external.md) — Looking up what does not match (read only).
 
 ## Planned Topics
 

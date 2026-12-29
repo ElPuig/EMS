@@ -77,6 +77,11 @@ ACCESS_MATRIX = {
     'ems.equipment.delivery.line': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'tac_admin': 'rwcu'},
     'ems.equipment.delivery_wizard': {'teacher': '', 'secretary': 'rwc', 'head_of_studies': 'rwc'},
     'ems.equipment.claim_wizard': {'teacher': '', 'secretary': 'rwc', 'head_of_studies': 'rwc'},
+    'ems.equipment.external': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'tac_admin': 'r'},
+    'ems.equipment.external_state': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rw', 'tac_admin': 'rw'},
+    'ems.equipment.warning': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'tac_admin': 'r'},
+    'ems.equipment.import_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.import_wizard.column': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu'},
     'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.

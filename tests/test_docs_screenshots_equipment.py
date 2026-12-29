@@ -10,6 +10,7 @@ docs/assets/{admin,teachers,tutors,families}/ by hand afterwards. Made-up equipm
 transaction, and addresses from the ranges reserved for documentation."""
 import base64
 
+from odoo import fields
 from odoo.tests.common import HttpCase, tagged
 
 from .common import (DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
@@ -143,3 +144,26 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
             'res_id': wizard.id})
         self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-claim.png', login=MANAGER,
                       wait_for=".modal .o_field_widget[name='equipment_ids']")
+
+    def test_capture_external_screenshots(self):
+        External = self.env['ems.equipment.external']
+        External.search([]).unlink()
+        self.laptops[4]._ems_retire('withdrawn', '2026-10-20')
+        self.laptops[1].sace = '900000000099'
+        External._ems_import('indic', [
+            {'raw_serial': f'S{serial}', 'sace': f'90000000{n:04d}', 'model': '300w Gen 5', 'state': state}
+            for n, (serial, state) in enumerate([('EX0MAV11', 'Actiu'), ('EX0MAV22', 'Actiu'), ('EX0TPB01', 'Actiu'),
+                                                 ('EX0MAV33', 'Actiu'), ('EX0MAV44', 'Desaparegut'), ('EX0QQQ81', 'Actiu')])])
+        External._ems_import('glpi', [
+            {'raw_serial': 'EX0MAV11', 'last_seen': fields.Date.to_date('2026-12-09')},
+            {'raw_serial': 'EX0MAV44', 'last_seen': fields.Date.to_date('2026-12-03')},
+            {'raw_serial': 'EX0RRR05', 'model': '300w Gen 5', 'last_seen': fields.Date.to_date('2026-12-08')}])
+        self._capture('/odoo/action-ems.action_equipment_warning', '.o_list_renderer', 'admin-equipment-warnings.png', login=MANAGER,
+                      wait_for='.o_list_renderer .o_data_row')
+        columns = [(0, 0, {'position': n, 'name': name, 'target': target}) for n, (name, target) in enumerate([
+            ('Codi SACE', 'sace'), ('Núm. sèrie', 'serial'), ('Model', 'model'), ('Estat', 'state'), ('Assignat a', False)])]
+        shown = self.env['ir.actions.act_window'].create({
+            'name': 'Compara amb INDIC o GLPI', 'res_model': 'ems.equipment.import_wizard', 'view_mode': 'form', 'target': 'new',
+            'res_id': self.env['ems.equipment.import_wizard'].with_user(self.manager).create({'column_ids': columns}).id})
+        self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-compare.png', login=MANAGER,
+                      wait_for='.modal .o_data_row')

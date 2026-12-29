@@ -40,6 +40,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [Inventario de portátiles](../admin/equipment.md) — Consultar los portátiles del centro: dónde están y en qué estado (solo consulta).
 - [Recepción de portátiles y albaranes](../admin/equipment-delivery.md) — Subir albaranes y facturas de portátiles, comprobar qué ha llegado y preparar los documentos de una reclamación.
 - [Préstamo de portátiles](../admin/equipment-loans.md) — Consultar quién tiene cada portátil y si ha aceptado su custodia (solo consulta).
+- [Comparar los portátiles con INDIC y GLPI](../admin/equipment-external.md) — Consultar qué no cuadra (solo consulta).
 
 ## Temas previstos
 

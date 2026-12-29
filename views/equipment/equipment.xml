@@ -89,7 +89,7 @@
                             <group string="Retirement" invisible="state != 'retired'">
                                 <field name="retire_date"/>
                                 <field name="retire_reason"/>
-                                <field name="replacement_id" invisible="not replacement_id"/>
+                                <field name="replacement_id" invisible="retire_reason != 'replaced'" domain="[('state', '!=', 'retired'), ('id', '!=', id)]" options="{'no_create': True}"/>
                                 <field name="retire_note"/>
                             </group>
                         </group>
@@ -114,6 +114,19 @@
                                         <field name="price_untaxed" optional="show"/>
                                         <field name="price_total" optional="show"/>
                                         <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="INDIC and GLPI" name="external" invisible="not external_ids">
+                                <field name="external_ids" readonly="1">
+                                    <list no_open="1">
+                                        <field name="source"/>
+                                        <field name="state_id"/>
+                                        <field name="sace"/>
+                                        <field name="model"/>
+                                        <field name="last_seen"/>
+                                        <field name="import_date"/>
+                                        <field name="listed" optional="hide"/>
                                     </list>
                                 </field>
                             </page>

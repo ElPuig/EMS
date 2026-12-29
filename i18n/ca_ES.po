@@ -2827,6 +2827,8 @@ msgstr "Aula"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__equipment_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__equipment_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__equipment_id
 msgid "Equipment"
 msgstr "Equipament"
 
@@ -2874,6 +2876,7 @@ msgstr "Tanca"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
 msgid "Close"
 msgstr "Tancar"
 
@@ -3497,6 +3500,10 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3727,6 +3734,10 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -4308,6 +4319,11 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4464,6 +4480,7 @@ msgstr "Documents"
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard__state__done
 msgid "Done"
 msgstr "Fet"
 
@@ -5094,6 +5111,8 @@ msgstr "Camp per emmagatzemar el color que s'utilitzarà a la vista de calendari
 #, python-format
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__file
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__file
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__file
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard__state__file
 msgid "File"
 msgstr "Fitxer"
 
@@ -5628,6 +5647,8 @@ msgstr "Grup"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Group By"
 msgstr "Agrupar per"
 
@@ -6103,6 +6124,11 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__id
 msgid "ID"
 msgstr "ID"
 
@@ -6965,6 +6991,10 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -7195,6 +7225,10 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8519,6 +8553,7 @@ msgstr "Només els tutors poden justificar les faltes dels alumnes."
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__open
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__open
 #: model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
 msgid "Open"
 msgstr "Oberta"
 
@@ -10326,6 +10361,8 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__state
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__state
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__state
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__state
 msgid "State"
 msgstr "Estat"
 
@@ -12044,6 +12081,7 @@ msgstr "Indica si hi ha nota final (la nota calculada està disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
 
@@ -13468,6 +13506,10 @@ msgstr "El fitxer abasta diversos grups: %s."
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__warning_html
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__economy_warnings
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_economy_panel_list
+#: model:ir.actions.act_window,name:ems.action_equipment_warning
+#: model:ir.ui.menu,name:ems.menu_equipment_warning
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Warnings"
 msgstr "Avisos"
 
@@ -23932,6 +23974,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__file_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__file_name
 msgid "File name"
 msgstr "Nom del fitxer"
 
@@ -33835,6 +33878,7 @@ msgstr "Places no acceptades ni ofertes a algú que encara ha de respondre."
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_list
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_result_list
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__position
 msgid "Position"
 msgstr "Posició"
 
@@ -40687,6 +40731,11 @@ msgstr ""
 #: code:addons/ems/models/equipment/delivery_wizards.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__model
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__model
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__model
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__model
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__model
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Model"
 msgstr "Model"
 
@@ -55400,6 +55449,7 @@ msgstr "Relacionat amb l'alumne"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__advice
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__action
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__advice
 msgid "What to do"
 msgstr "Què cal fer"
 
@@ -68952,6 +69002,8 @@ msgstr "Puntua l'entrevista"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__card_group
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__card_group
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_steps_mixin__card_group
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__kind
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Situation"
 msgstr "Situació"
 
@@ -73468,6 +73520,9 @@ msgstr "Té número de sèrie"
 
 #. module: ems
 #: model:ir.ui.menu,name:ems.menu_equipment_section_inventory
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__source
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__source
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
 msgid "Inventory"
 msgstr "Inventari"
 
@@ -73589,6 +73644,7 @@ msgstr "Només l'equipament donat de baixa allibera les adreces."
 #: code:addons/ems/static/src/xml/backend/equipment_scan.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__read_count
 msgid "Read"
 msgstr "Llegeix"
 
@@ -73620,6 +73676,7 @@ msgstr "Motiu de la baixa"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
 msgid "Register"
 msgstr "Registra"
 
@@ -73694,6 +73751,8 @@ msgstr "Al seu lloc"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__sace
 #: code:addons/ems/models/equipment/delivery_wizards.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__sace
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__sace
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__sace
 msgid "SACE code"
 msgstr "Codi SACE"
 
@@ -73713,6 +73772,9 @@ msgstr "Indiqueu per a qui és el portàtil abans de donar-li una adreça de VPN
 #: code:addons/ems/models/equipment/delivery_wizards.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__serial
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__serial
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__serial
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__serial
 msgid "Serial number"
 msgstr "Número de sèrie"
 
@@ -74091,6 +74153,8 @@ msgstr "Disponibles per prestar"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__borrower_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__borrower_name
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Borrower"
 msgstr "A qui es presta"
 
@@ -74310,6 +74374,7 @@ msgstr "Presta a un grup"
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__lent
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_count_line__result__lent
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Lent"
 msgstr "Prestat"
 
@@ -74329,6 +74394,7 @@ msgstr "Es presta a"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__loan_id
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__loan_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__loan_id
 msgid "Loan"
 msgstr "Préstec"
 
@@ -75166,3 +75232,448 @@ msgstr "Sense el fitxer"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
 msgid "Without a delivery note or invoice with its file:"
 msgstr "Sense albarà ni factura amb el fitxer:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "%(laptop)s, stolen or lost, has been seen on the network"
+msgstr "S'ha vist a la xarxa %(laptop)s, que consta com a robat o perdut"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Ask for the correction in INDIC"
+msgstr "Demaneu que ho corregeixin a INDIC"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Ask whoever has it"
+msgstr "Pregunteu a qui el té"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Check it on its label"
+msgstr "Comproveu-lo a l'etiqueta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Check its installation"
+msgstr "Reviseu-ne la instal·lació"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external_state
+msgid "Check the ones that mean that the equipment is not at the centre any more."
+msgstr "Marqueu els que volen dir que l'equipament ja no és al centre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "Choose the file first."
+msgstr "Trieu primer el fitxer."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Claim it: it was received months ago"
+msgstr "Reclameu-ho: fa mesos que es va rebre"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_import_wizard_column
+msgid "Column of a file of INDIC or GLPI"
+msgstr "Columna d'un fitxer d'INDIC o GLPI"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__name
+msgid "Column of the file"
+msgstr "Columna del fitxer"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__column_ids
+msgid "Columns"
+msgstr "Columnes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+msgid "Compare"
+msgstr "Compara"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+#: model:ir.actions.act_window,name:ems.action_equipment_import
+#: model:ir.model,name:ems.model_ems_equipment_import_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+msgid "Compare with INDIC or GLPI"
+msgstr "Compara amb INDIC o GLPI"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_equipment_import
+msgid "Compare with a file"
+msgstr "Compara amb un fitxer"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
+msgid "Do not warn about it"
+msgstr "No n'avisis més"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "EMS cannot read this file: use the one INDIC or GLPI gives, in Excel or CSV."
+msgstr "L'EMS no pot llegir aquest fitxer: feu servir el que dona INDIC o GLPI, en Excel o CSV."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_external_unique_source_serial
+msgid "Each serial number is once in each inventory."
+msgstr "Cada número de sèrie surt una sola vegada a cada inventari."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_external
+msgid "Equipment in INDIC or GLPI"
+msgstr "Equipament a INDIC o GLPI"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_external_state__gone
+msgid "Equipment retired in EMS is right in INDIC when its state is one of these."
+msgstr "L'equipament de baixa a l'EMS és correcte a INDIC quan té un d'aquests estats."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_warning
+msgid "Everything matches"
+msgstr "Tot quadra"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_external__source__glpi
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard__source__glpi
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+msgid "GLPI"
+msgstr "GLPI"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "GLPI saw it on %(day)s, after it was retired. Do not release its VPN address: it may help to find it."
+msgstr "GLPI el va veure el %(day)s, després de donar-lo de baixa. No n'allibereu l'adreça de VPN: pot ajudar a trobar-lo."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_external__source__indic
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard__source__indic
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+msgid "INDIC"
+msgstr "INDIC"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_external
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__external_ids
+#: model:ir.ui.menu,name:ems.menu_equipment_section_external
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "INDIC and GLPI"
+msgstr "INDIC i GLPI"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__indic_pending
+msgid "INDIC does not have it yet"
+msgstr "Encara no surt a INDIC"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__unregistered_indic
+msgid "In INDIC, but not in EMS"
+msgstr "És a INDIC, però no a l'EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__listed
+msgid "In the last file"
+msgstr "A l'últim fitxer"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__external_id
+msgid "In the other inventory"
+msgstr "A l'altre inventari"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__import_date
+msgid "Last file"
+msgstr "Últim fitxer"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__last_seen
+msgid "Last seen on the network"
+msgstr "Vist per última vegada a la xarxa"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__unseen
+msgid "Lent, but not seen on the network for weeks"
+msgstr "Prestat, però fa setmanes que no es veu a la xarxa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Look for it at the centre"
+msgstr "Busqueu-lo al centre"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__created_count
+msgid "New in this inventory"
+msgstr "Nous en aquest inventari"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__gone
+msgid "Not at the centre any more"
+msgstr "Ja no és al centre"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__gone_count
+msgid "Not in the file any more"
+msgstr "Ja no surten al fitxer"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
+msgid "Not registered in EMS"
+msgstr "No registrats a l'EMS"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "One of the columns chosen does not belong to this inventory."
+msgstr "Una de les columnes triades no és d'aquest inventari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "Only what was retired as replaced after a breakdown has another one in its place."
+msgstr "Només pot tenir substitut el que s'ha donat de baixa per haver-se substituït per una avaria."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Only whoever manages the equipment can do this."
+msgstr "Només ho pot fer qui gestiona l'equipament."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__not_installed
+msgid "Prepared, but never seen on the network"
+msgstr "Preparat, però no s'ha vist mai a la xarxa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Register it"
+msgstr "Registreu-lo"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__replacement
+msgid "Replaced, but not by which one"
+msgstr "Substituït, però no se sap per quin"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__retired_active
+msgid "Retired in EMS, but not in INDIC"
+msgstr "De baixa a l'EMS, però no a INDIC"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__rows
+msgid "Rows"
+msgstr "Files"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__sace_count
+msgid "SACE codes copied to EMS"
+msgstr "Codis SACE copiats a l'EMS"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "Say which column is the serial number."
+msgstr "Indiqueu quina columna és el número de sèrie."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Say which one was received in its place"
+msgstr "Indiqueu quin s'ha rebut al seu lloc"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+msgid "See the warnings"
+msgstr "Mostra els avisos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__last_seen
+msgid "Seen on the network"
+msgstr "Vist a la xarxa"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__unregistered_glpi
+msgid "Seen on the network, but not in EMS"
+msgstr "Vist a la xarxa, però no és a l'EMS"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__raw_serial
+msgid "Serial number as written there"
+msgstr "Número de sèrie tal com hi surt"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__date
+msgid "Since"
+msgstr "Des del"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_external__ignored
+msgid "Somebody has said that EMS does not have to warn about it."
+msgstr "Algú ha indicat que l'EMS no n'ha d'avisar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__name
+msgid "State in INDIC"
+msgstr "Estat a INDIC"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_external_state
+msgid "State of equipment in INDIC"
+msgstr "Estat de l'equipament a INDIC"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__state_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+msgid "State there"
+msgstr "Estat a l'inventari"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_external_state
+#: model:ir.ui.menu,name:ems.menu_equipment_external_state
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_state_list
+msgid "States of INDIC"
+msgstr "Estats d'INDIC"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__stolen_seen
+msgid "Stolen or lost, but seen on the network"
+msgstr "Robat o perdut, però s'ha vist a la xarxa"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Tell whoever follows the police report"
+msgstr "Aviseu qui porta la denúncia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "That column has no serial numbers."
+msgstr "Aquesta columna no té números de sèrie."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__sace
+msgid "The SACE code does not match"
+msgstr "El codi SACE no coincideix"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "The file is empty."
+msgstr "El fitxer és buit."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_external__import_date
+msgid "The last file it was in."
+msgstr "L'últim fitxer on sortia."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external_state
+msgid "The states INDIC uses appear here with its first file"
+msgstr "Els estats que fa servir INDIC surten aquí amb el primer fitxer"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_external_state_unique_name
+msgid "This state already exists."
+msgstr "Aquest estat ja existeix."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "This warning goes away by itself when what it says is solved."
+msgstr "Aquest avís desapareix sol quan se soluciona el que diu."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/external_import_wizard.py:0
+msgid "Two columns cannot be the same thing."
+msgstr "Dues columnes no poden ser el mateix."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external
+msgid "Upload the file of INDIC or GLPI in \"Compare with a file\"."
+msgstr "Pugeu el fitxer d'INDIC o GLPI a «Compara amb un fitxer»."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+msgid "Upload the list of computers of GLPI, with the date of their last inventory."
+msgstr "Pugeu la llista d'ordinadors de GLPI, amb la data de l'últim inventari."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+msgid "Upload the whole list of INDIC. EMS only reads the columns you choose: neither the names nor the keys of the file are kept."
+msgstr "Pugeu la llista sencera d'INDIC. L'EMS només llegeix les columnes que trieu: no desa ni els noms ni les claus del fitxer."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_list
+msgid "Warn again"
+msgstr "Torna a avisar"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_warning
+msgid "Warning about equipment"
+msgstr "Avís sobre equipament"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__warning_count
+msgid "Warnings now"
+msgstr "Avisos ara"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_equipment_external
+msgid "What INDIC and GLPI say"
+msgstr "Què diuen INDIC i GLPI"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__target
+msgid "What it is"
+msgstr "Què és"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external
+msgid "What the other inventories say"
+msgstr "Què diuen els altres inventaris"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_warning
+msgid "When EMS, INDIC and GLPI do not say the same about a laptop, it is listed here together with what to do."
+msgstr "Quan l'EMS, INDIC i GLPI no diuen el mateix d'un portàtil, surt aquí amb el que cal fer."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__skipped_count
+msgid "Without a valid serial number"
+msgstr "Sense un número de sèrie vàlid"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__ignored
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
+msgid "Without warnings"
+msgstr "Sense avisos"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__kind_order
+msgid "Order"
+msgstr "Ordre"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
+msgid "Open its form"
+msgstr "Obre'n la fitxa"

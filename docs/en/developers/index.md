@@ -45,6 +45,7 @@ Technical reference for developers working on the EMS module.
 | [Delivery documents](equipment/equipment_delivery.md) | `ems.equipment.delivery`: the roll call of a shipment, its bulk registration, what counts as documented for the insurance company and the ZIP for a claim |
 | [Equipment loans](equipment/equipment_loan.md) | `ems.equipment.loan`: the circuit, the custody (an EMS authorization for students, accepted in EMS by staff), who sees it, leaving, coming of age and theft |
 | [File for Ansible](equipment/ansible_file.md) | The CSV from which Ansible prepares the assigned laptops: columns, which user is created and which one removed |
+| [INDIC and GLPI](equipment/external_inventories.md) | What the other two inventories say: reading their files without keeping personal data, the SQL view of warnings and what each one means |
 
 ---
 

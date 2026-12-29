@@ -20,7 +20,7 @@ RETIRE_REASONS = [
 # The documents the insurance company accepts, as long as their file is there.
 INSURANCE_DOCUMENTS = ('delivery_note', 'invoice')
 # Only EMS's own flows (retiring, undoing it, a count) set these: see write().
-FLOW_FIELDS = frozenset({'state', 'retire_date', 'retire_reason', 'retire_note', 'replacement_id'})
+FLOW_FIELDS = frozenset({'state', 'retire_date', 'retire_reason', 'retire_note'})
 # What a person may type in different ways and must be compared as one: kept in a single form.
 IDENTIFIERS = ('serial', 'code', 'sace', 'mac', 'lan_ip', 'vpn_ip')
 # Lenovo's '1S' code: 1S + the 10 characters of the machine type + the 8 of the serial number.
@@ -83,8 +83,9 @@ class EmsEquipment(models.Model):
         selection=RETIRE_REASONS, string="Reason for retiring", readonly=True, copy=False, tracking=True)
     retire_note = fields.Text(string="Retirement details", readonly=True, copy=False)
     replacement_id = fields.Many2one(
-        string="Replaced by", comodel_name='ems.equipment', readonly=True, copy=False, index='btree_not_null', ondelete='restrict',
+        string="Replaced by", comodel_name='ems.equipment', copy=False, index='btree_not_null', ondelete='restrict',
         tracking=True, help="The one received in its place after a breakdown.")
+    external_ids = fields.One2many(string="INDIC and GLPI", comodel_name='ems.equipment.external', inverse_name='equipment_id')
     delivery_line_ids = fields.One2many(
         string="Delivery documents", comodel_name='ems.equipment.delivery.line', inverse_name='equipment_id')
     documented = fields.Boolean(
@@ -124,6 +125,12 @@ class EmsEquipment(models.Model):
                 raise ValidationError(_("Write the serial number."))
             if not equipment.serial and not equipment.code:
                 raise ValidationError(_("Write the centre's code: it has no serial number to tell it apart."))
+
+    @api.constrains('replacement_id', 'retire_reason')
+    def _check_replacement(self):
+        for equipment in self.filtered('replacement_id'):
+            if equipment.retire_reason != 'replaced' or equipment.replacement_id == equipment:
+                raise ValidationError(_("Only what was retired as replaced after a breakdown has another one in its place."))
 
     @api.constrains('mac', 'lan_ip')
     def _check_addresses(self):
@@ -221,6 +228,7 @@ class EmsEquipment(models.Model):
         equipments = super().create([self._ems_normalize(vals) for vals in vals_list])
         equipments._ems_link_count_lines()
         equipments._ems_link_delivery_lines()
+        equipments._ems_link_external()
         return equipments
 
     def _ems_link_delivery_lines(self):
@@ -228,6 +236,10 @@ class EmsEquipment(models.Model):
         self.env['ems.equipment.delivery.line'].sudo().search([
             ('serial', 'in', self.filtered('serial').mapped('serial')), ('listed', '=', True), ('equipment_id', '=', False),
         ])._ems_link_known()
+
+    def _ems_link_external(self):
+        """What INDIC and GLPI already said of it."""
+        self.env['ems.equipment.external'].sudo()._ems_link(self)
 
     def _ems_link_count_lines(self):
         """What is registered while the place it was read in is still being counted counts as found."""
@@ -241,7 +253,11 @@ class EmsEquipment(models.Model):
     def write(self, vals):
         if FLOW_FIELDS & vals.keys() and not self._ems_in_flow():
             raise UserError(_("Equipment is retired with its own action, not by changing its state."))
-        return super().write(self._ems_normalize(vals))
+        result = super().write(self._ems_normalize(vals))
+        if 'serial' in vals:
+            self.sudo().external_ids.equipment_id = False
+            self._ems_link_external()
+        return result
 
     def _ems_in_flow(self):
         return self.env.su or server_flag(self.env, 'ems_equipment_flow')

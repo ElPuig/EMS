@@ -478,6 +478,7 @@
             'views/portal/portal_certificates.xml',
             'views/equipment/loan.xml',
             'views/equipment/delivery.xml',
+            'views/equipment/external.xml',
             'views/equipment/equipment.xml',
             'views/equipment/count.xml',
             'views/equipment/configuration.xml',

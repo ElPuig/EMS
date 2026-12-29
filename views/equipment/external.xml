@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #1086. See docs/en/developers/equipment/external_inventories.md. -->
+        <record id="view_equipment_warning_list" model="ir.ui.view">
+            <field name="name">ems.equipment.warning.list</field>
+            <field name="model">ems.equipment.warning</field>
+            <field name="arch" type="xml">
+                <list string="Warnings" create="0" edit="0" delete="0" decoration-danger="kind == 'stolen_seen'">
+                    <header>
+                        <button name="action_ignore" type="object" string="Do not warn about it" groups="ems.group_equipment"/>
+                    </header>
+                    <field name="kind"/>
+                    <field name="advice"/>
+                    <field name="serial"/>
+                    <field name="model" optional="show"/>
+                    <field name="borrower_name" optional="show"/>
+                    <field name="date"/>
+                    <field name="external_id" column_invisible="1"/>
+                    <field name="equipment_id" column_invisible="1"/>
+                    <button name="action_open" type="object" string="Open its form" class="btn-link" invisible="not equipment_id"/>
+                    <button name="action_open" type="object" string="Register" class="btn-link" groups="ems.group_equipment" invisible="equipment_id"/>
+                    <button name="action_ignore" type="object" string="Do not warn about it" class="btn-link"
+                            groups="ems.group_equipment" invisible="not external_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_warning_search" model="ir.ui.view">
+            <field name="name">ems.equipment.warning.search</field>
+            <field name="model">ems.equipment.warning</field>
+            <field name="arch" type="xml">
+                <search string="Warnings">
+                    <field name="serial"/>
+                    <field name="model"/>
+                    <field name="loan_id" string="Borrower"/>
+                    <filter string="Not registered in EMS" name="unregistered" domain="[('equipment_id', '=', False)]"/>
+                    <filter string="Lent" name="lent" domain="[('loan_id', '!=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Situation" name="group_kind" context="{'group_by': 'kind'}"/>
+                        <filter string="Model" name="group_model" context="{'group_by': 'model'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_warning" model="ir.actions.act_window">
+            <field name="name">Warnings</field>
+            <field name="res_model">ems.equipment.warning</field>
+            <field name="view_mode">list</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Everything matches</p>
+                <p>When EMS, INDIC and GLPI do not say the same about a laptop, it is listed here together with what to do.</p>
+            </field>
+        </record>
+
+        <record id="view_equipment_external_list" model="ir.ui.view">
+            <field name="name">ems.equipment.external.list</field>
+            <field name="model">ems.equipment.external</field>
+            <field name="arch" type="xml">
+                <list string="INDIC and GLPI" create="0" edit="0" delete="0" decoration-muted="ignored or not listed">
+                    <header>
+                        <button name="action_ignore" type="object" string="Do not warn about it" groups="ems.group_equipment"/>
+                        <button name="action_follow" type="object" string="Warn again" groups="ems.group_equipment"/>
+                    </header>
+                    <field name="source"/>
+                    <field name="serial"/>
+                    <field name="raw_serial" optional="hide"/>
+                    <field name="model"/>
+                    <field name="sace"/>
+                    <field name="state_id"/>
+                    <field name="last_seen"/>
+                    <field name="equipment_id"/>
+                    <field name="import_date" optional="show"/>
+                    <field name="listed" optional="hide"/>
+                    <field name="ignored" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_external_search" model="ir.ui.view">
+            <field name="name">ems.equipment.external.search</field>
+            <field name="model">ems.equipment.external</field>
+            <field name="arch" type="xml">
+                <search string="INDIC and GLPI">
+                    <field name="serial" filter_domain="['|', ('serial', 'ilike', self), ('raw_serial', 'ilike', self)]"/>
+                    <field name="sace"/>
+                    <field name="model"/>
+                    <field name="state_id"/>
+                    <filter string="INDIC" name="indic" domain="[('source', '=', 'indic')]"/>
+                    <filter string="GLPI" name="glpi" domain="[('source', '=', 'glpi')]"/>
+                    <separator/>
+                    <filter string="Not registered in EMS" name="unregistered" domain="[('equipment_id', '=', False)]"/>
+                    <filter string="Without warnings" name="ignored" domain="[('ignored', '=', True)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Inventory" name="group_source" context="{'group_by': 'source'}"/>
+                        <filter string="Model" name="group_model" context="{'group_by': 'model'}"/>
+                        <filter string="State there" name="group_state" context="{'group_by': 'state_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_external" model="ir.actions.act_window">
+            <field name="name">INDIC and GLPI</field>
+            <field name="res_model">ems.equipment.external</field>
+            <field name="view_mode">list</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">What the other inventories say</p>
+                <p>Upload the file of INDIC or GLPI in "Compare with a file".</p>
+            </field>
+        </record>
+
+        <record id="view_equipment_external_state_list" model="ir.ui.view">
+            <field name="name">ems.equipment.external_state.list</field>
+            <field name="model">ems.equipment.external_state</field>
+            <field name="arch" type="xml">
+                <list string="States of INDIC" create="0" delete="0" editable="bottom">
+                    <field name="name"/>
+                    <field name="gone" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_equipment_external_state" model="ir.actions.act_window">
+            <field name="name">States of INDIC</field>
+            <field name="res_model">ems.equipment.external_state</field>
+            <field name="view_mode">list</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">The states INDIC uses appear here with its first file</p>
+                <p>Check the ones that mean that the equipment is not at the centre any more.</p>
+            </field>
+        </record>
+
+        <record id="view_equipment_import_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.import_wizard.form</field>
+            <field name="model">ems.equipment.import_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Compare with INDIC or GLPI">
+                    <field name="state" invisible="1"/>
+                    <div invisible="state != 'file'">
+                        <group>
+                            <group>
+                                <field name="source" widget="radio" options="{'horizontal': true}"/>
+                            </group>
+                            <group>
+                                <field name="file_name" invisible="1"/>
+                                <field name="file" filename="file_name"/>
+                            </group>
+                        </group>
+                        <p class="text-muted" invisible="source != 'indic'">
+                            Upload the whole list of INDIC. EMS only reads the columns you choose: neither the names nor the keys of the file are kept.
+                        </p>
+                        <p class="text-muted" invisible="source != 'glpi'">
+                            Upload the list of computers of GLPI, with the date of their last inventory.
+                        </p>
+                        <field name="column_ids" invisible="not column_ids" nolabel="1">
+                            <list create="0" delete="0" editable="bottom" limit="200" decoration-bf="target">
+                                <field name="position" column_invisible="1"/>
+                                <field name="name" readonly="1" force_save="1"/>
+                                <field name="target"/>
+                            </list>
+                        </field>
+                    </div>
+                    <group invisible="state != 'done'">
+                        <group>
+                            <field name="read_count"/>
+                            <field name="created_count"/>
+                            <field name="gone_count" invisible="source != 'indic'"/>
+                        </group>
+                        <group>
+                            <field name="sace_count" invisible="source != 'indic'"/>
+                            <field name="skipped_count"/>
+                            <field name="warning_count"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Compare" class="btn-primary" invisible="state != 'file' or not column_ids"/>
+                        <button name="action_open_warnings" type="object" string="See the warnings" class="btn-primary" invisible="state != 'done'"/>
+                        <button special="cancel" string="Close" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_equipment_import" model="ir.actions.act_window">
+            <field name="name">Compare with INDIC or GLPI</field>
+            <field name="res_model">ems.equipment.import_wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

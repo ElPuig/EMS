@@ -458,7 +458,7 @@ class TestAuthorizationStandalone(TransactionCase):
             })
 
     def test_duplicate_standalone_is_rejected(self):
-        """The ems_authorization_unique_standalone partial index. Last assertion in
+        """The ems_authorization_unique_per_course partial index. Last assertion in
         this test on purpose: an IntegrityError leaves the cursor unusable."""
         self._standalone()
         with self.assertRaises(Exception):

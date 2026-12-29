@@ -6,11 +6,15 @@ Tagged '-standard' on purpose - see the NOTE in test_docs_screenshots.py. Run it
     sudo -u odoo bash -c "odoo -d ems -u ems --test-enable --test-tags='*/ems:TestDocsScreenshotsEquipment' --stop-after-init -c /etc/odoo/odoo.conf"
 
 Writes PNGs to /tmp/ems_doc_screenshots (override with EMS_SCREENSHOT_DIR); copy each into
-docs/assets/admin/ by hand afterwards. Made-up equipment only, in the test's rolled-back
+docs/assets/{admin,teachers,tutors,families}/ by hand afterwards. Made-up equipment only, in the test's rolled-back
 transaction, and addresses from the ranges reserved for documentation."""
+import base64
+
 from odoo.tests.common import HttpCase, tagged
 
-from .common import DocsScreenshotMixin, create_role_user
+from .common import (DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
+                     next_student_id)
+from .test_equipment_loan import activate_custody_forms
 
 MANAGER = 'doc_shot_equipment'
 
@@ -21,6 +25,7 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        mock_outgoing_email(cls)
         cls.manager = create_role_user(cls, 'tac_admin', MANAGER, lang='ca_ES', name='Coordinació TAC Exemple')
         # Only the fixtures are seen, whatever the database has.
         cls.env['ems.equipment.count'].search([]).sudo().line_ids.unlink()
@@ -60,3 +65,58 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
                       wait_for=".o_field_widget[name='line_ids'] .o_data_row + .o_data_row")
         self._capture('/odoo/action-ems.action_equipment_vpn_range', '.o_list_renderer', 'admin-equipment-vpn.png',
                       login=MANAGER, wait_for='.o_list_renderer .o_data_row')
+
+    def _setup_loans(self):
+        activate_custody_forms(self.env)
+        self.teacher_user = create_role_user(self, 'teacher', 'doc_shot_loan_teacher', lang='ca_ES', name='Docent Exemple')
+        teacher = create_role_employee(self, self.teacher_user, name='Docent Exemple')
+        _level, _study, group = create_level_study_group(self, 'EX1A')
+        group.tutor_id = teacher
+        self.students = self.env['res.partner'].create([{
+            'name': name, 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': group.id,
+            'birth_date': '2007-02-03', 'email': f'{name.split()[0].lower()}@example.com'}
+            for name in ('Marina Exemple', 'Pau Exemple', 'Laia Exemple', 'Biel Exemple')])
+        self.spare = self.env['ems.equipment'].create([
+            {'serial': f'EX0MAV{n}{n}', 'brand': 'Lenovo', 'model': '300w Gen 5', 'audience': 'student',
+             'vpn_ip': f'198.51.100.{n + 10}'} for n in (5, 6, 7)])
+        Loan = self.env['ems.equipment.loan'].with_user(self.manager)
+        self.loan, self.delivered = Loan.create([
+            {'equipment_id': self.laptops[0].id, 'student_id': self.students[0].id},
+            {'equipment_id': self.laptops[1].id, 'student_id': self.students[1].id}])
+        (self.loan | self.delivered).action_ask_custody()
+        for custody in (self.loan | self.delivered).sudo().custody_ids:
+            custody.write({'status': 'yes', 'signed_document': base64.b64encode(b'%PDF-1.4'), 'signed_document_name': 'custodia.pdf'})
+        (self.loan | self.delivered).action_prepare()
+        self.delivered._ems_set_delivered(charger_delivered=True)
+        self.staff_loan = Loan.create({'equipment_id': self.laptops[4].id, 'borrower_type': 'staff', 'employee_id': teacher.id})
+        self.staff_loan.action_ask_custody()
+        portal_loan = Loan.create({'equipment_id': self.spare[2].id, 'student_id': self.students[2].id})
+        portal_loan.action_ask_custody()
+        self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Laia Exemple', 'login': 'doc_shot_loan_portal', 'password': 'doc_shot_loan_portal', 'lang': 'ca_ES',
+            'partner_id': self.students[2].id, 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        self.group = group
+
+    def test_capture_loan_screenshots(self):
+        self._setup_loans()
+        url = '/odoo/action-ems.action_equipment_loan/%d'
+        self._capture(url % self.loan.id, '.o_content', 'admin-equipment-loan-form.png', login=MANAGER,
+                      wait_for='.o_form_view .o_ems_actions_toggle', max_height=560)
+        wizards = self.env['ir.actions.act_window'].create([
+            {'name': 'Lliurament del portàtil', 'res_model': 'ems.equipment.handover_wizard', 'view_mode': 'form', 'target': 'new',
+             'context': {'default_loan_id': self.loan.id, 'default_kind': 'deliver'}}])
+        self._capture(f'/odoo/action-{wizards.id}', '.modal-content', 'admin-equipment-loan-deliver.png', login=MANAGER,
+                      wait_for='.modal .o_ems_equipment_scan')
+        wizard = self.env['ems.equipment.assign_wizard'].with_user(self.manager).create({
+            'group_id': self.group.id, 'line_ids': [(0, 0, {'student_id': self.students[3].id})]})
+        wizard.ems_scan(self.spare[0].serial)
+        shown = self.env['ir.actions.act_window'].create({
+            'name': 'Presta a un grup', 'res_model': wizard._name, 'view_mode': 'form', 'target': 'new', 'res_id': wizard.id})
+        self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-loan-group.png', login=MANAGER,
+                      wait_for='.modal .o_data_row')
+        self._capture(url % self.staff_loan.id, '.o_content', 'portatil-custodia.png', login='doc_shot_loan_teacher',
+                      wait_for='.o_form_view .o_ems_actions_toggle', max_height=760)
+        self._capture(f'/odoo/res.partner/{self.students[1].id}', ".o_inner_group:has([name='ems_equipment_label'])", 'tutor-portatil.png',
+                      login='doc_shot_loan_teacher', wait_for=".o_field_widget[name='ems_equipment_label']")
+        self._capture('/my/gestion-matriculas', '#portal_authorizations', 'portatil-custodia-portal.png',
+                      login='doc_shot_loan_portal', wait_for='#portal_authorizations .ems-auth-answer')

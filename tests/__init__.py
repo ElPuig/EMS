@@ -496,4 +496,6 @@ from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour
 from . import test_equipment
+from . import test_equipment_loan
+from . import test_equipment_loan_tour
 from . import test_equipment_tour

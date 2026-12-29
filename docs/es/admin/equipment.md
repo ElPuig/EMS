@@ -41,6 +41,7 @@ Busca por número de serie, código SACE, modelo o lugar. Los filtros separan lo
 - **Para**: si se presta al alumnado o al profesorado. Hay que indicarlo antes de poner la dirección de VPN.
 - **Dirección de VPN**: la que reparte la coordinación TAC. No se puede repetir ni quedar fuera de los rangos de su colectivo.
 - **Lugar**: el aula o el almacén donde se guarda.
+- **Préstamo actual**: quién lo tiene. La pestaña **Préstamos** guarda su historial. Para prestarlo, haz clic en **Acciones → Presta** (ver [Préstamo de portátiles](equipment-loans.md)).
 - **Visto por última vez**: el último día que alguien leyó su etiqueta. Si está vacío, nadie ha comprobado todavía que esté en el centro.
 
 ---
@@ -66,7 +67,7 @@ Los portátiles importados quedan sin verificar hasta que alguien lee su etiquet
 4. La pestaña **Pendientes de leer** muestra lo que falta.
 5. Haz clic en **Terminar el recuento**.
 
-Al terminar, todo lo leído queda registrado en ese lugar con la fecha de hoy, y lo que no se ha leído sale como **Falta**. Ningún portátil se da de baja solo.
+Al terminar, todo lo leído queda registrado en ese lugar con la fecha de hoy, y lo que no se ha leído sale como **Falta**. Si se lee un portátil prestado, consta como **Prestado** y no cambia de lugar. Ningún portátil se da de baja solo.
 
 ![Recuento de un aula](../../assets/admin/admin-equipment-count.png)
 
@@ -74,8 +75,10 @@ Al terminar, todo lo leído queda registrado en ese lugar con la fecha de hoy, y
 
 ## Dar de baja un portátil
 
-1. En la ficha, haz clic en **Dar de baja**. Para varios a la vez, márcalos en la lista.
+1. En la ficha, haz clic en **Acciones → Dar de baja**. Para varios a la vez, márcalos en la lista.
 2. Elige el motivo (robado, perdido, retirado, devuelto a la Generalitat...), la fecha y los detalles, como el número de denuncia.
+
+Si el portátil está prestado, registra antes su devolución, salvo que lo hayan robado o se haya perdido.
 
 La ficha se conserva con todo el historial. Para encontrarla, usa el filtro **De baja**.
 

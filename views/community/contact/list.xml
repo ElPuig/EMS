@@ -154,6 +154,8 @@
                 <xpath expr="//field[@name='auth_leave']" position="after">
                     <field name="ems_ampa_member" optional="show" groups="ems.group_tutor,ems.group_secretary"
                            decoration-success="ems_ampa_member == 'yes'"/>
+                    <!-- The lent laptop (#1083), empty outside the reader's tutor scope. -->
+                    <field name="ems_equipment_label" optional="hide" column_invisible="context.get('default_contact_type') != 'student'"/>
                 </xpath>
             </field>
         </record>

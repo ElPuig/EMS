@@ -81,6 +81,8 @@ class EmsEquipmentCount(models.Model):
             'found': ('success', _("%(equipment)s: right place.", equipment=equipment.display_name)),
             'moved': ('warning', _("%(equipment)s belongs somewhere else: it moves here when you finish.",
                                    equipment=equipment.display_name)),
+            'lent': ('warning', _("%(equipment)s is lent to %(borrower)s: register its return.",
+                                  equipment=equipment.display_name, borrower=equipment.borrower_name)),
             'retired': ('danger', _("%(equipment)s is retired!", equipment=equipment.display_name)),
             'unknown': ('warning', _("%(serial)s is not registered.", serial=serial)),
         }
@@ -92,6 +94,8 @@ class EmsEquipmentCount(models.Model):
             return 'unknown'
         if equipment.state == 'retired':
             return 'retired'
+        if equipment.state == 'lent':
+            return 'lent'
         return 'found' if equipment.space_id == self.space_id else 'moved'
 
     def action_finish(self):
@@ -122,7 +126,7 @@ class EmsEquipmentCountLine(models.Model):
     previous_space_id = fields.Many2one(string="Where it was registered", comodel_name='ems.space', readonly=True, ondelete='set null')
     result = fields.Selection(
         selection=[('found', "Right place"), ('moved', "From another place"), ('unknown', "Not registered"),
-                   ('retired', "Retired"), ('missing', "Missing")],
+                   ('lent', "Lent"), ('retired', "Retired"), ('missing', "Missing")],
         string="Result", required=True, readonly=True)
 
     def unlink(self):

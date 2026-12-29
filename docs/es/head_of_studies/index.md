@@ -45,6 +45,7 @@ Esta sección contiene los manuales para **Jefatura de Estudios, Jefatura de Est
 - [Inasistencias colectivas: validarlas](student-walkout.md) — El acta cuando se cierra una propuesta, y validarla o no.
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
 - [Inventario de portátiles](../admin/equipment.md) — Registrar, importar, contar y dar de baja los portátiles del centro.
+- [Préstamo de portátiles](../admin/equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
 
 ---
 

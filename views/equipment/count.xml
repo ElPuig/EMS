@@ -48,7 +48,7 @@
                             <page string="Already read" name="read">
                                 <field name="line_ids" readonly="state != 'draft'">
                                     <list create="0" edit="0" delete="1" decoration-success="result == 'found'"
-                                          decoration-warning="result in ('moved', 'unknown')" decoration-danger="result in ('retired', 'missing')">
+                                          decoration-warning="result in ('moved', 'unknown', 'lent')" decoration-danger="result in ('retired', 'missing')">
                                         <field name="serial"/>
                                         <field name="equipment_id"/>
                                         <field name="previous_space_id" optional="show"/>

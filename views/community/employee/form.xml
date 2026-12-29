@@ -142,6 +142,7 @@
                         <field name="google_ws_login" placeholder="jdoe" nolabel="1"/>
                         <span class="text-muted">@<field name="google_ws_domain" readonly="1" nolabel="1" class="oe_inline"/></span>
                     </div>
+                    <field name="ems_equipment_label" invisible="not ems_equipment_label"/>
                 </field>
 
                 <field name="name" position="replace">

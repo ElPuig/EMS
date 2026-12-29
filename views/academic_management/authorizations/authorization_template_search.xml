@@ -14,6 +14,9 @@
                     <filter string="Sent during the course" name="sendable"
                             domain="[('sendable_during_course', '=', True)]"/>
 
+                    <separator/>
+                    <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+
                     <group expand="0" string="Group By">
                         <filter string="Applies to enrollment" name="groupby_apply_on_enrollment" context="{'group_by': 'apply_on_enrollment'}"/>
                         <filter string="Can be sent during the course" name="groupby_sendable" context="{'group_by': 'sendable_during_course'}"/>

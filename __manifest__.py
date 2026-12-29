@@ -77,6 +77,7 @@
         'security/rules/task_assignment.xml',
         'security/rules/ex_officio_withdrawal.xml',
         'security/rules/certificates.xml',
+        'security/rules/equipment.xml',
         'security/ir.model.access.csv',
 
 
@@ -475,6 +476,7 @@
             'views/portal/portal_documentation.xml',
             'views/portal/portal_convalidations.xml',
             'views/portal/portal_certificates.xml',
+            'views/equipment/loan.xml',
             'views/equipment/equipment.xml',
             'views/equipment/count.xml',
             'views/equipment/configuration.xml',
@@ -636,6 +638,7 @@
         'data/custom/crm.team.csv',
         'data/custom/ems.authorization.template.csv',
         'data/custom/ems.authorization.template-phone.csv',
+        'data/custom/ems.authorization.template-equipment.csv',
         'data/custom/ir.sequence-enrollment_number.csv',
         'data/custom/erasmus/ems.erasmus.project.csv',
         'data/custom/erasmus/ems.erasmus.support.rate.csv',

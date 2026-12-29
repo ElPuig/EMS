@@ -45,6 +45,7 @@ Aquesta secció conté els manuals per a **cap d'estudis, cap d'estudis adjunt/a
 - [Inassistències col·lectives: validar-les](student-walkout.md) — L'acta quan es tanca una proposta, i validar-la o no.
 - [Traspassar la tutoria d'un alumne](tutorship-transfer.md) — Un alumne que només assisteix a les classes d'un altre grup passa a ser seguit pel tutor d'aquest grup, mentre el seu grup i el seu tutor d'Esfer@ continuen sent els oficials.
 - [Inventari de portàtils](../admin/equipment.md) — Registrar, importar, comptar i donar de baixa els portàtils del centre.
+- [Préstec de portàtils](../admin/equipment-loans.md) — Prestar portàtils a l'alumnat i al personal, demanar-ne la custòdia, lliurar-los i recuperar-los.
 
 ---
 

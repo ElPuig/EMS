@@ -59,7 +59,7 @@
                                                     <span t-field="auth.response_date" t-options='{"widget": "datetime", "format": "dd/MM/yyyy HH:mm"}'/>
                                                 </td>
                                                 <td class="text-end">
-                                                    <button type="button" class="btn btn-sm btn-outline-ems ems-auth-answer" data-bs-toggle="modal" t-attf-data-bs-target="#modal_auth_#{auth.id}">
+                                                    <button t-if="auth._ems_can_answer()" type="button" class="btn btn-sm btn-outline-ems ems-auth-answer" data-bs-toggle="modal" t-attf-data-bs-target="#modal_auth_#{auth.id}">
                                                         Respond
                                                     </button>
                                                 </td>

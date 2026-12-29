@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 const scan = (code) => [
     { trigger: ".o_ems_equipment_scan input", content: `Type ${code}`, run: `edit ${code}` },
@@ -37,7 +38,7 @@ registry.category("web_tour.tours").add("ems_equipment", {
         { trigger: ".dropdown-item[data-menu-xmlid='ems.menu_equipment_scan']", run: "click" },
         ...scan("TQTOUR01"),
         { trigger: ".o_form_view .o_field_widget[name='serial'] input:value('TQTOUR01')", content: "Its form opens" },
-        { trigger: ".o_statusbar_buttons button:contains('Retire')", run: "click" },
+        ...clickAction("action_retire"),
         { trigger: ".modal .o_field_widget[name='reason'] select", run: "selectByLabel Lost" },
         { trigger: ".modal button[name='action_confirm']", run: "click" },
         { trigger: ".o_form_view:not(.modal) .ribbon:contains('Retired')" },

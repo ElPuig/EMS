@@ -4,6 +4,7 @@ from datetime import date
 from odoo.http import Request
 from odoo.tests.common import HttpCase, tagged
 
+from .test_equipment_loan import activate_custody_forms
 from .common import mock_outgoing_email, next_student_id
 
 FAKE_PDF = base64.b64encode(b'%PDF-1.4 fake test content')
@@ -102,6 +103,21 @@ class TestPortalActions(HttpCase):
         # enrollment code to name it after.
         self.assertTrue(standalone.signed_document)
         self.assertIn(self.course.name, standalone.signed_document_name)
+
+    def test_laptop_custody(self):
+        """The custody of a lent laptop (issue #1083) is answered on the same page; once accepted, it
+        is final."""
+        activate_custody_forms(self.env)
+        laptop = self.env['ems.equipment'].create({'serial': 'TPACT001'})
+        loan = self.env['ems.equipment.loan'].create({'equipment_id': laptop.id, 'student_id': self.student.id})
+        loan.action_ask_custody()
+        self._authenticate()
+        self.assertIn('TPACT001', self.url_open('/my/gestion-matriculas').text)
+        url = '/my/gestion-matriculas/authorize/%d' % loan.custody_ids.id
+        self._post(url, {'decision': 'yes'})
+        self.assertEqual((loan.custody_state, bool(loan.custody_ids.signed_document)), ('yes', True))
+        self._post(url, {'decision': 'no'})
+        self.assertEqual(loan.custody_state, 'yes')
 
     def test_cannot_answer_another_students_authorization(self):
         """Regression guard for the ownership check moving to auth.partner_id."""

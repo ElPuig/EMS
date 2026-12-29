@@ -51,11 +51,14 @@ A label rarely holds the bare serial number. `_ems_label_candidates()` lists the
 ```mermaid
 stateDiagram-v2
     [*] --> in_centre : registered
+    in_centre --> lent : a loan is delivered
+    lent --> in_centre : a loan is returned
     in_centre --> retired : action_retire (wizard: reason, date, details)
+    lent --> retired : action_retire, only stolen or lost
     retired --> in_centre : action_undo_retire
 ```
 
-`state` and the retirement fields only change through EMS's own flows: `create()`/`write()` refuse them unless `_ems_flow()` (a `SERVER_FLAG`, not a plain context key) or `env.su`. There is no `active` field: a retired laptop has to be found by whoever reads its label.
+`state` and the retirement fields only change through EMS's own flows: `create()`/`write()` refuse them unless `_ems_flow()` (a `SERVER_FLAG`, not a plain context key) or `env.su`. Retiring a lent laptop as stolen or lost closes its loan (`_ems_set_lost()`) and undoing it reopens the loan; any other reason needs the return first. There is no `active` field: a retired laptop has to be found by whoever reads its label.
 
 A retired laptop **keeps its addresses**: a stolen one's VPN key may still be valid. `action_release_addresses()` frees them once the key has been revoked.
 
@@ -63,7 +66,7 @@ A retired laptop **keeps its addresses**: a stolen one's VPN key may still be va
 
 ### Counts
 
-`ems_scan(code)` adds one line and returns the message the scanner shows. The result is `found`, `moved` (registered elsewhere), `retired` or `unknown`; an unknown one is registered from its line, and `_ems_link_count_lines()` turns that line into a found one. `action_finish()` moves what was read to the place counted, stamps `last_check_date` and lists what was expected and not read as `missing`; it retires nothing.
+`ems_scan(code)` adds one line and returns the message the scanner shows. The result is `found`, `moved` (registered elsewhere), `lent` (its place and state don't change: its return is registered on the loan), `retired` or `unknown`; an unknown one is registered from its line, and `_ems_link_count_lines()` turns that line into a found one. `action_finish()` moves what was read to the place counted, stamps `last_check_date` and lists what was expected and not read as `missing`; it retires nothing.
 
 ## Scanner widget
 
@@ -76,7 +79,7 @@ A retired laptop **keeps its addresses**: a stolen one's VPN key may still be va
 | Equipment administrator (`group_equipment_admin`: TAC coordination, administrator) | all | all |
 | Equipment manager (`group_equipment`: Direction, Head of Studies, Deputy Head of Studies) | read, write, create | read |
 | Secretariat (`group_secretary`) | read | read (categories) |
-| Anyone else | none | none |
+| Anyone else | none (their own loan: [equipment_loan.md](equipment_loan.md)) | none |
 
 Record level: none, every manager works on the whole centre.
 

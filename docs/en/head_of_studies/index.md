@@ -45,6 +45,7 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Student walkouts: validating them](student-walkout.md) — The minute when a proposal closes, and validating it (justifying the absences of those who join it) or not.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
 - [Laptop inventory](../admin/equipment.md) — Registering, importing, counting and retiring the centre's laptops.
+- [Laptop loans](../admin/equipment-loans.md) — Lending laptops to students and staff, asking for their custody, handing them over and getting them back.
 
 ---
 

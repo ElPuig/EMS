@@ -114,6 +114,9 @@ class EMSPortalController(CustomerPortal):
             )
             return request.redirect(redirect_base)
 
+        if not auth._ems_can_answer():
+            return request.redirect(redirect_base)
+
         if auth.template_id.acceptance_only and post.get('decision') == 'no':
             _logger.warning(
                 "Rejection attempt on acceptance-only authorization: user %s, auth_id %s",

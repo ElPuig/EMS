@@ -48,6 +48,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Comunicados: enviar correos masivos a alumnos y familias](notice.md) — Redactar y enviar un Comunicado, y quién ve qué comunicados.
 - [Encuestas: integración con LimeSurvey](survey.md) — El ciclo de vida de la encuesta (borrador → destinatarios → subida → abierta → cerrada → descarga) y quién puede gestionar qué encuestas.
 - [Inventario de portátiles](equipment.md) — Registrar, importar, contar y dar de baja los portátiles del centro.
+- [Préstamo de portátiles](equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
 
 ---
 

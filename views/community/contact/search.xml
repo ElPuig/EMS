@@ -40,6 +40,12 @@
                     <filter name="ampa_non_member" string="Not an AMPA member"
                             domain="[('ems_ampa_member', '=', 'no')]"
                             groups="ems.group_tutor,ems.group_secretary"/>
+                    <!-- Lent laptops (#1083), also within the reader's tutor scope. -->
+                    <separator groups="ems.group_tutor,ems.group_secretary,ems.group_equipment"/>
+                    <filter name="with_laptop" string="With a laptop" domain="[('ems_equipment_label', '!=', False)]"
+                            groups="ems.group_tutor,ems.group_secretary,ems.group_equipment"/>
+                    <filter name="without_laptop" string="Without a laptop" domain="[('ems_equipment_label', '=', False)]"
+                            groups="ems.group_tutor,ems.group_secretary,ems.group_equipment"/>
                     <separator/>
                     <filter name="alumni" string="Alumni" domain="[('contact_type', '=', 'alumni')]"/>
                     <filter name="withdrawals" string="Withdrawals" domain="[('contact_type', '=', 'withdrawal')]"/>

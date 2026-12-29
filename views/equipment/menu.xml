@@ -2,8 +2,13 @@
 <odoo>
     <data>
         <!-- Issue #1082. See docs/en/developers/equipment/equipment.md. -->
-        <menuitem name="Equipment" sequence="10" id="menu_equipment" groups="ems.group_equipment,ems.group_secretary"/>
-        <menuitem name="Inventory" sequence="10" id="menu_equipment_section_inventory" parent="menu_equipment"/>
+        <menuitem name="Equipment" sequence="10" id="menu_equipment" groups="base.group_user"/>
+        <!-- Everybody at the centre: each one finds their own laptop here, and a tutor their students'. -->
+        <menuitem name="Loans" sequence="5" id="menu_equipment_loan" parent="menu_equipment" action="action_equipment_loan"/>
+        <menuitem name="Lend to a group" sequence="6" id="menu_equipment_assign" parent="menu_equipment"
+                  action="action_equipment_assign" groups="ems.group_equipment"/>
+        <menuitem name="Inventory" sequence="10" id="menu_equipment_section_inventory" parent="menu_equipment"
+                  groups="ems.group_equipment,ems.group_secretary"/>
         <menuitem name="Equipment" sequence="1" id="menu_equipment_list"
                   parent="menu_equipment_section_inventory" action="action_equipment"/>
         <menuitem name="Read a label" sequence="2" id="menu_equipment_scan"

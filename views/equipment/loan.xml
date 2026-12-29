@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_equipment_loan_list" model="ir.ui.view">
+            <field name="name">ems.equipment.loan.list</field>
+            <field name="model">ems.equipment.loan</field>
+            <field name="arch" type="xml">
+                <list string="Loans" decoration-danger="borrower_left_date" decoration-muted="state in ('returned', 'lost', 'cancelled')">
+                    <header>
+                        <button name="action_ask_custody" type="object" string="Ask for the custody" groups="ems.group_equipment"/>
+                        <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"/>
+                    </header>
+                    <field name="borrower_name"/>
+                    <field name="group_id" optional="show"/>
+                    <field name="equipment_label"/>
+                    <field name="serial" optional="hide"/>
+                    <field name="assign_date" optional="hide"/>
+                    <field name="delivery_date" optional="show"/>
+                    <field name="return_date" optional="hide"/>
+                    <field name="borrower_left_date" optional="hide"/>
+                    <field name="custody_state" widget="badge" decoration-success="custody_state == 'yes'"
+                           decoration-warning="custody_state == 'pending'" decoration-danger="custody_state == 'no'"/>
+                    <field name="state" widget="badge" decoration-success="state == 'delivered'"
+                           decoration-info="state in ('assigned', 'prepared')" decoration-danger="state == 'lost'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_loan_form" model="ir.ui.view">
+            <field name="name">ems.equipment.loan.form</field>
+            <field name="model">ems.equipment.loan</field>
+            <field name="arch" type="xml">
+                <form string="Loan">
+                    <header>
+                        <div name="ems_actions" string="Actions">
+                            <button name="action_ask_custody" type="object" string="Ask for the custody" groups="ems.group_equipment"
+                                    invisible="not id or state not in ('assigned', 'prepared', 'delivered') or custody_state not in ('none', 'no')"/>
+                            <button name="action_ask_custody" type="object" string="Ask for the custody again" groups="ems.group_equipment"
+                                    invisible="state not in ('assigned', 'prepared', 'delivered') or custody_state != 'pending'"/>
+                            <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"
+                                    invisible="not id or state != 'assigned'"/>
+                            <button name="action_undo_prepare" type="object" string="It is not prepared yet" groups="ems.group_equipment"
+                                    invisible="state != 'prepared'"/>
+                            <button name="action_deliver" type="object" string="Deliver" groups="ems.group_equipment"
+                                    invisible="state != 'prepared' or custody_state != 'yes'"/>
+                            <button name="action_return" type="object" string="Register its return" groups="ems.group_equipment"
+                                    invisible="state != 'delivered'"/>
+                            <button name="action_cancel" type="object" string="Cancel the loan" groups="ems.group_equipment"
+                                    invisible="not id or state not in ('assigned', 'prepared')"
+                                    confirm="The laptop is free again. Continue?"/>
+                            <button name="action_accept_custody" type="object" string="Accept the custody"
+                                    invisible="not is_borrower or staff_custody != 'pending'"/>
+                            <button name="action_reject_custody" type="object" string="Do not accept it"
+                                    invisible="not is_borrower or staff_custody != 'pending'"
+                                    confirm="You will not be lent the laptop. Continue?"/>
+                        </div>
+                        <field name="state" widget="statusbar" statusbar_visible="assigned,prepared,delivered,returned"/>
+                    </header>
+                    <sheet>
+                        <field name="is_borrower" invisible="1"/>
+                        <field name="staff_custody" invisible="1"/>
+                        <field name="already_delivered" invisible="1"/>
+                        <div class="alert alert-danger" role="alert" invisible="not borrower_left_date">
+                            <field name="borrower_name" class="oe_inline"/> left the centre on <field name="borrower_left_date" class="oe_inline"/> without returning the laptop.
+                        </div>
+                        <div class="alert alert-info" role="alert" invisible="state != 'prepared' or custody_state == 'yes'">
+                            It cannot be delivered until the custody is accepted.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not other_loan or state != 'assigned'">
+                            They already have another laptop: <field name="other_loan" class="oe_inline"/>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="borrower_name" invisible="not id"/></h1>
+                        </div>
+                        <group>
+                            <group string="Loan">
+                                <field name="borrower_type" widget="radio" options="{'horizontal': true}" readonly="id" invisible="id"/>
+                                <field name="student_id" options="{'no_create': True}" readonly="id" required="borrower_type == 'student'"
+                                       invisible="borrower_type != 'student'"/>
+                                <field name="employee_id" options="{'no_create': True}" readonly="id" required="borrower_type == 'staff'"
+                                       invisible="borrower_type != 'staff'"/>
+                                <field name="group_id" invisible="not group_id"/>
+                                <field name="equipment_id" options="{'no_create': True}" readonly="id"
+                                       groups="ems.group_equipment,ems.group_secretary"/>
+                                <field name="equipment_label" string="Laptop" groups="!ems.group_equipment,!ems.group_secretary"/>
+                                <field name="custody_state" widget="badge" decoration-success="custody_state == 'yes'"
+                                       decoration-warning="custody_state == 'pending'" decoration-danger="custody_state == 'no'"/>
+                                <field name="staff_custody_date" invisible="not staff_custody_date"/>
+                                <field name="vpn_ip" invisible="not vpn_ip"/>
+                                <field name="already_delivered" invisible="id"/>
+                            </group>
+                            <group string="Dates">
+                                <field name="assign_date" readonly="id"/>
+                                <field name="prepared_date" invisible="not prepared_date"/>
+                                <field name="prepared_uid" invisible="not prepared_uid"/>
+                                <field name="delivery_date" readonly="id" invisible="not delivery_date and (id or not already_delivered)"/>
+                                <field name="delivery_uid" invisible="not delivery_uid"/>
+                                <field name="charger_delivered" readonly="id" invisible="id and state in ('assigned', 'prepared', 'cancelled') or not id and not already_delivered"/>
+                                <field name="delivery_note" invisible="not delivery_note"/>
+                                <field name="return_date" invisible="not return_date"/>
+                                <field name="return_uid" invisible="not return_uid"/>
+                                <field name="charger_returned" invisible="state != 'returned'"/>
+                                <field name="damaged" invisible="state != 'returned'"/>
+                                <field name="return_note" invisible="not return_note"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Custody" name="custody" invisible="not custody_ids and not staff_custody">
+                                <field name="custody_text_shown" invisible="not staff_custody"/>
+                                <field name="custody_ids" readonly="1" invisible="not custody_ids" groups="ems.group_equipment,ems.group_secretary">
+                                    <list no_open="1">
+                                        <field name="template_id"/>
+                                        <field name="status"/>
+                                        <field name="response_date"/>
+                                        <field name="response_uid"/>
+                                        <field name="signed_document_name" column_invisible="1"/>
+                                        <field name="signed_document" widget="binary" filename="signed_document_name"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Notes" name="notes" groups="ems.group_equipment,ems.group_secretary">
+                                <field name="note"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter groups="ems.group_equipment,ems.group_secretary"/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_loan_search" model="ir.ui.view">
+            <field name="name">ems.equipment.loan.search</field>
+            <field name="model">ems.equipment.loan</field>
+            <field name="arch" type="xml">
+                <search string="Loans">
+                    <field name="borrower_name"/>
+                    <field name="serial"/>
+                    <field name="group_id"/>
+                    <filter string="In progress" name="active_loans" domain="[('state', 'in', ('assigned', 'prepared', 'delivered'))]"/>
+                    <separator/>
+                    <filter string="To prepare" name="to_prepare" domain="[('state', '=', 'assigned')]"/>
+                    <filter string="Ready to deliver" name="to_deliver" domain="[('state', '=', 'prepared'), ('custody_state', '=', 'yes')]"/>
+                    <filter string="To get back" name="to_recover" domain="[('borrower_left_date', '!=', False), ('state', '=', 'delivered')]"/>
+                    <separator/>
+                    <filter string="Custody not accepted" name="no_custody" domain="[('state', 'in', ('assigned', 'prepared', 'delivered')), ('custody_state', '!=', 'yes')]"/>
+                    <separator/>
+                    <filter string="Students" name="students" domain="[('borrower_type', '=', 'student')]"/>
+                    <filter string="Staff" name="staff" domain="[('borrower_type', '=', 'staff')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Group" name="group_group" context="{'group_by': 'group_id'}"/>
+                        <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                        <filter string="Custody" name="group_custody" context="{'group_by': 'custody_state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_loan" model="ir.actions.act_window">
+            <field name="name">Loans</field>
+            <field name="res_model">ems.equipment.loan</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_active_loans': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">There are no loans</p>
+                <p>The laptop the centre lends you and, if you are a tutor, those of your students are shown here.</p>
+            </field>
+        </record>
+
+        <record id="view_equipment_handover_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.handover_wizard.form</field>
+            <field name="model">ems.equipment.handover_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Laptop">
+                    <field name="kind" invisible="1"/>
+                    <field name="loan_id" invisible="1"/>
+                    <group>
+                        <field name="borrower_name"/>
+                        <field name="equipment_label"/>
+                    </group>
+                    <p>Read the label of the laptop: it must be the one of this loan.</p>
+                    <widget name="ems_equipment_scan"/>
+                    <group>
+                        <field name="label_read"/>
+                        <field name="charger"/>
+                        <field name="damaged" invisible="kind != 'return'"/>
+                        <field name="space_id" options="{'no_create': True}" invisible="kind != 'return'"/>
+                        <field name="note"/>
+                        <field name="delivery_note" string="When it was delivered" invisible="kind != 'return' or not delivery_note"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="kind != 'return' or charger_delivered">It was delivered without a charger.</div>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Deliver" class="btn-primary" invisible="kind != 'deliver'"/>
+                        <button name="action_confirm" type="object" string="Register its return" class="btn-primary" invisible="kind != 'return'"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_assign_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.assign_wizard.form</field>
+            <field name="model">ems.equipment.assign_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Lend to a group">
+                    <field name="custody_active" invisible="1"/>
+                    <group>
+                        <field name="group_id" options="{'no_create': True}"/>
+                        <field name="ask_custody" invisible="not custody_active"/>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="custody_active">
+                        The custody text is not active yet: it will have to be asked for later.
+                    </div>
+                    <p invisible="not line_ids">Read the labels one by one: each laptop goes to the next student of the list.</p>
+                    <widget name="ems_equipment_scan" invisible="not line_ids"/>
+                    <field name="line_ids" invisible="not group_id">
+                        <list editable="bottom" create="0" delete="1">
+                            <field name="student_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="equipment_id" options="{'no_create': True, 'no_open': True}"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Lend" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_equipment_assign" model="ir.actions.act_window">
+            <field name="name">Lend to a group</field>
+            <field name="res_model">ems.equipment.assign_wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared.server_flag import SERVER_FLAG, server_flag
+from .equipment_loan import ACTIVE_STATES
 from .vpn_range import AUDIENCES, parse_ip
 
 RETIRE_REASONS = [
@@ -68,12 +69,16 @@ class EmsEquipment(models.Model):
         help="The classroom or store where it is kept.")
     note = fields.Text(string="Notes")
     state = fields.Selection(
-        selection=[('in_centre', "At the centre"), ('retired', "Retired")],
+        selection=[('in_centre', "At the centre"), ('lent', "Lent"), ('retired', "Retired")],
         string="State", default='in_centre', required=True, readonly=True, copy=False, index=True, tracking=True)
     retire_date = fields.Date(string="Retired on", readonly=True, copy=False, tracking=True)
     retire_reason = fields.Selection(
         selection=RETIRE_REASONS, string="Reason for retiring", readonly=True, copy=False, tracking=True)
     retire_note = fields.Text(string="Retirement details", readonly=True, copy=False)
+    loan_ids = fields.One2many(string="Loans", comodel_name='ems.equipment.loan', inverse_name='equipment_id')
+    current_loan_id = fields.Many2one(
+        string="Current loan", comodel_name='ems.equipment.loan', compute='_compute_current_loan_id', store=True, index=True)
+    borrower_name = fields.Char(related='current_loan_id.borrower_name', string="Lent to")
     last_check_date = fields.Date(
         string="Last seen", copy=False, tracking=True,
         help="The last day somebody read its label. Empty: nobody has checked yet that it is at the centre.")
@@ -84,6 +89,11 @@ class EmsEquipment(models.Model):
             what = " ".join(filter(None, [equipment.brand, equipment.model])) or equipment.category_id.name
             identifier = equipment.serial or equipment.code
             equipment.display_name = f"{what} ({identifier})" if identifier else what
+
+    @api.depends('loan_ids.state')
+    def _compute_current_loan_id(self):
+        for equipment in self:
+            equipment.current_loan_id = equipment.loan_ids.filtered(lambda loan: loan.state in ACTIVE_STATES)[:1]
 
     @api.constrains('category_id', 'serial', 'code')
     def _check_identified(self):
@@ -232,6 +242,13 @@ class EmsEquipment(models.Model):
         already = self.filtered(lambda equipment: equipment.state == 'retired')
         if already:
             raise UserError(_("%(equipment)s is already retired.", equipment=", ".join(already.mapped('display_name'))))
+        loans = self.current_loan_id
+        delivered = loans.filtered(lambda loan: loan.state == 'delivered')
+        if delivered and reason not in ('stolen', 'lost'):
+            raise UserError(_("%(laptop)s is lent to %(borrower)s: register its return first.",
+                              laptop=delivered[0].equipment_label, borrower=delivered[0].borrower_name))
+        delivered._ems_set_lost(date)
+        (loans - delivered).action_cancel()
         self._ems_flow().write({
             'state': 'retired', 'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False})
 
@@ -242,8 +259,19 @@ class EmsEquipment(models.Model):
         }
 
     def action_undo_retire(self):
-        self.filtered(lambda equipment: equipment.state == 'retired')._ems_flow().write({
+        retired = self.filtered(lambda equipment: equipment.state == 'retired')
+        retired._ems_flow().write({
             'state': 'in_centre', 'retire_reason': False, 'retire_date': False, 'retire_note': False})
+        for equipment in retired:
+            equipment.loan_ids[:1]._ems_undo_lost()
+
+    def action_lend(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window', 'name': _("Lend"), 'res_model': 'ems.equipment.loan', 'view_mode': 'form',
+            'target': 'current', 'context': {
+                'default_equipment_id': self.id, 'default_borrower_type': self.audience or 'student'},
+        }
 
     def action_release_addresses(self):
         """The TAC coordination has revoked the VPN key: the addresses may be given to another laptop."""

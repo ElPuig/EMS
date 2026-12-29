@@ -36,6 +36,8 @@
                                 help="Search for pre-enrollments that have this authorization and remove it."/>
                     </header>
                     <sheet>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <field name="active" invisible="1"/>
                         <div class="oe_title">
                             <label for="name" class="oe_edit_only"/>
                             <h1>
@@ -49,8 +51,10 @@
                                      off "applies to enrollment" first would save a form with neither
                                      route and trip _check_has_a_route() before the other one could
                                      be switched on. These save with the form, like its other fields. -->
-                                <field name="apply_on_enrollment" widget="boolean_toggle" options="{'autosave': False}"/>
-                                <field name="sendable_during_course" widget="boolean_toggle" options="{'autosave': False}"/>
+                                <field name="apply_on_enrollment" widget="boolean_toggle" options="{'autosave': False}"
+                                       invisible="auth_type in ('equipment', 'equipment_staff')"/>
+                                <field name="sendable_during_course" widget="boolean_toggle" options="{'autosave': False}"
+                                       invisible="auth_type in ('equipment', 'equipment_staff')"/>
                                 <field name="is_required" widget="boolean_toggle"/>
                                 <field name="acceptance_only" widget="boolean_toggle"/>
                                 <field name="template_download_url" widget="url" placeholder="https://ejemplo.com/plantilla.pdf"/>
@@ -70,6 +74,8 @@
                                         <li><code>{{student_name}}</code> - Full name of the student</li>
                                         <li><code>{{academic_year}}</code> - Academic year (e.g. 2025-2026)</li>
                                         <li><code>{{study_name}}</code> - Study name (e.g. DAM)</li>
+                                        <li invisible="auth_type not in ('equipment', 'equipment_staff')"><code>{{borrower_name}}</code> - Who the laptop is lent to</li>
+                                        <li invisible="auth_type not in ('equipment', 'equipment_staff')"><code>{{equipment}}</code> - The laptop, with its serial number</li>
                                     </ul>
                                 </div>
                                 <field name="legal_text" widget="html" options="{'style-inline': true}" placeholder="Enter the full legal text here..."/>

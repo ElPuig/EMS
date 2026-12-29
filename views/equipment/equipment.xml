@@ -16,6 +16,7 @@
                     <field name="model" optional="show"/>
                     <field name="audience" optional="show"/>
                     <field name="space_id" optional="show"/>
+                    <field name="borrower_name" optional="show"/>
                     <field name="vpn_ip" optional="show"/>
                     <field name="lan_ip" optional="hide"/>
                     <field name="mac" optional="hide"/>
@@ -23,7 +24,7 @@
                     <field name="last_check_date" optional="show"/>
                     <field name="retire_date" optional="hide"/>
                     <field name="retire_reason" optional="hide"/>
-                    <field name="state" widget="badge" decoration-success="state == 'in_centre'"
+                    <field name="state" widget="badge" decoration-success="state == 'in_centre'" decoration-info="state == 'lent'"
                            decoration-danger="state == 'retired'"/>
                 </list>
             </field>
@@ -37,8 +38,10 @@
                     <field name="serial_required" invisible="1"/>
                     <header>
                         <div name="ems_actions" string="Actions">
+                            <button name="action_lend" type="object" string="Lend" groups="ems.group_equipment"
+                                    invisible="not id or state != 'in_centre' or current_loan_id"/>
                             <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"
-                                    invisible="not id or state != 'in_centre'"/>
+                                    invisible="not id or state == 'retired'"/>
                             <button name="action_undo_retire" type="object" string="Undo the retirement" groups="ems.group_equipment"
                                     invisible="state != 'retired'"
                                     confirm="It goes back to the inventory, without a place. Continue?"/>
@@ -69,7 +72,8 @@
                                 <field name="brand"/>
                                 <field name="model"/>
                                 <field name="sace"/>
-                                <field name="space_id" options="{'no_create': True}" invisible="state == 'retired'"/>
+                                <field name="space_id" options="{'no_create': True}" invisible="state != 'in_centre'"/>
+                                <field name="current_loan_id" invisible="not current_loan_id"/>
                                 <field name="last_check_date" readonly="1" force_save="1"/>
                             </group>
                             <group string="Network">
@@ -84,9 +88,23 @@
                                 <field name="retire_note"/>
                             </group>
                         </group>
-                        <group string="Notes">
-                            <field name="note" nolabel="1" colspan="2"/>
-                        </group>
+                        <notebook>
+                            <page string="Loans" name="loans" invisible="not loan_ids">
+                                <field name="loan_ids" readonly="1">
+                                    <list>
+                                        <field name="borrower_name"/>
+                                        <field name="group_id" optional="show"/>
+                                        <field name="delivery_date"/>
+                                        <field name="return_date"/>
+                                        <field name="vpn_ip" optional="hide"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Notes" name="notes">
+                                <field name="note" nolabel="1"/>
+                            </page>
+                        </notebook>
                     </sheet>
                     <chatter/>
                 </form>
@@ -103,12 +121,16 @@
                     <field name="model" filter_domain="['|', ('brand', 'ilike', self), ('model', 'ilike', self)]"/>
                     <field name="vpn_ip" filter_domain="['|', '|', ('vpn_ip', 'ilike', self), ('lan_ip', 'ilike', self), ('mac', 'ilike', self)]" string="Network address"/>
                     <field name="space_id"/>
+                    <field name="current_loan_id" string="Lent to"/>
                     <filter string="At the centre" name="in_centre" domain="[('state', '=', 'in_centre')]"/>
+                    <filter string="Lent" name="lent" domain="[('state', '=', 'lent')]"/>
                     <filter string="Retired" name="retired" domain="[('state', '=', 'retired')]"/>
                     <separator/>
-                    <filter string="Not checked yet" name="unchecked" domain="[('last_check_date', '=', False), ('state', '=', 'in_centre')]"/>
+                    <filter string="Available to lend" name="available" domain="[('state', '=', 'in_centre'), ('current_loan_id', '=', False)]"/>
+                    <separator/>
+                    <filter string="Not checked yet" name="unchecked" domain="[('last_check_date', '=', False), ('state', '!=', 'retired')]"/>
                     <filter string="Without a place" name="no_place" domain="[('space_id', '=', False), ('state', '=', 'in_centre')]"/>
-                    <filter string="Without a VPN" name="no_vpn" domain="[('vpn_ip', '=', False), ('state', '=', 'in_centre')]"/>
+                    <filter string="Without a VPN" name="no_vpn" domain="[('vpn_ip', '=', False), ('state', '!=', 'retired')]"/>
                     <separator/>
                     <filter string="For students" name="for_students" domain="[('audience', '=', 'student')]"/>
                     <filter string="For teachers" name="for_teachers" domain="[('audience', '=', 'staff')]"/>
@@ -126,7 +148,7 @@
             <field name="name">Equipment</field>
             <field name="res_model">ems.equipment</field>
             <field name="view_mode">list,form</field>
-            <field name="context">{'search_default_in_centre': 1}</field>
+            <field name="context">{'search_default_in_centre': 1, 'search_default_lent': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">There is no equipment yet</p>
                 <p>Read a label to register a laptop, or import the ones you already have from a file.</p>

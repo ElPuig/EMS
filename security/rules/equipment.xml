@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Loans (issue #1083): whoever manages the equipment and the secretariat see them all; anybody
+             else, their own and those of the students they act as tutor of (the tutor and every chief
+             above them, hr.employee.tutor_scope_user_ids). -->
+        <record id="rule_equipment_loan_all" model="ir.rule">
+            <field name="name">Equipment loan: equipment and secretariat</field>
+            <field name="model_id" ref="ems.model_ems_equipment_loan"/>
+            <field name="groups" eval="[(4, ref('ems.group_equipment')), (4, ref('ems.group_secretary'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="rule_equipment_loan_own" model="ir.rule">
+            <field name="name">Equipment loan: own and tutored students</field>
+            <field name="model_id" ref="ems.model_ems_equipment_loan"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        </record>
+    </data>
+</odoo>

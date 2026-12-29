@@ -41,6 +41,7 @@ Cerca per número de sèrie, codi SACE, model o lloc. Els filtres separen els po
 - **Per a**: si es presta a l'alumnat o al professorat. Cal indicar-ho abans de posar l'adreça de VPN.
 - **Adreça de VPN**: la que reparteix la coordinació TAC. No es pot repetir ni quedar fora dels rangs del seu col·lectiu.
 - **Lloc**: l'aula o el magatzem on es guarda.
+- **Préstec actual**: qui el té. La pestanya **Préstecs** en guarda l'historial. Per prestar-lo, fes clic a **Accions → Presta** (vegeu [Préstec de portàtils](equipment-loans.md)).
 - **Vist per última vegada**: l'últim dia que algú en va llegir l'etiqueta. Si és buit, encara ningú no ha comprovat que sigui al centre.
 
 ---
@@ -66,7 +67,7 @@ Els portàtils importats queden sense verificar fins que algú en llegeix l'etiq
 4. La pestanya **Pendents de llegir** mostra què falta.
 5. Fes clic a **Acaba el recompte**.
 
-En acabar, tot el que s'ha llegit queda registrat en aquest lloc amb la data d'avui, i el que no s'ha llegit surt com a **Falta**. Cap portàtil es dona de baixa sol.
+En acabar, tot el que s'ha llegit queda registrat en aquest lloc amb la data d'avui, i el que no s'ha llegit surt com a **Falta**. Si es llegeix un portàtil prestat, consta com a **Prestat** i no canvia de lloc. Cap portàtil es dona de baixa sol.
 
 ![Recompte d'una aula](../../assets/admin/admin-equipment-count.png)
 
@@ -74,8 +75,10 @@ En acabar, tot el que s'ha llegit queda registrat en aquest lloc amb la data d'a
 
 ## Donar de baixa un portàtil
 
-1. A la fitxa, fes clic a **Dona de baixa**. Per a uns quants alhora, marca'ls a la llista.
+1. A la fitxa, fes clic a **Accions → Dona de baixa**. Per a uns quants alhora, marca'ls a la llista.
 2. Tria el motiu (robat, perdut, retirat, retornat a la Generalitat...), la data i els detalls, com ara el número de denúncia.
+
+Si el portàtil està prestat, registra'n abans la devolució, excepte si l'han robat o s'ha perdut.
 
 La fitxa es conserva amb tot l'historial. Per trobar-la, fes servir el filtre **De baixa**.
 

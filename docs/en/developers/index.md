@@ -42,6 +42,7 @@ Technical reference for developers working on the EMS module.
 | Topic | Description |
 |-------|-------------|
 | [Equipment inventory](equipment/equipment.md) | `ems.equipment` and why it is not `maintenance`: identifiers and label formats, retirement, VPN ranges, counts of a place, the scanner widget |
+| [Equipment loans](equipment/equipment_loan.md) | `ems.equipment.loan`: the circuit, the custody (an EMS authorization for students, accepted in EMS by staff), who sees it, leaving, coming of age and theft |
 
 ---
 

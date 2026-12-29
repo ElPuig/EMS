@@ -1,0 +1,117 @@
+[Català](../../ca/admin/equipment-loans.md) | [Castellano](equipment-loans.md) | [English](../../en/admin/equipment-loans.md)
+
+---
+
+# Préstamo de portátiles
+
+Prestar un portátil a un alumno o a una persona del personal, pedir su custodia, entregarlo y recuperarlo.
+
+**Quién lo usa:** la coordinación TAC, Dirección y jefatura de estudios. Secretaría lo consulta todo sin cambiar nada.
+
+| Paso | Quién lo hace |
+|------|---------------|
+| 1. Asignar el portátil | Quien gestiona el equipamiento |
+| 2. Aceptar la custodia | La familia, el alumno mayor de edad o la persona del personal |
+| 3. Preparar el portátil | La coordinación TAC |
+| 4. Entregarlo | Quien gestiona el equipamiento |
+| 5. Registrar su devolución | Quien gestiona el equipamiento |
+
+Los pasos 2 y 3 se pueden hacer en cualquier orden. Sin los dos, el portátil no se puede entregar.
+
+---
+
+## Antes de empezar: activar el texto de la custodia
+
+**Gestión académica → Configuración → Formularios de autorización**
+
+1. Aplica el filtro **Archivado** y abre **Custòdia d'un portàtil del centre**.
+2. Revisa el texto y cambia lo que haga falta.
+3. Haz clic en la rueda dentada ⚙ → **Desarchivar**.
+4. Haz lo mismo con el del personal.
+
+Hasta que el formulario no está activo, no se puede pedir la custodia.
+
+---
+
+## Prestar un portátil
+
+**Equipamiento → Préstamos → Nuevo**
+
+1. Elige **Estudiante** o **Personal** y la persona.
+2. Elige el portátil y guarda.
+3. Haz clic en **Acciones → Pide la custodia**. El alumnado y las familias reciben un correo y responden en el portal; el personal recibe una tarea y responde en EMS.
+
+![Préstamo de un portátil](../../assets/admin/admin-equipment-loan-form.png)
+
+- Un alumno solo puede tener un portátil. Si una persona del personal ya tiene otro, EMS avisa, pero lo permite.
+- Un portátil para el alumnado no se puede prestar al personal, ni al revés: cámbialo antes en su ficha, con la nueva dirección de VPN.
+- Para insistir a quien no ha respondido, usa **Acciones → Vuelve a pedir la custodia**.
+- La respuesta te llega en el resumen diario.
+
+---
+
+## Prestar portátiles a todo un grupo
+
+**Equipamiento → Presta a un grupo**
+
+1. Elige el grupo. Salen los alumnos que aún no tienen portátil.
+2. Lee las etiquetas una a una: cada portátil se asigna al siguiente alumno de la lista. También puedes elegirlo a mano en la línea de cada alumno.
+3. Deja marcado **Pedir la custodia ahora** si quieres que les llegue el correo enseguida.
+4. Haz clic en **Presta**.
+
+![Prestar portátiles a un grupo](../../assets/admin/admin-equipment-loan-group.png)
+
+---
+
+## Preparar y entregar
+
+1. Cuando el portátil ya tiene el usuario creado, haz clic en **Acciones → Marca como preparado**. Para varios a la vez, márcalos en la lista.
+2. El filtro **Por entregar** muestra los que ya se pueden dar.
+3. Abre el préstamo, haz clic en **Acciones → Entrega** y lee la etiqueta del portátil. Si no es el de este préstamo, EMS te lo dice.
+4. Indica si va con cargador y, si hace falta, en qué estado se entrega.
+
+![Entrega de un portátil](../../assets/admin/admin-equipment-loan-deliver.png)
+
+---
+
+## Registrar la devolución
+
+1. Abre el préstamo y haz clic en **Acciones → Registra la devolución**.
+2. Lee la etiqueta del portátil.
+3. Indica si devuelve el cargador, si tiene desperfectos y dónde se guarda.
+
+El portátil vuelve a estar disponible y el préstamo queda en su historial.
+
+---
+
+## Si se va del centro sin devolverlo
+
+La baja o la graduación no se detienen. Lo que aún no se había entregado se anula. Si tiene el portátil, el préstamo sigue abierto, sale en el filtro **Por recuperar** y se crea una tarea.
+
+Para elegir quién recibe esa tarea, abre la [asignación de tareas](task-assignment.md) y busca **Recuperad el portátil**. Si no hay nadie elegido, la recibe la coordinación TAC.
+
+---
+
+## Si lo roban o se pierde
+
+[Da de baja el portátil](equipment.md) con el motivo **Robado** o **Perdido**: el préstamo se cierra solo. Con cualquier otro motivo, registra antes su devolución.
+
+---
+
+## Cuando un alumno cumple 18 años
+
+EMS le pide que acepte él mismo la custodia. Mientras tanto, conserva el portátil. La respuesta de la familia se mantiene en el préstamo.
+
+---
+
+## Cargar los préstamos que ya tenéis
+
+1. Importa antes los portátiles (ver [Inventario de portátiles](equipment.md)).
+2. En la lista de préstamos, haz clic en la rueda dentada ⚙ → **Importar registros** y descarga la **Plantilla para los préstamos actuales**.
+3. Rellena una fila por préstamo: el número de serie, el IDALU del alumno (o el correo corporativo, también para el personal), la fecha y `1` en `already_delivered`.
+4. Sube el fichero, haz clic en **Prueba** y, si no hay errores, en **Importar**.
+5. Márcalos en la lista y haz clic en **Pide la custodia**.
+
+---
+
+[← Volver al índice](index.md)

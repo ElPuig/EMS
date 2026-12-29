@@ -41,6 +41,7 @@ Search by serial number, SACE code, model or place. The filters tell students' l
 - **For**: whether it is lent to students or to teachers. Set it before writing the VPN address.
 - **VPN address**: given by the TAC coordination. It cannot be repeated or fall outside the ranges of its audience.
 - **Place**: the classroom or store where it is kept.
+- **Current loan**: who has it. The **Loans** tab keeps its history. To lend it, click **Actions → Lend** (see [Laptop loans](equipment-loans.md)).
 - **Last seen**: the last day somebody read its label. Empty means nobody has checked yet that it is at the centre.
 
 ---
@@ -66,7 +67,7 @@ Imported laptops stay unchecked until somebody reads their label.
 4. The **Not read yet** tab shows what is left.
 5. Click **Finish the count**.
 
-When you finish, everything read is registered in that place with today's date, and what was not read is listed as **Missing**. No laptop is retired by itself.
+When you finish, everything read is registered in that place with today's date, and what was not read is listed as **Missing**. A lent laptop that is read is listed as **Lent** and does not change place. No laptop is retired by itself.
 
 ![Counting a classroom](../../assets/admin/admin-equipment-count.png)
 
@@ -74,8 +75,10 @@ When you finish, everything read is registered in that place with today's date, 
 
 ## Retiring a laptop
 
-1. On its form, click **Retire**. For several at once, tick them in the list.
+1. On its form, click **Actions → Retire**. For several at once, tick them in the list.
 2. Choose the reason (stolen, lost, withdrawn, returned to the Generalitat...), the date and the details, such as the police report number.
+
+If the laptop is lent, register its return first, unless it was stolen or lost.
 
 Its form is kept with its whole history. Use the **Retired** filter to find it.
 

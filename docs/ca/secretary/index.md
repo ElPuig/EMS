@@ -38,6 +38,7 @@ Aquesta secció conté els manuals per al **personal de secretaria**.
 - [Erasmus+: serveis pagats pel centre, despeses i projectes](erasmus-economy.md) — Registrar les factures que el centre paga per als participants, registrar i pagar les altres despeses dels projectes Erasmus+, registrar les devolucions dels participants i consultar el pressupost de cada projecte.
 - [Traspassar la tutoria d'un alumne](tutorship-transfer.md) — Un alumne que només assisteix a les classes d'un altre grup passa a ser seguit pel tutor d'aquest grup, mentre el seu grup i el seu tutor d'Esfer@ continuen sent els oficials.
 - [Inventari de portàtils](../admin/equipment.md) — Consultar els portàtils del centre: on són i en quin estat (només consulta).
+- [Préstec de portàtils](../admin/equipment-loans.md) — Consultar qui té cada portàtil i si n'ha acceptat la custòdia (només consulta).
 
 ## Temes previstos
 

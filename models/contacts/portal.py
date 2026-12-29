@@ -725,7 +725,8 @@ class ems_contact_portal(models.Model):
                                  ('is_enrollment_default', '=', True)])
         return self.env['ems.authorization'].sudo().search([
             ('partner_id', '=', self.id),
-            ('course_id', 'in', courses.ids),
+            # A laptop custody lasts as long as its loan, not one course (issue #1083).
+            '|', ('course_id', 'in', courses.ids), ('loan_id.state', 'in', ('assigned', 'prepared', 'delivered')),
         ], order='course_id desc, id')
 
     def get_portal_enrollment_ids(self):

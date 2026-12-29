@@ -1,0 +1,22 @@
+"id","name","active","is_required","acceptance_only","auth_type","apply_on_enrollment","sendable_during_course","legal_text"
+"__import__.auth_template_equipment","CUSTÒDIA D'UN PORTÀTIL DEL CENTRE","False","False","False","equipment","False","False","<p>L'Institut Puig Castellar presta a <strong>{{borrower_name}}</strong> l'ordinador portàtil <strong>{{equipment}}</strong>, amb el seu carregador, perquè el faci servir en els seus estudis.</p>
+<p>Qui signa aquesta autorització és el pare, la mare o el tutor legal de l'alumne o l'alumna o, si és major d'edat, la mateixa persona. En signar-la, es compromet que l'alumne o l'alumna:</p>
+<ul>
+<li>Tindrà cura del portàtil i el farà servir per als estudis, sense prestar-lo a ningú.</li>
+<li>No en traurà les etiquetes ni canviarà la configuració que hi ha posat el centre.</li>
+<li>Avisarà el tutor o la tutora tan aviat com el portàtil s'espatlli o es perdi.</li>
+<li>Si l'hi roben, presentarà una denúncia i en portarà una còpia al centre.</li>
+<li>El tornarà, amb el carregador i en bon estat, quan acabi els estudis, quan deixi el centre o quan el centre l'hi demani.</li>
+</ul>
+<p>El portàtil continua sent propietat del centre o de la Generalitat de Catalunya, i el centre el gestiona a distància per instal·lar-hi programes i actualitzar-lo.</p>
+<p>El préstec dura fins que s'acaben els estudis i no cal renovar-lo cada curs.</p>"
+"__import__.auth_template_equipment_staff","CUSTÒDIA D'UN PORTÀTIL DEL CENTRE (PERSONAL)","False","False","False","equipment_staff","False","False","<p>L'Institut Puig Castellar presta a <strong>{{borrower_name}}</strong> l'ordinador portàtil <strong>{{equipment}}</strong>, amb el seu carregador, perquè el faci servir en la seva feina al centre.</p>
+<p>En acceptar-ne la custòdia, em comprometo a:</p>
+<ul>
+<li>Tenir cura del portàtil i fer-lo servir per a la feina, sense prestar-lo a ningú.</li>
+<li>No treure'n les etiquetes ni canviar la configuració que hi ha posat el centre.</li>
+<li>Avisar la coordinació TAC tan aviat com el portàtil s'espatlli o es perdi.</li>
+<li>Si me'l roben, presentar una denúncia i portar-ne una còpia al centre.</li>
+<li>Tornar-lo, amb el carregador i en bon estat, quan deixi el centre o quan el centre me'l demani.</li>
+</ul>
+<p>El portàtil continua sent propietat del centre o de la Generalitat de Catalunya, i el centre el gestiona a distància per instal·lar-hi programes i actualitzar-lo.</p>"

@@ -33,3 +33,5 @@ ems.mail_activity_grade_claim_answer,Answer the grade claim,default,ems.grade_cl
 ems.mail_activity_board_minute_write,Write the evaluation board minute,default,ems.minute,fa-pencil-square-o,False
 ems.mail_activity_grade_analysis,Write the evaluation analysis,default,ems.grade_subject,fa-pencil-square-o,False
 ems.mail_activity_grade_analysis_to_tutor,Send the evaluation analysis to the tutor,default,ems.grade_subject,fa-paper-plane-o,False
+ems.mail_activity_equipment_recover,Get the laptop back,default,ems.equipment.loan,fa-laptop,True
+ems.mail_activity_equipment_custody,Answer the custody of your laptop,default,ems.equipment.loan,fa-laptop,False

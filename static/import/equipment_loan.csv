@@ -1,0 +1,3 @@
+equipment_id,borrower_key,delivery_date,already_delivered,charger_delivered,note
+AB12CD34,12345678901,2026-10-05,1,1,
+EF56GH78,docent@example.com,2026-09-10,1,1,

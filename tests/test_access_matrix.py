@@ -63,6 +63,12 @@ ACCESS_MATRIX = {
     'ems.equipment.count': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'tac_admin': 'rwcu'},
     # Written by the count's own methods only; a label read by mistake may be removed.
     'ems.equipment.count.line': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'ru', 'tac_admin': 'ru'},
+    # Issue #1083: everybody at the centre reads loans, their record rule narrows them to their own and
+    # those of the students they tutor.
+    'ems.equipment.loan': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'tac_admin': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.equipment.handover_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.assign_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.assign_wizard.line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu'},
     'ems.equipment.retire_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
     'ems.equipment.scan_wizard': {'teacher': '', 'secretary': 'rwc', 'head_of_studies': 'rwc'},
     'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},

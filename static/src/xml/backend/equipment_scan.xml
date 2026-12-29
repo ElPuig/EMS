@@ -10,10 +10,33 @@
                         t-on-click="() => this.read(state.code)">Read</button>
                 <button t-if="cameraSupported" type="button" class="btn btn-secondary o_ems_scan_camera"
                         t-att-disabled="state.busy" t-on-click="onCamera">
-                    <i class="fa fa-camera me-1"/>Camera
+                    <i class="fa fa-video-camera me-1"/>Camera
                 </button>
+                <button type="button" class="btn btn-secondary o_ems_scan_photo" t-att-disabled="state.busy"
+                        t-on-click="() => this.fileInput.el.click()">
+                    <i t-attf-class="fa me-1 {{state.busy ? 'fa-spinner fa-spin' : 'fa-camera'}}"/>Photo
+                </button>
+                <input type="file" class="d-none" accept="image/*" multiple="multiple" t-ref="photo" t-on-change="onPhotos"/>
             </div>
-            <div t-if="state.message" role="status" t-attf-class="alert alert-{{state.type}} mt-2 mb-0" t-esc="state.message"/>
+            <div t-foreach="state.answers" t-as="answer" t-key="answer_index" role="status"
+                 t-attf-class="alert alert-{{answer.type}} mt-2 mb-0">
+                <t t-esc="answer.message"/>
+                <button t-foreach="answer.options || []" t-as="option" t-key="option_index" type="button"
+                        class="btn btn-sm btn-secondary ms-2 o_ems_scan_option" t-att-disabled="state.busy"
+                        t-on-click="() => this.onOption(answer, option)" t-esc="option.label"/>
+            </div>
         </div>
+    </t>
+
+    <t t-name="ems.EquipmentScanWidget">
+        <EquipmentScan t-props="scanProps"/>
+    </t>
+
+    <t t-name="ems.EquipmentRegisterList" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <div class="px-3 pt-3">
+                <EquipmentScan resModel="props.resModel" reload.bind="reload"/>
+            </div>
+        </xpath>
     </t>
 </templates>

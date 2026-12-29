@@ -71,7 +71,7 @@ registry.category("web_tour.tours").add("ems_equipment_configuration", {
         { trigger: ".o_selected_row .o_field_widget[name='name'] input", run: "edit Tour keys" },
         { trigger: ".o_list_button_save", run: "click" },
         { trigger: ".o_data_row td:contains('Tour keys')" },
-        { trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_equipment_config']", run: "click" },
+        { trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_equipment_section_settings']", run: "click" },
         { trigger: ".dropdown-item[data-menu-xmlid='ems.menu_equipment_vpn_range']", run: "click" },
         { trigger: ".o_breadcrumb:contains('VPN ranges')" },
         { trigger: ".o_list_button_add", run: "click" },

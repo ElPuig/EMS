@@ -5,17 +5,20 @@ import io
 import zipfile
 
 from openpyxl import load_workbook
+from PIL import Image
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import HttpCase, TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import create_role_user
+from .test_equipment import image_to_bytes
 
 PDF = base64.b64encode(b'%PDF-1.4 test')
 
 
 class DeliveryCase:
-    """One document with three laptops, being checked by whoever manages the equipment."""
+    """One delivery note with three laptops, that whoever manages the equipment registers."""
 
     @classmethod
     def _set_up_delivery(cls):
@@ -24,7 +27,8 @@ class DeliveryCase:
         cls.store = cls.env['ems.space'].create({'code': 'TDL-A', 'name': 'Test Delivery Store'})
         cls.Equipment = cls.env['ems.equipment'].with_user(cls.manager)
         cls.delivery = cls.env['ems.equipment.delivery'].with_user(cls.manager).create({
-            'number': 'TDL-1', 'file': PDF, 'file_name': 'note.pdf', 'space_id': cls.store.id, 'audience': 'student'})
+            'number': 'TDL-1', 'file': PDF, 'file_name': 'note.pdf', 'space_id': cls.store.id})
+        cls.lines = cls.env['ems.equipment.delivery.line'].with_user(cls.manager)
         cls._add(cls.delivery, "TDL0AAA1\n1S83LGS08E00TDL0AAA2, TDL0AAA3 TDL0AAA1")
 
     @classmethod
@@ -44,124 +48,135 @@ class TestEquipmentDelivery(DeliveryCase, TransactionCase):
         super().setUpClass()
         cls._set_up_delivery()
 
-    # --- roll call -------------------------------------------------------------------------
+    def _laptop(self, serial):
+        return self.Equipment.search([('serial', '=', serial)])
+
+    # --- the delivery note -----------------------------------------------------------------
 
     def test_pasted_serials_are_cleaned_and_not_repeated(self):
         self.assertEqual(self.delivery.line_ids.mapped('serial'), ['TDL0AAA1', 'TDL0AAA2', 'TDL0AAA3'])
         self._add(self.delivery, "tdl0aaa3 TDL0AAA4")
-        self.assertEqual(self.delivery.listed_count, 4)
-        self.assertEqual(self.delivery.state, 'draft')
+        self.assertEqual((self.delivery.line_count, self.delivery.pending_count, self.delivery.state), (4, 4, 'pending'))
 
-    def test_what_each_reading_answers(self):
-        for code, kind in (('STDL0AAA1', 'success'), ('TDL0AAA1', 'info'), ('C895CEF2754C', 'success'), ('C895CEF2754D', 'warning'),
-                           ('0195891234567', 'warning'), ('', 'warning'), ('TDL0BBB9', 'warning')):
-            with self.subTest(code=code):
-                self.assertEqual(self.delivery.ems_scan(code)['type'], kind)
-        self.assertEqual(self._line('TDL0AAA1').mac, 'C8:95:CE:F2:75:4C')
-        self.assertEqual(self._line('TDL0BBB9').result, 'unlisted')
-        self.assertEqual((self.delivery.received_count, self.delivery.missing_count, self.delivery.unlisted_count), (1, 2, 1))
+    def test_suppliers_offered(self):
+        """The companies, not the people who work in them."""
+        company = self.env['res.partner'].create({'name': 'Tdl Supplier', 'contact_type': 'provider', 'is_company': True})
+        self.env['res.partner'].create({'name': 'Tdl Person', 'contact_type': 'provider', 'parent_id': company.id})
+        field = self.delivery.fields_get(['supplier_id'])['supplier_id']
+        domain = safe_eval(field['domain']) if isinstance(field['domain'], str) else field['domain']
+        self.assertEqual(self.env['res.partner'].search(domain + [('name', 'like', 'Tdl')]), company)
 
-    def test_a_typing_mistake_of_the_document_is_paired(self):
-        self.delivery.ems_scan('TDL0AAX3')
-        read = self._line('TDL0AAX3')
-        self.assertEqual(read.suggestion_id, self._line('TDL0AAA3'))
-        read.action_pair()
-        line = self._line('TDL0AAX3')
-        self.assertEqual((line.printed_serial, line.listed, line.result), ('TDL0AAA3', True, 'received'))
-        self.assertEqual(len(self.delivery.line_ids), 3)
-
-    def test_two_alike_are_not_suggested(self):
-        self.delivery.ems_scan('TDL0AAA9')
-        self.assertFalse(self._line('TDL0AAA9').suggestion_id)
-        with self.assertRaises(UserError):
-            self._line('TDL0AAA9').action_pair()
-
-    def test_read_before_being_written_down(self):
-        self.delivery.ems_scan('TDL0BBB1')
-        self._add(self.delivery, 'TDL0BBB1')
-        self.assertEqual(self._line('TDL0BBB1').result, 'received')
-
-    # --- registering -----------------------------------------------------------------------
-
-    def test_registers_what_was_received_and_later_what_was_missing(self):
-        self.delivery.ems_scan('TDL0AAA1')
-        self.delivery.ems_scan('C895CEF2754C')
-        self.delivery.ems_scan('TDL0AAA2')
-        self.delivery.action_confirm()
-        laptop = self._line('TDL0AAA1').equipment_id
-        self.assertEqual((laptop.brand, laptop.mac, laptop.audience, laptop.space_id), ('Test', 'C8:95:CE:F2:75:4C', 'student', self.store))
-        self.assertTrue(laptop.documented)
-        self.assertFalse(self._line('TDL0AAA3').equipment_id)
-        self.assertEqual(self.delivery.state, 'incomplete')
-        self.delivery.ems_scan('TDL0AAA3')
-        self.assertEqual(self.delivery.to_register_count, 1)
-        self.delivery.action_confirm()
-        self.assertEqual(self.delivery.state, 'complete')
-        self.assertTrue(self._line('TDL0AAA3').equipment_id)
-
-    def test_document_of_what_was_already_registered(self):
-        """What the centre had before EMS: its document only has to be uploaded."""
+    def test_delivery_note_of_what_was_already_registered(self):
+        """What the centre had before EMS: its delivery note only has to be uploaded."""
         laptop = self.Equipment.create({'serial': 'TDL0CCC1', 'model': 'Own name'})
         self.assertFalse(laptop.documented)
-        delivery = self.env['ems.equipment.delivery'].with_user(self.secretary).create({'number': 'TDL-2', 'doc_type': 'invoice'})
+        delivery = self.env['ems.equipment.delivery'].with_user(self.secretary).create({'number': 'TDL-2'})
         self._add(delivery, 'TDL0CCC1')
         line = self._line('TDL0CCC1', delivery)
-        self.assertEqual((line.equipment_id, line.result), (laptop, 'received'))
+        self.assertEqual((line.equipment_id, delivery.state), (laptop, 'done'))
+        self.assertEqual((laptop.brand, laptop.model), ('Test', 'Own name'))
         self.assertFalse(laptop.documented, "Without its file it proves nothing")
         delivery.file = PDF
         self.assertTrue(laptop.documented)
-        delivery.with_user(self.manager).action_confirm()
-        self.assertEqual((laptop.brand, laptop.model), ('Test', 'Own name'))
-        self.assertEqual(delivery.state, 'complete')
 
-    def test_a_certificate_does_not_document(self):
-        laptop = self.Equipment.create({'serial': 'TDL0AAA1'})
-        self.assertTrue(laptop.documented)
-        self.delivery.doc_type = 'certificate'
-        self.assertFalse(laptop.documented)
+    # --- registering -----------------------------------------------------------------------
 
-    def test_what_is_not_in_the_document_is_not_registered_with_it(self):
-        self.delivery.ems_scan('TDL0BBB1')
-        self.delivery.action_confirm()
-        self.assertFalse(self.Equipment.search([('serial', '=', 'TDL0BBB1')]))
-        laptop = self.Equipment.create({'serial': 'TDL0BBB1'})
-        self.assertFalse(laptop.documented)
+    def test_reading_a_label_registers_it(self):
+        answer = self.lines.ems_scan('STDL0AAA1')
+        laptop = self._laptop('TDL0AAA1')
+        self.assertEqual((answer['type'], answer['photo_for']), ('success', laptop.id))
+        self.assertEqual((laptop.brand, laptop.model, laptop.space_id, laptop.state), ('Test', '300w', self.store, 'registered'))
+        self.assertTrue(laptop.documented and laptop.last_check_date)
+        line = self._line('TDL0AAA1')
+        self.assertEqual((line.equipment_id, line.read_uid, line.state), (laptop, self.manager, 'registered'))
+        self.assertEqual((self.delivery.state, self.delivery.pending_count), ('partial', 2))
+        self.assertEqual(self.lines.ems_scan('C895CEF2754C')['type'], 'success', "its MAC address, read apart")
+        self.assertEqual(laptop.mac, 'C8:95:CE:F2:75:4C')
+        for code, kind in (('TDL0AAA1', 'info'), ('C895CEF2754D', 'warning'), ('0195891234567', 'warning'), ('', 'warning')):
+            with self.subTest(code=code):
+                self.assertEqual(self.lines.ems_scan(code)['type'], kind)
+        self._line('TDL0AAA2').action_register()
+        self.lines.ems_scan('TDL0AAA3')
+        self.assertEqual(self.delivery.state, 'done')
 
-    def test_empty_document_is_not_registered(self):
-        delivery = self.env['ems.equipment.delivery'].with_user(self.manager).create({'number': 'TDL-3'})
-        with self.assertRaises(UserError):
-            delivery.action_confirm()
+    def test_photo_of_the_boxes(self):
+        answers = self.lines.ems_scan_photo(['STDL0AAA1', 'STDL0AAA2', 'C895CEF2754C'])
+        self.assertEqual([answer['type'] for answer in answers], ['success', 'success'])
+        self.assertFalse(self._laptop('TDL0AAA1').mac or self._laptop('TDL0AAA2').mac, "Which of the two it belongs to is not known")
+        # Without Lenovo's codes, the one a delivery note lists; the other code is said, not dropped.
+        found, rest = self.lines.ems_scan_photo(['TDL0AAA3', 'L24C3P73', 'C895CEF2754D'])
+        self.assertEqual((found['type'], self._laptop('TDL0AAA3').mac), ('success', 'C8:95:CE:F2:75:4D'))
+        self.assertEqual([option['args'] for option in rest['options']], [['L24C3P73']])
+
+    def test_every_box_can_be_registered(self):
+        """In no delivery note: it is registered all the same, with what its label says."""
+        [answer] = self.lines.ems_scan_photo(['1S83LGS08E00TDL0ZZZ9', 'STDL0ZZZ9', 'C895CEF2754C'])
+        self.assertEqual(answer['type'], 'warning')
+        self.assertFalse(self._laptop('TDL0ZZZ9'), "Whoever has it in their hands decides")
+        [option] = answer['options']
+        self.assertEqual(getattr(self.lines, option['method'])(*option['args'])['type'], 'success')
+        laptop = self._laptop('TDL0ZZZ9')
+        self.assertEqual((laptop.brand, laptop.model, laptop.mac, laptop.documented), ('Lenovo', '83LGS08E00', 'C8:95:CE:F2:75:4C', False))
+        # Its delivery note comes later.
+        self._add(self.delivery, 'TDL0ZZZ9')
+        self.assertEqual((self._line('TDL0ZZZ9').equipment_id, laptop.documented), (laptop, True))
+
+    def test_a_typing_mistake_of_the_delivery_note(self):
+        answer = self.lines.ems_scan('TDL0AAX3')
+        pair, new = answer['options']
+        self.assertEqual((pair['method'], pair['args'][0], new['method']), ('ems_scan_pair', self._line('TDL0AAA3').id, 'ems_scan_new'))
+        self.lines.ems_scan_pair(*pair['args'])
+        line = self._line('TDL0AAX3')
+        self.assertEqual((line.printed_serial, line.equipment_id), ('TDL0AAA3', self._laptop('TDL0AAX3')))
+        self.assertEqual(len(self.delivery.line_ids), 3)
+        for line_id, serial in ((line.id, 'TDL0AAX4'), (self._line('TDL0AAA1').id, 'TDL0BBB1')):
+            with self.subTest(serial=serial), self.assertRaises(UserError):
+                self.lines.ems_scan_pair(line_id, serial)
+
+    def test_all_the_alike_ones_are_offered(self):
+        options = self.lines.ems_scan('TDL0AAA9')['options']
+        self.assertEqual([option['args'][0] for option in options[:-1]], self.delivery.line_ids.ids)
+
+    def test_deleted_goes_back_to_be_registered(self):
+        self.lines.ems_scan('TDL0AAA1')
+        admin = create_role_user(self, 'tac_admin', 'test_delivery_admin')
+        self._laptop('TDL0AAA1').with_user(admin).unlink()
+        line = self._line('TDL0AAA1')
+        self.assertEqual((line.state, line.read_date, self.delivery.state), ('received', False, 'pending'))
+
+    def test_only_who_manages_the_equipment_registers(self):
+        """The secretariat uploads the delivery notes; registering is refused by the server too."""
+        delivery = self.env['ems.equipment.delivery'].with_user(self.secretary).create({'number': 'TDL-3', 'file': PDF})
+        self._add(delivery, 'TDL0EEE1')
+        lines = self.lines.with_user(self.secretary)
+        line = self._line('TDL0EEE1', delivery)
+        for attempt in (line.action_register, lambda: lines.ems_scan('TDL0EEE1'), lambda: lines.ems_scan_photo(['STDL0EEE1']),
+                        lambda: lines.ems_scan_new('TDL0EEE1'), lambda: lines.ems_scan_pair(line.id, 'TDL0EEE2')):
+            with self.assertRaisesRegex(UserError, 'manages'):
+                attempt()
+        with self.assertRaises(AccessError):
+            self.Equipment.with_user(self.secretary).create({'serial': 'TDL0EEE1'})
+        self.assertFalse(self._laptop('TDL0EEE1'))
 
     # --- what is kept ----------------------------------------------------------------------
 
-    def test_a_registered_document_is_kept(self):
-        self.delivery.ems_scan('TDL0AAA1')
-        self.delivery.action_confirm()
-        with self.assertRaises(UserError):
-            self.delivery.unlink()
-        with self.assertRaises(UserError):
-            self.delivery.file = False
-        with self.assertRaises(UserError):
-            self._line('TDL0AAA1').unlink()
+    def test_a_registered_delivery_note_is_kept(self):
+        self.lines.ems_scan('TDL0AAA1')
+        for change in (self.delivery.unlink, lambda: self.delivery.write({'file': False}), self._line('TDL0AAA1').unlink):
+            with self.assertRaises(UserError):
+                change()
         self.delivery.file = base64.b64encode(b'%PDF-1.4 better scan')
+        self._line('TDL0AAA2').unlink()
 
-    def test_the_roll_call_cannot_be_written_by_hand(self):
+    def test_registering_cannot_be_written_by_hand(self):
         line = self._line('TDL0AAA1').with_context(ems_equipment_flow=True)
         laptop = self.Equipment.create({'serial': 'TDL0DDD1'})
-        for vals in ({'read_date': '2026-01-01'}, {'equipment_id': laptop.id}, {'serial': 'X'}, {'listed': False}):
+        for vals in ({'read_date': '2026-01-01'}, {'equipment_id': laptop.id}, {'serial': 'X'}):
             with self.subTest(vals=vals), self.assertRaises(UserError):
                 line.write(vals)
-        for vals in ({'read_date': '2026-01-01'}, {'listed': False}, {'equipment_id': laptop.id}):
+        for vals in ({'read_date': '2026-01-01'}, {'equipment_id': laptop.id}, {'printed_serial': 'X'}):
             with self.subTest(vals=vals), self.assertRaises(UserError):
                 line.create({'delivery_id': self.delivery.id, 'serial': 'TDL0EEE1', **vals})
-        with self.assertRaises(UserError):
-            self.delivery.confirm_date = '2026-01-01'
-
-    def test_secretary_uploads_and_reads_but_does_not_register(self):
-        delivery = self.delivery.with_user(self.secretary)
-        delivery.ems_scan('TDL0AAA1')
-        with self.assertRaises(UserError):
-            delivery.action_confirm()
 
     # --- replacement and claim -------------------------------------------------------------
 
@@ -175,17 +190,18 @@ class TestEquipmentDelivery(DeliveryCase, TransactionCase):
         with self.assertRaises(ValidationError):
             old.replacement_id = new
 
-    def test_claim_has_each_document_once_and_says_what_lacks_one(self):
-        self.delivery.ems_scan('TDL0AAA1')
-        self.delivery.ems_scan('TDL0AAA2')
-        self.delivery.action_confirm()
+    def test_claim_has_each_delivery_note_once_and_says_what_lacks_one(self):
+        self.lines.ems_scan('TDL0AAA1')
+        self.lines.ems_scan('TDL0AAA2')
+        self._laptop('TDL0AAA1').ems_store_label_photo(base64.b64encode(image_to_bytes((10, 20))))
         laptops = self.Equipment.search([('serial', 'in', ('TDL0AAA1', 'TDL0AAA2'))]) + self.Equipment.create({'serial': 'TDL0GGG1'})
         claim = self.env['ems.equipment.claim_wizard'].with_user(self.secretary).create({'equipment_ids': laptops.ids})
         self.assertEqual(claim.undocumented_ids.mapped('serial'), ['TDL0GGG1'])
         with zipfile.ZipFile(claim._ems_zip()) as archive:
             names = archive.namelist()
-            self.assertEqual(len(names), 2)
+            self.assertEqual(len(names), 3, "The spreadsheet, the delivery note and the photo of a label")
             self.assertEqual(archive.read(names[1]), b'%PDF-1.4 test')
+            self.assertEqual(Image.open(io.BytesIO(archive.read(names[2]))).size, (10, 20))
             book = load_workbook(io.BytesIO(archive.read(names[0])))
         everything, lacking = book.worksheets
         self.assertEqual({row[0].value for row in everything.iter_rows(min_row=2)}, {'TDL0AAA1', 'TDL0AAA2', 'TDL0GGG1'})

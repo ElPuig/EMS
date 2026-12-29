@@ -44,8 +44,8 @@ Aquesta secció conté els manuals per a **cap d'estudis, cap d'estudis adjunt/a
 - [Erasmus+: consultar l'economia dels projectes](erasmus-economy.md) — La direcció consulta la subvenció, els compromisos, els pagaments, les despeses i el suport organitzatiu de cada projecte Erasmus+, i els exporta a Excel.
 - [Inassistències col·lectives: validar-les](student-walkout.md) — L'acta quan es tanca una proposta, i validar-la o no.
 - [Traspassar la tutoria d'un alumne](tutorship-transfer.md) — Un alumne que només assisteix a les classes d'un altre grup passa a ser seguit pel tutor d'aquest grup, mentre el seu grup i el seu tutor d'Esfer@ continuen sent els oficials.
-- [Inventari de portàtils](../admin/equipment.md) — Registrar, importar, comptar i donar de baixa els portàtils del centre.
-- [Recepció de portàtils i albarans](../admin/equipment-delivery.md) — Desar l'albarà o la factura, comprovar què ha arribat, registrar-ho i preparar els documents d'una reclamació.
+- [Inventari de portàtils](../admin/equipment.md) — Configurar, importar, trobar, comptar i donar de baixa els portàtils del centre.
+- [Recepció de portàtils i albarans](../admin/equipment-delivery.md) — Pujar l'albarà, registrar els portàtils amb una foto de l'etiqueta i preparar els documents d'una reclamació.
 - [Préstec de portàtils](../admin/equipment-loans.md) — Prestar portàtils a l'alumnat i al personal, demanar-ne la custòdia, lliurar-los i recuperar-los.
 - [Comparar els portàtils amb INDIC i GLPI](../admin/equipment-external.md) — Pujar-ne els fitxers i revisar què no quadra i què cal fer.
 

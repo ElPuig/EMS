@@ -8,6 +8,8 @@ class EmsEquipmentHandoverWizard(models.TransientModel):
     """Handing a laptop over or getting it back: its label is read, which must be the one of the loan."""
     _name = 'ems.equipment.handover_wizard'
     _description = "Delivery or return of a lent laptop"
+    _inherit = ['ems.equipment.scan_mixin']
+    _ems_one_label = True
 
     loan_id = fields.Many2one(string="Loan", comodel_name='ems.equipment.loan', required=True, ondelete='cascade')
     kind = fields.Selection(selection=[('deliver', "Delivery"), ('return', "Return")], required=True)
@@ -19,6 +21,8 @@ class EmsEquipmentHandoverWizard(models.TransientModel):
     delivery_note = fields.Text(related='loan_id.delivery_note')
     damaged = fields.Boolean(string="Damaged")
     space_id = fields.Many2one(string="Place where it is kept", comodel_name='ems.space')
+    to_configure = fields.Boolean(
+        string="Configure it again", default=True, help="It goes to Configuration, to be checked before it is lent again.")
     note = fields.Text(string="State of the laptop")
 
     def ems_scan(self, code):
@@ -43,7 +47,7 @@ class EmsEquipmentHandoverWizard(models.TransientModel):
             self.loan_id._ems_set_delivered(charger_delivered=self.charger, delivery_note=self.note)
         else:
             self.loan_id._ems_set_returned(
-                space=self.space_id, charger_returned=self.charger, damaged=self.damaged, return_note=self.note)
+                space=self.space_id, to_configure=self.to_configure, charger_returned=self.charger, damaged=self.damaged, return_note=self.note)
         return {'type': 'ir.actions.act_window_close'}
 
 
@@ -51,6 +55,7 @@ class EmsEquipmentAssignWizard(models.TransientModel):
     """Lending to a whole group: each label read goes to the next student without a laptop."""
     _name = 'ems.equipment.assign_wizard'
     _description = "Lend laptops to a group"
+    _inherit = ['ems.equipment.scan_mixin']
 
     group_id = fields.Many2one(string="Group", comodel_name='ems.group', required=True, ondelete='cascade')
     ask_custody = fields.Boolean(string="Ask for the custody now", default=lambda self: self._ems_custody_active())
@@ -77,7 +82,7 @@ class EmsEquipmentAssignWizard(models.TransientModel):
         equipment = self.env['ems.equipment']._ems_find_by_label(code)
         if not equipment:
             return {'type': 'warning', 'message': _("%(serial)s is not registered.", serial=code)}
-        if equipment.state != 'in_centre' or equipment.current_loan_id or equipment.audience == 'staff':
+        if equipment.state != 'available' or equipment.audience == 'staff':
             return {'type': 'danger', 'message': _("%(laptop)s cannot be lent to a student: check its form.", laptop=equipment.display_name)}
         if equipment in self.line_ids.equipment_id:
             return {'type': 'info', 'message': _("%(serial)s had already been read.", serial=equipment.serial or equipment.code)}
@@ -113,4 +118,4 @@ class EmsEquipmentAssignWizardLine(models.TransientModel):
     student_id = fields.Many2one(string="Student", comodel_name='res.partner', required=True, ondelete='cascade')
     equipment_id = fields.Many2one(
         string="Laptop", comodel_name='ems.equipment', ondelete='cascade',
-        domain="[('state', '=', 'in_centre'), ('current_loan_id', '=', False), ('audience', '!=', 'staff')]")
+        domain="[('state', '=', 'available'), ('audience', '!=', 'staff')]")

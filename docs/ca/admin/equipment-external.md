@@ -14,7 +14,7 @@ Veure què no quadra entre l'EMS, la llista de la Generalitat (INDIC) i el que s
 
 ## Pujar un fitxer
 
-**Equipament → INDIC i GLPI → Compara amb un fitxer**
+**Equipament → Inventari → INDIC i GLPI → Compara amb un fitxer**
 
 1. Tria **INDIC** o **GLPI** i puja el fitxer (Excel o CSV) tal com el dona l'aplicació.
 2. Revisa què és cada columna. El número de sèrie és obligatori; deixa en blanc les que no calguin.
@@ -34,7 +34,7 @@ Puja el d'INDIC un cop al mes i el de GLPI, si pot ser, cada setmana.
 
 ## Revisar els avisos
 
-**Equipament → INDIC i GLPI → Avisos**
+**Equipament → Inventari → INDIC i GLPI → Avisos**
 
 ![Avisos](../../assets/admin/admin-equipment-warnings.png)
 
@@ -58,7 +58,7 @@ Per recuperar un avís, ves a **Què diuen INDIC i GLPI**, aplica el filtre **Se
 
 ## Estats d'INDIC
 
-**Equipament → Configuració → Estats d'INDIC**
+**Equipament → Paràmetres → Estats d'INDIC**
 
 Els estats surten aquí amb el primer fitxer. Comprova que **Ja no és al centre** estigui marcat només en els que ho volen dir (desaparegut, baixa...): així l'EMS sap quan INDIC ja té registrada una baixa.
 

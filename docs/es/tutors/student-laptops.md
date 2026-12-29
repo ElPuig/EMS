@@ -12,7 +12,7 @@ Ver qué portátil del centro tiene cada alumno que tutorizas y si la familia ha
 
 ## Ver los préstamos
 
-Abre **Equipamiento → Préstamos**. Están los portátiles de tu alumnado (y el tuyo, si tienes), con el estado del préstamo y de la custodia.
+Abre **Equipamiento → Préstamos → Préstamos**. Están los portátiles de tu alumnado (y el tuyo, si tienes), con el estado del préstamo y de la custodia.
 
 - El filtro **Custodia no aceptada** muestra a quién le falta responder.
 - Los préstamos los gestiona el equipo de equipamiento: tú solo los consultas.

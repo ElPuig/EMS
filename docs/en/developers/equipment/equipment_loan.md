@@ -17,7 +17,7 @@ erDiagram
 
 Exactly one of `student_id`/`employee_id`, according to `borrower_type`. Two partial unique indexes (`init()`) keep one active loan (`assigned`, `prepared`, `delivered`) per laptop and per student, also when two people assign at once; `_ems_check_free()` gives the readable message before inserting. Staff may have more than one: `other_loan` only warns.
 
-`ems.equipment.current_loan_id` (stored) is the active loan. `serial` is stored on the loan so that whoever may read the loan but not the inventory can search by it; `equipment_label` is the laptop's name for them (`compute_sudo`).
+`ems.equipment.current_loan_id` (stored) is the active loan, and the laptop's state follows it. Only an `available` laptop is lent; `already_delivered` also takes one that lacks its addresses in EMS. `serial` is stored on the loan so that whoever may read the loan but not the inventory can search by it; `equipment_label` is the laptop's name for them (`compute_sudo`).
 
 `vpn_ip` is a snapshot: the address is the laptop's, and the loan keeps the one it had.
 
@@ -39,6 +39,8 @@ stateDiagram-v2
 
 - `create()`/`write()` refuse everything the circuit sets unless `_ems_flow()` (a `SERVER_FLAG`) or `env.su`; whoever is lent the laptop is fixed at creation.
 - Delivering and returning go through `ems.equipment.handover_wizard`, whose `ems_scan()` must read the label of that very laptop.
+- Returning it sends it to **Configuration** (`to_configure`) unless that box is unticked.
+- A laptop with the guest user (`equipment.guest_user`) already installed is prepared as soon as it is assigned: Ansible has nothing to do.
 - `ems.equipment.assign_wizard` lends to a group: each label goes to the next student without a laptop.
 - A laptop with no audience takes the borrower's; with the other one it is refused, because its VPN address belongs to another range.
 

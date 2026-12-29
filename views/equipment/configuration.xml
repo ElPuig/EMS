@@ -9,6 +9,7 @@
                     <field name="sequence" widget="handle"/>
                     <field name="name"/>
                     <field name="serial_required"/>
+                    <field name="network_required"/>
                 </list>
             </field>
         </record>

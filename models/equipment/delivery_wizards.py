@@ -12,10 +12,10 @@ from odoo.exceptions import UserError
 
 
 class EmsEquipmentDeliveryWizard(models.TransientModel):
-    """The serial numbers of a document, typed, pasted from a list or read with a barcode reader
+    """The serial numbers of a delivery note, typed, pasted from a list or read with a barcode reader
     (which types each one and presses Enter)."""
     _name = 'ems.equipment.delivery_wizard'
-    _description = "Add the serial numbers of a delivery document"
+    _description = "Add the serial numbers of a delivery note"
 
     delivery_id = fields.Many2one(comodel_name='ems.equipment.delivery', required=True, ondelete='cascade')
     serials = fields.Text(string="Serial numbers", required=True)
@@ -43,10 +43,6 @@ class EmsEquipmentDeliveryWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         present = self.delivery_id.line_ids.mapped('serial')
-        # Read from its box before being written down: it was in the document after all.
-        found = self.delivery_id.line_ids.filtered(lambda line: not line.listed and line.serial in self._ems_serials())
-        found._ems_flow().listed = True
-        found._ems_link_known()
         self.env['ems.equipment.delivery.line'].create([{
             'delivery_id': self.delivery_id.id, 'serial': serial, 'category_id': self.category_id.id, 'brand': self.brand,
             'model': self.model, 'price_untaxed': self.price_untaxed, 'price_total': self.price_total}
@@ -63,8 +59,8 @@ class EmsEquipmentClaimWizard(models.TransientModel):
     equipment_ids = fields.Many2many(string="Equipment", comodel_name='ems.equipment', required=True)
     equipment_count = fields.Integer(string="Chosen", compute='_compute_undocumented')
     undocumented_ids = fields.Many2many(
-        string="Without a document", comodel_name='ems.equipment', compute='_compute_undocumented')
-    undocumented_count = fields.Integer(string="Without a document (count)", compute='_compute_undocumented')
+        string="Without a delivery note", comodel_name='ems.equipment', compute='_compute_undocumented')
+    undocumented_count = fields.Integer(string="Without a delivery note (count)", compute='_compute_undocumented')
 
     @api.depends('equipment_ids')
     def _compute_undocumented(self):
@@ -92,13 +88,18 @@ class EmsEquipmentClaimWizard(models.TransientModel):
                 attachment = self.env['ir.attachment'].sudo().search([
                     ('res_model', '=', delivery._name), ('res_field', '=', 'file'), ('res_id', '=', delivery.id)], limit=1)
                 extension = (delivery.file_name or '').rpartition('.')[2].lower()
-                name = re.sub(r'[^\w.\- ]+', '_', f"{delivery.display_name} {delivery.date}")
+                name = re.sub(r'[^\w.\- ]+', '_', f"{delivery.number} {delivery.date}")
                 if name in used:
                     name = f"{name} {delivery.id}"
                 used.add(name)
-                target.writestr(f"{_('Documents')}/{name}.{extension if re.fullmatch('[a-z]{3,4}', extension) else 'pdf'}",
+                target.writestr(f"{_('Delivery notes')}/{name}.{extension if re.fullmatch('[a-z]{3,4}', extension) else 'pdf'}",
                                 attachment.raw or b'')
                 attachment.invalidate_recordset()
+            serials = {equipment.id: equipment.serial or equipment.code for equipment in self.equipment_ids}
+            for photo in self.equipment_ids._ems_label_photo_attachments():
+                name = re.sub(r'[^\w.\- ]+', '_', serials[photo.res_id])
+                target.writestr(f"{_('Photos of the labels')}/{name}.{'png' if photo.mimetype == 'image/png' else 'jpg'}", photo.raw or b'')
+                photo.invalidate_recordset()
         return archive
 
     def _ems_spreadsheet(self):
@@ -106,14 +107,14 @@ class EmsEquipmentClaimWizard(models.TransientModel):
         book = xlsxwriter.Workbook(buffer, {'in_memory': True})
         bold, day = book.add_format({'bold': True}), book.add_format({'num_format': 'dd/mm/yyyy'})
         reasons = dict(self.env['ems.equipment']._fields['retire_reason']._description_selection(self.env))
-        head = [_("Serial number"), _("SACE code"), _("Category"), _("Brand"), _("Model"), _("Received on"), _("Documents"),
+        head = [_("Serial number"), _("SACE code"), _("Category"), _("Brand"), _("Model"), _("Received on"), _("Delivery notes"),
                 _("Price without VAT"), _("Price with VAT"), _("Last seen"), _("Retired on"), _("Reason for retiring")]
-        for title, equipments in ((_("Equipment"), self.equipment_ids), (_("Without a document"), self.undocumented_ids)):
+        for title, equipments in ((_("Equipment"), self.equipment_ids), (_("Without a delivery note"), self.undocumented_ids)):
             sheet = book.add_worksheet(title[:31])
             sheet.write_row(0, 0, head, bold)
             sheet.set_column(0, len(head), 18)
             for row, equipment in enumerate(equipments, start=1):
-                lines = equipment.delivery_line_ids.filtered('listed').sorted(lambda line: line.delivery_id.date)
+                lines = equipment.delivery_line_ids.sorted(lambda line: line.delivery_id.date)
                 priced = lines.filtered(lambda line: line.price_untaxed or line.price_total)[:1]
                 values = [equipment.serial or equipment.code, equipment.sace, equipment.category_id.name, equipment.brand,
                           equipment.model, lines[:1].delivery_id.receive_date, ", ".join(lines.delivery_id.mapped('display_name')),

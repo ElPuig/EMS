@@ -35,10 +35,10 @@ Until the form is active, the custody cannot be asked for.
 
 ## Lending a laptop
 
-**Equipment → Loans → New**
+**Equipment → Loans → Loans → New**
 
 1. Choose **Student** or **Staff** and the person.
-2. Choose the laptop and save.
+2. Choose the laptop and save. Only those **available** are offered.
 3. Click **Actions → Ask for the custody**. Students and families get an email and answer on the portal; staff get a task and answer in EMS.
 
 ![A laptop's loan](../../assets/admin/admin-equipment-loan-form.png)
@@ -52,7 +52,7 @@ Until the form is active, the custody cannot be asked for.
 
 ## Lending laptops to a whole group
 
-**Equipment → Lend to a group**
+**Equipment → Loans → Lend to a group**
 
 1. Choose the group. The students without a laptop are listed.
 2. Read the labels one by one: each laptop goes to the next student of the list. You can also choose it by hand on the student's line.
@@ -65,12 +65,12 @@ Until the form is active, the custody cannot be asked for.
 
 ## Preparing and handing over
 
-1. Download the file for Ansible: **Equipment → File for Ansible** (every assigned laptop), or tick a few on the list and click **File for Ansible**.
+1. Download the file for Ansible: **Equipment → Configuration → File for Ansible** (all those waiting), or tick a few in **Equipment to configure** and click **File for Ansible**.
    - Each line says which user to create, which one to remove and whether the laptop has to be installed or only changes user.
-   - Those with something in the **What it lacks** column are left out of the file: complete the laptop's form (VPN, WiFi IP) or the person's corporate email.
-   - The file carries no keys and no password, only its hash.
+   - Those with something in the **What it lacks** column are left out of the file: complete the laptop's form (VPN, WiFi IP) or the person's corporate email. If they have none, tick **Guest user** on the laptop's form.
+   - The file carries no keys and no password, only its hash. Those of the user `convidat` go without it.
    - Laptops in use whose password has been changed are in it too, with **Only change the password**.
-2. When the user already exists on the laptop, click **Actions → Mark as prepared**. For several at once, tick them on the list.
+2. When the user already exists on the laptop, tick it in **Equipment to configure** and click **It is configured**, or click **Actions → Mark as prepared** on the loan.
 3. The **Ready to deliver** filter shows those that can already be handed over.
 4. Open the loan, click **Actions → Deliver** and read the laptop's label. If it is not the one of this loan, EMS tells you.
 5. Say whether it goes with its charger and, if needed, in what state it is.
@@ -105,7 +105,7 @@ The loans you loaded as already delivered have no password in EMS until you chan
 2. Read the laptop's label.
 3. Say whether the charger comes back, whether it is damaged and where it is kept.
 
-The laptop is available again and the loan stays in its history.
+With **Configure it again** ticked, the laptop goes to **Equipment to configure** before it is lent again; untick it to make it available straight away. The loan stays in its history.
 
 ---
 

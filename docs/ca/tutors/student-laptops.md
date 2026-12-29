@@ -12,7 +12,7 @@ Veure quin portàtil del centre té cada alumne que tutoritzes i si la família 
 
 ## Veure els préstecs
 
-Obre **Equipament → Préstecs**. Hi ha els portàtils del teu alumnat (i el teu, si en tens), amb l'estat del préstec i de la custòdia.
+Obre **Equipament → Préstecs → Préstecs**. Hi ha els portàtils del teu alumnat (i el teu, si en tens), amb l'estat del préstec i de la custòdia.
 
 - El filtre **Custòdia no acceptada** mostra a qui falta respondre.
 - Els préstecs els gestiona l'equip d'equipament: tu només els consultes.

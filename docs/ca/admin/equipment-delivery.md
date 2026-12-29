@@ -4,28 +4,47 @@
 
 # Recepció de portàtils i albarans
 
-Desar l'albarà o la factura amb què arriben els portàtils, comprovar que han arribat tots i registrar-los de cop.
+Desar l'albarà amb què arriben els portàtils i registrar-los a partir de l'etiqueta de la caixa.
 
-**Qui ho fa servir:** la coordinació TAC, Direcció i prefectura d'estudis. Secretaria hi pot pujar documents, afegir-ne els números de sèrie i llegir etiquetes, però no registra els portàtils.
+| Pas | Qui el fa |
+|-----|-----------|
+| 1. Pujar l'albarà | Secretaria, la coordinació TAC, Direcció i prefectura d'estudis |
+| 2. Registrar els portàtils | La coordinació TAC, Direcció i prefectura d'estudis |
 
-> L'asseguradora només accepta els portàtils amb un albarà o una factura on surt el número de sèrie. Un certificat de lliurament no serveix com a prova.
+> L'asseguradora només accepta els portàtils amb un albarà on surt el número de sèrie.
 
 ---
 
-## Rebre un enviament
+## 1. Pujar l'albarà
 
-**Equipament → Inventari → Documents de lliurament → Nou**
+**Equipament → Recepció → Albarans → Nou**
 
-1. Tria el tipus de document i escriu-ne el número i la data. Puja'n el **fitxer** i desa.
-2. Indica **Per a** qui són i el **Lloc on es guarda**: els portàtils es registraran amb aquestes dades.
-3. Fes clic a **Accions → Afegeix els números de sèrie** i enganxa els del document, un per línia. També pots llegir-los amb un lector de codis de barres.
-4. Obre les caixes i llegeix l'etiqueta de cada portàtil. A la llista, passa de **Falta** a **Rebut**.
-5. Si la caixa té l'adreça MAC en un altre codi, llegeix-la just després del número de sèrie: s'assigna a aquell portàtil.
-6. Fes clic a **Accions → Registra el que s'ha rebut**.
+1. Escriu el número i la data, puja'n el **fitxer** i indica el **Lloc on es guarda**. Desa.
+2. Fes clic a **Accions → Afegeix els números de sèrie** i enganxa els de l'albarà, un per línia.
 
-![Comprovació d'un enviament](../../assets/admin/admin-equipment-delivery.png)
+![Un albarà](../../assets/admin/admin-equipment-delivery.png)
 
-Els portàtils rebuts passen a l'inventari. Si en falta algun, el document queda **Incomplet**: quan arribi, llegeix-ne l'etiqueta i torna a registrar.
+Cada número queda com a **Rebut**: ha arribat, però encara no és a l'inventari.
+
+---
+
+## 2. Registrar els portàtils
+
+**Equipament → Recepció → Registre d'equips**, o **Accions → Registra els equips** des de l'albarà
+
+Hi surten els portàtils de tots els albarans pendents de registrar. Per veure'n només els d'un, cerca'n l'albarà.
+
+1. Fes una foto de l'etiqueta de cada caixa, amb tots els codis enfocats.
+2. Fes clic a **Foto** i tria-les. En pots triar unes quantes alhora.
+3. L'EMS en llegeix el número de sèrie i l'adreça MAC, i crea el portàtil. La foto es desa a la seva fitxa.
+
+![Registre d'equips](../../assets/admin/admin-equipment-register.png)
+
+També pots escriure el número, fer servir un lector de codis de barres o la càmera. Amb el lector, llegeix l'adreça MAC just després del número de sèrie.
+
+> Fes una foto per caixa: si n'hi surten unes quantes, l'EMS no pot saber de quina és cada adreça MAC.
+
+El portàtil passa a **Registrat** i surt a **Configuració → Equips per configurar** (vegeu [Inventari de portàtils](equipment.md#configurar-els-portàtils)).
 
 ---
 
@@ -33,37 +52,40 @@ Els portàtils rebuts passen a l'inventari. Si en falta algun, el document queda
 
 | Què diu l'EMS | Què cal fer |
 |---------------|-------------|
-| **És aquest?** amb un número gairebé igual | El document té un error d'escriptura. Comprova-ho i fes clic a **És aquest**: compta el número de l'etiqueta, i el del document es conserva a **Tal com surt al document** |
-| **No surt al document** | El portàtil és aquí, però no al document. Demana un document correcte al proveïdor. Per registrar-lo mentrestant, fes clic a **Registra** |
-| **Falta** | És al document, però ningú no n'ha llegit l'etiqueta. Reclama'l al proveïdor |
+| No és a cap albarà, però **n'hi ha un de gairebé igual** | L'albarà té un error d'escriptura. Comprova-ho i fes clic a **És...**: compta el número de l'etiqueta, i el de l'albarà es conserva |
+| **No és a cap albarà** | Fes clic a **Registra'l sense albarà** i demana un albarà correcte al proveïdor |
+| **La foto té diversos codis** | Fes clic al que és el número de sèrie |
+| **No s'ha trobat cap número de sèrie a la foto** | Torna-la a fer de més a prop o escriu el número |
 
-Per corregir un número de sèrie, esborra'n la línia i torna'l a afegir.
+El que continua com a **Rebut** quan has acabat les caixes és el que falta: reclama'l al proveïdor. Per corregir un número de sèrie, esborra'n la línia a l'albarà i torna'l a afegir.
+
+Si no es pot llegir l'etiqueta, fes clic a **Registra** a la línia del portàtil: es crea sense foto ni adreça MAC.
 
 ---
 
 ## Afegir l'albarà de portàtils que ja teniu
 
-Crea el document, puja'n el fitxer i afegeix-ne els números de sèrie. Els que ja són a l'inventari queden vinculats sols, sense llegir cap etiqueta.
+Crea l'albarà, puja'n el fitxer i afegeix-ne els números de sèrie. Els que ja són a l'inventari queden vinculats sols, sense llegir cap etiqueta.
 
-Per veure quins portàtils encara no en tenen, aplica el filtre **Sense document de lliurament** a la llista d'equipament.
+Per veure quins portàtils encara no en tenen, aplica el filtre **Sense albarà** a la llista d'equipament.
 
 ---
 
 ## Documents per a una denúncia o l'asseguradora
 
-1. A la llista d'equipament, marca els portàtils (per exemple, amb el filtre **De baixa**) i fes clic a **Documents per a una reclamació**. Des d'una fitxa, és a **Accions**.
-2. L'EMS avisa de quins no tenen albarà ni factura.
+1. A **Inventari → Equipament**, marca els portàtils (per exemple, amb el filtre **De baixa**) i fes clic a **Documents per a una reclamació**. Des d'una fitxa, és a **Accions**.
+2. L'EMS avisa de quins no tenen albarà.
 3. Fes clic a **Descarregar**.
 
 ![Documents per a una reclamació](../../assets/admin/admin-equipment-claim.png)
 
-El ZIP conté un full de càlcul amb els portàtils (número de sèrie, codi SACE, model, preu, data de recepció i de baixa) i tots els seus documents. No inclou el nom de cap persona.
+El ZIP conté un full de càlcul amb els portàtils (número de sèrie, codi SACE, model, preu, data de recepció i de baixa), els seus albarans i les fotos de les etiquetes. No inclou el nom de cap persona.
 
 ---
 
 ## Què es conserva
 
-Un document registrat no es pot esborrar i el fitxer no es pot treure, però sí substituir per un de més ben escanejat.
+Quan s'ha registrat algun portàtil d'un albarà, l'albarà no es pot esborrar ni se'n pot treure el fitxer, però sí substituir-lo per un de més ben escanejat.
 
 ---
 

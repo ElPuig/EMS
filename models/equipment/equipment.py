@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared.server_flag import SERVER_FLAG, server_flag
-from .equipment_loan import ACTIVE_STATES
+from .equipment_loan import ACTIVE_STATES, GUEST_USER
 from .vpn_range import AUDIENCES, parse_ip
 
 RETIRE_REASONS = [
@@ -17,14 +17,19 @@ RETIRE_REASONS = [
     ('returned', "Returned to the Generalitat"),
     ('other', "Other"),
 ]
-# The documents the insurance company accepts, as long as their file is there.
-INSURANCE_DOCUMENTS = ('delivery_note', 'invoice')
-# Only EMS's own flows (retiring, undoing it, a count) set these: see write().
-FLOW_FIELDS = frozenset({'state', 'retire_date', 'retire_reason', 'retire_note'})
+# Physically at the centre, whatever still has to be done to it.
+AT_CENTRE = ('registered', 'available', 'assigned')
+# Computed, or set only by EMS's own flows (retiring it and undoing it): see write().
+FLOW_FIELDS = frozenset({'state', 'config_step', 'retire_date', 'retire_reason', 'retire_note'})
 # What a person may type in different ways and must be compared as one: kept in a single form.
 IDENTIFIERS = ('serial', 'code', 'sace', 'mac', 'lan_ip', 'vpn_ip')
 # Lenovo's '1S' code: 1S + the 10 characters of the machine type + the 8 of the serial number.
-LENOVO_1S = re.compile(r'^1S[A-Z0-9]{10}([A-Z0-9]{8})$')
+LENOVO_1S = re.compile(r'^1S([A-Z0-9]{10})([A-Z0-9]{8})$')
+# What a box also carries next to the serial number.
+MAC_CODE = re.compile(r'^[0-9A-F]{12}$')
+PRODUCT_CODE = re.compile(r'^\d{13}$')
+# A photo of some boxes has about eight codes for each one.
+PHOTO_CODES = 100
 
 
 class EmsEquipment(models.Model):
@@ -71,13 +76,27 @@ class EmsEquipment(models.Model):
         string="User on the laptop", copy=False, tracking=True,
         help="The user created on it, set when a loan is marked as prepared. Empty while it has not been installed "
              "yet: Ansible then installs it from scratch.")
+    guest_user = fields.Boolean(
+        string="Guest user", copy=False, tracking=True,
+        help="It works with the \"convidat\" user, whoever has it, instead of with one of the borrower's own.")
+    to_configure = fields.Boolean(
+        string="To be configured again", copy=False, tracking=True,
+        help="It has been returned and has to be checked before it is lent again.")
+    label_photo = fields.Image(string="Photo of the label", max_width=1600, max_height=1600, copy=False)
     space_id = fields.Many2one(
         string="Place", comodel_name='ems.space', index=True, ondelete='restrict', tracking=True,
         help="The classroom or store where it is kept.")
     note = fields.Text(string="Notes")
     state = fields.Selection(
-        selection=[('in_centre', "At the centre"), ('lent', "Lent"), ('retired', "Retired")],
-        string="State", default='in_centre', required=True, readonly=True, copy=False, index=True, tracking=True)
+        selection=[('registered', "Registered"), ('available', "Available"), ('assigned', "Assigned"), ('lent', "Lent"),
+                   ('retired', "Retired")],
+        string="State", compute='_compute_state', store=True, compute_sudo=True, index=True, tracking=True,
+        help="Registered: it still has to be configured. Assigned: it is known whose it will be, but they do not have it yet.")
+    config_step = fields.Selection(
+        selection=[('network', "Write its addresses"), ('check', "Check it: it has been returned"),
+                   ('guest', "Prepare it with the guest user"), ('ansible', "Prepare it for its borrower"),
+                   ('password', "Change its password")],
+        string="To do", compute='_compute_state', store=True, compute_sudo=True, index='btree_not_null')
     retire_date = fields.Date(string="Retired on", readonly=True, copy=False, tracking=True)
     retire_reason = fields.Selection(
         selection=RETIRE_REASONS, string="Reason for retiring", readonly=True, copy=False, tracking=True)
@@ -87,10 +106,10 @@ class EmsEquipment(models.Model):
         tracking=True, help="The one received in its place after a breakdown.")
     external_ids = fields.One2many(string="INDIC and GLPI", comodel_name='ems.equipment.external', inverse_name='equipment_id')
     delivery_line_ids = fields.One2many(
-        string="Delivery documents", comodel_name='ems.equipment.delivery.line', inverse_name='equipment_id')
+        string="Delivery notes", comodel_name='ems.equipment.delivery.line', inverse_name='equipment_id')
     documented = fields.Boolean(
-        string="Has a delivery document", compute='_compute_documented', store=True, compute_sudo=True,
-        help="A delivery note or an invoice, with its file, that lists its serial number: what the insurance company asks for.")
+        string="Has a delivery note", compute='_compute_documented', store=True, compute_sudo=True,
+        help="A delivery note, with its file, that lists its serial number: what the insurance company asks for.")
     loan_ids = fields.One2many(string="Loans", comodel_name='ems.equipment.loan', inverse_name='equipment_id')
     current_loan_id = fields.Many2one(
         string="Current loan", comodel_name='ems.equipment.loan', compute='_compute_current_loan_id', store=True, index=True)
@@ -111,12 +130,38 @@ class EmsEquipment(models.Model):
         for equipment in self:
             equipment.current_loan_id = equipment.loan_ids.filtered(lambda loan: loan.state in ACTIVE_STATES)[:1]
 
-    @api.depends('delivery_line_ids.listed', 'delivery_line_ids.delivery_id.has_file', 'delivery_line_ids.delivery_id.doc_type')
+    @api.depends('retire_reason', 'current_loan_id.state', 'current_loan_id.password_state', 'category_id.network_required',
+                 'vpn_ip', 'lan_ip', 'to_configure', 'guest_user', 'installed_username')
+    def _compute_state(self):
+        for equipment in self:
+            loan = equipment.current_loan_id
+            step = equipment._ems_config_step()
+            equipment.config_step = step
+            if equipment.retire_reason:
+                equipment.state = 'retired'
+            elif loan:
+                equipment.state = 'lent' if loan.state == 'delivered' else 'assigned'
+            else:
+                equipment.state = 'registered' if step else 'available'
+
+    def _ems_config_step(self):
+        """What the technician still has to do to it, if anything: the list of Configuration."""
+        self.ensure_one()
+        loan = self.current_loan_id
+        if self.retire_reason:
+            return False
+        if loan:
+            return 'ansible' if loan.state == 'assigned' else loan.password_state == 'pending' and 'password'
+        if self.category_id.network_required and not (self.vpn_ip and self.lan_ip):
+            return 'network'
+        if self.to_configure:
+            return 'check'
+        return self.guest_user and self.installed_username != GUEST_USER and 'guest'
+
+    @api.depends('delivery_line_ids.delivery_id.has_file')
     def _compute_documented(self):
         for equipment in self:
-            equipment.documented = any(
-                line.listed and line.delivery_id.has_file and line.delivery_id.doc_type in INSURANCE_DOCUMENTS
-                for line in equipment.delivery_line_ids)
+            equipment.documented = any(equipment.delivery_line_ids.delivery_id.mapped('has_file'))
 
     @api.constrains('category_id', 'serial', 'code')
     def _check_identified(self):
@@ -180,11 +225,16 @@ class EmsEquipment(models.Model):
         laptop carries the same serial number in several codes: alone, with an S in front (also how
         the Generalitat's INDIC writes it), after Lenovo's machine type, or followed by the
         manufacturing order in a QR."""
-        code = re.sub(r'\s', '', code or '').upper()
-        candidates = [code] if code else []
+        words = (code or '').upper().split()
+        # The QR of a Lenovo box is a text of several lines, with the long code in one of them. A
+        # barcode reader sends them one by one, their headings ("SN.MO:") included.
+        code = next((word for word in words if LENOVO_1S.match(word)), ''.join(words))
+        if not code or code.endswith(':'):
+            return []
+        candidates = [code]
         lenovo = LENOVO_1S.match(code)
         if lenovo:
-            candidates.append(lenovo.group(1))
+            candidates.append(lenovo.group(2))
         if code.startswith('S') and len(code) > 4:
             candidates.append(code[1:])
         if len(code) > 16:
@@ -206,6 +256,27 @@ class EmsEquipment(models.Model):
         return code[:8] if len(code) == 20 else code
 
     @api.model
+    def _ems_photo_labels(self, codes, known_labels):
+        """What the codes of a photo are: its labels ({'serial', 'mac', 'machine'}) and the codes that may
+        be a serial number too. `known_labels` answers which of some codes are expected."""
+        texts = list(dict.fromkeys(
+            candidates[0] for candidates in map(self._ems_label_candidates, map(str, codes[:PHOTO_CODES])) if candidates))
+        macs = [text for text in texts if MAC_CODE.match(text)]
+        texts = [text for text in texts if not MAC_CODE.match(text) and not PRODUCT_CODE.match(text)]
+        # Lenovo's own codes say by themselves which the serial number is.
+        machines = {match.group(2): match.group(1) for match in map(LENOVO_1S.match, texts) if match}
+        serials = [self._ems_suggested_serial(text) for text in texts
+                   if LENOVO_1S.match(text) or (text.startswith('S') and len(text) == 9) or len(text) == 20]
+        others = []
+        if not serials:
+            serials = known_labels(texts) or (texts if len(texts) == 1 else [])
+            others = [text for text in texts if text not in serials]
+        serials = list(dict.fromkeys(serials))
+        # With several boxes in the photo there is no telling which one an address belongs to.
+        mac = macs[0] if len(macs) == 1 and len(serials) == 1 else False
+        return [{'serial': serial, 'mac': mac, 'machine': machines.get(serial, False)} for serial in serials], others
+
+    @api.model
     def _ems_find_by_label(self, code):
         """The equipment a label belongs to (retired ones included), or an empty recordset."""
         candidates = self._ems_label_candidates(code)
@@ -221,9 +292,7 @@ class EmsEquipment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self._ems_in_flow() and any(
-                vals.get('state', 'in_centre') != 'in_centre' or any(vals.get(name) for name in FLOW_FIELDS - {'state'})
-                for vals in vals_list):
+        if not self._ems_in_flow() and any(vals.get(name) for vals in vals_list for name in FLOW_FIELDS):
             raise UserError(_("Equipment is retired with its own action, once it is registered."))
         equipments = super().create([self._ems_normalize(vals) for vals in vals_list])
         equipments._ems_link_count_lines()
@@ -232,9 +301,9 @@ class EmsEquipment(models.Model):
         return equipments
 
     def _ems_link_delivery_lines(self):
-        """What a delivery document lists and was not registered yet."""
+        """What a delivery note lists and was not registered yet."""
         self.env['ems.equipment.delivery.line'].sudo().search([
-            ('serial', 'in', self.filtered('serial').mapped('serial')), ('listed', '=', True), ('equipment_id', '=', False),
+            ('serial', 'in', self.filtered('serial').mapped('serial')), ('equipment_id', '=', False),
         ])._ems_link_known()
 
     def _ems_link_external(self):
@@ -259,6 +328,13 @@ class EmsEquipment(models.Model):
             self._ems_link_external()
         return result
 
+    def unlink(self):
+        """Registered by mistake: what its delivery notes list is again to be registered. sudo: their
+        lines are only written by the flows."""
+        self.check_access('unlink')
+        self.sudo().delivery_line_ids.write({'equipment_id': False, 'read_date': False, 'read_uid': False})
+        return super().unlink()
+
     def _ems_in_flow(self):
         return self.env.su or server_flag(self.env, 'ems_equipment_flow')
 
@@ -279,7 +355,51 @@ class EmsEquipment(models.Model):
             },
         }
 
+    def ems_store_label_photo(self, photo):
+        """The photo its label was read from (base64). One that is already there is only changed on the form."""
+        self.check_access('write')
+        (self - self.browse(self._ems_label_photo_attachments().mapped('res_id'))).label_photo = photo
+
+    def _ems_label_photo_attachments(self):
+        """Where the photos are, to know which ones there are without loading any. sudo: nobody reads the
+        attachments of a field by themselves; check first the access to the equipment."""
+        return self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', self._name), ('res_field', '=', 'label_photo'), ('res_id', 'in', self.ids)])
+
     # --- actions -------------------------------------------------------------------------------
+
+    def action_configured(self):
+        """The technician has done what each one had pending (see _ems_config_step())."""
+        self.check_access('write')
+        pending = self.filtered('config_step')
+        if not pending:
+            raise UserError(_("There is nothing to configure in what you have chosen."))
+        lacking = pending.filtered(lambda equipment: equipment.config_step == 'network')
+        if lacking:
+            raise UserError(_("Write first the VPN and WiFi addresses of: %(equipment)s.",
+                              equipment=", ".join(lacking.mapped('display_name'))))
+        by_step = pending.grouped('config_step')
+        nothing = self.browse()
+        by_step.get('ansible', nothing).current_loan_id.action_prepare()
+        by_step.get('password', nothing).current_loan_id.action_password_applied()
+        free = by_step.get('check', nothing) | by_step.get('guest', nothing)
+        free.filtered('guest_user').installed_username = GUEST_USER
+        free.to_configure = False
+
+    def action_configure_again(self):
+        self.check_access('write')
+        if self.filtered(lambda equipment: equipment.state != 'available'):
+            raise UserError(_("Only available equipment can be sent back to be configured."))
+        self.to_configure = True
+
+    def action_ansible_file(self):
+        """The file for Ansible of the chosen ones (see ems.equipment.ansible_wizard)."""
+        return {
+            'type': 'ir.actions.act_window', 'name': _("File for Ansible"), 'res_model': 'ems.equipment.ansible_wizard',
+            'view_mode': 'form', 'target': 'new', 'context': {
+                'default_loan_ids': self.current_loan_id.ids, 'dialog_size': 'extra-large',
+                'default_guest_ids': self.filtered(lambda equipment: equipment.config_step == 'guest').ids},
+        }
 
     def _ems_retire(self, reason, date, note=False, replacement=None):
         """Retires the equipment. It keeps its addresses, so a stolen laptop's VPN is not given to
@@ -295,7 +415,7 @@ class EmsEquipment(models.Model):
         delivered._ems_set_lost(date)
         (loans - delivered).action_cancel()
         self._ems_flow().write({
-            'state': 'retired', 'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False,
+            'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False,
             'replacement_id': replacement.id if replacement else False})
 
     def action_claim_documents(self):
@@ -319,7 +439,7 @@ class EmsEquipment(models.Model):
     def action_undo_retire(self):
         retired = self.filtered(lambda equipment: equipment.state == 'retired')
         retired._ems_flow().write({
-            'state': 'in_centre', 'retire_reason': False, 'retire_date': False, 'retire_note': False, 'replacement_id': False})
+            'retire_reason': False, 'retire_date': False, 'retire_note': False, 'replacement_id': False})
         for equipment in retired:
             equipment.loan_ids[:1]._ems_undo_lost()
 

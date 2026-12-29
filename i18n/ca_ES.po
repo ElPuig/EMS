@@ -2829,6 +2829,7 @@ msgstr "Aula"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external__equipment_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__equipment_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__equipment_id
 msgid "Equipment"
 msgstr "Equipament"
 
@@ -3038,7 +3039,7 @@ msgstr "Paràmetres de configuració"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 #: code:addons/ems/static/src/xml/backend/erasmus_configuration.xml:0
 #: model:ir.actions.client,name:ems.action_erasmus_configuration
-#: model:ir.ui.menu,name:ems.menu_equipment_config
+#: model:ir.ui.menu,name:ems.menu_equipment_section_configuration
 msgid "Configuration"
 msgstr "Configuració"
 
@@ -4357,9 +4358,6 @@ msgstr "Nom del fitxer"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__document_kind
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__line_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_merit__document
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__doc_type
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Document"
 msgstr "Document"
 
@@ -4455,7 +4453,6 @@ msgstr "Documentació"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_type__document_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_type_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_application_wizard__document_ids
-#: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Documents"
 msgstr "Documents"
 
@@ -5655,6 +5652,8 @@ msgstr "Grup"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
 msgid "Group By"
 msgstr "Agrupar per"
 
@@ -8565,7 +8564,6 @@ msgstr "Només els tutors poden justificar les faltes dels alumnes."
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__open
 #: model:ir.model.fields.selection,name:ems.selection__ems_meeting_presence__state__open
 #: model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
 msgid "Open"
 msgstr "Oberta"
 
@@ -8891,12 +8889,14 @@ msgid "Phone"
 msgstr "Telèfon"
 
 #. module: ems
+#. odoo-javascript
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_contact_data
 #: model_terms:ir.ui.view,arch_db:ems.view_users_form_simple_modif_photo_visibility
 #: model_terms:ir.ui.view,arch_db:ems.report_student_card_single
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_details_readonly
+#: code:addons/ems/static/src/xml/backend/equipment_scan.xml:0
 msgid "Photo"
 msgstr "Foto"
 
@@ -10376,6 +10376,8 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__state
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__state
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__state
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__state
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
 msgid "State"
 msgstr "Estat"
 
@@ -11020,7 +11022,6 @@ msgstr "Professorat"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__teacher_names
 #: model:ir.actions.act_window,name:ems.action_employee_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__teacher_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__teacher_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__teachers model:ir.ui.menu,name:ems.menu_community_config_teachers model:ir.ui.menu,name:ems.menu_teachers
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__audience__staff
 msgid "Teachers"
 msgstr "Professors"
 
@@ -15776,7 +15777,6 @@ msgstr "Previsualitzar"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count_line__result
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__result
 msgid "Result"
 msgstr "Resultat"
 
@@ -19577,7 +19577,6 @@ msgstr "Demanar més informació al sol·licitant d'una convalidació."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application_document__todo_state__complete
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/group_path.py:0
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__complete
 msgid "Complete"
 msgstr "Completa"
 
@@ -20603,8 +20602,6 @@ msgstr "Últim recordatori"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_missing
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__missing_count
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_count_line__result__missing
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__missing_count
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__missing
 msgid "Missing"
 msgstr "Falta"
 
@@ -24675,6 +24672,7 @@ msgstr "Assignat per"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__state__assigned
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__assigned
 msgid "Assigned"
 msgstr "Assignat"
 
@@ -33941,8 +33939,6 @@ msgstr "Motiu de la renúncia"
 #. module: ems
 #. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__received_date
-#: code:addons/ems/models/equipment/delivery_wizards.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__receive_date
 msgid "Received on"
 msgstr "Rebuda el"
 
@@ -36866,7 +36862,6 @@ msgstr "Pagaments de beques"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_provision__invoice_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_form
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__invoice
 msgid "Invoice"
 msgstr "Factura"
 
@@ -38094,6 +38089,8 @@ msgstr "Respostes donades"
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__available_amount
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__available
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
 msgid "Available"
 msgstr "Disponible"
 
@@ -39350,7 +39347,6 @@ msgstr "Llista definitiva de participants i docents acompanyants"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__group_audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_vpn_range__audience
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__audience
 msgid "For"
 msgstr "Per a"
 
@@ -40751,6 +40747,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__model
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
 msgid "Model"
 msgstr "Model"
 
@@ -42491,6 +42489,8 @@ msgstr "No hi ha ningú per programar."
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__step_state__todo
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__todo
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__todo
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__config_step
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 msgid "To do"
 msgstr "Per fer"
 
@@ -47770,8 +47770,7 @@ msgstr "Justificants"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__received_amount
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_balance_wizard__received_amount
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__received_count
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__received
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__state__received
 msgid "Received"
 msgstr "Rebut"
 
@@ -48646,7 +48645,6 @@ msgstr "Enviada"
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_vpn_range__audience__student
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__audience__student
 msgid "Students"
 msgstr "Alumnat"
 
@@ -73377,14 +73375,12 @@ msgstr "%(equipment)s: és al seu lloc."
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_count.py:0
 #: code:addons/ems/models/equipment/loan_wizards.py:0
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
 msgid "%(serial)s had already been read."
 msgstr "%(serial)s ja s'havia llegit."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_count.py:0
-#: code:addons/ems/models/equipment/equipment_wizards.py:0
 #: code:addons/ems/models/equipment/loan_wizards.py:0
 msgid "%(serial)s is not registered."
 msgstr "%(serial)s no està registrat."
@@ -73406,12 +73402,6 @@ msgstr "%(value)s no és una adreça IP, com ara 192.168.0.1."
 #: code:addons/ems/models/equipment/equipment_count.py:0
 msgid "A finished count cannot be changed."
 msgstr "Un recompte acabat no es pot canviar."
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__in_centre
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
-msgid "At the centre"
-msgstr "Al centre"
 
 #. module: ems
 #. odoo-python
@@ -73500,11 +73490,13 @@ msgstr "Primera adreça"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 msgid "For students"
 msgstr "Per a l'alumnat"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 msgid "For teachers"
 msgstr "Per al professorat"
 
@@ -73578,7 +73570,6 @@ msgstr "Etiquetes llegides"
 #: model:ir.model.fields,field_description:ems.field_res_users__ems_equipment_label
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__equipment_id
 #: code:addons/ems/models/contacts/portal.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_laptop
 #: model_terms:ir.ui.view,arch_db:ems.portal_laptop_breadcrumbs
@@ -73664,22 +73655,9 @@ msgstr "Només l'equipament donat de baixa allibera les adreces."
 #. odoo-javascript
 #: code:addons/ems/static/src/xml/backend/equipment_scan.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_count__line_ids
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__read_count
 msgid "Read"
 msgstr "Llegeix"
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_equipment_scan
-#: model:ir.ui.menu,name:ems.menu_equipment_scan
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
-msgid "Read a label"
-msgstr "Llegeix una etiqueta"
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_equipment
-msgid "Read a label to register a laptop, or import the ones you already have from a file."
-msgstr "Llegiu una etiqueta per registrar un portàtil, o importeu els que ja teniu des d'un fitxer."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_equipment_scan_wizard
@@ -73696,8 +73674,8 @@ msgstr "Motiu de la baixa"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_count_form
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_list
 msgid "Register"
 msgstr "Registra"
 
@@ -73802,6 +73780,7 @@ msgstr "Número de sèrie"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 msgid "Serial number, code or SACE"
 msgstr "Número de sèrie, codi o SACE"
 
@@ -73913,11 +73892,6 @@ msgid "This label had already been read."
 msgstr "Aquesta etiqueta ja s'havia llegit."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
-msgid "Type the serial number, use the barcode reader or the camera. If it is registered, it opens; if not, you can register it."
-msgstr "Escriviu el número de sèrie o feu servir el lector de codis de barres o la càmera. Si l'equip està registrat, se n'obre la fitxa; si no, el podeu registrar."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 msgid "Undo the retirement"
 msgstr "Desfés la baixa"
@@ -73968,7 +73942,6 @@ msgstr "Adreça IP de Wi-Fi"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__mac
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__mac
 msgid "WiFi MAC address"
 msgstr "Adreça MAC de Wi-Fi"
 
@@ -74167,11 +74140,6 @@ msgid "Assigned on"
 msgstr "Assignat el"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
-msgid "Available to lend"
-msgstr "Disponibles per prestar"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__borrower_name
@@ -74285,7 +74253,6 @@ msgstr "Lliurat amb carregador"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_handover_wizard__kind__deliver
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_wizard__delivery_id
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 msgid "Delivery"
 msgstr "Lliurament"
 
@@ -74394,9 +74361,7 @@ msgid "Lend to a group"
 msgstr "Presta a un grup"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__lent
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_count_line__result__lent
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
 msgid "Lent"
 msgstr "Prestat"
@@ -74410,6 +74375,7 @@ msgstr "Portàtil prestat"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__borrower_type
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 msgid "Lent to"
 msgstr "Es presta a"
 
@@ -74431,6 +74397,7 @@ msgstr "Préstec"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__loan_ids
+#: model:ir.ui.menu,name:ems.menu_equipment_section_loan
 msgid "Loans"
 msgstr "Préstecs"
 
@@ -74470,6 +74437,7 @@ msgstr "Un altre préstec"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__space_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__space_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__space_id
 msgid "Place where it is kept"
 msgstr "Lloc on es guarda"
 
@@ -74735,6 +74703,9 @@ msgstr "Baixa el fitxer"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
+#: code:addons/ems/models/equipment/equipment.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 msgid "File for Ansible"
 msgstr "Fitxer per a Ansible"
 
@@ -74816,11 +74787,6 @@ msgid "The user created on it, set when a loan is marked as prepared. Empty whil
 msgstr "L'usuari que hi ha creat; s'actualitza quan es marca un préstec com a preparat. Buit si encara no s'ha instal·lat: aleshores Ansible l'instal·la des de zero."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
-msgid "There is no assigned laptop to prepare."
-msgstr "No hi ha cap portàtil assignat per preparar."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/ansible_wizard.py:0
 msgid "There is no laptop to put in the file."
@@ -74850,82 +74816,15 @@ msgstr "L'usuari que tenia el portàtil abans d'aquest préstec."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "%(serial)s is not in the document, but %(other)s is: if it is a typing mistake, say so on its line."
-msgstr "%(serial)s no surt al document, però %(other)s sí: si és un error d'escriptura, indiqueu-ho a la seva línia."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "%(serial)s is not in the document."
-msgstr "%(serial)s no surt al document."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "%(serial)s: received."
-msgstr "%(serial)s: rebut."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
-msgid "A ZIP with a spreadsheet of this equipment and the documents it was received with, for the police or the insurance company."
-msgstr "Un ZIP amb un full de càlcul d'aquest equipament i els documents amb què es va rebre, per a la policia o l'asseguradora."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "A delivery document is registered with its own action."
-msgstr "Un document de lliurament es registra amb la seva pròpia acció."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_equipment__documented
-msgid "A delivery note or an invoice, with its file, that lists its serial number: what the insurance company asks for."
-msgstr "Un albarà o una factura, amb el fitxer, on surt el seu número de sèrie: és el que demana l'asseguradora."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_equipment_delivery_line__suggestion_id
-msgid "A missing serial number of the document that only differs in one character: probably a typing mistake."
-msgstr "Un número de sèrie del document que falta i només es diferencia en un caràcter: probablement és un error d'escriptura."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "A registered delivery document is kept: it is the proof of the delivery."
-msgstr "Un document de lliurament registrat es conserva: és la prova del lliurament."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
 msgid "Add the serial numbers"
 msgstr "Afegeix els números de sèrie"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_equipment_delivery_wizard
-msgid "Add the serial numbers of a delivery document"
-msgstr "Afegir els números de sèrie d'un document de lliurament"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "Add the serial numbers of the document first."
-msgstr "Afegiu primer els números de sèrie del document."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__printed_serial
 msgid "As written in the document"
 msgstr "Tal com surt al document"
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
-msgid "Attach its file, add its serial numbers and read the labels of what is in the boxes: EMS tells you what is missing."
-msgstr "Adjunteu-hi el fitxer, afegiu-ne els números de sèrie i llegiu les etiquetes del que hi ha a les caixes: l'EMS us diu què falta."
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__draft
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
-msgid "Being checked"
-msgstr "En comprovació"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__origin__purchase
@@ -74949,33 +74848,11 @@ msgid "Comes from"
 msgstr "Procedència"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
-msgid "Copy here the serial numbers of the document, or read them with a barcode reader: one per line."
-msgstr "Copieu aquí els números de sèrie del document, o llegiu-los amb un lector de codis de barres: un per línia."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__delivery_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "Delivery document"
-msgstr "Document de lliurament"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_equipment_delivery
-msgid "Delivery document of equipment"
-msgstr "Document de lliurament d'equipament"
-
-#. module: ems
-#: model:ir.actions.act_window,name:ems.action_equipment_delivery
-#: model:ir.model.fields,field_description:ems.field_ems_equipment__delivery_line_ids
-#: model:ir.ui.menu,name:ems.menu_equipment_delivery
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_list
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
-msgid "Delivery documents"
-msgstr "Documents de lliurament"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__delivery_note
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
 msgid "Delivery note"
 msgstr "Albarà"
 
@@ -75000,56 +74877,14 @@ msgid "Equipment documents"
 msgstr "Documents de l'equipament"
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_equipment_delivery_line
-msgid "Equipment of a delivery document"
-msgstr "Equipament d'un document de lliurament"
-
-#. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__origin__generalitat
 msgid "Generalitat"
 msgstr "Generalitat"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__doc_type__certificate
-msgid "Handover certificate"
-msgstr "Certificat de lliurament"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment__documented
-msgid "Has a delivery document"
-msgstr "Té document de lliurament"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__has_file
 msgid "Has its file"
 msgstr "Té el fitxer"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__listed_count
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__listed
-msgid "In the document"
-msgstr "Al document"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__incomplete
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
-msgid "Incomplete"
-msgstr "Incomplet"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__suggestion_id
-msgid "Is it this one?"
-msgstr "És aquest?"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "It is that one"
-msgstr "És aquest"
-
-#. module: ems
-#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
-msgid "Keep the document some equipment arrived with"
-msgstr "Deseu el document amb què ha arribat un equipament"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__read_date
@@ -75061,12 +74896,6 @@ msgstr "Etiqueta llegida el"
 #: code:addons/ems/models/equipment/equipment_delivery.py:0
 msgid "MAC address of %(serial)s: %(mac)s."
 msgstr "Adreça MAC de %(serial)s: %(mac)s."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__unlisted_count
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__result__unlisted
-msgid "Not in the document"
-msgstr "No surt al document"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
@@ -75108,19 +74937,9 @@ msgid "Read by"
 msgstr "Llegida per"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "Register what was received"
-msgstr "Registra el que s'ha rebut"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__equipment_id
 msgid "Registered as"
 msgstr "Registrat com a"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__confirm_date
-msgid "Registered on"
-msgstr "Registrat el"
 
 #. module: ems
 #. odoo-python
@@ -75163,11 +74982,6 @@ msgid "The file is the proof of the delivery: it can be replaced, but not remove
 msgstr "El fitxer és la prova del lliurament: es pot substituir, però no treure."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "The file of the document is missing: without it, the insurance company does not accept it as a proof."
-msgstr "Falta el fitxer del document: sense el fitxer, l'asseguradora no l'accepta com a prova."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_equipment__replacement_id
 msgid "The one received in its place after a breakdown."
 msgstr "El que s'ha rebut al seu lloc després d'una avaria."
@@ -75183,80 +74997,22 @@ msgid "The same for all of them"
 msgstr "Igual per a tots"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "The serial number of the document is corrected with the one of the label. Continue?"
-msgstr "El número de sèrie del document es corregeix amb el de l'etiqueta. Voleu continuar?"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "There is no similar serial number missing any more."
-msgstr "Ja no falta cap número de sèrie semblant."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "This equipment is registered with this document."
-msgstr "Aquest equipament està registrat amb aquest document."
-
-#. module: ems
-#: model:ir.model.constraint,message:ems.constraint_ems_equipment_delivery_line_unique_serial
-msgid "This serial number is already in the document."
-msgstr "Aquest número de sèrie ja és al document."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_delivery.py:0
 msgid "To correct a serial number, delete its line and add it again."
 msgstr "Per corregir un número de sèrie, esborreu-ne la línia i torneu-lo a afegir."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__to_register_count
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__pending
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
 msgid "To register"
 msgstr "Per registrar"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
-msgid "What was received is added to the inventory, and what was not is left as missing. Continue?"
-msgstr "El que s'ha rebut s'afegeix a l'inventari, i el que no, queda com a pendent de rebre. Voleu continuar?"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/equipment_delivery.py:0
-msgid "What was received is registered by reading its label."
-msgstr "El que s'ha rebut es registra llegint-ne l'etiqueta."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_equipment_delivery_line__printed_serial
-msgid "When the document has it with a mistake."
-msgstr "Quan al document surt amb un error."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
-msgid "Without a delivery document"
-msgstr "Sense document de lliurament"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/delivery_wizards.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_ids
-msgid "Without a document"
-msgstr "Sense document"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_count
-msgid "Without a document (count)"
-msgstr "Sense document (quantitat)"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
 msgid "Without its file"
 msgstr "Sense el fitxer"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
-msgid "Without a delivery note or invoice with its file:"
-msgstr "Sense albarà ni factura amb el fitxer:"
 
 #. module: ems
 #. odoo-python
@@ -75858,3 +75614,466 @@ msgstr "Qui ha vist la contrasenya"
 #: code:addons/ems/models/equipment/equipment_password.py:0
 msgid "You cannot see the password of this laptop."
 msgstr "No podeu veure la contrasenya d'aquest portàtil."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_loan.py:0
+msgid "%(laptop)s still has to be configured: see Configuration > Equipment to configure."
+msgstr "%(laptop)s encara s'ha de configurar: mireu Configuració > Equips per configurar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s is in no delivery note, but there is one almost the same: it may be a typing mistake."
+msgstr "%(serial)s no és a cap albarà, però n'hi ha un de gairebé igual: pot ser un error d'escriptura."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s is in no delivery note."
+msgstr "%(serial)s no és a cap albarà."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "%(serial)s is not registered. New equipment is registered in Reception > Register equipment."
+msgstr "%(serial)s no està registrat. Els equips nous es registren a Recepció > Registre d'equips."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s was already registered."
+msgstr "%(serial)s ja estava registrat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "%(serial)s: registered."
+msgstr "%(serial)s: registrat."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/equipment_scan.js:0
+msgid "%s cannot be opened as a photo."
+msgstr "%s no es pot obrir com a foto."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+msgid "A ZIP with a spreadsheet of this equipment and the delivery notes it was received with, for the police or the insurance company."
+msgstr "Un ZIP amb un full de càlcul d'aquests equips i els albarans amb què es van rebre, per a la policia o l'asseguradora."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__documented
+msgid "A delivery note, with its file, that lists its serial number: what the insurance company asks for."
+msgstr "Un albarà, amb el seu fitxer, on surt el número de sèrie: el que demana l'asseguradora."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery_wizard
+msgid "Add the serial numbers of a delivery note"
+msgstr "Afegeix els números de sèrie d'un albarà"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Assigned or lent"
+msgstr "Assignat o en préstec"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
+msgid "Attach its file and add its serial numbers: they are then waiting to be registered."
+msgstr "Adjunteu-ne el fitxer i afegiu els números de sèrie: quedaran pendents de registrar."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__config_step__password
+msgid "Change its password"
+msgstr "Canviar-ne la contrasenya"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__config_step__check
+msgid "Check it: it has been returned"
+msgstr "Revisar-lo: l'han retornat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__to_configure
+msgid "Configure it again"
+msgstr "Cal tornar-lo a configurar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+msgid "Copy here the serial numbers of the delivery note, or read them with a barcode reader: one per line."
+msgstr "Copieu aquí els números de sèrie de l'albarà, o llegiu-los amb un lector de codis de barres: un per línia."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery
+msgid "Delivery note of equipment"
+msgstr "Albarà d'equipament"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.actions.act_window,name:ems.action_equipment_delivery
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__delivery_line_ids
+#: model:ir.ui.menu,name:ems.menu_equipment_delivery
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "Delivery notes"
+msgstr "Albarans"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_list
+msgid "Do it only if you have it in front of you: without its label there is no photo and no MAC address. Continue?"
+msgstr "Feu-ho només si el teniu al davant: sense llegir l'etiqueta no hi ha foto ni adreça MAC. Voleu continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "Equipment is registered by reading its label."
+msgstr "Els equips es registren llegint-ne l'etiqueta."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_delivery_line
+msgid "Equipment of a delivery note"
+msgstr "Equip d'un albarà"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_configure
+#: model:ir.ui.menu,name:ems.menu_equipment_configure
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "Equipment to configure"
+msgstr "Equips per configurar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "Equipment was registered with this delivery note: it is kept as the proof of the delivery."
+msgstr "Hi ha equips registrats amb aquest albarà: es conserva com a prova del lliurament."
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_scan
+#: model:ir.ui.menu,name:ems.menu_equipment_scan
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
+msgid "Find by its label"
+msgstr "Cerca per etiqueta"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__guest_user
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__guest_user
+msgid "Guest user"
+msgstr "Usuari convidat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__documented
+msgid "Has a delivery note"
+msgstr "Té albarà"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_category__network_required
+msgid "It cannot be lent until its addresses are written."
+msgstr "No es pot prestar fins que no tingui les adreces."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_handover_wizard__to_configure
+msgid "It goes to Configuration, to be checked before it is lent again."
+msgstr "Va a Configuració, per revisar-lo abans de tornar-lo a prestar."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__to_configure
+msgid "It has been returned and has to be checked before it is lent again."
+msgstr "L'han retornat i s'ha de revisar abans de tornar-lo a prestar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "It is %(serial)s of %(delivery)s"
+msgstr "És %(serial)s, de l'albarà %(delivery)s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "It is configured"
+msgstr "Ja està configurat"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__guest_user
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__guest_user
+msgid "It works with the \"convidat\" user, whoever has it, instead of with one of the borrower's own."
+msgstr "Funciona amb l'usuari «convidat», el tingui qui el tingui, en lloc d'un de propi de la persona."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_delivery
+msgid "Keep the delivery note some equipment arrived with"
+msgstr "Deseu l'albarà amb què han arribat els equips"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_category__network_required
+msgid "Needs VPN and WiFi addresses"
+msgstr "Necessita adreces de VPN i de Wi-Fi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/label_photo.py:0
+msgid "No serial number was found in the photo. Take it closer, with the codes in focus, or type the number."
+msgstr "No s'ha trobat cap número de sèrie a la foto. Feu-la de més a prop, amb els codis enfocats, o escriviu el número."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "Only available equipment can be sent back to be configured."
+msgstr "Només es poden tornar a configurar els equips disponibles."
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_equipment_section_settings
+msgid "Parameters"
+msgstr "Paràmetres"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__partial
+msgid "Partly registered"
+msgstr "Registrat en part"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__label_photo
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "Photo of the label"
+msgstr "Foto de l'etiqueta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+msgid "Photos of the labels"
+msgstr "Fotos de les etiquetes"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__config_step__ansible
+msgid "Prepare it for its borrower"
+msgstr "Preparar-lo per a qui el tindrà"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__config_step__guest
+msgid "Prepare it with the guest user"
+msgstr "Preparar-lo amb l'usuari convidat"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_scan_mixin
+msgid "Reading an equipment label from a photo"
+msgstr "Lectura d'una etiqueta a partir d'una foto"
+
+#. module: ems
+#: model:ir.ui.menu,name:ems.menu_equipment_section_reception
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "Reception"
+msgstr "Recepció"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_register
+#: model:ir.ui.menu,name:ems.menu_equipment_register
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
+msgid "Register equipment"
+msgstr "Registre d'equips"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "Register it without a delivery note"
+msgstr "Registra'l sense albarà"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "Register the equipment"
+msgstr "Registra els equips"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__registered
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_delivery_line__state__registered
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_register_search
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Registered"
+msgstr "Registrat"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__state
+msgid "Registered: it still has to be configured. Assigned: it is known whose it will be, but they do not have it yet."
+msgstr "Registrat: encara s'ha de configurar. Assignat: se sap per a qui serà, però encara no el té."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "Returned, to check"
+msgstr "Retornats, per revisar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
+msgid "Send it to be configured"
+msgstr "Torna'l a configuració"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__pending_count
+msgid "Still to register"
+msgstr "Pendents de registrar"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_register
+msgid "The equipment of the delivery notes appears here until its label is read."
+msgstr "Els equips dels albarans surten aquí fins que se'n llegeix l'etiqueta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_form
+msgid "The file of the delivery note is missing: without it, the insurance company does not accept it as a proof."
+msgstr "Falta el fitxer de l'albarà: sense el fitxer, l'asseguradora no l'accepta com a prova."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "The guest user has no password in EMS."
+msgstr "L'usuari convidat no té contrasenya a l'EMS."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/label_photo.py:0
+msgid "The photo has other codes. If any of them is a serial number too, choose it:"
+msgstr "La foto té altres codis. Si algun també és un número de sèrie, trieu-lo:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/label_photo.py:0
+msgid "The photo has several codes. Choose the serial number:"
+msgstr "La foto té diversos codis. Trieu el número de sèrie:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/label_photo.py:0
+msgid "There are several laptops in the photo (%(serials)s): take one of a single label."
+msgstr "Hi ha diversos portàtils a la foto (%(serials)s): feu-ne una d'una sola etiqueta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+msgid "There is no laptop to prepare."
+msgstr "No hi ha cap portàtil per preparar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "There is no similar serial number to register any more."
+msgstr "Ja no hi ha cap número de sèrie semblant per registrar."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_configure
+msgid "There is nothing to configure"
+msgstr "No hi ha res per configurar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "There is nothing to configure in what you have chosen."
+msgstr "No hi ha res per configurar en el que heu triat."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_register
+msgid "There is nothing waiting to be registered"
+msgstr "No hi ha res pendent de registrar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_delivery.py:0
+msgid "This equipment was registered with this delivery note."
+msgstr "Aquest equip es va registrar amb aquest albarà."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_delivery_line_unique_serial
+msgid "This serial number is already in the delivery note."
+msgstr "Aquest número de sèrie ja és a l'albarà."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__to_configure
+msgid "To be configured again"
+msgstr "Pendent de tornar a configurar"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "To do:"
+msgstr "Per fer:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "To prepare with Ansible"
+msgstr "Per preparar amb Ansible"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
+msgid "Type the serial number, use the barcode reader or the camera, or choose a photo of the label."
+msgstr "Escriviu el número de sèrie, feu servir el lector de codis de barres o la càmera, o trieu una foto de l'etiqueta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__line_count
+msgid "Units"
+msgstr "Unitats"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment
+msgid "What arrives is registered in Reception. The equipment you already have can be imported from a file."
+msgstr "El que arriba es registra a Recepció. Els equips que ja teniu es poden importar des d'un fitxer."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_configure
+msgid "What has been registered and lacks its addresses, what is assigned to somebody and what has been returned appears here."
+msgstr "Aquí surten els equips registrats a qui falten les adreces, els assignats a algú i els retornats."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_delivery_line__printed_serial
+msgid "When the delivery note has it with a mistake."
+msgstr "Quan a l'albarà hi surt amb un error."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__guest_ids
+msgid "With the guest user"
+msgstr "Amb l'usuari convidat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Without a delivery note"
+msgstr "Sense albarà"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_claim_wizard__undocumented_count
+msgid "Without a delivery note (count)"
+msgstr "Sense albarà (nombre)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
+msgid "Without a delivery note with its file:"
+msgstr "Sense cap albarà amb el fitxer:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "Without addresses"
+msgstr "Sense adreces"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "Write first the VPN and WiFi addresses of: %(equipment)s."
+msgstr "Escriviu primer les adreces de VPN i de Wi-Fi de: %(equipment)s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__config_step__network
+msgid "Write its addresses"
+msgstr "Escriure'n les adreces"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__lent
+msgid "Lent"
+msgstr "En préstec"
+
+#. module: ems
+#. odoo-python
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__receive_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery_line__receive_date
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+msgid "Received on"
+msgstr "Rebut el"

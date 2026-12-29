@@ -1,8 +1,8 @@
-# Technical Reference: delivery documents
+# Technical Reference: reception of equipment
 
-The document equipment arrives with, the roll call of what is in the boxes and its bulk registration. The insurance company only accepts equipment whose serial number is in a delivery note or invoice.
+The delivery note the equipment arrives with and the registration of each piece by reading its label. The insurance company only accepts equipment whose serial number is in a delivery note.
 
-**Module files:** `models/equipment/equipment_delivery.py`, `models/equipment/delivery_wizards.py`, `controllers/equipment_claim.py`, `views/equipment/delivery.xml`.
+**Module files:** `models/equipment/{equipment_delivery,label_photo,delivery_wizards}.py`, `controllers/equipment_claim.py`, `views/equipment/delivery.xml`, `static/src/js/backend/equipment_register_list.js`.
 
 ```mermaid
 erDiagram
@@ -12,51 +12,59 @@ erDiagram
     EMS_EQUIPMENT |o--o{ EMS_EQUIPMENT : replacement_id
 ```
 
-One laptop may be in several documents (delivery note and invoice), so the link is on the line.
+A line is a serial number of the note. It is `received` until its equipment is registered, which is the only way a laptop gets into EMS from a delivery note.
 
-## The roll call
+## Registering
 
-`ems_scan(code)` answers the shared scanner widget (`static/src/js/backend/equipment_scan.js`):
+**Reception > Register equipment** lists the lines, the received ones first. `ems_scan(code)` and `ems_scan_photo(codes)` answer its label reader ([how it works](equipment.md#reading-a-label)):
 
 | Code read | Effect |
 |-----------|--------|
-| A serial number of the document | Its line is `received` |
-| Another serial number | A line with `listed = False`, result `unlisted` |
-| 12 hexadecimal digits (MAC) | Kept on the last line read, which is on the same box |
+| A received line's serial number | `_ems_register()`: creates the equipment with the note's data, the MAC address and machine type of the photo, and the photo |
+| One already registered | Says so, and keeps the photo if it had none |
+| One in no note | Asks: it is the similar one of a note (`ems_scan_pair()`), or it has no note (`ems_scan_new()`) |
+| 12 hexadecimal digits (MAC) | Kept on the last equipment this user registered in the last `MAC_WAIT` minutes, which is the same box |
 | 13 digits (EAN) | Refused: the product's code |
 
-`suggestion_id` is the only missing serial number that differs in one character. `action_pair()` keeps the one of the label in `serial` and the one of the document in `printed_serial`.
+`ems_scan_pair()` accepts one character of difference: the label's number stays in `serial` and the note's in `printed_serial`. `action_register()` does the same as reading the label, for the ticked rows.
+
+`EmsEquipment.create()` links each new laptop to the lines that list it, and creating a line links it to a laptop already registered (`_ems_link_known()`): the note can come before or after. Deleting a laptop registered by mistake puts its lines back to `received`.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> draft
-    draft --> incomplete : action_confirm(), something missing
-    draft --> complete : action_confirm()
-    incomplete --> complete : the rest is received
+    [*] --> pending
+    pending --> partial : some of its lines are registered
+    partial --> done : the last one is
+    pending --> done : all at once
 ```
 
-`action_confirm()` creates what was received and is not registered yet, and completes the empty brand, model, SACE and MAC of what already was. `EmsEquipment.create()` links each new laptop to the lines that list it, and creating a line links it to a laptop already registered: the document can come before or after.
+The note's `state`, `line_count` and `pending_count` are computed from its lines.
 
 ## What counts as documented
 
-`ems.equipment.documented` (stored): a listed line of a document of type `INSURANCE_DOCUMENTS` (delivery note, invoice) with its file. A line that is not in the document never counts, registered or not.
+`ems.equipment.documented` (stored): a line of a delivery note with its file.
 
 ## Rules kept on the server
 
-- What the roll call sets (`LINE_FLOW_FIELDS`, `confirm_date`) is refused on a plain `write()`/`create()`; only `SERVER_FLAG` or the superuser lifts it.
-- A confirmed document is not deleted, nor its registered lines; its file can be replaced, not emptied.
+- Registering needs the right to create equipment (`_ems_check_registers()`), whatever the client sends: the secretariat uploads notes and cannot register.
+- What registering sets (`LINE_FLOW_FIELDS`) is refused on a plain `write()`/`create()`; only `SERVER_FLAG` or the superuser lifts it.
+- Once a label of it has been read, a note is not deleted, nor its registered lines; its file can be replaced, not emptied.
 
 ## Claim
 
-`ems.equipment.claim_wizard` builds a ZIP (a spreadsheet and each document once) in a temporary file, and `/ems/equipment/claim/<wizard>` streams it, only to whoever created the assistant. It has no borrower's name: it leaves the centre.
+`ems.equipment.claim_wizard` builds a ZIP (a spreadsheet, each delivery note once and the photos of the labels) in a temporary file, and `/ems/equipment/claim/<wizard>` streams it, only to whoever created the assistant. It has no borrower's name: it leaves the centre.
 
 ## Access control
 
 | | Equipment administrators and managers | Secretariat |
 |---|---|---|
-| Documents and their lines | Read, write, create, delete (unregistered) | The same |
-| Register equipment | Yes | No |
+| Delivery notes and their lines | Read, write, create, delete (unregistered) | The same |
+| Register equipment, and its menu | Yes | No |
 | Claim | Yes | Yes |
+
+## Cost
+
+Measured with 1,500 laptops and 300 lines to register in 60 notes (synthetic, rolled back, cold): the list to register 4 ms (4 queries), registering the label of a photo 12 ms (17), a label in no note (looking for a similar one) 2 ms (3).
 
 ## Tests
 

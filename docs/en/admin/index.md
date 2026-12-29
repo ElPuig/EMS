@@ -47,8 +47,8 @@ This section contains the manuals for **administrators**.
 - [Configuring staff absences](absences.md) — The two settings, the absence type catalogue and where the approver comes from.
 - [Notices: Sending Bulk Emails to Students and Families](notice.md) — Composing and sending a Notice, and who sees which notices.
 - [Surveys: LimeSurvey Integration](survey.md) — The survey lifecycle (draft → recipients → upload → open → close → download) and who can manage which surveys.
-- [Laptop inventory](equipment.md) — Registering, importing, counting and retiring the centre's laptops.
-- [Receiving laptops and delivery notes](equipment-delivery.md) — Keeping the delivery note or invoice, checking what arrived, registering it and preparing the documents of a claim.
+- [Laptop inventory](equipment.md) — Configuring, importing, finding, counting and retiring the centre's laptops.
+- [Receiving laptops and delivery notes](equipment-delivery.md) — Uploading the delivery note, registering the laptops with a photo of the label and preparing the documents of a claim.
 - [Laptop loans](equipment-loans.md) — Lending laptops to students and staff, asking for their custody, handing them over and getting them back.
 - [Comparing the laptops with INDIC and GLPI](equipment-external.md) — Uploading their files and checking what does not match and what to do.
 

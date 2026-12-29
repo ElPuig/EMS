@@ -38,7 +38,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [Erasmus+: servicios pagados por el centro, gastos y proyectos](erasmus-economy.md) — Registrar las facturas que el centro paga para los participantes, registrar y pagar los otros gastos de los proyectos Erasmus+, registrar las devoluciones de los participantes y consultar el presupuesto de cada proyecto.
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
 - [Inventario de portátiles](../admin/equipment.md) — Consultar los portátiles del centro: dónde están y en qué estado (solo consulta).
-- [Recepción de portátiles y albaranes](../admin/equipment-delivery.md) — Subir albaranes y facturas de portátiles, comprobar qué ha llegado y preparar los documentos de una reclamación.
+- [Recepción de portátiles y albaranes](../admin/equipment-delivery.md) — Subir los albaranes de los portátiles y preparar los documentos de una reclamación.
 - [Préstamo de portátiles](../admin/equipment-loans.md) — Consultar quién tiene cada portátil y si ha aceptado su custodia (solo consulta).
 - [Comparar los portátiles con INDIC y GLPI](../admin/equipment-external.md) — Consultar qué no cuadra (solo consulta).
 

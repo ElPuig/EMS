@@ -38,7 +38,7 @@ This section contains the manuals for **secretariat staff**.
 - [Erasmus+: services paid by the centre, project expenses and projects](erasmus-economy.md) — Registering the invoices the centre pays for participants, registering and paying the Erasmus+ projects' other expenses, recording the participants' refunds, and checking each project's budget.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
 - [Laptop inventory](../admin/equipment.md) — Looking up the centre's laptops: where they are and in what state (read only).
-- [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading delivery notes and invoices of laptops, checking what arrived and preparing the documents of a claim.
+- [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading the delivery notes of the laptops and preparing the documents of a claim.
 - [Laptop loans](../admin/equipment-loans.md) — Looking up who has each laptop and whether they accepted its custody (read only).
 - [Comparing the laptops with INDIC and GLPI](../admin/equipment-external.md) — Looking up what does not match (read only).
 

@@ -7,6 +7,7 @@
             <field name="arch" type="xml">
                 <list string="Equipment" decoration-muted="state == 'retired'">
                     <header>
+                        <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"/>
                         <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"/>
                         <button name="action_claim_documents" type="object" string="Documents for a claim"/>
                     </header>
@@ -26,8 +27,9 @@
                     <field name="last_check_date" optional="show"/>
                     <field name="retire_date" optional="hide"/>
                     <field name="retire_reason" optional="hide"/>
-                    <field name="state" widget="badge" decoration-success="state == 'in_centre'" decoration-info="state == 'lent'"
-                           decoration-danger="state == 'retired'"/>
+                    <field name="config_step" optional="hide"/>
+                    <field name="state" widget="badge" decoration-warning="state == 'registered'" decoration-success="state == 'available'"
+                           decoration-info="state in ('assigned', 'lent')" decoration-danger="state == 'retired'"/>
                 </list>
             </field>
         </record>
@@ -41,7 +43,13 @@
                     <header>
                         <div name="ems_actions" string="Actions">
                             <button name="action_lend" type="object" string="Lend" groups="ems.group_equipment"
-                                    invisible="not id or state != 'in_centre' or current_loan_id"/>
+                                    invisible="state != 'available'"/>
+                            <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment"
+                                    invisible="config_step in (False, 'network')"/>
+                            <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
+                                    invisible="config_step not in ('ansible', 'guest', 'password')"/>
+                            <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"
+                                    invisible="state != 'available'"/>
                             <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"
                                     invisible="not id or state == 'retired'"/>
                             <button name="action_claim_documents" type="object" string="Documents for a claim" invisible="not id"/>
@@ -52,12 +60,15 @@
                                     invisible="state != 'retired' or (not vpn_ip and not lan_ip)"
                                     confirm="Its VPN and WiFi addresses can then be given to another laptop. Do it only once its VPN key has been revoked. Continue?"/>
                         </div>
-                        <field name="state" widget="statusbar"/>
+                        <field name="state" widget="statusbar" statusbar_visible="registered,available,assigned,lent"/>
                     </header>
                     <sheet>
                         <widget name="web_ribbon" title="Retired" bg_color="text-bg-danger" invisible="state != 'retired'"/>
-                        <div class="alert alert-warning" role="alert" invisible="not id or state != 'in_centre' or last_check_date">
+                        <div class="alert alert-warning" role="alert" invisible="not id or state not in ('registered', 'available', 'assigned') or last_check_date">
                             Not checked yet: nobody has read its label.
+                        </div>
+                        <div class="alert alert-info" role="alert" invisible="not config_step">
+                            To do: <field name="config_step" class="oe_inline"/>
                         </div>
                         <div class="oe_title">
                             <label for="serial" invisible="not serial_required"/>
@@ -75,7 +86,7 @@
                                 <field name="brand"/>
                                 <field name="model"/>
                                 <field name="sace"/>
-                                <field name="space_id" options="{'no_create': True}" invisible="state != 'in_centre'"/>
+                                <field name="space_id" options="{'no_create': True}" invisible="state in ('lent', 'retired')"/>
                                 <field name="current_loan_id" invisible="not current_loan_id"/>
                                 <field name="last_check_date" readonly="1" force_save="1"/>
                             </group>
@@ -84,6 +95,7 @@
                                 <field name="vpn_ip"/>
                                 <field name="lan_ip"/>
                                 <field name="mac"/>
+                                <field name="guest_user"/>
                                 <field name="installed_username"/>
                             </group>
                             <group string="Retirement" invisible="state != 'retired'">
@@ -106,7 +118,7 @@
                                     </list>
                                 </field>
                             </page>
-                            <page string="Delivery documents" name="deliveries" invisible="not delivery_line_ids">
+                            <page string="Delivery notes" name="deliveries" invisible="not delivery_line_ids">
                                 <field name="delivery_line_ids" readonly="1">
                                     <list no_open="1">
                                         <field name="delivery_id"/>
@@ -130,6 +142,9 @@
                                     </list>
                                 </field>
                             </page>
+                            <page string="Photo of the label" name="label_photo">
+                                <field name="label_photo" widget="image" nolabel="1"/>
+                            </page>
                             <page string="Notes" name="notes">
                                 <field name="note" nolabel="1"/>
                             </page>
@@ -151,20 +166,20 @@
                     <field name="vpn_ip" filter_domain="['|', '|', ('vpn_ip', 'ilike', self), ('lan_ip', 'ilike', self), ('mac', 'ilike', self)]" string="Network address"/>
                     <field name="space_id"/>
                     <field name="current_loan_id" string="Lent to"/>
-                    <filter string="At the centre" name="in_centre" domain="[('state', '=', 'in_centre')]"/>
-                    <filter string="Lent" name="lent" domain="[('state', '=', 'lent')]"/>
+                    <filter string="Registered" name="registered" domain="[('state', '=', 'registered')]"/>
+                    <filter string="Available" name="available" domain="[('state', '=', 'available')]"/>
+                    <filter string="Assigned or lent" name="lent" domain="[('state', 'in', ('assigned', 'lent'))]"/>
                     <filter string="Retired" name="retired" domain="[('state', '=', 'retired')]"/>
                     <separator/>
-                    <filter string="Available to lend" name="available" domain="[('state', '=', 'in_centre'), ('current_loan_id', '=', False)]"/>
-                    <separator/>
                     <filter string="Not checked yet" name="unchecked" domain="[('last_check_date', '=', False), ('state', '!=', 'retired')]"/>
-                    <filter string="Without a delivery document" name="undocumented" domain="[('documented', '=', False)]"/>
-                    <filter string="Without a place" name="no_place" domain="[('space_id', '=', False), ('state', '=', 'in_centre')]"/>
+                    <filter string="Without a delivery note" name="undocumented" domain="[('documented', '=', False)]"/>
+                    <filter string="Without a place" name="no_place" domain="[('space_id', '=', False), ('state', 'in', ('registered', 'available', 'assigned'))]"/>
                     <filter string="Without a VPN" name="no_vpn" domain="[('vpn_ip', '=', False), ('state', '!=', 'retired')]"/>
                     <separator/>
                     <filter string="For students" name="for_students" domain="[('audience', '=', 'student')]"/>
                     <filter string="For teachers" name="for_teachers" domain="[('audience', '=', 'staff')]"/>
                     <group expand="0" string="Group By">
+                        <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
                         <filter string="Place" name="group_space" context="{'group_by': 'space_id'}"/>
                         <filter string="Model" name="group_model" context="{'group_by': 'model'}"/>
                         <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
@@ -178,10 +193,78 @@
             <field name="name">Equipment</field>
             <field name="res_model">ems.equipment</field>
             <field name="view_mode">list,form</field>
-            <field name="context">{'search_default_in_centre': 1, 'search_default_lent': 1}</field>
+            <field name="context">{'search_default_available': 1, 'search_default_lent': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">There is no equipment yet</p>
-                <p>Read a label to register a laptop, or import the ones you already have from a file.</p>
+                <p>What arrives is registered in Reception. The equipment you already have can be imported from a file.</p>
+            </field>
+        </record>
+
+        <!-- The list the technician works on: the addresses are written on it. -->
+        <record id="view_equipment_configure_list" model="ir.ui.view">
+            <field name="name">ems.equipment.configure.list</field>
+            <field name="model">ems.equipment</field>
+            <field name="priority">20</field>
+            <field name="arch" type="xml">
+                <list string="Equipment to configure" editable="bottom" create="0" delete="0" open_form_view="1" multi_edit="1">
+                    <header>
+                        <button name="action_ansible_file" type="object" string="File for Ansible"/>
+                        <button name="action_configured" type="object" string="It is configured"/>
+                    </header>
+                    <field name="serial" readonly="1"/>
+                    <field name="model" optional="show"/>
+                    <field name="audience"/>
+                    <field name="vpn_ip"/>
+                    <field name="lan_ip"/>
+                    <field name="mac" optional="show"/>
+                    <field name="guest_user" optional="show"/>
+                    <field name="installed_username" optional="hide"/>
+                    <field name="space_id" optional="hide" options="{'no_create': True}"/>
+                    <field name="borrower_name" optional="show"/>
+                    <field name="config_step" widget="badge" decoration-warning="config_step == 'network'" decoration-info="config_step != 'network'"/>
+                    <button name="action_configured" type="object" string="It is configured" class="btn-link"
+                            invisible="config_step in (False, 'network')"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_equipment_configure_search" model="ir.ui.view">
+            <field name="name">ems.equipment.configure.search</field>
+            <field name="model">ems.equipment</field>
+            <field name="priority">20</field>
+            <field name="arch" type="xml">
+                <search string="Equipment to configure">
+                    <field name="serial" string="Serial number, code or SACE"
+                           filter_domain="['|', '|', ('serial', 'ilike', self), ('code', 'ilike', self), ('sace', 'ilike', self)]"/>
+                    <field name="model" filter_domain="['|', ('brand', 'ilike', self), ('model', 'ilike', self)]"/>
+                    <field name="borrower_name" string="Lent to"/>
+                    <field name="delivery_line_ids" string="Delivery note" filter_domain="[('delivery_line_ids.delivery_id.number', 'ilike', self)]"/>
+                    <filter string="Without addresses" name="step_network" domain="[('config_step', '=', 'network')]"/>
+                    <filter string="To prepare with Ansible" name="step_ansible" domain="[('config_step', 'in', ('ansible', 'guest', 'password'))]"/>
+                    <filter string="Returned, to check" name="step_check" domain="[('config_step', '=', 'check')]"/>
+                    <separator/>
+                    <filter string="For students" name="for_students" domain="[('audience', '=', 'student')]"/>
+                    <filter string="For teachers" name="for_teachers" domain="[('audience', '=', 'staff')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="To do" name="group_step" context="{'group_by': 'config_step'}"/>
+                        <filter string="Model" name="group_model" context="{'group_by': 'model'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_equipment_configure" model="ir.actions.act_window">
+            <field name="name">Equipment to configure</field>
+            <field name="res_model">ems.equipment</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('config_step', '!=', False)]</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_equipment_configure_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_equipment_form')})]"/>
+            <field name="search_view_id" ref="view_equipment_configure_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">There is nothing to configure</p>
+                <p>What has been registered and lacks its addresses, what is assigned to somebody and what has been returned appears here.</p>
             </field>
         </record>
 
@@ -210,8 +293,8 @@
             <field name="name">ems.equipment.scan_wizard.form</field>
             <field name="model">ems.equipment.scan_wizard</field>
             <field name="arch" type="xml">
-                <form string="Read a label">
-                    <p>Type the serial number, use the barcode reader or the camera. If it is registered, it opens; if not, you can register it.</p>
+                <form string="Find by its label">
+                    <p>Type the serial number, use the barcode reader or the camera, or choose a photo of the label.</p>
                     <widget name="ems_equipment_scan"/>
                     <footer>
                         <button special="cancel" string="Close" class="btn-secondary"/>
@@ -221,7 +304,7 @@
         </record>
 
         <record id="action_equipment_scan" model="ir.actions.act_window">
-            <field name="name">Read a label</field>
+            <field name="name">Find by its label</field>
             <field name="res_model">ems.equipment.scan_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>

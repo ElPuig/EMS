@@ -1,12 +1,23 @@
 # -*- coding: utf-8 -*-
 
+import base64
+import io
+
 import psycopg2
+from PIL import Image
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import file_open, mute_logger
+from odoo.tools.image import base64_to_image
 
 from .common import create_role_user
+
+
+def image_to_bytes(size):
+    buffer = io.BytesIO()
+    Image.new('RGB', size, 'white').save(buffer, 'JPEG')
+    return buffer.getvalue()
 
 
 @tagged('post_install', '-at_install')
@@ -58,6 +69,48 @@ class TestEquipment(TransactionCase):
         for code in ('TQ0AAAA1', 'tq0aaaa1', 'STQ0AAAA1', '1S83LGS08E00TQ0AAAA1', 'tQ0AAAA1R990B1302001'):
             with self.subTest(code=code):
                 self.assertEqual(self.Equipment._ems_find_by_label(code), self.laptop)
+
+    def test_qr_of_a_box(self):
+        """It is a text of several lines, that a barcode reader sends one by one."""
+        code = 'SN.MO:\nTQ0AAAA1PW90B5B21003\n(1S)MTM.SN:\n1S83LGS08E00TQ0AAAA1'
+        self.assertEqual(self.Equipment._ems_find_by_label(code), self.laptop)
+        self.assertEqual(self.Equipment._ems_suggested_serial(code), 'TQ0AAAA1')
+        self.assertFalse(self.Equipment._ems_suggested_serial('SN.MO:'))
+
+    def test_photo_of_a_label(self):
+        """Every code of a box at once: only its serial number and its MAC address count."""
+        expected = lambda codes: [code for code in codes if code == 'TQ0AAAA1']
+        box = ['0TPHO01', '3792793488317', 'C895CEF2754C', 'TQ0PHO01', '1S83LGS08E00TQ0PHO01', 'TQ0PHO01PW90B5B21003', 'STQ0PHO01']
+        for codes, labels, others in (
+                (box, [('TQ0PHO01', 'C895CEF2754C', '83LGS08E00')], []),
+                (['STQ0PHO01', 'STQ0PHO02', 'C895CEF2754C'], [('TQ0PHO01', False, False), ('TQ0PHO02', False, False)], []),
+                (['0TQAAA1', 'TQ0AAAA1', 'C895CEF2754C'], [('TQ0AAAA1', 'C895CEF2754C', False)], ['0TQAAA1']),
+                (['5CG1234XYZ', 'L24C3P73'], [], ['5CG1234XYZ', 'L24C3P73']),
+                (['3792793488317', 'C895CEF2754C'], [], [])):
+            with self.subTest(codes=codes):
+                found, left = self.Equipment._ems_photo_labels(codes, expected)
+                self.assertEqual([(label['serial'], label['mac'], label['machine']) for label in found], labels)
+                self.assertEqual(left, others)
+
+    def test_find_with_a_photo(self):
+        wizard = self.env['ems.equipment.scan_wizard'].with_user(self.manager).create({})
+        [answer] = wizard.ems_scan_photo(['0TQAAA1', 'TQ0AAAA1', 'C895CEF2754C'])
+        self.assertEqual((answer['res_id'], answer['photo_for']), (self.laptop.id, self.laptop.id))
+        for codes in (['STQ0PHO01', 'STQ0PHO02'], ['STQ0PHO01'], [], ['3792793488317']):
+            with self.subTest(codes=codes):
+                [answer] = wizard.ems_scan_photo(codes)
+                self.assertEqual((answer['type'], 'options' in answer), ('warning', False))
+        [answer] = wizard.ems_scan_photo(['5CG1234XYZ', 'L24C3P73'])
+        self.assertEqual([(option['method'], option['args']) for option in answer['options']],
+                         [('ems_scan', ['5CG1234XYZ']), ('ems_scan', ['L24C3P73'])], "Another brand: whoever reads it chooses")
+
+    def test_photo_is_kept_once(self):
+        first, second = (base64.b64encode(image_to_bytes(size)) for size in ((10, 20), (30, 40)))
+        self.laptop.ems_store_label_photo(first)
+        self.laptop.ems_store_label_photo(second)
+        self.assertEqual(base64_to_image(self.laptop.label_photo).size, (10, 20))
+        with self.assertRaises(AccessError):
+            self.laptop.with_user(create_role_user(self, 'secretary', 'test_photo_secretary')).ems_store_label_photo(first)
 
     def test_suggested_serial_keeps_a_real_leading_s(self):
         for code, expected in (('SPW0MAVQ1', 'PW0MAVQ1'), ('S1234567', 'S1234567'), ('1S83LGS08E00PW0MAVQ1', 'PW0MAVQ1'),
@@ -124,13 +177,14 @@ class TestEquipment(TransactionCase):
         self.laptop.action_release_addresses()
         self.assertFalse(self.laptop.vpn_ip)
         self.laptop.action_undo_retire()
-        self.assertEqual((self.laptop.state, self.laptop.retire_reason, self.laptop.retire_date), ('in_centre', False, False))
+        self.assertEqual((self.laptop.state, self.laptop.retire_reason, self.laptop.retire_date), ('registered', False, False))
 
     def test_retirement_cannot_be_written_directly(self):
         """Read only on the form means read only by RPC, a forged context included."""
         for context in ({}, {'ems_equipment_flow': True}):
-            with self.subTest(context=context), self.assertRaises(UserError):
-                self.laptop.with_context(**context).write({'state': 'retired'})
+            for vals in ({'state': 'retired'}, {'config_step': False}, {'retire_reason': 'lost'}):
+                with self.subTest(context=context, vals=vals), self.assertRaises(UserError):
+                    self.laptop.with_context(**context).write(vals)
             with self.subTest(context=context), self.assertRaises(UserError):
                 self.Equipment.with_context(**context).create({'serial': 'TQ0AAAA5', 'state': 'retired'})
 
@@ -145,9 +199,16 @@ class TestEquipment(TransactionCase):
     def test_scan_wizard(self):
         wizard = self.env['ems.equipment.scan_wizard'].with_user(self.manager).create({})
         self.assertEqual(wizard.ems_scan('STQ0AAAA1')['res_id'], self.laptop.id)
-        context = wizard.ems_scan('SPW0ZZZZ9')['context']
-        self.assertEqual(context['default_serial'], 'PW0ZZZZ9')
-        self.assertTrue(context['default_last_check_date'])
+        answer = wizard.ems_scan('SPW0ZZZZ9')
+        self.assertEqual(answer['type'], 'warning')
+        self.assertIn('PW0ZZZZ9 is not registered', answer['message'])
+
+    def test_state_follows_what_is_known(self):
+        self.assertEqual((self.laptop.state, self.laptop.config_step), ('registered', 'network'))
+        self.laptop.write({'audience': 'student', 'vpn_ip': '198.51.100.7', 'lan_ip': '192.0.2.7'})
+        self.assertEqual((self.laptop.state, self.laptop.config_step), ('available', False))
+        self.laptop.lan_ip = False
+        self.assertEqual(self.laptop.state, 'registered')
 
     # --- counts ----------------------------------------------------------------------------
 

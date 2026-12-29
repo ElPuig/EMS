@@ -137,13 +137,16 @@ class EmsEquipmentLoan(models.Model):
     def _ems_ensure_password(self):
         """One for each loan that has none yet."""
         # sudo: nobody has access to the passwords (see EmsEquipmentPassword).
-        self.env['ems.equipment.password'].sudo()._ems_generate(self.sudo().filtered(lambda loan: not loan.password_ids))
+        self.env['ems.equipment.password'].sudo()._ems_generate(
+            self.sudo().filtered(lambda loan: not loan.password_ids and not loan.equipment_id.guest_user))
 
     def action_new_password(self):
         """Another password. The laptop keeps the previous one until Ansible changes it, so both are
         shown until then."""
         self._ems_check_manages()
         self._ems_expect(*ACTIVE_STATES)
+        if self.equipment_id.filtered('guest_user'):
+            raise UserError(_("The guest user has no password in EMS."))
         self.sudo().password_ids.filtered(lambda password: password.state == 'pending').unlink()
         self.env['ems.equipment.password'].sudo()._ems_generate(self)
 

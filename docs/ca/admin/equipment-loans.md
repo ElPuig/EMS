@@ -35,10 +35,10 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 
 ## Prestar un portàtil
 
-**Equipament → Préstecs → Nou**
+**Equipament → Préstecs → Préstecs → Nou**
 
 1. Tria **Estudiant** o **Personal** i la persona.
-2. Tria el portàtil i desa.
+2. Tria el portàtil i desa. Només s'ofereixen els **disponibles**.
 3. Fes clic a **Accions → Demana la custòdia**. L'alumnat i les famílies reben un correu i responen al portal; el personal rep una tasca i respon a l'EMS.
 
 ![Préstec d'un portàtil](../../assets/admin/admin-equipment-loan-form.png)
@@ -52,7 +52,7 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 
 ## Prestar portàtils a tot un grup
 
-**Equipament → Presta a un grup**
+**Equipament → Préstecs → Presta a un grup**
 
 1. Tria el grup. Surten els alumnes que encara no tenen portàtil.
 2. Llegeix les etiquetes una per una: cada portàtil s'assigna a l'alumne següent de la llista. També pots triar-lo a mà a la línia de cada alumne.
@@ -65,12 +65,12 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 
 ## Preparar i lliurar
 
-1. Baixa el fitxer per a Ansible: **Equipament → Fitxer per a Ansible** (tots els assignats), o marca'n uns quants a la llista i fes clic a **Fitxer per a Ansible**.
+1. Baixa el fitxer per a Ansible: **Equipament → Configuració → Fitxer per a Ansible** (tots els pendents), o marca'n uns quants a **Equips per configurar** i fes clic a **Fitxer per a Ansible**.
    - Cada línia diu l'usuari que cal crear, el que cal esborrar i si el portàtil s'ha d'instal·lar o només canvia d'usuari.
-   - Els que tenen res a la columna **Què li falta** no surten al fitxer: completa'n la fitxa (VPN, IP de Wi-Fi) o el correu corporatiu de la persona.
-   - El fitxer no porta claus ni la contrasenya, només el seu resum xifrat.
+   - Els que tenen res a la columna **Què li falta** no surten al fitxer: completa'n la fitxa (VPN, IP de Wi-Fi) o el correu corporatiu de la persona. Si la persona no en té, marca **Usuari convidat** a la fitxa del portàtil.
+   - El fitxer no porta claus ni la contrasenya, només el seu resum xifrat. Els de l'usuari `convidat` surten sense.
    - Els portàtils en ús amb la contrasenya canviada també hi surten, amb **Només canvia la contrasenya**.
-2. Quan el portàtil ja té l'usuari creat, fes clic a **Accions → Marca com a preparat**. Per a uns quants alhora, marca'ls a la llista.
+2. Quan el portàtil ja té l'usuari creat, marca'l a **Equips per configurar** i fes clic a **Ja està configurat**, o fes clic a **Accions → Marca com a preparat** al préstec.
 3. El filtre **Per lliurar** mostra els que ja es poden donar.
 4. Obre el préstec, fes clic a **Accions → Lliura** i llegeix l'etiqueta del portàtil. Si no és el d'aquest préstec, l'EMS t'ho diu.
 5. Indica si va amb carregador i, si cal, en quin estat es lliura.
@@ -105,7 +105,7 @@ Els préstecs que has carregat com a ja lliurats no tenen contrasenya a l'EMS fi
 2. Llegeix l'etiqueta del portàtil.
 3. Indica si torna el carregador, si té desperfectes i on es guarda.
 
-El portàtil torna a estar disponible i el préstec queda al seu historial.
+Amb **Cal tornar-lo a configurar** marcat, el portàtil va a **Equips per configurar** abans de tornar-se a prestar; si ho desmarques, queda disponible de seguida. El préstec queda al seu historial.
 
 ---
 

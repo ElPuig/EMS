@@ -47,8 +47,8 @@ Esta sección contiene los manuales para **administradores**.
 - [Configurar las ausencias del personal](absences.md) — Los dos parámetros, el catálogo de tipos de ausencia y de dónde sale quién aprueba.
 - [Comunicados: enviar correos masivos a alumnos y familias](notice.md) — Redactar y enviar un Comunicado, y quién ve qué comunicados.
 - [Encuestas: integración con LimeSurvey](survey.md) — El ciclo de vida de la encuesta (borrador → destinatarios → subida → abierta → cerrada → descarga) y quién puede gestionar qué encuestas.
-- [Inventario de portátiles](equipment.md) — Registrar, importar, contar y dar de baja los portátiles del centro.
-- [Recepción de portátiles y albaranes](equipment-delivery.md) — Guardar el albarán o la factura, comprobar qué ha llegado, registrarlo y preparar los documentos de una reclamación.
+- [Inventario de portátiles](equipment.md) — Configurar, importar, encontrar, contar y dar de baja los portátiles del centro.
+- [Recepción de portátiles y albaranes](equipment-delivery.md) — Subir el albarán, registrar los portátiles con una foto de la etiqueta y preparar los documentos de una reclamación.
 - [Préstamo de portátiles](equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
 - [Comparar los portátiles con INDIC y GLPI](equipment-external.md) — Subir sus ficheros y revisar qué no cuadra y qué hay que hacer.
 

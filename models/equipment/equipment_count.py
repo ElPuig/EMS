@@ -3,6 +3,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .equipment import AT_CENTRE
+
 
 class EmsEquipmentCount(models.Model):
     """Calling the roll of a place: the labels of what is there are read one by one and EMS says what
@@ -10,6 +12,7 @@ class EmsEquipmentCount(models.Model):
     piece of equipment to where it was found and stamps the day it was seen."""
     _name = 'ems.equipment.count'
     _description = "Equipment count of a place"
+    _inherit = ['ems.equipment.scan_mixin']
     _order = 'date desc, id desc'
 
     space_id = fields.Many2one(string="Place", comodel_name='ems.space', required=True, index=True, ondelete='restrict')
@@ -51,7 +54,7 @@ class EmsEquipmentCount(models.Model):
     @api.model
     def _ems_expected_domain(self, space):
         """What should be in `space`."""
-        return [('space_id', '=', space.id), ('state', '=', 'in_centre')]
+        return [('space_id', '=', space.id), ('state', 'in', AT_CENTRE)]
 
     def write(self, vals):
         if not self.env.su and ({'state', 'date', 'user_id'} & vals.keys() or self.filtered(lambda c: c.state == 'done')):

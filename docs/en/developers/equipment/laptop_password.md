@@ -32,6 +32,7 @@ stateDiagram-v2
 - A loan in use with a pending password goes into the file with the action `password`.
 - Cancelling the loan deletes them. After a return they are kept until the laptop is prepared for somebody else, because the user is still on it.
 - A loan loaded as already delivered has none until somebody changes it.
+- A laptop with the guest user has none: `action_new_password()` refuses it.
 
 ## Who sees it
 

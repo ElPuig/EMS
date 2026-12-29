@@ -14,7 +14,7 @@ Seeing what does not match between EMS, the Generalitat's list (INDIC) and what 
 
 ## Uploading a file
 
-**Equipment → INDIC and GLPI → Compare with a file**
+**Equipment → Inventory → INDIC and GLPI → Compare with a file**
 
 1. Choose **INDIC** or **GLPI** and upload the file (Excel or CSV) just as the application gives it.
 2. Check what each column is. The serial number is required; leave blank those that are not needed.
@@ -34,7 +34,7 @@ Upload INDIC's once a month and GLPI's, if possible, every week.
 
 ## Checking the warnings
 
-**Equipment → INDIC and GLPI → Warnings**
+**Equipment → Inventory → INDIC and GLPI → Warnings**
 
 ![Warnings](../../assets/admin/admin-equipment-warnings.png)
 
@@ -58,7 +58,7 @@ To get a warning back, go to **What INDIC and GLPI say**, apply the **Without wa
 
 ## States of INDIC
 
-**Equipment → Configuration → States of INDIC**
+**Equipment → Parameters → States of INDIC**
 
 The states appear here with the first file. Check that **Not at the centre any more** is on only for those that mean it (missing, retired...): that is how EMS knows that INDIC already has a retirement.
 

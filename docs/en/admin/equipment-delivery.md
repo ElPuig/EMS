@@ -4,28 +4,47 @@
 
 # Receiving laptops and delivery notes
 
-Keeping the delivery note or invoice laptops arrive with, checking that all of them have arrived and registering them in one go.
+Keeping the delivery note the laptops arrive with and registering them from the label of the box.
 
-**Who uses it:** the TAC coordination, the Director and the Heads of Studies. The secretariat can upload documents, add their serial numbers and read labels, but does not register laptops.
+| Step | Who does it |
+|------|-------------|
+| 1. Upload the delivery note | The secretariat, the TAC coordination, Direction and the Heads of Studies |
+| 2. Register the laptops | The TAC coordination, Direction and the Heads of Studies |
 
-> The insurance company only accepts laptops with a delivery note or invoice that shows the serial number. A handover certificate is not accepted as a proof.
+> The insurance company only accepts laptops with a delivery note that lists their serial number.
 
 ---
 
-## Receiving a shipment
+## 1. Upload the delivery note
 
-**Equipment → Inventory → Delivery documents → New**
+**Equipment → Reception → Delivery notes → New**
 
-1. Choose the type of document and write its number and date. Upload its **file** and save.
-2. Say who they are **For** and the **Place where it is kept**: the laptops are registered with this information.
-3. Click **Actions → Add the serial numbers** and paste those of the document, one per line. You can also read them with a barcode reader.
-4. Open the boxes and read the label of each laptop. In the list it goes from **Missing** to **Received**.
-5. If the box has the MAC address in another code, read it right after the serial number: it is assigned to that laptop.
-6. Click **Actions → Register what was received**.
+1. Write its number and date, upload its **file** and choose the **Place where it is kept**. Save.
+2. Click **Actions → Add the serial numbers** and paste those of the delivery note, one per line.
 
-![Checking a shipment](../../assets/admin/admin-equipment-delivery.png)
+![A delivery note](../../assets/admin/admin-equipment-delivery.png)
 
-The laptops received go into the inventory. If any is missing, the document is left as **Incomplete**: when it arrives, read its label and register again.
+Each number is **Received**: it has arrived, but it is not in the inventory yet.
+
+---
+
+## 2. Register the laptops
+
+**Equipment → Reception → Register equipment**, or **Actions → Register the equipment** on the delivery note
+
+It lists the laptops of every delivery note still to be registered. To see only those of one, search for it.
+
+1. Take a photo of the label of each box, with every code in focus.
+2. Click **Photo** and choose them. You can choose several at once.
+3. EMS reads the serial number and the MAC address and creates the laptop. The photo is kept on its form.
+
+![Register equipment](../../assets/admin/admin-equipment-register.png)
+
+You can also type the number, use a barcode reader or the camera. With the reader, read the MAC address just after the serial number.
+
+> Take one photo per box: if there are several in it, EMS cannot tell which one each MAC address belongs to.
+
+The laptop is now **Registered** and appears in **Configuration → Equipment to configure** (see [Laptop inventory](equipment.md#configuring-the-laptops)).
 
 ---
 
@@ -33,37 +52,40 @@ The laptops received go into the inventory. If any is missing, the document is l
 
 | What EMS says | What to do |
 |---------------|------------|
-| **Is it this one?** with an almost identical number | The document has a typing mistake. Check it and click **It is that one**: the number of the label is the one that counts, and the one in the document is kept in **As written in the document** |
-| **Not in the document** | The laptop is here, but not in the document. Ask the supplier for a correct document. To register it in the meantime, click **Register** |
-| **Missing** | It is in the document, but nobody has read its label. Claim it from the supplier |
+| It is in no delivery note, but **there is one almost the same** | The delivery note has a typing mistake. Check it and click **It is...**: the number of the label counts, and that of the delivery note is kept |
+| **It is in no delivery note** | Click **Register it without a delivery note** and ask the supplier for a correct one |
+| **The photo has several codes** | Click the one that is the serial number |
+| **No serial number was found in the photo** | Take it again closer, or type the number |
 
-To correct a serial number, delete its line and add it again.
+What is still **Received** when you have finished the boxes is what is missing: claim it from the supplier. To correct a serial number, delete its line on the delivery note and add it again.
+
+If the label cannot be read, click **Register** on the laptop's line: it is created without a photo or a MAC address.
 
 ---
 
 ## Adding the delivery note of laptops you already have
 
-Create the document, upload its file and add its serial numbers. Those already in the inventory are linked on their own, without reading any label.
+Create the delivery note, upload its file and add its serial numbers. Those already in the inventory are linked by themselves, without reading any label.
 
-To see which laptops do not have one yet, apply the **Without a delivery document** filter to the equipment list.
+To see which laptops still have none, use the filter **Without a delivery note** in the equipment list.
 
 ---
 
-## Documents for a police report or the insurance company
+## Documents for the police or the insurance company
 
-1. In the equipment list, select the laptops (with the **Retired** filter, for example) and click **Documents for a claim**. On a laptop's form it is under **Actions**.
-2. EMS tells you which ones have no delivery note or invoice.
+1. In **Inventory → Equipment**, tick the laptops (for example, with the filter **Retired**) and click **Documents for a claim**. On a laptop's form, it is in **Actions**.
+2. EMS says which ones have no delivery note.
 3. Click **Download**.
 
 ![Documents for a claim](../../assets/admin/admin-equipment-claim.png)
 
-The ZIP holds a spreadsheet with the laptops (serial number, SACE code, model, price, date received and retired) and all their documents. It does not include anybody's name.
+The ZIP has a spreadsheet with the laptops (serial number, SACE code, model, price, dates of arrival and retirement), their delivery notes and the photos of the labels. It has nobody's name.
 
 ---
 
 ## What is kept
 
-A registered document cannot be deleted and its file cannot be removed, but it can be replaced with a better scan.
+Once a laptop of a delivery note is registered, the delivery note cannot be deleted nor its file removed, but it can be replaced by a better scan.
 
 ---
 

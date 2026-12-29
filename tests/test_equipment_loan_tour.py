@@ -23,7 +23,10 @@ class TestEquipmentLoanTour(HttpCase):
         cls.student = cls.env['res.partner'].create({
             'name': 'Loantour Student', 'contact_type': 'student', 'student_id': next_student_id(),
             'main_group_id': cls.group.id, 'birth_date': '2000-01-01', 'email': 'loantour@example.com'})
-        cls.laptop, cls.other = cls.env['ems.equipment'].create([{'serial': 'TLTOUR01'}, {'serial': 'TLTOUR02'}])
+        cls.env['ems.equipment.vpn_range'].search([]).unlink()
+        cls.laptop, cls.other = cls.env['ems.equipment'].create([
+            {'serial': 'TLTOUR01', 'audience': 'student', 'vpn_ip': '198.51.100.81', 'lan_ip': '192.0.2.81'},
+            {'serial': 'TLTOUR02', 'audience': 'staff', 'vpn_ip': '203.0.113.82', 'lan_ip': '192.0.2.82'}])
         activate_custody_forms(cls.env)
 
     def test_equipment_loan_tour(self):
@@ -32,7 +35,7 @@ class TestEquipmentLoanTour(HttpCase):
         self.assertEqual((loan.state, loan.custody_state), ('prepared', 'pending'))
         loan.custody_ids.write({'status': 'yes', 'signed_document': base64.b64encode(b'%PDF-1.4')})
         self.start_tour('/odoo', 'ems_equipment_loan_handover', login='test_loan_tour_manager')
-        self.assertEqual((loan.state, loan.damaged, self.laptop.state), ('returned', True, 'in_centre'))
+        self.assertEqual((loan.state, loan.damaged, self.laptop.state), ('returned', True, 'registered'))
 
     def test_equipment_loan_group_tour(self):
         self.start_tour('/odoo', 'ems_equipment_loan_group', login='test_loan_tour_manager')

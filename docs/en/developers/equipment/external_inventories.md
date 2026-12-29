@@ -32,7 +32,7 @@ erDiagram
 | `stolen_seen` | Retired as stolen or lost, `last_seen` after the retirement |
 | `retired_active` | Retired, in INDIC's last file with a state that is not `gone` |
 | `sace` | INDIC's code is not the one in EMS |
-| `indic_pending` | In a document of the Generalitat received more than `INDIC_WAIT` days before the last INDIC file, and not in it |
+| `indic_pending` | In a delivery note of the Generalitat received more than `INDIC_WAIT` days before the last INDIC file, and not in it |
 | `replacement` | Retired as replaced, without `replacement_id` |
 | `not_installed` | Prepared more than `GLPI_INSTALL_WAIT` days before the last data of GLPI, and never in it |
 | `unseen` | Delivered, and not seen for more than `GLPI_UNSEEN` days |

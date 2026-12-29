@@ -12,7 +12,7 @@ Seeing which of the centre's laptops each student you tutor has, and whether the
 
 ## Seeing the loans
 
-Open **Equipment → Loans**. It lists your students' laptops (and your own, if you have one), with the state of the loan and of the custody.
+Open **Equipment → Loans → Loans**. It lists your students' laptops (and your own, if you have one), with the state of the loan and of the custody.
 
 - The **Custody not accepted** filter shows who still has to answer.
 - The equipment team manages the loans: you only look them up.

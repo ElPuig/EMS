@@ -10,27 +10,40 @@ Qué portátiles tiene el centro, dónde están y si siguen ahí. Todo está en 
 
 ---
 
+## Por dónde pasa un portátil
+
+| Estado | Qué quiere decir | Dónde está |
+|--------|------------------|------------|
+| **Recibido** | Sale en un albarán y todavía no se ha leído su etiqueta | Recepción → Registro de equipos |
+| **Registrado** | Ya está en EMS, pero hay que configurarlo | Configuración → Equipos por configurar |
+| **Disponible** | Se puede prestar | Inventario → Equipamiento |
+| **Asignado** | Se sabe para quién será, pero todavía no lo tiene | Inventario, y Configuración mientras se tiene que preparar |
+| **En préstamo** | Lo tiene el alumno o la persona del personal | Inventario y Préstamos |
+| **De baja** | Robado, perdido, retirado... | Inventario, con el filtro **De baja** |
+
+EMS cambia el estado solo, según lo que se va haciendo.
+
+---
+
 ## Consultar los portátiles
 
 **Equipamiento → Inventario → Equipamiento**
 
-Busca por número de serie, código SACE, modelo o lugar. Los filtros separan los portátiles del alumnado y los del profesorado, los que no se han verificado y los que están de baja.
+Busca por número de serie, código SACE, modelo o lugar. De entrada se ven los disponibles, los asignados y los que están en préstamo; quita los filtros para verlos todos. Los demás filtros separan los portátiles del alumnado y los del profesorado, los que no se han verificado, los que no tienen albarán y los que están de baja.
 
 ![Lista de portátiles](../../assets/admin/admin-equipment-list.png)
 
 ---
 
-## Leer una etiqueta
+## Encontrar un portátil por la etiqueta
 
-**Equipamiento → Inventario → Leer una etiqueta**
+**Equipamiento → Inventario → Busca por etiqueta**
 
-1. Escribe el número de serie, usa el lector de códigos de barras o haz clic en **Cámara** y enfoca el código.
-2. Si el portátil está registrado, se abre su ficha.
-3. Si no lo está, se abre una ficha nueva con el número de serie puesto: revísalo, complétala y guarda.
+Escribe el número de serie, usa el lector de códigos de barras o la cámara, o elige una foto de la etiqueta. Se abre la ficha del portátil. Si no está registrado, EMS te lo dice: regístralo en [Recepción](equipment-delivery.md).
 
-![Leer una etiqueta](../../assets/admin/admin-equipment-scan.png)
+![Encontrar un portátil por la etiqueta](../../assets/admin/admin-equipment-scan.png)
 
-> La cámara del móvil solo funciona si has entrado en EMS por la dirección habitual (https).
+> La cámara del móvil solo funciona si has entrado en EMS por la dirección habitual (https). La foto funciona siempre.
 
 ---
 
@@ -43,7 +56,32 @@ Busca por número de serie, código SACE, modelo o lugar. Los filtros separan lo
 - **Usuario del portátil**: el que hay creado. EMS lo actualiza cuando se prepara un préstamo. En un portátil que ya usaba alguien antes, escríbelo a mano o en la columna `installed_username` de la importación: si está vacío, Ansible lo instala desde cero.
 - **Lugar**: el aula o el almacén donde se guarda.
 - **Préstamo actual**: quién lo tiene. La pestaña **Préstamos** guarda su historial. Para prestarlo, haz clic en **Acciones → Presta** (ver [Préstamo de portátiles](equipment-loans.md)).
+- **Foto de la etiqueta**: la de cuando se registró. Si no hay, se puede subir desde la pestaña.
 - **Visto por última vez**: el último día que alguien leyó su etiqueta. Si está vacío, nadie ha comprobado todavía que esté en el centro.
+
+---
+
+## Configurar los portátiles
+
+**Equipamiento → Configuración → Equipos por configurar** (coordinación TAC, Dirección y jefatura de estudios)
+
+![Equipos por configurar](../../assets/admin/admin-equipment-configure.png)
+
+La columna **Por hacer** dice qué necesita cada uno:
+
+| Por hacer | Qué hay que hacer |
+|-----------|-------------------|
+| **Escribir las direcciones** | Rellena **Para**, **Dirección de VPN** y **Dirección IP de Wi-Fi** en la misma lista y guarda. El portátil pasa a **Disponible** |
+| **Prepararlo para quien lo tendrá** | Está asignado a alguien: descarga el [fichero para Ansible](equipment-loans.md#preparar-y-entregar), ejecútalo y haz clic en **Ya está configurado** |
+| **Prepararlo con el usuario invitado** | Lo mismo, con el usuario `convidat` |
+| **Revisarlo: lo han devuelto** | Compruébalo y haz clic en **Ya está configurado** |
+| **Cambiar la contraseña** | Descarga el fichero para Ansible, ejecútalo y haz clic en **Ya está configurado** |
+
+Para varios a la vez, márcalos y usa los botones de arriba.
+
+**Usuario invitado**: márcalo si el portátil tiene que funcionar con el usuario `convidat`, sin ninguna persona concreta. EMS no guarda su contraseña.
+
+Para volver a configurar un portátil disponible, haz clic en **Devolverlo a configuración** en la lista del inventario o en **Acciones**.
 
 ---
 
@@ -90,10 +128,10 @@ La ficha se conserva con todo el historial. Para encontrarla, usa el filtro **De
 
 ---
 
-## Configuración (coordinación TAC)
+## Parámetros (coordinación TAC)
 
-- **Equipamiento → Configuración → Rangos de VPN**: la primera y la última dirección reservadas para el alumnado y para el profesorado. Cada colectivo puede tener más de uno. Mientras no haya ninguno, se acepta cualquier dirección.
-- **Equipamiento → Configuración → Categorías**: para controlar otras cosas además de los portátiles. Desmarca **Tiene número de serie** si se identifican con un código propio (llaves, por ejemplo).
+- **Equipamiento → Parámetros → Rangos de VPN**: la primera y la última dirección reservadas para el alumnado y para el profesorado. Cada colectivo puede tener más de uno. Mientras no haya ninguno, se acepta cualquier dirección.
+- **Equipamiento → Parámetros → Categorías**: para controlar otras cosas además de los portátiles. Desmarca **Tiene número de serie** si se identifican con un código propio (llaves, por ejemplo) y **Necesita direcciones de VPN y de Wi-Fi** si no van a la red: quedan disponibles enseguida.
 
 ![Rangos de VPN](../../assets/admin/admin-equipment-vpn.png)
 

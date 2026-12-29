@@ -44,8 +44,8 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Erasmus+: checking the projects' economy](erasmus-economy.md) — The Director reads every Erasmus+ project's grant, commitments, payments, expenses and organisational support, and exports it to Excel.
 - [Student walkouts: validating them](student-walkout.md) — The minute when a proposal closes, and validating it (justifying the absences of those who join it) or not.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
-- [Laptop inventory](../admin/equipment.md) — Registering, importing, counting and retiring the centre's laptops.
-- [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Keeping the delivery note or invoice, checking what arrived, registering it and preparing the documents of a claim.
+- [Laptop inventory](../admin/equipment.md) — Configuring, importing, finding, counting and retiring the centre's laptops.
+- [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading the delivery note, registering the laptops with a photo of the label and preparing the documents of a claim.
 - [Laptop loans](../admin/equipment-loans.md) — Lending laptops to students and staff, asking for their custody, handing them over and getting them back.
 - [Comparing the laptops with INDIC and GLPI](../admin/equipment-external.md) — Uploading their files and checking what does not match and what to do.
 

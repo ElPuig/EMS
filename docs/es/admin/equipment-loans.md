@@ -35,10 +35,10 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 
 ## Prestar un portátil
 
-**Equipamiento → Préstamos → Nuevo**
+**Equipamiento → Préstamos → Préstamos → Nuevo**
 
 1. Elige **Estudiante** o **Personal** y la persona.
-2. Elige el portátil y guarda.
+2. Elige el portátil y guarda. Solo se ofrecen los **disponibles**.
 3. Haz clic en **Acciones → Pide la custodia**. El alumnado y las familias reciben un correo y responden en el portal; el personal recibe una tarea y responde en EMS.
 
 ![Préstamo de un portátil](../../assets/admin/admin-equipment-loan-form.png)
@@ -52,7 +52,7 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 
 ## Prestar portátiles a todo un grupo
 
-**Equipamiento → Presta a un grupo**
+**Equipamiento → Préstamos → Presta a un grupo**
 
 1. Elige el grupo. Salen los alumnos que aún no tienen portátil.
 2. Lee las etiquetas una a una: cada portátil se asigna al siguiente alumno de la lista. También puedes elegirlo a mano en la línea de cada alumno.
@@ -65,12 +65,12 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 
 ## Preparar y entregar
 
-1. Descarga el fichero para Ansible: **Equipamiento → Fichero para Ansible** (todos los asignados), o marca unos cuantos en la lista y haz clic en **Fichero para Ansible**.
+1. Descarga el fichero para Ansible: **Equipamiento → Configuración → Fichero para Ansible** (todos los pendientes), o marca unos cuantos en **Equipos por configurar** y haz clic en **Fichero para Ansible**.
    - Cada línea dice el usuario que hay que crear, el que hay que borrar y si el portátil se tiene que instalar o solo cambia de usuario.
-   - Los que tienen algo en la columna **Qué le falta** no salen en el fichero: completa su ficha (VPN, IP de Wi-Fi) o el correo corporativo de la persona.
-   - El fichero no lleva claves ni la contraseña, solo su resumen cifrado.
+   - Los que tienen algo en la columna **Qué le falta** no salen en el fichero: completa su ficha (VPN, IP de Wi-Fi) o el correo corporativo de la persona. Si la persona no tiene, marca **Usuario invitado** en la ficha del portátil.
+   - El fichero no lleva claves ni la contraseña, solo su resumen cifrado. Los del usuario `convidat` salen sin él.
    - Los portátiles en uso con la contraseña cambiada también salen, con **Solo cambia la contraseña**.
-2. Cuando el portátil ya tiene el usuario creado, haz clic en **Acciones → Marca como preparado**. Para varios a la vez, márcalos en la lista.
+2. Cuando el portátil ya tiene el usuario creado, márcalo en **Equipos por configurar** y haz clic en **Ya está configurado**, o haz clic en **Acciones → Marca como preparado** en el préstamo.
 3. El filtro **Por entregar** muestra los que ya se pueden dar.
 4. Abre el préstamo, haz clic en **Acciones → Entrega** y lee la etiqueta del portátil. Si no es el de este préstamo, EMS te lo dice.
 5. Indica si va con cargador y, si hace falta, en qué estado se entrega.
@@ -105,7 +105,7 @@ Los préstamos que has cargado como ya entregados no tienen contraseña en EMS h
 2. Lee la etiqueta del portátil.
 3. Indica si devuelve el cargador, si tiene desperfectos y dónde se guarda.
 
-El portátil vuelve a estar disponible y el préstamo queda en su historial.
+Con **Hay que volver a configurarlo** marcado, el portátil va a **Equipos por configurar** antes de volver a prestarse; si lo desmarcas, queda disponible enseguida. El préstamo queda en su historial.
 
 ---
 

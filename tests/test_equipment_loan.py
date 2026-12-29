@@ -45,8 +45,10 @@ class TestEquipmentLoan(TransactionCase):
         cls.env['ems.equipment.vpn_range'].search([]).unlink()
         cls.Equipment = cls.env['ems.equipment'].with_user(cls.manager)
         cls.Loan = cls.env['ems.equipment.loan'].with_user(cls.manager)
-        cls.laptop, cls.other = cls.Equipment.create([
-            {'serial': 'TLN0AAA1', 'model': 'Loan 300w', 'audience': 'student', 'vpn_ip': '198.51.100.7'}, {'serial': 'TLN0AAA2'}])
+        cls.laptop, cls.other, cls.staff_laptop = cls.Equipment.create([
+            {'serial': 'TLN0AAA1', 'model': 'Loan 300w', 'audience': 'student', 'vpn_ip': '198.51.100.7', 'lan_ip': '192.0.2.7'},
+            {'serial': 'TLN0AAA2', 'audience': 'student', 'vpn_ip': '198.51.100.8', 'lan_ip': '192.0.2.8'},
+            {'serial': 'TLN0AAA3', 'audience': 'staff', 'vpn_ip': '203.0.113.9', 'lan_ip': '192.0.2.9'}])
         cls.room = cls.env['ems.space'].create({'code': 'TLN-A', 'name': 'Test Loan Room'})
         cls.forms = activate_custody_forms(cls.env)
 
@@ -97,9 +99,19 @@ class TestEquipmentLoan(TransactionCase):
         wizard, _answer = self._handover(loan, 'return', space_id=self.room.id, damaged=True, charger=False)
         wizard.action_confirm()
         self.assertEqual((loan.state, loan.damaged, loan.charger_returned, loan.return_uid), ('returned', True, False, self.manager))
-        self.assertEqual((self.laptop.state, self.laptop.space_id, self.laptop.current_loan_id.id), ('in_centre', self.room, False))
-        # Free again, for another student.
+        self.assertEqual((self.laptop.state, self.laptop.config_step, self.laptop.space_id, self.laptop.current_loan_id.id),
+                         ('registered', 'check', self.room, False))
+        # Free again, for another student, once somebody has checked it.
+        with self.assertRaisesRegex(UserError, 'configured'):
+            self._lend(self.minor)
+        self.laptop.action_configured()
+        self.assertEqual(self.laptop.state, 'available')
         self._lend(self.minor)
+
+    def test_returned_and_ready_for_the_next_one(self):
+        loan = self._deliver(self._lend())
+        self._handover(loan, 'return', to_configure=False)[0].action_confirm()
+        self.assertEqual(self.laptop.state, 'available')
 
     def test_unprepared_is_not_delivered(self):
         loan = self._lend()
@@ -172,8 +184,11 @@ class TestEquipmentLoan(TransactionCase):
             self.cr.execute("UPDATE ems_equipment_loan SET equipment_id = %s WHERE id = %s", (first.equipment_id.id, second.id))
 
     def test_audience(self):
-        self._lend(laptop=self.other)
-        self.assertEqual(self.other.audience, 'student', "a laptop with no audience takes the borrower's")
+        keys = self.env['ems.equipment.category'].create({'name': 'Test keys', 'serial_required': False})
+        key = self.Equipment.create({'category_id': keys.id, 'code': 'TLN-KEY'})
+        self.assertEqual(key.state, 'available', "without addresses to write")
+        self._lend(laptop=key)
+        self.assertEqual(key.audience, 'student', "what has no audience takes the borrower's")
         with self.assertRaisesRegex(UserError, 'VPN'):
             self.Loan.create({'equipment_id': self.laptop.id, 'employee_id': self.teacher.id, 'borrower_type': 'staff'})
         with self.assertRaises(ValidationError):
@@ -189,12 +204,12 @@ class TestEquipmentLoan(TransactionCase):
             header = template.readline().strip().split(',')
         result = self.Loan.load(header, [
             ['TLN0AAA1', self.adult.student_id, '2026-10-05', '1', '1', ''],
-            ['TLN0AAA2', 'TEST.loan.teacher@example.com', '2026-09-10', '1', '0', 'x']])
+            ['TLN0AAA3', 'TEST.loan.teacher@example.com', '2026-09-10', '1', '0', 'x']])
         self.assertFalse(result['messages'])
         student_loan, staff_loan = self.Loan.browse(result['ids'])
         self.assertEqual((student_loan.student_id, student_loan.state, str(student_loan.delivery_date), student_loan.vpn_ip),
                          (self.adult, 'delivered', '2026-10-05', '198.51.100.7'))
-        self.assertEqual((staff_loan.employee_id, staff_loan.borrower_type, staff_loan.charger_delivered, self.other.state),
+        self.assertEqual((staff_loan.employee_id, staff_loan.borrower_type, staff_loan.charger_delivered, self.staff_laptop.state),
                          (self.teacher, 'staff', False, 'lent'))
         # Their custody is asked for afterwards.
         student_loan.action_ask_custody()
@@ -216,7 +231,7 @@ class TestEquipmentLoan(TransactionCase):
     # --- staff -----------------------------------------------------------------------------
 
     def _lend_to_teacher(self, laptop=None):
-        return self.Loan.create({'equipment_id': (laptop or self.other).id, 'borrower_type': 'staff', 'employee_id': self.teacher.id})
+        return self.Loan.create({'equipment_id': (laptop or self.staff_laptop).id, 'borrower_type': 'staff', 'employee_id': self.teacher.id})
 
     def test_staff_accept_in_ems(self):
         loan = self._lend_to_teacher()
@@ -227,21 +242,21 @@ class TestEquipmentLoan(TransactionCase):
         with self.assertRaises(UserError):
             loan.action_accept_custody()
         own = loan.with_user(self.teacher_user)
-        self.assertIn('TLN0AAA2', own.custody_text_shown)
+        self.assertIn('TLN0AAA3', own.custody_text_shown)
         own.action_accept_custody()
         self.assertEqual((loan.custody_state, bool(loan.staff_custody_date)), ('yes', True))
         self.assertFalse(loan.sudo().activity_ids)
         # What was accepted stays as it was, whatever happens to the form.
         self.forms.legal_text = '<p>Another text</p>'
-        self.assertIn('TLN0AAA2', loan.custody_text_shown)
+        self.assertIn('TLN0AAA3', loan.custody_text_shown)
         with self.assertRaises(UserError):
             own.action_reject_custody()
 
     def test_second_laptop_for_staff_only_warns(self):
         self._lend_to_teacher()
-        self.laptop.write({'audience': 'staff', 'vpn_ip': False})
+        self.laptop.write({'audience': 'staff', 'vpn_ip': '203.0.113.7'})
         second = self._lend_to_teacher(self.laptop)
-        self.assertIn('TLN0AAA2', second.other_loan)
+        self.assertIn('TLN0AAA3', second.other_loan)
 
     # --- leaving, coming of age, theft -----------------------------------------------------
 
@@ -263,7 +278,7 @@ class TestEquipmentLoan(TransactionCase):
     def test_teacher_leaves_with_the_laptop(self):
         coordinator = create_role_employee(self, self.manager)
         self.env.ref('ems.mail_activity_equipment_recover').ems_assignee_ids = False
-        loan = self.Loan.create({'equipment_id': self.other.id, 'borrower_type': 'staff', 'employee_id': self.teacher.id,
+        loan = self.Loan.create({'equipment_id': self.staff_laptop.id, 'borrower_type': 'staff', 'employee_id': self.teacher.id,
                                  'already_delivered': True})
         self.teacher.write({'active': False})
         self.assertTrue(loan.borrower_left_date)
@@ -340,7 +355,7 @@ class TestEquipmentLoan(TransactionCase):
         other_tutor = create_role_user(self, 'tutor', 'test_loan_other_tutor')
         self.assertFalse(self.adult.with_user(other_tutor).ems_equipment_label)
         self._lend_to_teacher()
-        self.assertIn('TLN0AAA2', self.teacher.with_user(self.manager).ems_equipment_label)
+        self.assertIn('TLN0AAA3', self.teacher.with_user(self.manager).ems_equipment_label)
 
     # --- the file for Ansible (issue #1084) --------------------------------------------------
 
@@ -355,8 +370,7 @@ class TestEquipmentLoan(TransactionCase):
 
     def test_ansible_file(self):
         self.adult.write({'student_email': 'Tln.Adult@example.com', 'name': 'Tln, Adult: x'})
-        self.laptop.lan_ip = '192.0.2.7'
-        self.other.write({'audience': 'staff', 'lan_ip': '192.0.2.8', 'vpn_ip': '203.0.113.8', 'installed_username': 'before'})
+        self.staff_laptop.installed_username = 'before'
         loans = self._lend() | self._lend_to_teacher()
         wizard = self._ansible(loans)
         self.assertEqual((wizard.ready_count, wizard.problem_count), (2, 0))
@@ -370,14 +384,14 @@ class TestEquipmentLoan(TransactionCase):
         self.assertTrue(all(loans.mapped('ansible_date')))
         # The user becomes the laptop's once it is prepared, and the previous one if that is undone.
         loans.action_prepare()
-        self.assertEqual((self.other.installed_username, loans[1].previous_username), ('test.loan.teacher', 'before'))
+        self.assertEqual((self.staff_laptop.installed_username, loans[1].previous_username), ('test.loan.teacher', 'before'))
         self.assertFalse(self._ansible(loans).line_ids, "already prepared")
         loans[1].action_undo_prepare()
-        self.assertEqual((self.other.installed_username, loans[1].username), ('before', False))
+        self.assertEqual((self.staff_laptop.installed_username, loans[1].username), ('before', False))
 
     def test_ansible_file_leaves_out_the_incomplete(self):
         complete, incomplete = self._lend(), self._lend(self.minor, self.other)
-        self.laptop.lan_ip = '192.0.2.7'
+        self.other.vpn_ip = False
         self.adult.student_email = 'tlnadult@example.com'
         wizard = self._ansible()
         lines = {line.loan_id: line for line in wizard.line_ids}
@@ -391,7 +405,7 @@ class TestEquipmentLoan(TransactionCase):
             self._ansible(incomplete).action_download()
 
     def test_ansible_file_same_person_again(self):
-        self.laptop.write({'lan_ip': '192.0.2.7', 'installed_username': 'tlnadult'})
+        self.laptop.installed_username = 'tlnadult'
         self.adult.student_email = 'tlnadult@example.com'
         row = self._rows(self._ansible(self._lend()))[0]
         self.assertEqual((row['action'], row['olduser']), ('reassign', ''))
@@ -400,3 +414,64 @@ class TestEquipmentLoan(TransactionCase):
         self.adult.student_email = 'tlnadult@example.com'
         self._lend(already_delivered=True)
         self.assertEqual(self.laptop.installed_username, 'tlnadult')
+
+    # --- the guest user (issue #1089) --------------------------------------------------------
+
+    def test_guest_user_without_a_loan(self):
+        self.laptop.guest_user = True
+        self.assertEqual((self.laptop.state, self.laptop.config_step), ('registered', 'guest'))
+        with self.assertRaisesRegex(UserError, 'configured'):
+            self._lend()
+        [row] = self._rows(self._ansible())
+        self.assertEqual({name: row[name] for name in ('serial', 'username', 'usercomment', 'olduser', 'action', 'destination', 'password_hash')}, {
+            'serial': 'TLN0AAA1', 'username': 'convidat', 'usercomment': 'Convidat', 'olduser': 'usuariinstall', 'action': 'new',
+            'destination': 'alumnes', 'password_hash': ''})
+        self.laptop.action_configured()
+        self.assertEqual((self.laptop.state, self.laptop.installed_username), ('available', 'convidat'))
+        # Lent, there is nothing left to do to it, and EMS has no password of it.
+        self.adult.student_email = False
+        loan = self._lend()
+        self.assertEqual((loan.state, loan.username, loan.password_state, self.laptop.config_step), ('prepared', 'convidat', 'none', False))
+        with self.assertRaisesRegex(UserError, 'guest'):
+            loan.action_new_password()
+
+    def test_guest_user_decided_once_assigned(self):
+        """Somebody without a corporate email: the laptop is given to them with the guest user."""
+        loan = self._lend()
+        self.assertIn('corporate email', self._ansible(loan).line_ids.problem)
+        self.laptop.guest_user = True
+        [row] = self._rows(self._ansible(loan))
+        self.assertEqual((row['username'], row['password_hash']), ('convidat', ''))
+        self.assertFalse(loan.sudo().password_ids)
+
+    def test_ansible_file_of_the_chosen_ones(self):
+        """From the list to configure: the loans and the guests among them, and no others."""
+        self.other.guest_user = True
+        loan = self._lend_to_teacher()
+        self._lend()
+        context = (self.staff_laptop | self.other).action_ansible_file()['context']
+        wizard = self.env['ems.equipment.ansible_wizard'].with_user(self.manager).with_context(**context).create({})
+        self.assertEqual(wizard.line_ids.equipment_id, self.staff_laptop | self.other)
+        wizard = wizard.with_context(**loan.action_ansible_file()['context']).create({})
+        self.assertEqual(wizard.line_ids.equipment_id, self.staff_laptop, "from a loan, only its own")
+
+    def test_configured_does_what_each_one_needs(self):
+        loan = self._lend()
+        self.other.to_configure = True
+        bare = self.Equipment.create({'serial': 'TLN0AAA4'})
+        self.assertEqual((bare.state, bare.config_step), ('registered', 'network'))
+        with self.assertRaisesRegex(UserError, 'TLN0AAA4'):
+            (self.laptop | self.other | bare).action_configured()
+        self.assertEqual(loan.state, 'assigned')
+        (self.laptop | self.other | self.staff_laptop).action_configured()
+        self.assertEqual((loan.state, self.laptop.state, self.other.state), ('prepared', 'assigned', 'available'))
+        loan.action_new_password()
+        self.assertEqual(self.laptop.config_step, 'password')
+        self.laptop.action_configured()
+        self.assertEqual((loan.password_state, self.laptop.config_step), ('applied', False))
+        with self.assertRaises(UserError):
+            self.laptop.action_configured()
+        with self.assertRaises(UserError):
+            self.laptop.action_configure_again()
+        self.staff_laptop.action_configure_again()
+        self.assertEqual(self.staff_laptop.config_step, 'check')

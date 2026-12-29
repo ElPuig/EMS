@@ -34,12 +34,11 @@ class PasswordCase:
         cls.student_user = cls.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Tpw Student', 'login': 'test_password_student', 'password': 'test_password_student', 'partner_id': cls.student.id,
             'lang': 'en_US', 'groups_id': [(6, 0, [cls.env.ref('base.group_portal').id])]})
-        cls.laptop, cls.other = cls.env['ems.equipment'].with_user(cls.manager).create([
-            {'serial': 'TPW0AAA1', 'lan_ip': '192.0.2.61'}, {'serial': 'TPW0AAA2', 'lan_ip': '192.0.2.62'}])
         # No VPN ranges to fit in: only what the file needs.
         cls.env['ems.equipment.vpn_range'].search([]).unlink()
-        cls.laptop.write({'audience': 'student', 'vpn_ip': '198.51.100.61'})
-        cls.other.write({'audience': 'staff', 'vpn_ip': '203.0.113.62'})
+        cls.laptop, cls.other = cls.env['ems.equipment'].with_user(cls.manager).create([
+            {'serial': 'TPW0AAA1', 'audience': 'student', 'lan_ip': '192.0.2.61', 'vpn_ip': '198.51.100.61'},
+            {'serial': 'TPW0AAA2', 'audience': 'staff', 'lan_ip': '192.0.2.62', 'vpn_ip': '203.0.113.62'}])
         cls.loan = cls.env['ems.equipment.loan'].with_user(cls.manager).create({'equipment_id': cls.laptop.id, 'student_id': cls.student.id})
 
     def _file(self, loans):
@@ -171,7 +170,8 @@ class TestEquipmentPassword(PasswordCase, TransactionCase):
         self._deliver()
         self.loan.sudo()._ems_set_returned()
         self.assertTrue(self.loan.sudo().password_ids, "The user is still on the laptop")
-        self.loan.sudo().equipment_id.audience = 'staff'
+        self.laptop.action_configured()
+        self.laptop.write({'audience': 'staff', 'vpn_ip': '203.0.113.61'})
         following = self.env['ems.equipment.loan'].with_user(self.manager).create({
             'equipment_id': self.laptop.id, 'borrower_type': 'staff', 'employee_id': self.teacher.id})
         following.sudo()._ems_ensure_password()

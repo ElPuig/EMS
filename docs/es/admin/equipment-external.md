@@ -14,7 +14,7 @@ Ver qué no cuadra entre EMS, la lista de la Generalitat (INDIC) y lo que se ha 
 
 ## Subir un fichero
 
-**Equipamiento → INDIC y GLPI → Comparar con un fichero**
+**Equipamiento → Inventario → INDIC y GLPI → Comparar con un fichero**
 
 1. Elige **INDIC** o **GLPI** y sube el fichero (Excel o CSV) tal como lo da la aplicación.
 2. Revisa qué es cada columna. El número de serie es obligatorio; deja en blanco las que no hagan falta.
@@ -34,7 +34,7 @@ Sube el de INDIC una vez al mes y el de GLPI, si puede ser, cada semana.
 
 ## Revisar los avisos
 
-**Equipamiento → INDIC y GLPI → Avisos**
+**Equipamiento → Inventario → INDIC y GLPI → Avisos**
 
 ![Avisos](../../assets/admin/admin-equipment-warnings.png)
 
@@ -58,7 +58,7 @@ Para recuperar un aviso, ve a **Qué dicen INDIC y GLPI**, aplica el filtro **Si
 
 ## Estados de INDIC
 
-**Equipamiento → Configuración → Estados de INDIC**
+**Equipamiento → Parámetros → Estados de INDIC**
 
 Los estados aparecen aquí con el primer fichero. Comprueba que **Ya no está en el centro** esté marcado solo en los que lo significan (desaparecido, baja...): así EMS sabe cuándo INDIC ya tiene registrada una baja.
 

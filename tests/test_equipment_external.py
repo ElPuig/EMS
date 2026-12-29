@@ -50,6 +50,8 @@ class TestEquipmentExternal(TransactionCase):
         cls.External = cls.env['ems.equipment.external']
         cls.today = cls.env['ems.datetime_utils'].get_local_today()
         cls.one, cls.two = cls.Equipment.create([{'serial': 'TEX0AAA1', 'model': 'Mine'}, {'serial': 'TEX0AAA2'}])
+        # Ready to be lent, whoever it is for.
+        cls.env.ref('ems.equipment_category_laptop').network_required = False
 
     def _warnings(self, *equipments, **only):
         """{kind} of the warnings about these pieces of equipment, or about a serial number."""

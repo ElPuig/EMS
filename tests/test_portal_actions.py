@@ -108,7 +108,8 @@ class TestPortalActions(HttpCase):
         """The custody of a lent laptop (issue #1083) is answered on the same page; once accepted, it
         is final."""
         activate_custody_forms(self.env)
-        laptop = self.env['ems.equipment'].create({'serial': 'TPACT001'})
+        laptop = self.env['ems.equipment'].create({
+            'serial': 'TPACT001', 'audience': 'student', 'vpn_ip': '198.51.100.77', 'lan_ip': '192.0.2.77'})
         loan = self.env['ems.equipment.loan'].create({'equipment_id': laptop.id, 'student_id': self.student.id})
         loan.action_ask_custody()
         self._authenticate()

@@ -10,27 +10,40 @@ Which laptops the centre has, where they are and whether they are still there. E
 
 ---
 
+## What a laptop goes through
+
+| State | What it means | Where it is |
+|-------|---------------|-------------|
+| **Received** | It is in a delivery note and its label has not been read yet | Reception → Register equipment |
+| **Registered** | It is in EMS, but has to be configured | Configuration → Equipment to configure |
+| **Available** | It can be lent | Inventory → Equipment |
+| **Assigned** | It is known whose it will be, but they do not have it yet | Inventory, and Configuration while it has to be prepared |
+| **Lent** | The student or member of staff has it | Inventory and Loans |
+| **Retired** | Stolen, lost, withdrawn... | Inventory, with the filter **Retired** |
+
+EMS changes the state by itself as things get done.
+
+---
+
 ## Looking up the laptops
 
 **Equipment → Inventory → Equipment**
 
-Search by serial number, SACE code, model or place. The filters tell students' laptops from teachers', and show those not checked yet and those retired.
+Search by serial number, SACE code, model or place. At first it shows those available, assigned and lent; remove the filters to see them all. The other filters tell students' laptops from teachers', and show those not checked yet, those without a delivery note and those retired.
 
 ![List of laptops](../../assets/admin/admin-equipment-list.png)
 
 ---
 
-## Reading a label
+## Finding a laptop by its label
 
-**Equipment → Inventory → Read a label**
+**Equipment → Inventory → Find by its label**
 
-1. Type the serial number, use the barcode reader, or click **Camera** and point it at the code.
-2. If the laptop is registered, its form opens.
-3. If it is not, a new form opens with the serial number filled in: check it, complete the form and save.
+Type the serial number, use the barcode reader or the camera, or choose a photo of the label. The laptop's form opens. If it is not registered, EMS says so: register it in [Reception](equipment-delivery.md).
 
-![Reading a label](../../assets/admin/admin-equipment-scan.png)
+![Finding a laptop by its label](../../assets/admin/admin-equipment-scan.png)
 
-> A phone's camera only works if you opened EMS through its usual address (https).
+> A phone's camera only works if you opened EMS through its usual address (https). The photo always works.
 
 ---
 
@@ -43,7 +56,32 @@ Search by serial number, SACE code, model or place. The filters tell students' l
 - **User on the laptop**: the one created on it. EMS updates it when a loan is prepared. For a laptop somebody already used, write it by hand or in the import's `installed_username` column: if empty, Ansible installs it from scratch.
 - **Place**: the classroom or store where it is kept.
 - **Current loan**: who has it. The **Loans** tab keeps its history. To lend it, click **Actions → Lend** (see [Laptop loans](equipment-loans.md)).
+- **Photo of the label**: the one it was registered from. If there is none, upload it on its tab.
 - **Last seen**: the last day somebody read its label. Empty means nobody has checked yet that it is at the centre.
+
+---
+
+## Configuring the laptops
+
+**Equipment → Configuration → Equipment to configure** (TAC coordination, Direction and the Heads of Studies)
+
+![Equipment to configure](../../assets/admin/admin-equipment-configure.png)
+
+The **To do** column says what each one needs:
+
+| To do | What to do |
+|-------|------------|
+| **Write its addresses** | Fill in **For**, **VPN address** and **WiFi IP address** on the list itself and save. The laptop becomes **Available** |
+| **Prepare it for its borrower** | It is assigned to somebody: download the [file for Ansible](equipment-loans.md#preparing-and-handing-over), run it and click **It is configured** |
+| **Prepare it with the guest user** | The same, with the user `convidat` |
+| **Check it: it has been returned** | Check it and click **It is configured** |
+| **Change its password** | Download the file for Ansible, run it and click **It is configured** |
+
+For several at once, tick them and use the buttons above.
+
+**Guest user**: tick it if the laptop has to work with the user `convidat`, with no particular person. EMS does not keep its password.
+
+To configure an available laptop again, click **Send it to be configured** on the inventory list or in **Actions**.
 
 ---
 
@@ -90,10 +128,10 @@ Its form is kept with its whole history. Use the **Retired** filter to find it.
 
 ---
 
-## Configuration (TAC coordination)
+## Parameters (TAC coordination)
 
-- **Equipment → Configuration → VPN ranges**: the first and last address kept for students and for teachers. Each may have more than one. While there is none, any address is accepted.
-- **Equipment → Configuration → Categories**: to keep track of other things besides laptops. Untick **Has a serial number** if they are identified by a code of your own (keys, for instance).
+- **Equipment → Parameters → VPN ranges**: the first and last address kept for students and for teachers. Each may have more than one. While there is none, any address is accepted.
+- **Equipment → Parameters → Categories**: to keep track of other things besides laptops. Untick **Has a serial number** if they are identified by a code of your own (keys, for instance) and **Needs VPN and WiFi addresses** if they are not on the network: they are available straight away.
 
 ![VPN ranges](../../assets/admin/admin-equipment-vpn.png)
 

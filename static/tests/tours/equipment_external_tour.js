@@ -36,7 +36,7 @@ registry.category("web_tour.tours").add("ems_equipment_external_secretary", {
     url: "/odoo/action-ems.action_equipment_warning",
     steps: () => [
         { trigger: ".o_data_row:contains('TTX0AAA3'):not(:has(button[name='action_ignore'])):not(:has(button[name='action_open']))" },
-        { trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_equipment_section_external']", run: "click" },
+        { trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_equipment_section_inventory']", run: "click" },
         { trigger: ".o-dropdown--menu:not(:has([data-menu-xmlid='ems.menu_equipment_import'])) .dropdown-item[data-menu-xmlid='ems.menu_equipment_external']", run: "click" },
         { trigger: ".o_data_row:contains('TTX0AAA3') td:contains('INDIC')" },
     ],

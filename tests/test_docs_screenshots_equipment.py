@@ -43,7 +43,7 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
              'mac': f'C8:95:CE:00:00:0{number}', 'lan_ip': f'192.0.2.{number + 10}', 'vpn_ip': f'198.51.100.{number + 10}'}
             for number in range(1, 5)] + [
             {**common, 'serial': 'EX0TPB01', 'model': 'ThinkBook 14', 'audience': 'staff', 'space_id': cls.store.id,
-             'vpn_ip': '203.0.113.11'},
+             'vpn_ip': '203.0.113.11', 'lan_ip': '192.0.2.31'},
             {**common, 'serial': 'EX0TPB02', 'model': 'ThinkBook 14', 'audience': 'staff', 'space_id': cls.store.id,
              'last_check_date': False}])
         cls.laptops[3]._ems_retire('stolen', '2026-11-12', 'Denúncia presentada.')
@@ -79,7 +79,7 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
             for name in ('Marina Exemple', 'Pau Exemple', 'Laia Exemple', 'Biel Exemple')])
         self.spare = self.env['ems.equipment'].create([
             {'serial': f'EX0MAV{n}{n}', 'brand': 'Lenovo', 'model': '300w Gen 5', 'audience': 'student',
-             'vpn_ip': f'198.51.100.{n + 10}'} for n in (5, 6, 7)])
+             'vpn_ip': f'198.51.100.{n + 10}', 'lan_ip': f'192.0.2.{n + 10}'} for n in (5, 6, 7)])
         Loan = self.env['ems.equipment.loan'].with_user(self.manager)
         self.loan, self.delivered = Loan.create([
             {'equipment_id': self.laptops[0].id, 'student_id': self.students[0].id},
@@ -130,14 +130,31 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
     def test_capture_delivery_screenshots(self):
         delivery = self.env['ems.equipment.delivery'].with_user(self.manager).create({
             'number': 'EX-2026-014', 'date': '2026-10-02', 'receive_date': '2026-10-05', 'file': base64.b64encode(b'%PDF-1.4'),
-            'file_name': 'albara.pdf', 'space_id': self.store.id, 'audience': 'student'})
+            'file_name': 'albara.pdf', 'space_id': self.store.id})
         self.env['ems.equipment.delivery_wizard'].with_user(self.manager).create({
             'delivery_id': delivery.id, 'serials': 'EX0DLV01 EX0DLV02 EX0DLV03 EX0DLV04', 'model': '300w Gen 5'}).action_confirm()
-        for code in ('EX0DLV01', 'C8:95:CE:00:00:21', 'EX0DLV02', 'EX0DLV0E', 'EX0QRS99'):
-            delivery.ems_scan(code)
-        delivery.line_ids.filtered(lambda line: line.serial == 'EX0DLV04').unlink()
-        self._capture(f'/odoo/action-ems.action_equipment_delivery/{delivery.id}', '.o_form_sheet', 'admin-equipment-delivery.png',
-                      login=MANAGER, wait_for=".o_field_widget[name='line_ids'] .o_data_row button[name='action_pair']")
+        lines = self.env['ems.equipment.delivery.line'].with_user(self.manager)
+        lines.ems_scan('EX0DLV01')
+        self._capture(f'/odoo/action-ems.action_equipment_delivery/{delivery.id}', '.o_content', 'admin-equipment-delivery.png',
+                      login=MANAGER, wait_for=".o_field_widget[name='line_ids'] .o_data_row", max_height=640)
+        # Only these ones, whatever the database has.
+        lines.sudo().search([('delivery_id', '!=', delivery.id), ('state', '=', 'received')]).unlink()
+        self._capture('/odoo/action-ems.action_equipment_register', '.o_content', 'admin-equipment-register.png', login=MANAGER,
+                      wait_for='.o_data_row', max_height=360, run="""(async () => {
+                          const input = document.querySelector('.o_ems_equipment_scan input');
+                          input.value = 'EX0DLV0E';
+                          input.dispatchEvent(new Event('input', { bubbles: true }));
+                          await new Promise((done) => setTimeout(done, 200));
+                          document.querySelector('.o_ems_scan_read').click();
+                      })()""", wait_after='.o_ems_scan_option')
+        lines.ems_scan('EX0DLV02')
+        prepared, returned = self.env['ems.equipment'].search([('serial', 'in', ('EX0MAV11', 'EX0MAV22'))], order='serial')
+        returned.to_configure = True
+        prepared.guest_user = True
+        action = self.env.ref('ems.action_equipment_configure').sudo()
+        action.domain = str([('config_step', '!=', False), ('serial', 'like', 'EX0')])
+        self._capture('/odoo/action-ems.action_equipment_configure', '.o_list_renderer', 'admin-equipment-configure.png', login=MANAGER,
+                      wait_for='.o_data_row + .o_data_row')
         wizard = self.env['ems.equipment.claim_wizard'].with_user(self.manager).create({'equipment_ids': self.laptops[3].ids})
         shown = self.env['ir.actions.act_window'].create({
             'name': 'Documents per a una reclamació', 'res_model': wizard._name, 'view_mode': 'form', 'target': 'new',

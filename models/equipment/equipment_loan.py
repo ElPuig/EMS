@@ -7,6 +7,8 @@ from ..shared.server_flag import SERVER_FLAG, server_flag
 
 # A loan that still ties the laptop to its borrower.
 ACTIVE_STATES = ('assigned', 'prepared', 'delivered')
+# The user of the laptops that work without one of the borrower's own.
+GUEST_USER = 'convidat'
 # What whoever creates a loan writes; everything else is set by the circuit's own actions.
 BORROWER_FIELDS = frozenset({'equipment_id', 'student_id', 'employee_id', 'borrower_type'})
 FREE_FIELDS = BORROWER_FIELDS | {'note', 'assign_date', 'delivery_date', 'already_delivered', 'charger_delivered', 'borrower_key'}
@@ -33,7 +35,7 @@ class EmsEquipmentLoan(models.Model):
 
     equipment_id = fields.Many2one(
         string="Laptop", comodel_name='ems.equipment', required=True, index=True, ondelete='restrict', tracking=True,
-        domain="[('state', '=', 'in_centre'), ('current_loan_id', '=', False)]")
+        domain="[('state', 'in', ['available', 'registered'] if already_delivered else ['available'])]")
     # For whoever may see the loan but not the inventory: the borrower and the student's tutor.
     equipment_label = fields.Char(string="Lent laptop", compute='_compute_equipment_label', compute_sudo=True)
     serial = fields.Char(related='equipment_id.serial', store=True)
@@ -97,6 +99,7 @@ class EmsEquipmentLoan(models.Model):
     custody_text = fields.Html(string="Accepted text", readonly=True, copy=False, sanitize=False)
     custody_text_shown = fields.Html(string="Custody text", compute='_compute_custody_text_shown', compute_sudo=True, sanitize=False)
     is_borrower = fields.Boolean(compute='_compute_is_borrower', compute_sudo=True)
+    guest_user = fields.Boolean(related='equipment_id.guest_user')
     other_loan = fields.Char(compute='_compute_other_loan', compute_sudo=True)
 
     # --- computes ------------------------------------------------------------------------------
@@ -176,8 +179,12 @@ class EmsEquipmentLoan(models.Model):
             if student.id in laptops:
                 raise ValidationError(_("%(borrower)s already has a laptop: %(laptop)s.",
                                         laptop=laptops[student.id], borrower=student.name))
-            if equipment.state != 'in_centre':
+            if equipment.state == 'retired':
                 raise UserError(_("%(laptop)s is not at the centre: it cannot be lent.", laptop=equipment.display_name))
+            # One they already had before EMS may still lack its addresses here.
+            if equipment.state == 'registered' and not vals.get('already_delivered'):
+                raise UserError(_("%(laptop)s still has to be configured: see Configuration > Equipment to configure.",
+                                  laptop=equipment.display_name))
             if equipment.audience and equipment.audience != vals['borrower_type']:
                 raise UserError(_(
                     "%(laptop)s is for \"%(audience)s\". To lend it to somebody else, change it first on its form: its "
@@ -199,7 +206,10 @@ class EmsEquipmentLoan(models.Model):
         for loan in loans.filtered(lambda loan: not loan.equipment_id.audience):
             loan.equipment_id.audience = loan.borrower_type
         loans.filtered('already_delivered')._ems_set_delivered()
-        loans.filtered(lambda loan: loan.state == 'assigned' and loan.delivery_date)._ems_flow().delivery_date = False
+        assigned = loans.filtered(lambda loan: loan.state == 'assigned')
+        assigned.filtered('delivery_date')._ems_flow().delivery_date = False
+        # The guest user is already on it: Ansible has nothing to do.
+        assigned.filtered(lambda loan: loan.equipment_id.guest_user and loan.equipment_id.installed_username == GUEST_USER).action_prepare()
         return loans
 
     def write(self, vals):
@@ -357,7 +367,8 @@ class EmsEquipmentLoan(models.Model):
         """The file for Ansible of the chosen loans (see ems.equipment.ansible_wizard)."""
         return {
             'type': 'ir.actions.act_window', 'name': _("File for Ansible"), 'res_model': 'ems.equipment.ansible_wizard',
-            'view_mode': 'form', 'target': 'new', 'context': {'default_loan_ids': self.ids, 'dialog_size': 'extra-large'},
+            'view_mode': 'form', 'target': 'new', 'context': {
+                'default_loan_ids': self.ids, 'default_guest_ids': [], 'dialog_size': 'extra-large'},
         }
 
     def action_undo_prepare(self):
@@ -370,6 +381,8 @@ class EmsEquipmentLoan(models.Model):
     def _ems_borrower_username(self):
         """The user the borrower has on the centre's laptops: their corporate email without the domain."""
         self.ensure_one()
+        if self.equipment_id.guest_user:
+            return GUEST_USER
         # sudo: whoever lends laptops may not read every field of an employee.
         email = self.sudo().student_id.student_email or self.sudo().employee_id.work_email or ''
         return email.partition('@')[0].strip().lower()
@@ -407,16 +420,16 @@ class EmsEquipmentLoan(models.Model):
             date = values.get('delivery_date') or loan.delivery_date or self._ems_today()
             loan.write({'delivery_uid': self.env.uid, **values, 'state': 'delivered', 'delivery_date': date,
                         'vpn_ip': loan.equipment_id.vpn_ip})
-            loan.equipment_id._ems_flow().write({'state': 'lent', 'space_id': False})
+            loan.equipment_id.space_id = False
             if not loan.username:  # A loan from before EMS, which was never marked as prepared.
                 loan._ems_install_user()
 
-    def _ems_set_returned(self, space=None, **values):
+    def _ems_set_returned(self, space=None, to_configure=True, **values):
         self._ems_expect('delivered')
         self._ems_flow().write({'return_date': self._ems_today(), 'return_uid': self.env.uid, 'borrower_left_date': False,
                                 **values, 'state': 'returned'})
-        self.equipment_id._ems_flow().write({
-            'state': 'in_centre', 'space_id': space.id if space else False, 'last_check_date': self._ems_today()})
+        self.equipment_id.write({
+            'to_configure': to_configure, 'space_id': space.id if space else False, 'last_check_date': self._ems_today()})
         self._ems_close_tasks(done=True)
 
     def action_cancel(self):
@@ -437,7 +450,6 @@ class EmsEquipmentLoan(models.Model):
             if loan.student_id and self.search_count([('student_id', '=', loan.student_id.id), ('state', 'in', ACTIVE_STATES)]):
                 continue
             loan._ems_flow().write({'state': 'delivered', 'return_date': False})
-            loan.equipment_id._ems_flow().state = 'lent'
 
     def _ems_close_tasks(self, done=False):
         """Nothing else to ask: an unanswered custody is withdrawn and the tasks end."""

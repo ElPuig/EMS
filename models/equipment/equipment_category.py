@@ -17,3 +17,6 @@ class EmsEquipmentCategory(models.Model):
         string="Has a serial number", default=True,
         help="Untick it for things without a serial number (keys...): they are identified by a code of the "
              "centre's own, printed on a label.")
+    network_required = fields.Boolean(
+        string="Needs VPN and WiFi addresses",
+        help="It cannot be lent until its addresses are written.")

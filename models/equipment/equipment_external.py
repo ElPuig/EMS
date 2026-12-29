@@ -183,7 +183,7 @@ class EmsEquipmentWarning(models.Model):
         'ems.equipment.external_state': ['gone'],
         'ems.equipment.loan': ['state', 'prepared_date', 'delivery_date'],
         'ems.equipment.delivery': ['origin', 'receive_date'],
-        'ems.equipment.delivery.line': ['delivery_id', 'equipment_id', 'listed'],
+        'ems.equipment.delivery.line': ['delivery_id', 'equipment_id'],
     }
 
     # In this order in the list: the most urgent first, and last those that may be hundreds.
@@ -265,7 +265,7 @@ class EmsEquipmentWarning(models.Model):
                   JOIN LATERAL (SELECT MIN(delivery.receive_date) AS receive_date
                                   FROM ems_equipment_delivery_line line
                                   JOIN ems_equipment_delivery delivery ON delivery.id = line.delivery_id
-                                 WHERE line.equipment_id = equipment.id AND line.listed AND delivery.origin = 'generalitat'
+                                 WHERE line.equipment_id = equipment.id AND delivery.origin = 'generalitat'
                        ) delivery ON delivery.receive_date < last.indic - {INDIC_WAIT}
                  WHERE equipment.state != 'retired' AND NOT EXISTS (
                        SELECT 1 FROM ems_equipment_external external

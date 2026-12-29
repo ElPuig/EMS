@@ -24,7 +24,9 @@ class TestEquipmentTour(HttpCase):
 
     def test_equipment_secretary_tour(self):
         create_role_user(self, 'secretary', 'test_equipment_secretary_tour')
-        self.env['ems.equipment'].create({'serial': 'TQTOUR01', 'model': 'Tour laptop'})
+        self.env['ems.equipment.vpn_range'].search([]).unlink()
+        self.env['ems.equipment'].create({
+            'serial': 'TQTOUR01', 'model': 'Tour laptop', 'audience': 'student', 'vpn_ip': '198.51.100.77', 'lan_ip': '192.0.2.77'})
         self.start_tour('/odoo', 'ems_equipment_secretary', login='test_equipment_secretary_tour')
 
     def test_equipment_configuration_tour(self):

@@ -26,18 +26,19 @@ class EmsEquipmentRetireWizard(models.TransientModel):
 
 
 class EmsEquipmentScanWizard(models.TransientModel):
-    """Read a label: opens the equipment it belongs to, or its registration when it is new."""
+    """Read a label: opens the equipment it belongs to."""
     _name = 'ems.equipment.scan_wizard'
     _description = "Read an equipment label"
+    _inherit = ['ems.equipment.scan_mixin']
+    _ems_one_label = True
 
     def ems_scan(self, code):
         Equipment = self.env['ems.equipment']
         equipment = Equipment._ems_find_by_label(code)
         if equipment:
-            return equipment._ems_open_form()
+            return {**equipment._ems_open_form(), 'photo_for': equipment.id if equipment.has_access('write') else False}
         serial = Equipment._ems_suggested_serial(code)
         if not serial:
             return {'type': 'warning', 'message': _("Nothing was read.")}
-        if not Equipment.has_access('create'):
-            return {'type': 'warning', 'message': _("%(serial)s is not registered.", serial=serial)}
-        return Equipment._ems_register_action(serial)
+        return {'type': 'warning', 'message': _(
+            "%(serial)s is not registered. New equipment is registered in Reception > Register equipment.", serial=serial)}

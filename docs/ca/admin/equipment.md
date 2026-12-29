@@ -10,27 +10,40 @@ Quins portàtils té el centre, on són i si encara hi són. Tot és al menú **
 
 ---
 
+## Per on passa un portàtil
+
+| Estat | Què vol dir | On és |
+|-------|-------------|-------|
+| **Rebut** | Surt a un albarà i encara no se n'ha llegit l'etiqueta | Recepció → Registre d'equips |
+| **Registrat** | Ja és a l'EMS, però s'ha de configurar | Configuració → Equips per configurar |
+| **Disponible** | Es pot prestar | Inventari → Equipament |
+| **Assignat** | Se sap per a qui serà, però encara no el té | Inventari, i Configuració mentre s'ha de preparar |
+| **En préstec** | El té l'alumne o la persona del personal | Inventari i Préstecs |
+| **De baixa** | Robat, perdut, retirat... | Inventari, amb el filtre **De baixa** |
+
+L'EMS canvia l'estat sol, segons el que es va fent.
+
+---
+
 ## Consultar els portàtils
 
 **Equipament → Inventari → Equipament**
 
-Cerca per número de sèrie, codi SACE, model o lloc. Els filtres separen els portàtils de l'alumnat i els del professorat, els que no s'han verificat i els que estan de baixa.
+Cerca per número de sèrie, codi SACE, model o lloc. D'entrada es veuen els disponibles, els assignats i els que estan en préstec; treu els filtres per veure'ls tots. Els altres filtres separen els portàtils de l'alumnat i els del professorat, els que no s'han verificat, els que no tenen albarà i els que estan de baixa.
 
 ![Llista de portàtils](../../assets/admin/admin-equipment-list.png)
 
 ---
 
-## Llegir una etiqueta
+## Trobar un portàtil per l'etiqueta
 
-**Equipament → Inventari → Llegeix una etiqueta**
+**Equipament → Inventari → Cerca per etiqueta**
 
-1. Escriu el número de sèrie, fes servir el lector de codis de barres o fes clic a **Càmera** i enfoca el codi.
-2. Si el portàtil està registrat, se n'obre la fitxa.
-3. Si no ho està, s'obre una fitxa nova amb el número de sèrie posat: revisa'l, completa-la i desa.
+Escriu el número de sèrie, fes servir el lector de codis de barres o la càmera, o tria una foto de l'etiqueta. S'obre la fitxa del portàtil. Si no està registrat, l'EMS t'ho diu: registra'l a [Recepció](equipment-delivery.md).
 
-![Llegir una etiqueta](../../assets/admin/admin-equipment-scan.png)
+![Trobar un portàtil per l'etiqueta](../../assets/admin/admin-equipment-scan.png)
 
-> La càmera del mòbil només funciona si has entrat a l'EMS per l'adreça habitual (https).
+> La càmera del mòbil només funciona si has entrat a l'EMS per l'adreça habitual (https). La foto funciona sempre.
 
 ---
 
@@ -43,7 +56,32 @@ Cerca per número de sèrie, codi SACE, model o lloc. Els filtres separen els po
 - **Usuari del portàtil**: el que hi ha creat. L'EMS l'actualitza quan es prepara un préstec. En un portàtil que ja feia servir algú abans, escriu-lo a mà o a la columna `installed_username` de la importació: si és buit, Ansible l'instal·la des de zero.
 - **Lloc**: l'aula o el magatzem on es guarda.
 - **Préstec actual**: qui el té. La pestanya **Préstecs** en guarda l'historial. Per prestar-lo, fes clic a **Accions → Presta** (vegeu [Préstec de portàtils](equipment-loans.md)).
+- **Foto de l'etiqueta**: la de quan es va registrar. Si no n'hi ha, es pot pujar des de la pestanya.
 - **Vist per última vegada**: l'últim dia que algú en va llegir l'etiqueta. Si és buit, encara ningú no ha comprovat que sigui al centre.
+
+---
+
+## Configurar els portàtils
+
+**Equipament → Configuració → Equips per configurar** (coordinació TAC, Direcció i prefectura d'estudis)
+
+![Equips per configurar](../../assets/admin/admin-equipment-configure.png)
+
+La columna **Per fer** diu què necessita cada un:
+
+| Per fer | Què cal fer |
+|---------|-------------|
+| **Escriure'n les adreces** | Omple **Per a**, **Adreça de VPN** i **Adreça IP de Wi-Fi** a la mateixa llista i desa. El portàtil passa a **Disponible** |
+| **Preparar-lo per a qui el tindrà** | Està assignat a algú: baixa el [fitxer per a Ansible](equipment-loans.md#preparar-i-lliurar), executa'l i fes clic a **Ja està configurat** |
+| **Preparar-lo amb l'usuari convidat** | El mateix, amb l'usuari `convidat` |
+| **Revisar-lo: l'han retornat** | Comprova'l i fes clic a **Ja està configurat** |
+| **Canviar-ne la contrasenya** | Baixa el fitxer per a Ansible, executa'l i fes clic a **Ja està configurat** |
+
+Per a uns quants alhora, marca'ls i fes servir els botons de dalt.
+
+**Usuari convidat**: marca-ho si el portàtil ha de funcionar amb l'usuari `convidat`, sense cap persona concreta. L'EMS no en guarda la contrasenya.
+
+Per tornar a configurar un portàtil disponible, fes clic a **Torna'l a configuració** a la llista de l'inventari o a **Accions**.
 
 ---
 
@@ -90,10 +128,10 @@ La fitxa es conserva amb tot l'historial. Per trobar-la, fes servir el filtre **
 
 ---
 
-## Configuració (coordinació TAC)
+## Paràmetres (coordinació TAC)
 
-- **Equipament → Configuració → Rangs de VPN**: la primera i l'última adreça reservades per a l'alumnat i per al professorat. Cada col·lectiu en pot tenir més d'un. Mentre no n'hi ha cap, s'accepta qualsevol adreça.
-- **Equipament → Configuració → Categories**: per controlar altres coses a més dels portàtils. Desmarca **Té número de sèrie** si s'identifiquen amb un codi propi (claus, per exemple).
+- **Equipament → Paràmetres → Rangs de VPN**: la primera i l'última adreça reservades per a l'alumnat i per al professorat. Cada col·lectiu en pot tenir més d'un. Mentre no n'hi ha cap, s'accepta qualsevol adreça.
+- **Equipament → Paràmetres → Categories**: per controlar altres coses a més dels portàtils. Desmarca **Té número de sèrie** si s'identifiquen amb un codi propi (claus, per exemple) i **Necessita adreces de VPN i de Wi-Fi** si no van a la xarxa: queden disponibles de seguida.
 
 ![Rangs de VPN](../../assets/admin/admin-equipment-vpn.png)
 

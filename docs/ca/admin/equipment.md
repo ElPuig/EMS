@@ -40,6 +40,7 @@ Cerca per número de sèrie, codi SACE, model o lloc. Els filtres separen els po
 
 - **Per a**: si es presta a l'alumnat o al professorat. Cal indicar-ho abans de posar l'adreça de VPN.
 - **Adreça de VPN**: la que reparteix la coordinació TAC. No es pot repetir ni quedar fora dels rangs del seu col·lectiu.
+- **Usuari del portàtil**: el que hi ha creat. L'EMS l'actualitza quan es prepara un préstec. En un portàtil que ja feia servir algú abans, escriu-lo a mà o a la columna `installed_username` de la importació: si és buit, Ansible l'instal·la des de zero.
 - **Lloc**: l'aula o el magatzem on es guarda.
 - **Préstec actual**: qui el té. La pestanya **Préstecs** en guarda l'historial. Per prestar-lo, fes clic a **Accions → Presta** (vegeu [Préstec de portàtils](equipment-loans.md)).
 - **Vist per última vegada**: l'últim dia que algú en va llegir l'etiqueta. Si és buit, encara ningú no ha comprovat que sigui al centre.

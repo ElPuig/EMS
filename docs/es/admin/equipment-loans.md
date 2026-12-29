@@ -65,10 +65,16 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 
 ## Preparar y entregar
 
-1. Cuando el portátil ya tiene el usuario creado, haz clic en **Acciones → Marca como preparado**. Para varios a la vez, márcalos en la lista.
-2. El filtro **Por entregar** muestra los que ya se pueden dar.
-3. Abre el préstamo, haz clic en **Acciones → Entrega** y lee la etiqueta del portátil. Si no es el de este préstamo, EMS te lo dice.
-4. Indica si va con cargador y, si hace falta, en qué estado se entrega.
+1. Descarga el fichero para Ansible: **Equipamiento → Fichero para Ansible** (todos los asignados), o marca unos cuantos en la lista y haz clic en **Fichero para Ansible**.
+   - Cada línea dice el usuario que hay que crear, el que hay que borrar y si el portátil se tiene que instalar o solo cambia de usuario.
+   - Los que tienen algo en la columna **Qué le falta** no salen en el fichero: completa su ficha (VPN, IP de Wi-Fi) o el correo corporativo de la persona.
+   - El fichero no lleva claves ni contraseñas.
+2. Cuando el portátil ya tiene el usuario creado, haz clic en **Acciones → Marca como preparado**. Para varios a la vez, márcalos en la lista.
+3. El filtro **Por entregar** muestra los que ya se pueden dar.
+4. Abre el préstamo, haz clic en **Acciones → Entrega** y lee la etiqueta del portátil. Si no es el de este préstamo, EMS te lo dice.
+5. Indica si va con cargador y, si hace falta, en qué estado se entrega.
+
+![Fichero para Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Entrega de un portátil](../../assets/admin/admin-equipment-loan-deliver.png)
 

@@ -1,2 +1,2 @@
-serial,brand,model,sace,mac,audience,lan_ip,vpn_ip,space_id,note
-AB12CD34,Lenovo,300w Gen 5,254000000001,C8:95:CE:00:00:01,student,192.0.2.10,198.51.100.10,,
+serial,brand,model,sace,mac,audience,lan_ip,vpn_ip,space_id,installed_username,note
+AB12CD34,Lenovo,300w Gen 5,254000000001,C8:95:CE:00:00:01,student,192.0.2.10,198.51.100.10,,,

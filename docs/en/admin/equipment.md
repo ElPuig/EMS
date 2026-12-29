@@ -40,6 +40,7 @@ Search by serial number, SACE code, model or place. The filters tell students' l
 
 - **For**: whether it is lent to students or to teachers. Set it before writing the VPN address.
 - **VPN address**: given by the TAC coordination. It cannot be repeated or fall outside the ranges of its audience.
+- **User on the laptop**: the one created on it. EMS updates it when a loan is prepared. For a laptop somebody already used, write it by hand or in the import's `installed_username` column: if empty, Ansible installs it from scratch.
 - **Place**: the classroom or store where it is kept.
 - **Current loan**: who has it. The **Loans** tab keeps its history. To lend it, click **Actions → Lend** (see [Laptop loans](equipment-loans.md)).
 - **Last seen**: the last day somebody read its label. Empty means nobody has checked yet that it is at the centre.

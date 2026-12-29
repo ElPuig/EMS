@@ -2856,6 +2856,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_portal_access_result_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_emails_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_scan_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3473,6 +3474,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3697,6 +3700,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4270,6 +4275,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5048,6 +5055,7 @@ msgstr "Campo para almacenar el color que se utilizará en la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_file_removal_wizard__attachment_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__file
 #, python-format
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__file
 msgid "File"
 msgstr "Archivo"
 
@@ -6047,6 +6055,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -6899,6 +6909,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7123,6 +7135,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -11674,6 +11688,7 @@ msgstr "Utilice este campo para seleccionar el curso actual, que se utilizará p
 
 #. module: ems
 #: model:ir.model,name:ems.model_res_users
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__username
 msgid "User"
 msgstr "Usuario"
 
@@ -11955,6 +11970,7 @@ msgstr "Indica si hay nota final (la nota calculada está disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Asistente"
 
@@ -55322,6 +55338,7 @@ msgstr "Relacionado con el alumno"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__advice
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__action
 msgid "What to do"
 msgstr "Qué hay que hacer"
 
@@ -73425,6 +73442,7 @@ msgstr "Etiquetas leídas"
 #: model:ir.model.fields,field_description:ems.field_res_users__ems_equipment_label
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__equipment_id
 msgid "Laptop"
 msgstr "Portátil"
 
@@ -73992,6 +74010,7 @@ msgstr "Disponibles para prestar"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__borrower_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__borrower_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__borrower_name
 msgid "Borrower"
 msgstr "A quién se presta"
 
@@ -74227,6 +74246,7 @@ msgstr "Se presta a"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__loan_id
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__loan_id
 msgid "Loan"
 msgstr "Préstamo"
 
@@ -74237,6 +74257,7 @@ msgstr "Préstamo"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__loan_ids
 msgid "Loans"
 msgstr "Préstamos"
 
@@ -74519,3 +74540,134 @@ msgstr "dejó el centro el"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 msgid "without returning the laptop."
 msgstr "sin devolver el portátil."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/ansible_wizard.py:0
+msgid "%(username)s cannot be a user of the laptop."
+msgstr "%(username)s no puede ser un usuario del portátil."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+msgid "Download the file"
+msgstr "Descarga el fichero"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_loan.py:0
+#: model:ir.actions.act_window,name:ems.action_equipment_ansible
+#: model:ir.ui.menu,name:ems.menu_equipment_ansible
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
+msgid "File for Ansible"
+msgstr "Fichero para Ansible"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_ansible_wizard
+msgid "File to prepare laptops with Ansible"
+msgstr "Fichero para preparar portátiles con Ansible"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_ansible_wizard_line__action__new
+msgid "Install"
+msgstr "Instalar"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_ansible_wizard_line
+msgid "Laptop of a file for Ansible"
+msgstr "Portátil de un fichero para Ansible"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__line_ids
+msgid "Laptops"
+msgstr "Portátiles"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__ready_count
+msgid "Laptops in the file"
+msgstr "Portátiles en el fichero"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+msgid "Laptops left out of the file until what they lack is completed:"
+msgstr "Portátiles que quedan fuera del fichero hasta que se complete lo que les falta:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__ansible_date
+msgid "Last in an Ansible file"
+msgstr "Último fichero para Ansible"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__ansible_date
+msgid "Last time it was in a file for Ansible."
+msgstr "Última vez que salió en un fichero para Ansible."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__problem_count
+msgid "Left out"
+msgstr "Fuera del fichero"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/ansible_wizard.py:0
+msgid "Missing: %(fields)s."
+msgstr "Falta: %(fields)s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_ansible_wizard_line__action__reassign
+msgid "Only change the user"
+msgstr "Solo cambiar el usuario"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__previous_username
+msgid "Previous user"
+msgstr "Usuario anterior"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/ansible_wizard.py:0
+msgid "The borrower has no corporate email."
+msgstr "La persona no tiene correo corporativo."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__username
+msgid "The part before the @ of the borrower's corporate email, as it was when the laptop was prepared."
+msgstr "La parte de antes de la @ del correo corporativo de la persona, tal como era cuando se preparó el portátil."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__installed_username
+msgid "The user created on it, set when a loan is marked as prepared. Empty while it has not been installed yet: Ansible then installs it from scratch."
+msgstr "El usuario que tiene creado; se actualiza cuando se marca un préstamo como preparado. Vacío si aún no se ha instalado: entonces Ansible lo instala desde cero."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+msgid "There is no assigned laptop to prepare."
+msgstr "No hay ningún portátil asignado por preparar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/ansible_wizard.py:0
+msgid "There is no laptop to put in the file."
+msgstr "No hay ningún portátil que poner en el fichero."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__installed_username
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__username
+msgid "User on the laptop"
+msgstr "Usuario del portátil"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__olduser
+msgid "User to remove"
+msgstr "Usuario que hay que borrar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__problem
+msgid "What it lacks"
+msgstr "Qué le falta"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__previous_username
+msgid "Whose user the laptop had before this loan."
+msgstr "El usuario que tenía el portátil antes de este préstamo."

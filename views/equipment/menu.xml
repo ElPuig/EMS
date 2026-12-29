@@ -7,6 +7,8 @@
         <menuitem name="Loans" sequence="5" id="menu_equipment_loan" parent="menu_equipment" action="action_equipment_loan"/>
         <menuitem name="Lend to a group" sequence="6" id="menu_equipment_assign" parent="menu_equipment"
                   action="action_equipment_assign" groups="ems.group_equipment"/>
+        <menuitem name="File for Ansible" sequence="7" id="menu_equipment_ansible" parent="menu_equipment"
+                  action="action_equipment_ansible" groups="ems.group_equipment"/>
         <menuitem name="Inventory" sequence="10" id="menu_equipment_section_inventory" parent="menu_equipment"
                   groups="ems.group_equipment,ems.group_secretary"/>
         <menuitem name="Equipment" sequence="1" id="menu_equipment_list"

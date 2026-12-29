@@ -63,6 +63,13 @@ class EmsEquipmentLoan(models.Model):
              "custody is asked for afterwards.")
     prepared_date = fields.Date(string="Prepared on", readonly=True, copy=False)
     prepared_uid = fields.Many2one(string="Prepared by", comodel_name='res.users', readonly=True, copy=False)
+    username = fields.Char(
+        string="User on the laptop", readonly=True, copy=False,
+        help="The part before the @ of the borrower's corporate email, as it was when the laptop was prepared.")
+    previous_username = fields.Char(
+        string="Previous user", readonly=True, copy=False, help="Whose user the laptop had before this loan.")
+    ansible_date = fields.Datetime(
+        string="Last in an Ansible file", readonly=True, copy=False, help="Last time it was in a file for Ansible.")
     delivery_date = fields.Date(string="Delivered on", copy=False, tracking=True)
     delivery_uid = fields.Many2one(string="Delivered by", comodel_name='res.users', readonly=True, copy=False)
     charger_delivered = fields.Boolean(string="Delivered with its charger", default=True, copy=False)
@@ -344,10 +351,34 @@ class EmsEquipmentLoan(models.Model):
         for loan in self._ems_flow():
             loan.write({'state': 'prepared', 'prepared_date': self._ems_today(), 'prepared_uid': self.env.uid,
                         'vpn_ip': loan.equipment_id.vpn_ip})
+            loan._ems_install_user()
+
+    def action_ansible_file(self):
+        """The file for Ansible of the chosen loans (see ems.equipment.ansible_wizard)."""
+        return {
+            'type': 'ir.actions.act_window', 'name': _("File for Ansible"), 'res_model': 'ems.equipment.ansible_wizard',
+            'view_mode': 'form', 'target': 'new', 'context': {'default_loan_ids': self.ids, 'dialog_size': 'extra-large'},
+        }
 
     def action_undo_prepare(self):
         self._ems_expect('prepared')
-        self._ems_flow().write({'state': 'assigned', 'prepared_date': False, 'prepared_uid': False})
+        for loan in self._ems_flow():
+            loan.equipment_id.installed_username = loan.previous_username
+            loan.write({'state': 'assigned', 'prepared_date': False, 'prepared_uid': False, 'username': False,
+                        'previous_username': False})
+
+    def _ems_borrower_username(self):
+        """The user the borrower has on the centre's laptops: their corporate email without the domain."""
+        self.ensure_one()
+        # sudo: whoever lends laptops may not read every field of an employee.
+        email = self.sudo().student_id.student_email or self.sudo().employee_id.work_email or ''
+        return email.partition('@')[0].strip().lower()
+
+    def _ems_install_user(self):
+        """The borrower's user is on the laptop from now on, in place of the previous one."""
+        for loan in self._ems_flow():
+            loan.write({'username': loan._ems_borrower_username(), 'previous_username': loan.equipment_id.installed_username})
+            loan.equipment_id.installed_username = loan.username
 
     def action_deliver(self):
         self._ems_check_deliverable()
@@ -377,6 +408,8 @@ class EmsEquipmentLoan(models.Model):
             loan.write({'delivery_uid': self.env.uid, **values, 'state': 'delivered', 'delivery_date': date,
                         'vpn_ip': loan.equipment_id.vpn_ip})
             loan.equipment_id._ems_flow().write({'state': 'lent', 'space_id': False})
+            if not loan.username:  # A loan from before EMS, which was never marked as prepared.
+                loan._ems_install_user()
 
     def _ems_set_returned(self, space=None, **values):
         self._ems_expect('delivered')

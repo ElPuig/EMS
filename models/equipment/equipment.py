@@ -64,6 +64,10 @@ class EmsEquipment(models.Model):
     audience = fields.Selection(
         selection=AUDIENCES, string="For", tracking=True,
         help="Whether the laptop is lent to students or to teachers: their VPN addresses are different.")
+    installed_username = fields.Char(
+        string="User on the laptop", copy=False, tracking=True,
+        help="The user created on it, set when a loan is marked as prepared. Empty while it has not been installed "
+             "yet: Ansible then installs it from scratch.")
     space_id = fields.Many2one(
         string="Place", comodel_name='ems.space', index=True, ondelete='restrict', tracking=True,
         help="The classroom or store where it is kept.")

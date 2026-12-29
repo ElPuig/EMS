@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
 import base64
+import csv
+import io
 from datetime import timedelta
 
 import psycopg2
@@ -339,3 +341,61 @@ class TestEquipmentLoan(TransactionCase):
         self.assertFalse(self.adult.with_user(other_tutor).ems_equipment_label)
         self._lend_to_teacher()
         self.assertIn('TLN0AAA2', self.teacher.with_user(self.manager).ems_equipment_label)
+
+    # --- the file for Ansible (issue #1084) --------------------------------------------------
+
+    def _ansible(self, loans=None):
+        return self.env['ems.equipment.ansible_wizard'].with_user(self.manager).create(
+            {'loan_ids': [(6, 0, loans.ids)]} if loans is not None else {})
+
+    def _rows(self, wizard):
+        action = wizard.action_download()
+        self.assertIn('download=true', action['url'])
+        return list(csv.DictReader(io.StringIO(base64.b64decode(wizard.file).decode())))
+
+    def test_ansible_file(self):
+        self.adult.write({'student_email': 'Tln.Adult@example.com', 'name': 'Tln, Adult: x'})
+        self.laptop.lan_ip = '192.0.2.7'
+        self.other.write({'audience': 'staff', 'lan_ip': '192.0.2.8', 'vpn_ip': '203.0.113.8', 'installed_username': 'before'})
+        loans = self._lend() | self._lend_to_teacher()
+        wizard = self._ansible(loans)
+        self.assertEqual((wizard.ready_count, wizard.problem_count), (2, 0))
+        student, staff = self._rows(wizard)
+        self.assertEqual(student, {
+            'serial': 'TLN0AAA1', 'lan_ip': '192.0.2.7', 'vpn_ip': '198.51.100.7', 'username': 'tln.adult',
+            'usercomment': 'Tln Adult x', 'olduser': 'usuariinstall', 'action': 'new', 'destination': 'alumnes'})
+        self.assertEqual((staff['username'], staff['olduser'], staff['action'], staff['destination']),
+                         ('test.loan.teacher', 'before', 'reassign', 'professors'))
+        self.assertTrue(all(loans.mapped('ansible_date')))
+        # The user becomes the laptop's once it is prepared, and the previous one if that is undone.
+        loans.action_prepare()
+        self.assertEqual((self.other.installed_username, loans[1].previous_username), ('test.loan.teacher', 'before'))
+        self.assertFalse(self._ansible(loans).line_ids, "already prepared")
+        loans[1].action_undo_prepare()
+        self.assertEqual((self.other.installed_username, loans[1].username), ('before', False))
+
+    def test_ansible_file_leaves_out_the_incomplete(self):
+        complete, incomplete = self._lend(), self._lend(self.minor, self.other)
+        self.laptop.lan_ip = '192.0.2.7'
+        self.adult.student_email = 'tlnadult@example.com'
+        wizard = self._ansible()
+        lines = {line.loan_id: line for line in wizard.line_ids}
+        self.assertFalse(lines[complete].problem)
+        self.assertIn('VPN', lines[incomplete].problem)
+        self.assertIn('corporate email', lines[incomplete].problem)
+        self.assertNotIn('TLN0AAA2', [row['serial'] for row in self._rows(wizard)])
+        self.minor.student_email = 'not+valid@example.com'
+        self.assertIn('not+valid', self._ansible(incomplete).line_ids.problem)
+        with self.assertRaises(UserError):
+            self._ansible(incomplete).action_download()
+
+    def test_ansible_file_same_person_again(self):
+        self.laptop.write({'lan_ip': '192.0.2.7', 'installed_username': 'tlnadult'})
+        self.adult.student_email = 'tlnadult@example.com'
+        row = self._rows(self._ansible(self._lend()))[0]
+        self.assertEqual((row['action'], row['olduser']), ('reassign', ''))
+
+    def test_loan_from_before_ems_sets_the_user(self):
+        self.adult.student_email = 'tlnadult@example.com'
+        self._lend(already_delivered=True)
+        self.assertEqual(self.laptop.installed_username, 'tlnadult')

@@ -21,6 +21,7 @@
                     <field name="lan_ip" optional="hide"/>
                     <field name="mac" optional="hide"/>
                     <field name="sace" optional="hide"/>
+                    <field name="installed_username" optional="hide"/>
                     <field name="last_check_date" optional="show"/>
                     <field name="retire_date" optional="hide"/>
                     <field name="retire_reason" optional="hide"/>
@@ -81,6 +82,7 @@
                                 <field name="vpn_ip"/>
                                 <field name="lan_ip"/>
                                 <field name="mac"/>
+                                <field name="installed_username"/>
                             </group>
                             <group string="Retirement" invisible="state != 'retired'">
                                 <field name="retire_date"/>

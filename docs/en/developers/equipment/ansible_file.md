@@ -1,0 +1,45 @@
+# Technical Reference: the file for Ansible
+
+The centre's laptops are installed and maintained with Ansible, from a server EMS does not reach. EMS gives the technician a CSV with what each assigned laptop needs; the script on that server writes Ansible's files from it.
+
+**Module files:** `models/equipment/ansible_wizard.py`, `views/equipment/loan.xml`.
+
+## Columns
+
+| Column | Source |
+|--------|--------|
+| `serial`, `lan_ip`, `vpn_ip` | `ems.equipment`. `vpn_ip` has no mask |
+| `username` | Part before the `@` of the borrower's corporate email (`_ems_borrower_username()`) |
+| `usercomment` | The borrower's name, without `:` or `,`, which separate fields in the system's own files |
+| `olduser` | The user to remove: the one the laptop has, `usuariinstall` on a new one, empty when it is the same person |
+| `action` | `new` (install) or `reassign` (only change the user, without reinstalling) |
+| `destination` | `alumnes` or `professors` |
+
+No private keys and no passwords: the VPN keys never leave the server, and the script takes them from its own file by `vpn_ip`.
+
+## Which user a laptop has
+
+`ems.equipment.installed_username`, empty while the laptop has not been installed.
+
+```mermaid
+sequenceDiagram
+    participant L as Loan
+    participant E as Laptop
+    L->>E: action_prepare(): previous_username = installed_username
+    L->>E: installed_username = username
+    Note over L,E: action_undo_prepare() puts the previous one back
+```
+
+A loan loaded as already delivered sets it too. Returning the laptop does not change it: the user is still there until the next one is prepared.
+
+## The assistant
+
+`ems.equipment.ansible_wizard`: the chosen loans or, from the menu, every assigned one. Each line shows what the laptop lacks (serial number, WiFi or VPN address, a corporate email, a name Ubuntu accepts as a user); those lines are left out of the file. Downloading stamps `ansible_date` on the loans. The laptop is marked as prepared by hand, once Ansible has finished without errors.
+
+## Access control
+
+Equipment administrators and managers.
+
+## Tests
+
+`test_ansible_file*` in `tests/test_equipment_loan.py`, a step of the loan tour.

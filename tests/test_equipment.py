@@ -29,7 +29,7 @@ class TestEquipment(TransactionCase):
                 'res_model': 'ems.equipment', 'file': template.read(), 'file_type': 'text/csv'})
         options = {'has_headers': True, 'quoting': '"', 'separator': ',', 'encoding': 'utf-8'}
         fields = [path and path[0] for _index, path in sorted(wizard.parse_preview(options)['matches'].items())]
-        self.assertEqual(len(fields), 10)
+        self.assertEqual(len(fields), 11)
         result = wizard.execute_import(fields, fields, options)
         self.assertFalse(result['messages'])
         laptop = self.Equipment.browse(result['ids'])

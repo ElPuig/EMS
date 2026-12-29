@@ -65,10 +65,16 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 
 ## Preparar i lliurar
 
-1. Quan el portàtil ja té l'usuari creat, fes clic a **Accions → Marca com a preparat**. Per a uns quants alhora, marca'ls a la llista.
-2. El filtre **Per lliurar** mostra els que ja es poden donar.
-3. Obre el préstec, fes clic a **Accions → Lliura** i llegeix l'etiqueta del portàtil. Si no és el d'aquest préstec, l'EMS t'ho diu.
-4. Indica si va amb carregador i, si cal, en quin estat es lliura.
+1. Baixa el fitxer per a Ansible: **Equipament → Fitxer per a Ansible** (tots els assignats), o marca'n uns quants a la llista i fes clic a **Fitxer per a Ansible**.
+   - Cada línia diu l'usuari que cal crear, el que cal esborrar i si el portàtil s'ha d'instal·lar o només canvia d'usuari.
+   - Els que tenen res a la columna **Què li falta** no surten al fitxer: completa'n la fitxa (VPN, IP de Wi-Fi) o el correu corporatiu de la persona.
+   - El fitxer no porta claus ni contrasenyes.
+2. Quan el portàtil ja té l'usuari creat, fes clic a **Accions → Marca com a preparat**. Per a uns quants alhora, marca'ls a la llista.
+3. El filtre **Per lliurar** mostra els que ja es poden donar.
+4. Obre el préstec, fes clic a **Accions → Lliura** i llegeix l'etiqueta del portàtil. Si no és el d'aquest préstec, l'EMS t'ho diu.
+5. Indica si va amb carregador i, si cal, en quin estat es lliura.
+
+![Fitxer per a Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Lliurament d'un portàtil](../../assets/admin/admin-equipment-loan-deliver.png)
 

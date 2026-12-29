@@ -8,6 +8,7 @@
                 <list string="Loans" decoration-danger="borrower_left_date" decoration-muted="state in ('returned', 'lost', 'cancelled')">
                     <header>
                         <button name="action_ask_custody" type="object" string="Ask for the custody" groups="ems.group_equipment"/>
+                        <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"/>
                         <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"/>
                     </header>
                     <field name="borrower_name"/>
@@ -38,6 +39,8 @@
                             <button name="action_ask_custody" type="object" string="Ask for the custody again" groups="ems.group_equipment"
                                     invisible="state not in ('assigned', 'prepared', 'delivered') or custody_state != 'pending'"/>
                             <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"
+                                    invisible="not id or state != 'assigned'"/>
+                            <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
                                     invisible="not id or state != 'assigned'"/>
                             <button name="action_undo_prepare" type="object" string="It is not prepared yet" groups="ems.group_equipment"
                                     invisible="state != 'prepared'"/>
@@ -87,10 +90,13 @@
                                        decoration-warning="custody_state == 'pending'" decoration-danger="custody_state == 'no'"/>
                                 <field name="staff_custody_date" invisible="not staff_custody_date"/>
                                 <field name="vpn_ip" invisible="not vpn_ip"/>
+                                <field name="username" invisible="not username"/>
+                                <field name="previous_username" invisible="not previous_username" groups="ems.group_equipment,ems.group_secretary"/>
                                 <field name="already_delivered" invisible="id"/>
                             </group>
                             <group string="Dates">
                                 <field name="assign_date" readonly="id"/>
+                                <field name="ansible_date" invisible="not ansible_date" groups="ems.group_equipment,ems.group_secretary"/>
                                 <field name="prepared_date" invisible="not prepared_date"/>
                                 <field name="prepared_uid" invisible="not prepared_uid"/>
                                 <field name="delivery_date" readonly="id" invisible="not delivery_date and (id or not already_delivered)"/>
@@ -224,6 +230,45 @@
                     </footer>
                 </form>
             </field>
+        </record>
+
+        <record id="view_equipment_ansible_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.ansible_wizard.form</field>
+            <field name="model">ems.equipment.ansible_wizard</field>
+            <field name="arch" type="xml">
+                <form string="File for Ansible">
+                    <field name="loan_ids" invisible="1"/>
+                    <field name="ready_count" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="line_ids">There is no assigned laptop to prepare.</div>
+                    <div class="alert alert-warning" role="alert" invisible="not problem_count">
+                        Laptops left out of the file until what they lack is completed: <field name="problem_count" class="oe_inline"/>
+                    </div>
+                    <field name="line_ids" readonly="1" invisible="not line_ids">
+                        <list no_open="1" decoration-danger="problem">
+                            <field name="loan_id" column_invisible="1"/>
+                            <field name="equipment_id" options="{'no_open': True}"/>
+                            <field name="borrower_name"/>
+                            <field name="username"/>
+                            <field name="olduser"/>
+                            <field name="action"/>
+                            <field name="problem"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_download" type="object" string="Download the file" class="btn-primary"
+                                invisible="not ready_count"/>
+                        <button special="cancel" string="Close" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_equipment_ansible" model="ir.actions.act_window">
+            <field name="name">File for Ansible</field>
+            <field name="res_model">ems.equipment.ansible_wizard</field>
+            <field name="view_mode">form</field>
+            <field name="context">{'dialog_size': 'extra-large'}</field>
+            <field name="target">new</field>
         </record>
 
         <record id="action_equipment_assign" model="ir.actions.act_window">

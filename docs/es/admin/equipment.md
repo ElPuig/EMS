@@ -40,6 +40,7 @@ Busca por número de serie, código SACE, modelo o lugar. Los filtros separan lo
 
 - **Para**: si se presta al alumnado o al profesorado. Hay que indicarlo antes de poner la dirección de VPN.
 - **Dirección de VPN**: la que reparte la coordinación TAC. No se puede repetir ni quedar fuera de los rangos de su colectivo.
+- **Usuario del portátil**: el que hay creado. EMS lo actualiza cuando se prepara un préstamo. En un portátil que ya usaba alguien antes, escríbelo a mano o en la columna `installed_username` de la importación: si está vacío, Ansible lo instala desde cero.
 - **Lugar**: el aula o el almacén donde se guarda.
 - **Préstamo actual**: quién lo tiene. La pestaña **Préstamos** guarda su historial. Para prestarlo, haz clic en **Acciones → Presta** (ver [Préstamo de portátiles](equipment-loans.md)).
 - **Visto por última vez**: el último día que alguien leyó su etiqueta. Si está vacío, nadie ha comprobado todavía que esté en el centro.

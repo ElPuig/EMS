@@ -65,10 +65,16 @@ Until the form is active, the custody cannot be asked for.
 
 ## Preparing and handing over
 
-1. When the user already exists on the laptop, click **Actions → Mark as prepared**. For several at once, tick them on the list.
-2. The **Ready to deliver** filter shows those that can already be handed over.
-3. Open the loan, click **Actions → Deliver** and read the laptop's label. If it is not the one of this loan, EMS tells you.
-4. Say whether it goes with its charger and, if needed, in what state it is.
+1. Download the file for Ansible: **Equipment → File for Ansible** (every assigned laptop), or tick a few on the list and click **File for Ansible**.
+   - Each line says which user to create, which one to remove and whether the laptop has to be installed or only changes user.
+   - Those with something in the **What it lacks** column are left out of the file: complete the laptop's form (VPN, WiFi IP) or the person's corporate email.
+   - The file holds no keys or passwords.
+2. When the user already exists on the laptop, click **Actions → Mark as prepared**. For several at once, tick them on the list.
+3. The **Ready to deliver** filter shows those that can already be handed over.
+4. Open the loan, click **Actions → Deliver** and read the laptop's label. If it is not the one of this loan, EMS tells you.
+5. Say whether it goes with its charger and, if needed, in what state it is.
+
+![File for Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Handing a laptop over](../../assets/admin/admin-equipment-loan-deliver.png)
 

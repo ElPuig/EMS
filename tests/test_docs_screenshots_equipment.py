@@ -102,6 +102,11 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         url = '/odoo/action-ems.action_equipment_loan/%d'
         self._capture(url % self.loan.id, '.o_content', 'admin-equipment-loan-form.png', login=MANAGER,
                       wait_for='.o_form_view .o_ems_actions_toggle', max_height=560)
+        self.loan.action_undo_prepare()
+        self.students[0].student_email, self.students[3].student_email = 'marina.exemple@example.com', False
+        self._capture('/odoo/action-ems.action_equipment_ansible', '.modal-content', 'admin-equipment-ansible.png', login=MANAGER,
+                      wait_for='.modal .o_data_row')
+        self.loan.action_prepare()
         wizards = self.env['ir.actions.act_window'].create([
             {'name': 'Lliurament del portàtil', 'res_model': 'ems.equipment.handover_wizard', 'view_mode': 'form', 'target': 'new',
              'context': {'default_loan_id': self.loan.id, 'default_kind': 'deliver'}}])

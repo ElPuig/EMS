@@ -68,6 +68,8 @@ ACCESS_MATRIX = {
     'ems.equipment.loan': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'tac_admin': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.equipment.handover_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
     'ems.equipment.assign_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.ansible_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
+    'ems.equipment.ansible_wizard.line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu'},
     'ems.equipment.assign_wizard.line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu'},
     'ems.equipment.retire_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
     'ems.equipment.scan_wizard': {'teacher': '', 'secretary': 'rwc', 'head_of_studies': 'rwc'},

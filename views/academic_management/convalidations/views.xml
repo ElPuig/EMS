@@ -231,9 +231,14 @@
                                             <field name="verification_notes"/>
                                             <field name="verified_by_id" optional="show" class="text-wrap"/>
                                             <field name="verification_date" optional="show"/>
+                                            <!-- The same button twice, one shown at a time: highlighted while its result is missing. -->
+                                            <button name="action_open_verification" type="object" string="Manage"
+                                                    class="btn-primary"
+                                                    invisible="not requires_verification or state != 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                    groups="ems.group_secretary,ems.group_academic_admin"/>
                                             <button name="action_open_verification" type="object" string="Manage"
                                                     class="btn-secondary"
-                                                    invisible="not requires_verification or is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                                    invisible="not requires_verification or state == 'pending' or is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                     groups="ems.group_secretary,ems.group_academic_admin"/>
                                             <button name="action_discard" type="object" title="No longer needed"
                                                     icon="fa-trash-o"

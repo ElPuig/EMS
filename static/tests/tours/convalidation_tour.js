@@ -305,7 +305,7 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             content: "The applicant's own files are listed apart",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verification']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verification'].btn-primary",
             content: "The first original is right",
             run: "click",
         },
@@ -333,7 +333,7 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             content: "Verified, with its scan",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_verification']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_verification'].btn-primary",
             content: "The second one is not",
             run: "click",
         },

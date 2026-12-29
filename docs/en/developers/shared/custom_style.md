@@ -38,12 +38,15 @@ The sheet loads on all of them, native Odoo's included, so a rule meant for one 
   every list; one column that needs a width of its own gets `width="125px"` in its view.
 - **Long texts** wrap up to three lines, with or without the sheet: `xml/backend/list_wrap.xml` gives
   the cell's text a box (`o_ems_cell_text`) and `css/backend/list_wrap.css` limits it, also while Odoo
-  measures the columns, so that one long text doesn't leave the others at their minimum.
+  measures the columns, so that one long text doesn't leave the others at their minimum. A badge and
+  the name beside a photo wrap too.
+- **Icon button columns** are 36px wide with one icon per row (`css/backend/ems.css`); with several, or
+  with text, Odoo works the width out.
 - **Cards**: heights, and a footer laid over the corner, only on cards with a photo
   (`:has(.o_kanban_aside_full)`).
 - **Contact form**: the header of every contact shares the student's cards
   (`justify-content-start`); the authorizations' own layout is on `o_ems_student_authorizations`.
-- Guarded by the `ems_screen_layout` tour.
+- Guarded by the `ems_screen_layout*` tours (`tests/test_screen_layout_tour.py`).
 
 ## Erasmus+ keeps its blue
 

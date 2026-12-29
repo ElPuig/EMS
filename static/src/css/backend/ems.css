@@ -3,10 +3,11 @@ th.o_image_cell[data-name="image_1920"]{
     max-width:100px !important;
 }
 
-/* Icon-only buttons. A list whose buttons carry their text gets the width Odoo works out for it. */
-:where(.o_list_table:not(:has(> tbody > tr > td.o_list_button button > span))) th.o_list_button{
-    width:32px !important; 
-    max-width:32px !important;
+/* One icon button. A column with several, or whose buttons carry their text, gets the width Odoo
+   works out for it. */
+:where(.o_list_table:not(:has(> tbody > tr > td.o_list_button :is(button > span, button + button)))) th.o_list_button{
+    width:36px !important; 
+    max-width:36px !important;
 }
 
 div[name="attachment_ids"] th.o_list_button{

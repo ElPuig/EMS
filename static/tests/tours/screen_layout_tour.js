@@ -45,3 +45,37 @@ registry.category("web_tour.tours").add("ems_screen_layout", {
         },
     ],
 });
+
+// Cards: the photo's room only on cards with a photo, and no empty half on a teacher's.
+registry.category("web_tour.tours").add("ems_screen_layout_cards", {
+    test: true,
+    url: "/odoo/action-ems.action_employee_kanban",
+    steps: () => [
+        {
+            content: "A teacher's card is as tall as the photo, not more",
+            trigger: ".o_kanban_record:contains('0000 Layout teacher') .o_kanban_aside_full",
+            run() {
+                const card = this.anchor.closest(".o_kanban_record").getBoundingClientRect().height;
+                if (card > 190) {
+                    throw new Error(`The teacher's card is ${card}px tall`);
+                }
+            },
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_screen_layout_plain_cards", {
+    test: true,
+    url: "/odoo/action-hr.hr_department_kanban_action",
+    steps: () => [
+        {
+            content: "A card without a photo doesn't keep its room",
+            trigger: ".o_kanban_record:not(.o_kanban_ghost):not(:has(.o_kanban_aside_full))",
+            run() {
+                if (getComputedStyle(this.anchor).minHeight === "158px") {
+                    throw new Error("The card keeps the room of a photo");
+                }
+            },
+        },
+    ],
+});

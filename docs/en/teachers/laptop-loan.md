@@ -26,6 +26,8 @@ The laptop is handed over once you have accepted the custody and it is prepared.
 
 **Equipment → Loans** shows your laptop, with its serial number, the delivery date and whether it had its charger. The text you accepted stays in the **Custody** tab.
 
+To know the laptop's password, open the loan and click **Actions → See the password**. Who looked it up is written down. If you want to change it, ask the TAC coordination.
+
 The loan lasts until you leave the centre. If the laptop breaks, gets lost or is stolen, tell the TAC coordination.
 
 ---

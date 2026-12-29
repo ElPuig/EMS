@@ -12,10 +12,11 @@ The centre's laptops are installed and maintained with Ansible, from a server EM
 | `username` | Part before the `@` of the borrower's corporate email (`_ems_borrower_username()`) |
 | `usercomment` | The borrower's name, without `:` or `,`, which separate fields in the system's own files |
 | `olduser` | The user to remove: the one the laptop has, `usuariinstall` on a new one, empty when it is the same person |
-| `action` | `new` (install) or `reassign` (only change the user, without reinstalling) |
+| `action` | `new` (install), `reassign` (only change the user, without reinstalling) or `password` (in use: only change the password) |
 | `destination` | `alumnes` or `professors` |
+| `password_hash` | SHA-512 crypt of the user's password, generated on the first download. See [Laptop password](laptop_password.md) |
 
-No private keys and no passwords: the VPN keys never leave the server, and the script takes them from its own file by `vpn_ip`.
+No private keys and no passwords, only the hash: the VPN keys never leave the server, and the script takes them from its own file by `vpn_ip`.
 
 ## Which user a laptop has
 
@@ -34,7 +35,7 @@ A loan loaded as already delivered sets it too. Returning the laptop does not ch
 
 ## The assistant
 
-`ems.equipment.ansible_wizard`: the chosen loans or, from the menu, every assigned one. Each line shows what the laptop lacks (serial number, WiFi or VPN address, a corporate email, a name Ubuntu accepts as a user); those lines are left out of the file. Downloading stamps `ansible_date` on the loans. The laptop is marked as prepared by hand, once Ansible has finished without errors.
+`ems.equipment.ansible_wizard`: the chosen loans or, from the menu, every assigned one and those in use whose password has been changed. Each line shows what the laptop lacks (serial number, WiFi or VPN address, a corporate email, a name Ubuntu accepts as a user); those lines are left out of the file. Downloading stamps `ansible_date` on the loans. The laptop is marked as prepared by hand, once Ansible has finished without errors.
 
 ## Access control
 

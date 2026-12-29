@@ -502,4 +502,6 @@ from . import test_equipment_external
 from . import test_equipment_external_tour
 from . import test_equipment_loan
 from . import test_equipment_loan_tour
+from . import test_equipment_password
+from . import test_equipment_password_tour
 from . import test_equipment_tour

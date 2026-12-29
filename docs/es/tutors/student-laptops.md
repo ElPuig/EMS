@@ -24,6 +24,8 @@ Abre **Equipamiento → Préstamos**. Están los portátiles de tu alumnado (y e
 
 ![Portátil en la ficha del alumno](../../assets/tutors/tutor-portatil.png)
 
+Para ver la contraseña de su portátil, abre el préstamo y haz clic en **Acciones → Ver la contraseña**. Queda registrado quién la ha consultado.
+
 ## Si un alumno tiene un problema con el portátil
 
 Avisa a la coordinación TAC. Si se lo han robado, pídele una copia de la denuncia.

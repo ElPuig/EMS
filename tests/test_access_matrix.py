@@ -82,6 +82,9 @@ ACCESS_MATRIX = {
     'ems.equipment.warning': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'r', 'tac_admin': 'r'},
     'ems.equipment.import_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc'},
     'ems.equipment.import_wizard.column': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu'},
+    # Nobody: it is only read through the loan, which writes down who asked.
+    'ems.equipment.password': {'teacher': '', 'secretary': '', 'head_of_studies': '', 'tac_admin': '', 'academic_admin': ''},
+    'ems.equipment.password_view': {'teacher': '', 'secretary': '', 'head_of_studies': 'r', 'tac_admin': 'r'},
     'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.

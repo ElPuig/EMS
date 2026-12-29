@@ -471,6 +471,7 @@
             'views/portal/portal_enrollment_confirmed.xml',
             'views/portal/portal_comms.xml',
             'views/portal/portal_schedule.xml',
+            'views/portal/portal_laptop.xml',
             'views/portal/portal_grades.xml',
             'views/portal/portal_contact_data.xml',
             'views/portal/portal_documentation.xml',

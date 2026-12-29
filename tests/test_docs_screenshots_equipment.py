@@ -167,3 +167,23 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
             'res_id': self.env['ems.equipment.import_wizard'].with_user(self.manager).create({'column_ids': columns}).id})
         self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-compare.png', login=MANAGER,
                       wait_for='.modal .o_data_row')
+
+    def test_capture_password_screenshots(self):
+        self._setup_loans()
+        student, loan = self.students[1], self.delivered
+        loan.sudo()._ems_ensure_password()
+        loan.action_password_applied()
+        loan._ems_passwords()
+        self._capture(f'/odoo/action-ems.action_equipment_loan/{loan.id}', '.o_web_client', 'admin-equipment-password.png', login=MANAGER,
+                      wait_for='.o_form_view .o_ems_actions_toggle', max_height=560,
+                      run="""(async () => {
+                          document.querySelector('.o_ems_actions_toggle').click();
+                          await new Promise((done) => setTimeout(done, 500));
+                          document.querySelector('.o_popover [name="action_show_password"], .dropdown-menu [name="action_show_password"]').click();
+                      })()""", wait_after='.o_notification')
+        self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': student.name, 'login': 'doc_shot_loan_password', 'password': 'doc_shot_loan_password', 'lang': 'ca_ES',
+            'partner_id': student.id, 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        self._capture('/my/portatil', '.o_ems_portal_laptop', 'portatil-contrasenya-portal.png', login='doc_shot_loan_password',
+                      wait_for='.o_ems_laptop_show', run="document.querySelector('.o_ems_laptop_show').click()",
+                      wait_after='.o_ems_laptop_password')

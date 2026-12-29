@@ -68,7 +68,8 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 1. Descarga el fichero para Ansible: **Equipamiento → Fichero para Ansible** (todos los asignados), o marca unos cuantos en la lista y haz clic en **Fichero para Ansible**.
    - Cada línea dice el usuario que hay que crear, el que hay que borrar y si el portátil se tiene que instalar o solo cambia de usuario.
    - Los que tienen algo en la columna **Qué le falta** no salen en el fichero: completa su ficha (VPN, IP de Wi-Fi) o el correo corporativo de la persona.
-   - El fichero no lleva claves ni contraseñas.
+   - El fichero no lleva claves ni la contraseña, solo su resumen cifrado.
+   - Los portátiles en uso con la contraseña cambiada también salen, con **Solo cambia la contraseña**.
 2. Cuando el portátil ya tiene el usuario creado, haz clic en **Acciones → Marca como preparado**. Para varios a la vez, márcalos en la lista.
 3. El filtro **Por entregar** muestra los que ya se pueden dar.
 4. Abre el préstamo, haz clic en **Acciones → Entrega** y lee la etiqueta del portátil. Si no es el de este préstamo, EMS te lo dice.
@@ -77,6 +78,24 @@ Hasta que el formulario no está activo, no se puede pedir la custodia.
 ![Fichero para Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Entrega de un portátil](../../assets/admin/admin-equipment-loan-deliver.png)
+
+---
+
+## La contraseña del portátil
+
+EMS la genera cuando descargas el fichero para Ansible. Para verla, abre el préstamo y haz clic en **Acciones → Ver la contraseña**.
+
+![Contraseña de un portátil](../../assets/admin/admin-equipment-password.png)
+
+**Quién puede verla:** quien gestiona el equipamiento, el tutor del alumno y sus superiores, y la persona que tiene el portátil cuando ya se le ha entregado (el alumno, en el portal). La pestaña **Quién ha visto la contraseña** dice quién la ha consultado y cuándo.
+
+Para cambiarla:
+
+1. Haz clic en **Acciones → Cambiar la contraseña**. Mientras el portátil no la tiene, se muestran la anterior y la nueva.
+2. Descarga el fichero para Ansible y ejecútalo. El filtro **Contraseña por cambiar** muestra los portátiles pendientes.
+3. Haz clic en **Acciones → La contraseña nueva ya está en el portátil**.
+
+Los préstamos que has cargado como ya entregados no tienen contraseña en EMS hasta que la cambias.
 
 ---
 

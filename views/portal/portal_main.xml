@@ -115,6 +115,17 @@
                         </t>
                     </t>
 
+                    <!-- Issue #1087: the laptop lent to the student who is signed in, and its password. -->
+                    <t t-if="'laptop' in _ems_menu_keys">
+                        <t t-call="portal.portal_docs_entry">
+                            <t t-set="icon" t-value="'/ems/static/src/img/portatil.svg'"/>
+                            <t t-set="title">Laptop</t>
+                            <t t-set="url" t-value="'/my/portatil'"/>
+                            <t t-set="text">The laptop the centre has lent you and its password</t>
+                            <t t-set="config_card" t-value="True"/>
+                        </t>
+                    </t>
+
                     <!-- Issue #683: students who can apply to a published Erasmus+ call, or already
                          applied (res.partner._ems_erasmus_portal_visible). -->
                     <t t-if="'erasmus' in _ems_menu_keys">

@@ -26,6 +26,7 @@ PORTAL_MENU = (
     ('documentation', '/my/documentacion', (), 'paperwork'),
     ('convalidations', '/my/convalidaciones', (), 'paperwork'),
     ('certificates', '/my/certificats', (), 'paperwork'),
+    ('laptop', '/my/portatil', (), None),
     ('erasmus', '/my/erasmus', (), None),
 )
 
@@ -385,6 +386,7 @@ class ems_contact_portal(models.Model):
             'documentation': managing,
             'convalidations': self._ems_convalidation_portal_visible(),
             'certificates': self._ems_certificate_portal_visible(),
+            'laptop': bool(self._ems_portal_laptop_loans()),
             'erasmus': self._ems_erasmus_portal_visible(),
             'walkouts': self._ems_walkout_portal_visible(),
         }
@@ -406,6 +408,7 @@ class ems_contact_portal(models.Model):
             'documentation': _("Documentation"),
             'convalidations': _("Convalidations"),
             'certificates': _("Certificates"),
+            'laptop': _("Laptop"),
             'erasmus': _("Erasmus+"),
             'attendance': _("Attendance"),
             'paperwork': _("Paperwork"),

@@ -106,3 +106,40 @@ registry.category("web_tour.tours").add("ems_equipment_loan_tutor", {
         { trigger: ".o_form_view .o_field_widget[name='ems_equipment_label']:contains('TLTOUR01')" },
     ],
 });
+
+// A tutor, who only reads the loan, looks the password up; the manager changes it.
+registry.category("web_tour.tours").add("ems_equipment_password_tutor", {
+    test: true,
+    url: "/odoo/action-ems.action_equipment_loan",
+    steps: () => [
+        { trigger: ".o_data_row td:contains('Tpw Student')", run: "click" },
+        ...clickAction("action_show_password"),
+        { trigger: ".o_notification:contains('Password of Tpw Student') .o_notification_content:contains(/^[a-z]{4}-[a-z]{4}-[a-z]{4}-[2-9]{2}/)" },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_equipment_password_manager", {
+    test: true,
+    url: "/odoo/action-ems.action_equipment_loan",
+    steps: () => [
+        { trigger: ".o_data_row td:contains('Tpw Student')", run: "click" },
+        ...clickAction("action_new_password"),
+        { trigger: ".modal .btn-primary", run: "click" },
+        { trigger: ".o_field_widget[name='password_state']:contains('Not on the laptop yet')" },
+        { trigger: ".nav-link[name='password']", run: "click" },
+        { trigger: ".o_field_widget[name='password_view_ids'] .o_data_row" },
+        ...clickAction("action_password_applied"),
+        { trigger: ".o_field_widget[name='password_state']:contains('On the laptop')" },
+        { trigger: ".o_form_view .o_form_saved" },
+    ],
+});
+
+// The student, on the portal.
+registry.category("web_tour.tours").add("ems_equipment_password_portal", {
+    test: true,
+    steps: () => [
+        { trigger: ".o_portal_index_card a[href='/my/portatil']", run: "click", expectUnloadPage: true },
+        { trigger: ".o_ems_portal_laptop:contains('TPW0AAA1') .o_ems_laptop_show", run: "click", expectUnloadPage: true },
+        { trigger: ".o_ems_laptop_password" },
+    ],
+});

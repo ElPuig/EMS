@@ -41,7 +41,14 @@
                             <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"
                                     invisible="not id or state != 'assigned'"/>
                             <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
-                                    invisible="not id or state != 'assigned'"/>
+                                    invisible="not id or state != 'assigned' and (state not in ('prepared', 'delivered') or password_state != 'pending')"/>
+                            <button name="action_show_password" type="object" string="See the password"
+                                    invisible="not id or not can_see_password or password_state == 'none'"/>
+                            <button name="action_new_password" type="object" string="Change the password" groups="ems.group_equipment"
+                                    invisible="not id or state not in ('assigned', 'prepared', 'delivered')"
+                                    confirm="A new password is generated. The laptop keeps the previous one until Ansible changes it. Continue?"/>
+                            <button name="action_password_applied" type="object" string="The new password is on the laptop" groups="ems.group_equipment"
+                                    invisible="state not in ('prepared', 'delivered') or password_state != 'pending'"/>
                             <button name="action_undo_prepare" type="object" string="It is not prepared yet" groups="ems.group_equipment"
                                     invisible="state != 'prepared'"/>
                             <button name="action_deliver" type="object" string="Deliver" groups="ems.group_equipment"
@@ -91,6 +98,10 @@
                                 <field name="staff_custody_date" invisible="not staff_custody_date"/>
                                 <field name="vpn_ip" invisible="not vpn_ip"/>
                                 <field name="username" invisible="not username"/>
+                                <field name="can_see_password" invisible="1"/>
+                                <field name="password_state" widget="badge" decoration-warning="password_state == 'pending'"
+                                       decoration-success="password_state == 'applied'"
+                                       invisible="not id or state in ('returned', 'lost', 'cancelled')"/>
                                 <field name="previous_username" invisible="not previous_username" groups="ems.group_equipment,ems.group_secretary"/>
                                 <field name="already_delivered" invisible="id"/>
                             </group>
@@ -124,6 +135,14 @@
                                     </list>
                                 </field>
                             </page>
+                            <page string="Who has seen the password" name="password" groups="ems.group_equipment" invisible="not password_view_ids">
+                                <field name="password_view_ids" readonly="1">
+                                    <list no_open="1">
+                                        <field name="date"/>
+                                        <field name="user_id"/>
+                                    </list>
+                                </field>
+                            </page>
                             <page string="Notes" name="notes" groups="ems.group_equipment,ems.group_secretary">
                                 <field name="note"/>
                             </page>
@@ -146,6 +165,7 @@
                     <separator/>
                     <filter string="To prepare" name="to_prepare" domain="[('state', '=', 'assigned')]"/>
                     <filter string="Ready to deliver" name="to_deliver" domain="[('state', '=', 'prepared'), ('custody_state', '=', 'yes')]"/>
+                    <filter string="Password to change" name="password_pending" domain="[('state', 'in', ('prepared', 'delivered')), ('password_state', '=', 'pending')]"/>
                     <filter string="To get back" name="to_recover" domain="[('borrower_left_date', '!=', False), ('state', '=', 'delivered')]"/>
                     <separator/>
                     <filter string="Custody not accepted" name="no_custody" domain="[('state', 'in', ('assigned', 'prepared', 'delivered')), ('custody_state', '!=', 'yes')]"/>

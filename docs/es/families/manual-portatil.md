@@ -20,6 +20,19 @@ El portátil se entrega cuando la custodia está aceptada. Puedes descargar el d
 
 ---
 
+## Consultar la contraseña
+
+Una vez entregado el portátil, el alumno la encuentra en el portal con su usuario:
+
+1. Abre la tarjeta **Portátil** de la página de inicio.
+2. Haz clic en **Mostrar la contraseña**.
+
+![Contraseña del portátil en el portal](../../assets/families/portatil-contrasenya-portal.png)
+
+La contraseña es personal: no la compartas. Si te sale también una **Contraseña nueva**, usa la anterior hasta que la nueva funcione.
+
+---
+
 ## Durante el préstamo
 
 - El préstamo dura hasta que se acaban los estudios: no hace falta renovarlo cada curso.

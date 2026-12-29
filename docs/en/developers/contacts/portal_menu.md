@@ -30,6 +30,7 @@ Mobile (< 992 px)
 | Enrollment and authorizations, Documentation | Paperwork | the user may act for the selected child (`not _ems_portal_is_view_only()`) |
 | Convalidations | Paperwork | `_ems_convalidation_portal_visible()` |
 | Certificates | Paperwork | `_ems_certificate_portal_visible()` |
+| Laptop | none | `_ems_portal_laptop_loans()`: only the student's own user, never the family |
 | Erasmus+ | none | `_ems_erasmus_portal_visible()` |
 | Profile | user menu | every portal (share) user; it replaces the native "My Account" link, which led to the home page like Home does |
 

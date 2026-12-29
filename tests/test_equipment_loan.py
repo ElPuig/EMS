@@ -363,7 +363,8 @@ class TestEquipmentLoan(TransactionCase):
         student, staff = self._rows(wizard)
         self.assertEqual(student, {
             'serial': 'TLN0AAA1', 'lan_ip': '192.0.2.7', 'vpn_ip': '198.51.100.7', 'username': 'tln.adult',
-            'usercomment': 'Tln Adult x', 'olduser': 'usuariinstall', 'action': 'new', 'destination': 'alumnes'})
+            'usercomment': 'Tln Adult x', 'olduser': 'usuariinstall', 'action': 'new', 'destination': 'alumnes',
+            'password_hash': loans[0].sudo().password_ids.hashed})
         self.assertEqual((staff['username'], staff['olduser'], staff['action'], staff['destination']),
                          ('test.loan.teacher', 'before', 'reassign', 'professors'))
         self.assertTrue(all(loans.mapped('ansible_date')))

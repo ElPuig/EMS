@@ -26,6 +26,8 @@ El portátil se te entrega cuando has aceptado la custodia y ya está preparado.
 
 En **Equipamiento → Préstamos** está tu portátil, con el número de serie, la fecha de entrega y si llevaba cargador. El texto que aceptaste queda en la pestaña **Custodia**.
 
+Para saber la contraseña del portátil, abre el préstamo y haz clic en **Acciones → Ver la contraseña**. Queda registrado quién la ha consultado. Si quieres cambiarla, pídelo a la coordinación TAC.
+
 El préstamo dura hasta que dejas el centro. Si el portátil se avería, se pierde o te lo roban, avisa a la coordinación TAC.
 
 ---

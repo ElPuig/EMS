@@ -24,6 +24,8 @@ Open **Equipment → Loans**. It lists your students' laptops (and your own, if 
 
 ![Laptop on the student's form](../../assets/tutors/tutor-portatil.png)
 
+To see the password of their laptop, open the loan and click **Actions → See the password**. Who looked it up is written down.
+
 ## If a student has a problem with the laptop
 
 Tell the TAC coordination. If it was stolen, ask the student for a copy of the police report.

@@ -300,4 +300,12 @@ SELECT pg_temp.anon('ems_equipment_loan', 'delivery_note', 'NULL');
 SELECT pg_temp.anon('ems_equipment_loan', 'return_note', 'NULL');
 SELECT pg_temp.anon('ems_equipment_loan', 'custody_text', 'NULL');
 
+DO $$ BEGIN
+    IF to_regclass('ems_equipment_password') IS NOT NULL THEN
+        DELETE FROM ems_equipment_password;
+        DELETE FROM ems_equipment_password_view;
+        UPDATE ems_equipment_loan SET password_state = 'none';
+    END IF;
+END $$;
+
 COMMIT;

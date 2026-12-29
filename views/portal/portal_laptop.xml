@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Issue #1087. See docs/en/developers/equipment/laptop_password.md. -->
+    <template id="portal_laptop_breadcrumbs" inherit_id="portal.portal_breadcrumbs" name="Laptop breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'laptop'" class="breadcrumb-item active">Laptop</li>
+        </xpath>
+    </template>
+
+    <template id="portal_laptop" name="Laptop">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4 o_ems_portal_laptop">
+                <h3 class="mb-3">Laptop</h3>
+                <div t-foreach="loans" t-as="loan" class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title" t-esc="loan.equipment_label"/>
+                        <dl class="row mb-3">
+                            <dt class="col-sm-3">Serial number</dt>
+                            <dd class="col-sm-9" t-esc="loan.serial"/>
+                            <dt class="col-sm-3">Delivered on</dt>
+                            <dd class="col-sm-9"><span t-field="loan.delivery_date"/></dd>
+                            <dt t-if="loan.username" class="col-sm-3">User</dt>
+                            <dd t-if="loan.username" class="col-sm-9" t-esc="loan.username"/>
+                            <t t-if="passwords">
+                                <t t-if="passwords.get('applied')">
+                                    <dt class="col-sm-3">Password</dt>
+                                    <dd class="col-sm-9"><code class="fs-5 o_ems_laptop_password" t-esc="passwords['applied']"/></dd>
+                                </t>
+                                <t t-if="passwords.get('pending')">
+                                    <dt class="col-sm-3">New password</dt>
+                                    <dd class="col-sm-9">
+                                        <code class="fs-5 o_ems_laptop_new_password" t-esc="passwords['pending']"/>
+                                        <div class="text-muted small">It will work when the change reaches the laptop.</div>
+                                    </dd>
+                                </t>
+                            </t>
+                        </dl>
+                        <p t-if="problem" class="alert alert-warning" t-esc="problem"/>
+                        <form t-if="not passwords and loan.password_state != 'none'" action="/my/portatil/contrasenya" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-primary o_ems_laptop_show">Show the password</button>
+                        </form>
+                        <p class="text-muted small mt-3 mb-0">The password is personal: do not share it. If you forget it, you can look it up here again.</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

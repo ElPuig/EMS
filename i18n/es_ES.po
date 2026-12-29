@@ -3500,6 +3500,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3734,6 +3736,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4320,6 +4324,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -6125,6 +6131,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__id
 msgid "ID"
 msgstr "ID"
 
@@ -6991,6 +6999,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7225,6 +7235,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external_state__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -10359,6 +10371,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__state
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__state
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__state
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__state
 msgid "State"
 msgstr "Estado"
 
@@ -11793,6 +11806,7 @@ msgstr "Utilice este campo para seleccionar el curso actual, que se utilizará p
 #. module: ems
 #: model:ir.model,name:ems.model_res_users
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__username
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
 msgid "User"
 msgstr "Usuario"
 
@@ -35710,6 +35724,7 @@ msgstr "Lo que entregan los participantes antes de salir y a la vuelta, una vez 
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility__proposal_when
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__date
 msgid "When"
 msgstr "Cuándo"
 
@@ -48924,6 +48939,7 @@ msgstr "Pendiente del equipo"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_document__responsible
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_mobility_review_wizard__responsible
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__user_id
 msgid "Who"
 msgstr "Quién"
 
@@ -73586,6 +73602,7 @@ msgid "Labels read"
 msgstr "Etiquetas leídas"
 
 #. module: ems
+#. odoo-python
 #: model:ems.equipment.category,name:ems.equipment_category_laptop
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__equipment_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__equipment_label
@@ -73596,6 +73613,10 @@ msgstr "Etiquetas leídas"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__equipment_id
+#: code:addons/ems/models/contacts/portal.py:0
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 msgid "Laptop"
 msgstr "Portátil"
 
@@ -73809,6 +73830,7 @@ msgstr "Indicad para quién es el portátil antes de darle una dirección de VPN
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external__serial
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__serial
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__serial
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
 msgid "Serial number"
 msgstr "Número de serie"
 
@@ -74284,6 +74306,7 @@ msgstr "Entregado por"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__delivery_date
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
 msgid "Delivered on"
 msgstr "Entregado el"
 
@@ -74429,6 +74452,8 @@ msgstr "Se presta a"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__loan_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__loan_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__loan_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__loan_id
 msgid "Loan"
 msgstr "Préstamo"
 
@@ -75487,6 +75512,7 @@ msgstr "Solo puede tener sustituto lo que se ha dado de baja por haberse sustitu
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_external.py:0
+#: code:addons/ems/models/equipment/equipment_password.py:0
 msgid "Only whoever manages the equipment can do this."
 msgstr "Solo puede hacerlo quien gestiona el equipamiento."
 
@@ -75711,3 +75737,158 @@ msgstr "Orden"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_list
 msgid "Open its form"
 msgstr "Abrir su ficha"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "%(old)s. When the change reaches the laptop: %(new)s"
+msgstr "%(old)s. Cuando el cambio llegue al portátil: %(new)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "%(password)s (not on the laptop yet)"
+msgstr "%(password)s (todavía no está en el portátil)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "A new password is generated. The laptop keeps the previous one until Ansible changes it. Continue?"
+msgstr "Se genera una contraseña nueva. El portátil mantiene la anterior hasta que Ansible la cambia. ¿Queréis continuar?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__can_see_password
+msgid "Can See Password"
+msgstr "Puede ver la contraseña"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "Change the password"
+msgstr "Cambiar la contraseña"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__secret
+msgid "Encrypted password"
+msgstr "Contraseña cifrada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_password__hashed
+msgid "Hash"
+msgstr "Resumen cifrado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+msgid "It will work when the change reaches the laptop."
+msgstr "Funcionará cuando el cambio llegue al portátil."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+msgid "New password"
+msgstr "Contraseña nueva"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__password_state__none
+msgid "Not generated"
+msgstr "Sin generar"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__password_state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_password__state__pending
+msgid "Not on the laptop yet"
+msgstr "Todavía no está en el portátil"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__password_state__applied
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_password__state__applied
+msgid "On the laptop"
+msgstr "En el portátil"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_ansible_wizard_line__action__password
+msgid "Only change the password"
+msgstr "Solo cambia la contraseña"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__password_state
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+msgid "Password"
+msgstr "Contraseña"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "Password of %(borrower)s"
+msgstr "Contraseña de %(borrower)s"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_password
+msgid "Password of a lent laptop"
+msgstr "Contraseña de un portátil prestado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
+msgid "Password to change"
+msgstr "Contraseña por cambiar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__password_ids
+msgid "Passwords"
+msgstr "Contraseñas"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "See the password"
+msgstr "Ver la contraseña"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+msgid "Show the password"
+msgstr "Mostrar la contraseña"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_password_view
+msgid "Somebody saw the password of a laptop"
+msgstr "Alguien ha visto la contraseña de un portátil"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
+msgid "The laptop the centre has lent you and its password"
+msgstr "El portátil que te ha prestado el centro y su contraseña"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "The new password is on the laptop"
+msgstr "La contraseña nueva ya está en el portátil"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "The password cannot be read: it was encrypted on another server. Generate a new one."
+msgstr "No se puede leer la contraseña: se cifró en otro servidor. Generad una nueva."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_laptop
+msgid "The password is personal: do not share it. If you forget it, you can look it up here again."
+msgstr "La contraseña es personal: no la compartas. Si la olvidas, puedes volver a consultarla aquí."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "This laptop has no password in EMS yet."
+msgstr "Este portátil todavía no tiene contraseña en EMS."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_password__hashed
+msgid "What the laptop needs: the password cannot be obtained from it."
+msgstr "Lo que necesita el portátil: no se puede obtener de él la contraseña."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__password_view_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "Who has seen the password"
+msgstr "Quién ha visto la contraseña"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_password.py:0
+msgid "You cannot see the password of this laptop."
+msgstr "No podéis ver la contraseña de este portátil."

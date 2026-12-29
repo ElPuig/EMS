@@ -20,6 +20,19 @@ The laptop is handed over once the custody is accepted. You can download the sig
 
 ---
 
+## Looking up the password
+
+Once the laptop has been handed over, the student finds it on the portal with their own user:
+
+1. Open the **Laptop** card on the home page.
+2. Click **Show the password**.
+
+![The laptop's password on the portal](../../assets/families/portatil-contrasenya-portal.png)
+
+The password is personal: do not share it. If a **New password** appears too, use the previous one until the new one works.
+
+---
+
 ## During the loan
 
 - The loan lasts until the studies end: it is not renewed every year.

@@ -68,7 +68,8 @@ Until the form is active, the custody cannot be asked for.
 1. Download the file for Ansible: **Equipment → File for Ansible** (every assigned laptop), or tick a few on the list and click **File for Ansible**.
    - Each line says which user to create, which one to remove and whether the laptop has to be installed or only changes user.
    - Those with something in the **What it lacks** column are left out of the file: complete the laptop's form (VPN, WiFi IP) or the person's corporate email.
-   - The file holds no keys or passwords.
+   - The file carries no keys and no password, only its hash.
+   - Laptops in use whose password has been changed are in it too, with **Only change the password**.
 2. When the user already exists on the laptop, click **Actions → Mark as prepared**. For several at once, tick them on the list.
 3. The **Ready to deliver** filter shows those that can already be handed over.
 4. Open the loan, click **Actions → Deliver** and read the laptop's label. If it is not the one of this loan, EMS tells you.
@@ -77,6 +78,24 @@ Until the form is active, the custody cannot be asked for.
 ![File for Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Handing a laptop over](../../assets/admin/admin-equipment-loan-deliver.png)
+
+---
+
+## The laptop's password
+
+EMS generates it when you download the file for Ansible. To see it, open the loan and click **Actions → See the password**.
+
+![A laptop's password](../../assets/admin/admin-equipment-password.png)
+
+**Who can see it:** whoever manages the equipment, the student's tutor and the chiefs above them, and the person who has the laptop once it has been handed over (the student, on the portal). The **Who has seen the password** tab says who looked it up and when.
+
+To change it:
+
+1. Click **Actions → Change the password**. Until the laptop has it, both the previous and the new one are shown.
+2. Download the file for Ansible and run it. The **Password to change** filter shows the laptops waiting for it.
+3. Click **Actions → The new password is on the laptop**.
+
+The loans you loaded as already delivered have no password in EMS until you change it.
 
 ---
 

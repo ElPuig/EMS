@@ -24,6 +24,8 @@ Obre **Equipament → Préstecs**. Hi ha els portàtils del teu alumnat (i el te
 
 ![Portàtil a la fitxa de l'alumne](../../assets/tutors/tutor-portatil.png)
 
+Per veure la contrasenya del seu portàtil, obre el préstec i fes clic a **Accions → Mostra la contrasenya**. Queda registrat qui l'ha consultada.
+
 ## Si un alumne té un problema amb el portàtil
 
 Avisa la coordinació TAC. Si l'hi han robat, demana-li una còpia de la denúncia.

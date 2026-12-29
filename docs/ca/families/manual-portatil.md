@@ -20,6 +20,19 @@ El portàtil es lliura quan la custòdia està acceptada. Pots descarregar el do
 
 ---
 
+## Consultar la contrasenya
+
+Un cop lliurat el portàtil, l'alumne la troba al portal amb el seu usuari:
+
+1. Obre la targeta **Portàtil** de la pàgina d'inici.
+2. Fes clic a **Mostra la contrasenya**.
+
+![Contrasenya del portàtil al portal](../../assets/families/portatil-contrasenya-portal.png)
+
+La contrasenya és personal: no la comparteixis. Si et surt també una **Contrasenya nova**, fes servir l'anterior fins que la nova funcioni.
+
+---
+
 ## Durant el préstec
 
 - El préstec dura fins que s'acaben els estudis: no cal renovar-lo cada curs.

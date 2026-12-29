@@ -68,7 +68,8 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 1. Baixa el fitxer per a Ansible: **Equipament → Fitxer per a Ansible** (tots els assignats), o marca'n uns quants a la llista i fes clic a **Fitxer per a Ansible**.
    - Cada línia diu l'usuari que cal crear, el que cal esborrar i si el portàtil s'ha d'instal·lar o només canvia d'usuari.
    - Els que tenen res a la columna **Què li falta** no surten al fitxer: completa'n la fitxa (VPN, IP de Wi-Fi) o el correu corporatiu de la persona.
-   - El fitxer no porta claus ni contrasenyes.
+   - El fitxer no porta claus ni la contrasenya, només el seu resum xifrat.
+   - Els portàtils en ús amb la contrasenya canviada també hi surten, amb **Només canvia la contrasenya**.
 2. Quan el portàtil ja té l'usuari creat, fes clic a **Accions → Marca com a preparat**. Per a uns quants alhora, marca'ls a la llista.
 3. El filtre **Per lliurar** mostra els que ja es poden donar.
 4. Obre el préstec, fes clic a **Accions → Lliura** i llegeix l'etiqueta del portàtil. Si no és el d'aquest préstec, l'EMS t'ho diu.
@@ -77,6 +78,24 @@ Fins que el formulari no està actiu, no es pot demanar la custòdia.
 ![Fitxer per a Ansible](../../assets/admin/admin-equipment-ansible.png)
 
 ![Lliurament d'un portàtil](../../assets/admin/admin-equipment-loan-deliver.png)
+
+---
+
+## La contrasenya del portàtil
+
+L'EMS la genera quan baixes el fitxer per a Ansible. Per veure-la, obre el préstec i fes clic a **Accions → Mostra la contrasenya**.
+
+![Contrasenya d'un portàtil](../../assets/admin/admin-equipment-password.png)
+
+**Qui la pot veure:** qui gestiona l'equipament, el tutor de l'alumne i els seus superiors, i la persona que té el portàtil quan ja se li ha lliurat (l'alumne, al portal). La pestanya **Qui ha vist la contrasenya** diu qui l'ha consultada i quan.
+
+Per canviar-la:
+
+1. Fes clic a **Accions → Canvia la contrasenya**. Mentre el portàtil no la té, es mostren l'anterior i la nova.
+2. Baixa el fitxer per a Ansible i executa'l. El filtre **Contrasenya per canviar** mostra els portàtils pendents.
+3. Fes clic a **Accions → La contrasenya nova ja és al portàtil**.
+
+Els préstecs que has carregat com a ja lliurats no tenen contrasenya a l'EMS fins que la canvies.
 
 ---
 

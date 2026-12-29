@@ -94,7 +94,7 @@ One record per document of a request for documentation (issue #1080).
 
 Every role has read access only: the actions below check who acts and write with `sudo`, so no result, file or author can be written by RPC.
 
-- **`action_open_verified` / `action_open_not_verified`** (secretariat, `REVIEW_STATES`, only with `requires_verification`) open `ems.convalidation.verification_wizard`, which calls `_ems_set_verification(result, attachments, notes)`. *Verified* requires a scan, *Could not be verified* requires a reason; the other field is optional in each. A result can be corrected while the request is under review. The files must be the user's own uploads or already on this document: `ir.attachment.check()` is used and not `check_access()`, which does not look at who uploaded a file that is still unlinked.
+- **`action_open_verification`** (secretariat, `REVIEW_STATES`, only with `requires_verification`; the row's *Verify* button, *Correct* once it has a result) opens `ems.convalidation.verification_wizard`, where the scan is uploaded and the result chosen, and which calls `_ems_set_verification(result, attachments, notes)`. *Verified* requires a scan, *Could not be verified* requires a reason; the other field is optional in each. A result can be corrected while the request is under review. The files must be the user's own uploads or already on this document: `ir.attachment.check()` is used and not `check_access()`, which does not look at who uploaded a file that is still unlinked.
 - **`action_discard`** (Head of Studies, `REVIEW_STATES`): removes a `pending` document that is no longer needed.
 
 ### `ems.convalidation.info_reason` (document that can be asked for)

@@ -46831,6 +46831,7 @@ msgstr "Condicions"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_correct_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_application_form
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Correct"
 msgstr "Corregeix"
 
@@ -72858,14 +72859,12 @@ msgstr "No aportat"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__verified
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_verification_wizard__result__verified
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Verified"
 msgstr "Verificat"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__not_verified
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_verification_wizard__result__not_verified
-#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Could not be verified"
 msgstr "No s'ha pogut verificar"
 
@@ -72934,18 +72933,6 @@ msgstr "Documents que es poden demanar"
 #: code:addons/ems/models/grades/convalidation_document.py:0
 msgid "Under review by the centre"
 msgstr "En revisió pel centre"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/convalidation_document.py:0
-msgid "Document verified"
-msgstr "Document verificat"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/convalidation_document.py:0
-msgid "The document could not be verified"
-msgstr "El document no s'ha pogut verificar"
 
 #. module: ems
 #. odoo-python
@@ -73036,12 +73023,13 @@ msgstr "Si no en teniu algun, digueu-ho a dalt: el centre veurà quins falten."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid ""
-"<strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the\n"
-"                            Documentation tab. The request goes back under review once every document has its result."
+"<strong>Original documents to verify:</strong> the secretariat presses Verify on each one, in the\n"
+"                            Documentation tab, to upload its scan and record the result. The request goes back under review once every document has its result."
 msgstr ""
-"<strong>Documents originals per verificar:</strong> la secretaria comprova "
-"cada document i l'escaneja a la pestanya Documentació. La "
-"sol·licitud torna a revisió quan tots els documents tenen el seu resultat."
+"<strong>Documents originals per verificar:</strong> la secretaria prem "
+"Verifica a cada document, a la pestanya Documentació, per pujar-ne "
+"l'escaneig i indicar-ne el resultat. La sol·licitud torna a revisió quan "
+"tots els documents tenen el seu resultat."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
@@ -73086,6 +73074,8 @@ msgid "Only the staff read it..."
 msgstr "Només ho llegeix el personal del centre..."
 
 #. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 msgid "Verify document"
 msgstr "Verificar document"
@@ -73110,3 +73100,8 @@ msgstr "L'aporta"
 #: code:addons/ems/models/grades/convalidation.py:0
 msgid "The applicant's files cannot be changed while the secretariat verifies the originals: attach each scan to its document."
 msgstr "Els fitxers del sol·licitant no es poden canviar mentre la secretaria verifica els originals: adjunta cada escaneig al seu document."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
+msgid "Verify"
+msgstr "Verifica"

@@ -99,8 +99,8 @@
                         <!-- Issue #1080: the secretariat's step, and what it could not verify. -->
                         <div class="alert alert-info" role="alert" invisible="state != 'verification'"
                              groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin">
-                            <strong>Original documents to verify:</strong> the secretariat checks each one and scans it in the
-                            Documentation tab. The request goes back under review once every document has its result.
+                            <strong>Original documents to verify:</strong> the secretariat presses Verify on each one, in the
+                            Documentation tab, to upload its scan and record the result. The request goes back under review once every document has its result.
                         </div>
                         <div class="alert alert-warning o_ems_convalidation_unverified" role="alert"
                              groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin"
@@ -227,23 +227,24 @@
                                             <field name="state" widget="badge"
                                                    decoration-success="state in ('received', 'verified')"
                                                    decoration-danger="state in ('missing', 'not_verified')"/>
-                                            <field name="attachment_ids" widget="ems_attachments"/>
-                                            <field name="verification_notes"/>
-                                            <field name="verified_by_id" optional="show" class="text-wrap"/>
-                                            <field name="verification_date" optional="show"/>
-                                            <button name="action_open_verified" type="object" title="Verified"
-                                                    icon="fa-check" class="text-success"
-                                                    invisible="not requires_verification or is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                            <!-- Next to the state, not last: always in sight, however narrow the form is. -->
+                                            <button name="action_open_verification" type="object" string="Verify"
+                                                    class="btn-primary"
+                                                    invisible="not requires_verification or state != 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                     groups="ems.group_secretary,ems.group_academic_admin"/>
-                                            <button name="action_open_not_verified" type="object" title="Could not be verified"
-                                                    icon="fa-times" class="text-danger"
-                                                    invisible="not requires_verification or is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
+                                            <button name="action_open_verification" type="object" string="Correct"
+                                                    class="btn-secondary"
+                                                    invisible="not requires_verification or state == 'pending' or is_superseded or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                     groups="ems.group_secretary,ems.group_academic_admin"/>
                                             <button name="action_discard" type="object" title="No longer needed"
                                                     icon="fa-trash-o"
                                                     invisible="state != 'pending' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"
                                                     confirm="The document will no longer be asked for. Continue?"
                                                     groups="ems.group_head_of_studies,ems.group_academic_admin"/>
+                                            <field name="attachment_ids" widget="ems_attachments"/>
+                                            <field name="verification_notes"/>
+                                            <field name="verified_by_id" optional="show" class="text-wrap"/>
+                                            <field name="verification_date" optional="show"/>
                                         </list>
                                     </field>
                                 </div>

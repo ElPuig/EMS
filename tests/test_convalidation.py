@@ -1007,7 +1007,7 @@ class TestConvalidation(TransactionCase):
         request = self._request()
         document = self._ask_for(request, ('title', None, True))
         self._verify(document, 'not_verified', notes="Wrong student")
-        action = document.with_user(self.secretary).action_open_verified()
+        action = document.with_user(self.secretary).action_open_verification()
         self.assertEqual(action['context']['default_notes'], "Wrong student")
         self._verify(document)
         self.assertEqual((document.state, request.state), ('verified', 'pending'))
@@ -1057,7 +1057,7 @@ class TestConvalidation(TransactionCase):
         document, syllabus = self._ask_for(request, ('title', None, True), ('syllabus', None, False))
         for user in (self.head_of_studies, self.director, tutor, self.teacher):
             with self.subTest(user=user.name), self.assertRaises(UserError):
-                document.with_user(user).action_open_verified()
+                document.with_user(user).action_open_verification()
         for user in (self.head_of_studies, self.secretary, tutor):
             for forged in ({}, {'ems_verify': True, 'install_mode': True}):
                 with self.assertRaises(AccessError):
@@ -1069,7 +1069,7 @@ class TestConvalidation(TransactionCase):
                 document.with_user(user).unlink()
         # What is to be attached on the portal has no original to verify.
         with self.assertRaises(UserError):
-            document.browse(syllabus.id).with_user(self.secretary).action_open_verified()
+            document.browse(syllabus.id).with_user(self.secretary).action_open_verification()
         self.assertEqual(document.state, 'pending')
 
     def test_another_records_file_is_not_a_scan(self):

@@ -86,26 +86,22 @@ class EmsConvalidationDocument(models.Model):
         if self.filtered(lambda document: not document.requires_verification):
             raise UserError(_("The applicant attaches this document on the portal: there is no original to verify."))
 
-    def _ems_open_verification(self, result, title):
+    def action_open_verification(self):
+        """The dialog where the secretariat uploads the scan and says whether the original is right.
+        Correcting a result starts from what was recorded."""
         self.ensure_one()
         self._ems_check_can_verify()
         return {
             'type': 'ir.actions.act_window',
-            'name': title,
+            'name': _("Verify document"),
             'res_model': 'ems.convalidation.verification_wizard',
             'view_mode': 'form',
             'target': 'new',
-            # Correcting a result starts from what was recorded.
-            'context': {'default_document_id': self.id, 'default_result': result,
+            'context': {'default_document_id': self.id,
+                        'default_result': 'verified' if self.state == 'pending' else self.state,
                         'default_attachment_ids': [(6, 0, self.attachment_ids.ids)],
                         'default_notes': self.verification_notes},
         }
-
-    def action_open_verified(self):
-        return self._ems_open_verification('verified', _("Document verified"))
-
-    def action_open_not_verified(self):
-        return self._ems_open_verification('not_verified', _("The document could not be verified"))
 
     def _ems_set_verification(self, result, attachments, notes):
         """The secretariat's result for this document, which can be corrected while the request is

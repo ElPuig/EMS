@@ -305,7 +305,7 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             content: "The applicant's own files are listed apart",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verified']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verification']",
             content: "The first original is right",
             run: "click",
         },
@@ -333,8 +333,13 @@ registry.category("web_tour.tours").add("ems_convalidation_verify", {
             content: "Verified, with its scan",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_not_verified']",
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_verification']",
             content: "The second one is not",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='result'] input[data-value='not_verified']",
+            content: "It could not be verified",
             run: "click",
         },
         {
@@ -372,7 +377,7 @@ registry.category("web_tour.tours").add("ems_convalidation_unverified", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_field_widget[name='document_ids']:not(:has(button[name='action_open_verified']))",
+            trigger: ".o_form_view .o_field_widget[name='document_ids']:not(:has(button[name='action_open_verification']))",
             content: "Only the secretariat verifies",
         },
     ],

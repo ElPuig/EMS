@@ -2,9 +2,9 @@
 
 ---
 
-# Convalidaciones: registrar las resoluciones
+# Convalidaciones: verificar documentos y registrar las resoluciones
 
-Registra en Esfera las convalidaciones ya resueltas y ciérralas en el EMS, para que el alumno reciba la resolución y vea la nota.
+Comprueba los documentos originales que piden al revisar una convalidación, registra en Esfera las ya resueltas y ciérralas en el EMS, para que el alumno reciba la resolución y vea la nota.
 
 **Rol necesario:** Secretaría.
 
@@ -12,20 +12,56 @@ Registra en Esfera las convalidaciones ya resueltas y ciérralas en el EMS, para
 
 ## Cuándo te toca a ti
 
-Una solicitud llega a secretaría cuando ya está resuelta y pasa al estado **Pendiente de secretaría**. Puede llegar por dos caminos:
+Una solicitud te espera en dos momentos:
+
+- **Pendiente de verificación:** Jefatura de Estudios (JE o JEA) ha pedido documentos cuyo original tienes que comprobar.
+- **Pendiente de secretaría:** ya está resuelta y hay que registrarla en Esfera.
+
+Una solicitud puede llegar resuelta por dos caminos:
 
 - **Resuelta por el centro:** Dirección ha emitido la resolución oficial. El PDF de la resolución está en el campo **Resolución** de la pestaña **Resolución** del formulario.
 - **Resuelta por el Ministerio:** Jefatura de Estudios ha registrado el resultado del Ministerio. Si la ha subido, la resolución del Ministerio también está en el campo **Resolución**.
 
-Cada solicitud resuelta aparece en la bandeja de actividades (🕒) de todo el personal de secretaría. Cuando alguien la registra, la tarea desaparece de la bandeja de todos.
+En los dos casos, la solicitud aparece en la bandeja de actividades (🕒) de todo el personal de secretaría. Cuando alguien acaba el trabajo, la tarea desaparece de la bandeja de todos.
 
 ---
 
 ## Acceso
 
-Navega a: **Gestión académica → Convalidaciones**. La lista se abre con el filtro **Pendientes de mí** activado, que para secretaría muestra las solicitudes en estado **Pendiente de secretaría**; quítalo para ver todas las solicitudes. También puedes buscar una solicitud por su **número de registro** (por ejemplo CONV-2026-27-0001). La solicitud más antigua aparece primero.
+Navega a: **Gestión académica → Convalidaciones**. La lista se abre con el filtro **Pendientes de mí** activado, que para secretaría muestra las solicitudes en estado **Pendiente de verificación** y **Pendiente de secretaría**; quítalo para ver todas las solicitudes. También puedes buscar una solicitud por su **número de registro** (por ejemplo CONV-2026-27-0001). La solicitud más antigua aparece primero.
 
 Para ver las solicitudes de un alumno, abre su ficha y haz clic en el botón **Convalidaciones**.
+
+---
+
+## Verificar documentos originales
+
+El alumno, o su familia, trae a secretaría los originales que le han pedido. Para cada uno:
+
+1. Abre la solicitud y ve a la pestaña **Documentación**. En la tabla **Solicitada por el centro**, los que te tocan llevan el botón **Gestionar**, en rojo mientras están pendientes.
+
+   ![Documentos pendientes de verificar](../../assets/secretary/convalidations-verify.png)
+
+2. Haz clic en **Gestionar**. Pulsarlo no da nada por verificado: abre una ventana para registrar el resultado.
+
+   ![Registrar el resultado de un documento](../../assets/secretary/convalidations-verify-document.png)
+
+3. Elige el **Resultado**:
+
+   | Resultado | Documento escaneado | Observaciones |
+   |---|---|---|
+   | **Verificado** | Obligatorio | Opcionales |
+   | **No ha podido ser verificado** | Opcional | Obligatorias: el motivo |
+
+4. Haz clic en **Guardar**.
+
+Puedes registrar cada documento en un día distinto. Cuando todos tienen su resultado, la solicitud sale de tu lista: vuelve a revisión o, si el solicitante todavía tiene que adjuntar algo en el portal, queda **Pendiente de documentación**. Lo que no se ha podido verificar se avisa a quien revisa la solicitud, que decide si lo vuelve a pedir.
+
+- **Corregir un resultado:** haz clic otra vez en **Gestionar**, ahora en blanco. Se puede mientras la solicitud está en revisión, salvo que el documento se haya vuelto a pedir.
+- **Quién lee las observaciones:** solo el personal del centro. El alumno ve si cada documento está pendiente, verificado o **En revisión por el centro**.
+- **Los documentos del solicitante:** los que presentó están en **Aportada con la solicitud**. Mientras quedan originales por verificar no se pueden cambiar, para que ningún escaneo se mezcle con ellos.
+
+También puedes pedir documentación tú, desde **Acciones > Pedir documentación** (ver [Pedir documentación](../head_of_studies/convalidations.md#pedir-documentación)).
 
 ---
 
@@ -58,7 +94,7 @@ Al registrarla:
 1. Haz clic en **Nuevo**.
 2. Elige el **Estudiante**, el **Estudio**, el **Curso** y el **Motivo** (para estudios previos, también **Estudios superados**: en este centro o en otro), y escribe las observaciones del solicitante si las hay. A diferencia del portal, una solicitud registrada aquí se puede guardar sin documentación justificativa, para pedirla después.
 3. En la pestaña **Asignaturas**, añade una línea por cada módulo solicitado (solo se aceptan los módulos en los que el alumno está matriculado) y, en **Asistencia mientras tanto**, indica lo que haya elegido el alumno para el resto del proceso (por defecto, **Asistiré**). No se puede cambiar una vez guardada la línea.
-4. En la pestaña **Documentación justificativa**, sube los documentos.
+4. En la pestaña **Documentación**, sube los documentos.
 5. Haz clic en **Guardar**.
 
 La solicitud queda **Pendiente**, a la espera de que la revise Jefatura de Estudios. Una vez guardada, el alumno, el estudio, el curso, el motivo y las observaciones ya no se pueden cambiar.
@@ -69,7 +105,7 @@ Puedes registrar una solicitud, y tramitar cualquiera, en cualquier momento: el 
 
 ## Anular una solicitud
 
-Mientras una solicitud está **Pendiente**, o **Pendiente de documentación** si no se ha tramitado con el Ministerio, puedes anularla desde **Acciones > Anular la solicitud**. Un diálogo te pide el **Motivo**, que es obligatorio: el alumno o la familia lo ven en el portal y en sus comunicaciones. Las clases de los módulos a los que el alumno había elegido no asistir pasan a ser faltas.
+Mientras una solicitud está **Pendiente**, o **Pendiente de documentación** o **Pendiente de verificación** si no se ha tramitado con el Ministerio, puedes anularla desde **Acciones > Anular la solicitud**. Un diálogo te pide el **Motivo**, que es obligatorio: el alumno o la familia lo ven en el portal y en sus comunicaciones. Las clases de los módulos a los que el alumno había elegido no asistir pasan a ser faltas.
 
 ---
 

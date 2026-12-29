@@ -24,6 +24,7 @@ En tots dos casos, secretaria registra després la resolució a l'Esfera i tanca
 | **Pendent** | Cap d'estudis la revisa. Hi continua fins que es resol. |
 | **En procés Ministeri** | Cap d'estudis l'ha tramitada amb el Ministeri i n'espera la resposta. |
 | **Pendent de documentació** | S'ha demanat documentació al sol·licitant. Torna a **Pendent** (o a **En procés Ministeri**) quan arriba. |
+| **Pendent de verificació** | Secretaria ha de comprovar els documents originals que s'han demanat. Torna a **Pendent** (o a **En procés Ministeri**) quan tots tenen el seu resultat. |
 | **Pendent de direcció** | Direcció ha de resoldre la proposta o retornar-la. |
 | **Pendent de secretaria** | Ja està resolta; secretaria l'ha de registrar a l'Esfera. |
 | **Completada** | Registrada, amb algun mòdul convalidat. L'alumne ja veu la nota. |
@@ -44,10 +45,10 @@ La llista s'obre amb el filtre **Pendents de mi** activat, que mostra les sol·l
 |---|---|
 | Cap d'estudis o cap d'estudis adjunt | **Pendents del Cap d'estudis** i **En procés Ministeri** |
 | Direcció | **Pendent de direcció** |
-| Secretaria | **Pendent de secretaria** |
+| Secretaria | **Pendent de verificació** i **Pendent de secretaria** |
 | Administrador, o qui té més d'un d'aquests rols | Les de tots els rols que té |
 
-Les que esperen la documentació del sol·licitant no hi surten mai: fes servir el filtre **Pendent de documentació** per veure-les. Treu el filtre **Pendents de mi** per veure totes les sol·licituds, o fes servir el filtre d'un estat concret (**Pendent de direcció**, **Completades**, **Rebutjades**, **Anul·lades**...) per seguir les que són en mans d'algú altre.
+Les que esperen documentació no et surten: fes servir els filtres **Pendent de documentació** i **Pendent de verificació** per veure-les. Treu el filtre **Pendents de mi** per veure totes les sol·licituds, o fes servir el filtre d'un estat concret (**Pendent de direcció**, **Completades**, **Rebutjades**, **Anul·lades**...) per seguir les que són en mans d'algú altre.
 
 La llista mostra primer la sol·licitud més antiga, per número de registre, perquè les sol·licituds s'atenguin en l'ordre en què han arribat.
 
@@ -57,7 +58,7 @@ Per veure les sol·licituds d'un alumne, obre la seva fitxa i fes clic al botó 
 
 Cada pas genera una tasca a la safata d'activitats (🕒) de qui l'ha de fer:
 
-- Cada sol·licitud nova, o retornada per Direcció, a qui ocupa el càrrec de **cap d'estudis adjunt/a**. Mentre una sol·licitud espera la documentació del sol·licitant, la tasca surt de la safata, i hi torna quan arriba la documentació.
+- Cada sol·licitud nova, o retornada per Direcció, a qui ocupa el càrrec de **cap d'estudis adjunt/a**. Mentre una sol·licitud espera la documentació del sol·licitant o la verificació de secretaria, la tasca surt de la safata, i hi torna quan ja no queda res pendent.
 - Cada proposta, a qui ocupa el càrrec de **Director/a**.
 
 Crear una tasca no envia cap correu: la trobaràs al teu resum diari, amb tot el que tens pendent a la safata (vegeu [Resum diari](../teachers/daily-summary.md)).
@@ -76,9 +77,8 @@ Obre la sol·licitud des de la llista. El formulari mostra:
 - Sota el nom de l'alumne, l'avís **Té una titulació obtinguda al centre** quan a l'històric acadèmic, o en un expedient de currículum anterior, hi consta un títol obtingut aquí.
 - Pestanya **Assignatures**: una línia per cada mòdul sol·licitat.
 - Pestanya **Històric acadèmic** (cap d'estudis, cap d'estudis adjunt, direcció, secretaria i administrador): l'històric de l'alumne al centre, una línia per curs, el mateix que mostra la seva fitxa. Obre una línia per veure'n les assignatures i les notes. També hi surten els cicles cursats amb un currículum anterior (LOE per unitats formatives), amb **Currículum anterior** marcat: en obrir-ne un es veuen tots els mòduls i unitats tal com figuren al document.
-- Pestanya **Documentació justificativa**: els fitxers adjuntats.
+- Pestanya **Documentació**: els fitxers presentats amb la sol·licitud (**Presentada amb la sol·licitud**) i, si has demanat documentació, una taula amb cada document, qui l'aporta, el seu estat i els seus fitxers (**Sol·licitada pel centre**).
 - Pestanya **Observacions del sol·licitant**: el que ha escrit l'alumne o la família.
-- Pestanya **Documentació sol·licitada**: l'última documentació que has demanat, si n'has demanat.
 - Pestanya **Resolució**: com s'ha resolt la sol·licitud, a mesura que avança (data de la proposta i qui l'ha enviada, data de tramitació al Ministeri, data de resolució i qui l'ha emesa, el PDF de la resolució, data de registre i qui l'ha registrada), i les observacions per a l'alumne, que s'inclouen al PDF i al correu de la resolució. Les observacions es poden modificar fins que direcció emet la resolució; a partir d'aquell moment queden fixades, perquè el PDF, el correu i el portal diguin sempre el mateix.
 
 ![Formulari de sol·licitud de convalidació](../../assets/head_of_studies/convalidations-form.png)
@@ -103,21 +103,41 @@ A cada línia de la pestanya **Assignatures**, fes servir els botons de la dreta
 
 ### Demanar documentació
 
-1. A **Accions**, tria **Demana informació**.
-2. Tria el **Motiu**. El més habitual, **Falta el certificat de notes oficial del centre de procedència**, ja surt seleccionat.
-3. Si cal, escriu a **Detalls** què falta exactament.
-4. Fes clic a **Enviar**.
+1. A **Accions**, tria **Demanar documentació**.
+2. Afegeix una línia per cada document que necessites. El més habitual, **Certificat de notes oficial del centre de procedència**, ja hi surt. Per a una cosa que no és a la llista, tria **Altre / General** i escriu a **Detalls** què és.
+3. Si cal, concreta a **Detalls** què necessites (per exemple, "B2 o superior").
+4. Marca **El verifica la secretaria** als documents dels quals s'ha de comprovar l'original. La casella ja surt marcada als certificats i títols oficials, i la pots canviar a cada línia.
+5. Fes clic a **Enviar**.
 
-L'alumne rep un correu amb el motiu i els detalls, i també la família si és menor d'edat o si l'alumne ha autoritzat compartir la informació amb ella. També surten al portal, a la mateixa sol·licitud, just a sobre del formulari per respondre-hi i adjuntar documents.
+![Demanar diversos documents alhora](../../assets/head_of_studies/convalidations-request-documentation.png)
 
-La sol·licitud passa a **Pendent de documentació** fins que arriba la documentació:
+L'alumne rep un sol correu amb dues llistes: el que ha d'**adjuntar al portal** i els **originals que ha de portar a secretaria**. També el rep la família si és menor d'edat o si l'alumne ha autoritzat compartir la informació amb ella. Al portal, la sol·licitud mostra cada document amb el seu estat.
 
-- **Des del portal:** tan bon punt el sol·licitant respon, la sol·licitud torna on era (**Pendent** o **En procés Ministeri**).
-- **Per una altra via** (en paper, per correu): a **Accions**, tria **Documentació rebuda**.
+La sol·licitud espera en un d'aquests estats:
 
-Mentrestant pots continuar decidint els mòduls, però no pots enviar la proposta ni tramitar-la amb el Ministeri. La pestanya **Documentació sol·licitada** mostra la data, el motiu i els detalls de l'última petició.
+| Què falta | Estat | Com continua |
+|---|---|---|
+| Algun original per verificar | **Pendent de verificació** | Secretaria registra el resultat de cada original (vegeu [Verificar documents originals](../secretary/convalidations.md#verificar-documents-originals)). |
+| Només documents del portal | **Pendent de documentació** | El sol·licitant respon des del portal. Si la documentació arriba per una altra via (en paper, per correu), tria **Accions > Documentació rebuda**. |
+| Res | **Pendent** o **En procés Ministeri** | Torna on era, i a la teva safata. |
 
-Es pot demanar documentació mentre la sol·licitud és **Pendent**, **Pendent de documentació** o **En procés Ministeri**. La llista de motius la mantens tu mateix, juntament amb l'administrador de l'EMS, des de **Gestió acadèmica > Configuració > Convalidacions** (vegeu [Configuració de convalidacions](../admin/convalidation-settings.md)).
+Una sola resposta del sol·licitant tanca la seva part: els documents que no adjunta queden com a **No aportat**, i els pots tornar a demanar.
+
+Mentrestant pots continuar decidint els mòduls, però no pots enviar la proposta ni tramitar-la amb el Ministeri. Si un document pendent ja no cal, treu-lo amb la paperera de la seva línia, a la pestanya **Documentació**.
+
+Es pot demanar documentació mentre la sol·licitud és **Pendent**, **Pendent de documentació**, **Pendent de verificació** o **En procés Ministeri**. La llista de documents la mantens tu mateix, juntament amb l'administrador de l'EMS, des de **Gestió acadèmica > Configuració > Convalidacions** (vegeu [Configuració de convalidacions](../admin/convalidation-settings.md)).
+
+### Revisar la documentació rebuda
+
+A la pestanya **Documentació**, la taula **Sol·licitada pel centre** mostra cada document:
+
+- **L'aporta:** el **sol·licitant** (els fitxers que ha adjuntat al portal) o la **secretaria** (l'escaneig de l'original).
+- **Estat:** **Rebut** o **No aportat** per al que s'adjunta al portal; **Verificat** o **No s'ha pogut verificar** per als originals.
+- **Observacions**, **Comprovat per** i **Comprovat el:** el que ha registrat secretaria.
+
+Si algun original no s'ha pogut verificar, un avís groc a dalt del formulari diu quin i per què. No t'impedeix enviar la proposta: tu decideixes si tornes a demanar el document o continues sense. L'alumne no veu el motiu; al portal llegeix **En revisió pel centre**.
+
+![Un document verificat i un altre que no s'ha pogut verificar](../../assets/head_of_studies/convalidations-unverified.png)
 
 ---
 
@@ -168,7 +188,7 @@ La sol·licitud passa directament a **Pendent de secretaria**, sense passar per 
 
 ## Què passa després
 
-Secretaria registra la resolució a l'Esfera (vegeu [Convalidacions: registrar les resolucions](../secretary/convalidations.md)). En aquell moment:
+Secretaria registra la resolució a l'Esfera (vegeu [Registrar una resolució](../secretary/convalidations.md#registrar-una-resolució)). En aquell moment:
 
 - La sol·licitud queda **Completada** (si hi ha algun mòdul convalidat) o **Rebutjada**.
 - L'alumne rep la resolució per correu, amb el PDF adjunt. També la rep la família si és menor d'edat o si l'alumne ha autoritzat compartir la informació amb ella.
@@ -182,7 +202,7 @@ Secretaria registra la resolució a l'Esfera (vegeu [Convalidacions: registrar l
 1. Fes clic a **Nou**.
 2. Tria l'**Estudiant**, l'**Estudi**, el **Curs** i el **Motiu** (per a estudis previs, també **Estudis superats**: en aquest centre o en un altre), i escriu-hi les observacions del sol·licitant si n'hi ha. A diferència del portal, una sol·licitud registrada aquí es pot desar sense documentació justificativa, per demanar-la després.
 3. A la pestanya **Assignatures**, fes clic a **Afegir una línia** i tria cada mòdul i, a **Assistència mentrestant**, el que hagi triat l'alumne per a la resta del procés (per defecte, **Hi assistiré**).
-4. A la pestanya **Documentació justificativa**, puja els documents.
+4. A la pestanya **Documentació**, puja els documents.
 5. Fes clic a **Desa**.
 
 Un cop desada, l'alumne, l'estudi, el curs, el motiu i les observacions ja no es poden canviar.
@@ -193,8 +213,8 @@ Pots registrar una sol·licitud, i tramitar-ne qualsevol, en qualsevol moment: e
 
 ## Anul·lar i reobrir
 
-- **Anul·la la sol·licitud** està disponible mentre la sol·licitud és **Pendent**, o **Pendent de documentació** si no s'ha tramitat amb el Ministeri. Un diàleg et demana el **Motiu**, que és obligatori: queda a la sol·licitud, i l'alumne o la família el veuen al portal i a les seves comunicacions. Les classes dels mòduls a què l'alumne havia triat no assistir passen a ser faltes.
-- **Reobrir** torna una sol·licitud anul·lada a **Pendent** i n'esborra el motiu.
+- **Anul·la la sol·licitud** està disponible mentre la sol·licitud és **Pendent**, o **Pendent de documentació** o **Pendent de verificació** si no s'ha tramitat amb el Ministeri. Un diàleg et demana el **Motiu**, que és obligatori: queda a la sol·licitud, i l'alumne o la família el veuen al portal i a les seves comunicacions. Les classes dels mòduls a què l'alumne havia triat no assistir passen a ser faltes.
+- **Reobrir** torna una sol·licitud anul·lada a **Pendent**, o a l'espera dels documents que encara faltaven, i n'esborra el motiu.
 
 ---
 

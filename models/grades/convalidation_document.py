@@ -85,6 +85,8 @@ class EmsConvalidationDocument(models.Model):
         self.convalidation_id._ems_check_state(REVIEW_STATES)
         if self.filtered(lambda document: not document.requires_verification):
             raise UserError(_("The applicant attaches this document on the portal: there is no original to verify."))
+        if self.filtered('is_superseded'):
+            raise UserError(_("This document has been asked for again: record the result on the new request."))
 
     def action_open_verification(self):
         """The dialog where the secretariat uploads the scan and says whether the original is right.

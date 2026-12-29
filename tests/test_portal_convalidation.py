@@ -3,7 +3,7 @@ from odoo.http import Request
 from odoo.tests.common import HttpCase, tagged
 
 from .common import mock_outgoing_email, next_student_id
-from .test_convalidation import close_convalidation_period, create_convalidation_fixtures
+from .test_convalidation import ask_for_documents, close_convalidation_period, create_convalidation_fixtures
 
 PDF = b'%PDF-1.4 test certificate'
 
@@ -413,8 +413,8 @@ class TestPortalConvalidation(HttpCase):
         self._login(self.student_user)
         self._submit(self.subject, with_file=False)
         request = self._requests(self.student)
-        document, original = self._ask_for(
-            request, ('syllabus', 'Attach the SMX certificate', False), ('title', None, True))
+        document, original = ask_for_documents(
+            self.env, request, ('syllabus', 'Attach the SMX certificate', False), ('title', None, True))
         self.assertEqual(request.state, 'verification')
         original.sudo()._ems_set_verification('not_verified', self.env['ir.attachment'], 'It is a photocopy')
         self.assertEqual(request.state, 'documentation')
@@ -443,27 +443,18 @@ class TestPortalConvalidation(HttpCase):
         # It reaches the student's own Communications page, like every other message.
         self.assertIn('Documentation added by the applicant', self.url_open('/my/comunicaciones').text)
 
-    def _ask_for(self, request, *lines):
-        """Ask for documents: (reason, details, verified by the secretariat) each. Returns them."""
-        self.env['ems.convalidation.info_wizard'].create({
-            'convalidation_id': request.id,
-            'line_ids': [(0, 0, {'reason_id': self.env.ref(f'ems.convalidation_info_reason_{name}').id,
-                                 'details': details, 'requires_verification': verified})
-                         for name, details, verified in lines]}).action_send()
-        return request.document_ids
-
     def test_a_file_only_answers_this_requests_portal_documents(self):
         """Issue #1080: a forged input name reaches neither another request's document nor an original."""
         self._login(self.student_user)
         self._submit(self.subject, with_file=False)
         request = self._requests(self.student)
-        _attach, original = self._ask_for(request, ('syllabus', None, False), ('title', None, True))
+        _attach, original = ask_for_documents(self.env, request, ('syllabus', None, False), ('title', None, True))
         self.assertIn('o_ems_convalidation_take_original', self.url_open('/my/convalidaciones').text)
         other = self.env['ems.convalidation'].create({
             'student_id': self.student.id, 'study_id': self.study.id, 'course_id': self.course.id,
             'line_ids': [(0, 0, {'subject_id': self.other_subject.id})],
         })
-        theirs = self._ask_for(other, ('syllabus', None, False))
+        theirs = ask_for_documents(self.env, other, ('syllabus', None, False))
         self.url_open(f'/my/convalidaciones/reply/{request.id}', data={
             'csrf_token': Request.csrf_token(self), 'message': 'Here they are',
         }, files=[(f'document_{document.id}', ('forged.pdf', PDF, 'application/pdf')) for document in (original, theirs)])

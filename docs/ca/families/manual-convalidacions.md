@@ -89,6 +89,7 @@ Cada sol·licitud apareix sota el formulari, amb el seu número de registre (per
 |-------|------------|
 | **Pendent** | El centre l'està revisant. |
 | **Pendent de documentació** | El centre t'ha demanat documentació. Quan responguis, torna al centre. |
+| **Pendent de verificació** | Has de portar algun document original a la secretaria, o la secretaria l'està comprovant. |
 | **En procés Ministeri** | El centre l'ha tramitat amb el Ministeri, que la resoldrà. Ja no es pot anul·lar. |
 | **Pendent de direcció** | Revisada; falta la resolució oficial de la direcció. |
 | **Pendent de secretaria** | Ja està resolta; secretaria l'està registrant a l'expedient. |
@@ -108,17 +109,30 @@ La sol·licitud, cada canvi d'estat i la resolució també queden registrats a l
 
 ## Respondre o afegir documentació
 
-Si el centre et demana documentació, rebràs un correu i, al requadre de la sol·licitud, veuràs l'avís **Documentació sol·licitada** amb el motiu i el que et demanen. Just a sota, a **Respon o afegeix documentació**, escriu-hi la resposta, adjunta els fitxers i fes clic a **Envia**. Els documents s'afegeixen a la sol·licitud, i la sol·licitud torna al centre perquè la revisi.
+Si el centre et demana documentació, rebràs un correu i, al requadre de la sol·licitud, veuràs l'avís **Documentació sol·licitada** amb cada document i el seu estat. N'hi ha de dos tipus:
+
+- **Documents que s'adjunten al portal:** just a sota de l'avís, adjunta cada fitxer a la seva casella i fes clic a **Envia**. Si no en tens algun, digues-ho al quadre de text. Envia-ho tot alhora: amb una resposta n'hi ha prou, i el centre veurà quins falten.
+- **Originals que cal portar a la secretaria:** porta'ls en persona. La secretaria els comprova i els escaneja, i no els has d'adjuntar al portal.
+
+Quan no queda res pendent, la sol·licitud torna al centre perquè la revisi.
 
 ![Documentació sol·licitada pel centre](../../assets/families/convalidations-portal-info.png)
 
-Pots respondre mentre la sol·licitud està **Pendent**, **Pendent de documentació** o **En procés Ministeri**.
+| Estat del document | Significat |
+|---|---|
+| **Pendent** | Encara l'has d'adjuntar o portar a la secretaria. |
+| **Rebut** | El centre ja el té. |
+| **No aportat** | Has respost sense adjuntar-lo. |
+| **Verificat** | La secretaria n'ha comprovat l'original. |
+| **En revisió pel centre** | El centre l'està valorant. Si cal alguna cosa més, te la demanarà. |
+
+Pots respondre mentre la sol·licitud està **Pendent**, **Pendent de documentació**, **Pendent de verificació** o **En procés Ministeri**.
 
 ---
 
 ## Anul·lar una sol·licitud
 
-Mentre una sol·licitud està **Pendent**, o **Pendent de documentació** si el centre no l'ha tramitat amb el Ministeri, fes clic a **Anul·la la sol·licitud** al seu requadre.
+Mentre una sol·licitud està **Pendent**, o **Pendent de documentació** o **Pendent de verificació** si el centre no l'ha tramitat amb el Ministeri, fes clic a **Anul·la la sol·licitud** al seu requadre.
 
 ---
 

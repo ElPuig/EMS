@@ -22,6 +22,20 @@ def close_convalidation_period(env):
     close_yearly_period(env, 'convalidation')
 
 
+def ask_for_documents(env, request, *lines):
+    """Ask for documents through the dialog: (catalog entry, details, verified by the secretariat)
+    each. Returns the new ones."""
+    before = request.sudo().document_ids
+    env['ems.convalidation.info_wizard'].create({
+        'convalidation_id': request.id,
+        'line_ids': [(0, 0, {'reason_id': env.ref(f'ems.convalidation_info_reason_{name}').id,
+                             'details': details, 'requires_verification': verified})
+                     for name, details, verified in lines],
+    }).action_send()
+    request.invalidate_recordset()
+    return request.document_ids - before
+
+
 def create_convalidation_fixtures(cls):
     """A vocational training study (its level allows convalidations) with two graded subjects and a
     tutorship, a group, the running course, and one user per role involved (Head of Studies,
@@ -822,16 +836,8 @@ class TestConvalidation(TransactionCase):
     def _reason(self, name):
         return self.env.ref(f'ems.convalidation_info_reason_{name}')
 
-    def _ask_for(self, request, *lines, user=None):
-        """Ask for documents: (reason, details, verified by the secretariat) each. Returns them."""
-        before = request.document_ids
-        self.env['ems.convalidation.info_wizard'].with_user(user or self.head_of_studies).create({
-            'convalidation_id': request.id,
-            'line_ids': [(0, 0, {'reason_id': self._reason(name).id, 'details': details,
-                                 'requires_verification': verified}) for name, details, verified in lines],
-        }).action_send()
-        request.invalidate_recordset()
-        return request.document_ids - before
+    def _ask_for(self, request, *lines):
+        return ask_for_documents(self.env(user=self.head_of_studies), request, *lines)
 
     def _ask_for_documentation(self, request, details=None, name='syllabus'):
         return self._ask_for(request, (name, details, False))
@@ -1027,6 +1033,12 @@ class TestConvalidation(TransactionCase):
         self.assertTrue(first.is_superseded)
         self.assertEqual((second.state, request.state), ('pending', 'verification'))
         self.assertFalse(request.unverified_html)
+        # Its button is gone, and by RPC it is refused too: the result goes on the new one.
+        with self.assertRaises(UserError):
+            first.with_user(self.secretary).action_open_verification()
+        with self.assertRaises(UserError):
+            self._verify(first)
+        self.assertEqual(first.state, 'not_verified')
 
     def test_head_of_studies_drops_a_pending_document(self):
         request = self._request()

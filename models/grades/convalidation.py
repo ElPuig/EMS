@@ -934,8 +934,7 @@ class EmsConvalidation(models.Model):
         originals still need the secretariat's own result."""
         self._ems_check_head_of_studies()
         self._ems_check_state(('documentation',))
-        self.sudo().document_ids.filtered(
-            lambda document: document.state == 'pending' and not document.requires_verification).state = 'received'
+        self._ems_portal_pending_documents().state = 'received'
         self._ems_sync_documentation_state()
 
     # --- portal helpers ------------------------------------------------------
@@ -994,7 +993,6 @@ class EmsConvalidation(models.Model):
 
     def _ems_portal_pending_documents(self):
         """What the applicant still has to attach on the portal."""
-        self.ensure_one()
         return self.sudo().document_ids.filtered(
             lambda document: document.state == 'pending' and not document.requires_verification)
 

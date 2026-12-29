@@ -19,8 +19,8 @@ Un alumne pot demanar que se li convalidin alguns mòduls del seu estudi. Com a 
 
 Obre una sol·licitud: la pestanya **Estat de la sol·licitud** mostra exactament el que veu l'alumne al portal.
 
-- El pas en què es troba la sol·licitud: pendent de revisió, pendent de documentació, en procés al Ministeri, pendent de direcció o pendent de secretaria.
-- Els mòduls sol·licitats i, si s'ha demanat més documentació a l'alumne, què se li ha demanat.
+- El pas en què es troba la sol·licitud: pendent de revisió, pendent de documentació, pendent de verificació (la secretaria ha de comprovar algun document original), en procés al Ministeri, pendent de direcció o pendent de secretaria.
+- Els mòduls sol·licitats i, si s'ha demanat més documentació a l'alumne, cada document amb el seu estat i si l'ha d'adjuntar al portal o portar a la secretaria.
 - Els documents que l'alumne ha adjuntat.
 
 Mentre la sol·licitud està en procés, **no veus què s'ha decidit** per a cada mòdul, igual que l'alumne: fins que la secretaria registra la resolució, qualsevol decisió encara pot canviar. Quan la sol·licitud està completada o rebutjada, la pestanya mostra el resultat de cada mòdul, la nota i les observacions, igual que el portal de l'alumne.

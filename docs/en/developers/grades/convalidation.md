@@ -80,7 +80,7 @@ erDiagram
 
 ### `ems.convalidation.document` (document asked for)
 
-One record per document of a request for documentation (issue #1080).
+One record per document of a request for documentation (issue #1080). Its own model because nothing built in covers it: a `mail.activity` of the *Upload document* kind only attaches a file to the record, with no result, no reason and no separation between who provided what, and Odoo's document requests belong to the Enterprise *Documents* app.
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -88,13 +88,13 @@ One record per document of a request for documentation (issue #1080).
 | `reason_id`, `details` | M2o `ems.convalidation.info_reason`, Text | What is asked for. `display_name` joins both, in the reader's language. |
 | `requires_verification` | Boolean | True: the applicant takes the original to the secretariat, which checks and scans it. False: the applicant attaches the document on the portal. |
 | `state` | Selection | `pending`; `received` / `missing` (*Not provided*) for a portal document; `verified` / `not_verified` for an original. |
-| `attachment_ids` | M2m `ir.attachment` | The applicant's file for a portal document (also in the request's `attachment_ids`), or the secretariat's scan. |
+| `attachment_ids` | M2m `ir.attachment` | The applicant's file for a portal document, or the secretariat's scan. Never repeated in the request's own `attachment_ids`. |
 | `verification_notes`, `verification_date`, `verified_by_id` | Text, Date, M2o | The secretariat's remarks (the reason, when it could not be verified), when and who. |
 | `is_superseded` | Boolean | A `not_verified` or `missing` document of a kind that was asked for again: it stays as a record, but no longer counts for the notice nor the portal. |
 
 Every role has read access only: the actions below check who acts and write with `sudo`, so no result, file or author can be written by RPC.
 
-- **`action_open_verification`** (secretariat, `REVIEW_STATES`, only with `requires_verification`; the row's *Manage* button, before and after it has a result) opens `ems.convalidation.verification_wizard`, where the scan is uploaded and the result chosen, and which calls `_ems_set_verification(result, attachments, notes)`. *Verified* requires a scan, *Could not be verified* requires a reason; the other field is optional in each. A result can be corrected while the request is under review. The files must be the user's own uploads or already on this document: `ir.attachment.check()` is used and not `check_access()`, which does not look at who uploaded a file that is still unlinked.
+- **`action_open_verification`** (secretariat, `REVIEW_STATES`, only with `requires_verification`; the row's *Manage* button, before and after it has a result) opens `ems.convalidation.verification_wizard`, where the scan is uploaded and the result chosen, and which calls `_ems_set_verification(result, attachments, notes)`. *Verified* requires a scan, *Could not be verified* requires a reason; the other field is optional in each. A result can be corrected while the request is under review, unless the document has been asked for again (`is_superseded`). The files must be the user's own uploads or already on this document: `ir.attachment.check()` is used and not `check_access()`, which does not look at who uploaded a file that is still unlinked.
 - **`action_discard`** (Head of Studies, `REVIEW_STATES`): removes a `pending` document that is no longer needed.
 
 ### `ems.convalidation.info_reason` (document that can be asked for)
@@ -165,7 +165,7 @@ stateDiagram-v2
 - **Portal answer** (`_ems_portal_add_documents`): one answer closes the portal's part. Each portal document becomes `received` with its files, or `missing` when the answer leaves it out, so an applicant who does not have it can say so. **`action_documentation_received`** (Head of Studies, `documentation`) marks them received when they arrive some other way. Neither touches the originals, which need the secretariat's result.
 - **Deciding a subject:** the line's ✓ button calls **`action_open_grant`** (Head of Studies, `REVIEW_STATES`), which opens `ems.convalidation.grant_wizard` with the line's current `grade` (5 by default) and a `mode` selection with the line's own `GRADE_TYPES`, starting from its current `grade_type`. Its `action_grant` writes `state = 'granted'` and `grade_type`, plus the grade (the one typed for `grade`, 5 for `fixed_five`); a grade out of 5..10 is refused by the line's own constraint, leaving the dialog open. Both stay editable in the line afterwards, while under review. The ✖ button calls **`action_open_reject`**, which opens `ems.convalidation.reject_wizard` (reason preselected, or the line's own; optional details) and writes `state = 'rejected'`, `rejection_reason_id` and `rejection_reason`. `action_grant` / `action_reject` (direct, no dialog) and `action_reset` remain on the line. There is no "convalidate every pending subject" action: each subject is checked, and graded, one by one.
 - **Cancelling**, while `_ems_is_cancellable()`: `pending`, or `documentation` / `verification` when the request was not filed with the Ministry. `_ems_cancel(reason=False)` does it: stores `cancel_reason`, closes the tasks and posts the Communications comment, with the reason when there is one. The portal calls it without a reason (the applicant withdraws their own request). In the backend, **`action_cancel`** (Head of Studies, secretariat, administrator) checks the state and opens `ems.convalidation.cancel_wizard`, whose required, non-blank `reason` is passed on (issue #720); `_ems_cancel` is private, so the backend cannot cancel without one.
-- **`action_reopen`**: back to `pending`, clearing `cancel_reason`. Head of Studies, secretariat or administrator.
+- **`action_reopen`**: back to `pending`, or to waiting for the documents that were still pending when it was cancelled, clearing `cancel_reason`. Head of Studies, secretariat or administrator.
 
 There is no whole-request "reject" action: a refusal is a resolution like any other, decided line by line, issued by the Director (or the Ministry) and registered by the secretariat.
 
@@ -175,7 +175,7 @@ There is no whole-request "reject" action: a refusal is a resolution like any ot
 
 **Resolution notice.** `action_complete` calls `_ems_send_resolution()`, which queues `ems.email_template_convalidation_resolved` (`force_send=False`) with `resolution_pdf_id` attached to `student_id._ems_informed_recipients()` filtered by email — the student always, plus the family while the student is a minor or when an adult authorized sharing (`auth_share`) — and logs the recipients, or the lack of any, as a chatter note. The intermediate steps send no email: the student sees the new state on the portal.
 
-**Communications page.** The portal's Communications page (`controllers/portal_comms.py`) lists the comments posted on the student's requests, never their internal notes. `_ems_post_communication()` posts one comment each time the request is created, proposed, sent to the Ministry, resolved (by the Director or the Ministry), cancelled, reopened, answered from the portal, or registered. Requests are created with `mail_create_nosubscribe`, and every post (`_ems_poster()`: comments and internal notes alike) carries it too — `message_post()` otherwise subscribes whoever posts a comment, which made the staff who acted on a request followers, emailed every later message. So a request has no followers, these comments email nobody, and the only emails are the resolution and the request for information, through the mail queue.
+**Communications page.** The portal's Communications page (`controllers/portal_comms.py`) lists the comments posted on the student's requests, never their internal notes. `_ems_post_communication()` posts one comment each time the request is created, proposed, sent to the Ministry, resolved (by the Director or the Ministry), cancelled, reopened, answered from the portal, or registered. Requests are created with `mail_create_nosubscribe`, and every post (`_ems_poster()`: comments and internal notes alike) carries it too — `message_post()` otherwise subscribes whoever posts a comment, which made the staff who acted on a request followers, emailed every later message. So a request has no followers, these comments email nobody, and the only emails are the resolution and the request for documents, through the mail queue.
 
 ## Resolution document
 

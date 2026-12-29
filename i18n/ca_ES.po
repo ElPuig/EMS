@@ -73104,3 +73104,9 @@ msgstr "Els fitxers del sol·licitant no es poden canviar mentre la secretaria v
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Manage"
 msgstr "Gestiona"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "This document has been asked for again: record the result on the new request."
+msgstr "Aquest document s'ha tornat a demanar: registra el resultat a la petició nova."

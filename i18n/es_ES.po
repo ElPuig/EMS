@@ -73143,3 +73143,9 @@ msgstr "Los ficheros del solicitante no se pueden cambiar mientras secretaría v
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "Manage"
 msgstr "Gestionar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation_document.py:0
+msgid "This document has been asked for again: record the result on the new request."
+msgstr "Este documento se ha vuelto a pedir: registra el resultado en la petición nueva."

@@ -89,6 +89,7 @@ Cada solicitud aparece bajo el formulario, con su número de registro (por ejemp
 |--------|-------------|
 | **Pendiente** | El centro la está revisando. |
 | **Pendiente de documentación** | El centro te ha pedido documentación. Cuando respondas, vuelve al centro. |
+| **Pendiente de verificación** | Tienes que llevar algún documento original a la secretaría, o la secretaría lo está comprobando. |
 | **En proceso Ministerio** | El centro la ha tramitado con el Ministerio, que la resolverá. Ya no se puede anular. |
 | **Pendiente de dirección** | Revisada; falta la resolución oficial de la dirección. |
 | **Pendiente de secretaría** | Ya está resuelta; secretaría la está registrando en el expediente. |
@@ -108,17 +109,30 @@ La solicitud, cada cambio de estado y la resolución también quedan registrados
 
 ## Responder o añadir documentación
 
-Si el centro te pide documentación, recibirás un correo y, en el recuadro de la solicitud, verás el aviso **Documentación solicitada** con el motivo y lo que te piden. Justo debajo, en **Responde o añade documentación**, escribe la respuesta, adjunta los ficheros y haz clic en **Enviar**. Los documentos se añaden a la solicitud, y la solicitud vuelve al centro para que la revise.
+Si el centro te pide documentación, recibirás un correo y, en el recuadro de la solicitud, verás el aviso **Documentación solicitada** con cada documento y su estado. Hay dos tipos:
+
+- **Documentos que se adjuntan en el portal:** justo debajo del aviso, adjunta cada fichero en su casilla y haz clic en **Enviar**. Si no tienes alguno, dilo en el cuadro de texto. Envíalo todo a la vez: con una respuesta basta, y el centro verá cuáles faltan.
+- **Originales que hay que llevar a la secretaría:** llévalos en persona. La secretaría los comprueba y los escanea, y no los tienes que adjuntar en el portal.
+
+Cuando no queda nada pendiente, la solicitud vuelve al centro para que la revise.
 
 ![Documentación solicitada por el centro](../../assets/families/convalidations-portal-info.png)
 
-Puedes responder mientras la solicitud está **Pendiente**, **Pendiente de documentación** o **En proceso Ministerio**.
+| Estado del documento | Significado |
+|---|---|
+| **Pendiente** | Todavía lo tienes que adjuntar o llevar a la secretaría. |
+| **Recibido** | El centro ya lo tiene. |
+| **No aportado** | Has respondido sin adjuntarlo. |
+| **Verificado** | La secretaría ha comprobado el original. |
+| **En revisión por el centro** | El centro lo está valorando. Si hace falta algo más, te lo pedirá. |
+
+Puedes responder mientras la solicitud está **Pendiente**, **Pendiente de documentación**, **Pendiente de verificación** o **En proceso Ministerio**.
 
 ---
 
 ## Anular una solicitud
 
-Mientras una solicitud está **Pendiente**, o **Pendiente de documentación** si el centro no la ha tramitado con el Ministerio, haz clic en **Anular la solicitud** en su recuadro.
+Mientras una solicitud está **Pendiente**, o **Pendiente de documentación** o **Pendiente de verificación** si el centro no la ha tramitado con el Ministerio, haz clic en **Anular la solicitud** en su recuadro.
 
 ---
 

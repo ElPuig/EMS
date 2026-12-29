@@ -28,7 +28,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo.tests.common import HttpCase, tagged
 
-from .test_convalidation import (close_convalidation_period, open_convalidation_period,
+from .test_convalidation import (ask_for_documents, close_convalidation_period, open_convalidation_period,
                                  set_convalidation_period)
 from .common import (
     DocsScreenshotMixin, cancel_google_account_creation, create_level_study_group, create_role_employee,
@@ -356,6 +356,53 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             max_height=420, beyond_viewport=False,
         )
 
+    def _capture_document_verification(self, request):
+        """Issue #1080: the Head of Studies asks for several documents, the secretariat records the
+        result of each original, and the Head of Studies reads what could not be verified."""
+        lines = (('previous_centre', False, True), ('language', "B2 o superior", True), ('syllabus', False, False))
+        dialog = self.env['ir.actions.act_window'].create({
+            'name': 'Demanar documentació', 'res_model': 'ems.convalidation.info_wizard',
+            'view_mode': 'form', 'target': 'new',
+            'context': {'default_convalidation_id': request.id, 'default_line_ids': [(0, 0, {
+                'reason_id': self.env.ref(f'ems.convalidation_info_reason_{name}').id, 'details': details,
+                'requires_verification': verified}) for name, details, verified in lines]},
+        })
+        url = '/odoo/action-ems.action_convalidation/%d' % request.id
+        tab = ".o_notebook .nav-link[name='documents']"
+        manage = ".o_field_widget[name='document_ids'] button[name='action_open_verification']"
+        self._capture(
+            url, '.modal-content', 'convalidations-request-documentation.png',
+            login='doc_shot_hos', wait_for=tab,
+            run='odoo.__WOWL_DEBUG__.root.env.services.action.doAction(%d)' % dialog.id,
+            wait_after=".modal .o_field_widget[name='line_ids'] .o_data_row:nth-child(3)",
+        )
+        certificate, language, _syllabus = ask_for_documents(self.env, request, *lines)
+        # Goes to docs/assets/secretary/, like the next one.
+        self._capture(
+            url, '.o_form_sheet_bg', 'convalidations-verify.png',
+            login='doc_shot_secretary', wait_for=tab, click=tab, wait_after=manage,
+            max_height=900, viewport_width=1700,
+        )
+        self._capture(
+            url, '.modal-content', 'convalidations-verify-document.png',
+            login='doc_shot_secretary', wait_for=tab,
+            run=['document.querySelector("%s").click()' % selector for selector in (tab, manage)],
+            wait_after=[manage, ".modal .o_field_widget[name='attachment_ids']"],
+        )
+        scan = self.env['ir.attachment'].with_user(self.secretary).create({
+            'name': 'Certificat_notes_original.pdf', 'raw': b'%PDF-1.4 x',
+            'res_model': 'ems.convalidation.verification_wizard'})
+        certificate.with_user(self.secretary)._ems_set_verification('verified', scan, False)
+        language.with_user(self.secretary)._ems_set_verification(
+            'not_verified', self.env['ir.attachment'], "El títol presentat és una fotocòpia sense segell.")
+        request.with_context(lang='ca_ES').action_documentation_received()
+        self._capture(
+            url, '.o_form_sheet_bg', 'convalidations-unverified.png',
+            login='doc_shot_hos', wait_for=tab, click=tab,
+            wait_after=".o_field_widget[name='document_ids'] .o_data_row",
+            max_height=1000, viewport_width=1700,
+        )
+
     def test_capture_convalidation_screenshots(self):
         """Issues #276 and #529 - every step of the convalidation circuit: the Head of Studies'
         list and review form, a request at the Ministry, the Director's proposal and the
@@ -497,6 +544,10 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             max_height=560,
         )
 
+        self._capture_document_verification(
+            new_request(self.students[1], subjects[3:], attachment_ids=[(0, 0, {
+                'name': 'Certificat_notes_copia.pdf', 'datas': base64.b64encode(b'%PDF-1.4 x')})]))
+
         # The settings (go to docs/assets/admin/), before the portal ones, which need nothing of them.
         create_role_user(self, 'settings_admin', 'doc_shot_settings_admin', lang='ca_ES',
                          name='Administrador')
@@ -527,15 +578,8 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
         resolved.sudo().action_complete()
         open_convalidation_period(self.env)
         pending = new_request(self.portal_student, subjects[3:])
-        self.env['ems.convalidation.info_wizard'].create({
-            'convalidation_id': pending.id,
-            'line_ids': [(0, 0, {
-                'reason_id': self.env.ref(f'ems.convalidation_info_reason_{name}').id, 'details': details,
-                'requires_verification': verified,
-            }) for name, details, verified in (
-                ('previous_centre', "CFGM, segellat pel centre on el vas cursar", True),
-                ('syllabus', False, False))],
-        }).action_send()
+        ask_for_documents(self.env, pending, ('previous_centre', "CFGM, segellat pel centre on el vas cursar", True),
+                          ('syllabus', False, False))
         # Issue #644: one module marked, not attended until the resolution; the attendance notice below.
         # The form only lists what the student hasn't asked for yet (issue #719): one more module.
         extra = self.env['ems.subject'].create({

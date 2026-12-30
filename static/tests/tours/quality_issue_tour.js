@@ -5,9 +5,28 @@ import { registry } from "@web/core/registry";
 // Quality records (issue #889). Structural selectors and text the tests themselves typed, so the
 // tours do not depend on the session's language (CLAUDE.md, "Tour tests and language").
 
-// A teacher goes from the action they answer for to its record, which they only read.
+// A teacher tells how the action they answer for is going, and goes on to its record, which they only read.
 registry.category("web_tour.tours").add("ems_quality_record_of_my_action", {
     steps: () => [
+        {
+            trigger: ".o_form_view .o_form_statusbar button[name='action_add_followup']",
+            content: "Add a follow-up",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='description'] textarea",
+            content: "What happened",
+            run: "edit The tour's follow-up: half done",
+        },
+        {
+            trigger: ".modal .modal-footer .btn-primary",
+            content: "Save it",
+            run: "click",
+        },
+        {
+            trigger: "body:not(:has(.modal)) .o_form_view .o_statusbar_status .o_arrow_button_current[data-value='in_progress']",
+            content: "In progress: the state of the entry",
+        },
         {
             trigger: ".o_form_view .o_field_widget[name='issue_id'] a",
             content: "Its record",
@@ -20,6 +39,10 @@ registry.category("web_tour.tours").add("ems_quality_record_of_my_action", {
         {
             trigger: ".o_form_view .o_field_widget[name='action_ids'] .o_ems_record_card:not(:has(textarea, input)):contains('Tour action of the teacher')",
             content: "Their action, read-only",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='followup_ids'] .o_data_row:contains('half done')",
+            content: "Their entry, in the evolution of the record",
         },
         {
             trigger: "body:not(:has(.o_form_button_create, .o_field_x2many_list_row_add, .o_ems_record_card_add))",

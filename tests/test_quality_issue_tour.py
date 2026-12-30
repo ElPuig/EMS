@@ -21,7 +21,12 @@ class TestQualityIssueTour(HttpCase):
         teacher = cls.env['hr.employee.public'].browse(create_role_employee(cls, cls.teacher).id)
         cls.coordination = create_role_user(cls, 'quality_admin', 'qissue.tour.coordination@example.com', name='QIssue Tour Coordination')
         create_role_employee(cls, cls.coordination, employee_type='asp')
-        answered = cls.env['ems.quality.issue'].create({'type': 'om', 'description': 'Tour record the teacher answers for'})
+        # With all that an evolution entry needs: the teacher writes one.
+        answered = cls.env['ems.quality.issue'].create({
+            'type': 'om', 'description': 'Tour record the teacher answers for', 'impact': 5, 'opportunity': 5,
+            'process_id': cls.env['ems.quality.process'].create({'code': 'ZT1', 'name': 'Tour process', 'kind': 'key'}).id,
+            'origin_id': cls.env['ems.quality.origin'].create({'name': 'Tour answered origin'}).id,
+            'proposal_date': '2026-01-10', 'completion_criteria': 'Once done', 'efficacy_criteria': 'Nobody asks'})
         cls.answered_action = cls.env['ems.quality.action'].create({
             'issue_id': answered.id, 'type': 'improvement', 'name': 'Tour action of the teacher', 'responsible_employee_ids': [(6, 0, teacher.ids)]})
         # With no process, as an imported one: the tour fills it in, with its rating and its action.
@@ -30,9 +35,10 @@ class TestQualityIssueTour(HttpCase):
             'origin_id': cls.env['ems.quality.origin'].create({'name': 'Tour source'}).id, 'proposal_date': '2026-01-10',
             'completion_criteria': 'Once published', 'efficacy_criteria': 'Nobody asks for them'})
 
-    def test_a_teacher_reads_the_record_whose_action_they_answer_for(self):
+    def test_a_teacher_follows_up_the_action_they_answer_for_and_reads_its_record(self):
         self.start_tour(f"/odoo/ems.quality.action/{self.answered_action.id}", "ems_quality_record_of_my_action",
                         login="qissue.tour.teacher@example.com")
+        self.assertEqual(self.answered_action.issue_id.followup_ids.mapped('description'), ["The tour's follow-up: half done"])
 
     def test_quality_coordination_analyses_a_record(self):
         self.start_tour("/odoo", "ems_quality_records", login="qissue.tour.coordination@example.com")

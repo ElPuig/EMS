@@ -39,6 +39,10 @@ class EmsQualityFollowup(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # The follow-up dialog names what it is about only in its context (the web client does not
+            # send a read-only field, nor one the dialog does not show).
+            if not vals.get('action_id') and not vals.get('issue_id'):
+                vals.update(self.default_get(['action_id', 'issue_id']))
             # An action of a quality record has no follow-up of its own: whatever is reported on it
             # is the record's evolution, whichever screen it comes from.
             issue = self.env['ems.quality.action'].sudo().browse(vals.get('action_id')).issue_id

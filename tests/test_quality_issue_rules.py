@@ -69,6 +69,18 @@ class TestQualityIssueRules(TransactionCase):
             for user in (self.committee, self.coordination, self.director, self.administrator):
                 self.assertEqual(self.env['ems.quality.issue'].with_user(user).create(vals).state, 'new', user.name)
 
+    def test_the_responsible_people_save_the_follow_up_dialog(self):
+        """As the web client saves it: the dialog does not send what the entry is about (it is read-only, or
+        not in it), so that comes only from the defaults in its context."""
+        agreement = self.env['ems.quality.action'].create({
+            'name': 'A meeting agreement', 'course_id': self.course.id, 'responsible_employee_ids': [(6, 0, self.responsible_employee.ids)]})
+        for action, owner in ((self.action, {'issue_id': self.risk}), (agreement, {'action_id': agreement})):
+            dialog = action.with_user(self.responsible).action_add_followup()
+            entry = self.env[dialog['res_model']].with_user(self.responsible).with_context(dialog['context']).create(
+                {'date': date(2026, 1, 20), 'state': 'in_progress', 'description': 'Half done'})
+            self.assertEqual({name: entry[name] for name in ('issue_id', 'action_id') if entry[name]}, owner, action.name)
+            self.assertEqual(action.state, 'in_progress', action.name)
+
     def test_risks_reach_only_quality_and_the_people_answering_for_them(self):
         """Their actions neither: a record's action hangs off no scope, not even the centre's, which
         the whole staff reads."""

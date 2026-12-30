@@ -48,7 +48,7 @@ El cambio solo afecta a las **tareas nuevas**. Las que ya están en la bandeja d
 
 ## Cuidado: una lista vacía significa que no se avisa a nadie
 
-Si un tipo de tarea **no tiene a nadie asignado**, EMS no crea ninguna tarea: la línea se muestra **en rojo** y el formulario muestra un aviso.
+Si un tipo de tarea **no tiene a nadie asignado**, EMS no crea ninguna tarea: la columna **Asignado a** queda vacía en la lista y el formulario muestra un aviso.
 
 No se pierde nada —los documentos pendientes siguen en **Gestión académica → Documentos de los alumnos**—, pero nadie recibe el aviso y un documento puede quedarse ahí sin que nadie se dé cuenta. **Dejad siempre al menos una persona en cada tipo de tarea.**
 

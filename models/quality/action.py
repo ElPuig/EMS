@@ -4,7 +4,8 @@ from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
-from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, refuse_worked_out, scope_code
+from ..shared.server_flag import server_flag
+from .common import IMPORT_FLAG, MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, refuse_worked_out, scope_code
 
 
 # What the responsible people may write on an agreement whose content they do not manage: the
@@ -289,7 +290,7 @@ class EmsQualityAction(models.Model):
         actions._ems_subscribe_people()
         actions.filtered('is_closed_in_minute')._ems_sync_minute_closure()
         # Imported from a template (issue #889): the task, but no notice.
-        actions._ems_sync_tasks(announce=not self.env.context.get('ems_quality_import'))
+        actions._ems_sync_tasks(announce=not server_flag(self.env, IMPORT_FLAG))
         return actions
 
     def write(self, vals):

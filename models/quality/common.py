@@ -22,6 +22,9 @@ QUALITY_STATE_CLOSED = 'closed'
 # An earlier date in a quality record is a typing mistake (0204 for 2024).
 EARLIEST_YEAR = 2000
 
+# Context flag of the import from a template: no notices, no history. Only server code sets it (server_flag).
+IMPORT_FLAG = 'ems_quality_import'
+
 # Who manages every quality record: analyses it, plans its actions and closes it (issue #889).
 MANAGER_GROUPS = ('ems.group_quality', 'ems.group_director', 'ems.group_academic_admin')
 

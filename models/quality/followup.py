@@ -6,7 +6,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tools import format_date
 
-from .common import EARLIEST_YEAR, QUALITY_STATES
+from ..shared.server_flag import server_flag
+from .common import EARLIEST_YEAR, IMPORT_FLAG, QUALITY_STATES
 
 
 class EmsQualityFollowup(models.Model):
@@ -61,12 +62,12 @@ class EmsQualityFollowup(models.Model):
             followup._ems_check_date(followup._ems_siblings().filtered(lambda entry: entry.id < followup.id))
         # An import from a template brings years of evolution: nobody is told of it, and
         # the record's own list already shows it (issue #889).
-        importing = self.env.context.get('ems_quality_import')
+        importing = server_flag(self.env, IMPORT_FLAG)
         if not importing:
             followups._ems_record_on_agreement()
         # What a minute writes (an agreement done in it, or reviewed) is told once it is approved,
         # with its final wording (ems.minute._ems_announce_agreements).
-        if not (importing or self.env.context.get('ems_quality_minute_entry')):
+        if not (importing or server_flag(self.env, 'ems_quality_minute_entry')):
             followups._ems_queue_notices()
         followups._ems_actions()._ems_sync_tasks(announce=False)
         return followups

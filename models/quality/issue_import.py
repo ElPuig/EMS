@@ -15,7 +15,7 @@ from odoo.exceptions import UserError, ValidationError
 
 from ..shared.server_flag import SERVER_FLAG
 from ..shared.spreadsheet import cell_text
-from .common import EARLIEST_YEAR, QUALITY_STATE_CLOSED
+from .common import EARLIEST_YEAR, IMPORT_FLAG, QUALITY_STATE_CLOSED
 from .issue import PHASE_FLAG
 
 # The template's sheets and their columns, in order. EMS writes these keys in a hidden first row and
@@ -130,7 +130,7 @@ class EmsQualityIssueImport(models.TransientModel):
         if data['errors']:
             raise UserError(_("The file has errors: check it again."))
         Issue = self.env['ems.quality.issue'].with_context(
-            ems_quality_import=True, **{PHASE_FLAG: SERVER_FLAG}, tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
+            **{IMPORT_FLAG: SERVER_FLAG, PHASE_FLAG: SERVER_FLAG}, tracking_disable=True, mail_create_nolog=True, mail_notrack=True)
         created = {}
         for record in data['records']:
             if not record['done']:

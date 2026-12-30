@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
 
+from ..models.quality.common import IMPORT_FLAG
 from .common import create_role_employee, create_role_user, mock_outgoing_email
 
 
@@ -124,6 +126,15 @@ class TestQualityIssueRules(TransactionCase):
         self.assertFalse(self._reads(self.teacher, entry))
         with self.assertRaises(AccessError):
             self.risk.with_user(self.responsible).write({'impact': 1})
+
+    def test_the_flags_of_ems_own_flows_cannot_be_sent_by_rpc(self):
+        """The import and the minutes write entries without telling anybody; a context sent by the
+        client does not get that."""
+        for flag in (IMPORT_FLAG, 'ems_quality_minute_entry'):
+            with patch.object(type(self.env['ems.quality.followup']), '_ems_queue_notices') as queue:
+                self.env['ems.quality.followup'].with_user(self.responsible).with_context(**{flag: True}).create(
+                    {'issue_id': self.risk.id, 'description': f'Sent with {flag}'})
+                self.assertTrue(queue.called, flag)
 
     def _entry(self, day, user=None, **vals):
         return self.env['ems.quality.followup'].with_user(user or self.responsible).create({

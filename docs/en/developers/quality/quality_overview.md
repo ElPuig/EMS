@@ -788,7 +788,7 @@ flowchart LR
 - **Importing.** The file is read and checked again, then each record is created with its course from the entry
   date (September to August), its evolution first (sorted by date, then file order: an action of a record
   already closed never gets a task), then its actions; *Derives from* is linked at the end. Context
-  `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`, `mail_notrack`): the open actions give
+  `ems_quality_import` (a `server_flag()`, so nobody can send it by RPC; plus `tracking_disable`, `mail_create_nolog`, `mail_notrack`): the open actions give
   their task to their responsible people, but nobody gets a notice and nothing is posted on the agreements. A
   record whose reference is already in EMS (`legacy_ref`) is left as it is, so a file can be uploaded again.
 - **Why not Odoo's own import** (*Favorites → Import records*, `base_import`): it maps one model per

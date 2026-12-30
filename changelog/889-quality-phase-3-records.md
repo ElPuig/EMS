@@ -54,3 +54,6 @@
 ## Shared spreadsheet cell helper:
 
 - `models/shared/spreadsheet.py`'s `cell_text()` reads a spreadsheet cell as text (a whole number without `.0`), now used by the quality import and by the three grade importers, which each had their own copy.
+
+## Load order of the records import:
+- `views/quality/issue_import/form.xml` loads before the records' list, whose header opens its action: installing or upgrading a database that never had it failed.

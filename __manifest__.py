@@ -119,13 +119,14 @@
             'views/minutes_agreements/agreement/menu.xml',
             'views/quality/process_map/menu.xml',
             # Quality records and their proposals (issue #889).
+            # Before the records' list, whose header opens it.
+            'views/quality/issue_import/form.xml',
             'views/quality/issue/list.xml',
             'views/quality/issue/kanban.xml',
             'views/quality/issue/form.xml',
             'views/quality/issue/search.xml',
             'views/quality/issue/menu.xml',
             'views/quality/dashboard/action.xml',
-            'views/quality/issue_import/form.xml',
             'views/quality/origin/views.xml',
 
         # Before form.xml: the settings button references this action by XML ID.

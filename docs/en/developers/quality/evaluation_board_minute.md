@@ -84,15 +84,17 @@ that it outlives the minute) and the minute is deleted, which frees the room.
   during the board.
 - **Term**: from the group's previous board minute's date, or 1 September of the current course,
   until the creation day.
-- **Withdrawals** (`_ems_board_withdrawals`, issue #1026): the group's students who withdrew or were
-  expelled since the previous board, one per line with the registered reason (`exit_reason`) or, without
-  one, the kind of exit (`_ems_exit_label`). The exit deletes the enrollments and the group, so the group
-  comes from the year record it froze (`ems.student.year_record`). "Since the previous board" is a
-  student of the previous minute's table, whatever the exit date (one registered late would be in no
-  minute otherwise), or one of the group who left after that minute was filled (`board_period_to`). The
-  students with an expected withdrawal (`withdrawal_expected`) follow, marked "withdrawal in process"
-  with the tutor's note; they stay in the students' table and are listed as withdrawn in the next minute
-  once registered. Stored text, in the centre's language, filled once like the rest. Three searches.
+- **Withdrawals** (issue #1026): the group's students who withdrew or were expelled during the course and
+  are in no minute yet, whatever the exit date (`_ems_board_withdrawn_students`), so one registered late
+  or left out of the previous minute comes out in the next. The exit deletes the enrollments and the
+  group, so the group comes from the year record it froze (`ems.student.year_record`).
+  `board_withdrawn_student_ids` keeps whom EMS listed, since the tutor edits the text freely; a student of
+  the previous minute's table left after it, even if an earlier exit, undone since, had been listed.
+  `_ems_board_withdrawals` writes one line each with the registered reason (`exit_reason`) or, without one,
+  the kind of exit (`_ems_exit_label`), and then the students with an expected withdrawal
+  (`withdrawal_expected`), marked "withdrawal in process" with the tutor's note: they stay in the students'
+  table and are listed as withdrawn once registered. Stored text, in the centre's language, filled once
+  like the rest. Four searches.
 - **Absences**: from the roll-calls (`ems.attendance_session_line`), weighting each session by its
   length (`end_time - start_time` of the header): a student counts when absences exceed 25% of their
   hours, or unjustified ones (any absence but `ems.attendance_status_justified`) exceed 5%. One grouped

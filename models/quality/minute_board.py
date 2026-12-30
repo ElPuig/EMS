@@ -311,6 +311,11 @@ class EmsMinute(models.Model):
                                            inverse_name="minute_id")
     board_student_ids = fields.One2many(string="Students", comodel_name="ems.minute.board.student", inverse_name="minute_id")
     board_withdrawals = fields.Text(string="Withdrawals (students and reasons)")
+    # Who EMS listed in the text above, which the tutor edits freely: the next minutes list the rest.
+    board_withdrawn_student_ids = fields.Many2many(string="Withdrawn students listed", comodel_name="res.partner",
+                                                   relation="ems_minute_board_withdrawn_rel", column1="minute_id",
+                                                   column2="student_id", copy=False, groups="base.group_system",
+                                                   context={"active_test": False})   # they are archived
     board_absence_count = fields.Integer(string="Students missing more than 25% of the hours")
     board_unjustified_count = fields.Integer(string="Students with unjustified absences above 5% of the hours")
     board_working_count = fields.Integer(string="Students with a job", compute="_compute_board_working_count")
@@ -607,12 +612,13 @@ class EmsMinute(models.Model):
             minute.board_student_ids = [(5, 0, 0)] + [(0, 0, {"student_id": student.id}) for student in students]
             minute.action_board_refresh_grades()
             period_from, period_to = minute._ems_board_period()
-            withdrawals = minute._ems_board_withdrawals(period_from, period_to)
+            withdrawn = minute._ems_board_withdrawn_students()
             absent, unjustified = minute._ems_board_absences(students, period_from, period_to)
             minute.write({
                 "board_period_from": period_from,
                 "board_period_to": period_to,
-                "board_withdrawals": withdrawals or False,
+                "board_withdrawals": minute._ems_board_withdrawals(withdrawn) or False,
+                "board_withdrawn_student_ids": [(6, 0, withdrawn.ids)],
                 "board_absence_count": absent,
                 "board_unjustified_count": unjustified,
             })
@@ -646,42 +652,50 @@ class EmsMinute(models.Model):
         self.ensure_one()
         today = self.env["ems.datetime_utils"].get_local_today()
         previous = self._ems_board_previous()
-        if previous:
-            return previous.date, today
-        course = self.course_id
-        start = date(course.start, 9, 1) if course and course.start else date(today.year if today.month >= 9 else today.year - 1, 9, 1)
-        return start, today
+        return previous.date if previous else self._ems_board_course_start(), today
 
-    def _ems_board_withdrawals(self, period_from, period_to):
-        """The group's students who withdrew or were expelled since the previous board, one per line
-        with the reason registered (or the kind of exit, without one), and then those whose
-        withdrawal is expected (issue #1026).
+    def _ems_board_course_start(self):
+        """1 September of the minute's course."""
+        self.ensure_one()
+        today = self.env["ems.datetime_utils"].get_local_today()
+        return date(self.course_id.start or (today.year if today.month >= 9 else today.year - 1), 9, 1)
+
+    def _ems_board_withdrawn_students(self):
+        """The group's students who withdrew or were expelled during the course and are in no minute
+        yet (issue #1026), whatever the exit date: one registered late, or left out of the previous
+        minute, comes out in this one.
 
         The exit deletes the student's enrollments and detaches them from the group, so the group
-        comes from the year record it froze. Since the previous board means: a student of its table,
-        whatever the exit date (one registered late would be in no minute otherwise), or one who left
-        after that table was filled. Stored text, so in the centre's language. Three searches."""
+        comes from the year record it froze. A student of the previous minute's table was still in
+        the group then: they left afterwards, even if an earlier exit, undone since, was listed.
+        Three searches."""
         self.ensure_one()
-        minute = self.with_env(self.env["res.company"]._ems_centre_env()).sudo()
-        Partner = minute.env["res.partner"].with_context(active_test=False)
-        previous = minute._ems_board_previous()
-        since = [("exit_date", ">", previous.board_period_to)] if previous.board_period_to \
-            else [("exit_date", ">=", period_from)]
-        gone = Partner.search([
+        minute = self.sudo()
+        listed = minute.search([
+            ("course_id", "=", minute.course_id.id), ("id", "!=", minute.id),
+            ("board_withdrawn_student_ids", "!=", False)]).board_withdrawn_student_ids
+        return minute.env["res.partner"].with_context(active_test=False).search([
             ("exit_type", "in", ("withdrawal", "expulsion")), ("exit_course_id", "=", minute.course_id.id),
-            ("exit_date", "<=", period_to),
-            "|", ("id", "in", previous.board_student_ids.student_id.ids),
-            "&", *since, ("year_record_ids", "any", [
+            ("exit_date", ">=", minute._ems_board_course_start()),
+            "|", ("id", "in", minute._ems_board_previous().board_student_ids.student_id.ids),
+            "&", ("id", "not in", listed.ids), ("year_record_ids", "any", [
                 ("course_id", "=", minute.course_id.id), ("group_id", "=", minute.group_id.id)]),
         ])
-        expected = Partner.search([
-            ("tutorship_group_id", "=", minute.group_id.id), ("contact_type", "=", "student"),
-            ("active", "=", True), ("withdrawal_expected", "=", True)])
+
+    def _ems_board_withdrawals(self, withdrawn):
+        """The text of the withdrawals: the `withdrawn` students, one per line, with the reason
+        registered (or the kind of exit, without one), and then those whose withdrawal is expected.
+        Stored, so in the centre's language. One search."""
+        self.ensure_one()
+        centre_env = self.env["res.company"]._ems_centre_env()
+        expected = centre_env["res.partner"].sudo().search([
+            ("tutorship_group_id", "=", self.group_id.id), ("contact_type", "=", "student"),
+            ("withdrawal_expected", "=", True)])
         lines = [f"{student.name}: {' '.join((student.exit_reason or '').split()) or student._ems_exit_label()}"
-                 for student in gone.sorted("name")]
+                 for student in withdrawn.with_env(centre_env).sudo().sorted("name")]
         for student in expected.sorted("name"):
             note = " ".join((student.withdrawal_expected_note or "").split())
-            line = minute.env._("%s: withdrawal in process", student.name)
+            line = centre_env._("%s: withdrawal in process", student.name)
             lines.append(f"{line} ({note})" if note else line)
         return "\n".join(lines)
 

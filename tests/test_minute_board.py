@@ -217,24 +217,45 @@ class TestMinuteBoard(TransactionCase):
             in_process % 'Expected Student' + ' (Changes centre)'])
         self.assertIn('Expected Student', minute.board_student_ids.student_id.mapped('name'))
 
+    def _next_board(self, minute, grade_round):
+        following = minute.copy({'grade_round': grade_round, 'board_student_ids': False, 'board_period_from': False})
+        following._ems_board_prefill()
+        return following
+
     def test_each_withdrawal_is_in_one_minute(self):
-        """The next board lists who left since the previous one, those registered late with an earlier
-        exit date included, and not those the previous minute already listed."""
+        """The next board lists whoever is in no minute yet, those registered late with an earlier exit
+        date included, and not those the previous minute already listed."""
         self._set_current_course()
         self._leave(self._classmate('Listed Student'))
         late = self._classmate('Late Student')
         first = self._to_board()
         self.assertEqual(first.board_withdrawals, f"Listed Student: {self._centre_text('Voluntary withdrawal')}")
-        joined = self._classmate('Joined Student')
         self._leave(late, reason='Registered late', days_ago=10)
-        first.board_period_to = self.today - timedelta(days=1)
-        self.env['res.partner'].with_context(active_test=False).search(
-            [('name', '=', 'Listed Student')]).exit_date = self.today - timedelta(days=1)
-        self._leave(joined, reason='Joined after the first board')
-        second = first.copy({'grade_round': '2', 'board_student_ids': False, 'board_period_from': False})
-        second._ems_board_prefill()
+        self._leave(self._classmate('Joined Student'), reason='Joined after the first board')
+        second = self._next_board(first, '2')
         self.assertEqual(second.board_withdrawals.split('\n'),
                          ['Joined Student: Joined after the first board', 'Late Student: Registered late'])
+        self.assertFalse(self._next_board(second, '3').board_withdrawals)
+
+    def test_a_withdrawal_missing_from_the_previous_minute_is_in_the_next(self):
+        """The 1st evaluation's minutes of 2026 came out without theirs."""
+        self._set_current_course()
+        self._leave(self._classmate('Missing Student'), reason='Left out')
+        first = self._to_board()
+        first.sudo().write({'board_withdrawals': False, 'board_withdrawn_student_ids': [(5, 0, 0)]})
+        self.assertEqual(self._next_board(first, '2').board_withdrawals, 'Missing Student: Left out')
+
+    def test_an_exit_undone_and_registered_again_is_listed_again(self):
+        self._set_current_course()
+        student = self._classmate('Back Again Student')
+        self._leave(student)
+        first = self._to_board()
+        student._ems_convert_to_student()
+        student.main_group_id = self.group
+        second = self._next_board(first, '2')
+        self.assertFalse(second.board_withdrawals)
+        self._leave(student, reason='For good')
+        self.assertEqual(self._next_board(second, '3').board_withdrawals, 'Back Again Student: For good')
 
     def test_absence_statistics(self):
         # One student misses 2 of 4 hours (50%: above 25% and, unjustified, above 5%); another one

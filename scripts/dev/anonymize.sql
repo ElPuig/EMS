@@ -223,6 +223,7 @@ SELECT pg_temp.anon('ems_contact_data_request_line', 'new_value', $$'(anonymised
 SELECT pg_temp.anon('ems_notice_line', 'email', $$'recipient' || id || '@example.com'$$, 'email IS NOT NULL');
 SELECT pg_temp.anon('ems_minute', 'absence_notes', 'NULL');
 SELECT pg_temp.anon('ems_minute', 'board_draft_snapshot', 'NULL');
+SELECT pg_temp.anon('ems_minute', 'board_withdrawals', 'NULL');
 SELECT pg_temp.anon('ems_minute_agenda', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_student_previous_curriculum_record', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_minute_section_value', 'content', $$'(anonymised)'$$, 'content IS NOT NULL');

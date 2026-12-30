@@ -73992,3 +73992,8 @@ msgstr "Se ignorarán las notas de %(requested)s alumno(s) porque tienen la conv
 #, python-format
 msgid "%s: withdrawal in process"
 msgstr "%s: baja en trámite"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_minute__board_withdrawn_student_ids
+msgid "Withdrawn students listed"
+msgstr "Alumnado dado de baja que consta"

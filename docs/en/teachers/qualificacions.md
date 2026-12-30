@@ -156,7 +156,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 | **Students evaluated** | Passed plus failed: the 100% of the percentages. |
 | **Students not evaluated** | Students with no grade yet in that column. |
 | **Of which orientative** | Orientative grades (in **Internal**, those marked with an asterisk). Only shown when there is one. |
-| **Students convalidated** | Students with the module convalidated and no grade in that column. In **Internal** and **Final** they count as passed. Only shown when there is one. |
+| **Students convalidated** | Students with the module convalidated. The teachers have not evaluated them: they are counted apart and left out of the percentages. Only shown when there is one. |
 | **Total students** | Every student in the grid. |
 
 - It counts everything the grid shows, orientative grades and outcomes passed in earlier evaluations included.

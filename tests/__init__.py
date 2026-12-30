@@ -111,6 +111,7 @@ from . import test_grade_spreadsheet
 from . import test_grade_claim
 from . import test_grade_co_teaching
 from . import test_grade_analysis
+from . import test_grade_department_analysis
 from . import test_minute_board
 from . import test_minute_board_schedule
 from . import test_minute_board_course
@@ -465,6 +466,7 @@ from . import test_enrollment_study_change
 from . import test_enrollment_study_change_tour
 from . import test_hr_naming_translations
 from . import test_grade_analysis_tour
+from . import test_grade_department_analysis_tour
 from . import test_docs_screenshots_job
 from . import test_native_modules_upgrade
 from . import test_grade_evaluation_access

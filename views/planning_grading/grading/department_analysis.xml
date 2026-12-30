@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- The figures of a department's analysis (issue #924). -->
+        <template id="grade_department_analysis_cells">
+            <td class="text-end"><t t-out="row['passed']"/></td>
+            <td class="text-end"><t t-out="row['failed']"/></td>
+            <td class="text-end fw-bold" data-figure="rate"><t t-if="row['rate'] is not None"><t t-out="row['rate']"/>%</t><t t-else="">-</t></td>
+            <td class="text-end"><t t-out="row['pending']"/></td>
+            <td class="text-end"><t t-out="row['convalidated']"/></td>
+            <td class="text-end"><t t-out="row['total']"/></td>
+        </template>
+
+        <template id="grade_department_analysis_results">
+            <p t-if="not subjects" class="text-muted">There are no grades to count.</p>
+            <div t-else="" class="table-responsive">
+                <table class="table table-sm table-hover o_ems_department_analysis">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Group</th>
+                            <th>Teachers</th>
+                            <th class="text-end">Students passed</th>
+                            <th class="text-end">Students failed</th>
+                            <th class="text-end">Passed (%)</th>
+                            <th class="text-end">Students not evaluated</th>
+                            <th class="text-end">Students convalidated</th>
+                            <th class="text-end">Total students</th>
+                            <th t-foreach="rounds" t-as="round" class="text-end"><t t-out="round[1]"/> (%)</th>
+                            <th class="text-end">Previous course (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="subjects" t-as="subject">
+                            <tr t-foreach="subject['rows']" t-as="row">
+                                <td><t t-if="row_first" t-out="subject['name']"/></td>
+                                <td><t t-out="row['group']"/></td>
+                                <td><t t-out="row['teachers']"/></td>
+                                <t t-call="ems.grade_department_analysis_cells"/>
+                                <td t-foreach="rounds" t-as="round" class="text-end">
+                                    <t t-if="row['rounds'].get(round[0]) is not None"><t t-out="row['rounds'][round[0]]"/>%</t><t t-else="">-</t>
+                                </td>
+                                <td class="text-end"><t t-if="row['previous'] is not None"><t t-out="row['previous']"/>%</t><t t-else="">-</t></td>
+                            </tr>
+                            <tr t-if="len(subject['rows']) &gt; 1" class="table-light fw-bold">
+                                <td/>
+                                <td colspan="2">All groups</td>
+                                <t t-call="ems.grade_department_analysis_cells"><t t-set="row" t-value="subject['total']"/></t>
+                                <td t-foreach="rounds" t-as="round"/>
+                                <td class="text-end"><t t-if="subject['previous'] is not None"><t t-out="subject['previous']"/>%</t><t t-else="">-</t></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="3">All subjects</td>
+                            <t t-call="ems.grade_department_analysis_cells"><t t-set="row" t-value="total"/></t>
+                            <td t-foreach="rounds" t-as="round"/>
+                            <td/>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p class="text-muted small">By the centre grade. The percentages are over the evaluated students (passed and failed); the convalidated ones are counted apart. The previous course is that of the academic history, at the end of the course.</p>
+            </div>
+        </template>
+
+        <template id="grade_department_analysis_texts">
+            <t t-foreach="subjects" t-as="subject">
+                <t t-foreach="subject['rows']" t-as="row">
+                    <div class="mb-4">
+                        <h4><t t-out="subject['name']"/> - <t t-out="row['group']"/></h4>
+                        <div class="text-muted mb-1"><t t-out="row['teachers']"/></div>
+                        <p t-if="not row['texts']" class="fst-italic text-muted">Nothing written.</p>
+                        <t t-foreach="row['texts']" t-as="name">
+                            <div class="fw-bold"><t t-out="text_labels[name]"/></div>
+                            <p style="white-space: pre-line"><t t-out="row['texts'][name]"/></p>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <record id="view_grade_department_analysis_list" model="ir.ui.view">
+            <field name="name">ems.grade_department_analysis.list</field>
+            <field name="model">ems.grade_department_analysis</field>
+            <field name="arch" type="xml">
+                <list create="0" decoration-warning="is_pending">
+                    <field name="course_id"/>
+                    <field name="round"/>
+                    <field name="study_id"/>
+                    <field name="department_id"/>
+                    <field name="passed_rate"/>
+                    <field name="is_pending"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_grade_department_analysis_form" model="ir.ui.view">
+            <field name="name">ems.grade_department_analysis.form</field>
+            <field name="model">ems.grade_department_analysis</field>
+            <field name="arch" type="xml">
+                <form create="0">
+                    <field name="can_edit" invisible="1"/>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="study_id" options="{'no_open': True}"/>
+                                <field name="department_id" options="{'no_open': True}"/>
+                            </group>
+                            <group>
+                                <field name="course_id" options="{'no_open': True}"/>
+                                <field name="round"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Results and analysis" name="results">
+                                <field name="results_html" nolabel="1" colspan="2"/>
+                                <group>
+                                    <field name="results_analysis" readonly="not can_edit" placeholder="What the results of the department's subjects say..."/>
+                                    <field name="improvement_proposals" readonly="not can_edit" placeholder="What the department will do to improve them..."/>
+                                </group>
+                            </page>
+                            <page string="Teachers' analyses" name="teacher_texts">
+                                <field name="teacher_texts_html" nolabel="1" colspan="2"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_grade_department_analysis_search" model="ir.ui.view">
+            <field name="name">ems.grade_department_analysis.search</field>
+            <field name="model">ems.grade_department_analysis</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="study_id"/>
+                    <field name="department_id"/>
+                    <filter name="pending" string="Pending" domain="[('is_pending', '=', True)]"/>
+                    <filter name="group_by_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_by_round" string="Round" context="{'group_by': 'round'}"/>
+                    <filter name="group_by_study" string="Study" context="{'group_by': 'study_id'}"/>
+                    <filter name="group_by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_grade_department_analysis" model="ir.actions.act_window">
+            <field name="name">Department analyses</field>
+            <field name="res_model">ems.grade_department_analysis</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_group_by_course': 1, 'search_default_group_by_round': 2}</field>
+            <field name="help" type="html"><p>Each study's analysis appears here once all its groups have held their evaluation board.</p></field>
+        </record>
+
+        <menuitem name="Department analyses" sequence="3" id="menu_grade_department_analysis" parent="menu_grades" action="action_grade_department_analysis" groups="ems.group_department_chief,ems.group_quality,ems.group_academic_admin"/>
+    </data>
+</odoo>

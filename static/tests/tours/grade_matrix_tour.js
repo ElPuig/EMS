@@ -261,13 +261,20 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
         stat("failed", "RA2", "0 \\(0%\\)"),
         stat("provisional", "RA2", "2"),
         stat("pending", "external", "3"),
-        stat("passed", "internal", "2 \\(67%\\)"),
-        stat("failed", "internal", "1 \\(33%\\)"),
+        // Issue #924: the convalidated student is counted apart, out of the percentages.
+        stat("passed", "internal", "1 \\(50%\\)"),
+        stat("failed", "internal", "1 \\(50%\\)"),
         stat("pending", "internal", "1"),
+        stat("convalidated", "internal", "1"),
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(3) td.o_grade_matrix_final.o_grade_cell_pass",
+            content: "The convalidated final grade still reads as passed",
+        },
         // Issue #927: Beta's failed outcome makes the final definitive with the placement pending.
-        stat("passed", "final", "1 \\(50%\\)"),
-        stat("failed", "final", "1 \\(50%\\)"),
+        stat("passed", "final", "0 \\(0%\\)"),
+        stat("failed", "final", "1 \\(100%\\)"),
         stat("pending", "final", "2"),
+        stat("convalidated", "final", "1"),
         // Issue #934: an outcome or placement without a grade says so (Gamma); not a convalidated
         // student's (Delta, third row).
         {
@@ -299,8 +306,8 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats", {
             trigger: ".o_grade_autosave[data-state='saved']",
             content: "The grades are saved on their own",
         },
-        stat("failed", "internal", "2 \\(50%\\)"),
-        stat("evaluated", "internal", "4 \\(100%\\)"),
+        stat("failed", "internal", "2 \\(67%\\)"),
+        stat("evaluated", "internal", "3 \\(100%\\)"),
         // Issue #929: the provisional RA2 marks the centre and final grades too.
         stat("provisional", "internal", "3"),
         stat("provisional", "final", "1"),
@@ -354,7 +361,7 @@ registry.category("web_tour.tours").add("ems_grade_matrix_stats_no_external", {
     url: "/odoo/action-ems.action_grade_evaluation_list",
     steps: () => [
         ...openSeededSession,
-        stat("passed", "final", "2 \\(67%\\)"),
+        stat("passed", "final", "1 \\(50%\\)"),
         {
             trigger: ".o_grade_matrix tfoot tr[data-stat='total'] td[data-col='external']:empty",
             content: "The work placement without weight is not counted",

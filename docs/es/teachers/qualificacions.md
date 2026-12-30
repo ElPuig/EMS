@@ -156,7 +156,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
 | **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
 | **De ellos, orientativas** | Notas orientativas (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
-| **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
+| **Convalidados** | Alumnos con el módulo convalidado. No los ha evaluado el profesorado: se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
 - Cuenta todo lo que se ve en la cuadrícula, también las notas orientativas y las notas de los RA ya superados en evaluaciones anteriores.

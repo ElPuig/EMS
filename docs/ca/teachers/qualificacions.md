@@ -156,7 +156,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
 | **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
 | **Dels quals, orientatives** | Notes orientatives (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
-| **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
+| **Convalidats** | Alumnes amb el mòdul convalidat. No els ha avaluat el professorat: es compten a part i no entren als percentatges. Només surt quan n'hi ha alguna. |
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
 - Compta tot el que es veu a la graella, també les notes orientatives i les notes dels RA ja superats en avaluacions anteriors.

@@ -23,6 +23,9 @@ import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_lin
 // on its own (grade_autosave.js; the lines are written through apply_grade_changes, not the form's
 // record, so Odoo's form autosave does not reach them) and the model recomputes everything server-side
 // (the single source of truth for the calculations).
+// Not evaluated, so counted apart and out of the percentages (issue #924), but a pass: green cell.
+const CONVALIDATED = { state: "convalidated", isPass: true };
+
 export class GradeMatrixField extends Component {
     static template = "ems.GradeMatrixField";
     static props = { ...standardFieldProps };
@@ -573,8 +576,8 @@ export class GradeMatrixField extends Component {
 
     // ── Passed / failed: the cells' colour and the foot counts (issue #919) ──────
 
-    _statusClass({ state }) {
-        return { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
+    _statusClass({ state, isPass }) {
+        return isPass ? "o_grade_cell_pass" : { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
     }
 
     // How a student stands in a column: passed, failed, pending or convalidated, plus whether that
@@ -597,7 +600,7 @@ export class GradeMatrixField extends Component {
 
     _internalStatus(row) {
         if (row.subject?.data.is_convalidated) {
-            return { state: "passed" };
+            return CONVALIDATED;
         }
         if (this.isOverridden(row)) {
             return this._gradeStatus(this._subjectBuf(row).internal_score, true);
@@ -608,7 +611,7 @@ export class GradeMatrixField extends Component {
 
     _finalStatus(row) {
         if (row.subject?.data.is_convalidated) {
-            return { state: "passed" };
+            return CONVALIDATED;
         }
         return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row), this.isProvisional(row));
     }

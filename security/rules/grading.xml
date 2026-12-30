@@ -403,4 +403,39 @@
         <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_quality')), (4, ref('ems.group_academic_admin'))]"/>
         <field name="domain_force">[]</field>
     </record>
+
+    <!-- Issue #924: a department's analysis is written by its chiefs and whoever is above them; every
+         Head of Studies, the Director and the quality committee read them all. -->
+    <record id="rule_grade_department_analysis_chief" model="ir.rule">
+        <field name="name">Department analysis: own departments</field>
+        <field name="model_id" ref="ems.model_ems_grade_department_analysis"/>
+        <field name="groups" eval="[(4, ref('ems.group_department_chief'))]"/>
+        <field name="domain_force">[('chief_user_ids', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_department_analysis_read" model="ir.rule">
+        <field name="name">Department analysis: read all</field>
+        <field name="model_id" ref="ems.model_ems_grade_department_analysis"/>
+        <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_quality'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_department_analysis_admin" model="ir.rule">
+        <field name="name">Department analysis: all data</field>
+        <field name="model_id" ref="ems.model_ems_grade_department_analysis"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
 </odoo>

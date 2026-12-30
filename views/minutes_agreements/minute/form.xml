@@ -458,7 +458,9 @@
                                 </group>
                             </group>
                             <field name="board_family_comment_frozen" invisible="1"/>
-                            <field name="board_withdrawals" placeholder="Withdrawals (students and reasons)" readonly="state == 'approved' or not can_edit_board or board_content_locked"/>
+                            <group>
+                                <field name="board_withdrawals"/>
+                            </group>
                         </div>
                         <div class="o_ems_minute_block" name="block_board_students" invisible="'board_students' not in (section_kinds or '')">
                             <h3>Students</h3>

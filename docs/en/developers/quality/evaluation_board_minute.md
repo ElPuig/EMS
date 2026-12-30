@@ -28,7 +28,7 @@ sequenceDiagram
 | Kind | Data | Notes |
 |---|---|---|
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
-| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the evaluation reaches the board; the tutor corrects them by hand (developer, issue #880). |
+| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the evaluation reaches the board; the tutor corrects them by hand (developer, issue #880), except the withdrawals, which only EMS writes (issue #1026). |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works` (**Has a job**: a job outside the studies), `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 | `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
@@ -88,13 +88,16 @@ that it outlives the minute) and the minute is deleted, which frees the room.
   are in no minute yet, whatever the exit date (`_ems_board_withdrawn_students`), so one registered late
   or left out of the previous minute comes out in the next. The exit deletes the enrollments and the
   group, so the group comes from the year record it froze (`ems.student.year_record`).
-  `board_withdrawn_student_ids` keeps whom EMS listed, since the tutor edits the text freely; a student of
-  the previous minute's table left after it, even if an earlier exit, undone since, had been listed.
+  `board_withdrawn_student_ids` keeps who is listed; whoever comes back is taken off it
+  (`res.partner.write`), so a later exit is listed again.
   `_ems_board_withdrawals` writes one line each with the registered reason (`exit_reason`) or, without one,
   the kind of exit (`_ems_exit_label`), and then the students with an expected withdrawal
   (`withdrawal_expected`), marked "withdrawal in process" with the tutor's note: they stay in the students'
-  table and are listed as withdrawn once registered. Stored text, in the centre's language, filled once
-  like the rest. Four searches.
+  table and are listed as withdrawn once registered. Stored text, in the centre's language, that nobody
+  writes by hand (read only, refused by `write()`/`create()` outside `env.su`): a mistake is corrected in
+  the student's exit. `_ems_board_refresh_withdrawals` fills it with the minute and again when the session
+  starts and finishes and with "Update the outcomes from the grades", until the minute is approved. Four
+  searches.
 - **Absences**: from the roll-calls (`ems.attendance_session_line`), weighting each session by its
   length (`end_time - start_time` of the header): a student counts when absences exceed 25% of their
   hours, or unjustified ones (any absence but `ems.attendance_status_justified`) exceed 5%. One grouped

@@ -185,10 +185,40 @@ class TestMinuteBoard(TransactionCase):
             f"Exit C: {self._centre_text('Expulsion')}",
             f"Exit D: {self._centre_text('Ex officio withdrawal')}",
             f"Exit E: {self._centre_text('Withdrawal')}"])
-        # Filled once: what the tutor writes afterwards stays.
-        minute.with_user(self.tutor_user).board_withdrawals = 'Corrected by hand'
+
+    def test_withdrawals_are_only_ems_to_write(self):
+        minute = self._to_board()
+        for user in (self.tutor_user, self.head_of_studies, self.env.ref('base.user_admin')):
+            with self.assertRaisesRegex(UserError, 'filled automatically'):
+                minute.with_user(user).with_context(lang='en_US').write({'board_withdrawals': 'By hand'})
+        self.assertTrue(self.Minute.fields_get(['board_withdrawals'])['board_withdrawals']['readonly'])
+
+    def test_withdrawals_are_kept_up_to_date_until_the_minute_is_approved(self):
+        self._set_current_course()
+        students = [self._classmate(f'Up To Date {letter}') for letter in 'ABC']
+        self._leave(students[0], reason='First reason')
+        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        minute = self.grade_subject._ems_board_minutes()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: First reason')
+        # The session starts, maybe days later.
+        students[0].exit_reason = 'Corrected reason'
+        self._leave(students[1], reason='Before the session')
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason\nUp To Date B: Before the session')
+        # On request, with an exit undone.
+        students[1]._ems_convert_to_student()
         minute.with_user(self.tutor_user).action_board_refresh_grades()
-        self.assertEqual(self._to_board().board_withdrawals, 'Corrected by hand')
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason')
+        # Finished: the draft says what is registered then, and an approved minute is not touched.
+        self._leave(students[2], reason='During the board')
+        minute._ems_board_submit()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason\nUp To Date C: During the board')
+        minute.state = 'approved'
+        students[0].exit_reason = 'Too late'
+        minute._ems_board_refresh_withdrawals()
+        self.assertIn('Corrected reason', minute.board_withdrawals)
+        # Up To Date C was in this minute's table and is listed: not again in the next.
+        self.assertFalse(self._next_board(minute, '2').board_withdrawals)
 
     def test_withdrawals_leave_out_who_is_not_the_boards(self):
         """Neither another group's students, nor who graduated, nor who came back."""

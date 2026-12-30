@@ -53,7 +53,7 @@ class TestMinuteBoardSession(TransactionCase):
             'comment': lambda: comment.write({'notes': 'Not yet'}),
             'analysis': lambda: session.write({'analysis_results': 'Not yet'}),
             'student line': lambda: line.write({'comments': 'Not yet'}),
-            'group data': lambda: tutor_minute.write({'board_withdrawals': 'Not yet'}),
+            'group data': lambda: tutor_minute.write({'board_absence_count': 3}),
             'difficulty': lambda: tutor_minute.board_difficulty_ids[0].write({'tests': 'Not yet'}),
             'outcomes button': lambda: tutor_minute.action_board_refresh_grades(),
         }

@@ -17,7 +17,7 @@ ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
 FINAL_ROUND = SECOND_SITTING
 # The minute's own fields that hold what the board says (not what its call says).
-BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "board_withdrawals", "board_absence_count",
+BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "board_absence_count",
                         "board_unjustified_count", "section_value_ids", "agreement_ids", "agreement_review_ids",
                         "pending_topic_ids", "previous_approved", "previous_approval_notes"}
 # What the board decides for each student (issue #881). The 1st, 2nd and 3rd evaluations are the
@@ -310,8 +310,9 @@ class EmsMinute(models.Model):
     board_difficulty_ids = fields.One2many(string="Group difficulties", comodel_name="ems.minute.board.difficulty",
                                            inverse_name="minute_id")
     board_student_ids = fields.One2many(string="Students", comodel_name="ems.minute.board.student", inverse_name="minute_id")
-    board_withdrawals = fields.Text(string="Withdrawals (students and reasons)")
-    # Who EMS listed in the text above, which the tutor edits freely: the next minutes list the rest.
+    # Written by EMS alone (developer, issue #1026): what is wrong in it is corrected in the exit.
+    board_withdrawals = fields.Text(string="Withdrawals (students and reasons)", readonly=True, copy=False)
+    # Who is listed in the text above: the next minutes list the rest.
     board_withdrawn_student_ids = fields.Many2many(string="Withdrawn students listed", comodel_name="res.partner",
                                                    relation="ems_minute_board_withdrawn_rel", column1="minute_id",
                                                    column2="student_id", copy=False, groups="base.group_system",
@@ -606,22 +607,20 @@ class EmsMinute(models.Model):
 
     def _ems_board_prefill(self):
         """Fill the students and the statistics, once: the tutor corrects them by hand afterwards
-        (developer, issue #880)."""
+        (developer, issue #880), except the withdrawals (_ems_board_refresh_withdrawals)."""
         for minute in self.sudo():
             students = minute._ems_board_students()
             minute.board_student_ids = [(5, 0, 0)] + [(0, 0, {"student_id": student.id}) for student in students]
             minute.action_board_refresh_grades()
             period_from, period_to = minute._ems_board_period()
-            withdrawn = minute._ems_board_withdrawn_students()
             absent, unjustified = minute._ems_board_absences(students, period_from, period_to)
             minute.write({
                 "board_period_from": period_from,
                 "board_period_to": period_to,
-                "board_withdrawals": minute._ems_board_withdrawals(withdrawn) or False,
-                "board_withdrawn_student_ids": [(6, 0, withdrawn.ids)],
                 "board_absence_count": absent,
                 "board_unjustified_count": unjustified,
             })
+        self._ems_board_refresh_withdrawals()
 
     def action_board_refresh_grades(self):
         """The outcomes passed and evaluated in the round, per student, from the round's grades of
@@ -636,7 +635,16 @@ class EmsMinute(models.Model):
                 continue
             minute.board_student_ids._ems_count_outcomes()
             minute._ems_board_propose_decisions()
+        self._ems_board_refresh_withdrawals()
         return True
+
+    def _ems_board_refresh_withdrawals(self):
+        """The withdrawals as they are registered now: when the minute is filled, when its session
+        starts and finishes, and on request while it is open. sudo: nobody writes them by hand."""
+        for minute in self.sudo().filtered(lambda minute: minute.board_is_current and minute.state != "approved"):
+            withdrawn = minute._ems_board_withdrawn_students()
+            minute.write({"board_withdrawals": minute._ems_board_withdrawals(withdrawn) or False,
+                          "board_withdrawn_student_ids": [(6, 0, withdrawn.ids)]})
 
     def _ems_board_previous(self):
         """The group's previous board minute of the course, if any."""
@@ -666,9 +674,8 @@ class EmsMinute(models.Model):
         minute, comes out in this one.
 
         The exit deletes the student's enrollments and detaches them from the group, so the group
-        comes from the year record it froze. A student of the previous minute's table was still in
-        the group then: they left afterwards, even if an earlier exit, undone since, was listed.
-        Three searches."""
+        comes from the year record it froze, or from the previous minute's table (a student whose
+        tutorship was transferred here). Three searches."""
         self.ensure_one()
         minute = self.sudo()
         listed = minute.search([
@@ -676,9 +683,9 @@ class EmsMinute(models.Model):
             ("board_withdrawn_student_ids", "!=", False)]).board_withdrawn_student_ids
         return minute.env["res.partner"].with_context(active_test=False).search([
             ("exit_type", "in", ("withdrawal", "expulsion")), ("exit_course_id", "=", minute.course_id.id),
-            ("exit_date", ">=", minute._ems_board_course_start()),
+            ("exit_date", ">=", minute._ems_board_course_start()), ("id", "not in", listed.ids),
             "|", ("id", "in", minute._ems_board_previous().board_student_ids.student_id.ids),
-            "&", ("id", "not in", listed.ids), ("year_record_ids", "any", [
+            ("year_record_ids", "any", [
                 ("course_id", "=", minute.course_id.id), ("group_id", "=", minute.group_id.id)]),
         ])
 
@@ -739,7 +746,20 @@ class EmsMinute(models.Model):
             minute._ems_sync_user_tasks(activity_type, users, minute.date or self.env["ems.datetime_utils"].get_local_today(),
                                         done=minute.state in ("to_approve", "approved"))
 
+    def _ems_check_automatic_fields(self, vals):
+        """The withdrawals are only EMS's to write, whoever asks (issue #1026)."""
+        if "board_withdrawals" in vals and not self.env.su:
+            raise UserError(_("The withdrawals of the minute are filled automatically: correct them in the "
+                              "student's exit data."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._ems_check_automatic_fields(vals)
+        return super().create(vals_list)
+
     def write(self, vals):
+        self._ems_check_automatic_fields(vals)
         if BOARD_CONTENT_FIELDS & set(vals):
             self._ems_check_board_started()
         boards = self.filtered("grade_round") if vals.get("start_datetime") and "course_id" not in vals else self.browse()
@@ -811,6 +831,16 @@ class EmsGradeSubject(models.Model):
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
+
+    def write(self, vals):
+        # Whoever comes back is no longer a withdrawal some minute listed: if they leave again, the
+        # next one lists them (issue #1026).
+        back = self.filtered("exit_type") if "exit_type" in vals and not vals["exit_type"] else self.browse()
+        result = super().write(vals)
+        if back:
+            self.env["ems.minute"].sudo().search([("board_withdrawn_student_ids", "in", back.ids)]).write(
+                {"board_withdrawn_student_ids": [(3, student.id) for student in back]})
+        return result
 
     def _ems_exit_label(self):
         """What the board minute says of an exit registered without a reason."""

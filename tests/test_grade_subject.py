@@ -1643,6 +1643,16 @@ class TestGradeSubject(TransactionCase):
         evaluation = self._new_session().evaluation_id
         with self.assertRaisesRegex(UserError, 'cannot be changed'):
             evaluation.with_user(self._head_of_studies()).write({'round': '3'})
+        # Nor its subjects or minutes through it.
+        other = self.env['ems.grade_subject'].create({'group_id': self._second_group().id, 'subject_id': self.subject.id, 'round': '1'})
+        other.evaluation_id.state = 'board'
+        minute = other.evaluation_id._ems_board_minutes()
+        self.assertTrue(minute)
+        subject = evaluation.grade_subject_ids
+        for commands in ({'grade_subject_ids': [Command.delete(subject.id)]}, {'grade_subject_ids': [Command.unlink(subject.id)]},
+                         {'minute_ids': [Command.set(minute.ids)]}, {'active': False}):
+            with self.assertRaisesRegex(UserError, 'cannot be changed', msg=commands):
+                evaluation.with_user(self._head_of_studies()).write(commands)
         with self.assertRaises(Exception):
             evaluation.with_user(self.teacher_user).write({'state': 'board'})
 

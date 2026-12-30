@@ -73948,8 +73948,8 @@ msgstr "L'estat, el termini de reclamacions i les notes orientatives són els de
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation.py:0
-msgid "An evaluation's group and round cannot be changed."
-msgstr "El grup i l'avaluació (1a, 2a...) d'una avaluació no es poden canviar."
+msgid "An evaluation's group, round, subjects and minutes cannot be changed."
+msgstr "El grup, el número (1a, 2a...), les matèries i les actes d'una avaluació no es poden canviar."
 
 #. module: ems
 #. odoo-python

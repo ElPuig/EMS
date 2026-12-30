@@ -1771,6 +1771,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
             'teacher_id': self.teacher_employee.id})
+        board.evaluation_id.write(claims)
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.

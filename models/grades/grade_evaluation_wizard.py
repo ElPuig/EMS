@@ -9,6 +9,7 @@ from .grade_analysis import SKIP_ANALYSIS
 from .grade_evaluation import DEFER_SYNC, capped_lines
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
+
 class EmsGradeScopeMixin(models.AbstractModel):
     _name = "ems.grade_scope_mixin"
     _description = "Grade wizard scope: the evaluations of some levels, studies or groups."

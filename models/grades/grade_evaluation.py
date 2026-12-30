@@ -108,8 +108,8 @@ class EmsGradeEvaluation(models.Model):
         # The superuser (the board's tutor finishing the session, the migrations, the tests' fixtures)
         # may set any state directly.
         if not self.env.su:
-            if {"group_id", "round", "active"} & set(vals):
-                raise UserError(_("An evaluation's group and round cannot be changed."))
+            if {"group_id", "round", "active", "grade_subject_ids", "minute_ids"} & set(vals):
+                raise UserError(_("An evaluation's group, round, subjects and minutes cannot be changed."))
             if MANAGED_FIELDS & set(vals) and not self.env["ems.grade_subject"]._ems_user_manages_sessions():
                 raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
             if "state" in vals:

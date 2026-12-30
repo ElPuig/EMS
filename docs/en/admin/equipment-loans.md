@@ -38,11 +38,15 @@ Until the form is active, nobody can be asked to accept a loan.
 **Equipment → Loans → Loans → New**
 
 1. Choose **Student** or **Staff** and the person.
-2. Choose the laptop and save. Only those **available** are offered.
-3. Click **Actions → Ask to accept the loan**. Students and families get an email and answer on the portal; staff get a task and answer in EMS.
+2. Say which laptop it is. You can read its label at the top, with a barcode reader, **Camera** or **Photo**, or type its serial number. You can also choose it in the **Laptop** field, which only offers those **available**.
+3. Save.
+4. Click **Actions → Ask to accept the loan**. Students and families get an email and answer on the portal; staff get a task and answer in EMS.
+
+![A new loan, with the label reader](../../assets/admin/admin-equipment-loan-new.png)
 
 ![A laptop's loan](../../assets/admin/admin-equipment-loan-form.png)
 
+- If the laptop you read is lent, retired or not registered, EMS says so and does not put it on the loan.
 - A student can only have one laptop. If a member of staff already has another one, EMS warns, but allows it.
 - A laptop for students cannot be lent to staff, or the other way round: change it first on its form, with its new VPN address.
 - To insist with whoever has not answered, use **Actions → Ask to accept it again**.

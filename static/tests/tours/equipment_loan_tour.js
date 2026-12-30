@@ -3,9 +3,9 @@
 import { registry } from "@web/core/registry";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
-const scan = (code) => [
-    { trigger: ".modal .o_ems_equipment_scan input", content: `Read ${code}`, run: `edit ${code}` },
-    { trigger: ".modal .o_ems_scan_read", run: "click" },
+const scan = (code, scope = ".modal ") => [
+    { trigger: `${scope}.o_ems_equipment_scan input`, content: `Read ${code}`, run: `edit ${code}` },
+    { trigger: `${scope}.o_ems_scan_read`, run: "click" },
 ];
 
 // A manager lends a laptop to a student, prepares it, hands it over and gets it back. The student's
@@ -17,10 +17,16 @@ registry.category("web_tour.tours").add("ems_equipment_loan_assign", {
         { trigger: ".o_list_button_add", run: "click" },
         { trigger: ".o_field_widget[name='student_id'] input", run: "edit Loantour Student" },
         { trigger: ".ui-autocomplete a:contains('Loantour Student')", run: "click" },
-        { trigger: ".o_field_widget[name='equipment_id'] input", run: "edit TLTOUR01" },
-        { trigger: ".ui-autocomplete a:contains('TLTOUR01')", run: "click" },
+        // Its label is read before anything is saved: the laptop is written on the form.
+        ...scan("TLTOUR99", ""),
+        { trigger: ".o_ems_equipment_scan .alert-danger:contains('is not registered')" },
+        ...scan("STLTOUR01", ""),
+        { trigger: ".o_ems_equipment_scan .alert-success:contains('TLTOUR01')" },
+        { trigger: ".o_field_widget[name='equipment_id'] input:value('TLTOUR01')" },
+        { trigger: ".o_field_widget[name='student_id'] input:value('Loantour Student')", content: "What was written is kept" },
         { trigger: ".o_form_button_save", run: "click" },
         { trigger: ".o_form_view .o_form_saved" },
+        { trigger: ".o_form_view:not(:has(.o_ems_equipment_scan))" },
         ...clickAction("action_ask_acceptance"),
         { trigger: ".o_field_widget[name='acceptance_state']:contains('Pending')" },
         ...clickAction("action_ansible_file"),

@@ -13,7 +13,7 @@ from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import file_open, mute_logger
 
 from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
-                     next_student_id)
+                     next_student_id, previous_course)
 
 
 def activate_loan_forms(env):
@@ -160,7 +160,7 @@ class TestEquipmentLoan(TransactionCase):
     def test_portal_shows_the_loan_of_another_course(self):
         loan = self._lend()
         loan.action_ask_acceptance()
-        course = self.env['ems.course'].search([('is_current', '=', False), ('is_enrollment_default', '=', False)], limit=1)
+        course = previous_course(self.env, self.env['ems.course'].search([('is_current', '=', True)], limit=1))
         asked = loan.sudo().acceptance_ids
         asked.course_id = course
         self.assertIn(asked, self.adult.get_portal_authorizations())
@@ -175,6 +175,30 @@ class TestEquipmentLoan(TransactionCase):
             self._lend(laptop=self.other)
         with self.assertRaisesRegex(ValidationError, 'already lent'):
             self._lend(self.minor)
+
+    def test_label_read_on_a_new_loan(self):
+        """The laptop is proposed for the form, and nothing is saved."""
+        new = self.Loan.browse()
+        chosen = {'equipment_id': [self.laptop.id, self.laptop.display_name]}
+        answer = new.ems_scan('STLN0AAA1')
+        self.assertEqual((answer['type'], answer['values']), ('success', chosen))
+        [answer] = new.ems_scan_photo(['1S83LGS08E00TLN0AAA1', 'C895CE00004C'])
+        self.assertEqual(answer['values'], chosen)
+        # Without its addresses, only for whoever already has it: they are told, and it is chosen.
+        pending = self.Equipment.create({'serial': 'TLN0AAA9'})
+        answer = new.ems_scan('TLN0AAA9')
+        self.assertEqual((answer['type'], answer['values']['equipment_id'][0]), ('warning', pending.id))
+        self.assertIn('configured', answer['message'])
+        self.assertFalse(self.laptop.loan_ids | pending.loan_ids)
+        self._lend()
+        self.other._ems_retire('withdrawn', '2026-01-10')
+        for code, message in (('TLN0AAA1', 'already lent to Tlnadult'), ('TLN0AAA2', 'not at the centre'), ('TLN0ZZZ9', 'not registered')):
+            with self.subTest(code=code):
+                answer = new.ems_scan(code)
+                self.assertEqual((answer['type'], 'values' in answer), ('danger', False))
+                self.assertIn(message, answer['message'])
+        with self.assertRaises(AccessError):
+            new.with_user(self.teacher_user).ems_scan('TLN0AAA1')
 
     @mute_logger('odoo.sql_db')
     def test_index_stops_two_people_assigning_at_once(self):

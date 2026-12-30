@@ -21,7 +21,7 @@ export class EquipmentScan extends Component {
         getIds: { type: Function, optional: true },
         // Before asking the server; false when it cannot go on.
         save: { type: Function, optional: true },
-        // After the server has answered.
+        // After the server has answered, with its answers.
         reload: Function,
     };
     static defaultProps = { getIds: () => [], save: () => true };
@@ -136,7 +136,7 @@ export class EquipmentScan extends Component {
                 return;
             }
             this.state.answers = answers;
-            await this.props.reload();
+            await this.props.reload(answers);
         } finally {
             this.state.busy = false;
             this.input.el?.focus();
@@ -144,14 +144,21 @@ export class EquipmentScan extends Component {
     }
 }
 
-/** The same, for the record of a form: `<widget name="ems_equipment_scan"/>`. */
+/** The same, for the record of a form: `<widget name="ems_equipment_scan"/>`. With options="{'fill': true}"
+ * the record is not saved first: the `values` of the answer are written on the form, like by hand. */
 export class EquipmentScanWidget extends Component {
     static template = "ems.EquipmentScanWidget";
     static components = { EquipmentScan };
-    static props = { ...standardWidgetProps };
+    static props = { ...standardWidgetProps, fill: { type: Boolean, optional: true } };
 
     get scanProps() {
         const { record } = this.props;
+        if (this.props.fill) {
+            return {
+                resModel: record.resModel,
+                reload: (answers) => record.update(Object.assign({}, ...answers.map((answer) => answer.values))),
+            };
+        }
         return {
             resModel: record.resModel,
             getIds: () => [record.resId],
@@ -161,4 +168,7 @@ export class EquipmentScanWidget extends Component {
     }
 }
 
-registry.category("view_widgets").add("ems_equipment_scan", { component: EquipmentScanWidget });
+registry.category("view_widgets").add("ems_equipment_scan", {
+    component: EquipmentScanWidget,
+    extractProps: ({ options }) => ({ fill: Boolean(options.fill) }),
+});

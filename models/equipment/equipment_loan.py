@@ -21,10 +21,11 @@ class EmsEquipmentLoan(models.Model):
     they leave the centre. See docs/en/developers/equipment/equipment_loan.md."""
     _name = 'ems.equipment.loan'
     _description = "Equipment loan"
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'ems.equipment.scan_mixin']
     _order = 'id desc'
     _rec_name = 'borrower_name'
     _rec_names_search = ['borrower_name', 'serial']
+    _ems_one_label = True
 
     def init(self):
         """One active loan per laptop and per student, also when two people assign at once."""
@@ -170,6 +171,19 @@ class EmsEquipmentLoan(models.Model):
     # --- checks --------------------------------------------------------------------------------
 
     @api.model
+    def _ems_not_lendable(self, equipment, borrower=False, already_delivered=False):
+        """Why a laptop cannot be lent, as a message, or False. `borrower`: the name of whoever has it."""
+        if borrower:
+            return _("%(laptop)s is already lent to %(borrower)s.", laptop=equipment.display_name, borrower=borrower)
+        if equipment.state == 'retired':
+            return _("%(laptop)s is not at the centre: it cannot be lent.", laptop=equipment.display_name)
+        # One they already had before EMS may still lack its addresses here.
+        if equipment.state == 'registered' and not already_delivered:
+            return _("%(laptop)s still has to be configured: see Configuration > Equipment to configure.",
+                     laptop=equipment.display_name)
+        return False
+
+    @api.model
     def _ems_check_free(self, vals_list):
         """What can be lent, and to whom. Before inserting, not as a constraint: the unique indexes
         (see init()) would fail first, with a message nobody understands."""
@@ -186,18 +200,12 @@ class EmsEquipmentLoan(models.Model):
             employee = self.env['hr.employee'].browse(vals.get('employee_id'))
             if not equipment or bool(student) == bool(employee) or bool(student) != (vals['borrower_type'] == 'student'):
                 raise ValidationError(_("Choose who the laptop is lent to: one student or one member of staff."))
-            if equipment.id in borrowers:
-                raise ValidationError(_("%(laptop)s is already lent to %(borrower)s.",
-                                        laptop=equipment.display_name, borrower=borrowers[equipment.id]))
+            problem = self._ems_not_lendable(equipment, borrowers.get(equipment.id), vals.get('already_delivered'))
+            if problem:
+                raise ValidationError(problem)
             if student.id in laptops:
                 raise ValidationError(_("%(borrower)s already has a laptop: %(laptop)s.",
                                         laptop=laptops[student.id], borrower=student.name))
-            if equipment.state == 'retired':
-                raise UserError(_("%(laptop)s is not at the centre: it cannot be lent.", laptop=equipment.display_name))
-            # One they already had before EMS may still lack its addresses here.
-            if equipment.state == 'registered' and not vals.get('already_delivered'):
-                raise UserError(_("%(laptop)s still has to be configured: see Configuration > Equipment to configure.",
-                                  laptop=equipment.display_name))
             if equipment.audience and equipment.audience != vals['borrower_type']:
                 raise UserError(_(
                     "%(laptop)s is for \"%(audience)s\". To lend it to somebody else, change it first on its form: its "
@@ -205,6 +213,20 @@ class EmsEquipmentLoan(models.Model):
             borrowers[equipment.id] = student.name or employee.name
             if student:
                 laptops[student.id] = equipment.display_name
+
+    def ems_scan(self, code):
+        """The label reader of a new loan: which laptop it is (static/src/js/backend/equipment_scan.js).
+        Nothing is saved; _ems_check_free() has the last word."""
+        equipment = self.env['ems.equipment']._ems_find_by_label(code)
+        if not equipment:
+            return {'type': 'danger', 'message': _("%(code)s is not registered.", code=code)}
+        problem = self._ems_not_lendable(equipment, equipment.borrower_name, already_delivered=True)
+        if problem:
+            return {'type': 'danger', 'message': problem}
+        # Not configured yet: only for whoever already has it, which is said on the form.
+        pending = self._ems_not_lendable(equipment)
+        return {'type': 'warning' if pending else 'success', 'message': pending or equipment.display_name,
+                'values': {'equipment_id': [equipment.id, equipment.display_name]}}
 
     # --- CRUD ----------------------------------------------------------------------------------
 

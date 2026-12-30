@@ -38,11 +38,15 @@ Fins que el formulari no està actiu, no es pot demanar que s'accepti cap prést
 **Equipament → Préstecs → Préstecs → Nou**
 
 1. Tria **Estudiant** o **Personal** i la persona.
-2. Tria el portàtil i desa. Només s'ofereixen els **disponibles**.
-3. Fes clic a **Accions → Demana l'acceptació del préstec**. L'alumnat i les famílies reben un correu i responen al portal; el personal rep una tasca i respon a l'EMS.
+2. Indica el portàtil. Pots llegir-ne l'etiqueta a dalt, amb un lector de codis, amb **Càmera** o amb **Foto**, o escriure'n el número de sèrie. També el pots triar al camp **Portàtil**, que només ofereix els **disponibles**.
+3. Desa.
+4. Fes clic a **Accions → Demana l'acceptació del préstec**. L'alumnat i les famílies reben un correu i responen al portal; el personal rep una tasca i respon a l'EMS.
+
+![Préstec nou, amb el lector d'etiquetes](../../assets/admin/admin-equipment-loan-new.png)
 
 ![Préstec d'un portàtil](../../assets/admin/admin-equipment-loan-form.png)
 
+- Si el portàtil que llegeixes està prestat, donat de baixa o sense registrar, l'EMS ho diu i no el posa al préstec.
 - Un alumne només pot tenir un portàtil. Si una persona del personal ja en té un altre, l'EMS avisa, però ho permet.
 - Un portàtil per a l'alumnat no es pot prestar al personal, ni al revés: canvia-ho abans a la seva fitxa, amb la nova adreça de VPN.
 - Per insistir a qui no ha respost, fes servir **Accions → Torna a demanar l'acceptació**.

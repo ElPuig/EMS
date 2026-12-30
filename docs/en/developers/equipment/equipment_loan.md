@@ -38,6 +38,7 @@ stateDiagram-v2
 ```
 
 - `create()`/`write()` refuse everything the circuit sets unless `_ems_flow()` (a `SERVER_FLAG`) or `env.su`; whoever is lent the laptop is fixed at creation.
+- On a new loan the label reader proposes the laptop: `ems_scan()` answers with the `values` to write on the form and saves nothing. `_ems_not_lendable()` says why a laptop cannot be lent, there and in `create()`.
 - Delivering and returning go through `ems.equipment.handover_wizard`, whose `ems_scan()` must read the label of that very laptop.
 - Returning it sends it to **Configuration** (`to_configure`) unless that box is unticked.
 - A laptop with the guest user (`equipment.guest_user`) already installed is prepared as soon as it is assigned: Ansible has nothing to do.

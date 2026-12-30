@@ -11,6 +11,7 @@
 ## Laptop loans:
 - They are accepted as a loan, with no mention of custody. The email comes from the centre, in the reader's language.
 - Lending to a group can assign the laptops by itself, and a laptop already chosen is not offered again.
+- The laptop of a new loan can be chosen by reading its label, with a barcode reader, the camera or a photo.
 - The place where a laptop is kept is required on its return, and the loan keeps the group the student was in.
 
 ## Police reports:

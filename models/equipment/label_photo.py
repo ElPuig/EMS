@@ -7,8 +7,8 @@ class EmsEquipmentScanMixin(models.AbstractModel):
     """What a screen with the label reader (static/src/js/backend/equipment_scan.js) offers for a
     photo: the browser takes every code out of it and this says which one is the serial number. The
     model has its own ems_scan(code). Each answer is an action to open or a message, that may bring
-    `options` to choose from ({label, method, args}; `several` when more than one may be chosen) and
-    `photo_for`, the equipment the photo is kept with."""
+    `options` to choose from ({label, method, args}; `several` when more than one may be chosen),
+    `photo_for`, the equipment the photo is kept with, and `values`, to write on a form not saved yet."""
     _name = 'ems.equipment.scan_mixin'
     _description = "Reading an equipment label from a photo"
 

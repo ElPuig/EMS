@@ -103,6 +103,14 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         url = '/odoo/action-ems.action_equipment_loan/%d'
         self._capture(url % self.loan.id, '.o_content', 'admin-equipment-loan-form.png', login=MANAGER,
                       wait_for='.o_form_view .o_ems_actions_toggle', max_height=560)
+        self._capture('/odoo/action-ems.action_equipment_loan/new', '.o_form_sheet', 'admin-equipment-loan-new.png', login=MANAGER,
+                      wait_for='.o_form_view .o_ems_equipment_scan', max_height=380, run="""(async () => {
+                          const input = document.querySelector('.o_ems_equipment_scan input');
+                          input.value = 'EX0MAV55';
+                          input.dispatchEvent(new Event('input', { bubbles: true }));
+                          await new Promise((done) => setTimeout(done, 200));
+                          document.querySelector('.o_ems_scan_read').click();
+                      })()""", wait_after=".o_ems_equipment_scan .alert-success")
         self.loan.action_undo_prepare()
         self.students[0].student_email, self.students[3].student_email = 'marina.exemple@example.com', False
         self._capture('/odoo/action-ems.action_equipment_ansible', '.modal-content', 'admin-equipment-ansible.png', login=MANAGER,

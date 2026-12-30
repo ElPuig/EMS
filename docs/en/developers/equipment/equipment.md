@@ -109,7 +109,7 @@ A retired laptop **keeps its addresses**: a stolen one's VPN key may still be va
 
 ## Reading a label
 
-`EquipmentScan` (`equipment_scan.js`) takes what is typed, a barcode reader (which types and presses Enter), the camera (Odoo's own `BarcodeVideoScanner`, which needs HTTPS) and a photo. `<widget name="ems_equipment_scan"/>` puts it on a form; the `ems_equipment_register_list` list has it above its rows.
+`EquipmentScan` (`equipment_scan.js`) takes what is typed, a barcode reader (which types and presses Enter), the camera (Odoo's own `BarcodeVideoScanner`, which needs HTTPS) and a photo. `<widget name="ems_equipment_scan"/>` puts it on a form, saving it before each reading; with `options="{'fill': true}"` it writes the answer's `values` on the form instead, saved or not; the `ems_equipment_register_list` list has it above its rows.
 
 ```mermaid
 sequenceDiagram
@@ -123,7 +123,7 @@ sequenceDiagram
 ```
 
 - The photo is read in the browser: nothing is sent to other services, and it is only uploaded once a laptop is found or registered.
-- An answer is an action, or `{type, message}` with, optionally, `options` to choose from (`{label, method, args}`) and `photo_for`, the equipment the photo is kept with.
+- An answer is an action, or `{type, message}` with, optionally, `options` to choose from (`{label, method, args}`), `photo_for`, the equipment the photo is kept with, and `values`, for a form with `fill`.
 - Any model with `ems_scan(code)` can use it by inheriting `ems.equipment.scan_mixin`. `_ems_one_label` refuses a photo with several laptops; `_ems_known_labels()` says which codes the screen expects.
 - `_ems_photo_labels()` only guesses with codes that say what they are (Lenovo's `1S`, `S` + 8, serial + order). Otherwise it uses those the screen expects, or lets the user choose.
 - With several boxes in a photo no MAC address is kept: there is no telling which one it belongs to.

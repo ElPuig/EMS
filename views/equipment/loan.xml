@@ -76,9 +76,10 @@
                         <div class="alert alert-warning" role="alert" invisible="not other_loan or state != 'assigned'">
                             They already have another laptop: <field name="other_loan" class="oe_inline"/>
                         </div>
-                        <div class="oe_title">
-                            <h1><field name="borrower_name" invisible="not id"/></h1>
+                        <div class="oe_title" invisible="not id">
+                            <h1><field name="borrower_name"/></h1>
                         </div>
+                        <widget name="ems_equipment_scan" options="{'fill': true}" invisible="id" groups="ems.group_equipment"/>
                         <group>
                             <group string="Loan">
                                 <field name="borrower_type" widget="radio" options="{'horizontal': true}" readonly="id" invisible="id"/>

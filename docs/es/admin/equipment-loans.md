@@ -38,11 +38,15 @@ Hasta que el formulario no está activo, no se puede pedir que se acepte ningún
 **Equipamiento → Préstamos → Préstamos → Nuevo**
 
 1. Elige **Estudiante** o **Personal** y la persona.
-2. Elige el portátil y guarda. Solo se ofrecen los **disponibles**.
-3. Haz clic en **Acciones → Pide la aceptación del préstamo**. El alumnado y las familias reciben un correo y responden en el portal; el personal recibe una tarea y responde en EMS.
+2. Indica el portátil. Puedes leer su etiqueta arriba, con un lector de códigos, con **Cámara** o con **Foto**, o escribir su número de serie. También lo puedes elegir en el campo **Portátil**, que solo ofrece los **disponibles**.
+3. Guarda.
+4. Haz clic en **Acciones → Pide la aceptación del préstamo**. El alumnado y las familias reciben un correo y responden en el portal; el personal recibe una tarea y responde en EMS.
+
+![Préstamo nuevo, con el lector de etiquetas](../../assets/admin/admin-equipment-loan-new.png)
 
 ![Préstamo de un portátil](../../assets/admin/admin-equipment-loan-form.png)
 
+- Si el portátil que lees está prestado, dado de baja o sin registrar, EMS lo dice y no lo pone en el préstamo.
 - Un alumno solo puede tener un portátil. Si una persona del personal ya tiene otro, EMS avisa, pero lo permite.
 - Un portátil para el alumnado no se puede prestar al personal, ni al revés: cámbialo antes en su ficha, con la nueva dirección de VPN.
 - Para insistir a quien no ha respondido, usa **Acciones → Vuelve a pedir la aceptación**.

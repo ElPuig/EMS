@@ -118,7 +118,8 @@ The decision is **proposed** by `_ems_board_propose_decisions`, run at the end o
 the developer's decision), from `_ems_board_subjects`: the modules passed and failed in the course up to
 the minute's round, by the academic record's own rule (`ems.grade_outcome_line._ems_subjects_passed()`: a
 module passes when every outcome's latest scored grade is 5 or more; a failed work placement fails it (issue #927); a
-convalidated module counts as passed). Two searches for the minute.
+convalidated module counts as passed). A student with a module whose convalidation is still to be
+resolved gets no proposal (issue #1091). Three searches for the minute.
 
 - **3rd evaluation:** only a student with every module passed gets one: `graduate` in the last course,
   `promote` otherwise. The others get none: the second sitting decides.

@@ -197,6 +197,22 @@ class TestGradeSpreadsheet(TransactionCase):
         self.assertEqual(self._subject_line(self.grade_session, self.student_a).notes, 'Keep me')
         self.assertEqual(self._line(self.grade_session, self.student_a, self.ra2).score, 6)
 
+    def test_requested_convalidation_only_takes_the_comment(self):
+        """Issue #1091: "VR" instead of the grades, whatever is typed over it ignored."""
+        self._line(self.grade_session, self.student_a, self.ra1).write({'score': 7, 'is_scored': True})
+        self._subject_line(self.grade_session, self.student_a).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        _wizard, workbook = self._template()
+        self.assertEqual(self._rows(workbook)[1][4:8], ['VR'] * 4)
+        self.assertFalse(self._upload(workbook).issues_html)
+        self._edit(workbook, {(2, 'RA1'): 4, (2, 'External'): 6, (2, 'Comments'): 'Waiting', (3, 'RA1'): 5})
+        upload = self._upload(workbook)
+        self.assertIn('1 student(s) will be ignored', upload.summary)
+        upload.action_import()
+        self.assertEqual(self._line(self.grade_session, self.student_a, self.ra1).score, 7)
+        self.assertFalse(self._subject_line(self.grade_session, self.student_a).external_is_scored)
+        self.assertEqual(self._subject_line(self.grade_session, self.student_a).notes, 'Waiting')
+        self.assertEqual(self._line(self.grade_session, self.student_b, self.ra1).score, 5)
+
     def test_locked_outcome_is_counted_and_left(self):
         self._line(self.grade_session, self.student_a, self.ra1).write({'score': 7, 'is_scored': True})
         second = self._make_session('2')

@@ -5,7 +5,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from .grade_subject import UNPUBLISHED_STATES
+from .grade_subject import EVALUATED_DOMAIN, UNPUBLISHED_STATES
 
 ANSWER_TASK = "ems.mail_activity_grade_change_request_answer"
 # While the evaluation is ready to publish or published: before, the teacher or the tutor changes the grade;
@@ -87,7 +87,7 @@ class EmsGradeChangeRequest(models.Model):
     def _ems_user_subject_lines_domain(self):
         """The subject lines (a student in a subject) whose grades the user may ask to change: their
         own subjects', and any of the students they act as tutor of."""
-        return [("evaluation_state", "in", self._ems_user_request_states()), ("is_convalidated", "=", False),
+        return [("evaluation_state", "in", self._ems_user_request_states()), *EVALUATED_DOMAIN,
                 "|", ("grade_subject_id.teaching_user_ids", "=", self.env.uid),
                 ("student_id.tutor_id.tutor_scope_user_ids", "=", self.env.uid)]
 

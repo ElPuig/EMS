@@ -11,6 +11,8 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     env['ems.convalidation.info_reason']._ems_seed_requires_verification()
     _convert_information_requests(env)
+    # Issue #1091 before the analyses of #924, whose figures count these students apart.
+    env['ems.convalidation.line']._ems_backfill_requested()
     _create_department_analyses(env)
 
 

@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..shared import base
+from .grade_subject import EVALUATED_DOMAIN
 
 ANSWER_TASK = "ems.mail_activity_grade_claim_answer"
 # The school days a student has, after the teacher's denial, to take the claim to the tutor when
@@ -377,7 +378,7 @@ class EmsGradeClaim(models.Model):
             ("evaluation_state", "=", "published"),
             ("grade_subject_id.claim_date_from", "<=", now),
             ("grade_subject_id.claim_date_to", ">=", now),
-            ("is_convalidated", "=", False),
+            *EVALUATED_DOMAIN,
         ])
         if not subject_lines:
             return []

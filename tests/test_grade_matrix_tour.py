@@ -205,6 +205,16 @@ class TestGradeMatrixTour(HttpCase):
         self._prepare_stats()
         self.start_tour("/odoo", "ems_grade_matrix_stats", login="tour_teacher_grade_stats")
 
+    def test_grade_matrix_requested_tour(self):
+        """Issue #1091: "VR" instead of Beta's grades (one of them failed), out of the counts."""
+        self._prepare_stats()
+        line = self.grade_subject.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student_second)
+        line.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        self.start_tour(grade_subject_form_url(self.env, self.grade_subject), "ems_grade_matrix_requested", login="tour_teacher_grade_stats")
+        self.assertEqual(line.notes, "Waiting for the resolution")
+        kept = self.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student_second)
+        self.assertEqual(sorted(kept.mapped('score')), [3, 7])
+
     def test_grade_matrix_override_tour(self):
         """Issue #928: the Head of Studies above the teacher overrides a centre grade."""
         self._prepare_stats()

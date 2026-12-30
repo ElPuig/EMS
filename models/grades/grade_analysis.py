@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..shared import base
 from ..shared.server_flag import server_flag
-from .grade_subject import grade_round_selection
+from .grade_subject import EVALUATED_DOMAIN, grade_round_selection
 
 ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
 # Only required when other groups of the study have the subject with a different team of teachers.
@@ -54,10 +54,10 @@ class EmsGradeSubject(models.Model):
         return required
 
     def _ems_required_analysis(self):
-        """{session id: the analysis fields it must have}. Only a session with some student who is
-        not convalidated asks for one. Two queries for every session."""
+        """{session id: the analysis fields it must have}. Only a session with some student to
+        evaluate (not convalidated, nor waiting for it) asks for one. Two queries for every session."""
         evaluated = {session.id for session, in self.env["ems.grade_subject_line"].sudo()._read_group(
-            [("grade_subject_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_subject_id"])}
+            [("grade_subject_id", "in", self._origin.ids), *EVALUATED_DOMAIN], ["grade_subject_id"])}
         harmonized = self._ems_harmonization_sessions()
         return {
             grade_subject_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or grade_subject_id in harmonized)

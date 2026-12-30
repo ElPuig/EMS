@@ -67,7 +67,7 @@ their claims period (a moment: now, `fields.Datetime.now()`, between `claim_date
 (`ems.grade_outcome_line._ems_unchanged_from_earlier_round()` leaves out one carried over with the
 grade of the latest earlier round, passed or not: it was claimable there; graded again with another
 score it is new; developer, 2026-11-30), the final grade once every outcome is evaluated
-(`has_final`) unless it is the earlier round's same one, convalidated subjects aside and nothing already claimed. Three searches in
+(`has_final`) unless it is the earlier round's same one, convalidated subjects (or with the convalidation requested) aside and nothing already claimed. Three searches in
 all (subject lines, existing claims, outcome lines indexed by session). Who may file is `res.partner._ems_can_file_grade_claims_for`: the student himself, minor or not (unlike
 convalidations and certificates, `_ems_can_file_requests_for`, where a minor never files himself;
 developer, 2026-12-18), plus that rule for his family: the family of a minor, and the family of an adult who authorized sharing.

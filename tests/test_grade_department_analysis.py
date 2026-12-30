@@ -120,6 +120,19 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         self.assertEqual((own.passed_rate, transversal.passed_rate), (50, 100))
         self.assertIn('Written for the test', own.results_html)
 
+    def test_a_requested_convalidation_is_counted_apart(self):
+        """Issue #1091: out of the percentage, with its own column only when there is any."""
+        own, _transversal = self._past_board()
+        self.assertNotIn('data-figure="requested"', own.results_html)
+        self.grade_subject.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        own.invalidate_recordset()
+        [figures] = own._ems_figures()[own.id]
+        self.assertEqual({key: figures[key] for key in ('passed', 'failed', 'pending', 'convalidated', 'requested')},
+                         {'passed': 1, 'failed': 0, 'pending': 1, 'convalidated': 1, 'requested': 1})
+        self.assertEqual(own._ems_add_up([figures])['total'], len(self.grade_subject.grade_subject_line_ids))
+        self.assertEqual(own.passed_rate, 100)
+        self.assertIn('data-figure="requested"', own.results_html)
+
     def test_not_sat_is_not_a_fail(self):
         self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id}).fill_students()

@@ -140,6 +140,13 @@ class TestGradeTutorMatrixTour(HttpCase):
             lambda line: line.student_id == self.student_first and line.is_scored)
         self.assertEqual({line.outcome_id: line.score for line in lines}, {self.outcome: 6, self.outcome2: 7})
 
+    def test_grade_tutor_matrix_requested_tour(self):
+        """Issue #1091: "VR" instead of every grade, none of which can be typed."""
+        self.grade_subject.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student_first).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        self._to_board()
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_requested", login="test_tutor_grade_tutor_matrix_tour")
+        self.assertFalse(self.grade_subject.grade_outcome_line_ids.filtered('is_scored'))
+
     def test_grade_tutor_matrix_orientative_tour(self):
         self.grade_subject.sudo().allow_provisional = True
         self._to_board()

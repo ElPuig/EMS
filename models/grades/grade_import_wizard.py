@@ -439,7 +439,7 @@ class EmsGradeImportWizard(models.TransientModel):
         vals = {"external_is_scored": scored}
         if scored:
             vals["external_score"] = score
-        line.write(vals)
+        line.with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(vals)
         stats["em"] += 1
         self._log(stats, "EM", student, subject, subject.code, nota)
 
@@ -456,7 +456,7 @@ class EmsGradeImportWizard(models.TransientModel):
         external_ponderation = line.grade_subject_id.planning_id.external_ponderation
         if not external_ponderation:
             # No work placement: final == internal, so the official MP is stored exactly as an override.
-            line.write({"is_overridden": True, "internal_score": score})
+            line.with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write({"is_overridden": True, "internal_score": score})
             stats["mp"] += 1
             self._log(stats, "MP", student, subject, subject.code, nota)
         else:

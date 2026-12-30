@@ -9,7 +9,7 @@ import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
     NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedCell, convalidatedFinal,
-    isCellConvalidated, isFullyConvalidated,
+    isCellConvalidated, isFullyConvalidated, REQUESTED_CELL, requestedLabel, requestedTitle,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
@@ -18,6 +18,8 @@ import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_lin
 
 // Not evaluated, so counted apart and out of the percentages (issue #924), but a pass: green cell.
 const CONVALIDATED = { state: "convalidated", isPass: true };
+// Neither evaluated nor a pass: also out of the percentages (issue #1091).
+const REQUESTED = { state: "requested" };
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -161,9 +163,16 @@ export class GradeMatrixField extends Component {
         return row.subject ? this.buffer.subjects[row.subject.resId] : null;
     }
 
+    isRequested(row) {
+        return !!row.subject?.data.convalidation_requested;
+    }
+
     // {score, is_scored} for a grid cell, read from the buffer (the external column maps to the subject
     // line's external fields, every other column to its outcome line).
     _cellGet(row, col) {
+        if (this.isRequested(row)) {
+            return REQUESTED_CELL;
+        }
         if (col.isExternal) {
             const b = this._subjectBuf(row);
             return { score: b ? b.external_score : 0, is_scored: b ? b.external_is_scored : false };
@@ -192,7 +201,7 @@ export class GradeMatrixField extends Component {
     // Editable graded cells of an outcome's column: those a "Provisional" tick acts on.
     _columnGradedBuffers(col) {
         return this.rows
-            .filter((row) => !convalidatedCell(row.subject?.data, col.id))
+            .filter((row) => !this.isRequested(row) && !convalidatedCell(row.subject?.data, col.id))
             .map((row) => this._outcomeBuf(row, col))
             .filter((b) => b && b.is_scored && !b.is_locked && !b.is_pdac);
     }
@@ -226,8 +235,12 @@ export class GradeMatrixField extends Component {
     }
 
     // Whether a cell is locked (an outcome already passed in an earlier round). Locked cells show the
-    // carried-over value but cannot be edited, cleared or pasted over. The external column is never locked.
+    // carried-over value but cannot be edited, cleared or pasted over. The external column is only locked
+    // while the subject's convalidation is requested.
     _cellLocked(row, col) {
+        if (this.isRequested(row)) {
+            return true;
+        }
         if (col.isExternal) {
             return false;
         }
@@ -431,12 +444,18 @@ export class GradeMatrixField extends Component {
         if (this._isPendingCell(row, col)) {
             return missingGradeLabel(!col.isExternal && this.isSecondSitting);
         }
-        const { score, is_scored, is_provisional, is_pdac } = this._cellGet(row, col);
+        const { score, is_scored, is_provisional, is_pdac, requested } = this._cellGet(row, col);
+        if (requested) {
+            return col.isExternal && !col.ponderation ? "" : requestedLabel();
+        }
         return formatGradeInput(score, is_scored, is_provisional, is_pdac);
     }
 
     cellTitle(row, col) {
-        const { is_provisional, is_pdac } = this._cellGet(row, col);
+        const { is_provisional, is_pdac, requested } = this._cellGet(row, col);
+        if (requested) {
+            return requestedTitle();
+        }
         if (is_pdac) {
             return pdacTitle();
         }
@@ -454,6 +473,9 @@ export class GradeMatrixField extends Component {
         }
         if (this._cellLocked(row, col)) {
             cls += " o_grade_cell_locked";
+        }
+        if (this.isRequested(row)) {
+            cls += " o_grade_cell_requested";
         }
         if (col.isExternal) {
             cls += " o_grade_matrix_sep";
@@ -487,7 +509,7 @@ export class GradeMatrixField extends Component {
     // A provisional centre grade: some outcome behind it is not evaluated yet or is provisional
     // (issue #929, decided by the server). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!(row.subject && row.subject.data.internal_is_provisional);
+        return !this.isRequested(row) && !!row.subject?.data.internal_is_provisional;
     }
 
     provisionalMark(row) {
@@ -495,14 +517,20 @@ export class GradeMatrixField extends Component {
     }
 
     provisionalTitle(row) {
+        if (this.isRequested(row)) {
+            return requestedTitle();
+        }
         return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalEditable(row) {
-        return this.canOverride && this.isOverridden(row);
+        return this.canOverride && !this.isRequested(row) && this.isOverridden(row);
     }
 
     internalScore(row) {
+        if (this.isRequested(row)) {
+            return requestedLabel();
+        }
         if (row.subject?.data.convalidated_without_em) {
             return this.formatScore(row.subject.data.convalidation_grade);
         }
@@ -524,6 +552,9 @@ export class GradeMatrixField extends Component {
     }
 
     internalCellClass(row) {
+        if (this.isRequested(row)) {
+            return "o_grade_cell_requested";
+        }
         if (this.isOverridden(row)) {
             return "o_grade_matrix_overridden";
         }
@@ -548,6 +579,9 @@ export class GradeMatrixField extends Component {
     }
 
     finalScore(row) {
+        if (this.isRequested(row)) {
+            return requestedLabel();
+        }
         if (row.subject?.data.is_convalidated) {
             return convalidatedFinal(row.subject.data, (score) => this.formatScore(score));
         }
@@ -561,6 +595,9 @@ export class GradeMatrixField extends Component {
     }
 
     finalCellClass(row) {
+        if (this.isRequested(row)) {
+            return "o_grade_matrix_final o_grade_cell_requested";
+        }
         let cls = `o_grade_matrix_final ${this._statusClass(this._finalStatus(row))}`;
         if (this.isProvisional(row)) {
             cls += " o_grade_matrix_provisional";
@@ -585,8 +622,8 @@ export class GradeMatrixField extends Component {
         return isPass ? "o_grade_cell_pass" : { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
     }
 
-    // How a student stands in a column: passed, failed, pending or convalidated, plus whether that
-    // grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the
+    // How a student stands in a column: passed, failed, pending, convalidated or with the convalidation
+    // requested, plus whether that grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the
     // computed grades from the records.
     _gradeStatus(score, isScored, provisional = false) {
         if (!isScored) {
@@ -596,6 +633,9 @@ export class GradeMatrixField extends Component {
     }
 
     _columnStatus(row, col) {
+        if (this.isRequested(row)) {
+            return REQUESTED;
+        }
         const { score, is_scored, is_provisional } = this._cellGet(row, col);
         if (!is_scored && row.subject && isCellConvalidated(row.subject.data, col.isExternal)) {
             return { state: "convalidated" };
@@ -604,6 +644,9 @@ export class GradeMatrixField extends Component {
     }
 
     _internalStatus(row) {
+        if (this.isRequested(row)) {
+            return REQUESTED;
+        }
         if (row.subject?.data.is_convalidated) {
             return CONVALIDATED;
         }
@@ -615,6 +658,9 @@ export class GradeMatrixField extends Component {
     }
 
     _finalStatus(row) {
+        if (this.isRequested(row)) {
+            return REQUESTED;
+        }
         if (row.subject && isFullyConvalidated(row.subject.data)) {
             return CONVALIDATED;
         }
@@ -622,7 +668,7 @@ export class GradeMatrixField extends Component {
     }
 
     _countColumn(rows, statusOf) {
-        const count = { passed: 0, failed: 0, pending: 0, convalidated: 0, provisional: 0, total: rows.length };
+        const count = { passed: 0, failed: 0, pending: 0, convalidated: 0, requested: 0, provisional: 0, total: rows.length };
         for (const row of rows) {
             const { state, provisional } = statusOf(row);
             count[state]++;
@@ -679,6 +725,7 @@ export class GradeMatrixField extends Component {
             { key: "pending", label: _t("Students not evaluated") },
             { key: "provisional", label: _t("Of which orientative"), onlyIfAny: true },
             { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
+            { key: "requested", label: _t("Convalidation requested"), title: requestedTitle(), onlyIfAny: true },
             { key: "total", label: _t("Total students") },
         ];
         return figures

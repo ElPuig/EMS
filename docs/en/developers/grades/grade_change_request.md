@@ -32,7 +32,7 @@ Studies when the grade is no longer the one the requester saw.
 - The teachers of the subject, and whoever acts as the student's tutor (`tutor_scope_user_ids`), for any subject of that student.
 - Only in the states where they cannot change the grade themselves (`_ems_user_request_states()`): the Head of Studies only once
   published, an administrator never. Never in a final evaluation.
-- Not for a convalidated subject. `_ems_requestable_lines()` also leaves out an outcome passed in an earlier evaluation (`is_locked`), a
+- Not for a convalidated subject, nor one whose convalidation is requested. `_ems_requestable_lines()` also leaves out an outcome passed in an earlier evaluation (`is_locked`), a
   loss of continuous assessment carried over, one with another pending request, and one with an unanswered claim (every outcome when the
   final grade is the one claimed). The company stay's grade has its own circuit.
 

@@ -10,6 +10,10 @@ from ..shared.server_flag import SERVER_FLAG
 from .grade_outcome_line import STUDENT_MARK_FLAG
 from psycopg2 import IntegrityError
 
+# The students a subject's evaluation has nothing to ask about: convalidated, or waiting for it (issue #1091).
+NOT_EVALUATED_DOMAIN = ["|", ("is_convalidated", "=", True), ("convalidation_requested", "=", True)]
+EVALUATED_DOMAIN = [("is_convalidated", "=", False), ("convalidation_requested", "=", False)]
+
 # The three evaluations of the continuous evaluation (the course's first sitting) and the second
 # sitting, the last round (issue #878): only the modules a student has not passed by then, with the
 # outcomes passed kept (issue #881).
@@ -358,13 +362,16 @@ class EmsGradeSubject(models.Model):
         outcome_cmds = self._ems_outcome_line_cmds([(student, outcome) for student in students for outcome in outcomes], carried)
         subject_cmds = []
         convalidation = self.env["ems.convalidation.line"]
+        requested = convalidation._ems_requested_pairs(students, self.subject_id)
         for student in students:
             placement = placements.get(student.id)
+            mirror = convalidation._ems_convalidation_line(student, self.subject_id)._ems_grade_mirror()
             subject_cmds.append((0, 0, {
                 "student_id": student.id,
                 "external_score": placement or 0,
                 "external_is_scored": placement is not None,
-                **convalidation._ems_convalidation_line(student, self.subject_id)._ems_grade_mirror(),
+                "convalidation_requested": not mirror["is_convalidated"] and (student.id, self.subject_id.id) in requested,
+                **mirror,
             }))
         # The carried per-student orientative marks go in with the lines (issue #1041).
         self.with_context(**{STUDENT_MARK_FLAG: SERVER_FLAG}).write(
@@ -517,7 +524,7 @@ class EmsGradeSubject(models.Model):
     def _ems_with_board_grades(self):
         """Those of these subjects with the grades the board asks for. How many depends on the round:
         in the 1st and 2nd one entered or changed is enough (a student may be missing for good
-        reasons); in the 3rd every outcome of every student not convalidated; in the second sitting
+        reasons); in the 3rd every outcome of every student neither convalidated nor waiting for it; in the second sitting
         none, since nobody may sit."""
         subjects = self
         by_round = subjects.grouped("round")
@@ -535,11 +542,11 @@ class EmsGradeSubject(models.Model):
             ready |= second.filtered(lambda subject: subject._ems_has_new_scores(carried[subject.id], placements[subject.id]))
         third = by_round.get("3", self.browse())
         if third:
-            convalidated = {(line.grade_subject_id.id, line.student_id.id) for line in SubjectLine.search(
-                [("grade_subject_id", "in", third.ids), ("is_convalidated", "=", True)])}
+            not_evaluated = {(line.grade_subject_id.id, line.student_id.id) for line in SubjectLine.search(
+                [("grade_subject_id", "in", third.ids), *NOT_EVALUATED_DOMAIN])}
             missing = {line.grade_subject_id.id for line in OutcomeLine.search(
                 [("grade_subject_id", "in", third.ids), ("is_scored", "=", False)])
-                if (line.grade_subject_id.id, line.student_id.id) not in convalidated}
+                if (line.grade_subject_id.id, line.student_id.id) not in not_evaluated}
             ready |= third.filtered(lambda subject: subject.id not in missing)
         return ready
 
@@ -746,18 +753,18 @@ class EmsGradeSubject(models.Model):
         """One line per session with no outcome grade at all, for the warning shown before
         publishing: a whole subject forgotten. Not one with only some outcomes graded, which is
         the usual state of a term (developer, issue #878). Publishing is not blocked. A
-        convalidated subject's outcomes are never graded, so a session whose students are all
-        convalidated has nothing to grade. Two queries for every session together."""
-        convalidated = {
+        convalidated subject's outcomes are never graded (nor one's whose convalidation is requested),
+        so a session with nobody else has nothing to grade. Two queries for every session together."""
+        not_evaluated = {
             (line.grade_subject_id.id, line.student_id.id)
             for line in self.env["ems.grade_subject_line"].sudo().search([
-                ("grade_subject_id", "in", self.ids), ("is_convalidated", "=", True)])
+                ("grade_subject_id", "in", self.ids), *NOT_EVALUATED_DOMAIN])
         }
         gradable, graded = set(), set()
         for session, student, is_scored, _count in self.env["ems.grade_outcome_line"].sudo()._read_group([
             ("grade_subject_id", "in", self.ids),
         ], groupby=["grade_subject_id", "student_id", "is_scored"], aggregates=["__count"]):
-            if (session.id, student.id) not in convalidated:
+            if (session.id, student.id) not in not_evaluated:
                 gradable.add(session.id)
                 if is_scored:
                     graded.add(session.id)

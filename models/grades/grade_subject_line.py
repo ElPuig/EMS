@@ -61,6 +61,10 @@ class EmsGradeSubjectLine(models.Model):
     # waits for the work placement, as in any other module.
     convalidated_without_em = fields.Boolean(string="Convalidated without the placement", default=False, readonly=True,
                                              help="The convalidation leaves the work placement (EM) to be graded.")
+    # Issue #1091: the grades typed before are kept and hidden behind "VR"; none can be typed meanwhile.
+    # Mirrored as is_convalidated (ems.convalidation.line._ems_sync_grades).
+    convalidation_requested = fields.Boolean(string="Convalidation requested", default=False, readonly=True,
+                                             help="The student has asked to convalidate the subject and the request is still to be resolved.")
     # {learning outcome id: grade} as resolved, which the grade views show instead of the outcomes graded here.
     convalidated_outcomes = fields.Json(string="Convalidated outcomes", compute="_compute_convalidated_outcomes")
 
@@ -296,7 +300,8 @@ class EmsGradeSubjectLine(models.Model):
         # whatever state the evaluation is in. Only what the convalidation says is let through, and the
         # placement grade of the ones that left it pending, which their academic record holds.
         if server_flag(self.env, 'ems_convalidation_sync') and set(vals) <= {
-                'is_convalidated', 'convalidation_grade', 'convalidated_without_em', 'external_score', 'external_is_scored'}:
+                'is_convalidated', 'convalidation_grade', 'convalidated_without_em', 'convalidation_requested',
+                'external_score', 'external_is_scored'}:
             return super().write(vals)
         check_typed_grade_fields(self.env, vals, SUBJECT_TYPED_FIELDS)
         for subject_line in self:
@@ -304,6 +309,8 @@ class EmsGradeSubjectLine(models.Model):
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.
             if not (self.env.su and self.env.context.get("ems_grade_claim_apply")):
                 subject_line.grade_subject_id._ems_check_can_edit(subject_line.student_id)
+        if set(vals) - {"notes"} and not server_flag(self.env, "ems_grade_import_bypass_lock"):
+            self._ems_check_not_requested()
         # Overriding is not grading (issue #928). The official import runs as an administrator and an
         # accepted claim in sudo.
         if {"is_overridden", "internal_score"} & set(vals) and not self.env.su \
@@ -313,6 +320,14 @@ class EmsGradeSubjectLine(models.Model):
         if {"external_score", "external_is_scored"} & set(vals):
             self.filtered("convalidated_without_em")._ems_placement_to_record()
         return result
+
+    def _ems_check_not_requested(self):
+        """No grade is typed while the subject's convalidation is requested (issue #1091). EMS's own code
+        (an accepted claim, the official import) still writes the hidden one."""
+        blocked = self.filtered("convalidation_requested")[:1]
+        if blocked and not self.env.su:
+            raise UserError(_("%(student)s has requested the convalidation of %(subject)s: it cannot be graded until the request is resolved.",
+                              student=blocked.student_id.name, subject=blocked.sudo().subject_id.display_name))
 
     def _ems_placement_to_record(self):
         """The placement of a module convalidated without it (issue #1079) is kept on the academic

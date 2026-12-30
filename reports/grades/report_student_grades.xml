@@ -35,6 +35,10 @@
                                 <t t-elif="subject['status'] == 'placement_pending'">
                                     <span class="badge" style="background-color: #0dcaf0; color: #000;">PQ CV</span>
                                 </t>
+                                <!-- Issue #1091: no grade until the convalidation is resolved. A div: a span with a title is one term, markup included. -->
+                                <t t-elif="subject['status'] == 'convalidation_requested'">
+                                    <div class="badge" style="background-color: #e7e9f5; color: #000;" title="Convalidation requested and pending resolution">VR</div>
+                                </t>
                                 <t t-elif="subject['status'] == 'pending'">
                                     <span class="badge" style="background-color: #f8f9fa; color: #000;">Pending</span>
                                 </t>
@@ -84,6 +88,9 @@
             </p>
             <p class="text-muted small mb-0">
                 PQ CV: convalidated, and the final grade waits for the work placement (EM).
+            </p>
+            <p class="text-muted small mb-0">
+                VR: convalidation requested and pending resolution.
             </p>
             <p class="text-muted small mb-0">
                 <i class="fa fa-lock me-1"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>

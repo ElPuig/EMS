@@ -180,11 +180,12 @@ class EmsEmGradingWizard(models.TransientModel):
     def _live_subject_lines(self, student):
         """The student's grade lines of the LAST round of each module of the group with an
         external weight — the round that carries the final grade of the course in progress.
-        A convalidated module has no work placement to grade."""
+        A convalidated module has no work placement to grade, nor has one whose convalidation is
+        requested until it is resolved (issue #1091)."""
         lines = self.env['ems.grade_subject_line'].sudo().search([
             ('student_id', '=', student.id),
             ('grade_subject_id.group_id', '=', self.group_id.id),
-        ]).filtered(lambda line: line.external_ponderation > 0 and not line.is_convalidated)
+        ]).filtered(lambda line: line.external_ponderation > 0 and not (line.is_convalidated or line.convalidation_requested))
         last_lines = self.env['ems.grade_subject_line'].sudo()
         for subject in lines.mapped('subject_id'):
             subject_lines = lines.filtered(lambda line: line.subject_id == subject)

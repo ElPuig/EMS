@@ -73485,8 +73485,8 @@ msgstr "No hay notas que contar."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
-msgid "By the centre grade. The percentages are over the evaluated students (passed and failed); the convalidated ones are counted apart. The previous course is that of the academic history, at the end of the course."
-msgstr "Según la nota de centro. Los porcentajes son sobre el alumnado evaluado (aprobados y suspendidos); los convalidados se cuentan aparte. El curso anterior sale del historial académico, con las notas de final de curso."
+msgid "By the centre grade. The percentages are over the evaluated students (passed and failed). The students not evaluated, the convalidated ones and those with a convalidation requested and pending resolution do not count in the percentage. The previous course is that of the academic history, at the end of the course."
+msgstr "Según la nota de centro. Los porcentajes son sobre el alumnado evaluado (aprobados y suspendidos). No cuentan en el porcentaje: el alumnado sin evaluar, el convalidado y el que tiene una convalidación solicitada y pendiente de resolver. El curso anterior sale del historial académico, con las notas de final de curso."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
@@ -73933,3 +73933,50 @@ msgstr "%(count)s solicitud(es) de modificación de notas de estas sesiones aún
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__old_grade
 msgid "Stored grade when requested"
 msgstr "Nota guardada al pedirlo"
+
+#. module: ems
+#. odoo-python
+#. odoo-javascript
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+msgid "VR"
+msgstr "CS"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_input.js:0
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "Convalidation requested and pending resolution"
+msgstr "Convalidación solicitada y pendiente de resolver"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__convalidation_requested
+msgid "Convalidation requested"
+msgstr "Convalidación solicitada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__convalidation_requested
+msgid "The student has asked to convalidate the subject and the request is still to be resolved."
+msgstr "El alumno ha pedido convalidar el módulo y la solicitud aún está por resolver."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.student_grades_legend
+msgid "VR: convalidation requested and pending resolution."
+msgstr "CS: convalidación solicitada y pendiente de resolver."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject_line.py:0
+msgid "%(student)s has requested the convalidation of %(subject)s: it cannot be graded until the request is resolved."
+msgstr "%(student)s ha solicitado la convalidación de %(subject)s: no se puede calificar hasta que se resuelva la solicitud."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
+msgid "The grades of %(requested)s student(s) will be ignored because the convalidation of the subject is requested and still to be resolved."
+msgstr "Se ignorarán las notas de %(requested)s alumno(s) porque tienen la convalidación del módulo solicitada y pendiente de resolver."

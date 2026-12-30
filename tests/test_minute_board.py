@@ -581,6 +581,14 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.final_session.grade_outcome_line_ids.sudo().write({'score': 6, 'is_scored': True})
         self.assertEqual(self._board_line(self.final_session).decision, 'graduate')
 
+    def test_no_proposal_nor_count_with_a_requested_convalidation(self):
+        """Issue #1091: its hidden grades count for nothing and the board decides by itself."""
+        line = self._board_line(self.final_session)
+        self.final_session.grade_outcome_line_ids.sudo().write({'score': 7, 'is_scored': True})
+        self.final_session.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.decision, line.passed_count, line.evaluated_count), (False, 0, 0))
+
     def test_no_proposal_without_grades(self):
         self.final_session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student).sudo().unlink()
         self.line1.sudo().unlink()

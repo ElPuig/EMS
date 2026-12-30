@@ -1326,6 +1326,23 @@ class EmsConvalidationLine(models.Model):
             grades[(outcome.line_id.student_id.id, outcome.line_id.subject_id.id)][str(outcome.outcome_id.id)] = outcome.grade
         return grades
 
+    @api.model
+    def _ems_requested_pairs(self, students, subjects):
+        """{(student, subject)} whose convalidation is requested and still to be resolved (issue #1091),
+        whatever is decided for the subject meanwhile. Not one asked for a course to come, while
+        enrolling: it says nothing about the grades of the one in progress. One search, in sudo as
+        _ems_convalidation_line."""
+        lines = self.sudo().search([
+            ('student_id', 'in', students.ids), ('subject_id', 'in', subjects.ids),
+            ('convalidation_id.state', 'not in', CLOSED_STATES),
+            ('course_id.start', '<=', self.env.company.current_course_id.start)])
+        return {(line.student_id.id, line.subject_id.id) for line in lines}
+
+    @api.model
+    def _ems_backfill_requested(self):
+        """Block the grades of the requests already under way when issue #1091 is installed."""
+        self.sudo().search([('convalidation_id.state', 'not in', CLOSED_STATES)])._ems_sync_grades()
+
     def _ems_grade_mirror(self):
         """What the student's grades and history copy from the line their subject is convalidated
         through; the empty recordset when it is not."""
@@ -1355,10 +1372,18 @@ class EmsConvalidationLine(models.Model):
         GradeLine = self.env['ems.grade_subject_line'].sudo().with_context(ems_convalidation_sync=True)
         SubjectRecord = self.env['ems.student.year_record.subject'].sudo()
         YearRecord = self.env['ems.student.year_record'].sudo()
+        requested_pairs = self._ems_requested_pairs(
+            self.env['res.partner'].union(*(student for student, __ in pairs)),
+            self.env['ems.subject'].union(*(subject for __, subject in pairs)))
         for student, subject in pairs:
             line = self._ems_convalidation_line(student, subject)
             mirror = line._ems_grade_mirror()
             convalidated = mirror['is_convalidated']
+            requested = not convalidated and (student.id, subject.id) in requested_pairs
+            GradeLine.search([
+                ('student_id', '=', student.id), ('grade_subject_id.subject_id', '=', subject.id),
+                ('convalidation_requested', '!=', requested),
+            ]).write({'convalidation_requested': requested})
             differs = expression.OR([[(field, '!=', value)] for field, value in mirror.items()])
             GradeLine.search(expression.AND([differs, [
                 ('student_id', '=', student.id),

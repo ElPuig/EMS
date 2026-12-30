@@ -227,15 +227,20 @@ class EmsMinuteBoardStudent(models.Model):
 
     def _ems_count_outcomes(self):
         """The outcomes passed and evaluated by each of these lines' students in their minute's round,
-        from the round's grades of every session. One search per round."""
+        from the round's grades of every session, but for the subjects whose convalidation is requested
+        (issue #1091). Two searches per round."""
         for grade_round, lines in self.grouped(lambda line: line.minute_id.grade_round).items():
             if not grade_round:
                 continue
             counts = defaultdict(lambda: [0, 0])
+            requested = {(line.student_id, line.grade_subject_id) for line in self.env["ems.grade_subject_line"].sudo().search([
+                ("student_id", "in", lines.student_id.ids), ("round", "=", grade_round), ("convalidation_requested", "=", True)])}
             for outcome_line in self.env["ems.grade_outcome_line"].sudo().search([
                     ("student_id", "in", lines.student_id.ids),
                     ("grade_subject_id.round", "=", grade_round),
                     ("is_scored", "=", True)]):
+                if (outcome_line.student_id, outcome_line.grade_subject_id) in requested:
+                    continue
                 count = counts[outcome_line.student_id.id]
                 count[1] += 1
                 if outcome_line.score >= 5:
@@ -560,7 +565,8 @@ class EmsMinute(models.Model):
         second sitting. Second sitting: in the last course, gets the title with every module passed
         and repeats otherwise; before it, promotes when the hours of the passed modules reach the
         centre's rate (res.company.ems_board_promotion_rate, 60% by default) and repeats otherwise.
-        Two searches for the whole minute."""
+        None for a student with a convalidation still to be resolved (issue #1091): the board decides.
+        Three searches for the whole minute."""
         rate = self.env.company.ems_board_promotion_rate
         for minute in self.filtered(lambda minute: minute.grade_round in DECISION_ROUNDS):
             lines = minute.board_student_ids
@@ -568,9 +574,11 @@ class EmsMinute(models.Model):
                 continue
             last_course = minute._ems_board_last_course()
             subjects = minute._ems_board_subjects(lines.student_id)
+            requested = self.env["ems.grade_subject_line"].sudo().search([
+                ("student_id", "in", lines.student_id.ids), ("convalidation_requested", "=", True)]).student_id
             for line in lines:
                 decision = False
-                if line.student_id.id in subjects:
+                if line.student_id.id in subjects and line.student_id not in requested:
                     passed, failed = subjects[line.student_id.id]
                     hours = sum((passed | failed).mapped("total_hours"))
                     passed_hours = sum(passed.mapped("total_hours"))

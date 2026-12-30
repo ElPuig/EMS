@@ -142,6 +142,12 @@ class EmsGradeOutcomeLine(models.Model):
                     and not line.grade_subject_id.with_user(self.env.user).can_override:
                 raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
                                   "can only be removed by the Head of Studies until the evaluation is published."))
+        if scoring and not (bypass_lock or self.env.su):
+            graded = {(line.grade_subject_id, line.student_id) for line in self}
+            self.env["ems.grade_subject_line"].search([
+                ("grade_subject_id", "in", self.grade_subject_id.ids), ("student_id", "in", self.student_id.ids),
+                ("convalidation_requested", "=", True),
+            ]).filtered(lambda line: (line.grade_subject_id, line.student_id) in graded)._ems_check_not_requested()
         if marking:
             self.grade_subject_id._ems_check_pdac_allowed()
         if scoring:

@@ -237,6 +237,17 @@ flowchart LR
 - **Consumers:** the transition wizard's incomplete-evaluation check passes (via `has_final` / `internal_is_complete`). The EM grading wizard skips convalidated lines (`_live_subject_lines`), and `final_pending` is never set for them. Both grade widgets show the grade followed by **CV** in the Final column, or **CV** alone when it has no grade, always styled as passed. The history views hide the 0 final grade of such a subject.
 - **Not done:** a textual `CV` in an Esfera import is not turned into the flag. The request is the only source, so a later sync can never silently undo an imported value.
 
+### While the request is still to be resolved
+
+`ems.grade_subject_line.convalidation_requested` (stored, readonly; issue #1091) is set from the moment a request is filed until its state is one of `CLOSED_STATES`, whatever is decided for the subject meanwhile and also while it is returned for documentation. `_ems_sync_grades()` keeps it, through `_ems_requested_pairs()`, and `ems.grade_subject._ems_add_students_lines()` sets it on the lines created later. A request for a later course than the current one blocks nothing. It covers every evaluation of the course, the published and finalised ones included.
+
+- **Shown as "VR"** (*CS* in Catalan and Spanish) in both grids, the grade spreadsheet, the portal and the grades' PDF, instead of every grade of the subject. The grades typed before stay stored and come back if the request is refused.
+- **Blocked on the server:** the outcome and subject lines' `write()` refuse any typed grade (`_ems_check_not_requested()`), for every role; the comment stays editable. `env.su` (an accepted claim) and the official import (`SERVER_FLAG`) still write the hidden grade. The spreadsheet upload ignores the student's grades, says so, and reads the comment.
+- **Not evaluated:** `EVALUATED_DOMAIN`/`NOT_EVALUATED_DOMAIN` (`grade_subject.py`) leave the student out, as a convalidated one, of the board's required grades, the publish warning, the required analysis, claims, grade change requests and the department analysis' percentages. The placement dialog and the Erasmus+ average leave the subject out too.
+- **Counted apart**, in the grid's foot and the department analysis, on a row or column shown only when there is any.
+- **Evaluation board:** the subject's outcomes are not counted, and a student with any requested subject gets no proposed decision.
+- **Course transition:** the subject counts as an incomplete evaluation.
+
 ## Attendance while the request is open
 
 Issue #644. Attendance stays compulsory until the resolution, but for each subject the applicant

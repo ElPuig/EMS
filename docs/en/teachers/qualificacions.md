@@ -156,7 +156,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 | **Students evaluated** | Passed plus failed: the 100% of the percentages. |
 | **Students not evaluated** | Students with no grade yet in that column. |
 | **Of which orientative** | Orientative grades (in **Internal**, those marked with an asterisk). Only shown when there is one. |
-| **Students convalidated** | Students with the module convalidated and no grade in that column. In **Internal** and **Final** they count as passed. Only shown when there is one. |
+| **Students convalidated** | Students with the module convalidated. The teachers have not evaluated them: they are counted apart and left out of the percentages. Only shown when there is one. |
 | **Total students** | Every student in the grid. |
 
 - It counts everything the grid shows, orientative grades and outcomes passed in earlier evaluations included.
@@ -205,6 +205,8 @@ Besides the grades, each evaluation of each subject needs its **analysis**, belo
 ![The red banner and the analysis fields](../../assets/teachers/teachers-09-analisi.png)
 
 The figures for the results analysis are in the [passed and failed summary](#passed-and-failed-summary).
+
+After the board, the Department Chief and the Seminar Chief read what you wrote next to the results to write the [department's analysis](../department_chiefs/evaluation-results.md).
 
 While any part is missing, a **red banner** above the grid says how many you have written and which are missing; **Write it now** takes you to the fields. Every time you apply grades with the analysis pending a window opens to write it (you can choose **Later**), and the task stays in your daily summary until it is complete. The grades are saved anyway.
 

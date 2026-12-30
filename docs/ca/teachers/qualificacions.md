@@ -156,7 +156,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
 | **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
 | **Dels quals, orientatives** | Notes orientatives (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
-| **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
+| **Convalidats** | Alumnes amb el mòdul convalidat. No els ha avaluat el professorat: es compten a part i no entren als percentatges. Només surt quan n'hi ha alguna. |
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
 - Compta tot el que es veu a la graella, també les notes orientatives i les notes dels RA ja superats en avaluacions anteriors.
@@ -206,7 +206,9 @@ Cada avaluació de cada matèria necessita, a més de les notes, la seva **anàl
 
 Per a l'anàlisi dels resultats tens les xifres al [resum d'aprovats i suspesos](#resum-daprovats-i-suspesos).
 
-Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
+Després de la junta, el cap de departament i el cap de seminari llegeixen el que has escrit al costat dels resultats per fer l'[anàlisi del departament](../department_chiefs/evaluation-results.md).
+
+Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
 
 L'escrius tu fins que el grup passa a la junta. **A la junta només l'escriu el tutor**: si no l'has acabada, envia-li els textos; al teu resum diari tindràs la tasca **Enviar al tutor l'anàlisi de l'avaluació** fins que estigui completa. Mentre l'avaluació està a punt per publicar no es pot escriure, i un cop publicada la pots tornar a completar fins que es finalitzi.
 

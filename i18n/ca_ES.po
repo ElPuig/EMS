@@ -2539,6 +2539,7 @@ msgstr "Pot cancel·lar-se"
 #: model:ir.model.fields,field_description:ems.field_ems_limesurvey_header__can_edit
 #: model:ir.model.fields,field_description:ems.field_hr_employee_base__can_edit
 #: model:ir.model.fields,field_description:ems.field_ems_space_reservation__can_edit
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__can_edit
 msgid "Can edit"
 msgstr "Pot editar"
 
@@ -2839,6 +2840,7 @@ msgstr "Tancant enquestes"
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__code
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Code"
 msgstr "Codi"
 
@@ -3151,6 +3153,8 @@ msgstr "País"
 #: model_terms:ir.ui.view,arch_db:ems.report_ex_officio_withdrawal_document
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout__course_id
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_staff_form
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__course_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
 msgid "Course"
 msgstr "Curs"
 
@@ -3424,6 +3428,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3642,6 +3647,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -3887,6 +3893,8 @@ msgstr "Esborrant"
 #: model:ir.model,name:ems.model_hr_department model:ir.model.fields,field_description:ems.field_ems_quality_action__department_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute_type__scope_kind__department
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__department_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
 msgid "Department"
 msgstr "Departament"
 
@@ -4206,6 +4214,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5480,6 +5489,7 @@ msgstr "Atorgar accés"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_group
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Group"
 msgstr "Grup"
 
@@ -5969,6 +5979,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__id
 msgid "ID"
 msgstr "ID"
 
@@ -6798,6 +6809,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -7016,6 +7028,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -8575,6 +8588,8 @@ msgstr "Pla de pagament"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__pending_amount
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__pending
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__is_pending
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
 msgid "Pending"
 msgstr "Pendent"
 
@@ -9368,6 +9383,8 @@ msgstr "Rols: El càrrec de coordinació que ostenten els empleats."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__round
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__round
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
 msgid "Round"
 msgstr "Avaluació"
 
@@ -10424,6 +10441,8 @@ msgstr "Estudis per a matrícula"
 #: code:addons/ems/models/certificates/certificate_type.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__study_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__study_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
 msgid "Study"
 msgstr "Estudi"
 
@@ -10444,6 +10463,7 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_analysis_record_search
@@ -10463,6 +10483,8 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__line_id
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Subject"
 msgstr "Assignatura"
 
@@ -10733,6 +10755,7 @@ msgstr "Drets d'accés del professorat."
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__teacher_names
 #: model:ir.actions.act_window,name:ems.action_employee_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__teacher_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__teacher_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__teachers model:ir.ui.menu,name:ems.menu_community_config_teachers model:ir.ui.menu,name:ems.menu_teachers
 #: model_terms:ir.ui.view,arch_db:ems.view_resource_calendar_search_ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Teachers"
 msgstr "Professors"
 
@@ -11193,6 +11216,7 @@ msgstr ""
 #: code:addons/ems/static/src/js/backend/board_students_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_grant_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Total"
 msgstr "Total"
 
@@ -12507,6 +12531,7 @@ msgstr "(Nova comunicació)"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "All groups"
 msgstr "Tots els grups"
 
@@ -22613,6 +22638,7 @@ msgstr "No es pot posar un strike amb data futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
 msgid "Actions"
 msgstr "Accions"
 
@@ -33552,6 +33578,7 @@ msgstr "Resolta el"
 #: code:addons/ems/models/erasmus/quality.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_mobility_defined
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__results_html
 msgid "Results"
 msgstr "Resultats"
 
@@ -57022,6 +57049,7 @@ msgstr "Estat de l'avaluació"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard_line__action__4
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_department_analysis__round__4
 msgid "Second sitting"
 msgstr "Segona convocatòria"
 
@@ -58852,6 +58880,7 @@ msgstr "Anàlisi de l'harmonització"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__analysis_improvements
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__analysis_improvements
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__improvement_proposals
 msgid "Improvement proposals"
 msgstr "Propostes de millora"
 
@@ -59342,13 +59371,19 @@ msgstr "Camps que falten"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Students passed"
 msgstr "Aprovats"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Students failed"
 msgstr "Suspesos"
 
@@ -59361,6 +59396,7 @@ msgstr "Avaluats"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Students not evaluated"
 msgstr "Sense avaluar"
 
@@ -59373,12 +59409,14 @@ msgstr "Dels quals, orientatives"
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Students convalidated"
 msgstr "Convalidats"
 
 #. module: ems
 #. odoo-javascript
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Total students"
 msgstr "Total d'alumnes"
 
@@ -73272,3 +73310,143 @@ msgstr "Nota del centre:"
 #: code:addons/ems/models/grades/year_record.py:0
 msgid "Only a convalidation can leave the work placement of a subject pending."
 msgstr "Només una convalidació pot deixar pendent l'estada a l'empresa d'un mòdul."
+
+#. module: ems
+#. odoo-python
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__passed_rate
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Passed (%)"
+msgstr "Aprovats (%)"
+
+#. module: ems
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Previous course (%)"
+msgstr "Curs anterior (%)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "All subjects"
+msgstr "Totes les assignatures"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "There are no grades to count."
+msgstr "No hi ha notes per comptar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "By the centre grade. The percentages are over the evaluated students (passed and failed); the convalidated ones are counted apart. The previous course is that of the academic history, at the end of the course."
+msgstr "Segons la nota de centre. Els percentatges són sobre l'alumnat avaluat (aprovats i suspesos); els convalidats es compten a part. El curs anterior surt de l'historial acadèmic, amb les notes de final de curs."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "Nothing written."
+msgstr "No s'hi ha escrit res."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__results_analysis
+msgid "Data analysis"
+msgstr "Anàlisi de les dades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__figures_archive
+msgid "Archived figures"
+msgstr "Dades arxivades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__chief_user_ids
+msgid "Department and Seminar Chiefs"
+msgstr "Cap de departament i cap de seminari"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
+msgid "What the results of the department's subjects say..."
+msgstr "Què diuen els resultats de les assignatures del departament..."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
+msgid "What the department will do to improve them..."
+msgstr "Què farà el departament per millorar-los..."
+
+#. module: ems
+#. odoo-python
+#: model:ir.actions.act_window,name:ems.action_grade_department_analysis
+#: model:ir.ui.menu,name:ems.menu_grade_department_analysis
+#: code:addons/ems/controllers/department_analysis.py:0
+msgid "Department analyses"
+msgstr "Anàlisis dels departaments"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_grade_department_analysis
+msgid "Each study's analysis appears here once all its groups have held their evaluation board."
+msgstr "L'anàlisi de cada estudi surt aquí quan tots els seus grups han fet la junta d'avaluació."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_department_analysis
+msgid "Analysis of a study's evaluation results by a Department Chief and Seminar Chief."
+msgstr "Anàlisi dels resultats de l'avaluació d'un estudi que fan el cap de departament i el cap de seminari."
+
+#. module: ems
+#: model:mail.activity.type,name:ems.mail_activity_grade_department_analysis
+msgid "Analyse the evaluation results of the study"
+msgstr "Analitzar els resultats de l'avaluació de l'estudi"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_grade_department_analysis_unique_analysis
+msgid "The department already has an analysis of this evaluation of the study."
+msgstr "El departament ja té una anàlisi d'aquesta avaluació de l'estudi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis.py:0
+msgid "Only the two texts of the analysis can be changed."
+msgstr "Només es poden canviar els dos textos de l'anàlisi."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis.py:0
+msgid "The analysis is written by the Department Chief, the Seminar Chief and whoever is above them, during its course."
+msgstr "L'anàlisi l'escriuen el cap de departament, el cap de seminari i qui tenen per sobre, durant el seu curs."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_subject__analysis_department_id
+msgid "Analysed by the department"
+msgstr "L'analitza el departament"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_subject__analysis_department_id
+msgid "The department whose Department Chief and Seminar Chief analyse this subject's results in every study. If left blank, the department that manages each study does. Meant for the transversal subjects (languages, training and labour guidance)."
+msgstr "El departament que analitza els resultats d'aquesta assignatura (cap de departament i cap de seminari) a tots els estudis. Si es deixa en blanc, ho fa el departament que gestiona cada estudi. Pensat per a les assignatures transversals (idiomes, formació i orientació laboral)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Analysis"
+msgstr "Anàlisi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Data"
+msgstr "Dades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+#, python-format
+msgid "%s (department)"
+msgstr "%s (departament)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
+#: model:ir.actions.server,name:ems.action_grade_department_analysis_spreadsheet
+msgid "Download spreadsheet"
+msgstr "Descarrega el full de càlcul"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Show all the teachers' comments</span><span class=\"o_fold_label\">Hide the teachers' comments</span>"
+msgstr "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Mostra tots els comentaris del professorat</span><span class=\"o_fold_label\">Amaga els comentaris del professorat</span>"

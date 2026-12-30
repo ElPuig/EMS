@@ -33,6 +33,7 @@ Al abrir el menú se muestra una lista de todas las asignaturas ordenada por có
    - **Horas internas** / **Horas externas** (p. ej., horas de prácticas) — las **Horas totales** se calculan automáticamente.
    - **Créditos ECTS**.
    - **Tutoría**: marca si esta asignatura es una hora de tutoría.
+   - **Lo analiza el departamento**: el departamento que [analiza sus resultados](../department_chiefs/evaluation-results.md) en todos los estudios. Rellénalo solo en las asignaturas transversales (idiomas, itinerario personal para la empleabilidad); si está vacío, lo hace el departamento que gestiona cada estudio.
 4. En la pestaña **Estudios**, vincula los estudios a los que pertenece esta asignatura.
 5. Usa las pestañas **Resultado de aprendizaje** y **Contenido** para construir el desglose curricular de la asignatura.
 6. Opcionalmente, añade notas libres en la pestaña **Notas**.

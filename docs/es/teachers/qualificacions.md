@@ -156,7 +156,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
 | **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
 | **De ellos, orientativas** | Notas orientativas (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
-| **Convalidados** | Alumnos con el módulo convalidado y sin nota en esa columna. En **Centro** y **Final** cuentan como aprobados. Solo aparece cuando hay alguno. |
+| **Convalidados** | Alumnos con el módulo convalidado. No los ha evaluado el profesorado: se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
 - Cuenta todo lo que se ve en la cuadrícula, también las notas orientativas y las notas de los RA ya superados en evaluaciones anteriores.
@@ -205,6 +205,8 @@ Cada evaluación de cada materia necesita, además de las notas, su **análisis*
 ![El aviso rojo y los campos del análisis](../../assets/teachers/teachers-09-analisi.png)
 
 Para el análisis de los resultados tienes las cifras en el [resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos).
+
+Después de la junta, el jefe de departamento y el jefe de seminario leen lo que has escrito junto a los resultados para hacer el [análisis del departamento](../department_chiefs/evaluation-results.md).
 
 Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Al dejar un módulo con el análisis pendiente después de haber puesto notas, se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
 

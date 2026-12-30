@@ -65,6 +65,8 @@ ACCESS_MATRIX = {
     # Issue #917: the archive of the evaluation analyses and their copy in the board minute are
     # written by EMS only; an administrator may delete one.
     'ems.grade_analysis_record': {'teacher': 'r', 'quality': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'ru'},
+    # Issue #924: created by EMS only; its texts are the department's chiefs'.
+    'ems.grade_department_analysis': {'teacher': '', 'department_chief': 'rw', 'quality': 'r', 'secretary': '', 'head_of_studies': 'rw', 'academic_admin': 'rwu'},
     'ems.minute.board.analysis': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'ru', 'academic_admin': 'ru'},
     # Issue #879: grade claims are read through record rules and answered by methods that check who
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.

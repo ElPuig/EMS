@@ -11,6 +11,7 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     env['ems.convalidation.info_reason']._ems_seed_requires_verification()
     _convert_information_requests(env)
+    _create_department_analyses(env)
 
 
 def _convert_information_requests(env):
@@ -32,3 +33,10 @@ def _convert_information_requests(env):
                 AND NOT EXISTS (SELECT 1 FROM ems_convalidation_document WHERE convalidation_id = request.id)
     """, [env.ref('ems.convalidation_info_reason_other').id, SUPERUSER_ID, SUPERUSER_ID])
     _logger.info("Migration #1080: %s convalidation information requests converted to documents.", cr.rowcount)
+
+
+def _create_department_analyses(env):
+    """Issue #924: the transversal subjects get the department that analyses them, and the evaluations
+    already past their board ask their departments' chiefs for the analysis."""
+    env["ems.subject"]._backfill_analysis_department()
+    env["ems.grade_department_analysis"]._ems_sync(env["ems.grade_subject"].search([]))

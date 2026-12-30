@@ -13378,6 +13378,7 @@ msgstr "Graduats/des"
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0 code:addons/ems/models/contacts/graduation_wizard.py:0 model:ir.model.fields.selection,name:ems.selection__res_partner__contact_type__withdrawal model:ir.model.fields.selection,name:ems.selection__res_partner__exit_type__withdrawal model:ir.model.fields.selection,name:ems.selection__ems_withdrawal_wizard__exit_kind__withdrawal model:res.partner.category,name:ems.partner_category_withdrawal model_terms:ir.ui.view,arch_db:ems.view_withdrawal_wizard_form model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__exit_type__withdrawal model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal_step__code__withdrawal
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Withdrawal"
 msgstr "Baixa"
 
@@ -13391,6 +13392,7 @@ msgstr "Expulsat/da"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/graduation_wizard.py:0 model:ir.model.fields.selection,name:ems.selection__res_partner__exit_type__expulsion model:ir.model.fields.selection,name:ems.selection__ems_student_year_record__exit_type__expulsion model:ir.model.fields.selection,name:ems.selection__ems_withdrawal_wizard__exit_kind__expulsion
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Expulsion"
 msgstr "Expulsió"
 
@@ -44761,6 +44763,7 @@ msgstr "Fet el"
 #: model_terms:ir.ui.view,arch_db:ems.view_ex_officio_withdrawal_form
 #: code:addons/ems/models/contacts/ex_officio_withdrawal.py:0
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_withdrawal
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Ex officio withdrawal"
 msgstr "Baixa d'ofici"
 
@@ -44907,7 +44910,9 @@ msgid "The student came back"
 msgstr "L'alumne ha tornat"
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__cancel_reason__voluntary
+#: code:addons/ems/models/quality/minute_board.py:0
 msgid "Voluntary withdrawal"
 msgstr "Baixa voluntària"
 
@@ -73941,3 +73946,10 @@ msgstr "%(student)s ha sol·licitat la convalidació de %(subject)s: no es pot q
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 msgid "The grades of %(requested)s student(s) will be ignored because the convalidation of the subject is requested and still to be resolved."
 msgstr "S'ignoraran les notes de %(requested)s alumne(s) perquè tenen la convalidació del mòdul sol·licitada i pendent de resoldre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board.py:0
+#, python-format
+msgid "%s: withdrawal in process"
+msgstr "%s: baixa en tràmit"

@@ -148,10 +148,93 @@ class TestMinuteBoard(TransactionCase):
         self.assertFalse(minute.activity_ids.filtered(
             lambda activity: activity.activity_type_id == self.env.ref('ems.mail_activity_board_minute_write')))
 
-    def test_withdrawals_of_the_term(self):
-        self.student.write({'exit_type': 'withdrawal', 'exit_date': self.today, 'exit_reason': 'Moved to another town'})
+    def _classmate(self, name, **vals):
+        """Another student of the group, enrolled in its subject."""
+        student = self.env['res.partner'].create({
+            'name': name, 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': self.group.id, **vals})
+        self.env['ems.enrollment'].create({
+            'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        return student
+
+    def _leave(self, student, reason=False, kind='withdrawal', days_ago=0):
+        """The exit as the withdrawal wizard registers it: it deletes the enrollments."""
+        student._ems_register_exit(kind, self.today - timedelta(days=days_ago), reason)
+
+    def _centre_text(self, text):
+        return self.env['res.company']._ems_centre_env()._(text)
+
+    def _set_current_course(self):
+        self.env.company.current_course_id = self.Minute._ems_board_course()
+
+    def test_withdrawals_are_filled_from_the_registered_exits(self):
+        """Issue #1026: the exit takes the student off the group and its enrollments, so they are read
+        from the academic history; without a reason, the kind of exit."""
+        self._set_current_course()
+        students = {name: self._classmate(name) for name in ('Exit A', 'Exit B', 'Exit C', 'Exit D', 'Exit E')}
+        self._leave(students['Exit A'], reason='Moved to\nanother town')
+        self._leave(students['Exit B'])
+        self._leave(students['Exit C'], kind='expulsion')
+        self._leave(students['Exit D'])
+        students['Exit D'].withdrawal_mode = 'ex_officio'   # its case file (TestExOfficioWithdrawal) sets it
+        self._leave(students['Exit E'])
+        students['Exit E'].withdrawal_mode = False   # those registered before issue #726
         minute = self._to_board()
-        self.assertIn('Claim Student: Moved to another town', minute.board_withdrawals)
+        self.assertEqual(minute.board_withdrawals.split('\n'), [
+            'Exit A: Moved to another town',
+            f"Exit B: {self._centre_text('Voluntary withdrawal')}",
+            f"Exit C: {self._centre_text('Expulsion')}",
+            f"Exit D: {self._centre_text('Ex officio withdrawal')}",
+            f"Exit E: {self._centre_text('Withdrawal')}"])
+        # Filled once: what the tutor writes afterwards stays.
+        minute.with_user(self.tutor_user).board_withdrawals = 'Corrected by hand'
+        minute.with_user(self.tutor_user).action_board_refresh_grades()
+        self.assertEqual(self._to_board().board_withdrawals, 'Corrected by hand')
+
+    def test_withdrawals_leave_out_who_is_not_the_boards(self):
+        """Neither another group's students, nor who graduated, nor who came back."""
+        self._set_current_course()
+        other_group = self.group.copy({'acronym': 'Z', 'tutor_id': False})
+        self._leave(self._classmate('Other Group Student', main_group_id=other_group.id))
+        graduate = self._classmate('Graduate Student')
+        graduate.write({'exit_type': 'graduation', 'exit_date': self.today,
+                        'exit_course_id': self.env.company.current_course_id.id})
+        back = self._classmate('Back Student')
+        self._leave(back)
+        back._ems_convert_to_student()
+        self.assertFalse(self._to_board().board_withdrawals)
+
+    def test_expected_withdrawals_are_marked_apart(self):
+        """A withdrawal being processed: said so, with the tutor's note, after the registered ones."""
+        self._set_current_course()
+        self._leave(self._classmate('Registered Student'), reason='Found a job')
+        self._classmate('Expected Student').write({'withdrawal_expected': True, 'withdrawal_expected_note': 'Changes centre'})
+        self._classmate('Another Expected Student').withdrawal_expected = True
+        minute = self._to_board()
+        in_process = self._centre_text('%s: withdrawal in process')
+        self.assertEqual(minute.board_withdrawals.split('\n'), [
+            'Registered Student: Found a job',
+            in_process % 'Another Expected Student',
+            in_process % 'Expected Student' + ' (Changes centre)'])
+        self.assertIn('Expected Student', minute.board_student_ids.student_id.mapped('name'))
+
+    def test_each_withdrawal_is_in_one_minute(self):
+        """The next board lists who left since the previous one, those registered late with an earlier
+        exit date included, and not those the previous minute already listed."""
+        self._set_current_course()
+        self._leave(self._classmate('Listed Student'))
+        late = self._classmate('Late Student')
+        first = self._to_board()
+        self.assertEqual(first.board_withdrawals, f"Listed Student: {self._centre_text('Voluntary withdrawal')}")
+        joined = self._classmate('Joined Student')
+        self._leave(late, reason='Registered late', days_ago=10)
+        first.board_period_to = self.today - timedelta(days=1)
+        self.env['res.partner'].with_context(active_test=False).search(
+            [('name', '=', 'Listed Student')]).exit_date = self.today - timedelta(days=1)
+        self._leave(joined, reason='Joined after the first board')
+        second = first.copy({'grade_round': '2', 'board_student_ids': False, 'board_period_from': False})
+        second._ems_board_prefill()
+        self.assertEqual(second.board_withdrawals.split('\n'),
+                         ['Joined Student: Joined after the first board', 'Late Student: Registered late'])
 
     def test_absence_statistics(self):
         # One student misses 2 of 4 hours (50%: above 25% and, unjustified, above 5%); another one

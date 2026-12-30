@@ -632,15 +632,20 @@ class EmsMinute(models.Model):
             minute._ems_board_propose_decisions()
         return True
 
+    def _ems_board_previous(self):
+        """The group's previous board minute of the course, if any."""
+        self.ensure_one()
+        return self.sudo().search([
+            ("type_id", "=", self.type_id.id), ("group_id", "=", self.group_id.id),
+            ("grade_round", "<", self.grade_round), ("date", "!=", False), ("course_id", "=", self.course_id.id)],
+            order="grade_round desc", limit=1)
+
     def _ems_board_period(self):
         """The term the statistics cover: from the group's previous board minute (or the start of
         the course, 1 September) until today."""
         self.ensure_one()
         today = self.env["ems.datetime_utils"].get_local_today()
-        previous = self.sudo().search([
-            ("type_id", "=", self.type_id.id), ("group_id", "=", self.group_id.id),
-            ("grade_round", "<", self.grade_round), ("date", "!=", False), ("course_id", "=", self.course_id.id)],
-            order="grade_round desc", limit=1)
+        previous = self._ems_board_previous()
         if previous:
             return previous.date, today
         course = self.course_id
@@ -648,15 +653,37 @@ class EmsMinute(models.Model):
         return start, today
 
     def _ems_board_withdrawals(self, period_from, period_to):
-        """The group's students who withdrew or were expelled in the term, each with the reason
-        registered, one per line."""
+        """The group's students who withdrew or were expelled since the previous board, one per line
+        with the reason registered (or the kind of exit, without one), and then those whose
+        withdrawal is expected (issue #1026).
+
+        The exit deletes the student's enrollments and detaches them from the group, so the group
+        comes from the year record it froze. Since the previous board means: a student of its table,
+        whatever the exit date (one registered late would be in no minute otherwise), or one who left
+        after that table was filled. Stored text, so in the centre's language. Three searches."""
         self.ensure_one()
-        enrolled = self.env["ems.enrollment"].sudo().with_context(active_test=False).search(
-            [("group_id", "=", self.group_id.id)]).student_id
-        gone = enrolled.with_context(active_test=False).filtered(
-            lambda student: student.exit_type in ("withdrawal", "expulsion") and student.exit_date
-            and period_from <= student.exit_date <= period_to)
-        return "\n".join(f"{student.name}: {student.exit_reason or ''}".rstrip(": ") for student in gone.sorted("name"))
+        minute = self.with_env(self.env["res.company"]._ems_centre_env()).sudo()
+        Partner = minute.env["res.partner"].with_context(active_test=False)
+        previous = minute._ems_board_previous()
+        since = [("exit_date", ">", previous.board_period_to)] if previous.board_period_to \
+            else [("exit_date", ">=", period_from)]
+        gone = Partner.search([
+            ("exit_type", "in", ("withdrawal", "expulsion")), ("exit_course_id", "=", minute.course_id.id),
+            ("exit_date", "<=", period_to),
+            "|", ("id", "in", previous.board_student_ids.student_id.ids),
+            "&", *since, ("year_record_ids", "any", [
+                ("course_id", "=", minute.course_id.id), ("group_id", "=", minute.group_id.id)]),
+        ])
+        expected = Partner.search([
+            ("tutorship_group_id", "=", minute.group_id.id), ("contact_type", "=", "student"),
+            ("active", "=", True), ("withdrawal_expected", "=", True)])
+        lines = [f"{student.name}: {' '.join((student.exit_reason or '').split()) or student._ems_exit_label()}"
+                 for student in gone.sorted("name")]
+        for student in expected.sorted("name"):
+            note = " ".join((student.withdrawal_expected_note or "").split())
+            line = minute.env._("%s: withdrawal in process", student.name)
+            lines.append(f"{line} ({note})" if note else line)
+        return "\n".join(lines)
 
     def _ems_board_absences(self, students, period_from, period_to):
         """How many students missed more than 25% of their hours in the term, and how many have
@@ -770,6 +797,14 @@ class EmsGradeSubject(models.Model):
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
+
+    def _ems_exit_label(self):
+        """What the board minute says of an exit registered without a reason."""
+        self.ensure_one()
+        if self.exit_type == "expulsion":
+            return self.env._("Expulsion")
+        return {"voluntary": self.env._("Voluntary withdrawal"),
+                "ex_officio": self.env._("Ex officio withdrawal")}.get(self.withdrawal_mode, self.env._("Withdrawal"))
 
     def _ems_portal_board_comments(self):
         """{round: the tutor's comment for the family} from this course's evaluation board minutes

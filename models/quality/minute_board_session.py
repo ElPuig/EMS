@@ -19,24 +19,13 @@ class EmsMinute(models.Model):
     _inherit = "ems.minute"
 
     board_sessions_state = fields.Selection(
-        string="Evaluation state", selection=grade_state_selection, compute="_compute_board_sessions_state",
-        help="The least advanced state of the evaluation's grade sessions.")
+        string="Evaluation state", selection=grade_state_selection, compute="_compute_board_sessions_state", compute_sudo=True)
 
-    @api.depends("group_id", "grade_round", "course_id")
+    @api.depends("board_is_current", "evaluation_id.state")
     def _compute_board_sessions_state(self):
-        """One grouped query for the whole batch. sudo: the minute's writer need not read every
-        session."""
-        states = {}
-        boards = self.filtered("grade_round")
-        if boards:
-            for group, grade_round, state in self.env["ems.grade_subject"].sudo()._read_group(
-                    [("group_id", "in", boards.group_id.ids), ("round", "in", boards.mapped("grade_round"))],
-                    groupby=["group_id", "round", "state"]):
-                key = (group.id, grade_round)
-                states[key] = min(states.get(key, state), state, key=STATE_ORDER.index)
         for minute in self:
-            # An earlier course's minute has no sessions left (issue #947).
-            minute.board_sessions_state = minute.board_is_current and states.get((minute.group_id.id, minute.grade_round), False)
+            # An earlier course's minute has no evaluation left (issue #947).
+            minute.board_sessions_state = minute.board_is_current and minute.evaluation_id.state
 
     # --- the session, from the tutors' view -------------------------------------------------------
 
@@ -45,10 +34,10 @@ class EmsMinute(models.Model):
         """What the tutors' view needs to offer the board's steps: the evaluation's minute, or False
         while it has none, is open (a reopened one keeps its minute, issue #973) or the user cannot
         read it."""
-        sessions = self.env["ems.grade_subject"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
-        if "open" in sessions.mapped("state"):
+        evaluation = self.env["ems.grade_evaluation"].sudo().search([("group_id", "=", group_id), ("round", "=", grade_round)])
+        if evaluation.state == "open":
             return False
-        minute = self.search([("id", "in", sessions._ems_board_minutes().ids)], limit=1, order="id desc")
+        minute = self.search([("id", "in", evaluation._ems_board_minutes().ids)], limit=1, order="id desc")
         return minute._ems_board_step_data() if minute else False
 
     def _ems_board_students_to_see(self):
@@ -96,27 +85,24 @@ class EmsMinute(models.Model):
 
     def action_board_finish_session(self, force=False):
         """The board is over: its evaluation moves to ready to publish, which sends the minute
-        (EmsGradeSubject.write). Whoever writes the minute (the group's tutor and the chain of
+        (EmsGradeEvaluation._ems_state_changed). Whoever writes the minute (the group's tutor and the chain of
         command above them) may finish it although they cannot change an evaluation's state, so the
-        rules of that change are checked here and the sessions written with sudo. A student not seen
+        rules of that change are checked here and the evaluation written with sudo. A student not seen
         yet or a missing analysis stops it, unless the Head of Studies or an administrator forces
         it."""
         self.ensure_one()
         self.check_access("write")
         if self.state != "meeting":
             raise UserError(_("Only a session that has been started can be finished."))
-        sessions = self._ems_board_sessions()
-        behind = sessions.filtered(lambda session: session.state != "board")
-        if behind or not sessions:
-            raise UserError(_("The session can only be finished while the whole evaluation is in the board:\n%(sessions)s",
-                              sessions="\n".join(behind.mapped("display_name"))))
+        if self.board_sessions_state != "board":
+            raise UserError(_("The session can only be finished while the evaluation is in the board."))
         if not (force and self._ems_board_user_may_force()):
             problems = []
             unseen = self._ems_board_students_to_see().filtered(lambda line: not line.reviewed)
             if unseen:
                 problems.append(_("The session cannot be finished, these students have not been seen yet:\n%(students)s",
                                   students="\n".join(unseen.mapped("student_id.name"))))
-            lines = sessions._ems_pending_analysis_lines()
+            lines = self._ems_board_sessions()._ems_pending_analysis_lines()
             if lines:
                 problems.append(_("The session cannot be finished, the evaluation analysis is missing:\n%(lines)s",
                                   lines="\n".join(lines)))
@@ -125,7 +111,7 @@ class EmsMinute(models.Model):
         if self.start_datetime:
             hours = self.env["ems.datetime_utils"].hours_between(self.start_datetime, fields.Datetime.now())
             self.duration = max(round(hours * 60), 1) / 60
-        sessions.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
+        self.sudo().evaluation_id.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
         return True
 
     def action_board_open_group_step(self):
@@ -174,8 +160,7 @@ class EmsMinute(models.Model):
         A minute that cannot be approved (no writer, a required section empty) says why, and the
         grades stay published."""
         for minute in self.sudo():
-            states = set(minute._ems_board_sessions().mapped("state"))
-            if minute.state == "approved" or not states or states - set(PUBLISHED_STATES):
+            if minute.state == "approved" or minute.board_sessions_state not in PUBLISHED_STATES:
                 continue
             try:
                 minute._ems_check_can_approve()
@@ -294,16 +279,13 @@ class EmsMinute(models.Model):
         return self.env["res.users"] if self.grade_round else super()._ems_approver_users()
 
 
-class EmsGradeSubject(models.Model):
-    _inherit = "ems.grade_subject"
+class EmsGradeEvaluation(models.Model):
+    _inherit = "ems.grade_evaluation"
 
-    def write(self, vals):
-        before = {session.id: session.state for session in self} if "state" in vals else {}
-        result = super().write(vals)
-        if before:
-            self._ems_board_minutes_follow(before, vals["state"])
-            self._ems_reinforcement_follow(before, vals["state"])
-        return result
+    def _ems_state_changed(self, before, new_state):
+        super()._ems_state_changed(before, new_state)
+        self._ems_board_minutes_follow(before, new_state)
+        self._ems_reinforcement_follow(before, new_state)
 
     def _ems_reinforcement_follow(self, before, new_state):
         """A reinforcement group has no board: its evaluation follows those of its students' main
@@ -313,44 +295,41 @@ class EmsGradeSubject(models.Model):
         ready = STATE_ORDER.index("ready")
         new = STATE_ORDER.index(new_state)
         forward = new == ready
-        crossed = self.filtered(lambda session: session.group_id.group_type != "reinforcement" and (
-            (forward and STATE_ORDER.index(before[session.id]) < ready)
-            or (new < ready <= STATE_ORDER.index(before[session.id]))))
+        crossed = self.filtered(lambda evaluation: evaluation.group_id.group_type != "reinforcement" and (
+            (forward and STATE_ORDER.index(before[evaluation.id]) < ready)
+            or (new < ready <= STATE_ORDER.index(before[evaluation.id]))))
         if not crossed:
             return
         linked = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id.main_group_id", "in", crossed.group_id.ids), ("round", "in", crossed.mapped("round")),
             ("grade_subject_id.group_id.group_type", "=", "reinforcement"),
-            ("grade_subject_id.state", "=", "board" if forward else "ready")]).grade_subject_id
+            ("evaluation_state", "=", "board" if forward else "ready")]).grade_subject_id.evaluation_id
         if forward:
             linked._ems_reinforcement_ready()
         elif linked:
             linked.write({"state": "board"})
 
     def _ems_reinforcement_ready(self):
-        """Move to "ready to publish" these reinforcement sessions whose students' main groups have
+        """Move to "ready to publish" these reinforcement evaluations whose students' main groups have
         all finished their boards. Sudo: whoever finishes a board is not their teacher."""
-        sessions = self.sudo()
-        mains = {session: session.grade_outcome_line_ids.student_id.main_group_id for session in sessions}
+        evaluations = self.sudo()
+        mains = {evaluation: evaluation.grade_subject_ids.grade_subject_line_ids.student_id.main_group_id for evaluation in evaluations}
         groups = self.env["ems.group"].union(*mains.values())
-        # One grouped query for the whole batch.
         behind, finished = set(), set()
-        for group, grade_round, state in self.env["ems.grade_subject"].sudo()._read_group(
-                [("group_id", "in", groups.ids), ("round", "in", sessions.mapped("round"))],
-                groupby=["group_id", "round", "state"]):
-            done = STATE_ORDER.index(state) >= STATE_ORDER.index("ready")
-            (finished if done else behind).add((group.id, grade_round))
-        ready = sessions.filtered(lambda session: any((group.id, session.round) in finished for group in mains[session])
-                                  and not any((group.id, session.round) in behind for group in mains[session]))
+        for main in evaluations.search([("group_id", "in", groups.ids), ("round", "in", evaluations.mapped("round"))])._ems_without_waiting():
+            done = STATE_ORDER.index(main.state) >= STATE_ORDER.index("ready")
+            (finished if done else behind).add((main.group_id.id, main.round))
+        ready = evaluations.filtered(lambda evaluation: any((group.id, evaluation.round) in finished for group in mains[evaluation])
+                                     and not any((group.id, evaluation.round) in behind for group in mains[evaluation]))
         if ready:
             # Their analysis is not the board's: it was asked for when they reached it.
             ready.with_context(**{SKIP_ANALYSIS: SERVER_FLAG}).write({"state": "ready"})
 
     def _ems_board_minutes_follow(self, before, new_state):
-        """Move the board minutes of the sessions that just moved forwards or backwards."""
+        """Move the board minutes of the evaluations that just moved forwards or backwards."""
         new = STATE_ORDER.index(new_state)
-        forward = self.filtered(lambda session: STATE_ORDER.index(before[session.id]) < new)
-        backward = self.filtered(lambda session: STATE_ORDER.index(before[session.id]) > new)
+        forward = self.filtered(lambda evaluation: STATE_ORDER.index(before[evaluation.id]) < new)
+        backward = self.filtered(lambda evaluation: STATE_ORDER.index(before[evaluation.id]) > new)
         if forward and new_state == "ready":
             forward._ems_board_minutes([("state", "in", ("draft", "meeting"))])._ems_board_submit()
         elif forward and new_state == "published":

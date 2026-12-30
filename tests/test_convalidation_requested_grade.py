@@ -76,7 +76,7 @@ class TestConvalidationRequestedGrade(TransactionCase):
         self.assertFalse(self.line.convalidation_requested)
 
     def test_a_session_created_later_and_a_published_one(self):
-        self.session.state = 'published'
+        self.session.evaluation_id.state = 'published'
         self._request()
         self.assertTrue(self.line.convalidation_requested)
         second = self._session(self.subject, round='2')
@@ -144,7 +144,7 @@ class TestConvalidationRequestedGrade(TransactionCase):
 
     def test_portal(self):
         self.outcome_line.write({'score': 4, 'is_scored': True})
-        self.session.write({'state': 'published', 'claim_date_from': fields.Datetime.now() - timedelta(days=1),
+        self.session.evaluation_id.write({'state': 'published', 'claim_date_from': fields.Datetime.now() - timedelta(days=1),
                             'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
         self.assertTrue(self.env['ems.grade_claim']._ems_claimable_items(self.student, self.student))
         self._request()

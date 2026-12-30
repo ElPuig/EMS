@@ -11,7 +11,7 @@ from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selec
 
 class EmsGradeScopeMixin(models.AbstractModel):
     _name = "ems.grade_scope_mixin"
-    _description = "Grade wizard scope: the sessions of some levels, studies or groups."
+    _description = "Grade wizard scope: the evaluations of some levels, studies or groups."
 
     mode = fields.Selection(string="Mode", selection=[("level", "By level"), ("study", "By study"), ("group", "By group")],
                             default="study", required=True)
@@ -36,9 +36,9 @@ class EmsGradeScopeMixin(models.AbstractModel):
             main = self.env["ems.group"].search([("study_id", "in", self._target_studies().ids)])
         return main | self.env["ems.group"].search([("parent_group_ids", "in", main.ids), ("group_type", "=", "reinforcement")])
 
-    def _session_scope_domain(self):
-        """Domain of the sessions in scope, empty while nothing is chosen. By level or study it goes
-        through the session's study, so the sessions of an archived group are not left out."""
+    def _evaluation_scope_domain(self):
+        """Domain of the evaluations in scope, empty while nothing is chosen. By level or study it goes
+        through the group's study, so the evaluations of an archived group are not left out."""
         self.ensure_one()
         if self.mode == "group":
             return ["|", ("group_id", "in", self.group_ids.ids), ("group_id.parent_group_ids", "in", self.group_ids.ids)] if self.group_ids else []
@@ -65,7 +65,7 @@ class EmsGradeScopeMixin(models.AbstractModel):
 
 
 def _evaluation_labels(env, evaluations):
-    """{round number: states of its sessions} as text, e.g. "1a (Finalised), 2a (Open)"."""
+    """{round number: its states} as text, e.g. "1a (Finalised), 2a (Open)"."""
     session_fields = env["ems.grade_subject"]._fields
     rounds = dict(session_fields["round"]._description_selection(env))
     state_labels = session_fields["state"]._description_selection(env)
@@ -74,7 +74,7 @@ def _evaluation_labels(env, evaluations):
 
 
 def _usage_lines(uses):
-    """ems.grade_subject._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
+    """ems.grade_evaluation._ems_uses() as text, one line per group: "SMX2A: grades or comments (M01,
     M02); board minute"."""
     by_group = {}
     for group, what, subject in uses:
@@ -192,7 +192,7 @@ class EmsGradeEvaluationWizard(models.TransientModel):
         self.ensure_one()
         if not self.env["ems.grade_subject"]._ems_user_manages_sessions():
             raise UserError(_("Only the Head of Studies or an administrator can create evaluation sessions."))
-        if not self._session_scope_domain():
+        if not self._evaluation_scope_domain():
             raise UserError(_("Please select at least one level, study or group."))
         lines = self.line_ids.filtered(lambda line: line.action != SKIP)
         if self.line_ids and not lines:
@@ -218,7 +218,7 @@ class EmsGradeEvaluationWizard(models.TransientModel):
                 group, group_data["subjects"], line.action, self.allow_provisional)
 
         # Issue #976: each board is dated and its team called now. Before the sync, which links them.
-        self.env["ems.minute"].with_context(**{DEFER_SYNC: True})._ems_book_boards(created, lines._ems_board_schedule())
+        self.env["ems.minute"].with_context(**{DEFER_SYNC: True})._ems_book_boards(created.evaluation_id, lines._ems_board_schedule())
         self.env["ems.grade_evaluation"]._ems_sync(lines.mapped("action"))
 
         if not created:
@@ -303,7 +303,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     delete_evaluation = fields.Boolean(string="Delete this evaluation",
                                        help="Nothing has been done in it yet. Once deleted, the previous evaluation is the one in progress again and can be taken back.")
     allowed_states = fields.Char(string="Allowed states", compute="_compute_allowed_states",
-                                 help="Comma-separated states every target session can move to (the dropdown's options).")
+                                 help="Comma-separated states every target evaluation can move to (the dropdown's options).")
     announce = fields.Boolean(string="Announce the publication",
                               help="Email every student, and their family while a minor, that the grades are in the portal. The email carries no grades.")
     # The evaluation is not asked: each group has one in progress (issue #916). Shown instead.
@@ -341,16 +341,16 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         counts as dated once called, or while only scheduled."""
         self.ensure_one()
         if self.target_state == KEEP:
-            sessions = self._target_sessions().filtered(lambda session: session.state in ("open", "board"))
+            evaluations = self._target_evaluations().filtered(lambda evaluation: evaluation.state in ("open", "board"))
         else:
-            sessions = self._sessions_to_move().filtered(
-                lambda session: session.state == "open" and self.target_state == "board")
+            evaluations = self._evaluations_to_move().filtered(
+                lambda evaluation: evaluation.state == "open" and self.target_state == "board")
         # A reinforcement group has no board (issue #989).
-        sessions = sessions.filtered(lambda session: session.group_id.group_type != "reinforcement")
-        minutes = {minute.group_id.id: minute for minute in sessions._ems_board_minutes()}
+        evaluations = evaluations.filtered(lambda evaluation: evaluation.group_id.group_type != "reinforcement")
+        minutes = {minute.group_id.id: minute for minute in evaluations._ems_board_minutes()}
         none = self.env["ems.minute"].sudo()
         boards = {}
-        for group in sessions.group_id.sorted("name"):
+        for group in evaluations.group_id.sorted("name"):
             minute = minutes.get(group.id, none)
             if minute and minute.state != "draft":
                 continue
@@ -359,58 +359,59 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
                 boards[group] = dated
         return boards
 
-    def _target_sessions(self):
-        """Every session of each chosen group's evaluation in progress: the earliest one not
-        finalised, else the latest (to undo its finalisation). Whole groups only (issue #916)."""
+    def _target_evaluations(self):
+        """Each chosen group's evaluation in progress: the earliest one not finalised, else the latest
+        (to undo its finalisation)."""
         self.ensure_one()
-        domain = self._session_scope_domain()
+        domain = self._evaluation_scope_domain()
         if not domain:
-            return self.env["ems.grade_subject"]
-        sessions = self.env["ems.grade_subject"].search(domain)
+            return self.env["ems.grade_evaluation"]
+        evaluations = self.env["ems.grade_evaluation"].search(domain)._ems_without_waiting()
         latest, unfinished = {}, {}
-        for session in sessions:
-            group, number = session.group_id.id, int(session.round)
+        for evaluation in evaluations:
+            group, number = evaluation.group_id.id, int(evaluation.round)
             latest[group] = max(latest.get(group, number), number)
-            if session.state != "final":
+            if evaluation.state != "final":
                 unfinished[group] = min(unfinished.get(group, number), number)
-        return sessions.filtered(lambda session: int(session.round) == unfinished.get(session.group_id.id, latest[session.group_id.id]))
+        return evaluations.filtered(lambda evaluation: int(evaluation.round) == unfinished.get(
+            evaluation.group_id.id, latest[evaluation.group_id.id]))
 
-    def _sessions_to_move(self):
-        """The target sessions the chosen state changes: not those already in it, nor those more
+    def _evaluations_to_move(self):
+        """The target evaluations the chosen state changes: not those already in it, nor those more
         than one step ahead (see _compute_allowed_states)."""
         order = STATE_ORDER
         if self.target_state not in order:
-            return self.env["ems.grade_subject"]
-        return self._target_sessions().filtered(
-            lambda session: session.state != self.target_state
-            and order.index(session.state) <= order.index(self.target_state) + 1)
+            return self.env["ems.grade_evaluation"]
+        return self._target_evaluations().filtered(
+            lambda evaluation: evaluation.state != self.target_state
+            and order.index(evaluation.state) <= order.index(self.target_state) + 1)
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_summary(self):
         for wizard in self:
             current = {}
-            sessions = wizard._target_sessions() if wizard.target_state == KEEP else wizard._sessions_to_move()
-            for session in sessions:
-                current.setdefault((session.group_id.name, int(session.round)), set()).add(session.state)
+            evaluations = wizard._target_evaluations() if wizard.target_state == KEEP else wizard._evaluations_to_move()
+            for evaluation in evaluations:
+                current[(evaluation.group_id.name, int(evaluation.round))] = {evaluation.state}
             wizard.summary = "\n".join(
                 f"{group}: {_evaluation_labels(self.env, {number: found})}"
                 for (group, number), found in sorted(current.items())) or False
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_claim_dates(self):
-        # The period the target sessions already share. With different ones, none is proposed:
+        # The period the target evaluations already share. With different ones, none is proposed:
         # what is typed here replaces them all.
         for wizard in self:
-            periods = {(session.claim_date_from, session.claim_date_to) for session in wizard._target_sessions()}
+            periods = {(evaluation.claim_date_from, evaluation.claim_date_to) for evaluation in wizard._target_evaluations()}
             wizard.claim_date_from, wizard.claim_date_to = periods.pop() if len(periods) == 1 else (False, False)
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_allowed_states(self):
-        # A session moves one step at a time (see ems.grade_subject._ems_check_state_change): offer
-        # only the states every target session can reach, leaving out the one they are all in already.
+        # An evaluation moves one step at a time (see ems.grade_evaluation._ems_check_state_change): offer
+        # only the states every target group can reach, leaving out the one they are all in already.
         order = STATE_ORDER
         for wizard in self:
-            current = set(wizard._target_sessions().mapped("state"))
+            current = set(wizard._target_evaluations().mapped("state"))
             if not current:
                 # Nothing chosen yet (from the menu): every state, until a scope is picked.
                 wizard.allowed_states = False
@@ -422,8 +423,7 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
             if len(current) == 1:
                 allowed -= current
             if not allowed:
-                # Too far apart (a session created after the others moved on): the ones behind
-                # catch up first.
+                # Groups too far apart: the ones behind catch up first.
                 allowed = {order[min(order.index(state) for state in current) + 1]}
             wizard.allowed_states = ",".join([KEEP] + [state for state in order if state in allowed])
 
@@ -439,27 +439,27 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     def _compute_going_back(self):
         order = STATE_ORDER
         for wizard in self:
-            wizard.going_back = any(order.index(session.state) > order.index(wizard.target_state)
-                                    for session in wizard._sessions_to_move())
+            wizard.going_back = any(order.index(evaluation.state) > order.index(wizard.target_state)
+                                    for evaluation in wizard._evaluations_to_move())
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_has_published(self):
         for wizard in self:
-            wizard.has_published = "published" in wizard._target_sessions().mapped("state")
+            wizard.has_published = "published" in wizard._target_evaluations().mapped("state")
 
     @api.depends("mode", "level_ids", "study_ids", "group_ids")
     def _compute_can_delete(self):
         for wizard in self:
-            sessions = wizard._target_sessions()
-            uses = sessions._ems_uses()
-            wizard.can_delete = bool(sessions) and not uses
+            evaluations = wizard._target_evaluations()
+            uses = evaluations._ems_uses()
+            wizard.can_delete = bool(evaluations) and not uses
             wizard.delete_blockers = _usage_lines(uses) or False
 
     @api.depends("provisional", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_provisional_warning(self):
         for wizard in self:
             count = wizard.provisional == "forbid" and self.env["ems.grade_outcome_line"].sudo().search_count([
-                ("grade_subject_id", "in", wizard._target_sessions().ids),
+                ("grade_subject_id", "in", wizard._target_evaluations().grade_subject_ids.ids),
                 ("is_provisional", "=", True), ("is_scored", "=", True)])
             wizard.provisional_warning = _("%(count)s orientative grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one.",
                                            count=count) if count else False
@@ -468,13 +468,13 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
     def _compute_publish_warning(self):
         # A warning, not a block (issue #878): not every outcome is evaluated in every round.
         for wizard in self:
-            lines = wizard._sessions_to_move()._ems_empty_grades_summary() if wizard.target_state == "published" else []
+            lines = wizard._evaluations_to_move().grade_subject_ids._ems_empty_grades_summary() if wizard.target_state == "published" else []
             wizard.publish_warning = "\n".join(lines) or False
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_analysis_warning(self):
         for wizard in self:
-            lines = wizard._sessions_to_move()._ems_pending_analysis_lines() \
+            lines = wizard._evaluations_to_move().grade_subject_ids._ems_pending_analysis_lines() \
                 if wizard.target_state in ("board", "ready", "published", "final") else []
             wizard.analysis_warning = "\n".join(lines) or False
 
@@ -484,15 +484,15 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
 
     def action_apply_state(self):
         self.ensure_one()
-        if not self._session_scope_domain():
+        if not self._evaluation_scope_domain():
             raise UserError(_("Please select at least one level, study or group."))
-        sessions = self._target_sessions()
-        if not sessions:
+        evaluations = self._target_evaluations()
+        if not evaluations:
             raise UserError(_("No grade sessions were found for the selected scope."))
-        if not sessions._ems_user_manages_sessions():
+        if not self.env["ems.grade_subject"]._ems_user_manages_sessions():
             raise UserError(_("Only the Head of Studies or an administrator can modify an evaluation."))
         if self.delete_evaluation:
-            return self._ems_delete_evaluation(sessions)
+            return self._ems_delete_evaluation(evaluations)
 
         if self.target_state == "board":
             undated = [group.id for group, dated in self._ems_boards_to_schedule().items() if not dated]
@@ -504,37 +504,41 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
                 raise UserError(_("There are orientative grades: confirm that they become definitive."))
             settings["allow_provisional"] = self.provisional == "allow"
         # Those too far behind the target raise when written.
-        moving = self._sessions_to_move()
+        moving = self._evaluations_to_move()
         if self.target_state == "published" and not (self.claim_date_from and self.claim_date_to):
             raise UserError(_("Please set the claims period."))
         if self.target_state == "published" or (self.target_state == KEEP and self.has_published):
             period = (self.claim_date_from, self.claim_date_to)
-            if all(period) and any((session.claim_date_from, session.claim_date_to) != period for session in sessions):
+            if all(period) and any((evaluation.claim_date_from, evaluation.claim_date_to) != period for evaluation in evaluations):
                 settings.update(claim_date_from=self.claim_date_from, claim_date_to=self.claim_date_to)
-        # Before the state: publishing checks the sessions' period.
+        # Before the state: publishing checks the period.
         if settings:
-            sessions.write(settings)
+            evaluations.write(settings)
         if moving:
             moving.write({"state": self.target_state})
-        booked = self.env["ems.minute"]._ems_book_boards(sessions, self.meeting_ids._ems_board_schedule())
+        booked = self.env["ems.minute"]._ems_book_boards(evaluations, self.meeting_ids._ems_board_schedule())
         if not settings and not booked and self.target_state == KEEP:
             raise UserError(_("Choose what to change."))
         if self.announce and self.target_state == "published":
             # In the background: about 20 ms per email (rendering and queueing it), so a whole
             # round of every FP study (~1,400 emails) would keep the click waiting for half a minute.
-            moving.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
+            moving.grade_subject_ids.sudo().with_delay(description=_("Announce the publication of the grades"))._ems_announce_publication()
 
-        return self._ems_notify_and_reload(_("Groups changed: %(count)s.", count=len(sessions.group_id)))
+        return self._ems_notify_and_reload(_("Groups changed: %(count)s.", count=len(evaluations)))
 
-    def _ems_delete_evaluation(self, sessions):
+    def _ems_delete_evaluation(self, evaluations):
         """Delete an evaluation nothing has been done in (checked again here). sudo: only an
         administrator deletes sessions otherwise."""
-        if not sessions._ems_is_unused():
+        if not evaluations._ems_is_unused():
             raise UserError(_("This evaluation has already been used: it cannot be deleted."))
-        groups = len(sessions.group_id)
+        groups, rounds = len(evaluations), evaluations.mapped("round")
         # Before the sessions: whoever was already called is told (issue #976).
-        sessions._ems_board_minutes()._ems_board_cancel()
-        sessions.sudo().unlink()
+        evaluations._ems_board_minutes()._ems_board_cancel()
+        evaluations = evaluations.sudo()
+        evaluations.with_context(**{DEFER_SYNC: True}).grade_subject_ids.unlink()
+        evaluations.unlink()
+        # One is created again if the group's students are still graded in other groups.
+        evaluations._ems_sync(rounds)
         return self._ems_notify_and_reload(_("Evaluation deleted for %(count)s group(s).", count=groups))
 
 

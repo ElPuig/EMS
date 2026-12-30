@@ -255,13 +255,13 @@ class TestEmGradingWizard(TransactionCase):
         third = self._session(self.subject1, grade_round='2')
         carried = third.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
         self.assertEqual((carried.external_score, carried.external_is_scored), (3, True))
-        self.assertTrue(third._ems_is_unused())
+        self.assertTrue(third.evaluation_id._ems_is_unused())
 
     def test_apply_live_on_final_session(self):
         """The EM arrives after the rounds are closed: a finalised session must not
         block the tutor (the wizard lifts the state guard for the EM fields only)."""
         student = self._live_student()
-        self._subject_line(student, self.subject1).grade_subject_id.write({'state': 'final'})
+        self._subject_line(student, self.subject1).grade_subject_id.evaluation_id.write({'state': 'final'})
         form = self._form(user=self.tutor_user)
         self._grade_student(form, 0, 8)
         form.save().action_apply()
@@ -273,7 +273,7 @@ class TestEmGradingWizard(TransactionCase):
         """Issue #921: while the evaluation is ready to publish, the tutor changes nothing,
         the work placement grade included; the administrator still may."""
         student = self._live_student()
-        self._subject_line(student, self.subject1).grade_subject_id.write({'state': 'ready'})
+        self._subject_line(student, self.subject1).grade_subject_id.evaluation_id.write({'state': 'ready'})
         self.tutor_user.lang = 'en_US'
         form = self._form(user=self.tutor_user)
         self._grade_student(form, 0, 8)

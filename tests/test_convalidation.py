@@ -194,7 +194,7 @@ class TestConvalidation(TransactionCase):
                 'group_id': self.group.id, 'subject_id': subject.id})
             session.fill_students()
         if state != 'open':
-            session.state = state
+            session.evaluation_id.state = state
         return session.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
 
     # --- requests ------------------------------------------------------------

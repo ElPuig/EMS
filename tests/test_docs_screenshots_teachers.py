@@ -1539,7 +1539,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             row = scores.get(line.outcome_id.acronym)
             if row:
                 line.write({'score': row[students.ids.index(line.student_id.id)], 'is_scored': True})
-        first_round.state = 'final'
+        first_round.evaluation_id.state = 'final'
         # Round 2 (open): carries round 1 over; RA3 graded for some, RA4 still pending, so the
         # internal grade is provisional.
         second_round = session(group, '2')
@@ -1674,7 +1674,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         grid = '.o_grade_matrix tbody tr'
         self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
                       login='doc_shot_teacher', wait_for=grid)
-        sessions.write({'state': 'final'})
+        sessions.evaluation_id.write({'state': 'final'})
         second_sitting = self.env['ems.grade_subject'].create({
             'group_id': second_round.group_id.id, 'subject_id': second_round.subject_id.id, 'round': '4',
             'teacher_id': self.teacher_employee.id,
@@ -1696,7 +1696,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # Issue #1031: the period has a time (the centre's, stored in UTC): from 08:00 to 12:00.
         claims = {'claim_date_from': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=30), 8.0)),
                   'claim_date_to': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=34), 12.0))}
-        sessions.write(claims)
+        sessions.evaluation_id.write(claims)
         # A provisional outcome column (RA3 ticked).
         second_round.provisional_outcome_ids = second_round.grade_outcome_line_ids.outcome_id.filtered(
             lambda outcome: outcome.acronym == 'RA3')
@@ -1718,7 +1718,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # finalised and C has none yet.
         group, subject = fixture['group'], second_round.subject_id
         other_group = sessions.group_id - group
-        sessions.filtered(lambda session: session.group_id == other_group and session.round == '1').state = 'final'
+        sessions.filtered(lambda session: session.group_id == other_group and session.round == '1').evaluation_id.state = 'final'
         sessions.filtered(lambda session: session.group_id == other_group and session.round == '2').unlink()
         third_group = self.env['ems.group'].create({
             'course': 1, 'acronym': 'C', 'level_id': group.level_id.id, 'study_id': group.study_id.id})
@@ -1757,7 +1757,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         scheduled.fill_students()
         start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
         self.env['ems.minute']._ems_book_boards(
-            scheduled, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
+            scheduled.evaluation_id, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
         reschedule_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
@@ -1770,7 +1770,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # The evaluation in progress of two groups in the board stage, about to be published.
         board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
-            'teacher_id': self.teacher_employee.id, **claims})
+            'teacher_id': self.teacher_employee.id})
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.
@@ -1786,7 +1786,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # Issue #917: the board needs every analysis.
         write_grade_analysis(board)
         # Publishing starts from "ready to publish" (issue #921).
-        board.write({'state': 'ready'})
+        board.evaluation_id.write({'state': 'ready'})
         state_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
@@ -1802,7 +1802,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture('/odoo/action-%d' % modify_action.id, '.modal-content', 'evaluation-sessions-03-modificar.png',
                       login='doc_shot_hos_grades', wait_for=".modal div[name='provisional_warning']")
 
-        second_round.state = 'published'
+        second_round.evaluation_id.state = 'published'
 
         # Issue #879: the 2nd evaluation is the current one, its claims period running. The student
         # claimed an outcome of the 1st evaluation, which the teacher denied (it stays under that
@@ -1812,7 +1812,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # An adult, who files the claims himself.
         student.birth_date = '2000-01-01'
         today = self.env['ems.datetime_utils'].get_local_today()
-        second_round.write({'claim_date_from': today - timedelta(days=1), 'claim_date_to': today + timedelta(days=3)})
+        second_round.evaluation_id.write({'claim_date_from': today - timedelta(days=1), 'claim_date_to': today + timedelta(days=3)})
         first_round = fixture['first_round']
         earlier = first_round.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == student and line.outcome_id.acronym == 'RA2')
@@ -1856,7 +1856,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         tutor = create_role_employee(self, create_role_user(self, 'tutor', 'doc_shot_tutor_change', name='Tutora Exemple'))
         tutor.parent_id = hos
         fixture['group'].tutor_id = tutor
-        session.state = 'published'
+        session.evaluation_id.state = 'published'
         toggle, entry = '.o_grade_evaluation .o_ems_actions_toggle', "[name='request_grade_change']"
         row = ".modal .o_data_row:nth-child(1)"
         select, reason = f"{row} [name='new_grade'] select", ".modal [name='reason'] textarea"

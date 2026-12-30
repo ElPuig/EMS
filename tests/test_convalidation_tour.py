@@ -59,7 +59,7 @@ class TestConvalidationTour(HttpCase):
         # A round at its evaluation board: completing the convalidation withdraws the student
         # from the subject, which deletes their line in any OPEN session only. The board round
         # keeps it - and it is the one the tutor's view still lists (it skips final rounds).
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         self._resolve(grade_type)
         self.request.sudo().action_complete()
         self.assertTrue(session.grade_subject_line_ids.filtered(

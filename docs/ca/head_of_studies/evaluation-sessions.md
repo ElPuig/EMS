@@ -84,6 +84,8 @@ Només el cap d'estudis i l'administració ho poden fer.
 
 També pots triar els grups a **Llistat d'avaluacions**: marca'ls i obre **Accions → Modificar l'avaluació**. El mateix assistent s'obre **Per grup**, amb aquests grups ja triats. La fila d'un grup de reforç hi porta els seus grups principals.
 
+Un grup amb tot l'alumnat cursant les matèries en altres grups també té avaluació pròpia: la mous igual que les altres, amb la data i l'aula de la seva junta, i el tutor fa la sessió i l'acta. Les notes d'aquest alumnat es publiquen quan publiques l'avaluació del grup on cursa cada matèria.
+
 Marca només l'avaluació en curs de cada grup: si en marques una altra (per exemple, la 1a d'un grup que ja va per la 2a), EMS t'avisa de quines has de desmarcar i no obre l'assistent.
 
 ![Modificar l'avaluació dels grups marcats al llistat](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)

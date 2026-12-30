@@ -11,7 +11,7 @@ class TestGradeDepartmentAnalysisTour(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         build_department_analysis_fixture(cls)
-        cls.sessions.state = 'ready'
+        cls.sessions.evaluation_id.state = 'ready'
 
     def test_chief_tour(self):
         self.start_tour("/odoo/action-ems.action_grade_department_analysis",

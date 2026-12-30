@@ -84,6 +84,8 @@ Only the Head of Studies and the administrator can do it.
 
 You can also choose the groups in the **Evaluation list**: select them and open **Actions → Modify evaluation**. The same wizard opens **By group**, with those groups already chosen. A reinforcement group's row brings its main groups.
 
+A group whose students take every subject in other groups has an evaluation of its own too: you move it like the rest, with the date and room of its board, and the tutor holds the session and writes the minute. Those students' grades are published when you publish the evaluation of the group where they take each subject.
+
 Select only each group's evaluation in progress: if you select another one (for instance, the 1st of a group already in its 2nd), EMS says which ones to unselect and does not open the wizard.
 
 ![Modifying the evaluation of the groups selected in the list](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)

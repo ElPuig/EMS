@@ -455,17 +455,17 @@ class EmsMinute(models.Model):
                              and not minute.sudo().board_student_ids)
 
     @api.model
-    def _ems_create_board_minutes(self, sessions):
-        """One evaluation board minute per group and round of `sessions` (developer, issue #880),
+    def _ems_create_board_minutes(self, evaluations):
+        """One evaluation board minute per evaluation (developer, issue #880),
         written by the group's tutor, with the four difficulty areas. While the evaluation is open
-        it is only scheduled (issue #976). Once its sessions reach the board it gets the students,
+        it is only scheduled (issue #976). Once it reaches the board it gets the students,
         their outcomes and the statistics, and its writer a quiet task; once, so that going back and
-        forth loses nothing. sudo: whoever changes the sessions' state (the Head of Studies) need not
+        forth loses nothing. sudo: whoever changes its state (the Head of Studies) need not
         be able to create the tutor's minute."""
         board_type = self.env.ref(BOARD_TYPE_XMLID, raise_if_not_found=False)
         # A reinforcement group has none: its students' grades go to the board of their main group (issue #989).
-        sessions = sessions.filtered(lambda session: session.group_id.group_type != "reinforcement")
-        if not board_type or not sessions:
+        evaluations = evaluations.sudo().filtered(lambda evaluation: evaluation.group_id.group_type != "reinforcement")
+        if not board_type or not evaluations:
             return self.browse()
         Minute = self.sudo()
         defaults = {default.area: default for default in self.env["ems.minute.board.difficulty.default"].sudo().search([])}
@@ -475,22 +475,23 @@ class EmsMinute(models.Model):
             "objectives": defaults[area].objectives if area in defaults else False,
         }) for area, _label in DIFFICULTY_AREAS]
         existing = {(minute.group_id.id, minute.grade_round): minute
-                    for minute in sessions._ems_board_minutes([("type_id", "=", board_type.id)])}
+                    for minute in evaluations._ems_board_minutes([("type_id", "=", board_type.id)])}
         boards = Minute
-        evaluations = sessions.sudo().grouped(lambda session: (session.group_id, session.round))
-        for (group, grade_round), subjects in sorted(evaluations.items(), key=lambda item: item[0][0].name or ""):
-            minute = existing.get((group.id, grade_round))
+        for evaluation in evaluations.sorted(lambda evaluation: evaluation.group_id.name or ""):
+            group = evaluation.group_id
+            minute = existing.get((group.id, evaluation.round))
             new = not minute
             if new:
                 minute = Minute.create({
                     "type_id": board_type.id,
                     "group_id": group.id,
-                    "grade_round": grade_round,
+                    "grade_round": evaluation.round,
+                    "evaluation_id": evaluation.id,
                     "course_id": self._ems_board_course().id,
                     "redactor_employee_id": group.tutor_id.id or False,
                     "board_difficulty_ids": difficulties,
                 })
-            if "open" not in subjects.mapped("state") and minute.state in ("draft", "meeting") and minute._ems_board_unfilled():
+            if evaluation.state != "open" and minute.state in ("draft", "meeting") and minute._ems_board_unfilled():
                 if not new:
                     minute._ems_board_follow_group()
                 minute._ems_board_prefill()
@@ -515,17 +516,17 @@ class EmsMinute(models.Model):
             self.write({"attendee_ids": [(4, employee_id) for employee_id in new]})
 
     @api.model
-    def _ems_book_boards(self, sessions, schedule):
-        """Date, room and end of the boards of these sessions' evaluations, given as {group id:
+    def _ems_book_boards(self, evaluations, schedule):
+        """Date, room and end of the boards of these evaluations, given as {group id:
         (start, room, end)}, and the call queued of those whose date or room change (issues #958,
         #976, #1015). The user's own reservation of the room is taken over. A board with no minute
         yet gets one. Returns how many changed."""
-        sessions = sessions.filtered(lambda session: session.group_id.id in schedule)
-        if not sessions:
+        evaluations = evaluations.filtered(lambda evaluation: evaluation.group_id.id in schedule)
+        if not evaluations:
             return 0
-        self._ems_create_board_minutes(sessions)
+        self._ems_create_board_minutes(evaluations)
         booked = 0
-        for minute in sessions._ems_board_minutes([("state", "=", "draft")]).with_context(self.env.context):
+        for minute in evaluations._ems_board_minutes([("state", "=", "draft")]).with_context(self.env.context):
             start, room, end = schedule[minute.group_id.id]
             if not end or end <= start:
                 raise ValidationError(_("%(group)s: the end of the board must be after its start.", group=minute.group_id.name))
@@ -787,12 +788,12 @@ class EmsMinute(models.Model):
         return result
 
 
-class EmsGradeSubject(models.Model):
-    _inherit = "ems.grade_subject"
+class EmsGradeEvaluation(models.Model):
+    _inherit = "ems.grade_evaluation"
 
     def _ems_board_minutes(self, domain=()):
-        """The board minutes of these sessions' evaluations matching `domain`. One search."""
-        evaluations = {(session.group_id.id, session.round) for session in self}
+        """The board minutes of these evaluations matching `domain`. One search."""
+        evaluations = {(evaluation.group_id.id, evaluation.round) for evaluation in self}
         minutes = self.env["ems.minute"].sudo().search([
             ("group_id", "in", self.group_id.ids), ("grade_round", "in", self.mapped("round")),
             ("board_is_current", "=", True), *domain])
@@ -805,6 +806,15 @@ class EmsGradeSubject(models.Model):
         minutes -= minutes._ems_board_unfilled().filtered(lambda minute: minute.state == "draft")
         return super()._ems_uses() + [
             (minute.group_id, _("board minute"), self.env["ems.subject"]) for minute in minutes]
+
+    def _ems_state_changed(self, before, new_state):
+        super()._ems_state_changed(before, new_state)
+        if new_state == "board":
+            self.env["ems.minute"]._ems_create_board_minutes(self)
+
+
+class EmsGradeSubject(models.Model):
+    _inherit = "ems.grade_subject"
 
     @api.model
     def apply_grade_changes(self, outcome_vals, subject_vals, provisional_outcomes=None, loaded=None, board_vals=None):
@@ -833,12 +843,6 @@ class EmsGradeSubject(models.Model):
                 ("minute_id.grade_round", "in", list(set(graded.grade_subject_id.mapped("round")))),
                 ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
             ])._ems_count_outcomes()
-        return result
-
-    def write(self, vals):
-        result = super().write(vals)
-        if vals.get("state") == "board":
-            self.env["ems.minute"]._ems_create_board_minutes(self)
         return result
 
 

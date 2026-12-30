@@ -24,14 +24,13 @@ grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING,
 grade_state_selection = [("open", "Open"), ("board", "Board"), ("ready", "Ready to publish"),
                          ("published", "Published"), ("final", "Finalised")]
 STATE_ORDER = [state for state, _label in grade_state_selection]
-# Fields only the Head of Studies (or an administrator) may change on a session: its place in the
-# evaluation calendar and what teachers may do in it (issue #878).
+# What is the same for the whole evaluation of a group (issue #964): its place in the evaluation
+# calendar and what teachers may do in it. They live on ems.grade_evaluation, where only the Head of
+# Studies (or an administrator) changes them (issue #878); the sessions read them.
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
 # What makes a session the one it is (issue #1069): set when it is created, the screens never change
 # it afterwards (the administrator may).
-SESSION_FIXED_FIELDS = {"group_id", "subject_id", "round", "teacher_id", "planning_id", "has_planning"}
-# Those that are the same for every subject of a group's evaluation, changed all at once.
-EVALUATION_FIELDS = MANAGED_FIELDS - {"state"}
+SESSION_FIXED_FIELDS = {"group_id", "subject_id", "round", "teacher_id", "planning_id", "has_planning", "evaluation_id"}
 # What the students and families have already seen: its weights no longer follow the planning.
 FROZEN_WEIGHT_STATES = ("published", "final")
 # The Head of Studies and the Deputy change any grade until it is published.
@@ -58,10 +57,15 @@ class EmsGradeSubject(models.Model):
     subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", required=True)
     allowed_subject_ids = fields.Many2many(related="group_id.study_id.subject_ids", store=False)
     round = fields.Selection(string="Round", selection=grade_round_selection, default="1", required=True)
-    state = fields.Selection(string="State", selection=grade_state_selection, default="open", required=True, tracking=True)
-    claim_date_from = fields.Datetime(string="Claims from", help="Moment from which students may claim a grade of this session once it is published.")
-    claim_date_to = fields.Datetime(string="Claims until", help="Last moment students may claim a grade of this session.")
-    allow_provisional = fields.Boolean(string="Orientative grades allowed", default=True, help="Teachers may mark a learning outcome's grade as orientative.")
+    # Set by create() and write() from the group and round. Restrict: deleting a session has its own
+    # rules, which a cascade would skip.
+    evaluation_id = fields.Many2one(string="Evaluation", comodel_name="ems.grade_evaluation", required=True, ondelete="restrict",
+                                    index=True, readonly=True, copy=False)
+    # Stored: the record rules and the grouped queries filter by it.
+    state = fields.Selection(string="State", related="evaluation_id.state", store=True)
+    claim_date_from = fields.Datetime(string="Claims from", related="evaluation_id.claim_date_from")
+    claim_date_to = fields.Datetime(string="Claims until", related="evaluation_id.claim_date_to")
+    allow_provisional = fields.Boolean(string="Orientative grades allowed", related="evaluation_id.allow_provisional")
     provisional_outcome_ids = fields.Many2many(string="Orientative outcomes", comodel_name="ems.outcome",
                                                relation="ems_grade_subject_provisional_outcome_rel",
                                                help="Outcomes whose grades are all orientative: every grade entered in them is marked as orientative.")
@@ -274,12 +278,6 @@ class EmsGradeSubject(models.Model):
         for session in self:
             session.display_name = f"{session.group_id.name or ''} {session.subject_id.display_name or ''} ({labels.get(session.round, '')})"
 
-    @api.constrains("claim_date_from", "claim_date_to")
-    def _check_claim_dates(self):
-        for session in self:
-            if session.claim_date_from and session.claim_date_to and session.claim_date_from > session.claim_date_to:
-                raise ValidationError(_("The claims period cannot end before it starts."))
-
     @api.onchange("group_id", "subject_id", "round")
     def _onchange_fill_students(self):
         for session in self:
@@ -306,6 +304,7 @@ class EmsGradeSubject(models.Model):
         sitting a subject nobody sits (every student passed it) gets none. Shared by the creation
         wizard and the migration of the evaluations opened before reinforcement groups had theirs
         (issue #989)."""
+        self.env["ems.grade_evaluation"]._ems_get_or_create([(group.id, round_number)]).allow_provisional = allow_provisional
         created = self.browse()
         for subject in sorted(subjects, key=lambda subject: subject.id):
             session = self.create({
@@ -313,7 +312,6 @@ class EmsGradeSubject(models.Model):
                 "subject_id": subject.id,
                 "round": round_number,
                 "teacher_id": self._derive_teacher(group, subject).id,
-                "allow_provisional": allow_provisional,
             })
             session.fill_students()
             if round_number == SECOND_SITTING and not session.grade_subject_line_ids:
@@ -475,25 +473,15 @@ class EmsGradeSubject(models.Model):
             for session in self
         }
 
-    def _ems_is_unused(self):
-        """Whether nothing has been done yet in the evaluation these sessions are. Such an
-        evaluation may be deleted, which is how a wrongly created one is reverted."""
-        return bool(self) and not self._ems_uses()
-
     def _ems_uses(self):
-        """[(group, what has been done, subject or an empty recordset)] in these sessions' evaluation:
-        a state past open, a claim, or a grade or comment other than what was carried over. The
-        analysis and the board minute add their own."""
+        """[(group, what has been done, subject)] in these sessions: a claim, or a grade or comment
+        other than what was carried over. The analysis adds its own, and the evaluation what is not
+        of one subject (ems.grade_evaluation._ems_uses)."""
         sessions = self.sudo()
-        no_subject = self.env["ems.subject"]
-        labels = dict(self._fields["state"]._description_selection(self.env))
-        moved = sessions.filtered(lambda session: session.state != "open")
-        uses = [(session.group_id, _("it is in the %(state)s state", state=labels[session.state]), no_subject)
-                for session in moved]
         claimed = self.env["ems.grade_claim"].sudo().search([("grade_subject_id", "in", sessions.ids)]).grade_subject_id
-        uses += [(session.group_id, _("grade claims"), session.subject_id) for session in claimed]
+        uses = [(session.group_id, _("grade claims"), session.subject_id) for session in claimed]
         # A group already past open is used anyway: its grades are not read.
-        untouched = sessions.filtered(lambda session: session.group_id not in moved.group_id)
+        untouched = sessions.filtered(lambda session: session.state == "open")
         carried = untouched._ems_carried_grades(untouched.grade_outcome_line_ids.student_id)
         placements = untouched._ems_carried_placements(untouched.grade_subject_line_ids.student_id)
         for session in untouched:
@@ -683,6 +671,8 @@ class EmsGradeSubject(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self._ems_check_not_of_the_evaluation(vals)
         try:
             return super().create(vals_list)
         except IntegrityError as e:
@@ -692,62 +682,12 @@ class EmsGradeSubject(models.Model):
     def _ems_user_manages_sessions(self):
         return self.env.user.has_group("ems.group_academic_admin") or self.env.user.has_group("ems.group_head_of_studies")
 
-    def _ems_check_whole_group(self, new_state):
-        """The state of an evaluation moves for the whole group at once (issue #916): no session
-        may leave another one of its group and round behind in the state they share. One session
-        created after the others moved on is alone in its state, so it can catch up. One search."""
-        moving = {(session.group_id.id, session.round, session.state) for session in self if session.state != new_state}
-        if not moving:
-            return
-        others = self.search([("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))]) - self
-        left = others.filtered(lambda session: (session.group_id.id, session.round, session.state) in moving)
-        if left:
-            raise UserError(_("The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Modify evaluation\".",
-                              groups=", ".join(sorted(set(left.mapped("group_id.name"))))))
-
-    def _ems_check_whole_evaluation(self):
-        """The claims period and the provisional grades belong to a group's evaluation, never to one
-        of its subjects. One search."""
-        evaluations = {(session.group_id.id, session.round) for session in self}
-        others = self.search([("group_id", "in", self.group_id.ids), ("round", "in", self.mapped("round"))]) - self
-        left = others.filtered(lambda session: (session.group_id.id, session.round) in evaluations)
-        if left:
-            raise UserError(_("The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\".",
-                              groups=", ".join(sorted(set(left.mapped("group_id.name"))))))
-
-    def _ems_check_state_change(self, new_state):
-        """A session moves one step at a time, forwards or backwards (issue #878): open, board,
-        ready to publish, published, final. Publishing needs the claims period, which is when students may claim, and
-        not an ended one (going back from final does not: it would force the claims open again)."""
-        order = STATE_ORDER
-        labels = dict(self._fields["state"]._description_selection(self.env))
-        now = fields.Datetime.now()
-        for session in self:
-            if session.state == new_state:
-                continue
-            if abs(order.index(new_state) - order.index(session.state)) != 1:
-                raise UserError(_("%(session)s is %(state)s: it can only move to the previous or the next state, not to %(new)s.",
-                                  session=session.display_name, state=labels[session.state], new=labels[new_state]))
-            if new_state == "published" and not (session.claim_date_from and session.claim_date_to):
-                raise UserError(_("%(session)s has no claims period: set it before publishing the grades.",
-                                  session=session.display_name))
-            if new_state == "published" and order.index(session.state) < order.index(new_state) and session.claim_date_to < now:
-                raise UserError(_("The claims period of %(session)s has already ended: it must end later than now to publish the grades.",
-                                  session=session.display_name))
-        if new_state == "final":
-            # Grade claims are answered while the grades are published (issue #879).
-            # Also those deferred from an earlier evaluation that wait for this one (issue #1041).
-            pending = self.env["ems.grade_claim"].sudo().search_count([
-                ("state", "in", self.env["ems.grade_claim"]._ems_pending_states()),
-                "|", ("grade_subject_id", "in", self.ids), ("target_session_id", "in", self.ids)])
-            if pending:
-                raise UserError(_("%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising.",
-                                  count=pending))
-            requests = self.env["ems.grade_change_request"].sudo().search_count([
-                ("state", "=", "pending"), ("grade_subject_id", "in", self.ids)])
-            if requests:
-                raise UserError(_("%(count)s grade change request(s) of these sessions are still unanswered: answer them before finalising.",
-                                  count=requests))
+    @api.model
+    def _ems_check_not_of_the_evaluation(self, vals):
+        """Refused for everybody, the superuser included: written here it would only part the session
+        from its evaluation."""
+        if MANAGED_FIELDS & set(vals):
+            raise UserError(_("The state, the claims period and the orientative grades are those of the group's whole evaluation: change them with \"Modify evaluation\"."))
 
     def _ems_empty_grades_summary(self):
         """One line per session with no outcome grade at all, for the warning shown before
@@ -774,17 +714,9 @@ class EmsGradeSubject(models.Model):
         ]
 
     def write(self, vals):
-        # sudo: the board's tutor finishes the session, which moves the evaluation (issue #949).
-        if MANAGED_FIELDS & set(vals) and not (self.env.su or self._ems_user_manages_sessions()):
-            raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
+        self._ems_check_not_of_the_evaluation(vals)
         if SESSION_FIXED_FIELDS & set(vals) and not (self.env.su or self.env.user.has_group("ems.group_academic_admin")):
             raise UserError(_("Only an administrator can change the group, subject, evaluation or teacher of an evaluation session."))
-        # The superuser (data migrations, tests building fixtures) may set any state directly.
-        if "state" in vals and not self.env.su:
-            self._ems_check_whole_group(vals["state"])
-            self._ems_check_state_change(vals["state"])
-        if EVALUATION_FIELDS & set(vals) and not self.env.su:
-            self._ems_check_whole_evaluation()
         if "provisional_outcome_ids" in vals:
             # A grading tick, not a management one: whoever may grade the session sets it.
             self._ems_check_can_edit()
@@ -795,12 +727,8 @@ class EmsGradeSubject(models.Model):
         result = super().write(vals)
         if "provisional_outcome_ids" in vals and any(s.provisional_outcome_ids and not s.allow_provisional for s in self):
             raise UserError(_("This evaluation session does not allow orientative grades."))
-        if "allow_provisional" in vals and not vals["allow_provisional"]:
-            self._ems_make_grades_definitive()
-        elif "provisional_outcome_ids" in vals:
+        if "provisional_outcome_ids" in vals:
             self.sudo().grade_outcome_line_ids._ems_apply_column_mark()
-        if "state" in vals and vals["state"] not in FROZEN_WEIGHT_STATES:
-            self._ems_refresh_weights()  # the planning may have changed while it was published
         return result
 
     def _ems_make_grades_definitive(self):

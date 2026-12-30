@@ -171,10 +171,9 @@ originally locked it).
 
 ## The evaluation: settings, reverting and provisional grades (issue #917)
 
-An **evaluation** is the sessions of one group and round. Its state, claims period and
-`allow_provisional` are the same for all of them: `write()` refuses to change any of the three on
-part of an evaluation (`_ems_check_whole_group`, `_ems_check_whole_evaluation`), and the session's
-form and list show them read-only. They are set from two wizards:
+An **evaluation** ([`ems.grade_evaluation`](grade_evaluation.md)) is the sessions of one group and
+round. It holds the state, the claims period and `allow_provisional`; the sessions only read them
+(issue #964). They are set from two wizards:
 
 - **Create grade sessions**: `allow_provisional`, ticked by default.
 - **Modify evaluation** (`ems.grade_evaluation_state_wizard`), on the evaluation in progress of each
@@ -344,7 +343,7 @@ The portal table and the non-official PDF (`res.partner._ems_portal_grade_rounds
 be many individual session creates/state writes. Both inherit **`ems.grade_scope_mixin`**: `mode`
 (by level, by study or by group), each with its own many2many, several values at once.
 
-| Mode | Groups to create for (`_target_groups`) | Sessions in scope (`_session_scope_domain`) |
+| Mode | Groups to create for (`_target_groups`) | Evaluations in scope (`_evaluation_scope_domain`) |
 |---|---|---|
 | level / study | the active groups of those studies | `group_id.study_id`, so an archived group's sessions count too |
 | group | the chosen groups (main groups only) | `group_id` |
@@ -352,7 +351,7 @@ be many individual session creates/state writes. Both inherit **`ems.grade_scope
 By group (issue #916) is what lets the evaluations be opened in batches, on different days, mixing
 levels and studies. Reinforcement groups are not offered as a choice: they have no study.
 
-**Reinforcement groups (issue #989)** follow the main groups of the scope: `_target_groups()` adds those listing them in `parent_group_ids`, and `_session_scope_domain()` matches their sessions through `group_id.parent_group_ids` (by study, through its studies), so "Modify evaluation" moves them together with the main group. Each has its own line and evaluation, but no board: the line needs no date (`is_reinforcement`), and `_ems_create_board_minutes()` and `_ems_boards_to_schedule()` skip them. Their sessions are planned with the study of their main groups (`_compute_planning_id`). Their teachers grade while the evaluation is open; from the board on the students' lines show in the main group's students view (`tutorship_group_id`) and its tutor edits them (`_ems_check_can_edit`). The evaluation screen of the reinforcement group stays on its own sessions (`get_evaluation_view`: `lines_domain` through `grade_subject_id.group_id`, mode `subjects` in every state). The main group's `board_readiness` also counts its reinforcement sessions of the same round (one extra search per computed batch, listed as `Subject [group]`). `_ems_create_group_sessions()` creates a group's sessions for the wizard and for the `18.0.0.55.11` migration, which gives the reinforcement groups of evaluations still open (every session open) the sessions they lack.
+**Reinforcement groups (issue #989)** follow the main groups of the scope: `_target_groups()` adds those listing them in `parent_group_ids`, and `_evaluation_scope_domain()` matches their evaluations through `group_id.parent_group_ids` (by study, through its studies), so "Modify evaluation" moves them together with the main group. Each has its own line and evaluation, but no board: the line needs no date (`is_reinforcement`), and `_ems_create_board_minutes()` and `_ems_boards_to_schedule()` skip them. Their sessions are planned with the study of their main groups (`_compute_planning_id`). Their teachers grade while the evaluation is open; from the board on the students' lines show in the main group's students view (`tutorship_group_id`) and its tutor edits them (`_ems_check_can_edit`). The evaluation screen of the reinforcement group stays on its own sessions (`get_evaluation_view`: `lines_domain` through `grade_subject_id.group_id`, mode `subjects` in every state). The main group's `board_readiness` also counts its reinforcement sessions of the same round (one extra search per computed batch, listed as `Subject [group]`). `_ems_create_group_sessions()` creates a group's sessions for the wizard and for the `18.0.0.55.11` migration, which gives the reinforcement groups of evaluations still open (every session open) the sessions they lack.
 
 **Nothing is created before the proposal is seen** (issue #916): choosing the scope fills one
 `ems.grade_evaluation_wizard.line` per group with something to grade, in the same window. Each line
@@ -399,13 +398,13 @@ flowchart TD
   and its grade lines themselves. The state wizard computes in 7-17 ms (10 queries at most);
   applying a state takes 0.7 s for one study and 1.4 s for all of them.
 - **`EmsGradeEvaluationStateWizard.action_apply_state()`** ("Modify evaluation"): on the chosen levels,
-  studies or groups, the evaluation in progress of each, which is not asked: the earliest with a session
-  not finalised, else the latest one, so its finalisation can be undone (`_target_sessions()`).
+  studies or groups, the evaluation in progress of each, which is not asked: the earliest one
+  not finalised, else the latest one, so its finalisation can be undone (`_target_evaluations()`).
   `summary` lists the affected evaluations. It either deletes them (see "The evaluation" above) or
   applies what is not left as "Don't change", settings first and then the state (one step at a time,
   with the optional publication announcement). Publishing requires the claims period
-  (`claim_date_from`/`claim_date_to`), which comes filled in when every target session already shares
-  one. It raises `UserError` if the scope has no sessions or there is nothing to change. Head of
+  (`claim_date_from`/`claim_date_to`), which comes filled in when every target evaluation already shares
+  one. It raises `UserError` if the scope has no evaluations or there is nothing to change. Head of
   Studies or admin only.
 
 ## Fixed in this pass (2026-07-28)
@@ -461,13 +460,13 @@ stateDiagram-v2
 | Requirement | Design |
 |---|---|
 | `published` | Between `ready` and `final` (`grade_state_selection`). `can_edit` is `False` except for an administrator; an accepted [grade claim](grade_claim.md) writes its one grade, and an accepted [grade change request](grade_change_request.md) the ones asked. |
-| State changes | One step at a time, forwards or backwards (`_ems_check_state_change`, enforced in `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet (its end is later than now) when coming from ready to publish (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) and every [grade change request](grade_change_request.md) answered. "Modify evaluation" only offers the states every target session can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
+| State changes | One step at a time, forwards or backwards (`ems.grade_evaluation._ems_check_state_change`, enforced in its `write()` except for the superuser). Publishing needs the claims period, and one that has not ended yet (its end is later than now) when coming from ready to publish (not when going back from final, which would force the claims open again); finalising needs every [grade claim](grade_claim.md) and every [grade change request](grade_change_request.md) answered. "Modify evaluation" only offers the states every target evaluation can reach (`allowed_states`, read by the `ems_selection_allowed` widget), with "Don't change" by default. |
 | Publish warning | `ems.grade_evaluation_state_wizard.publish_warning`: sessions with no outcome graded at all (a whole subject forgotten), convalidated students and those with the convalidation requested aside, from `_ems_empty_grades_summary()` (two queries). Not sessions with only some outcomes empty, the usual state of a term. A warning, not a block. |
-| Claims period | `claim_date_from` / `claim_date_to` (Datetime, issue #1031: stored in UTC, typed and shown in the company's timezone, a day typed without a time is 00:00) on the session, empty on creation, asked by "Modify evaluation" when publishing and changed there afterwards, for the whole evaluation of a group (`_ems_check_whole_evaluation`); read-only on the form and the list; `from <= to` constraint. |
-| Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `write()`: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch, and delete an unused evaluation. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
-| Whole group at once | The state of an evaluation moves for a group and round as a whole: there is no state action on a session or on a list selection, and `write()` refuses to leave a session of that group and round behind in the state they shared (`_ems_check_whole_group`, one search; the superuser is not checked). A session created after the others moved on is alone in its state: when the states are too far apart the wizard offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
+| Claims period | `claim_date_from` / `claim_date_to` (Datetime, issue #1031: stored in UTC, typed and shown in the company's timezone, a day typed without a time is 00:00) on the evaluation, empty on creation, asked by "Modify evaluation" when publishing and changed there afterwards; read-only on the session's form and the list; `from <= to` constraint. |
+| Who manages sessions | `ems.group_head_of_studies` (and the administrator), `MANAGED_FIELDS` in `ems.grade_evaluation.write()`: create sessions (the wizard writes with `sudo()` after checking it), change states, set the claims period and the provisional switch, and delete an unused evaluation. A rule gives the Head of Studies write access to every session; the grades stay with the line rules. |
+| Whole group at once | The state is the evaluation's, so it moves for a group and round as a whole (issue #964). When the groups chosen in "Modify evaluation" are too far apart, it offers the next state of the ones behind, and writes only those not more than one step ahead of it. |
 | Rounds (#354, #916) | The creation wizard proposes one per group from what already exists and it can be changed (see the wizards above). Round `4` is the second sitting, the last one: only the students who have not passed the module in the continuous evaluation (rounds 1-3), with the passed outcomes carried over and the failed ones unscored; a module nobody has pending gets no session (issue #881). |
-| Orientative (provisional) outcomes (#314, #930, #931) | Called "orientative" in the interface; the fields keep the `provisional` names. `allow_provisional` on the session (default on) and `provisional_outcome_ids`, ticked per outcome column by whoever may grade the session; `ems.grade_outcome_line.is_provisional` follows them (see "Provisional grades are marked per column only"). No single grade is ever typed as such. |
+| Orientative (provisional) outcomes (#314, #930, #931) | Called "orientative" in the interface; the fields keep the `provisional` names. `allow_provisional` on the evaluation (default on) and `provisional_outcome_ids`, ticked per outcome column by whoever may grade the session; `ems.grade_outcome_line.is_provisional` follows them (see "Provisional grades are marked per column only"). No single grade is ever typed as such. |
 | Who edits a line | `can_edit`: the administrator always; the Head of Studies and the Deputy on any session not published (issue #977); otherwise open, the teachers of the subject in the group (`teaching_user_ids`) and whoever created the session, not the tutor scope (issue #973); board, the group's tutor scope once the board's session is started (see [the board minute](../quality/evaluation_board_minute.md#nothing-is-written-before-the-session-starts)). The record rules stay wider (the tutor scope reads and may write every line); `_ems_check_can_edit()` is what refuses. The tutor who follows the student (`student_id.tutor_id`) may edit that student's lines in an `open` or `board` session of any group once the student's own evaluation of that round is at a board already started (`_ems_check_can_edit(student)`, `_ems_at_board_for()`). |
 | Students' view of an evaluation | The group's own students (`tutorship_group_id` and the round of the subject line), with every subject they take, whatever group it is. Rows are filtered and locked on the stored `evaluation_state` of the subject line: a search through `grade_subject_id.state` would apply the session's rules and drop the other groups' sessions. |
 | Grade matrix and the pager | The matrix keeps edits in a buffer of its own until they are saved, reloaded when the form shows another session (`onWillUpdateProps`). The session form (`ems_grade_subject_form`, `static/src/js/backend/grade_subject_form.js`) asks the matrix before the pager moves on, so what is typed is saved first, with the same warning as leaving the screen if the save is refused. |

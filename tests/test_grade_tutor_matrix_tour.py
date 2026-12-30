@@ -84,7 +84,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         started."""
         sessions = sessions or self.grade_subject
         write_grade_analysis(sessions)
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         if start:
             start_board(sessions)
 
@@ -148,7 +148,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         self.assertFalse(self.grade_subject.grade_outcome_line_ids.filtered('is_scored'))
 
     def test_grade_tutor_matrix_orientative_tour(self):
-        self.grade_subject.sudo().allow_provisional = True
+        self.grade_subject.evaluation_id.sudo().allow_provisional = True
         self._to_board()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_orientative", login="test_tutor_grade_tutor_matrix_tour")
         self.assertEqual(self.grade_subject.provisional_outcome_ids, self.outcome)
@@ -189,7 +189,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         closed = self.env['ems.grade_subject'].create({
             'group_id': group_b.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': (teacher or self.teacher_employee).id})
         closed.fill_students()
-        closed.sudo().state = 'ready'
+        closed.evaluation_id.sudo().state = 'ready'
 
     def test_grade_tutor_matrix_closed_elsewhere_tour(self):
         """Issue #958: a module another group has already closed is shown, read only."""
@@ -202,7 +202,7 @@ class TestGradeTutorMatrixTour(HttpCase):
         evaluation, which also has a decision and "Drops out")."""
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'round': '2'})
-        self.grade_subject.sudo().write({'state': 'board'})
+        self.grade_subject.evaluation_id.sudo().write({'state': 'board'})
         start_board(self.grade_subject)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '2')])
         self.assertEqual(len(minute), 1)
@@ -227,7 +227,7 @@ class TestGradeTutorMatrixTour(HttpCase):
     def test_board_group_save_refused_and_retried_tour(self):
         """Issue #1022: the whole group's automatic save says when it is refused."""
         self._to_board()
-        minute = self.grade_subject._ems_board_minutes()
+        minute = self.grade_subject.evaluation_id._ems_board_minutes()
         Minute = type(self.env['ems.minute'])
         write = Minute.write
         refused = []
@@ -246,7 +246,7 @@ class TestGradeTutorMatrixTour(HttpCase):
 
     def _board_session(self, login):
         self._to_board(start=False)
-        minute = self.grade_subject._ems_board_minutes()
+        minute = self.grade_subject.evaluation_id._ems_board_minutes()
         self.start_tour("/odoo", "ems_grade_tutor_matrix_board_session", login=login)
         self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))
         self.assertIn('Written by the tour', minute.board_difficulty_ids.mapped('tests'))
@@ -256,6 +256,6 @@ class TestGradeTutorMatrixTour(HttpCase):
     def test_grade_tutor_matrix_decision_round_tour(self):
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'round': '3'})
-        self.grade_subject.sudo().write({'state': 'board'})
+        self.grade_subject.evaluation_id.sudo().write({'state': 'board'})
         start_board(self.grade_subject)
         self.start_tour("/odoo", "ems_grade_tutor_matrix_decision_round", login="test_tutor_grade_tutor_matrix_tour")

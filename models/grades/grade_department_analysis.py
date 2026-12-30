@@ -260,12 +260,6 @@ class EmsGradeDepartmentAnalysis(models.Model):
 class EmsGradeSubject(models.Model):
     _inherit = "ems.grade_subject"
 
-    def write(self, vals):
-        result = super().write(vals)
-        if "state" in vals:
-            self.env["ems.grade_department_analysis"]._ems_sync(self.sudo())
-        return result
-
     def _ems_archive_analysis(self, course):
         super()._ems_archive_analysis(course)
         analyses = self.env["ems.grade_department_analysis"].sudo().search([
@@ -273,3 +267,11 @@ class EmsGradeSubject(models.Model):
             ("study_id", "in", (self.group_id.study_id | self.group_id.parent_group_ids.study_id).ids)])
         for analysis_id, figures in analyses._ems_figures().items():
             analyses.browse(analysis_id).figures_archive = figures
+
+
+class EmsGradeEvaluation(models.Model):
+    _inherit = "ems.grade_evaluation"
+
+    def _ems_state_changed(self, before, new_state):
+        super()._ems_state_changed(before, new_state)
+        self.env["ems.grade_department_analysis"]._ems_sync(self.sudo().grade_subject_ids)

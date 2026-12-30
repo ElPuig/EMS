@@ -321,7 +321,7 @@ class TestGradeSpreadsheet(TransactionCase):
         _wizard, workbook = self._template()
         self._edit(workbook, {(2, 'RA1'): 6})
         upload = self._upload(workbook)
-        self.grade_session.state = 'board'  # superuser: moves on while the wizard is open
+        self.grade_session.evaluation_id.state = 'board'  # superuser: moves on while the wizard is open
         with self.assertRaises(UserError):
             upload.action_import()
 
@@ -357,7 +357,7 @@ class TestGradeSpreadsheet(TransactionCase):
     def test_analysis_left_when_it_cannot_be_written(self):
         # Ready to publish: the Head of Studies corrects grades, but nobody writes the analysis (issue #921).
         head = create_role_user(self, 'head_of_studies', 'tgss_head', name='Test Head TGSS')
-        self.grade_session.state = 'ready'
+        self.grade_session.evaluation_id.state = 'ready'
         session = self.grade_session.with_user(head)
         session.action_download_grade_template()
         wizard = self.env['ems.grade_spreadsheet_wizard'].search([('grade_subject_id', '=', session.id)], order='id desc', limit=1)

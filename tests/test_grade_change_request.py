@@ -15,7 +15,7 @@ class TestGradeChangeRequest(TransactionCase):
         super().setUpClass()
         build_claim_fixture(cls)
         cls.Request = cls.env['ems.grade_change_request']
-        cls.grade_subject.state = 'published'
+        cls.grade_subject.evaluation_id.state = 'published'
         cls.evaluation = cls.grade_subject.evaluation_id
 
     def _file(self, user=None, changes=None, reason='The second project was left out'):
@@ -50,10 +50,10 @@ class TestGradeChangeRequest(TransactionCase):
 
     def test_only_while_ready_or_published(self):
         for state in ('open', 'board', 'final'):
-            self.grade_subject.state = state
+            self.grade_subject.evaluation_id.state = state
             with self.assertRaises(UserError, msg=state):
                 self._file()
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         self.assertEqual(self._file().state, 'pending')
 
     def test_who_cannot_file(self):
@@ -65,7 +65,7 @@ class TestGradeChangeRequest(TransactionCase):
 
     def test_the_head_of_studies_files_only_what_they_cannot_change(self):
         self.assertEqual(self._file(user=self.head_of_studies).state, 'pending')
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         with self.assertRaises(UserError):
             self._file(user=self.head_of_studies, changes={self.line2.id: 6})
 
@@ -106,13 +106,13 @@ class TestGradeChangeRequest(TransactionCase):
             self._file()
 
     def test_an_outcome_passed_in_an_earlier_evaluation_is_locked(self):
-        self.grade_subject.state = 'open'
+        self.grade_subject.evaluation_id.state = 'open'
         self.line1.write({'score': 7})
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
-        second.state = 'published'
+        second.evaluation_id.state = 'published'
         lines = {line.outcome_id: line for line in second.grade_outcome_line_ids}
         requestable = self.Request._ems_requestable_lines(second, self.student)
         self.assertEqual(requestable, lines[self.outcome2])
@@ -136,7 +136,7 @@ class TestGradeChangeRequest(TransactionCase):
         self.assertEqual(len(mail), 1)
 
     def test_no_email_before_the_grades_are_published(self):
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         request, mails = self._file(), self._mails()
         request.with_user(self.head_of_studies).action_accept()
         self.assertEqual(self.line1.score, 6)
@@ -166,10 +166,10 @@ class TestGradeChangeRequest(TransactionCase):
 
     def test_answered_once_and_never_after_finalising(self):
         request = self._file()
-        self.grade_subject.sudo().state = 'final'
+        self.grade_subject.evaluation_id.sudo().state = 'final'
         with self.assertRaises(UserError):
             request.with_user(self.head_of_studies).action_accept()
-        self.grade_subject.sudo().state = 'published'
+        self.grade_subject.evaluation_id.sudo().state = 'published'
         request.with_user(self.head_of_studies).action_accept()
         with self.assertRaises(UserError):
             request.with_user(self.head_of_studies).ems_deny('Late')
@@ -197,7 +197,7 @@ class TestGradeChangeRequest(TransactionCase):
             request.with_user(self.head_of_studies).action_accept()
 
     def test_a_pending_request_holds_up_finalising(self):
-        write_state = self.grade_subject.with_user(self.head_of_studies)
+        write_state = self.grade_subject.evaluation_id.with_user(self.head_of_studies)
         for text in ('analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization'):
             self.grade_subject[text] = 'Done'
         request = self._file()
@@ -252,10 +252,10 @@ class TestGradeChangeRequest(TransactionCase):
         self.assertTrue(self._offered(self.teacher_user))
         self.assertTrue(self._offered(self.tutor_user))
         self.assertTrue(self._offered(self.head_of_studies))
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         self.assertTrue(self._offered(self.teacher_user))
         self.assertFalse(self._offered(self.head_of_studies))
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         self.assertFalse(self._offered(self.teacher_user))
 
     def test_the_box_leaves_out_a_student_the_user_cannot_ask_about(self):

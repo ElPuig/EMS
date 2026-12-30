@@ -65,7 +65,7 @@ class TestConvalidationEmPending(TransactionCase):
         line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student)
         if placement is not None:
             line.write({'external_score': placement, 'external_is_scored': True})
-        session.state = state
+        session.evaluation_id.state = state
         return line
 
     def _grade_placement(self, score, user=None):

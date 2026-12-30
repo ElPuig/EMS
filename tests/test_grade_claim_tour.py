@@ -17,7 +17,7 @@ class TestGradeClaimTour(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        cls.grade_subject.state = 'published'
+        cls.grade_subject.evaluation_id.state = 'published'
 
     def _portal_user(self):
         self.env['res.users'].with_context(no_reset_password=True).create({
@@ -46,12 +46,13 @@ class TestGradeClaimTour(HttpCase):
             self.student, self.student, f'outcome-{self.line1.id}', 'RA1 left out my second project')
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
         second = self.env['ems.grade_subject'].create({
-            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.evaluation_id.write({
             'claim_date_from': fields.Datetime.now() - timedelta(hours=1), 'claim_date_to': fields.Datetime.now() + timedelta(hours=1)})
         second.fill_students()
         second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
             {'score': 6, 'is_scored': True})
-        second.state = 'published'
+        second.evaluation_id.state = 'published'
         self.authenticate('test_claim_student', 'test_claim_student')
         page = html.fromstring(self.url_open('/my/calificaciones').text)
         current = page.cssselect('.o_ems_portal_current_round')[0]

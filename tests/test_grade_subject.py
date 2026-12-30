@@ -6,7 +6,7 @@ from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_user, mock_outgoing_email, next_student_id, start_board
+from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, mock_outgoing_email, next_student_id, start_board
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
 NOW = datetime.now().replace(microsecond=0)
@@ -422,7 +422,7 @@ class TestGradeSubject(TransactionCase):
             for outcome, score in ((self.outcome1, 8), (self.outcome2, 6)):
                 lines.filtered(lambda line: line.outcome_id == outcome).write({'score': score, 'is_scored': True})
             session.grade_subject_line_ids.write({'external_score': 10, 'external_is_scored': True})
-            session.state = state
+            session.evaluation_id.state = state
 
         def grades(session):
             line = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1)
@@ -440,7 +440,7 @@ class TestGradeSubject(TransactionCase):
             self.assertEqual(grades(sessions[state]), ([0.0, 100.0], 6, 8), state)
         self.assertEqual(grades(sessions['published']), ([60.0, 40.0], 7, 7))
         # Going back from published brings the weights up to date.
-        sessions['published'].state = 'ready'
+        sessions['published'].evaluation_id.state = 'ready'
         self.assertEqual(grades(sessions['published']), ([0.0, 100.0], 6, 8))
 
     def test_planning_created_after_the_sessions_reaches_them(self):
@@ -458,7 +458,7 @@ class TestGradeSubject(TransactionCase):
                     (('open', '1'), ('board', '2'), ('published', '3'))}
         for state, session in reversed(sessions.items()):
             session.fill_students()
-            session.state = state
+            session.evaluation_id.state = state
             self.assertFalse(session.has_planning, state)
             self.assertEqual(set(session.grade_outcome_line_ids.mapped('ponderation')), {0.0}, state)
 
@@ -493,7 +493,7 @@ class TestGradeSubject(TransactionCase):
                     (('open', '1'), ('board', '2'), ('published', '3'))}
         for state, session in reversed(sessions.items()):
             session.fill_students()
-            session.state = state
+            session.evaluation_id.state = state
             self.assertEqual(len(session.grade_subject_line_ids), 2, state)
             self.assertFalse(session.grade_outcome_line_ids, state)
         return subject, sessions
@@ -597,7 +597,7 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(session.with_user(tutor_user).can_edit)
         with self.assertRaisesRegex(UserError, 'only the teachers of the subject'):
             line.with_user(tutor_user).with_context(lang='en_US').write({'score': 5, 'is_scored': True})
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         start_board(session)
         line.with_user(tutor_user).write({'score': 5, 'is_scored': True})
         self.assertEqual(line.score, 5)
@@ -619,7 +619,7 @@ class TestGradeSubject(TransactionCase):
         own.fill_students()
         with self.assertRaises(UserError):
             line.with_user(tutor_user).write({'score': 5, 'is_scored': True})
-        own.state = 'board'
+        own.evaluation_id.state = 'board'
         with self.assertRaisesRegex(UserError, 'has not been started'):
             line.with_user(tutor_user).with_context(lang='en_US').write({'score': 5, 'is_scored': True})
         start_board(own)
@@ -659,7 +659,7 @@ class TestGradeSubject(TransactionCase):
     def test_teacher_cannot_edit_in_board(self):
         session = self._new_session()
         session.fill_students()
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         line = session.grade_outcome_line_ids[0]
         with self.assertRaises(UserError):
             line.with_user(self.teacher_user).write({'score': 5, 'is_scored': True})
@@ -680,18 +680,16 @@ class TestGradeSubject(TransactionCase):
         return self.env['ems.grade_evaluation'].with_user(user).search([('group_id', '=', (group or self.group).id)])
 
     def test_evaluations_one_per_group_and_round(self):
-        """Issue #958: the subjects of a group and round hang from one evaluation, in the state of the
-        one furthest behind; it goes with its last subject."""
+        """Issues #958, #964: the subjects of a group and round hang from one evaluation and are in its
+        state; it goes with its last subject."""
         _other_user, other_employee = self._make_teacher('test_eval_rows', 'Teacher Rows')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
         evaluation = mine.evaluation_id
         self.assertEqual((evaluation.group_id, evaluation.round, evaluation.state), (self.group, '1', 'open'))
         self.assertEqual(evaluation.grade_subject_ids, mine | theirs)
-        mine.state = 'board'
-        self.assertEqual(evaluation.state, 'open')
-        theirs.state = 'board'
-        self.assertEqual(evaluation.state, 'board')
+        evaluation.state = 'board'
+        self.assertEqual((mine.state, theirs.state), ('board', 'board'))
         (mine | theirs).unlink()
         self.assertFalse(evaluation.exists())
 
@@ -711,7 +709,7 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(self._readiness(session), 'yes')  # one grade is enough in the 1st round
         self.assertFalse(session.evaluation_id.board_missing)
         self.assertIn(session.evaluation_id, self.env['ems.grade_evaluation'].search([('board_readiness', '=', 'yes')]))
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         self.assertFalse(self._readiness(session))
 
     def test_ready_for_the_board_by_round(self):
@@ -749,7 +747,7 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(evaluation.message_follower_ids)
         self.assertFalse(message.notification_ids)
         self.env.cr.precommit.run()  # the evaluation's creation was its own request
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         self.env.cr.precommit.run()
         self.assertIn('state', evaluation.message_ids.tracking_value_ids.field_id.mapped('name'))
 
@@ -790,7 +788,7 @@ class TestGradeSubject(TransactionCase):
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
         self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
-        (mine | theirs).write({'state': 'board'})
+        (mine | theirs).evaluation_id.write({'state': 'board'})
         lines = theirs.grade_outcome_line_ids.with_user(self.teacher_user)
         self.assertEqual(len(lines.read(['score'])), len(theirs.grade_outcome_line_ids))
         with self.assertRaises(Exception):
@@ -820,7 +818,7 @@ class TestGradeSubject(TransactionCase):
                          ('subjects', True, False, True, [theirs.id]))
         theirs.teacher_id = other_employee
         self.env.invalidate_all()
-        (mine | theirs).write({'state': 'board'})
+        (mine | theirs).evaluation_id.write({'state': 'board'})
         start_board(mine | theirs)
         self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         view = View.get_evaluation_view(self.group.id, '1')
@@ -834,11 +832,11 @@ class TestGradeSubject(TransactionCase):
         _other_user, other_employee = self._make_teacher('test_steps_other', 'Teacher Steps')
         mine = self._new_session()
         theirs = self._second_subject_session(other_employee)
-        (mine | theirs).write({'state': 'board'})
+        mine.evaluation_id.state = 'board'
         Minute = self.env['ems.minute']
-        minute = mine._ems_board_minutes()
+        minute = mine.evaluation_id._ems_board_minutes()
         self.assertEqual(Minute.ems_board_session_data(self.group.id, '1')['id'], minute.id)
-        theirs.state = 'open'
+        theirs.evaluation_id.state = 'open'
         self.assertFalse(Minute.ems_board_session_data(self.group.id, '1'))
 
     def _view_lines(self, user, grade_round="1"):
@@ -857,7 +855,7 @@ class TestGradeSubject(TransactionCase):
         session = self._new_session()
         session.fill_students()
         for state in ('open', 'board', 'ready'):
-            session.state = state
+            session.evaluation_id.state = state
             _view, lines = self._view_lines(director_user)
             self.assertEqual(lines, session.grade_subject_line_ids, state)
 
@@ -872,9 +870,6 @@ class TestGradeSubject(TransactionCase):
             self.assertTrue(view['students_readonly'])
             self.assertEqual(lines.grade_subject_id, session)
 
-    def _second_group(self):
-        return self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
-
     def test_board_of_a_group_is_its_own_students(self):
         """Issue #958: a student tutored elsewhere is graded here but discussed at their group's board."""
         _tutor_user, tutor = self._make_teacher('test_own_tutor', 'Tutor Own')
@@ -885,7 +880,7 @@ class TestGradeSubject(TransactionCase):
         session = self._new_session()
         session.fill_students()
         self.env['ems.teaching'].create({'teacher_id': self.teacher_employee.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         view, lines = self._view_lines(self.teacher_user)
         self.assertTrue(view['readonly'])
         self.assertEqual(lines.student_id, self.student1)
@@ -910,11 +905,14 @@ class TestGradeSubject(TransactionCase):
         # ...and whoever teaches that group reads its board.
         reader_user, reader = self._make_teacher('test_nosession_reader', 'Teacher No Session')
         self.env['ems.teaching'].create({'teacher_id': reader.id, 'group_id': other_group.id, 'subject_id': self.subject.id})
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         view = self.env['ems.grade_evaluation'].with_user(reader_user).get_evaluation_view(other_group.id, '1')
         self.assertTrue(view['readonly'])
         lines = self.env['ems.grade_subject_line'].with_user(reader_user).search(view['lines_domain'])
         self.assertEqual(lines.student_id, self.student2)
+        # Its evaluation once that is at the board too (issue #964).
+        self.assertFalse(self._evaluations(reader_user, other_group))
+        evaluation.sudo().state = 'board'
         self.assertTrue(self._evaluations(reader_user, other_group))
 
     def test_tutor_keeps_what_another_group_has_closed(self):
@@ -933,14 +931,14 @@ class TestGradeSubject(TransactionCase):
         own = self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         own.fill_students()
-        own.state = 'board'
+        own.evaluation_id.state = 'board'
         start_board(own)
-        first_year.state = 'ready'
+        first_year.evaluation_id.state = 'ready'
         view = self.env['ems.grade_evaluation'].with_user(tutor_user).get_evaluation_view(other_group.id, '1')
         self.assertEqual((view['readonly'], view['editable_states']), (False, ['open', 'board']))
         lines = self.env['ems.grade_subject_line'].with_user(tutor_user).search(view['lines_domain'])
         self.assertEqual(lines, first_year.grade_subject_line_ids | own.grade_subject_line_ids)
-        minute = own._ems_board_minutes()
+        minute = own.evaluation_id._ems_board_minutes()
         self.assertEqual(minute._ems_board_students_to_see().student_id, self.student1 | self.student2)
 
     def test_head_of_studies_corrects_a_repeater_while_their_group_is_open(self):
@@ -961,7 +959,7 @@ class TestGradeSubject(TransactionCase):
         line = first_year.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student2)[0]
         # Issue: the module of the other group is graded from here whatever its state until published.
         for state, score in (('open', 5), ('board', 6), ('ready', 7)):
-            first_year.state = state
+            first_year.evaluation_id.state = state
             view = self.env['ems.grade_evaluation'].with_user(head_user).get_evaluation_view(other_group.id, '1')
             self.assertEqual((view['state'], view['readonly'], view['students_readonly'], view['editable_states']),
                              ('open', False, False, ['open', 'board', 'ready']))
@@ -991,12 +989,12 @@ class TestGradeSubject(TransactionCase):
         and no other role writes there (the permission audit of the issue)."""
         hos = self._head_of_studies()
         first_year, other, line = self._repeater_with_module_elsewhere()
-        first_year.state = 'ready'
-        other.state = 'published'
+        first_year.evaluation_id.state = 'ready'
+        other.evaluation_id.state = 'published'
         subject_line = other.grade_subject_line_ids.filtered(lambda sl: sl.student_id == self.student1)
         with self.assertRaises(UserError):
             subject_line.with_user(hos).with_context(ems_em_grading=True).write({'external_score': 5, 'external_is_scored': True})
-        other.state = 'open'
+        other.evaluation_id.state = 'open'
         for role in ('teacher', 'tutor', 'department_chief', 'secretary', 'orientation', 'coexistence', 'tac', 'quality', 'erasmus'):
             user = create_role_user(self, role, f'test_grade990_{role}')
             with self.assertRaises(Exception, msg=role):
@@ -1007,7 +1005,7 @@ class TestGradeSubject(TransactionCase):
         self.group.tutor_id = tutor_employee
         session = self._new_session()
         session.fill_students()
-        session.state = 'final'
+        session.evaluation_id.state = 'final'
         line = session.grade_outcome_line_ids[0]
         with self.assertRaises(UserError):
             line.with_user(self.teacher_user).write({'score': 5, 'is_scored': True})
@@ -1020,11 +1018,11 @@ class TestGradeSubject(TransactionCase):
     def test_state_change_only_admin(self):
         session = self._new_session()
         with self.assertRaises(UserError):
-            session.with_user(self.teacher_user).write({'state': 'board'})
+            session.evaluation_id.with_user(self.teacher_user).write({'state': 'board'})
 
     def test_archive_only_admin(self):
         session = self._new_session()
-        session.state = 'final'
+        session.evaluation_id.state = 'final'
         # A teacher cannot archive a session (not even a finalised one).
         with self.assertRaises(UserError):
             session.with_user(self.teacher_user).write({'active': False})
@@ -1092,7 +1090,7 @@ class TestGradeSubject(TransactionCase):
         session.fill_students()
         line = session.grade_subject_line_ids[0].with_user(self.teacher_user)
         for state in ('published', 'final'):
-            session.state = state
+            session.evaluation_id.state = state
             with self.assertRaises(UserError):
                 line.with_context(ems_em_grading=True).write({'external_score': 9, 'external_is_scored': True})
             with self.assertRaises(UserError):
@@ -1164,7 +1162,7 @@ class TestGradeSubject(TransactionCase):
         self.group.tutor_id = tutor_employee
         session = self._new_session()
         session.fill_students()
-        session.state = 'published'
+        session.evaluation_id.state = 'published'
         line = session.grade_outcome_line_ids[0]
         for user in (self.teacher_user, tutor_user):
             with self.assertRaises(UserError):
@@ -1174,13 +1172,13 @@ class TestGradeSubject(TransactionCase):
 
     def test_head_of_studies_changes_state(self):
         session = self._new_session()
-        session.with_user(self._head_of_studies()).write({'state': 'board'})
+        session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'board'})
         self.assertEqual(session.state, 'board')
 
     def test_claim_dates_must_be_ordered(self):
         session = self._new_session()
         with self.assertRaises(ValidationError):
-            session.write({'claim_date_from': '2027-01-20', 'claim_date_to': '2027-01-10'})
+            session.evaluation_id.write({'claim_date_from': '2027-01-20', 'claim_date_to': '2027-01-10'})
 
     # ------------------------------------------------------------------
     # By group, and the evaluation to create (issue #916)
@@ -1246,7 +1244,7 @@ class TestGradeSubject(TransactionCase):
         self._dated(wizard).action_create_sessions()
         self.assertEqual([self._sessions_of(group).round for group in (self.group, other, later)], ['1', '1', '1'])
         # Once finalised, the 2nd evaluation of a mixed batch is detected the same way.
-        self.env['ems.grade_subject'].search([('group_id', 'in', (self.group | other).ids)]).state = 'final'
+        self.env['ems.grade_subject'].search([('group_id', 'in', (self.group | other).ids)]).evaluation_id.state = 'final'
         wizard = self._creation_wizard(hos, mode='group', group_ids=[Command.set((self.group | other).ids)])
         self.assertEqual(wizard.line_ids.mapped('action'), ['2', '2'])
 
@@ -1286,7 +1284,7 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(len(self._sessions_of(self.group)), 1)
 
     def test_wizard_proposes_the_next_round_once_complete(self):
-        self._new_session(grade_round='1').state = 'final'
+        self._new_session(grade_round='1').evaluation_id.state = 'final'
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(wizard.line_ids.mapped('action'), ['2'])
         self.assertFalse(wizard.blocked_warning)
@@ -1299,20 +1297,20 @@ class TestGradeSubject(TransactionCase):
         hos = self._head_of_studies()
         session = self._new_session(grade_round='1')
         for state in ('open', 'board', 'published'):
-            session.state = state
+            session.evaluation_id.state = state
             wizard = self._study_wizard(hos)
             self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('skip', 'skip'))
             self.assertIn(self.group.name, wizard.blocked_warning)
         wizard.line_ids.action = '2'
         with self.assertRaises(UserError):
             self._dated(wizard).action_create_sessions()
-        session.state = 'final'
+        session.evaluation_id.state = 'final'
         wizard = self._study_wizard(hos)
         self.assertEqual((wizard.line_ids.action, wizard.line_ids.allowed_actions), ('2', 'skip,2'))
 
     def test_wizard_group_left_behind_does_not_jump_an_evaluation(self):
         other = self._second_group()
-        self._new_session(grade_round='1').state = 'final'
+        self._new_session(grade_round='1').evaluation_id.state = 'final'
         self._new_session(grade_round='2')
         wizard = self._study_wizard(self._head_of_studies())
         self.assertEqual(self._line(wizard, self.group).action, 'skip')
@@ -1355,7 +1353,7 @@ class TestGradeSubject(TransactionCase):
     def test_wizard_keeps_what_was_chosen_by_hand(self):
         hos = self._head_of_studies()
         other = self._second_group()
-        self._new_session(grade_round='1').state = 'final'
+        self._new_session(grade_round='1').evaluation_id.state = 'final'
         wizard = self._study_wizard(hos)
         self._line(wizard, self.group).action = '2'
         self._line(wizard, other).action = 'skip'
@@ -1404,7 +1402,7 @@ class TestGradeSubject(TransactionCase):
         # Nothing sat at all: no grade to compute.
         absent = session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student2)
         self.assertEqual((absent.internal_is_scored, absent.has_final), (False, False))
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         report = self.env['ir.actions.report'].with_context(lang='en_US')
         for student in (self.student1, self.student2):
             html = report._render_qweb_html('ems.report_student_grades', student.ids)[0].decode()
@@ -1441,7 +1439,7 @@ class TestGradeSubject(TransactionCase):
     def test_pdac_carried_over_is_only_removed_by_the_head_of_studies(self):
         create_head_of_studies_branch(self, 'TGS934', self.teacher_employee)
         first, first_line = self._pdac_session()
-        first.state = 'final'
+        first.evaluation_id.state = 'final'
         session = self._new_session(grade_round='2')
         session.fill_students()
         line = session.grade_outcome_line_ids.filtered(
@@ -1457,14 +1455,14 @@ class TestGradeSubject(TransactionCase):
 
     def test_pdac_is_carried_until_the_second_sitting(self):
         session, line = self._pdac_session()
-        session.state = 'final'
+        session.evaluation_id.state = 'final'
 
         def carried(grade_round):
             new = self._new_session(grade_round=grade_round)
             new.fill_students()
             carried_line = new.grade_outcome_line_ids.filtered(
                 lambda item: item.student_id == line.student_id and item.outcome_id == line.outcome_id)
-            new.state = 'final'
+            new.evaluation_id.state = 'final'
             return carried_line.is_pdac, carried_line.is_scored, carried_line.is_locked
 
         self.assertEqual(carried('2'), (True, True, False))
@@ -1475,7 +1473,7 @@ class TestGradeSubject(TransactionCase):
     def test_pdac_is_explained_in_full_to_the_family(self):
         session, line = self._pdac_session()
         session.grade_subject_line_ids.filtered(lambda s: s.student_id == self.student1).notes = 'Come to class'
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         report = self.env['ir.actions.report'].with_context(lang='en_US')
 
         def subject():
@@ -1498,7 +1496,7 @@ class TestGradeSubject(TransactionCase):
             {'score': 7, 'is_scored': True})
         first.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
             {'score': 3, 'is_scored': True})
-        first.state = 'final'
+        first.evaluation_id.state = 'final'
         session = self._new_session(grade_round='4')
         session.fill_students()
         session.grade_outcome_line_ids.filtered(
@@ -1511,7 +1509,7 @@ class TestGradeSubject(TransactionCase):
         # The work placement does not turn it into a grade.
         absent.write({'external_score': 8, 'external_is_scored': True})
         self.assertEqual((absent.is_not_sat, absent.has_final), (True, False))
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
         self.assertEqual(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'fail')
         # The academic record keeps it: "NP" where the final grade goes.
@@ -1538,17 +1536,17 @@ class TestGradeSubject(TransactionCase):
         old = first.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
         old.write({'score': 1, 'is_scored': True})
-        first.state = 'final'
+        first.evaluation_id.state = 'final'
         second = self._new_session(grade_round='2')
         second.fill_students()
         new = second.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student1 and line.outcome_id == self.outcome1)
-        self.assertFalse(second._ems_uses())
+        self.assertFalse(second.evaluation_id._ems_uses())
         self.assertEqual(new._ems_unchanged_from_earlier_round(), new)
         new.with_user(self.teacher_user).write({'is_pdac': True})
         self.assertFalse(new.is_pdac_carried)
         self.assertFalse(new._ems_unchanged_from_earlier_round())
-        self.assertTrue(second._ems_uses())
+        self.assertTrue(second.evaluation_id._ems_uses())
 
     def test_pdac_conflict_is_told_apart_from_a_one(self):
         session, line = self._pdac_session()
@@ -1575,7 +1573,7 @@ class TestGradeSubject(TransactionCase):
 
     def test_wizard_proposal_on_an_unsaved_form(self):
         # The proposal is computed in the open form (onchange), where records are not saved yet.
-        self._new_session(grade_round='1').state = 'final'
+        self._new_session(grade_round='1').evaluation_id.state = 'final'
         with Form(self.env['ems.grade_evaluation_wizard'].with_user(self._head_of_studies())) as form:
             form.mode = 'group'
             form.group_ids.add(self.group)
@@ -1630,10 +1628,42 @@ class TestGradeSubject(TransactionCase):
         sibling = self._sibling_session()
         hos = self._head_of_studies()
         for vals in ({'allow_provisional': False}, CLAIMS):
-            with self.assertRaises(UserError):
-                session.with_user(hos).write(vals)
-            (session | sibling).with_user(hos).write(vals)
+            for env_session in (session.with_user(hos), session.sudo()):
+                with self.assertRaisesRegex(UserError, "whole evaluation"):
+                    env_session.write(vals)
+            session.evaluation_id.with_user(hos).write(vals)
         self.assertFalse(sibling.allow_provisional)
+        self.assertEqual(sibling.claim_date_to, CLAIMS['claim_date_to'])
+        with self.assertRaisesRegex(UserError, "whole evaluation"):
+            self.env['ems.grade_subject'].create(
+                {'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'state': 'final'})
+
+    def test_only_what_is_common_to_the_group_is_written_on_an_evaluation(self):
+        """Issue #964: by RPC either."""
+        evaluation = self._new_session().evaluation_id
+        with self.assertRaisesRegex(UserError, 'cannot be changed'):
+            evaluation.with_user(self._head_of_studies()).write({'round': '3'})
+        with self.assertRaises(Exception):
+            evaluation.with_user(self.teacher_user).write({'state': 'board'})
+
+    def test_a_subject_created_late_starts_where_its_group_is(self):
+        """Issue #964."""
+        session = self._new_session()
+        session.evaluation_id.write(dict(CLAIMS, state='board', allow_provisional=False))
+        late = self._sibling_session()
+        self.assertEqual(late.evaluation_id, session.evaluation_id)
+        self.assertEqual((late.state, late.claim_date_to, late.allow_provisional), ('board', CLAIMS['claim_date_to'], False))
+
+    def test_an_archived_subject_keeps_its_evaluation(self):
+        """Issue #964: out of sight with it, in the state it had, and back when it is restored."""
+        session = self._new_session()
+        evaluation = session.evaluation_id
+        evaluation.state = 'board'
+        session.action_archive()
+        self.assertFalse(evaluation.active)
+        self.assertEqual((session.evaluation_id, session.state), (evaluation, 'board'))
+        session.active = True
+        self.assertTrue(evaluation.active)
 
     def test_forbidding_provisional_grades_makes_them_definitive_once_confirmed(self):
         session = self._new_session()
@@ -1673,7 +1703,7 @@ class TestGradeSubject(TransactionCase):
         first = self._new_session(grade_round='1')
         first.fill_students()
         first.grade_outcome_line_ids[0].write({'score': 6, 'is_scored': True})
-        first.write(dict(CLAIMS, state='final'))
+        first.evaluation_id.write(dict(CLAIMS, state='final'))
         second = self._new_session(grade_round='2')
         second.fill_students()
         wizard = self._state_wizard()
@@ -1698,30 +1728,30 @@ class TestGradeSubject(TransactionCase):
         session.fill_students()
         line = session.grade_outcome_line_ids[0]
         subject_line = session.grade_subject_line_ids[0]
-        self.assertTrue(session._ems_is_unused())
+        self.assertTrue(session.evaluation_id._ems_is_unused())
         for record, vals, undo in (
                 (line, {'score': 3, 'is_scored': True}, {'score': 0, 'is_scored': False}),
                 (subject_line, {'notes': 'Good'}, {'notes': False}),
                 (subject_line, {'external_score': 5, 'external_is_scored': True}, {'external_is_scored': False}),
                 (session, {'analysis_results': 'Fine'}, {'analysis_results': False})):
             record.write(vals)
-            self.assertFalse(session._ems_is_unused(), vals)
+            self.assertFalse(session.evaluation_id._ems_is_unused(), vals)
             wizard = self._state_wizard(delete_evaluation=True)
             self.assertFalse(wizard.can_delete)
             with self.assertRaisesRegex(UserError, 'already been used'):
                 self._dated(wizard).action_apply_state()
             record.write(undo)
-        self.assertTrue(session._ems_is_unused())
+        self.assertTrue(session.evaluation_id._ems_is_unused())
         # The wizard says why (issue #917).
         subject_line.notes = 'Good'
         wizard = self._state_wizard()
         self.assertEqual(wizard.delete_blockers, f'{self.group.name}: grades or comments ({self.subject.acronym})')
         subject_line.notes = False
         # Once in the board there is a minute, even back to open.
-        session.with_context(ems_skip_analysis_check=True).state = 'board'
-        self.assertFalse(session._ems_is_unused())
-        session.state = 'open'
-        self.assertFalse(session._ems_is_unused())
+        session.evaluation_id.with_context(ems_skip_analysis_check=True).state = 'board'
+        self.assertFalse(session.evaluation_id._ems_is_unused())
+        session.evaluation_id.state = 'open'
+        self.assertFalse(session.evaluation_id._ems_is_unused())
         self.assertIn('board minute', self._state_wizard().delete_blockers)
 
     def test_wizard_with_nothing_to_change(self):
@@ -1731,7 +1761,7 @@ class TestGradeSubject(TransactionCase):
 
     def test_wizard_extends_the_claims_period_without_moving(self):
         session = self._new_session()
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         wizard = self._state_wizard()
         self.assertTrue(wizard.has_published)
         wizard.claim_date_to = CLAIMS['claim_date_to'] + timedelta(days=2)
@@ -1750,12 +1780,10 @@ class TestGradeSubject(TransactionCase):
         sibling = self._sibling_session()
         next_round = self._new_session(grade_round='2')
         hos = self._head_of_studies()
-        with self.assertRaises(UserError):
+        with self.assertRaisesRegex(UserError, "whole evaluation"):
             session.with_user(hos).write({'state': 'board'})
-        (session | sibling).with_user(hos).write({'state': 'board'})
+        session.evaluation_id.with_user(hos).write({'state': 'board'})
         self.assertEqual((session.state, sibling.state, next_round.state), ('board', 'board', 'open'))
-        with self.assertRaises(UserError):
-            sibling.with_user(hos).write({'state': 'open'})
         self._dated(self._state_wizard(target_state='open')).action_apply_state()
         self.assertEqual((session.state, sibling.state), ('open', 'open'))
 
@@ -1772,11 +1800,11 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(action['context']['default_mode'], 'group')
         wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self._head_of_studies()).with_context(
             action['context']).create({})
-        self.assertEqual(wizard._target_sessions(), sessions)
+        self.assertEqual(wizard._target_evaluations(), sessions.evaluation_id)
 
     def test_selected_evaluation_must_be_the_one_in_progress(self):
         first = self._new_session(grade_round='1')
-        first.write(dict(CLAIMS, state='final'))
+        first.evaluation_id.write(dict(CLAIMS, state='final'))
         # Everything finalised: the latest one is still in progress (its finalisation can be undone).
         self._modify_selected(first.evaluation_id)
         second = self._new_session(grade_round='2')
@@ -1785,15 +1813,79 @@ class TestGradeSubject(TransactionCase):
         self._modify_selected(second.evaluation_id)
 
     def test_selected_evaluation_of_a_group_without_subjects_of_its_own(self):
-        # Its students are graded elsewhere: nothing of its own to change, so it is not refused.
+        session, evaluation = self._group_without_subjects()
+        tutored_group = evaluation.group_id
+        action = self._modify_selected(evaluation | session.evaluation_id)
+        self.assertIn(tutored_group.id, action['context']['default_group_ids'])
+
+    def _group_without_subjects(self):
+        """(the session where student two is graded, the evaluation of their own group, which has no
+        subject of its own)."""
         tutored_group = self.env['ems.group'].create({'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
         self.student2.main_group_id = tutored_group
         session = self._new_session()
         session.fill_students()
         evaluation = self.env['ems.grade_evaluation'].search([('group_id', '=', tutored_group.id)])
         self.assertFalse(evaluation.grade_subject_ids)
-        action = self._modify_selected(evaluation | session.evaluation_id)
-        self.assertIn(tutored_group.id, action['context']['default_group_ids'])
+        return session, evaluation
+
+    def test_a_group_without_subjects_of_its_own_holds_its_board(self):
+        """Issue #964: the Head of Studies moves it like any other, it gets its minute and its tutor
+        holds the session. The subjects of the other groups stay where they are."""
+        session, evaluation = self._group_without_subjects()
+        tutor_user = create_role_user(self, 'tutor', 'test_tutor_no_subjects')
+        evaluation.group_id.tutor_id = create_role_employee(self, tutor_user)
+        scope = {'group_ids': [Command.set(evaluation.group_id.ids)]}
+        self._dated(self._state_wizard(target_state='board', **scope)).action_apply_state()
+        self.assertEqual((evaluation.state, session.state), ('board', 'open'))
+        minute = evaluation._ems_board_minutes()
+        self.assertEqual((minute.evaluation_id, minute.redactor_employee_id.id, minute.board_student_ids.student_id),
+                         (evaluation, evaluation.group_id.tutor_id.id, self.student2))
+        self.assertEqual(minute.board_sessions_state, 'board')
+        line = session.grade_outcome_line_ids.filtered(lambda item: item.student_id == self.student2)[0]
+        with self.assertRaises(UserError):
+            line.with_user(tutor_user).write({'score': 6, 'is_scored': True})
+        minute = minute.with_user(tutor_user)
+        minute.action_board_start_session()
+        self.env.invalidate_all()
+        line.with_user(tutor_user).write({'score': 6, 'is_scored': True})
+        minute.sudo().board_student_ids.reviewed = True
+        minute.action_board_finish_session()
+        self.assertEqual((evaluation.state, session.state, minute.state), ('ready', 'open', 'to_approve'))
+        # The state is its own from the start: what the other groups do no longer moves it.
+        session.evaluation_id.state = 'final'
+        self.assertEqual(evaluation.state, 'ready')
+
+    def test_an_evaluation_without_subjects_cannot_be_deleted(self):
+        _session, evaluation = self._group_without_subjects()
+        wizard = self._state_wizard(group_ids=[Command.set(evaluation.group_id.ids)])
+        self.assertFalse(wizard.can_delete)
+        self.assertIn('graded in other groups', wizard.delete_blockers)
+
+    def test_an_evaluation_waiting_for_its_subjects_is_not_moved(self):
+        """Issue #964: its group is enrolled in subjects of its own not opened yet, so it is not in
+        progress. It keeps its place for them."""
+        _session, evaluation = self._group_without_subjects()
+        group = evaluation.group_id
+        subject = self._sibling_session().subject_id
+        self.env['ems.enrollment'].create({'student_id': self.student2.id, 'group_id': group.id, 'subject_id': subject.id})
+        wizard = self._state_wizard(group_ids=[Command.set(group.ids)])
+        self.assertFalse(wizard._target_evaluations())
+        own = self.env['ems.grade_subject'].create({'group_id': group.id, 'subject_id': subject.id, 'round': '1'})
+        self.assertEqual(own.evaluation_id, evaluation)
+        self.assertEqual(wizard._target_evaluations(), evaluation)
+
+    def test_deleting_an_evaluation_whose_students_are_also_graded_elsewhere(self):
+        """Issue #964: it is there again for their grades, starting over."""
+        _session, evaluation = self._group_without_subjects()
+        group = evaluation.group_id
+        self.env['ems.grade_subject'].create(
+            {'group_id': group.id, 'subject_id': self._sibling_session().subject_id.id, 'round': '1'})
+        evaluation.allow_provisional = False
+        self._state_wizard(group_ids=[Command.set(group.ids)], delete_evaluation=True).action_apply_state()
+        self.assertFalse(evaluation.exists())
+        again = self.env['ems.grade_evaluation'].search([('group_id', '=', group.id)])
+        self.assertEqual((again.state, again.allow_provisional, len(again.grade_subject_ids)), ('open', True, 0))
 
     def test_selected_evaluations_only_for_who_manages_them(self):
         evaluation = self._new_session().evaluation_id
@@ -1815,7 +1907,7 @@ class TestGradeSubject(TransactionCase):
     def test_state_wizard_finds_the_evaluation_in_progress(self):
         # Issue #916: it is not asked. The earliest not finalised, else the latest, per group.
         first = self._new_session(grade_round='1')
-        first.write(dict(CLAIMS, state='final'))
+        first.evaluation_id.write(dict(CLAIMS, state='final'))
         second = self._new_session(grade_round='2')
         other = self._second_group()
         other_first = self.env['ems.grade_subject'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
@@ -1828,30 +1920,32 @@ class TestGradeSubject(TransactionCase):
         self._dated(wizard).action_apply_state()
         self.assertEqual((first.state, second.state, other_first.state), ('final', 'board', 'board'))
         # Everything finalised: the latest one, to undo its finalisation.
-        second.write(dict(CLAIMS, state='final'))
+        second.evaluation_id.write(dict(CLAIMS, state='final'))
         wizard = self._state_wizard(target_state='published')
         wizard.write(CLAIMS)
         self._dated(wizard).action_apply_state()
         self.assertEqual((first.state, second.state), ('final', 'published'))
 
-    def test_a_late_session_catches_up_with_its_group(self):
-        # A session created after the others were finalised: it moves alone until it reaches them.
+    def test_a_group_left_behind_catches_up_with_the_others(self):
+        # It moves alone until it reaches them.
         session = self._new_session()
-        session.write(dict(CLAIMS, state='final'))
-        late = self._sibling_session()
-        wizard = self._state_wizard()
+        session.evaluation_id.write(dict(CLAIMS, state='final'))
+        other = self._second_group()
+        late = self.env['ems.grade_subject'].create({'group_id': other.id, 'subject_id': self.subject.id, 'round': '1'})
+        scope = {'group_ids': [Command.set((self.group | other).ids)]}
+        wizard = self._state_wizard(**scope)
         self.assertEqual((wizard.allowed_states, wizard.target_state), ('keep,board', 'keep'))
         wizard.target_state = 'board'
         self._dated(wizard).action_apply_state()
         self.assertEqual((session.state, late.state), ('final', 'board'))
         # Still two steps behind: the late one moves alone once more.
-        wizard = self._state_wizard()
+        wizard = self._state_wizard(**scope)
         self.assertEqual(wizard.allowed_states, 'keep,ready')
         wizard.target_state = 'ready'
         self._dated(wizard).action_apply_state()
         self.assertEqual((session.state, late.state), ('final', 'ready'))
         # One step apart now: both meet in the published state.
-        wizard = self._state_wizard()
+        wizard = self._state_wizard(**scope)
         self.assertEqual(wizard.allowed_states, 'keep,published')
         wizard.target_state = 'published'
         wizard.write(CLAIMS)
@@ -1860,8 +1954,8 @@ class TestGradeSubject(TransactionCase):
 
     def test_state_moves_one_step_both_ways(self):
         session = self._new_session()
-        session.write(CLAIMS)
-        hos_session = session.with_user(self._head_of_studies())
+        session.evaluation_id.write(CLAIMS)
+        hos_session = session.evaluation_id.with_user(self._head_of_studies())
         with self.assertRaises(UserError):
             hos_session.write({'state': 'published'})
         hos_session.write({'state': 'board'})
@@ -1873,16 +1967,16 @@ class TestGradeSubject(TransactionCase):
 
     def test_publish_requires_claim_period(self):
         session = self._new_session()
-        session.state = 'ready'
+        session.evaluation_id.state = 'ready'
         with self.assertRaises(UserError):
-            session.with_user(self._head_of_studies()).write({'state': 'published'})
+            session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'published'})
 
     def _publish_wizard(self, **vals):
         return self._state_wizard(target_state='published', **vals)
 
     def test_publishing_wizard_sets_the_claim_period(self):
         sessions = self._new_session() | self._sibling_session()
-        sessions.state = 'ready'
+        sessions.evaluation_id.state = 'ready'
         wizard = self._publish_wizard()
         self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
         with self.assertRaises(UserError):
@@ -1895,22 +1989,23 @@ class TestGradeSubject(TransactionCase):
 
     def test_publishing_wizard_prefills_a_shared_claim_period(self):
         sessions = self._new_session() | self._sibling_session()
-        sessions.write(dict(CLAIMS, state='ready'))
+        sessions.evaluation_id.write(dict(CLAIMS, state='ready'))
         wizard = self._publish_wizard()
         self.assertEqual((wizard.claim_date_from, wizard.claim_date_to),
                          (CLAIMS['claim_date_from'], CLAIMS['claim_date_to']))
         # Different periods: none is proposed, so none silently overwrites the other.
-        sessions[0].claim_date_to += timedelta(days=1)
-        wizard = self._publish_wizard()
+        other = self.env['ems.grade_subject'].create({'group_id': self._second_group().id, 'subject_id': self.subject.id, 'round': '1'})
+        other.evaluation_id.write(dict(CLAIMS, state='ready', claim_date_to=CLAIMS['claim_date_to'] + timedelta(days=1)))
+        wizard = self._publish_wizard(group_ids=[Command.set((self.group | other.group_id).ids)])
         self.assertFalse(wizard.claim_date_from or wizard.claim_date_to)
 
     def test_publish_refuses_an_ended_claim_period(self):
         now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'ready', 'claim_date_from': now - timedelta(days=5),
+        session.evaluation_id.write({'state': 'ready', 'claim_date_from': now - timedelta(days=5),
                        'claim_date_to': now - timedelta(hours=1)})
         with self.assertRaises(UserError):
-            session.with_user(self._head_of_studies()).write({'state': 'published'})
+            session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'published'})
         with self.assertRaises(UserError):
             self._dated(self._publish_wizard()).action_apply_state()
         # Ending later today (issue #1031: the time counts) is not ended.
@@ -1923,7 +2018,7 @@ class TestGradeSubject(TransactionCase):
         # Undoing "final" must not force the claims to open again.
         now = fields.Datetime.now()
         session = self._new_session()
-        session.write({'state': 'final', 'claim_date_from': now - timedelta(days=5),
+        session.evaluation_id.write({'state': 'final', 'claim_date_from': now - timedelta(days=5),
                        'claim_date_to': now - timedelta(days=1)})
         self._dated(self._publish_wizard()).action_apply_state()
         self.assertEqual(session.state, 'published')
@@ -1939,17 +2034,20 @@ class TestGradeSubject(TransactionCase):
         wizard.invalidate_recordset(['publish_warning'])
         self.assertFalse(wizard.publish_warning)
 
-    def test_publish_warning_leaves_out_the_sessions_already_published(self):
+    def test_publish_warning_leaves_out_the_groups_already_published(self):
         published = self._new_session()
-        late = self._sibling_session(**CLAIMS)
+        other = self._second_group()
+        late = self.env['ems.grade_subject'].create(
+            {'group_id': other.id, 'subject_id': self._sibling_session().subject_id.id, 'round': '1'})
         self.env['ems.outcome'].create({
             'code': 'TGSIB_01RA', 'acronym': 'RA1', 'name': 'Sibling outcome', 'subject_id': late.subject_id.id})
         self.env['ems.enrollment'].create({
-            'student_id': self.student1.id, 'group_id': self.group.id, 'subject_id': late.subject_id.id})
+            'student_id': self.student1.id, 'group_id': other.id, 'subject_id': late.subject_id.id})
         (published | late).fill_students()
-        published.write(dict(CLAIMS, state='published'))
-        late.state = 'board'
+        published.evaluation_id.write(dict(CLAIMS, state='published'))
+        late.evaluation_id.state = 'ready'
         wizard = self._publish_wizard()
+        wizard.group_ids |= other
         self.assertIn(late.display_name, wizard.publish_warning or '')
         self.assertNotIn(published.display_name, wizard.publish_warning or '')
 
@@ -1981,13 +2079,13 @@ class TestGradeSubject(TransactionCase):
         wizard = self._state_wizard()
         self.assertEqual(wizard.allowed_states, 'keep,board')
         self.assertEqual(wizard.target_state, 'keep')
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         wizard = self._state_wizard()
         self.assertEqual(wizard.allowed_states, 'keep,open,ready')
-        # Mixed states: only what every session can reach.
-        other = self._sibling_session()
-        other.state = 'ready'
-        wizard = self._state_wizard()
+        # Groups in different states: only what every one can reach.
+        other = self.env['ems.grade_subject'].create({'group_id': self._second_group().id, 'subject_id': self.subject.id, 'round': '1'})
+        other.evaluation_id.state = 'ready'
+        wizard = self._state_wizard(group_ids=[Command.set((self.group | other.group_id).ids)])
         self.assertEqual(wizard.allowed_states, 'keep,board,ready')
 
     def test_provisional_outcome_column_marks_new_grades(self):
@@ -2017,7 +2115,7 @@ class TestGradeSubject(TransactionCase):
     def test_provisional_outcome_column_refused_when_not_allowed(self):
         session = self._new_session()
         session.fill_students()
-        session.allow_provisional = False
+        session.evaluation_id.allow_provisional = False
         with self.assertRaises(UserError):
             session.with_user(self.teacher_user).write(
                 {'provisional_outcome_ids': [Command.set(session.grade_outcome_line_ids.outcome_id.ids)]})
@@ -2033,7 +2131,7 @@ class TestGradeSubject(TransactionCase):
             {'external_score': 6, 'external_is_scored': True})
         self.assertEqual(self.student1._ems_portal_grade_rounds(), [])
         session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student1).notes = 'Keep it up'
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         rounds = self.student1._ems_portal_grade_rounds()
         self.assertEqual(rounds[0]['outcome_columns'], 2)
         self.assertEqual(rounds[0]['subjects'][0]['notes'], 'Keep it up')
@@ -2067,7 +2165,7 @@ class TestGradeSubject(TransactionCase):
         sessions |= self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': subject2.id, 'round': '1', 'teacher_id': self.teacher_employee.id})
         sessions.fill_students()
-        sessions.write(dict(CLAIMS, state='ready'))
+        sessions.evaluation_id.write(dict(CLAIMS, state='ready'))
         wizard = self._publish_wizard(announce=True).with_context(queue_job__no_delay=True)
         self._dated(wizard).action_apply_state()
         mails = self.env['mail.mail'].search([('email_to', 'in', ['student.one@example.com', 'student.two@example.com'])])
@@ -2078,8 +2176,8 @@ class TestGradeSubject(TransactionCase):
     def test_only_head_of_studies_sets_allow_provisional(self):
         session = self._new_session()
         with self.assertRaises(UserError):
-            session.with_user(self.teacher_user).write({'allow_provisional': False})
-        session.with_user(self._head_of_studies()).write({'allow_provisional': False})
+            session.evaluation_id.with_user(self.teacher_user).write({'allow_provisional': False})
+        session.evaluation_id.with_user(self._head_of_studies()).write({'allow_provisional': False})
         self.assertFalse(session.allow_provisional)
 
     def test_student_tutor_edits_their_student_in_another_groups_session(self):
@@ -2099,7 +2197,7 @@ class TestGradeSubject(TransactionCase):
         })
         session = self._new_session()
         session.fill_students()
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         lines = session.grade_outcome_line_ids
         repeater_line = lines.filtered(lambda line: line.student_id == repeater)[0]
         # Issue #1021: saved as the screen does, with what it loaded and nothing cached (a real
@@ -2137,13 +2235,13 @@ class TestGradeSubject(TransactionCase):
         self.group.tutor_id = tutor_employee
         session = self._new_session()
         session.fill_students()
-        session.write(dict(CLAIMS, state='ready'))
+        session.evaluation_id.write(dict(CLAIMS, state='ready'))
         return session, tutor_user
 
     def test_ready_to_publish_is_between_board_and_published(self):
         session = self._new_session()
-        session.write(dict(CLAIMS, state='board'))
-        hos_session = session.with_user(self._head_of_studies())
+        session.evaluation_id.write(dict(CLAIMS, state='board'))
+        hos_session = session.evaluation_id.with_user(self._head_of_studies())
         with self.assertRaises(UserError):
             hos_session.write({'state': 'published'})
         for state in ('ready', 'board', 'ready', 'published', 'ready'):
@@ -2179,12 +2277,12 @@ class TestGradeSubject(TransactionCase):
         line = session.grade_outcome_line_ids[0]
         hos = self._head_of_studies()
         for state, score in (('open', 5), ('board', 6), ('ready', 7)):
-            session.state = state
+            session.evaluation_id.state = state
             self.assertTrue(session.with_user(hos).can_edit, state)
             line.with_user(hos).write({'score': score, 'is_scored': True})
             self.assertEqual(line.score, score)
         for state in ('published', 'final'):
-            session.state = state
+            session.evaluation_id.state = state
             self.assertFalse(session.with_user(hos).can_edit)
             with self.assertRaises(Exception):
                 line.with_user(hos).write({'score': 5, 'is_scored': True})
@@ -2206,11 +2304,11 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(session.with_user(self.teacher_user).can_override)
         with self.assertRaises(UserError):
             line.with_user(self.teacher_user).write(vals)
-        session.state = 'published'
+        session.evaluation_id.state = 'published'
         self.assertFalse(session.with_user(own_head).can_override)
         with self.assertRaises(UserError):
             line.with_user(own_head).write(vals)
-        session.state = 'ready'
+        session.evaluation_id.state = 'ready'
         self.assertFalse(session.with_user(other_head).can_override)
         with self.assertRaises(UserError):
             line.with_user(other_head).write(vals)
@@ -2221,7 +2319,7 @@ class TestGradeSubject(TransactionCase):
         line.with_user(own_head).write(vals)
         self.assertEqual((line.is_overridden, line.internal_score), (True, 9))
         admin = create_role_user(self, 'academic_admin', 'test_admin928')
-        session.state = 'open'
+        session.evaluation_id.state = 'open'
         line.with_user(admin).write({'is_overridden': False})
         self.assertFalse(line.is_overridden)
 
@@ -2237,7 +2335,7 @@ class TestGradeSubject(TransactionCase):
         self.assertFalse(subject_line.internal_is_provisional)
         session.provisional_outcome_ids = lines[0].outcome_id
         self.assertEqual((subject_line.internal_is_provisional, subject_line.has_final), (True, True))
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         self.assertTrue(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['asterisk'])
         subject_line.write({'is_overridden': True, 'internal_score': 8})
         self.assertFalse(subject_line.internal_is_provisional)
@@ -2259,9 +2357,9 @@ class TestGradeSubject(TransactionCase):
             subject = student._ems_portal_grade_rounds()[0]['subjects'][0]
             return subject['locked'], [outcome['locked'] for outcome in subject['outcomes']]
 
-        session.write(dict(CLAIMS, state='published'))
+        session.evaluation_id.write(dict(CLAIMS, state='published'))
         self.assertEqual(locked(self.student1), (False, [False, False]))
-        session.state = 'final'
+        session.evaluation_id.state = 'final'
         self.assertEqual(locked(self.student1), (True, [True, True]))
         # Not the failed outcome, nor then the module.
         self.assertEqual(locked(self.student2), (False, [False, True]))

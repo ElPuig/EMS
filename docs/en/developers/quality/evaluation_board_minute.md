@@ -9,7 +9,7 @@ the follow-up of earlier agreements, the agreements and the signatures are the m
 ```mermaid
 sequenceDiagram
     participant HoS as Head of Studies
-    participant S as ems.grade_subject
+    participant S as ems.grade_evaluation
     participant M as ems.minute (JA)
     participant T as Tutor
     HoS->>S: create the evaluation, with each board's date and room
@@ -39,13 +39,13 @@ family comment): the minute records the whole board (developer, 2026-11-30).
 
 ## Creation: scheduled, then filled (issue #976)
 
-There is one minute per group and round (`ems.minute._ems_create_board_minutes(sessions)`, in sudo),
+There is one minute per group and round (`ems.minute._ems_create_board_minutes(evaluations)`, in sudo),
 written by the group's tutor (`redactor_employee_id`), and it goes through two moments:
 
 | Moment | When | What the minute has |
 |---|---|---|
 | Only scheduled | The evaluation is created ("Create grade sessions"), or dated from "Modify evaluation" while open | Date, room (and its reservation), convened people, agenda, areas A-D. No students, no statistics, no analysis copies, no task |
-| Filled | Its sessions move to `board` (`ems.grade_subject.write()`) | Students, outcomes, statistics, analysis copies; the tutor gets a quiet task (`ems.mail_activity_board_minute_write`), done once the minute is sent for approval |
+| Filled | The evaluation moves to `board` (`ems.grade_evaluation._ems_state_changed()`) | Students, outcomes, statistics, analysis copies; the tutor gets a quiet task (`ems.mail_activity_board_minute_write`), done once the minute is sent for approval |
 
 "Only scheduled" is not a stored state: it is a board minute with no `board_period_from` and no
 students (`_ems_board_unfilled()`). It does not count as using the evaluation (`_ems_uses`), nor for
@@ -56,7 +56,7 @@ its writer and the teachers who joined the team since are convened, without taki
 (`_ems_board_follow_group`). A minute not scheduled beforehand (an imported evaluation, one created
 before this) is created and filled at the board.
 
-**Dating** (`ems.minute._ems_book_boards(sessions, {group: (start, room, end)})`, used by both wizards):
+**Dating** (`ems.minute._ems_book_boards(evaluations, {group: (start, room, end)})`, used by both wizards):
 writes the date, duration and room on the draft minute, creating it if missing, and queues one call
 job per board whose date or room changed or that was never called (a new end alone does not call
 again); the second call says it replaces the first. The wizard lines (`ems.grade_board_line_mixin`)
@@ -71,8 +71,8 @@ boards of a room in the other order or a lesson of the weekly schedule never sto
 records the real start and duration, the reservation the planned ones; past the planned end the room
 shows as free even if the board goes on. The length of a board not started is part of that plan: read
 only in the form and refused by `write()`, like its date and room, for everybody but the
-administrator. Once held it can be corrected in the minute. A group with no session in the round (a second sitting nobody sits) has no
-board.
+administrator. Once held it can be corrected in the minute. A group with no evaluation in the round (a second sitting nobody sits) has no
+board; one whose students are all graded in other groups has it (issue #964).
 
 **Deleting the evaluation** (`_ems_board_cancel`): those already called are emailed that the meeting
 is cancelled (`ems.minute_call_cancelled_email`; left in the mail queue and linked to no record, so

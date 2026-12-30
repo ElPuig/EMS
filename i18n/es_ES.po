@@ -1285,6 +1285,7 @@ msgstr "Acción necesaria"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_plan_rating__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__active
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution__active
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__active
 msgid "Active"
 msgstr "Activo"
 
@@ -55139,6 +55140,7 @@ msgstr "Tipo de contacto"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim_denial_reason__active
 #: model:ir.model.fields,field_description:ems.field_ems_google_group__active
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__active
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__active
 msgid "Active"
 msgstr "Activo"
 
@@ -57144,15 +57146,15 @@ msgstr ""
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
-msgid "%(session)s has no claims period: set it before publishing the grades."
-msgstr "%(session)s no tiene plazo de reclamaciones: indíquelo antes de publicar las notas."
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "%(evaluation)s has no claims period: set it before publishing the grades."
+msgstr "%(evaluation)s no tiene plazo de reclamaciones: indíquelo antes de publicar las notas."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
-msgid "%(session)s is %(state)s: it can only move to the previous or the next state, not to %(new)s."
-msgstr "%(session)s está en estado %(state)s: solo puede pasar al estado anterior o al siguiente, no a %(new)s."
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "%(evaluation)s is %(state)s: it can only move to the previous or the next state, not to %(new)s."
+msgstr "%(evaluation)s está en estado %(state)s: solo puede pasar al estado anterior o al siguiente, no a %(new)s."
 
 #. module: ems
 #. odoo-python
@@ -57199,13 +57201,15 @@ msgstr "Segunda convocatoria"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_from
-msgid "Moment from which students may claim a grade of this session once it is published."
-msgstr "Momento a partir del cual el alumnado puede reclamar una nota de esta sesión una vez publicada."
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__claim_date_from
+msgid "Moment from which students may claim a grade once it is published."
+msgstr "Momento a partir del cual el alumnado puede reclamar una nota una vez publicada."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__claim_date_to
-msgid "Last moment students may claim a grade of this session."
-msgstr "Último momento en que el alumnado puede reclamar una nota de esta sesión."
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__claim_date_to
+msgid "Last moment students may claim a grade."
+msgstr "Último momento en que el alumnado puede reclamar una nota."
 
 #. module: ems
 #. odoo-javascript
@@ -57215,7 +57219,7 @@ msgstr "Todas las notas de este RA, también las que se pongan después, son ori
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."
 msgstr "Solo el jefe de estudios o un administrador pueden cambiar el estado de la evaluación, el plazo de reclamaciones o las notas orientativas."
 
@@ -57238,6 +57242,7 @@ msgstr "Nota orientativa"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard__allow_provisional
 #:
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__allow_provisional
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__allow_provisional
 msgid "Orientative grades allowed"
 msgstr "Notas orientativas permitidas"
 
@@ -57250,12 +57255,13 @@ msgstr "Sesiones que se publicarán sin ningún RA con nota."
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__allow_provisional
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__allow_provisional
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__allow_provisional
 msgid "Teachers may mark a learning outcome's grade as orientative."
 msgstr "El profesorado puede marcar la nota de un RA como orientativa."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
 msgid "The claims period cannot end before it starts."
 msgstr "El plazo de reclamaciones no puede terminar antes de empezar."
@@ -57329,8 +57335,8 @@ msgstr "Plazo de reclamaciones:"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__allowed_states
-msgid "Comma-separated states every target session can move to (the dropdown's options)."
-msgstr "Estados a los que pueden pasar todas las sesiones (las opciones del desplegable), separados por comas."
+msgid "Comma-separated states every target evaluation can move to (the dropdown's options)."
+msgstr "Estados a los que pueden pasar todas las evaluaciones elegidas (las opciones del desplegable), separados por comas."
 
 #. module: ems
 #: model:mail.template,name:ems.email_template_grades_published
@@ -57806,7 +57812,7 @@ msgstr "La reclamación se ha enviado al tutor."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising."
 msgstr "%(count)s reclamación(es) de notas de estas sesiones aún no tienen respuesta: respondedlas antes de finalizar."
 
@@ -58931,12 +58937,12 @@ msgstr "Indique el plazo de reclamaciones."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid ""
-"The claims period of %(session)s has already ended: it must end later than now to "
+"The claims period of %(evaluation)s has already ended: it must end later than now to "
 "publish the grades."
 msgstr ""
-"El plazo de reclamaciones de %(session)s ya ha terminado: para publicar las "
+"El plazo de reclamaciones de %(evaluation)s ya ha terminado: para publicar las "
 "notas debe terminar más tarde que ahora."
 
 #. module: ems
@@ -59346,18 +59352,6 @@ msgstr "La evaluación retrocede un paso."
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
-msgid "The state of an evaluation changes for the whole group at once: %(groups)s would keep other subjects behind. Use \"Modify evaluation\"."
-msgstr "El estado de una evaluación cambia para todo el grupo a la vez: %(groups)s dejaría otras asignaturas atrás. Usa «Modificar la evaluación»."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
-msgid "The claims period and the orientative grades are the same for the whole evaluation of a group: %(groups)s would keep other subjects different. Use \"Modify evaluation\"."
-msgstr "El plazo de reclamaciones y las notas orientativas son los mismos para toda la evaluación de un grupo: %(groups)s dejaría otras asignaturas distintas. Usa «Modificar la evaluación»."
-
-#. module: ems
-#. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
 msgid "%(count)s orientative grade(s) will become definitive. They can still be changed in this evaluation; the passed ones are locked in the next one."
 msgstr "Notas orientativas que pasarán a definitivas: %(count)s. Todavía se pueden cambiar en esta evaluación; las aprobadas quedarán bloqueadas en la siguiente."
@@ -59489,7 +59483,7 @@ msgstr "acta de la junta"
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "it is in the %(state)s state"
 msgstr "está en el estado %(state)s"
 
@@ -59946,16 +59940,6 @@ msgstr "Solo se puede finalizar una sesión que se ha iniciado."
 #. odoo-python
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid ""
-"The session can only be finished while the whole evaluation is in the board:\n"
-"%(sessions)s"
-msgstr ""
-"La sesión solo se puede finalizar mientras toda la evaluación está en la junta:\n"
-"%(sessions)s"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/quality/minute_board_session.py:0
-msgid ""
 "The session cannot be finished, the evaluation analysis is missing:\n"
 "%(lines)s"
 msgstr ""
@@ -60039,11 +60023,6 @@ msgstr "Las actas de junta de estos grupos se envían a aprobar y su borrador se
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
 msgid "The board minutes of these groups are approved and emailed to everybody convened."
 msgstr "Las actas de junta de estos grupos se aprueban y se envían por correo a todos los convocados."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_minute__board_sessions_state
-msgid "The least advanced state of the evaluation's grade sessions."
-msgstr "El estado menos avanzado de las sesiones de notas de la evaluación."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_minute__board_is_current
@@ -60231,11 +60210,6 @@ msgstr "Actas de junta"
 #: model:ir.model.fields,field_description:ems.field_ems_minute__evaluation_id
 msgid "Evaluation (record)"
 msgstr "Evaluación (registro)"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__state
-msgid "The state of the subject furthest behind."
-msgstr "El estado de la asignatura más atrasada."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_evaluation
@@ -73930,7 +73904,7 @@ msgstr "Solicitud enviada al jefe de estudios. Encontrarás la respuesta en tu r
 
 #. module: ems
 #. odoo-python
-#: code:addons/ems/models/grades/grade_subject.py:0
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 msgid "%(count)s grade change request(s) of these sessions are still unanswered: answer them before finalising."
 msgstr "%(count)s solicitud(es) de modificación de notas de estas sesiones aún no tienen respuesta: respondedlas antes de finalizar."
 
@@ -74003,3 +73977,27 @@ msgstr "Alumnado dado de baja que consta"
 #: code:addons/ems/models/quality/minute_board.py:0
 msgid "This data of the minute is calculated by EMS and cannot be written by hand: correct it where it comes from (the grades, the roll-calls or the student's exit data)."
 msgstr "Estos datos del acta los calcula EMS y no se pueden escribir a mano: hay que corregirlos en su origen (las notas, las listas de asistencia o los datos de salida del alumno)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "The state, the claims period and the orientative grades are those of the group's whole evaluation: change them with \"Modify evaluation\"."
+msgstr "El estado, el plazo de reclamaciones y las notas orientativas son los de toda la evaluación del grupo: cámbielos con «Modificar la evaluación»."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "An evaluation's group and round cannot be changed."
+msgstr "El grupo y la evaluación (1a, 2a...) de una evaluación no se pueden cambiar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
+msgid "its students are graded in other groups"
+msgstr "su alumnado se evalúa en otros grupos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/quality/minute_board_session.py:0
+msgid "The session can only be finished while the evaluation is in the board."
+msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."

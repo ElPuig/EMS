@@ -69,7 +69,7 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         return self.Analysis.search([('study_id', '=', self.study.id)])
 
     def _past_board(self):
-        self.sessions.state = 'ready'
+        self.sessions.evaluation_id.state = 'ready'
         analyses = self._analyses()
         return (analyses.filtered(lambda analysis: analysis.department_id == self.department),
                 analyses.filtered(lambda analysis: analysis.department_id == self.transversal_department))
@@ -83,10 +83,10 @@ class TestGradeDepartmentAnalysis(TransactionCase):
             'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
         other = self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher.id})
-        self.sessions.state = 'board'
-        self.sessions.state = 'ready'
+        self.sessions.evaluation_id.state = 'board'
+        self.sessions.evaluation_id.state = 'ready'
         self.assertFalse(self._analyses(), "The other group has not held its board")
-        other.state = 'ready'
+        other.evaluation_id.state = 'ready'
         analyses = self._analyses()
         self.assertEqual(analyses.department_id, self.department | self.transversal_department)
         self.assertEqual(analyses.activity_ids.user_id, self.chief_user | self.seminar_user | self.transversal_user)
@@ -94,10 +94,10 @@ class TestGradeDepartmentAnalysis(TransactionCase):
     def test_no_longer_asked_for_when_the_evaluation_goes_back(self):
         own, _transversal = self._past_board()
         own.results_analysis = 'Kept'
-        self.sessions.state = 'board'
+        self.sessions.evaluation_id.state = 'board'
         self.assertEqual(self._analyses(), own, "Only what is written is kept")
         self.assertFalse(own.activity_ids)
-        self.sessions.state = 'ready'
+        self.sessions.evaluation_id.state = 'ready'
         self.assertEqual(len(self._analyses()), 2)
         self.assertEqual(own.activity_ids.user_id, self.chief_user | self.seminar_user)
 
@@ -153,7 +153,7 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
-        second.state = 'ready'
+        second.evaluation_id.state = 'ready'
         analysis = self._analyses().filtered(lambda analysis: analysis.round == '2' and analysis.department_id == self.department)
         row = analysis._ems_figures()[analysis.id][0]
         self.assertEqual(row['rounds'], {'1': 50})
@@ -167,7 +167,7 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         session = self.env['ems.grade_subject'].create({
             'group_id': reinforcement.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher.id})
         self.assertIn(session, self.Analysis._ems_study_sessions(self.study)[(self.study, '1')])
-        self.sessions.state = 'ready'
+        self.sessions.evaluation_id.state = 'ready'
         self.assertFalse(self._analyses(), "The reinforcement group's evaluation is still open")
 
     def test_spreadsheet(self):
@@ -176,7 +176,7 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
-        second.state = 'ready'
+        second.evaluation_id.state = 'ready'
         content = own.with_user(self.chief_user).with_context(lang='en_US')._ems_spreadsheet()
         workbook = openpyxl.load_workbook(io.BytesIO(content))
         self.assertEqual(len(workbook.sheetnames), 2, "Only the chief's department")

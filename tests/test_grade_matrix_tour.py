@@ -166,7 +166,7 @@ class TestGradeMatrixTour(HttpCase):
         pdac_students = self.grade_subject.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student_first)
         pdac_students.write({'is_pdac': True})
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
             'teacher_id': self.teacher_employee.id,
@@ -219,13 +219,13 @@ class TestGradeMatrixTour(HttpCase):
         """Issue #928: the Head of Studies above the teacher overrides a centre grade."""
         self._prepare_stats()
         create_head_of_studies_branch(self, 'TGMX928', self.teacher_employee)
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         self.start_tour(grade_subject_form_url(self.env, self.grade_subject), "ems_grade_matrix_override", login=self.head_of_studies.login)
         self.assertEqual(self.grade_subject.grade_subject_line_ids.filtered('is_overridden').mapped('internal_score'), [7])
 
     def test_grade_matrix_stats_readonly_tour(self):
         self._prepare_stats()
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
         self.start_tour(grade_subject_form_url(self.env, self.grade_subject), "ems_grade_matrix_stats_readonly", login="tour_teacher_grade_stats")
 
     def test_grade_matrix_stats_without_external_weight(self):
@@ -238,7 +238,7 @@ class TestGradeMatrixTour(HttpCase):
         """Issue #923: an outcome passed in an earlier evaluation is marked with a padlock drawn with
         Odoo's own icon font, not an emoji the viewer's system may not have."""
         self._prepare_stats()
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         session = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2',
             'teacher_id': self.teacher_employee.id,
@@ -250,7 +250,7 @@ class TestGradeMatrixTour(HttpCase):
         """Issue #921: while ready to publish, the Head of Studies corrects a grade in the grid."""
         create_role_user(self, 'head_of_studies', 'tour_hos_grade_ready')
         self.grade_subject.fill_students()
-        self.grade_subject.state = 'ready'
+        self.grade_subject.evaluation_id.state = 'ready'
         self.start_tour(grade_subject_form_url(self.env, self.grade_subject), "ems_grade_matrix_ready", login="tour_hos_grade_ready")
         line = self.grade_subject.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == self.student_first and line.outcome_id == self.outcome1)

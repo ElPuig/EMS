@@ -19,7 +19,7 @@ A reinforcement group has no study: its sessions count in its main groups' studi
 
 ## Life cycle
 
-`_ems_sync()` runs on every state change of a grade session, for its studies and rounds:
+`_ems_sync()` runs on every state change of an evaluation, for its studies and rounds:
 
 | Situation | Effect |
 |---|---|

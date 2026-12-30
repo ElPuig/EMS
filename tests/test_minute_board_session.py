@@ -1,5 +1,4 @@
 import importlib.util
-import re
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -27,14 +26,14 @@ class TestMinuteBoardSession(TransactionCase):
         cls.head_of_studies = cls.head_of_studies.with_env(cls.env)
 
     def _to_board(self):
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
-        return self.grade_subject._ems_board_minutes()
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.grade_subject.evaluation_id._ems_board_minutes()
 
     def _see_everybody(self, minute):
         minute.board_student_ids.with_user(self.tutor_user).ems_mark_seen()
 
     def _move(self, state):
-        self.grade_subject.with_user(self.head_of_studies).write({'state': state})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
 
     def _mails(self, minute):
         return self.env['mail.message'].search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)]).mapped('body')
@@ -157,11 +156,11 @@ class TestMinuteBoardSession(TransactionCase):
             session.fill_students()
             sessions |= session
         write_grade_analysis(sessions)
-        (sessions | self.grade_subject).with_user(self.head_of_studies).write({'state': 'board'})
+        (sessions | self.grade_subject).evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         return sessions[1], sessions[0]
 
     def _hold(self, session):
-        minute = session._ems_board_minutes()
+        minute = session.evaluation_id._ems_board_minutes()
         minute.with_user(self.tutor_user).action_board_start_session()
         self._see_everybody(minute)
         minute.with_user(self.tutor_user).action_board_finish_session()
@@ -173,17 +172,17 @@ class TestMinuteBoardSession(TransactionCase):
         self._hold(second)
         self.assertEqual(reinforcement.state, 'ready')
         # One of them reopened: back to the board, and forwards again with it.
-        second.with_user(self.head_of_studies).write({'state': 'board'})
+        second.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         self.assertEqual(reinforcement.state, 'board')
-        second.with_user(self.head_of_studies).write({'state': 'ready'})
+        second.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
         self.assertEqual(reinforcement.state, 'ready')
 
     def test_the_migration_moves_a_reinforcement_left_in_the_board(self):
         reinforcement, second = self._reinforced()
         # As before this fix: the boards finished, the reinforcement behind.
         self.env.flush_all()
-        self.env.cr.execute("UPDATE ems_grade_subject SET state = 'ready' WHERE id IN %s",
-                            [(self.grade_subject.id, second.id)])
+        evaluations = (self.grade_subject | second).evaluation_id
+        self.env.cr.execute("UPDATE ems_grade_evaluation SET state = 'ready' WHERE id IN %s", [tuple(evaluations.ids)])
         self.env.invalidate_all()
         self._migrate()
         self.assertEqual(reinforcement.state, 'ready')
@@ -220,7 +219,7 @@ class TestMinuteBoardSession(TransactionCase):
         minute.with_user(self.tutor_user).action_board_start_session()
         self._see_everybody(minute)
         self._move('open')
-        with self.assertRaisesRegex(UserError, re.escape(self.grade_subject.display_name)):
+        with self.assertRaisesRegex(UserError, 'while the evaluation is in the board'):
             minute.with_user(self.tutor_user).action_board_finish_session()
 
     def test_ready_to_publish_closes_the_attendance(self):

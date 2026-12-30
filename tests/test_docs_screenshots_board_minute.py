@@ -63,7 +63,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
         write_grade_analysis(sessions)
-        sessions.with_user(self.head_of_studies).write({'state': 'board'})
+        sessions.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         return self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', grade_round)])
 
     # The form scrolls inside its own container: a block below the first screen comes out blank

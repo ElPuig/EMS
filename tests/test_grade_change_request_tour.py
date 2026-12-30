@@ -12,7 +12,7 @@ class TestGradeChangeRequestTour(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         build_claim_fixture(cls)
-        cls.grade_subject.state = 'published'
+        cls.grade_subject.evaluation_id.state = 'published'
 
     def _request(self):
         return self.env['ems.grade_change_request'].search([('student_id', '=', self.student.id)])

@@ -59,6 +59,8 @@ ACCESS_MATRIX = {
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
     'ems.history_record_delete_wizard': {
         'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #964: the Head of Studies changes only what is common to the group (write() checks it).
+    'ems.grade_evaluation': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},

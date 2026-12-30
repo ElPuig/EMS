@@ -721,7 +721,7 @@ class EmsStudentYearRecordSubject(models.Model):
                 or any(subject_record.outcome_record_ids.mapped('final_is_scored')))
 
     @api.depends('state', 'final_grade', 'has_final', 'is_convalidated', 'convalidation_grade',
-                 'convalidated_without_em', 'external_grade', 'external_is_scored', 'is_not_sat')
+                 'convalidated_without_em', 'external_grade', 'external_is_scored', 'is_not_sat', 'final_pending')
     def _compute_result_display(self):
         for subject_record in self:
             result_state = self._ems_result_state(
@@ -737,7 +737,7 @@ class EmsStudentYearRecordSubject(models.Model):
             subject_record.result_state = result_state
             subject_record.final_display = final
             subject_record.external_display = str(subject_record.external_grade) \
-                if subject_record.external_is_scored else _("PQ") if subject_record.convalidated_without_em else ""
+                if subject_record.external_is_scored else _("PQ") if subject_record.final_pending else ""
 
     @api.model
     def _ems_result_state(self, state, has_final):

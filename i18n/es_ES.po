@@ -73193,7 +73193,7 @@ msgstr "La convalidación deja pendiente de calificar la estancia en la empresa 
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__centre_grade
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard__centre_grade
 msgid "Centre grade"
-msgstr "Nota de centro"
+msgstr "Nota del centro"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_convalidation_line__centre_grade

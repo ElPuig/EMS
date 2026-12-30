@@ -73154,7 +73154,7 @@ msgstr "La convalidació deixa pendent de qualificar l'estada a l'empresa (EM)."
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__centre_grade
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard__centre_grade
 msgid "Centre grade"
-msgstr "Nota de centre"
+msgstr "Nota del centre"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_convalidation_line__centre_grade

@@ -632,7 +632,7 @@ registry.category("web_tour.tours").add("ems_convalidation_em_pending", {
         { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The centre grade follows" },
         { trigger: ".modal footer button[name='action_grant']", content: "Convalidate", run: "click" },
         {
-            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='grade']:contains('PQ')`,
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT}:has(td[name='centre_grade']:contains('8')) td[name='grade']:contains('PQ')`,
             content: "Its grade is pending qualification",
         },
         {

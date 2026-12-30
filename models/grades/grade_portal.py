@@ -81,6 +81,14 @@ class ResPartner(models.Model):
         rounds = defaultdict(list)
         for line in subject_lines.sorted(lambda line: (line.subject_id.code or "", line.id)):
             session = line.grade_subject_id
+            outcomes = [] if line.is_convalidated else outcomes_by_session[session.id]
+            if line.convalidated_without_em:
+                # Issue #1079: the grades of the resolution, not the ones given in the evaluation.
+                outcomes = [dict.fromkeys(("provisional", "pdac", "not_sat", "carried", "previous", "locked"), False)
+                            | {"acronym": outcome.acronym, "name": outcome.name,
+                               "score": line.convalidated_outcomes[str(outcome.id)]}
+                            for outcome in lines_by_session[session.id].outcome_id
+                            if str(outcome.id) in line.convalidated_outcomes]
             # A final grade only exists once every outcome is evaluated; until then the grids show
             # the internal grade as provisional, and so does the portal.
             score = line.final_score
@@ -110,7 +118,7 @@ class ResPartner(models.Model):
                 "asterisk": line.internal_is_provisional,
                 "notes": line.notes,
                 "pdac_note": "" if line.is_convalidated else lines_by_session[session.id]._ems_pdac_note(),
-                "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
+                "outcomes": outcomes,
                 "claim_from": datetime_utils.format_local_datetime(session.claim_date_from),
                 "claim_to": datetime_utils.format_local_datetime(session.claim_date_to),
                 "published": session.state == "published",

@@ -8,8 +8,8 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
-    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedFinal, isCellConvalidated,
-    isFullyConvalidated,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedCell, convalidatedFinal,
+    isCellConvalidated, isFullyConvalidated,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
@@ -165,6 +165,10 @@ export class GradeMatrixField extends Component {
             const b = this._subjectBuf(row);
             return { score: b ? b.external_score : 0, is_scored: b ? b.external_is_scored : false };
         }
+        const convalidated = convalidatedCell(row.subject?.data, col.id);
+        if (convalidated) {
+            return convalidated;
+        }
         const b = this._outcomeBuf(row, col);
         return {
             score: b ? b.score : 0, is_scored: b ? b.is_scored : false,
@@ -185,6 +189,7 @@ export class GradeMatrixField extends Component {
     // Editable graded cells of an outcome's column: those a "Provisional" tick acts on.
     _columnGradedBuffers(col) {
         return this.rows
+            .filter((row) => !convalidatedCell(row.subject?.data, col.id))
             .map((row) => this._outcomeBuf(row, col))
             .filter((b) => b && b.is_scored && !b.is_locked && !b.is_pdac);
     }
@@ -224,7 +229,7 @@ export class GradeMatrixField extends Component {
             return false;
         }
         const b = this._outcomeBuf(row, col);
-        return b ? !!b.is_locked : false;
+        return !!convalidatedCell(row.subject?.data, col.id) || (b ? !!b.is_locked : false);
     }
 
     // A loss of continuous assessment carried over is only taken back by who may override the centre grade.
@@ -495,6 +500,9 @@ export class GradeMatrixField extends Component {
     }
 
     internalScore(row) {
+        if (row.subject?.data.convalidated_without_em) {
+            return this.formatScore(row.subject.data.convalidation_grade);
+        }
         const b = this._subjectBuf(row);
         if (b && b.is_overridden) {
             return this.formatScore(b.internal_score);

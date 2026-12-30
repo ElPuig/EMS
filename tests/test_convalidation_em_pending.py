@@ -186,6 +186,7 @@ class TestConvalidationEmPending(TransactionCase):
         self.assertEqual((record.internal_grade, record.internal_weight, record.external_weight), (8, 90.0, 10.0))
         self.assertEqual(record.outcome_record_ids.mapped('final_score'), [6, 8])
         self.assertTrue(record.is_convalidated)
+        self.assertEqual(record.with_context(lang='en_US').external_display, 'PQ')
         # They stop taking the subject, as with any other convalidation.
         self.assertNotIn(self.subject, self.student.enrollment_ids.subject_id)
 
@@ -235,6 +236,9 @@ class TestConvalidationEmPending(TransactionCase):
         self._completed()
         self.assertTrue(line.is_convalidated)
         self.assertFalse(line.has_final)
+        # Its teachers, who cannot read convalidations, see the outcomes of the resolution.
+        self.assertEqual(line.with_user(self.tutor).convalidated_outcomes,
+                         {str(self.outcome.id): 6, str(self.outcome_2.id): 8})
         self._grade_placement(3)
         self.assertEqual((line.has_final, line.final_score), (True, 4))
         passed = self.env['ems.grade_outcome_line']._ems_subjects_passed_in
@@ -267,6 +271,8 @@ class TestConvalidationEmPending(TransactionCase):
                         for subject in grade_round['subjects'] if subject['code'] == self.subject.code]
             return subjects[0]['status'], subjects[0]['score']
         self.assertEqual(status(), ('placement_pending', None))
+        outcomes = self.student._ems_portal_grade_rounds()[0]['subjects'][0]['outcomes']
+        self.assertEqual([(outcome['acronym'], outcome['score']) for outcome in outcomes], [('RA1', 6), ('RA2', 8)])
         self._grade_placement(3)
         self.assertEqual(status(), ('fail', 4))
         self._grade_placement(10)

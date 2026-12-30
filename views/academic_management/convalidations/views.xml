@@ -162,9 +162,10 @@
                                         <!-- Issue #738: the secretariat needs it to register the subject in Esfera. Changed
                                              through the dialog, which asks for what each mode needs. -->
                                         <field name="grade_type" invisible="state != 'granted'" readonly="1"/>
-                                        <field name="grade"
-                                               invisible="state != 'granted' or grade_type != 'grade'"
-                                               readonly="request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
+                                        <!-- Reads "PQ" with the work placement pending (issue #1079). -->
+                                        <field name="grade" widget="ems_convalidation_grade"
+                                               invisible="state != 'granted' or grade_type not in ('grade', 'em_pending')"
+                                               readonly="grade_type != 'grade' or request_state not in ('pending', 'documentation', 'verification', 'ministry')"/>
                                         <!-- Issue #1079: every learning outcome's, with the work placement pending. -->
                                         <field name="outcomes_summary" string="RA grades" class="text-wrap"
                                                invisible="state != 'granted' or grade_type != 'em_pending'"/>

@@ -632,6 +632,10 @@ registry.category("web_tour.tours").add("ems_convalidation_em_pending", {
         { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The centre grade follows" },
         { trigger: ".modal footer button[name='action_grant']", content: "Convalidate", run: "click" },
         {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='grade']:contains('PQ')`,
+            content: "Its grade is pending qualification",
+        },
+        {
             trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='outcomes_summary']:contains('RA1: 8')`,
             content: "The grade of each outcome is on the request",
         },
@@ -649,15 +653,21 @@ const emPendingStep = (table) => ({
     content: "The final grade waits for the work placement",
 });
 
+// The learning outcomes read what the resolution says, and cannot be changed there.
+const convalidatedOutcomeStep = (table) => ({
+    trigger: `${table} tbody tr td.o_grade_cell_locked.o_grade_cell_pass:contains('8')`,
+    content: "The convalidated outcome shows its grade",
+});
+
 registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_pending", {
     test: true,
-    steps: () => [emPendingStep(".o_grade_matrix")],
+    steps: () => [emPendingStep(".o_grade_matrix"), convalidatedOutcomeStep(".o_grade_matrix")],
 });
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_em_pending", {
     test: true,
     url: "/odoo/action-ems.action_grade_evaluation_list",
-    steps: () => [openEvaluation(), emPendingStep(".o_grade_tutor")],
+    steps: () => [openEvaluation(), emPendingStep(".o_grade_tutor"), convalidatedOutcomeStep(".o_grade_tutor")],
 });
 
 registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_failed", {

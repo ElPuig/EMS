@@ -737,7 +737,7 @@ class EmsStudentYearRecordSubject(models.Model):
             subject_record.result_state = result_state
             subject_record.final_display = final
             subject_record.external_display = str(subject_record.external_grade) \
-                if subject_record.external_is_scored else ""
+                if subject_record.external_is_scored else _("PQ") if subject_record.convalidated_without_em else ""
 
     @api.model
     def _ems_result_state(self, state, has_final):

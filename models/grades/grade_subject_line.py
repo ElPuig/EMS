@@ -61,6 +61,8 @@ class EmsGradeSubjectLine(models.Model):
     # waits for the work placement, as in any other module.
     convalidated_without_em = fields.Boolean(string="Convalidated without the placement", default=False, readonly=True,
                                              help="The convalidation leaves the work placement (EM) to be graded.")
+    # {learning outcome id: grade} as resolved, which the grade views show instead of the outcomes graded here.
+    convalidated_outcomes = fields.Json(string="Convalidated outcomes", compute="_compute_convalidated_outcomes")
 
     # Read by the tutors' view, whose rows belong to several sessions.
     can_override = fields.Boolean(string="Can override the centre grade", related="grade_subject_id.can_override")
@@ -267,6 +269,14 @@ class EmsGradeSubjectLine(models.Model):
             # provisional final; the provisional grade is only shown on the internal ("Centre") column.
             subject_line.has_final = (subject_line.computed_is_scored and subject_line.internal_is_complete
                                       and not subject_line.is_not_sat)
+
+    @api.depends("convalidated_without_em", "student_id", "grade_subject_id.subject_id")
+    def _compute_convalidated_outcomes(self):
+        pending = self.filtered("convalidated_without_em")
+        grades = self.env["ems.convalidation.line"]._ems_convalidated_outcomes(pending.student_id) if pending else {}
+        for subject_line in self:
+            subject_line.convalidated_outcomes = subject_line.convalidated_without_em and grades.get(
+                (subject_line.student_id.id, subject_line.grade_subject_id.subject_id.id), {})
 
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.

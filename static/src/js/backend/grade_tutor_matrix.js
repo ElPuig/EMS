@@ -9,8 +9,8 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
-    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedFinal, isCellConvalidated,
-    isFullyConvalidated,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedCell, convalidatedFinal,
+    isCellConvalidated, isFullyConvalidated,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
@@ -230,7 +230,7 @@ export class GradeTutorMatrix extends Component {
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
             "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated",
-            "convalidated_without_em", "can_override", "is_not_sat", "teacher_names",
+            "convalidation_grade", "convalidated_without_em", "convalidated_outcomes", "can_override", "is_not_sat", "teacher_names",
         ];
         const [subjectLines, boardInfo] = await Promise.all([
             this.orm.searchRead(
@@ -399,7 +399,9 @@ export class GradeTutorMatrix extends Component {
                     final_score: sl.final_score,
                     has_final: sl.has_final,
                     is_convalidated: sl.is_convalidated,
+                    convalidation_grade: sl.convalidation_grade,
                     convalidated_without_em: sl.convalidated_without_em,
+                    convalidated_outcomes: sl.convalidated_outcomes,
                     is_not_sat: sl.is_not_sat,
                     second_sitting: sl.round === SECOND_SITTING,
                 },
@@ -606,6 +608,10 @@ export class GradeTutorMatrix extends Component {
         if (!ol) {
             return { disabled: true };
         }
+        const convalidated = convalidatedCell(row.model, ol.outcome_id[0]);
+        if (convalidated) {
+            return { ...convalidated, outcome: ol };
+        }
         const b = this.buffer.outcomes[ol.id];
         return {
             score: b ? b.score : 0,
@@ -645,7 +651,7 @@ export class GradeTutorMatrix extends Component {
             return;  // disabled cell
         }
         const b = this.buffer.outcomes[ol.id];
-        if (b && !b.is_locked && !this._pdacKept(row, col)) {
+        if (b && !this._cellGet(row, col).locked && !this._pdacKept(row, col)) {
             // A passed outcome from an earlier round is final and cannot be re-evaluated.
             b.score = score;
             b.is_scored = is_scored;
@@ -781,6 +787,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     internalScore(row) {
+        if (row.model.convalidated_without_em) {
+            return this.formatScore(row.model.convalidation_grade);
+        }
         const b = this.buffer.subjects[row.subjectLineId];
         if (b && b.is_overridden) {
             return this.formatScore(b.internal_score);

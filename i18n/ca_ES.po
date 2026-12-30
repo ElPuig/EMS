@@ -59451,6 +59451,7 @@ msgstr "Pendent de qualificar"
 #. odoo-python
 #. odoo-javascript
 #: code:addons/ems/models/grades/year_record.py:0
+#: code:addons/ems/static/src/js/backend/convalidation_grade_field.js:0
 #: code:addons/ems/static/src/js/backend/grade_input.js:0
 msgid "PQ"
 msgstr "PQ"
@@ -73255,3 +73256,8 @@ msgstr "Introdueix la nota de tots els resultats d'aprenentatge, de 5 a 10."
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_form
 msgid "RA grades"
 msgstr "Notes dels RA"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__convalidated_outcomes
+msgid "Convalidated outcomes"
+msgstr "Resultats d'aprenentatge convalidats"

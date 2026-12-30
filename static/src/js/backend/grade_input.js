@@ -65,6 +65,13 @@ export function isCellConvalidated(subject, isExternal) {
     return isExternal ? isFullyConvalidated(subject) : subject.is_convalidated;
 }
 
+// The grade of a learning outcome convalidated with its subject (issue #1079), as a cell nobody can edit;
+// null for the ones graded in the evaluation. Json keys are strings.
+export function convalidatedCell(subject, outcomeId) {
+    const score = subject?.convalidated_without_em && subject.convalidated_outcomes?.[outcomeId];
+    return score ? { score, is_scored: true, is_provisional: false, is_pdac: false, disabled: false, locked: true } : null;
+}
+
 // The final grade of a convalidated subject, marked as such: it is a resolution, not an evaluation.
 // Convalidated without a grade, it is the mark alone; waiting for the work placement, pending
 // qualification.

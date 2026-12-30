@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -1308,6 +1309,18 @@ class EmsConvalidationLine(models.Model):
             ('state', '=', 'granted'),
             ('convalidation_id.state', '=', 'completed'),
         ], limit=1)
+
+    @api.model
+    def _ems_convalidated_outcomes(self, students):
+        """{(student id, subject id): {outcome id, as text: grade}} of the subjects these students have
+        convalidated with the work placement pending. One search, in sudo as _ems_convalidation_line."""
+        grades = defaultdict(dict)
+        for outcome in self.env['ems.convalidation.line.outcome'].sudo().search([
+                ('line_id.student_id', 'in', students.ids),
+                ('line_id.state', '=', 'granted'),
+                ('line_id.convalidation_id.state', '=', 'completed')]):
+            grades[(outcome.line_id.student_id.id, outcome.line_id.subject_id.id)][str(outcome.outcome_id.id)] = outcome.grade
+        return grades
 
     def _ems_grade_mirror(self):
         """What the student's grades and history copy from the line their subject is convalidated

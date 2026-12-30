@@ -45,8 +45,15 @@ Sota la graella, una taula **Assignatura → Docent(s)** llista cada assignatura
 ha, tema) que cursa l'alumne i qui la imparteix — una assignatura repartida en temes mostra
 una fila per tema.
 
-Aquesta pestanya és de només lectura: per canviar qualsevol cosa cal editar-ho des de la
-pestanya Horari del professor corresponent, o des de les matrícules del mateix alumne.
+Aquesta pestanya és de només lectura. Per canviar el que mostra, cal editar la pestanya Horari
+del professor corresponent, les matrícules de l'alumne o el seu
+[horari personalitzat](../tutors/custom-schedule.md).
+
+### Alumnes amb horari personalitzat
+
+Si una assignatura té [horari personalitzat](../tutors/custom-schedule.md), la graella només
+mostra les sessions triades per a l'alumne, incloses les que fa amb un altre grup. Una assignatura
+marcada com a **no presencial** no hi surt, tot i que l'alumne hi continua matriculat i avaluat.
 
 ### Classes ratllades
 

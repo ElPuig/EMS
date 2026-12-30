@@ -309,6 +309,15 @@ class TestEnrollmentSlot(EnrollmentSlotCase):
         self.assertFalse(self.enrollment.slot_ids)
         self.assertEqual(self._lines_of(self.student), self.line_c_mon | self.line_c_tue)
 
+    def test_deleting_the_last_slot_follows_the_group_again(self):
+        """The tutors' manual warns about it: attending no session is 'Not in person', not zero slots."""
+        self._split_c_mon_d_wed()
+
+        self.enrollment.slot_ids.unlink()
+
+        self.assertFalse(self.enrollment.is_custom_schedule)
+        self.assertEqual(self._lines_of(self.student), self.line_c_mon | self.line_c_tue)
+
     def test_dropping_the_custom_schedule_deletes_every_slot(self):
         self.student.custom_schedule = True
         self._split_c_mon_d_wed()

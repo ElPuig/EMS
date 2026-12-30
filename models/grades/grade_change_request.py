@@ -262,15 +262,20 @@ class EmsGradeChangeRequestLine(models.Model):
     outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
     outcome_id = fields.Many2one(string="Learning outcome", related="outcome_line_id.outcome_id", store=True)
     old_grade = fields.Char(string="Grade when requested", readonly=True, help="Empty when it was not graded.")
+    old_grade_text = fields.Char(string="Grade when requested", compute="_compute_current_grade", compute_sudo=True)
     current_grade = fields.Char(string="Current grade", compute="_compute_current_grade", compute_sudo=True)
     new_score = fields.Integer(string="New grade", required=True)
     has_changed = fields.Boolean(string="Changed since it was requested", compute="_compute_current_grade", compute_sudo=True)
 
+    @api.depends_context("lang")
     @api.depends("old_grade", "outcome_line_id.score", "outcome_line_id.is_scored", "outcome_line_id.is_pdac")
     def _compute_current_grade(self):
+        blank = _("Not graded")
         for line in self:
-            line.current_grade = line.outcome_line_id._ems_grade_label()
-            line.has_changed = (line.current_grade or "") != (line.old_grade or "")
+            current = line.outcome_line_id._ems_grade_label()
+            line.current_grade = current or blank
+            line.old_grade_text = line.old_grade or blank
+            line.has_changed = (current or "") != (line.old_grade or "")
 
 
 class EmsGradeChangeRequestWizard(models.TransientModel):
@@ -325,7 +330,7 @@ class EmsGradeChangeRequestWizard(models.TransientModel):
             self.subject_id = subjects if len(subjects) == 1 else False
         session = self._ems_session()
         lines = self.env["ems.grade_change_request"]._ems_requestable_lines(session, self.student_id) if session else []
-        self.line_ids = [(5, 0, 0)] + [(0, 0, {"outcome_line_id": line.id}) for line in lines]
+        self.line_ids = [(5, 0, 0)] + [(0, 0, {"outcome_line_id": line.id, "new_grade": "keep"}) for line in lines]
 
     def _ems_session(self):
         """The session of the chosen student and subject (sudo), the evaluation's own group first."""
@@ -340,7 +345,7 @@ class EmsGradeChangeRequestWizard(models.TransientModel):
         if not session:
             raise UserError(_("Choose the student and the subject."))
         self.env["ems.grade_change_request"]._ems_file(session, self.student_id, {
-            line.outcome_line_id.id: int(line.new_grade) for line in self.line_ids if line.new_grade}, self.reason)
+            line.outcome_line_id.id: int(line.new_grade) for line in self.line_ids if line.new_grade != "keep"}, self.reason)
         return {
             "type": "ir.actions.client", "tag": "display_notification",
             "params": {"type": "success", "message": _("Request sent to the Head of Studies. You will find the answer in your daily summary."),
@@ -356,15 +361,18 @@ class EmsGradeChangeRequestWizardLine(models.TransientModel):
     outcome_line_id = fields.Many2one(comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
     outcome_name = fields.Char(string="Learning outcome", compute="_compute_grade", compute_sudo=True)
     current_grade = fields.Char(string="Current grade", compute="_compute_grade", compute_sudo=True)
-    # A choice and not a number: left blank, the grade does not change (a number would read 0).
-    new_grade = fields.Selection(string="New grade", selection=[(str(score), str(score)) for score in range(11)])
+    # A choice and not a number: "No change" is said, where a number would read 0.
+    new_grade = fields.Selection(string="New grade", selection=[("keep", "No change")] + [(str(score), str(score)) for score in range(11)],
+                                 required=True, default="keep")
 
+    @api.depends_context("lang")
     @api.depends("outcome_line_id")
     def _compute_grade(self):
+        blank = _("Not graded")
         for line in self:
             outcome = line.outcome_line_id.outcome_id
             line.outcome_name = f"{outcome.acronym}. {outcome.name}"
-            line.current_grade = line.outcome_line_id._ems_grade_label()
+            line.current_grade = line.outcome_line_id._ems_grade_label() or blank
 
 
 class EmsGradeChangeRequestDenyWizard(models.TransientModel):

@@ -67,7 +67,7 @@
                             <field name="line_ids" nolabel="1" colspan="2" readonly="1">
                                 <list create="0" delete="0" no_open="1" decoration-warning="has_changed and parent.state == 'pending'">
                                     <field name="outcome_id"/>
-                                    <field name="old_grade"/>
+                                    <field name="old_grade_text"/>
                                     <field name="current_grade" column_invisible="parent.state != 'pending'"/>
                                     <field name="new_score"/>
                                     <field name="has_changed" column_invisible="1"/>
@@ -139,7 +139,7 @@
                             <field name="outcome_line_id" column_invisible="1"/>
                             <field name="outcome_name"/>
                             <field name="current_grade"/>
-                            <field name="new_grade" placeholder="No change"/>
+                            <field name="new_grade" decoration-muted="new_grade == 'keep'"/>
                         </list>
                     </field>
                     <group>

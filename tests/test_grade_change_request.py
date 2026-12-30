@@ -250,7 +250,8 @@ class TestGradeChangeRequest(TransactionCase):
             form = Form(self.env['ems.grade_change_request.wizard'].with_user(user).with_context(default_evaluation_id=self.evaluation.id))
             self.assertEqual((form.student_id, form.subject_id), (self.student, self.subject))
             self.assertEqual(form.available_student_ids[:], self.student)
-            self.assertEqual(len(form.line_ids), 2)
+            self.assertEqual([(line['current_grade'], line['new_grade']) for line in form.line_ids._records],
+                             [('4', 'keep'), ('Not graded', 'keep')])
         with form.line_ids.edit(0) as line:
             self.assertEqual(line.current_grade, '4')
             line.new_grade = '6'

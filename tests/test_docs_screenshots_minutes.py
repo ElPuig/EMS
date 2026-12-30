@@ -276,7 +276,7 @@ class TestDocsScreenshotsMinutes(DocsScreenshotMixin, HttpCase):
     def test_capture_agreements(self):
         action = self.agreements_action.id
         self._capture(f'/odoo/action-{action}', '.o_action_manager', 'acords-01-llistat.png', login=self.COMMITTEE,
-                      wait_for='.o_list_view .o_data_row', max_height=360)
+                      wait_for='.o_list_view .o_data_row', max_height=360, viewport_width=1700)
         form = f'/odoo/action-{action}/{self.agreement_open.id}'
         self._capture(form, '.o_form_sheet', 'acords-02-formulari.png', login=self.COMMITTEE,
                       wait_for='.o_field_widget[name=involved_employee_ids]', run=self._room('.o_form_sheet', 64), wait_after='.o_form_sheet',

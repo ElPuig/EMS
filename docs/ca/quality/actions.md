@@ -17,8 +17,11 @@ Hi trobareu en un sol lloc **què tinc pendent i per quan**.
 Amb dos filtres ja aplicats: **Oberta** i **Curs actual**. Traieu-ne un i veureu també les tancades o
 les de cursos anteriors.
 
-Altres filtres útils: **Vençudes** (passades de termini i encara obertes), i per tipus: acords de
+Altres filtres útils: **Fora de termini** (passades de la data límit i encara obertes; a la llista porten aquesta etiqueta en vermell), i per tipus: acords de
 reunió, accions de millora, o correctives i preventives.
+
+Aquesta pantalla també mostra les accions dels [registres de qualitat](records.md). **Reunions → Acords**
+només mostra els acords presos en reunions.
 
 ![Llista d'accions i acords amb les facetes Oberta i Curs actual](../../assets/quality/acords-01-llistat.png)
 
@@ -71,6 +74,8 @@ reben res de tot això.
    manera que un càrrec que tenen diverses persones (com *Tutor*) els arriba a totes, de tot el centre:
    quan en trieu un, EMS us diu quantes persones són. Si només l'han de dur a terme algunes, deixeu el
    càrrec buit i trieu-les a **Persones responsables**.
+   També podeu triar un o més **grups de treball responsables** (com ara l'*Equip directiu*): tots els
+   seus membres reben la tasca, també qui s'incorpori més endavant al grup de treball.
 5. Indiqueu l'**àmbit**: departament, grup de treball, grup, o *De centre* per als acords de claustre.
    L'àmbit és el que numera el codi.
 6. El **termini**: poseu-hi una data si la teniu. Si l'acord deia "quan es faci la reunió final de curs",
@@ -101,11 +106,27 @@ Per fer avançar un acord, doncs, s'hi afegeix una entrada de seguiment a la pes
 data, en quin estat queda i què ha passat. Això és deliberat: obliga a deixar escrit **per què** ha
 canviat, que és exactament el que us demanaran en una auditoria.
 
+L'entrada queda signada amb el nom de qui l'escriu, que no es pot canviar. Es llegeixen de la més antiga, a dalt, a la
+més nova, a baix.
+
+La data no pot ser posterior a avui ni anterior a la de l'última entrada que ja hi ha; dues entrades poden
+tenir la mateixa data. Si corregiu la data d'una entrada, ha de quedar entre l'anterior i la següent.
+
 ![Pestanya Seguiment d'un acord amb una entrada en procés](../../assets/quality/acords-03-seguiment.png)
 
 ![Diàleg Afegeix seguiment amb la data, l'estat i què ha passat](../../assets/quality/acords-04-afegeix-seguiment.png)
 
 Una persona responsable afegeix el seguiment amb **Afegeix seguiment**, sense poder canviar el que es va acordar.
+
+## Accions d'un registre de qualitat
+
+Les accions d'un [registre de qualitat](records.md) (una no conformitat, una millora, un risc...) es creen
+des del registre, al bloc **Accions**. No tenen seguiment propi: segueixen el seu registre.
+
+- El seu estat és el del registre.
+- **Accions → Afegeix seguiment** en una d'elles afegeix una entrada a l'evolució del registre.
+- Les persones responsables mantenen la tasca mentre el registre està obert, i es marca com a feta quan es
+  tanca el registre.
 
 ## Tancar un acord
 

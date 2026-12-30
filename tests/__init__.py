@@ -307,7 +307,12 @@ from . import test_quality_process
 from . import test_quality_document
 from . import test_quality_action
 from . import test_quality_action_rules
+from . import test_quality_dashboard
+from . import test_quality_issue
+from . import test_quality_issue_rules
+from . import test_quality_issue_import
 from . import test_quality_tour
+from . import test_quality_issue_tour
 from . import test_quality_document_link_import
 from . import test_user_menu_documentation_tour
 from . import test_contact_data_request
@@ -322,6 +327,7 @@ from . import test_meeting_presence
 from . import test_meeting_presence_tour
 from . import test_docs_screenshots_meeting_presence
 from . import test_docs_screenshots_minutes
+from . import test_docs_screenshots_quality_records
 from . import test_docs_screenshots_board_minute
 from . import test_employee_identity_visibility
 from . import test_employee_identity_visibility_tour
@@ -489,6 +495,7 @@ from . import test_teacher_roles_fold_tour
 from . import test_graph_css_colors_tour
 from . import test_custom_style
 from . import test_custom_style_tour
+from . import test_screen_layout_tour
 from . import test_erasmus_resolution_form
 from . import test_docs_screenshots_erasmus_resolution
 from . import test_portal_erasmus_ep

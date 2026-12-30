@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
-from .common import QUALITY_STATE_CLOSED, QUALITY_STATES, scope_code
+from .common import MANAGER_GROUPS, QUALITY_STATE_CLOSED, QUALITY_STATES, refuse_worked_out, scope_code
 
 
 # What the responsible people may write on an agreement whose content they do not manage: the
@@ -18,7 +18,7 @@ AGREEMENT_TASK_XMLID = 'ems.mail_activity_quality_agreement'
 class EmsQualityAction(models.Model):
     _name = "ems.quality.action"
     _description = "Quality action: a meeting agreement or an improvement action, which are the same thing."
-    _inherit = ['ems.quality.can.edit', 'mail.thread', 'mail.activity.mixin']
+    _inherit = ['ems.quality.can.edit', 'ems.quality.deadline', 'mail.thread', 'mail.activity.mixin']
     _order = "deadline_date, id desc"
     _sql_constraints = [
         ('unique_code', 'unique (code)', "Another action already uses this code."),
@@ -54,6 +54,16 @@ class EmsQualityAction(models.Model):
         column1="action_id",
         column2="employee_id",
     )
+    # A team answers for it as a whole (the management team, the quality committee, an improvement
+    # team, issue #889): its members, whoever they are at the moment, are responsible people.
+    responsible_workgroup_ids = fields.Many2many(
+        string="Responsible workgroups",
+        comodel_name="ems.workgroup",
+        relation="ems_quality_action_workgroup_rel",
+        column1="action_id",
+        column2="workgroup_id",
+        help="Their members answer for it as responsible people, and whoever joins or leaves the group later too.",
+    )
     # Whoever has to do something about it (a whole department updating its syllabuses) without
     # managing it: they read it and its follow-up, and hear of its progress as followers.
     involved_employee_ids = fields.Many2many(
@@ -64,8 +74,9 @@ class EmsQualityAction(models.Model):
         column2="employee_id",
         help="They read the agreement and its follow-up and are told of its progress, but do not manage it.",
     )
-    # The responsible people and everybody above them in the chain of command (their Department
-    # or Seminar Chief, Head or Deputy Head of Studies, the Director): what the record rules match.
+    # The responsible people (named, or members of a responsible workgroup) and everybody above them
+    # in the chain of command (their Department or Seminar Chief, Head or Deputy Head of Studies, the
+    # Director): what the record rules match.
     # compute_sudo: Odoo checks record rules in memory (filtered_domain), which computes this very
     # field; computed as the user, its own read of the record would hit that check half-computed.
     responsible_scope_user_ids = fields.Many2many(
@@ -83,8 +94,11 @@ class EmsQualityAction(models.Model):
         comodel_name="ems.minute",
         ondelete='cascade',
         index=True,
-        help="The minute this agreement was taken in. Later phases add the other origins.",
+        help="The minute this agreement was taken in. An action of a quality record comes from the record instead.",
     )
+    # An action of a quality record's plan (issue #889): it has no follow-up of its own and takes
+    # the record's state, which the record's evolution drives.
+    issue_id = fields.Many2one(string="Quality record", comodel_name="ems.quality.issue", ondelete='cascade', index=True)
     # A decision nobody has to carry out is closed in the very meeting that takes it.
     is_closed_in_minute = fields.Boolean(
         string="Done", copy=False,
@@ -112,7 +126,6 @@ class EmsQualityAction(models.Model):
         tracking=True,
         help="Derived from the latest follow-up entry: to move it forward, add one.",
     )
-    is_late = fields.Boolean(string="Overdue", compute="_compute_is_late", store=True)
     can_manage_content = fields.Boolean(
         string="Can manage the content", compute="_compute_can_manage_content",
         help="Whether the current user may change what was agreed, and not only its description and follow-up.")
@@ -123,37 +136,57 @@ class EmsQualityAction(models.Model):
     can_follow_up = fields.Boolean(string="Can follow it up", compute="_compute_can_follow_up", help="Whether the current user may add follow-up entries.")
     active = fields.Boolean(string="Active", default=True)
 
+    @api.constrains('issue_id', 'type', 'active')
+    def _check_issue_plan(self):
+        for issue in self.issue_id:
+            error = issue._ems_plan_error(issue.type, issue.action_ids.mapped('type'))
+            if error:
+                raise ValidationError(error)
+
     @api.depends('department_id', 'workgroup_id', 'group_id', 'is_centre')
     def _compute_scope_name(self):
         for action in self:
             action.scope_name = action._scope_label()
 
-    @api.depends('followup_ids', 'followup_ids.state', 'followup_ids.date', 'responsible_role_id', 'responsible_employee_ids', 'deadline_date', 'deadline_text')
+    @api.depends('followup_ids', 'followup_ids.state', 'followup_ids.date', 'responsible_role_id', 'responsible_employee_ids',
+                 'responsible_workgroup_ids', 'deadline_date', 'deadline_text', 'issue_id.state')
     def _compute_state(self):
         """The rule the centre's own spreadsheets implement, kept deliberately.
 
         There is no editable state field: moving an action forward means adding a follow-up
-        entry, which is what keeps the reason on the record."""
+        entry, which is what keeps the reason on the record. An action of a quality record takes
+        the record's state: its evolution is the record's."""
         for action in self:
             latest = action._latest_followup()
-            if latest:
+            if action.issue_id:
+                action.state = action.issue_id.state
+            elif latest:
                 action.state = latest.state
-            elif action.responsible_role_id or action.responsible_employee_ids or action.deadline_date or action.deadline_text:
+            elif (action.responsible_role_id or action.responsible_employee_ids or action.responsible_workgroup_ids
+                  or action.deadline_date or action.deadline_text):
                 action.state = 'analysed'
             else:
                 action.state = 'new'
 
-    @api.depends('responsible_employee_ids')
+    @api.depends('responsible_employee_ids', 'responsible_workgroup_ids.employee_ids')
     def _compute_responsible_scope_user_ids(self):
         Employee = self.env['hr.employee'].sudo().with_context(active_test=False)
         for action in self:
-            action.responsible_scope_user_ids = Employee.browse(action.responsible_employee_ids.ids).tutor_scope_user_ids
+            action.responsible_scope_user_ids = Employee.browse(action._ems_responsible_employees().ids).tutor_scope_user_ids
 
     def _search_responsible_scope_user_ids(self, operator, value):
         if operator not in ('=', 'in'):
             raise NotImplementedError(_("Unsupported search on responsible_scope_user_ids"))
         responsibles = self.env['hr.employee'].sudo().with_context(active_test=False).search([('tutor_scope_user_ids', operator, value)])
-        return [('responsible_employee_ids', 'in', responsibles.ids)]
+        return ['|', ('responsible_employee_ids', 'in', responsibles.ids),
+                ('responsible_workgroup_ids.employee_ids', 'in', responsibles.ids)]
+
+    def _ems_responsible_employees(self):
+        """The people who answer for the agreement by name: its responsible people and the current
+        members of its responsible workgroups. Not the holders of its post, which go by the post."""
+        self.ensure_one()
+        action = self.sudo()
+        return action.responsible_employee_ids | action.responsible_workgroup_ids.employee_ids
 
     @api.depends_context('uid')
     def _compute_can_manage_content(self):
@@ -161,7 +194,7 @@ class EmsQualityAction(models.Model):
         for action in self:
             action.can_manage_content = not action.id or action in managed
 
-    @api.depends('responsible_employee_ids', 'responsible_role_id')
+    @api.depends('responsible_employee_ids', 'responsible_workgroup_ids', 'responsible_role_id')
     @api.depends_context('uid')
     def _compute_is_responsible(self):
         """The agreement's form keeps its description for them; the minute's writers edit it from
@@ -172,19 +205,13 @@ class EmsQualityAction(models.Model):
             action.is_responsible = (is_admin or user in action.responsible_scope_user_ids
                                      or user in action.responsible_role_id.sudo().employee_ids.user_id)
 
-    @api.depends('responsible_employee_ids', 'responsible_role_id')
+    @api.depends('responsible_employee_ids', 'responsible_workgroup_ids', 'responsible_role_id')
     @api.depends_context('uid')
     def _compute_can_follow_up(self):
         """Whoever manages the content and whoever answers for the agreement: the same split as
         the follow-up's record rules."""
         for action in self:
             action.can_follow_up = action.can_edit or action.is_responsible
-
-    @api.depends('deadline_date', 'state')
-    def _compute_is_late(self):
-        today = fields.Date.context_today(self)
-        for action in self:
-            action.is_late = bool(action.deadline_date) and action.state != QUALITY_STATE_CLOSED and action.deadline_date < today
 
     @api.model
     def _ems_department_chiefs(self, department):
@@ -231,6 +258,9 @@ class EmsQualityAction(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        refuse_worked_out(self, vals_list)
+        if any(vals.get('issue_id') for vals in vals_list):
+            self.env['ems.quality.issue']._ems_check_manager()
         for vals in vals_list:
             # An agreement taken in a minute belongs to that minute's scope and course. Taken from
             # the minute itself, not from the form's defaults: the web client only sends back the
@@ -248,26 +278,41 @@ class EmsQualityAction(models.Model):
                 chiefs = self._ems_department_chiefs(self.env['hr.department'].browse(vals['department_id']))
                 if chiefs:
                     vals['responsible_employee_ids'] = [(6, 0, chiefs.ids)]
-            if not vals.get('code'):
+            # An action of a quality record is numbered after its record (_ems_code_from_issue), so it
+            # leaves no gap in the centre's agreements.
+            if not vals.get('code') and not vals.get('issue_id'):
                 vals['code'] = self.new(vals)._next_code()
-        actions = super().create(vals_list)
+        issues = self.env['ems.quality.issue'].browse({vals['issue_id'] for vals in vals_list if vals.get('issue_id')})
+        with issues._ems_guard_phase():
+            actions = super().create(vals_list)
+        actions._ems_code_from_issue()
         actions._ems_subscribe_people()
         actions.filtered('is_closed_in_minute')._ems_sync_minute_closure()
-        actions._ems_sync_tasks()
+        # Imported from a template (issue #889): the task, but no notice.
+        actions._ems_sync_tasks(announce=not self.env.context.get('ems_quality_import'))
         return actions
 
     def write(self, vals):
+        refuse_worked_out(self, [vals])
+        if 'issue_id' in vals or (self.issue_id and set(vals) - PROGRESS_FIELDS):
+            self.env['ems.quality.issue']._ems_check_manager()
         if not self.env.su and set(vals) - PROGRESS_FIELDS and self - self._ems_content_managed():
             raise AccessError(_("Only whoever manages this agreement may change what was agreed: its responsible people "
                                 "edit its description and report its progress in the follow-up."))
-        result = super().write(vals)
-        if 'responsible_employee_ids' in vals:
+        issues = self.issue_id | self.env['ems.quality.issue'].browse(vals.get('issue_id') or [])
+        with issues._ems_guard_phase():
+            result = super().write(vals)
+        if {'responsible_employee_ids', 'responsible_workgroup_ids'} & set(vals):
             self._ems_subscribe_people()
         if 'is_closed_in_minute' in vals:
             self._ems_sync_minute_closure()
-        if {'responsible_employee_ids', 'responsible_role_id', 'deadline_date', 'active'} & set(vals):
+        if {'responsible_employee_ids', 'responsible_workgroup_ids', 'responsible_role_id', 'deadline_date', 'active'} & set(vals):
             self._ems_sync_tasks()
         return result
+
+    def unlink(self):
+        with self.issue_id._ems_guard_phase():
+            return super().unlink()
 
     def _ems_content_managed(self):
         """The agreements in self whose content the current user may change. The responsible people
@@ -282,28 +327,36 @@ class EmsQualityAction(models.Model):
         if user.groups_id & oversight or not user.groups_id & content_rule.groups:
             # Overseers manage them all; a user in none of the rules' groups is not narrowed by them.
             return self
+        # Whoever manages the quality records plans their actions (rule_quality_action_director_issue).
+        planned = self.filtered('issue_id') if any(user.has_group(group) for group in MANAGER_GROUPS) else self.browse()
         domain = safe_eval(content_rule.domain_force, content_rule._eval_context())
         # Only saved agreements: one being created is checked by the create rule itself.
-        saved = self.filtered('id')
-        return self.sudo().search([('id', 'in', saved.ids)] + domain).with_env(self.env)
+        saved = (self - planned).filtered('id')
+        return planned | self.sudo().search([('id', 'in', saved.ids)] + domain).with_env(self.env)
 
     def _ems_subscribe_people(self):
         """The responsible people follow the agreement. Not the people involved (issue #753): the
         minute already tells them what was agreed, and following it would bring them every message.
         With sudo: subscribing somebody else is not what the record rules decide."""
         for action in self.sudo():
-            partners = action.responsible_employee_ids.user_id.partner_id
+            partners = action._ems_responsible_employees().user_id.partner_id
             if partners:
                 action.message_subscribe(partner_ids=partners.ids)
 
     # --- Telling the responsible people (issue #753) -------------------------------------------
 
     def _ems_responsible_users(self):
-        """Who answers for the agreement in person: its responsible people and the holders of its
-        responsible post. Not their chain of command, which oversees it from the agreements screen."""
+        """Who answers for the agreement in person: its responsible people, the members of its
+        responsible workgroups and the holders of its responsible post. Not their chain of command,
+        which oversees it from the agreements screen."""
         self.ensure_one()
-        action = self.sudo()
-        return self._ems_task_users(action.responsible_employee_ids | action.responsible_role_id.employee_ids)
+        return self._ems_task_users(self._ems_responsible_employees() | self.sudo().responsible_role_id.employee_ids)
+
+    def _ems_responsible_label(self):
+        """Who answers for it, as one line: the post, the workgroups, then the people named."""
+        self.ensure_one()
+        return ", ".join(self.responsible_role_id.mapped('name') + self.responsible_workgroup_ids.mapped('name')
+                         + self.responsible_employee_ids.mapped('name'))
 
     @api.model
     def _ems_task_users(self, employees):
@@ -365,8 +418,7 @@ class EmsQualityAction(models.Model):
             'action': action,
             'followup': followup,
             'state': state_labels.get(action.state, ''),
-            'responsible': ", ".join((action.responsible_employee_ids.mapped('name')
-                                      + action.responsible_role_id.mapped('name'))),
+            'responsible': action._ems_responsible_label(),
             'format_date': lambda value: tools.format_date(env, value),
         }, minimal_qcontext=True)
 
@@ -399,7 +451,8 @@ class EmsQualityAction(models.Model):
             'view_mode': 'form',
             'views': [(self.env.ref('ems.view_quality_followup_form').id, 'form')],
             'target': 'new',
-            'context': {'default_action_id': self.id},
+            # An action of a quality record reports on the record: its evolution is the record's.
+            'context': {'default_issue_id': self.issue_id.id} if self.issue_id else {'default_action_id': self.id},
         }
 
     def _latest_followup(self):
@@ -450,6 +503,16 @@ class EmsQualityAction(models.Model):
                 'implementation': 'no_gap',
             })
         return sequence.next_by_id()
+
+    def _ems_code_from_issue(self):
+        """NC-2026-27-007/2: the actions of a quality record are numbered within their record, not
+        against the centre's agreements, whose counter must have no gaps. A record created with its
+        actions gets its code after them, so it numbers them itself (ems.quality.issue.create())."""
+        for action in self.filtered(lambda action: not action.code and action.issue_id.code).sorted('id'):
+            prefix = f"{action.issue_id.code}/"
+            numbers = [int(code[len(prefix):]) for code in action.issue_id.action_ids.mapped('code')
+                       if code and code.startswith(prefix) and code[len(prefix):].isdigit()]
+            action.code = f"{prefix}{max(numbers, default=0) + 1}"
 
     @api.depends('code', 'name')
     def _compute_display_name(self):

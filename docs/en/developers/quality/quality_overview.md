@@ -50,12 +50,11 @@ Three ideas carry the whole area and are worth stating before the field tables:
 
 ## Documentary structure
 
-Three models, under `Quality > Documentation` (with the process map first, so it is what clicking
-*Quality* opens), that hold **only the structure and the links**:
+Three models, under `Quality > Documentation`, that hold **only the structure and the links**:
 
 | Model | Fields |
 |-------|--------|
-| `ems.quality.process` | `code` (unique, `PE1`…`PS2`), `name`, `kind` (`strategic` / `key` / `support`), `sequence`, `active`, `procedure_ids`, `document_ids`, `url`, `embed_url` |
+| `ems.quality.process` | `code` (unique, `PE1`…`PS2`), `name`, `kind` (`strategic` / `key` / `support`), `owner_role_id` (the post answering for it, behind *My processes*), `sequence`, `active`, `procedure_ids`, `document_ids`, `url`, `embed_url` |
 | `ems.quality.procedure` | `code` (unique, `PE3.01`), `name`, `process_id` (required), `document_ids`, `active`, `url`, `embed_url` |
 | `ems.quality.document` | `code` (unique when set, nullable: some documents have no code yet), `name`, `procedure_id`, `process_id` (computed from the procedure, editable when there is none), `url`, `embed_url`, `is_process_map`, `active` |
 
@@ -80,7 +79,7 @@ address gets no preview, only the button.
 
 ### Process map
 
-`Quality > Process map`, the first entry of the app, is a server action
+`Quality > Documentation > Process map` is a server action
 (`ems.action_quality_process_map_open` → `ems.quality.document.action_open_process_map()`) that opens the
 form of the document with `is_process_map` set, so the map is an ordinary document of the structure: its
 link is changed from its own form. A constraint keeps a single one marked. Seeded as
@@ -458,6 +457,7 @@ by the team's members.
 | `type` | `Selection`, required | `agreement`, `immediate`, `repair`, `corrective`, `preventive`, `improvement`, `change` |
 | `responsible_role_id` | `Many2one → ems.role` | |
 | `responsible_employee_ids` | `Many2many → hr.employee` | The centre's real data holds values like "\<name\> + volunteers", so several people must be expressible alongside the post |
+| `responsible_workgroup_ids` | `Many2many → ems.workgroup` | A team answering as a whole (the management team "Equip directiu", the committee, an improvement team; issue #889). Its **current** members are responsible people: `ems.workgroup.write()` re-syncs the tasks and followers of its open agreements when its members change |
 | `deadline_date` | `Date` | |
 | `deadline_text` | `Char` | Real deadlines are often prose ("by the final meeting of the year"); both are kept |
 | `resources` | `Char` | |
@@ -466,7 +466,7 @@ by the team's members.
 | `course_id` | `Many2one → ems.course`, required | |
 | `followup_ids` | `One2many` | |
 | `state` | `Selection`, computed, stored | See *State* |
-| `is_late` | `Boolean`, computed, stored | Past its deadline and not closed |
+| `deadline_state` | `Selection` (`late`), computed, searchable, not stored | Past its deadline and not closed; from the mixin `ems.quality.deadline`, shared with the quality records |
 
 Phase 2 onwards adds the origin (`minute_id`, `issue_id`, `objective_id`, `audit_id`, `review_id`), of
 which exactly one is set.
@@ -475,7 +475,7 @@ which exactly one is set.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `date` | `Date`, required | |
+| `date` | `Date`, required | Checked by `_ems_check_date()`, see below |
 | `state` | `Selection`, required | The five stages below |
 | `description` | `Text`, required | What happened |
 | `author_employee_id` | `Many2one → hr.employee` | Defaults to the current user's employee |
@@ -496,6 +496,13 @@ The five stages, matching the centre's own vocabulary: `new` New (pending), `ana
 Closed. **Open means anything not closed** — there is no separate open flag, and no editable state field:
 moving forward requires a follow-up entry, which is what keeps the reason on record.
 
+Since the latest entry by date sets the state, `create()`/`write()` of `ems.quality.followup` check its date
+(`_ems_check_date()`, agreements and quality records alike): from 2000 on (`EARLIEST_YEAR`), not in the future,
+and in order. A new entry is never dated before one already there (same day allowed); a corrected date stays
+between its neighbours. Server code (`env.su`) is exempt: the entry a minute writes carries the meeting's date,
+whenever the minute is written up. An entry left dated ahead by a meeting to come does not block today's. The
+date pickers offer no future day (`max_date`), but the server is what decides.
+
 An agreement can be closed at any moment, including in the minute that takes it (a decision nobody has to
 carry out): **Done** on its card in the minute (`is_closed_in_minute`) adds a `closed` follow-up entry dated
 and signed as the minute (`_ems_sync_minute_closure`, sudo, the same reasoning as the review of an agreement
@@ -515,6 +522,7 @@ concurrent writes when two people approve records at the same time.
 |---|---|---|
 | Agreement or action | `ACORD-INF-2026-27-012` | per scope and course |
 | Records (phase 3) | `NC-2026-27-007` | per centre and course |
+| Action of a record | `NC-2026-27-007/2` | per record (`_ems_code_from_issue()`): the record's actions never take a number from the centre's agreements, so that counter keeps no gaps |
 
 The academic year segment comes from `ems.course.short_code`, a stored computed field (`2026-27`) that is
 the single source of that string. Note `ir.sequence.number_next_actual` is live application state and must
@@ -554,7 +562,8 @@ approved.
   deadline): the chain of the department's Department or Seminar Chief and of the group's tutor; while its
   minute is not approved, whoever writes or approves the minute and whoever added the agreement to it; the
   creator of an action from no minute.
-- **Responsible people** (`responsible_employee_ids`), the holders of `responsible_role_id` and everybody
+- **Responsible people** (`responsible_employee_ids`, plus the current members of `responsible_workgroup_ids`,
+  both gathered by `_ems_responsible_employees()`), the holders of `responsible_role_id` and everybody
   above those people (`responsible_scope_user_ids`, non-stored and searchable, built on
   `tutor_scope_user_ids` like the minute's `approver_scope_user_ids`) create follow-up entries, which drive
   the state, and write the `description` (how to carry it out), nothing else: their own write rule
@@ -602,6 +611,194 @@ an installation whose committee already had members. Only `group_academic_admin`
 change to an employee's user is not followed until the workgroup changes again.
 
 ---
+
+## `ems.quality.issue` — system records (phase 3, issue #889)
+
+Risks, nonconformities, improvement opportunities, observations and change plans are **one model with a
+`type`**: the centre's four registries (`08.01` to `08.03`) are the same form with a different rating.
+Complaints (`08.04`) are phase 4 and a model of their own.
+
+```mermaid
+graph TD
+    ISSUE["ems.quality.issue<br/><i>risk / nc / om / obs / change</i>"] --> ACT["ems.quality.action<br/><i>the plan: repair, corrective, improvement…</i>"]
+    ISSUE --> FUP["ems.quality.followup<br/><i>the record's evolution</i>"]
+    ISSUE --> PROC["ems.quality.process"]
+    ISSUE --> ORIG["ems.quality.origin"]
+    ISSUE -. "documents and links" .-> DOC["ems.quality.document"]
+    ISSUE -. "documents and links" .-> MIN["ems.minute"]
+    ISSUE -. "derives from (optional)" .-> ISSUE
+```
+
+| Field | Notes |
+|---|---|
+| `code` | `NC-2026-27-007`, `OM-…` (improvements, observations and change plans share it), `RISC-…`; one `ir.sequence` per prefix and course |
+| `type` | `risk`, `nc`, `om`, `obs`, `change`; chosen on creating the record and fixed from then on, for every role (`_ems_check_identity()` in `write()`, which protects `code` too): the code, the counter and the rating scale come from it |
+| `entry_date`, `course_id` | The course follows the entry date on import |
+| `process_id` | The registry tab it lived in; asked for on opening a record; some imported ones have none |
+| `description` | |
+| `impact`, `probability`, `opportunity` | See *Rating* |
+| `total`, `rating` | Computed, stored |
+| `origin_id` | `ems.quality.origin`, a catalogue seeded in Catalan in `data/custom/quality/` |
+| `indicators` | The indicators that triggered it, as text until phase 5 brings the indicator model |
+| `links` | *Documents and links*, HTML: imported verbatim, each title a hyperlink to its old URL |
+| `document_ids`, `minute_ids` | Direct links to EMS objects, for records created in EMS |
+| `proposal_date`, `analysis` | The date of the action proposal; the root cause (nonconformities) |
+| `completion_criteria`, `efficacy_criteria` | *Assessment of efficacy*, defined when the record is analysed |
+| `action_ids` | Its plan: `ems.quality.action` with `issue_id` |
+| `followup_ids` | Its evolution: `ems.quality.followup` with `issue_id` |
+| `state` | Computed, see below |
+| `parent_id` | Optional: a change plan may derive from an observation, improvement or nonconformity |
+| `legacy_ref` | The reference an imported record had in the template (the import skips it if it is already there) |
+
+**State and actions.** The record's evolution drives it, exactly as in the registries: *New* while it has
+no action (not analysed yet), *Analysed* once it has actions and no evolution entry, then the state of its
+latest entry. Its actions are the plan worked out in the analysis (the repair and the corrective action of a
+nonconformity, the action of an improvement or a risk): they have their own responsible people, resources and
+deadline, but **no follow-up of their own**. An action with `issue_id` takes the record's state, so its
+responsible people keep their task while the record is open and lose it when it closes; *Add follow-up* on
+it writes an entry of the record (`ems.quality.followup.create()` moves an entry aimed at such an action to
+its record, server-side as well). A follow-up entry belongs to exactly one of an action or a record.
+
+**The form** (`views/quality/issue/form.xml`) is one page of framed blocks, no tabs. At the top, the same band as on
+the record's card (code, type and *Overdue*, on the type's pastel), painted by the `ems_quality_issue_head` widget of `type`
+(`static/src/js/backend/quality_issue_head.js`), with the cards' own styles; a form's arch cannot set a class from a value, hence the widget.
+Then the description, larger, and the header's two strips (`o_ems_issue_facts`): the facts with the rating, and the source
+(origin, links, controlled documents, minutes; a nonconformity's indicators). Then analysis (nonconformities), actions, efficacy,
+evolution and related records. Its texts use the `list.text` widget, as tall as their content.
+
+The factors are dropdowns (`ems_scale`, `static/src/js/backend/scale_field.js`, from 1 to its option `max`); 0 is stored, and
+shown blank, while a factor is not rated.
+
+**What EMS works out is never written by a user.** `refuse_worked_out()` (`models/quality/common.py`) refuses the code and
+every stored computed field (state, total, rating...) of a record or an action, on creation and afterwards: a state only
+changes through an entry that says why.
+
+**What each phase needs.** `_ems_missing()` says what a record lacks for the phase it is in: its process and origin to be
+opened; with a plan, the rating, the date of the proposal, who answers for each
+action and a nonconformity's cause; with an evolution, the whole plan, *When will it be finished* and *How will efficacy
+be measured*. `_ems_guard_phase()` wraps every change to a record, its actions or its entries: a new action or entry
+needs everything, and nothing needed may be emptied, but what an imported record already lacked does not stop any other
+change. Saving the form writes the actions and the entries in one go, so the record checks once at the end and its
+lines skip it (`PHASE_FLAG`, unforgeable, which the import uses too); sudo is not checked. A record with no action whose
+entries are all *Closed* is a discarded one, and needs nothing.
+
+```mermaid
+flowchart LR
+    N["New"] -- "action: rating, proposal date, responsible, cause (NC)" --> A["Analysed"]
+    A -- "entry: whole plan, efficacy criteria" --> E["State of the latest entry"]
+    N -- "quality only: a Closed entry" --> D["Closed, discarded"]
+```
+
+**Entries** read oldest first and new ones go last. Each is signed by whoever writes it: `create()` drops any other author
+and `write()` refuses to change it, except for a minute (sudo), signed by its writer, and an import, unsigned. The state
+is chosen with `ems_editable_badge` (`static/src/js/backend/editable_badge_field.js`), since Odoo's `badge` cannot be edited.
+
+**The plan has a fixed shape**, the registries' own: one action, of the type that goes with the record, or a nonconformity's
+repair and corrective ones (`PLAN_ACTION_TYPES` in `models/quality/issue.py`; `_check_issue_plan()` on the action refuses anything
+else, and the import reports it). Another plan is another record that derives from this one. In the form the actions are cards
+(`ems_record_cards`) with one slot per type: `slot_field` names the selection and the context's `ems_card_slots` its values, and
+only the ones missing have a button to add them. Its `hide_empty` option leaves the blank facts out for whoever only reads them.
+
+**The dashboard** (`Quality > Records > Dashboard`, what clicking *Quality* opens: the root menu carries its action, as Documentation is the first entry) is a
+client action, `ems.quality_dashboard` (`static/src/js/backend/quality_dashboard.js`), painting what
+`ems.quality.issue.get_dashboard(my_processes, origin_id, rating)` counts: open records by type and state, closed and
+high-rated ones per type, open ones by process, and the overdue ones. Grouped queries under the user's own access rules
+(8 to 33 queries, 7 to 31 ms cold with 253 records), so it shows nobody more than the list does. Every figure opens
+the kanban of `action_quality_issue` (cards, in columns by type unless the figure is of one type; nothing is dragged; each
+is three blocks of a fixed height, the top one in a pastel of its type) with the matching `search_default_*` filters, so a state, rating or type needs its filter in
+`view_quality_issue_search`. Its filters survive going back through the breadcrumbs (`getLocalState`).
+
+**Sorting the cards.** Odoo's kanban has no control to sort with, so the view's `js_class`, `ems_quality_issue_kanban`
+(`static/src/js/backend/quality_issue_kanban.js`), adds a *Sort by* that loads the model with the chosen order, as
+sorting a list by a header does, so Odoo keeps it on filtering and on coming back from a record. `type`, `state` and `rating` sort in the order their selection declares them, not by key (`RANKED_FIELDS`,
+`_order_field_to_sql()` and `_read_group_orderby()` in `models/quality/issue.py`), in the list and in the groups too.
+
+```mermaid
+flowchart LR
+    F["My processes / Origin / Rating"] --> G["get_dashboard()"] --> C["Cards by type, table by process"]
+    C -- "click on a figure" --> L["Record cards, same filters"]
+    L -- "breadcrumb" --> C
+```
+
+**The list** (`Quality > Records > All records`) opens on *My processes* and *Open*, grouped by type and process: the types open, their processes folded
+(the list's native `expand` reaches the first level only). *My processes* is
+`is_my_process`, a non-stored searchable field: the records of the processes whose `owner_role_id` is a post the user
+holds and, for quality coordination, those with no process yet, which it has to assign.
+
+**Overdue.** `deadline_state` comes from the mixin `ems.quality.deadline`, shared with `ems.quality.action`: `late` while the
+record is open and the `deadline_date` of any of its actions (an action's own) has passed. It is not stored but
+searchable: a day going by changes it.
+
+**Rating**, as the registries compute it:
+
+| Type | Factors | Total | Low / Medium / High |
+|---|---|---|---|
+| Risk | impact 1-5 x probability 1-5 | product | up to 8 / up to 15 / above (scale revised on 30/11/2026) |
+| Improvement, observation, change plan | impact 1-10 x opportunity 1-10 | product | below 30 / below 70 / the rest |
+| Nonconformity | impact 1-10 | the impact | below 5 / below 8 / the rest |
+
+**Who does what.** Quality coordination, the committee, the Director and the administrator manage every
+record (`MANAGER_GROUPS` in `models/quality/common.py`) and are the only ones with the *Quality > Records*
+menu; the Director plans their actions through `rule_quality_action_director_issue` (the action oversight
+rule leaves the Director out, since agreements reach them through the chain of command). A record's actions
+hang off no scope, not even the centre's: the staff read every centre-wide agreement, so a scope would show
+the actions of a risk to the whole staff. Nobody else opens a record. The
+responsible people of a record's actions read the record, read-only, and write its evolution with *Add
+follow-up* on their action, like the responsible people of an agreement. *Meetings > Agreements* shows only meeting agreements (`type = agreement`); the actions of
+the records are reached from their record, from *Quality > Actions and agreements* and from their task.
+
+### Importing records from a template (`ems.quality.issue.import`)
+
+A transient wizard, for quality coordination only (ACL `group_quality_admin`), opened from a button in the *Records* list's header
+(always shown, `display="always"`: an action bound to the list only appears once rows are selected, and importing has nothing to do with a selection). It follows the grade
+spreadsheet (#961): EMS gives out its own template and reads back only that. **EMS knows no centre's format**:
+bringing in a centre's existing registries is a migration of that centre, which fills the template by hand or
+with a script of its own (the Institut Puig Castellar's lives outside the module).
+
+```mermaid
+flowchart LR
+    T[Download the template] --> F[Fill it in]
+    F --> U[Upload]
+    U --> C[action_check: summary + every error, nothing written]
+    C -->|errors| U
+    C -->|no errors| I[action_import: read again, create]
+```
+
+- **The template** (`xlsxwriter`, kept in the transient record and downloaded through `/web/content`):
+  *Instructions*, *Records* (one row per record), *Actions* and *Evolution* (one row each, linked by the
+  record's reference) and *Lists*. Every sheet's hidden first row holds the column keys (`records.ref`,
+  `actions.role`...), and EMS reads the sheets and columns by them, so a translated or renamed header or sheet
+  changes nothing. Type, process, origin, action type, responsible post and state are drop-downs fed by *Lists*,
+  which also lists the workgroups and the controlled documents; each list keeps its values in a hidden column
+  and its key in the hidden first row, for a script that fills the template.
+- **Reading.** A drop-down cell matches its label in the user's language or in English (a process also by its
+  code, a post by its other spellings: *Director/a*, *Directora*); workgroups and people are several separated by
+  semicolons, people by name or work email (no two people share a name: their calendar is named after them);
+  controlled documents by code. The *Documents and links* cell becomes HTML with its hyperlink kept and bare
+  addresses made clickable. *Derives from* is another reference of the file or the code or reference of a record
+  already in EMS.
+- **Checking.** Every error, with its sheet and row, before anything is written: a reference missing or repeated,
+  no description or type, a value EMS does not know, a rating outside its type's scale (`_check_scale`), an
+  action or entry whose reference is not in *Records*, an entry without date or state, a date or number that is
+  not one. With any error, nothing can be imported.
+- **Warnings** (`warnings_html`), which do not stop the import, for dates that look mistyped, since the evolution
+  is ordered by date and its latest entry sets the state: an entry or proposal date before 2000
+  (`EARLIEST_YEAR`) or in the future (a deadline may be), and a closed record whose latest entry leaves it open
+  (reopened, or a wrong date). In the evolution those dates are errors, as when written by hand. None for records already imported.
+- **Importing.** The file is read and checked again, then each record is created with its course from the entry
+  date (September to August), its evolution first (sorted by date, then file order: an action of a record
+  already closed never gets a task), then its actions; *Derives from* is linked at the end. Context
+  `ems_quality_import` (plus `tracking_disable`, `mail_create_nolog`, `mail_notrack`): the open actions give
+  their task to their responsible people, but nobody gets a notice and nothing is posted on the agreements. A
+  record whose reference is already in EMS (`legacy_ref`) is left as it is, so a file can be uploaded again.
+- **Why not Odoo's own import** (*Favorites → Import records*, `base_import`): it maps one model per
+  sheet by field labels, so it cannot take a record with its actions and evolution in one go, resolve a post
+  by its other spellings or a person by work email, refuse the whole file at the first error with every error
+  listed, skip what was already imported by its reference, or create quietly (`create()` would send the
+  agreement notices and post every entry on its record). The template is the grade spreadsheet's pattern.
+- **Cost.** One pass over the rows with every lookup (lists, posts, people) loaded once; one search for the
+  references already imported, one per record for its documents. Measured on this dev box with the centre's
+  three registries (253 records, 280 actions, 558 entries): check 0.5 s, import 2.5 s.
 
 ## Evaluation board minutes (issue #880)
 

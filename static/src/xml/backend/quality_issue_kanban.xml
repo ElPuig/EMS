@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- static/src/js/backend/quality_issue_kanban.js, issue #889. On the right, by the view switcher: beside
+         New it leaves the breadcrumb with no room. -->
+    <t t-name="ems.QualityIssueKanban" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']" position="inside">
+            <label class="o_ems_issue_sort d-inline-flex align-items-center gap-2">
+                <span class="d-none d-xxl-inline text-muted text-nowrap">Sort by</span>
+                <select class="form-select" title="Sort by" t-on-change="(ev) => this.sortBy(ev.target.value)">
+                    <option t-if="!currentOrder" value="" selected="selected" disabled="disabled"/>
+                    <option t-foreach="orders" t-as="order" t-key="order.key" t-att-value="order.key"
+                            t-att-selected="order.key === currentOrder" t-esc="order.label"/>
+                </select>
+            </label>
+        </xpath>
+    </t>
+</templates>

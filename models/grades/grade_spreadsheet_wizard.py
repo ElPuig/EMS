@@ -11,6 +11,7 @@ from xlsxwriter.utility import xl_col_to_name
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+from ..shared.spreadsheet import cell_text
 from .grade_analysis import ANALYSIS_FIELDS
 from .grade_subject import SECOND_SITTING
 
@@ -362,7 +363,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         session = self.grade_subject_id
         labels = dict(self._ems_sections())
         for name, cells in analysis_rows:
-            text = next((self._ems_text(cell) for cell in cells if not self._ems_is_empty(cell)), "")
+            text = next((cell_text(cell) for cell in cells if not self._ems_is_empty(cell)), "")
             if not text or name in result["analysis_vals"] or text == (session[name] or "").strip():
                 continue
             if not session.can_edit_analysis:
@@ -413,7 +414,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
         """The session's student of a row, by IDALU or, when it is empty or matches no one (a typo), by
         email. A student who is not in the session (the file may list more, e.g. those repeating a
         module) is only counted."""
-        idalu = "" if self._ems_is_empty(values.get("idalu")) else self._ems_text(values["idalu"])
+        idalu = "" if self._ems_is_empty(values.get("idalu")) else cell_text(values["idalu"])
         email = str(values.get("email") or "").strip()
         if not idalu and not email:
             result["issues"].append(_("Row %(row)s has neither an IDALU nor an email: it is ignored.", row=number))
@@ -426,11 +427,6 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
     @api.model
     def _ems_is_empty(self, value):
         return value is None or (isinstance(value, str) and not value.strip())
-
-    @api.model
-    def _ems_text(self, value):
-        """A cell as text: a whole number read as a float (an IDALU, a comment "7") without ".0"."""
-        return (str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)).strip()
 
     @api.model
     def _ems_parse_grade(self, value, allow_pdac):
@@ -474,7 +470,7 @@ class EmsGradeSpreadsheetWizard(models.TransientModel):
 
     @api.model
     def _ems_comment_change(self, line, value, result):
-        text = self._ems_text(value)
+        text = cell_text(value)
         if text == (line.notes or "").strip():
             return
         result["subject_vals"].setdefault(line.id, {})["notes"] = text

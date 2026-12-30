@@ -17,8 +17,11 @@ En ella encontraréis en un solo lugar **qué tengo pendiente y para cuándo**.
 Con dos filtros ya aplicados: **Abierta** y **Curso actual**. Quitad uno y veréis también las cerradas
 o las de cursos anteriores.
 
-Otros filtros útiles: **Vencidas** (pasadas de plazo y todavía abiertas), y por tipo: acuerdos de
+Otros filtros útiles: **Fuera de plazo** (pasadas de su fecha límite y todavía abiertas; en la lista llevan esta etiqueta en rojo), y por tipo: acuerdos de
 reunión, acciones de mejora, o correctivas y preventivas.
+
+Esta pantalla también muestra las acciones de los [registros de calidad](records.md). **Reuniones →
+Acuerdos** solo muestra los acuerdos tomados en reuniones.
 
 ![Lista de acciones y acuerdos con las facetas Abierta y Curso actual](../../assets/quality/acords-01-llistat.png)
 
@@ -72,6 +75,8 @@ la cadena de mando no reciben nada de esto.
    tarea de llevarlo a cabo, así que un cargo que tienen varias personas (como *Tutor*) les llega a
    todas, de todo el centro: cuando elegís uno, EMS os dice cuántas personas son. Si solo deben llevarlo
    a cabo algunas, dejad el cargo vacío y elegidlas en **Personas responsables**.
+   También podéis elegir uno o más **grupos de trabajo responsables** (como el *Equip directiu*): todos
+   sus miembros reciben la tarea, también quien se incorpore más adelante al grupo de trabajo.
 5. Indicad el **ámbito**: departamento, grupo de trabajo, grupo, o *De centro* para los acuerdos de
    claustro. El ámbito es lo que numera el código.
 6. El **plazo**: poned una fecha si la tenéis. Si el acuerdo decía "cuando se haga la reunión final de
@@ -101,11 +106,27 @@ Para hacer avanzar un acuerdo, por tanto, se le añade una entrada de seguimient
 **Seguimiento**: la fecha, en qué estado queda y qué ha pasado. Esto es deliberado: obliga a dejar
 escrito **por qué** ha cambiado, que es exactamente lo que os pedirán en una auditoría.
 
+La entrada queda firmada con el nombre de quien la escribe, que no se puede cambiar. Se leen de la más antigua, arriba, a
+la más nueva, abajo.
+
+La fecha no puede ser posterior a hoy ni anterior a la de la última entrada que ya existe; dos entradas pueden
+tener la misma fecha. Si corregís la fecha de una entrada, debe quedar entre la anterior y la siguiente.
+
 ![Pestaña Seguimiento de un acuerdo con una entrada en proceso](../../assets/quality/acords-03-seguiment.png)
 
 ![Diálogo Añadir seguimiento con la fecha, el estado y qué ha pasado](../../assets/quality/acords-04-afegeix-seguiment.png)
 
 Una persona responsable añade el seguimiento con **Añadir seguimiento**, sin poder cambiar lo que se acordó.
+
+## Acciones de un registro de calidad
+
+Las acciones de un [registro de calidad](records.md) (una no conformidad, una mejora, un riesgo...) se crean
+desde el registro, en el bloque **Acciones**. No tienen seguimiento propio: siguen a su registro.
+
+- Su estado es el del registro.
+- **Acciones → Añadir seguimiento** en una de ellas añade una entrada a la evolución del registro.
+- Las personas responsables mantienen su tarea mientras el registro está abierto, y se marca como hecha
+  cuando se cierra el registro.
 
 ## Cerrar un acuerdo
 

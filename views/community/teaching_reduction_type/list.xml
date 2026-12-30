@@ -5,7 +5,7 @@
             <field name="model">ems.teaching_reduction_type</field>
             <field name="arch" type="xml">
                 <list default_order="name">
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="reduction_hours"/>
                 </list>

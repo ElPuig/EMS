@@ -8,7 +8,7 @@
             <field name="model">ems.grade_claim</field>
             <field name="arch" type="xml">
                 <list string="Grade claims" create="0" delete="0" decoration-info="state in ('teacher', 'tutor', 'teacher_return', 'head')" decoration-muted="state in ('accepted', 'denied', 'teacher_denied', 'teacher_denied_final', 'tutor_denied', 'deferred')">
-                    <field name="create_date" string="Filed on" widget="date"/>
+                    <field name="create_date" string="Filed on" widget="datetime" options="{'show_time': false}"/>
                     <field name="student_id"/>
                     <field name="group_id"/>
                     <field name="subject_id"/>

@@ -118,6 +118,15 @@
             # After views/quality/action/: its action uses view_quality_action_search.
             'views/minutes_agreements/agreement/menu.xml',
             'views/quality/process_map/menu.xml',
+            # Quality records and their proposals (issue #889).
+            'views/quality/issue/list.xml',
+            'views/quality/issue/kanban.xml',
+            'views/quality/issue/form.xml',
+            'views/quality/issue/search.xml',
+            'views/quality/issue/menu.xml',
+            'views/quality/dashboard/action.xml',
+            'views/quality/issue_import/form.xml',
+            'views/quality/origin/views.xml',
 
         # Before form.xml: the settings button references this action by XML ID.
         'views/settings/course.xml',
@@ -623,6 +632,8 @@
         'data/custom/ccff/ems.planning_outcome-opt.csv',
         'data/custom/ems.space.csv',
         'data/custom/ems.group.csv',
+        # The management team, which answers for agreements as a workgroup (issue #889).
+        'data/custom/ems.workgroup.csv',
         'data/custom/hr.department.csv',
         'data/custom/resource.calendar.csv',
         'data/custom/resource.calendar.attendance.csv',
@@ -641,6 +652,7 @@
         'data/custom/quality/ems.quality.process.csv',
         'data/custom/quality/ems.quality.procedure.csv',
         'data/custom/quality/ems.quality.document.csv',
+        'data/custom/quality/ems.quality.origin.csv',
         'data/custom/quality/ems.minute.section.csv',
         'data/custom/quality/ems.minute.type.csv',
         'data/custom/quality/ems.minute.type.section.csv',
@@ -735,6 +747,8 @@
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',
+            'ems/static/tests/tours/quality_issue_tour.js',
+            'ems/static/tests/tours/quality_dashboard_tour.js',
             'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',
             'ems/static/tests/tours/minute_thread_tour.js',

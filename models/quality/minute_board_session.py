@@ -91,7 +91,7 @@ class EmsMinute(models.Model):
                 raise UserError(_("The evaluation has not reached the board yet."))
             self.with_context(ems_board_flow=SERVER_FLAG).start_datetime = fields.Datetime.now().replace(second=0, microsecond=0)
         self.with_context(ems_board_flow=SERVER_FLAG).action_start_meeting()
-        self._ems_board_refresh_withdrawals()
+        self._ems_board_refresh_statistics()
         return True
 
     def action_board_finish_session(self, force=False):
@@ -156,7 +156,7 @@ class EmsMinute(models.Model):
     def _ems_board_submit(self):
         """The evaluation is ready to publish: the minute waits for approval, its attendance closed,
         and its draft goes to everybody convened, in the background."""
-        self._ems_board_refresh_withdrawals()
+        self._ems_board_refresh_statistics()
         for minute in self.sudo():
             if minute.presence_id.state == "open":
                 minute.presence_id.action_close()

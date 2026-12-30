@@ -445,8 +445,8 @@
                             <h3>Statistics</h3>
                             <group>
                                 <group>
-                                    <field name="board_absence_count" readonly="state == 'approved' or not can_edit_board or board_content_locked"/>
-                                    <field name="board_unjustified_count" readonly="state == 'approved' or not can_edit_board or board_content_locked"/>
+                                    <field name="board_absence_count"/>
+                                    <field name="board_unjustified_count"/>
                                     <field name="board_working_count"/>
                                 </group>
                                 <group>

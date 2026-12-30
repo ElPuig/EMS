@@ -73962,5 +73962,5 @@ msgstr "Alumnat donat de baixa que hi consta"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/quality/minute_board.py:0
-msgid "The withdrawals of the minute are filled automatically: correct them in the student's exit data."
-msgstr "Les baixes de l'acta s'omplen automàticament: corregiu-les a les dades de sortida de l'alumne."
+msgid "This data of the minute is calculated by EMS and cannot be written by hand: correct it where it comes from (the grades, the roll-calls or the student's exit data)."
+msgstr "Aquestes dades de l'acta les calcula EMS i no es poden escriure a mà: corregiu-les a l'origen (les notes, les llistes d'assistència o les dades de sortida de l'alumne)."

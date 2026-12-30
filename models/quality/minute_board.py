@@ -17,9 +17,13 @@ ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
 FINAL_ROUND = SECOND_SITTING
 # The minute's own fields that hold what the board says (not what its call says).
-BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "board_absence_count",
-                        "board_unjustified_count", "section_value_ids", "agreement_ids", "agreement_review_ids",
+BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "section_value_ids", "agreement_ids", "agreement_review_ids",
                         "pending_topic_ids", "previous_approved", "previous_approval_notes"}
+# What EMS calculates in the minute: nobody writes it by hand (developer, issue #1026). What is wrong
+# is corrected where it comes from: the grades, the roll-calls, the student's exit.
+CALCULATED_FIELDS = {"board_withdrawals", "board_absence_count", "board_unjustified_count", "board_period_from",
+                     "board_period_to"}
+CALCULATED_LINE_FIELDS = {"passed_count", "evaluated_count"}
 # What the board decides for each student (issue #881). The 1st, 2nd and 3rd evaluations are the
 # continuous evaluation (the course's first sitting) and the last round is the second sitting, which
 # only the students with something pending reach. The 2nd evaluation forecasts; the 3rd evaluation
@@ -29,6 +33,13 @@ FORECAST_ROUND = "2"
 DECISION_ROUNDS = ("3", FINAL_ROUND)
 FORECASTS = ("repeat_risk", "next_course", "graduate_expected")
 DECISIONS = ("promote", "graduate", "repeat")
+
+
+def check_calculated(records, vals_list, names):
+    """Refuses a user writing what EMS calculates, whatever screen or call it comes from."""
+    if not records.env.su and any(names & set(vals) for vals in vals_list):
+        raise UserError(_("This data of the minute is calculated by EMS and cannot be written by hand: correct "
+                          "it where it comes from (the grades, the roll-calls or the student's exit data)."))
 
 
 # What the tutors' evaluation view writes on a student's line (issue #898): everything the tutor
@@ -95,8 +106,8 @@ class EmsMinuteBoardStudent(models.Model):
     minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete="cascade", index=True)
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", required=True, index=True)
     student_lastname = fields.Char(related="student_id.lastname", store=True)
-    passed_count = fields.Integer(string="Outcomes passed")
-    evaluated_count = fields.Integer(string="Outcomes evaluated")
+    passed_count = fields.Integer(string="Outcomes passed", readonly=True)
+    evaluated_count = fields.Integer(string="Outcomes evaluated", readonly=True)
     works = fields.Boolean(string="Has a job", help="The student has a job outside their studies (it is not about how they work in class).")
     comments = fields.Text(string="Teaching team's comments", help="Stay in the minute: never shown to the student or the family.")
     family_comment = fields.Text(string="Tutor's comment for the family",
@@ -183,7 +194,13 @@ class EmsMinuteBoardStudent(models.Model):
                                         decision=self._ems_decision_labels()[line.decision],
                                         student=line.student_id.name))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        check_calculated(self, vals_list, CALCULATED_LINE_FIELDS)
+        return super().create(vals_list)
+
     def write(self, vals):
+        check_calculated(self, [vals], CALCULATED_LINE_FIELDS)
         if "family_comment" in vals and not self.env.su and any(self.minute_id.mapped("board_family_comment_frozen")):
             raise UserError(_("This evaluation is ready to publish: only the Head of Studies (or an administrator) can change the comments for the family."))
         return super().write(vals)
@@ -248,7 +265,7 @@ class EmsMinuteBoardStudent(models.Model):
             for line in lines:
                 passed, evaluated = counts[line.student_id.id]
                 if (line.passed_count, line.evaluated_count) != (passed, evaluated):
-                    line.write({"passed_count": passed, "evaluated_count": evaluated})
+                    line.sudo().write({"passed_count": passed, "evaluated_count": evaluated})
 
     @api.model
     def _ems_decision_labels(self):
@@ -310,23 +327,24 @@ class EmsMinute(models.Model):
     board_difficulty_ids = fields.One2many(string="Group difficulties", comodel_name="ems.minute.board.difficulty",
                                            inverse_name="minute_id")
     board_student_ids = fields.One2many(string="Students", comodel_name="ems.minute.board.student", inverse_name="minute_id")
-    # Written by EMS alone (developer, issue #1026): what is wrong in it is corrected in the exit.
+    # Calculated, like the counts below (CALCULATED_FIELDS).
     board_withdrawals = fields.Text(string="Withdrawals (students and reasons)", readonly=True, copy=False)
     # Who is listed in the text above: the next minutes list the rest.
     board_withdrawn_student_ids = fields.Many2many(string="Withdrawn students listed", comodel_name="res.partner",
                                                    relation="ems_minute_board_withdrawn_rel", column1="minute_id",
                                                    column2="student_id", copy=False, groups="base.group_system",
                                                    context={"active_test": False})   # they are archived
-    board_absence_count = fields.Integer(string="Students missing more than 25% of the hours")
-    board_unjustified_count = fields.Integer(string="Students with unjustified absences above 5% of the hours")
+    board_absence_count = fields.Integer(string="Students missing more than 25% of the hours", readonly=True, copy=False)
+    board_unjustified_count = fields.Integer(string="Students with unjustified absences above 5% of the hours",
+                                             readonly=True, copy=False)
     board_working_count = fields.Integer(string="Students with a job", compute="_compute_board_working_count")
     # The group's totals of the students' table, always in step with it (the refresh button included).
     board_outcomes_passed = fields.Integer(string="Outcomes passed", compute="_compute_board_outcomes")
     board_outcomes_evaluated = fields.Integer(string="Outcomes evaluated", compute="_compute_board_outcomes")
     board_outcomes_passed_rate = fields.Float(string="Outcomes passed (%)", compute="_compute_board_outcomes",
                                               help="Outcomes passed over outcomes evaluated, for the whole group.")
-    board_period_from = fields.Date(string="Term from", readonly=True)
-    board_period_to = fields.Date(string="Term until", readonly=True)
+    board_period_from = fields.Date(string="Term from", readonly=True, copy=False)
+    board_period_to = fields.Date(string="Term until", readonly=True, copy=False)
     can_edit_board = fields.Boolean(string="Can edit the board sections", compute="_compute_can_edit_board",
                                     help="Whether the current user writes this minute: whoever only reads it gets "
                                          "the evaluation board's sections read-only.")
@@ -606,21 +624,14 @@ class EmsMinute(models.Model):
         return students
 
     def _ems_board_prefill(self):
-        """Fill the students and the statistics, once: the tutor corrects them by hand afterwards
-        (developer, issue #880), except the withdrawals (_ems_board_refresh_withdrawals)."""
+        """Fill the students, once, and the statistics (_ems_board_refresh_statistics)."""
         for minute in self.sudo():
-            students = minute._ems_board_students()
-            minute.board_student_ids = [(5, 0, 0)] + [(0, 0, {"student_id": student.id}) for student in students]
+            minute.board_student_ids = [(5, 0, 0)] + [
+                (0, 0, {"student_id": student.id}) for student in minute._ems_board_students()]
             minute.action_board_refresh_grades()
             period_from, period_to = minute._ems_board_period()
-            absent, unjustified = minute._ems_board_absences(students, period_from, period_to)
-            minute.write({
-                "board_period_from": period_from,
-                "board_period_to": period_to,
-                "board_absence_count": absent,
-                "board_unjustified_count": unjustified,
-            })
-        self._ems_board_refresh_withdrawals()
+            minute.write({"board_period_from": period_from, "board_period_to": period_to})
+        self._ems_board_refresh_statistics()
 
     def action_board_refresh_grades(self):
         """The outcomes passed and evaluated in the round, per student, from the round's grades of
@@ -635,16 +646,24 @@ class EmsMinute(models.Model):
                 continue
             minute.board_student_ids._ems_count_outcomes()
             minute._ems_board_propose_decisions()
-        self._ems_board_refresh_withdrawals()
+        self._ems_board_refresh_statistics()
         return True
 
-    def _ems_board_refresh_withdrawals(self):
-        """The withdrawals as they are registered now: when the minute is filled, when its session
-        starts and finishes, and on request while it is open. sudo: nobody writes them by hand."""
-        for minute in self.sudo().filtered(lambda minute: minute.board_is_current and minute.state != "approved"):
+    def _ems_board_refresh_statistics(self):
+        """The withdrawals and the absences of the term as they are registered now: when the minute
+        is filled, when its session starts and finishes, and on request while it is open. The term
+        stays the one it was filled with. sudo: nobody writes them by hand."""
+        for minute in self.sudo().filtered(lambda minute: minute.board_is_current and minute.board_period_from
+                                           and minute.state != "approved"):
             withdrawn = minute._ems_board_withdrawn_students()
-            minute.write({"board_withdrawals": minute._ems_board_withdrawals(withdrawn) or False,
-                          "board_withdrawn_student_ids": [(6, 0, withdrawn.ids)]})
+            absent, unjustified = minute._ems_board_absences(
+                minute.board_student_ids.student_id, minute.board_period_from, minute.board_period_to)
+            minute.write({
+                "board_withdrawals": minute._ems_board_withdrawals(withdrawn) or False,
+                "board_withdrawn_student_ids": [(6, 0, withdrawn.ids)],
+                "board_absence_count": absent,
+                "board_unjustified_count": unjustified,
+            })
 
     def _ems_board_previous(self):
         """The group's previous board minute of the course, if any."""
@@ -746,20 +765,13 @@ class EmsMinute(models.Model):
             minute._ems_sync_user_tasks(activity_type, users, minute.date or self.env["ems.datetime_utils"].get_local_today(),
                                         done=minute.state in ("to_approve", "approved"))
 
-    def _ems_check_automatic_fields(self, vals):
-        """The withdrawals are only EMS's to write, whoever asks (issue #1026)."""
-        if "board_withdrawals" in vals and not self.env.su:
-            raise UserError(_("The withdrawals of the minute are filled automatically: correct them in the "
-                              "student's exit data."))
-
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            self._ems_check_automatic_fields(vals)
+        check_calculated(self, vals_list, CALCULATED_FIELDS)
         return super().create(vals_list)
 
     def write(self, vals):
-        self._ems_check_automatic_fields(vals)
+        check_calculated(self, [vals], CALCULATED_FIELDS)
         if BOARD_CONTENT_FIELDS & set(vals):
             self._ems_check_board_started()
         boards = self.filtered("grade_round") if vals.get("start_datetime") and "course_id" not in vals else self.browse()

@@ -186,12 +186,24 @@ class TestMinuteBoard(TransactionCase):
             f"Exit D: {self._centre_text('Ex officio withdrawal')}",
             f"Exit E: {self._centre_text('Withdrawal')}"])
 
-    def test_withdrawals_are_only_ems_to_write(self):
+    def test_calculated_data_is_only_ems_to_write(self):
+        """Neither on the screens nor by RPC, the administrator included."""
         minute = self._to_board()
+        line = minute.board_student_ids[:1]
+        calculated = {minute: {'board_withdrawals': 'By hand', 'board_absence_count': 3, 'board_unjustified_count': 3,
+                               'board_period_from': '2020-01-01', 'board_period_to': '2020-01-01'},
+                      line: {'passed_count': 9, 'evaluated_count': 9}}
         for user in (self.tutor_user, self.head_of_studies, self.env.ref('base.user_admin')):
-            with self.assertRaisesRegex(UserError, 'filled automatically'):
-                minute.with_user(user).with_context(lang='en_US').write({'board_withdrawals': 'By hand'})
-        self.assertTrue(self.Minute.fields_get(['board_withdrawals'])['board_withdrawals']['readonly'])
+            for record, vals in calculated.items():
+                for name, value in vals.items():
+                    with self.subTest(user=user.login, field=name), self.assertRaisesRegex(UserError, 'calculated by EMS'):
+                        record.with_user(user).with_context(lang='en_US').write({name: value})
+        for record, vals in calculated.items():
+            fields_info = record.fields_get(list(vals), ['readonly'])
+            self.assertTrue(all(info['readonly'] for info in fields_info.values()))
+        with self.assertRaisesRegex(UserError, 'calculated by EMS'):
+            line.with_user(self.tutor_user).with_context(lang='en_US').create(
+                {'minute_id': minute.id, 'student_id': self.student.id, 'passed_count': 9})
 
     def test_withdrawals_are_kept_up_to_date_until_the_minute_is_approved(self):
         self._set_current_course()
@@ -209,13 +221,19 @@ class TestMinuteBoard(TransactionCase):
         students[1]._ems_convert_to_student()
         minute.with_user(self.tutor_user).action_board_refresh_grades()
         self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason')
+        # The absences too, over the same term.
+        term = (minute.board_period_from, minute.board_period_to)
+        with patch.object(type(minute), '_ems_board_absences', return_value=(3, 4)) as absences:
+            minute.with_user(self.tutor_user).action_board_refresh_grades()
+        self.assertEqual((minute.board_absence_count, minute.board_unjustified_count), (3, 4))
+        self.assertEqual(absences.call_args.args[1:], term)
         # Finished: the draft says what is registered then, and an approved minute is not touched.
         self._leave(students[2], reason='During the board')
         minute._ems_board_submit()
         self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason\nUp To Date C: During the board')
         minute.state = 'approved'
         students[0].exit_reason = 'Too late'
-        minute._ems_board_refresh_withdrawals()
+        minute._ems_board_refresh_statistics()
         self.assertIn('Corrected reason', minute.board_withdrawals)
         # Up To Date C was in this minute's table and is listed: not again in the next.
         self.assertFalse(self._next_board(minute, '2').board_withdrawals)

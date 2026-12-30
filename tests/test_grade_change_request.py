@@ -215,6 +215,20 @@ class TestGradeChangeRequest(TransactionCase):
         with self.assertRaises(UserError):
             self.line1.with_user(self.head_of_studies).with_context(ems_grade_claim_apply=True).write({'score': 9})
 
+    def test_the_box_tells_nothing_about_a_grade_the_user_cannot_ask_for(self):
+        def box(user):
+            return self.env['ems.grade_change_request.wizard'].with_user(user).create({
+                'evaluation_id': self.evaluation.id, 'student_id': self.student.id, 'subject_id': self.subject.id, 'reason': 'Why',
+                'line_ids': [(0, 0, {'outcome_line_id': self.line1.id, 'new_grade': '6'})]})
+        own, foreign = box(self.teacher_user), box(self.other_teacher_user)
+        self.assertEqual(own.line_ids.current_grade, '4')
+        self.assertEqual((foreign.line_ids.current_grade, foreign.line_ids.outcome_name), (False, False))
+        with self.assertRaises(UserError):
+            foreign.action_send()
+        for record in (own, own.line_ids):
+            with self.assertRaises(AccessError):
+                record.with_user(self.other_teacher_user).read(['display_name'])
+
     def test_who_reads_it(self):
         request = self._file()
         for user, count in ((self.teacher_user, 1), (self.tutor_user, 1), (self.head_of_studies, 1), (self.other_teacher_user, 0)):

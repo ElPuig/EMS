@@ -234,9 +234,8 @@ class EmsGradeChangeRequest(models.Model):
                 "changes": self.with_env(env)._ems_changes_text()}
 
     def _ems_changes_text(self):
-        """'RA1: 4 → 6, RA2: not graded → 7'."""
-        blank = self.env._("not graded")
-        return ", ".join(f"{line.outcome_id.acronym}: {line.old_grade or blank} → {line.new_score}" for line in self.line_ids)
+        """'RA1: 4 → 6, RA2: Not graded → 7'."""
+        return ", ".join(f"{line.outcome_id.acronym}: {line.old_grade_text} → {line.new_score}" for line in self.line_ids)
 
     def _ems_queue_notice(self, users, compose):
         """In the daily summary of each of `users`; `compose(env)` writes it in their language."""
@@ -261,7 +260,7 @@ class EmsGradeChangeRequestLine(models.Model):
     request_id = fields.Many2one(string="Request", comodel_name="ems.grade_change_request", required=True, ondelete="cascade", index=True)
     outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
     outcome_id = fields.Many2one(string="Learning outcome", related="outcome_line_id.outcome_id", store=True)
-    old_grade = fields.Char(string="Grade when requested", readonly=True, help="Empty when it was not graded.")
+    old_grade = fields.Char(string="Stored grade when requested", readonly=True, help="Empty when it was not graded.")
     old_grade_text = fields.Char(string="Grade when requested", compute="_compute_current_grade", compute_sudo=True)
     current_grade = fields.Char(string="Current grade", compute="_compute_current_grade", compute_sudo=True)
     new_score = fields.Integer(string="New grade", required=True)
@@ -358,21 +357,28 @@ class EmsGradeChangeRequestWizardLine(models.TransientModel):
     _description = "Ask the Head of Studies to change a grade: one learning outcome."
 
     wizard_id = fields.Many2one(comodel_name="ems.grade_change_request.wizard", required=True, ondelete="cascade")
-    outcome_line_id = fields.Many2one(comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
+    outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
     outcome_name = fields.Char(string="Learning outcome", compute="_compute_grade", compute_sudo=True)
     current_grade = fields.Char(string="Current grade", compute="_compute_grade", compute_sudo=True)
     # A choice and not a number: "No change" is said, where a number would read 0.
     new_grade = fields.Selection(string="New grade", selection=[("keep", "No change")] + [(str(score), str(score)) for score in range(11)],
                                  required=True, default="keep")
 
-    @api.depends_context("lang")
+    @api.depends_context("lang", "uid")
     @api.depends("outcome_line_id")
     def _compute_grade(self):
+        """In sudo (a tutor cannot read the sessions of other groups), so only for the grades the user
+        may ask about: anyone could put any other grade in a row of their own."""
         blank = _("Not graded")
+        grades = self.outcome_line_id
+        askable = {(line.grade_subject_id.id, line.student_id.id) for line in self.env["ems.grade_subject_line"].search([
+            ("grade_subject_id", "in", grades.grade_subject_id.ids), ("student_id", "in", grades.student_id.ids),
+            *self.env["ems.grade_change_request"]._ems_user_subject_lines_domain()])}
         for line in self:
-            outcome = line.outcome_line_id.outcome_id
-            line.outcome_name = f"{outcome.acronym}. {outcome.name}"
-            line.current_grade = line.outcome_line_id._ems_grade_label() or blank
+            grade = line.outcome_line_id
+            allowed = (grade.grade_subject_id.id, grade.student_id.id) in askable
+            line.outcome_name = f"{grade.outcome_id.acronym}. {grade.outcome_id.name}" if allowed else False
+            line.current_grade = (grade._ems_grade_label() or blank) if allowed else False
 
 
 class EmsGradeChangeRequestDenyWizard(models.TransientModel):

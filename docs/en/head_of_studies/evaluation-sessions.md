@@ -114,7 +114,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 | **Evaluation board** | Grades are changed by the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)), the Head of Studies and the administrator. Moving a group's sessions there fills in the [evaluation board minute](../tutors/board-minute.md), which is then the tutor's to write. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
-| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
+| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered, a [grade change request](../teachers/grade-change-requests.md) is pending or an analysis is pending. |
 
 The Head of Studies, the Deputy Head of Studies and the Director can correct any grade not published yet: **Open**, **Evaluation board** or **Ready to publish**, also in a module the student takes with another group.
 

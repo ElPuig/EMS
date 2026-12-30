@@ -426,6 +426,25 @@
         <field name="domain_force">[]</field>
     </record>
 
+    <!-- The boxes that file and deny a request hold students' data: each one only reaches their own. -->
+    <record id="rule_grade_change_request_wizard_own" model="ir.rule">
+        <field name="name">Grade change request box: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_change_request_wizard_line_own" model="ir.rule">
+        <field name="name">Grade change request box line: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_wizard_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_change_request_deny_wizard_own" model="ir.rule">
+        <field name="name">Grade change request denial: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_deny_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
     <!-- Issue #917: archived evaluation analyses. A teacher reads their own; the Head of Studies (and
          the Director), quality and the administrator read every one. -->
     <record id="rule_grade_analysis_record_teacher" model="ir.rule">

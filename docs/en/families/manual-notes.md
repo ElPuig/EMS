@@ -10,7 +10,7 @@ This guide explains how students and their families check the grades of each eva
 
 ## Checking the grades
 
-The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team.
+The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team. If the centre corrects a grade after publishing it, you get an email telling you; the corrected grade is in the portal.
 
 The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
 

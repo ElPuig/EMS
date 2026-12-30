@@ -10,7 +10,7 @@ Esta guía explica cómo el alumnado y sus familias consultan las notas de cada 
 
 ## Consultar las notas
 
-La tarjeta **Calificaciones** muestra las notas del alumno una vez el centro **publica** una evaluación; cuando lo hace, podéis recibir un correo que os lo indica, con un botón para ir al portal. Antes no aparece nada: el equipo docente aún las está preparando.
+La tarjeta **Calificaciones** muestra las notas del alumno una vez el centro **publica** una evaluación; cuando lo hace, podéis recibir un correo que os lo indica, con un botón para ir al portal. Antes no aparece nada: el equipo docente aún las está preparando. Si después de publicarlas el centro corrige una nota, recibís un correo que os avisa; la nota corregida está en el portal.
 
 La página tiene dos bloques: **Evaluación actual**, la última publicada, con su tabla y sus reclamaciones; y **Evaluaciones anteriores**, cada una con su tabla y las reclamaciones que se resolvieron en ella. Cada tabla tiene una fila por módulo:
 

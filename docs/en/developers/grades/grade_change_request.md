@@ -22,7 +22,7 @@ erDiagram
 ```
 
 A request is about one student in one subject and holds one line per learning outcome: the grade when it was requested (`old_grade`,
-text, empty when not graded), the grade now (`current_grade`, computed) and the one asked (`new_score`). `has_changed` warns the Head of
+text, empty when not graded; `old_grade_text` shows it), the grade now (`current_grade`, computed) and the one asked (`new_score`). `has_changed` warns the Head of
 Studies when the grade is no longer the one the requester saw.
 
 ## Who asks, and for what
@@ -38,7 +38,12 @@ Studies when the grade is no longer the one the requester saw.
 
 `_ems_file()` creates the request and checks all of it again, whatever the box sent. The box is `ems.grade_change_request.wizard`,
 opened from the evaluation screen's Actions (`can_request_change` in `get_evaluation_view()`), with the student on screen filled in. It
-picks a subject and not a session: a tutor cannot read the session of a subject taken with another group.
+picks a subject and not a session: a tutor cannot read the session of a subject taken with another group. For the same reason its rows read
+the grade in sudo, so they only show the grades the user may ask about (anyone could put another one in a row of their own), and each box is
+only readable by whoever opened it.
+
+Odoo's own Approvals app is Enterprise only, and OCA's `base_tier_validation` validates a record its author can already write: here whoever
+asks cannot write the grade and the approval is what writes it, so the circuit is a small model of its own.
 
 ## Who decides
 
@@ -71,5 +76,5 @@ modified.
 ## Cost
 
 Measured on the dev database (cold, 4,149 subject lines): knowing whether the action is offered takes 8 ms of the 45-55 ms the
-evaluation screen needs, with one search whatever the size of the group. The list of 80 requests takes about 100 ms (67 queries, 200
-synthetic requests).
+evaluation screen needs, with one search whatever the size of the group. The list of 80 requests takes 100-190 ms (67 queries, 200
+synthetic requests), and filling in the box for a student and subject, about 55 ms (30 queries).

@@ -20,6 +20,7 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Plannings: setting the grading ponderations](planning.md)
 - [Evaluation sessions: creating, publishing and closing them](evaluation-sessions.md) — Creating each round's grade sessions, the claims period, the states and publishing the grades to students and families.
 - [Grade claims: answering them](../teachers/grade-claims.md) — Third instance of the claims of the students of your area, where you can set any grade after talking to the teacher; also defer the claims of a teacher on sick leave or answer them for them (shared manual).
+- [Grade change requests: answering them](../teachers/grade-change-requests.md#answering-it-head-of-studies) — Accept or deny the corrections teachers and tutors ask for once the evaluation is ready to publish or published (shared manual).
 - [Managing student and family contacts](../secretary/student-contacts.md) — you have the same full read/write access as secretary here, for any student centre-wide.
 - [Registering a withdrawal or an expulsion](../secretary/graduation-withdrawal.md) — you can register a student's withdrawal or expulsion, same steps as the secretariat (shared manual).
 - [Ex officio withdrawal: Direction, Head of Studies and Coexistence](ex-officio-withdrawal.md) — Direction's green light, what the Head of Studies can do and the Coexistence steps of the compulsory circuit.

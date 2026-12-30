@@ -114,7 +114,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 | **Junta d'avaluació** | Les notes les modifiquen el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el cap d'estudis i l'administració. En passar-hi les sessions d'un grup, l'[acta de la junta d'avaluació](../tutors/board-minute.md) s'omple i queda a càrrec del seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
-| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta o alguna anàlisi pendent. |
+| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta, alguna [sol·licitud de modificació de nota](../teachers/grade-change-requests.md) pendent o alguna anàlisi pendent. |
 
 El cap d'estudis, el cap d'estudis adjunt i la direcció poden corregir qualsevol nota que encara no s'hagi publicat: **Oberta**, **Junta d'avaluació** o **A punt per publicar**, també la d'un mòdul que l'alumne cursa amb un altre grup.
 

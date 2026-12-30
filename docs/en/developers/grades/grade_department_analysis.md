@@ -39,6 +39,19 @@ It blocks nothing: no evaluation waits for it.
 
 They are not stored while the sessions live, so a grade claim accepted later is counted. A native pivot was ruled out: the counts, the earlier rounds, the previous course and the teachers' texts come from four models, and a pivot over the grade lines would open every student's grade to the chiefs. The tables are QWeb templates in two computed Html fields.
 
+## Spreadsheet
+
+**Actions > Download spreadsheet** (form) and the list's Actions menu give an `.xlsx` with the layout of the departments' own yearly report, so its blocks can be pasted there while that report exists. `action_download_spreadsheet()` opens `/ems/department_analysis/spreadsheet`, which checks read access and builds the file on the fly (`_ems_spreadsheet()`, never stored).
+
+Whatever evaluation it is asked from, it holds the whole course so far of that study and department, in two sheets:
+
+| Sheet | Content |
+|---|---|
+| Analysis | One row per group and subject: the previous course's percentage, the latest evaluation's and, per evaluation, six columns (the teachers' four texts and the department's two, merged over the first group's rows) |
+| Data | One block per group, four columns per subject (one per evaluation): failed, passed, total evaluated and percentage |
+
+Subjects go by code, the optional ones (`OPTn`) between the `0xxx` and the `1xxx`, as in the report. No student or teacher is named. The texts are written as strings: one starting with `=` is not a formula.
+
 ## Access
 
 | Role | Read | Write the two texts |

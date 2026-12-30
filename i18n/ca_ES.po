@@ -2839,6 +2839,7 @@ msgstr "Tancant enquestes"
 #: model:ir.model.fields,field_description:ems.field_ems_student_previous_curriculum_record_line__code
 #: code:addons/ems/models/erasmus/quality.py:0
 #: code:addons/ems/models/erasmus/satisfaction.py:0
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Code"
 msgstr "Codi"
 
@@ -10420,6 +10421,7 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_analysis_record_search
@@ -10439,6 +10441,7 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Subject"
 msgstr "Assignatura"
 
@@ -11170,6 +11173,7 @@ msgstr ""
 #: code:addons/ems/static/src/js/backend/board_students_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_group_participant_grant_list
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_form
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Total"
 msgstr "Total"
 
@@ -22616,6 +22620,7 @@ msgstr "No es pot posar un strike amb data futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_previous_curriculum_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
 msgid "Actions"
 msgstr "Accions"
 
@@ -57098,6 +57103,7 @@ msgstr "Estat de l'avaluació"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard__round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__4
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard_line__action__4
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_department_analysis__round__4
 msgid "Second sitting"
 msgstr "Segona convocatòria"
 
@@ -59419,15 +59425,19 @@ msgstr "Camps que falten"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Students passed"
 msgstr "Aprovats"
 
 #. module: ems
 #. odoo-javascript
+#. odoo-python
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Students failed"
 msgstr "Suspesos"
 
@@ -72928,13 +72938,17 @@ msgid "Only the Head of Studies or the secretariat can reopen a request."
 msgstr "Només el cap d'estudis o la secretaria poden reobrir una sol·licitud."
 
 #. module: ems
+#. odoo-python
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__passed_rate
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Passed (%)"
 msgstr "Aprovats (%)"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
 msgid "Previous course (%)"
 msgstr "Curs anterior (%)"
 
@@ -72995,8 +73009,10 @@ msgid "What the department will do to improve them..."
 msgstr "Què farà el departament per millorar-los..."
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_grade_department_analysis
 #: model:ir.ui.menu,name:ems.menu_grade_department_analysis
+#: code:addons/ems/controllers/department_analysis.py:0
 msgid "Department analyses"
 msgstr "Anàlisis dels departaments"
 
@@ -73041,3 +73057,28 @@ msgstr "L'analitza el departament"
 #: model:ir.model.fields,help:ems.field_ems_subject__analysis_department_id
 msgid "The department whose Department Chief and Seminar Chief analyse this subject's results in every study. If left blank, the department that manages each study does. Meant for the transversal subjects (languages, training and labour guidance)."
 msgstr "El departament que analitza els resultats d'aquesta assignatura (cap de departament i cap de seminari) a tots els estudis. Si es deixa en blanc, ho fa el departament que gestiona cada estudi. Pensat per a les assignatures transversals (idiomes, formació i orientació laboral)."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Analysis"
+msgstr "Anàlisi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+msgid "Data"
+msgstr "Dades"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+#, python-format
+msgid "%s (department)"
+msgstr "%s (departament)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
+#: model:ir.actions.server,name:ems.action_grade_department_analysis_spreadsheet
+msgid "Download spreadsheet"
+msgstr "Descarrega el full de càlcul"

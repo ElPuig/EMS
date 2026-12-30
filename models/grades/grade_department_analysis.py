@@ -181,8 +181,14 @@ class EmsGradeDepartmentAnalysis(models.Model):
                     })
                 rows.append(row)
             if with_details:
-                rows.sort(key=lambda row: (row["code"], row["group"]))
+                rows.sort(key=lambda row: (self._ems_subject_order(row["code"]), row["group"]))
         return figures
+
+    @staticmethod
+    def _ems_subject_order(code):
+        """By code, the optional subjects (OPTn) after the study's own (0xxx) and before the common
+        ones (1xxx), as the departments' report lists them."""
+        return f"0{code}" if code.startswith("OPT") else code
 
     @staticmethod
     def _ems_add_up(rows):

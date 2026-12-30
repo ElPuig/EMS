@@ -101,6 +101,11 @@
             <field name="arch" type="xml">
                 <form create="0">
                     <field name="can_edit" invisible="1"/>
+                    <header>
+                        <div name="ems_actions" string="Actions">
+                            <button name="action_download_spreadsheet" type="object" string="Download spreadsheet"/>
+                        </div>
+                    </header>
                     <sheet>
                         <group>
                             <group>
@@ -152,6 +157,16 @@
             <field name="view_mode">list,form</field>
             <field name="context">{'search_default_group_by_course': 1, 'search_default_group_by_round': 2}</field>
             <field name="help" type="html"><p>Each study's analysis appears here once all its groups have held their evaluation board.</p></field>
+        </record>
+
+        <!-- List only: the form has it in its Actions dropdown. -->
+        <record id="action_grade_department_analysis_spreadsheet" model="ir.actions.server">
+            <field name="name">Download spreadsheet</field>
+            <field name="model_id" ref="ems.model_ems_grade_department_analysis"/>
+            <field name="binding_model_id" ref="ems.model_ems_grade_department_analysis"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_download_spreadsheet()</field>
         </record>
 
         <menuitem name="Department analyses" sequence="3" id="menu_grade_department_analysis" parent="menu_grades" action="action_grade_department_analysis" groups="ems.group_department_chief,ems.group_quality,ems.group_academic_admin"/>

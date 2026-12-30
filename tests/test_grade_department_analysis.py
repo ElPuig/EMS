@@ -1,3 +1,7 @@
+import io
+
+import openpyxl
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
@@ -143,6 +147,33 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         self.assertIn('50%', analysis.results_html, "The earlier rounds' columns are drawn")
         self.assertIn('67%', analysis.results_html)
         self.assertEqual((row['previous'], row['previous_subject']), (67, 67))
+
+    def test_spreadsheet(self):
+        own, transversal = self._past_board()
+        own.write({'results_analysis': '=1+1', 'improvement_proposals': 'More practice'})
+        second = self.env['ems.grade_subject'].create({
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.fill_students()
+        second.state = 'ready'
+        content = own.with_user(self.chief_user).with_context(lang='en_US')._ems_spreadsheet()
+        workbook = openpyxl.load_workbook(io.BytesIO(content))
+        self.assertEqual(len(workbook.sheetnames), 2, "Only the chief's department")
+        texts, counts = workbook.worksheets
+        self.assertEqual([texts.cell(1, column).value for column in (5, 11)], ['1a', '2a'], "The whole course, side by side")
+        self.assertEqual([texts.cell(4, column).value for column in (1, 4, 5, 9, 10)],
+                         [self.subject.code, 0.5, 'Written for the test', '=1+1', 'More practice'])
+        self.assertEqual(texts.cell(4, 9).data_type, 's', "What is written is never a formula")
+        self.assertEqual([counts.cell(row, 2).value for row in range(5, 9)], [1, 1, 2, 0.5])
+        both = openpyxl.load_workbook(io.BytesIO((own | transversal)._ems_spreadsheet()))
+        self.assertEqual(len(both.sheetnames), 4, "Two departments of the same study: names never clash")
+        self.assertEqual({both.worksheets[index].cell(4, 1).value for index in (0, 2)}, {self.subject.code, self.transversal_subject.code},
+                         "Each on its own sheet")
+        self.assertEqual([both.worksheets[index].max_row for index in (0, 2)], [4, 4])
+        with self.assertRaises(AccessError):
+            own.with_user(self.transversal_user)._ems_spreadsheet()
+
+    def test_optional_subjects_go_before_the_common_ones(self):
+        self.assertEqual(sorted(['1664', 'OPT7', '0228'], key=self.Analysis._ems_subject_order), ['0228', 'OPT7', '1664'])
 
     def test_who_writes_it(self):
         own, _transversal = self._past_board()

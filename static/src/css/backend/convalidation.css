@@ -19,3 +19,11 @@
     right: 0;
     z-index: 1;
 }
+
+/* The form's list headers wrap (o_ems_wrap_list_headers), but a single short word never breaks in two. */
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="grade"],
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="grade"] span {
+    white-space: nowrap;
+    word-break: normal;
+    min-width: 60px;
+}

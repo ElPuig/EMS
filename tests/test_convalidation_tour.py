@@ -192,7 +192,7 @@ class TestConvalidationTour(HttpCase):
         self.start_tour(f"/odoo/action-ems.action_convalidation/{self.request.id}", "ems_convalidation_em_pending",
                         login=self.head_of_studies.login)
         line = self.request.line_ids.filtered(lambda line: line.subject_id == self.subject)
-        self.assertEqual((line.state, line.grade_type, line.outcomes_summary), ('granted', 'em_pending', 'RA1: 8'))
+        self.assertEqual((line.state, line.grade_type, line.outcomes_summary), ('granted', 'em_pending', 'RA1:\u00a08'))
 
     def test_grade_views_wait_for_the_placement(self):
         session = self._convalidated_session(grade_type='em_pending')

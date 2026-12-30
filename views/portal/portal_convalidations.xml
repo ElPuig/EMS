@@ -300,6 +300,7 @@
                                     <strong t-elif="line.grade_type == 'fixed_five'">Convalidated (5)</strong>
                                     <t t-elif="line.grade_type == 'em_pending'">
                                         <strong>Convalidated, work placement (EM) pending</strong>
+                                        <div>Centre grade: <t t-esc="line.centre_grade"/></div>
                                         <div class="small text-muted o_ems_convalidation_outcomes" t-esc="line.outcomes_summary"/>
                                     </t>
                                     <strong t-else="" t-esc="line.grade"/>

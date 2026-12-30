@@ -1089,8 +1089,9 @@ class EmsConvalidationLine(models.Model):
             outcomes = line.outcome_ids if line.grade_type == 'em_pending' else line.outcome_ids.browse()
             line.centre_grade = GradeLine._internal_from_outcomes(
                 [(outcome.grade, outcome.weight) for outcome in outcomes])
+            # A no-break space, so that no line ends between an outcome and its grade.
             line.outcomes_summary = ", ".join(
-                f"{outcome.outcome_id.acronym}: {outcome.grade}" for outcome in outcomes)
+                f"{outcome.outcome_id.acronym}:\u00a0{outcome.grade}" for outcome in outcomes)
 
     def _ems_planning(self):
         """The teaching plan the subject is convalidated against: which outcomes it has, how much

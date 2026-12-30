@@ -29,3 +29,24 @@
     word-break: normal;
     min-width: 60px;
 }
+
+/* The convalidate dialog: the grade of every learning outcome looks like the dropdown it is before its row
+   is being edited, when Odoo only shows its value (nothing at all while blank). */
+.o_ems_select_cells tr.o_data_row:not(.o_selected_row) td[name="grade"] {
+    position: relative;
+    padding-left: 16px !important;
+    cursor: pointer;
+}
+.o_ems_select_cells tr.o_data_row:not(.o_selected_row) td[name="grade"]::after {
+    content: "\f107";
+    font-family: FontAwesome;
+    position: absolute;
+    inset: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    border: 1px solid #b9b3b5;
+    border-radius: 4px;
+    pointer-events: none;
+}

@@ -636,7 +636,7 @@ registry.category("web_tour.tours").add("ems_convalidation_em_pending", {
             content: "Its grade is pending qualification",
         },
         {
-            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='outcomes_summary']:contains('RA1: 8')`,
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='outcomes_summary']:contains('RA1:'):contains('8')`,
             content: "The grade of each outcome is on the request",
         },
         { trigger: `${EM_SUBJECT} button[name='action_open_grant'].fa-pencil, ${EM_SUBJECT} button[name='action_open_grant']:has(.fa-pencil)`, content: "Edit it", run: "click" },

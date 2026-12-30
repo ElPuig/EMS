@@ -93,7 +93,7 @@ class TestConvalidationEmPending(TransactionCase):
         line = self._request().line_ids
         self._grant(line)
         self.assertEqual((line.state, line.grade_type), ('granted', 'em_pending'))
-        self.assertEqual(line.outcomes_summary, "RA1: 6, RA2: 8")
+        self.assertEqual(line.outcomes_summary, "RA1:\u00a06, RA2:\u00a08")
         self.assertEqual(line.centre_grade, 8)  # 6 x 25% + 8 x 75% = 7.5
         # Opened again, the dialog starts from them.
         form = self._dialog(line)
@@ -164,12 +164,17 @@ class TestConvalidationEmPending(TransactionCase):
         request = self._completed()
         html = self.env['ir.actions.report'].with_context(lang='en_US')._render_qweb_html(
             'ems.report_convalidation_resolution', request.ids)[0].decode()
-        self.assertIn("RA1: 6, RA2: 8", html)
+        self.assertIn("RA1:\u00a06, RA2:\u00a08", html)
+        # The resolution is always in Catalan, where that language is installed.
+        self.assertRegex(html, "(Centre grade|Nota del centre): 8")
         template = self.env.ref('ems.email_template_convalidation_resolved')
-        for lang in self.env['res.lang'].search([('code', 'in', ('en_US', 'ca_ES', 'es_ES'))]).mapped('code'):
+        centre_grade = {'en_US': "centre grade", 'ca_ES': "nota del centre", 'es_ES': "nota del centro"}
+        for lang in self.env['res.lang'].search([('code', 'in', list(centre_grade))]).mapped('code'):
             body = template.with_context(lang=lang)._render_field('body_html', request.ids)[request.id]
-            self.assertIn("(RA1: 6, RA2: 8)", body, lang)
-        self.assertIn("RA1: 6, RA2: 8", request.student_view_html)
+            self.assertIn(f"({centre_grade[lang]}: 8; RA1:\u00a06, RA2:\u00a08)", body, lang)
+        summary = request.with_context(lang='en_US').student_view_html
+        self.assertIn("RA1:\u00a06, RA2:\u00a08", summary)
+        self.assertIn("Centre grade: 8", summary)
 
     def test_the_tutor_is_told_the_placement_is_pending(self):
         self._completed()

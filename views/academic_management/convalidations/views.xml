@@ -398,7 +398,7 @@
                     <div invisible="mode != 'em_pending'">
                         <p class="mb-2">Enter the grade of every learning outcome, from 5 to 10.</p>
                         <field name="outcome_line_ids">
-                            <list editable="bottom" create="0" delete="0" no_open="1">
+                            <list editable="bottom" create="0" delete="0" no_open="1" class="o_ems_select_cells">
                                 <field name="outcome_id" readonly="1" force_save="1" options="{'no_open': True}"/>
                                 <field name="weight" readonly="1" force_save="1"/>
                                 <field name="grade" required="parent.mode == 'em_pending'" width="110px"/>

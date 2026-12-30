@@ -60,9 +60,11 @@ class TestDocsScreenshotsDepartmentAnalysis(DocsScreenshotMixin, HttpCase):
                     if not line.is_locked and i != 4:
                         line.write({'score': rnd.randint(3, 9), 'is_scored': True})
                 session.grade_subject_line_ids[:1].write({'is_convalidated': True, 'convalidation_grade': 7})
+                if session.subject_id == subjects[1]:
+                    session.grade_subject_line_ids[1].with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
                 session.write({'analysis_results': TEXT[session.subject_id.code[3:]], 'analysis_improvements': 'Més pràctiques guiades i repàs dels RA pendents.',
                                'analysis_planning': 'Es compleix la programació.'})
-            sessions.state = 'ready'
+            sessions.evaluation_id.state = 'ready'
         found = env['ems.grade_department_analysis'].search([('study_id', '=', study.id)])
         first, second = found.filtered(lambda a: a.round == '1'), found.filtered(lambda a: a.round == '2')
         first.write({'results_analysis': "Resultats semblants als del curs anterior.", 'improvement_proposals': "Coordinar les pràctiques dels dos grups."})

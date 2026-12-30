@@ -227,6 +227,34 @@ registry.category("web_tour.tours").add("ems_grade_matrix_pdac_carried", {
     ],
 });
 
+// Issue #1091. Beta is the second row by surname; the fixture is the counts tour's.
+registry.category("web_tour.tours").add("ems_grade_matrix_requested", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2):not(:has(td.o_grade_cell_fail, td.o_grade_cell_pass)) td.o_grade_cell_requested.o_grade_cell_locked[title*='Convalidation requested']:contains(/^VR$/)",
+            content: "The outcomes read VR and are locked",
+            run: (helpers) => helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })),
+        },
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2):not(:has(input.o_grade_matrix_input)) td.o_grade_matrix_final.o_grade_cell_requested:contains(/^VR$/)",
+            content: "No cell opens to type, and the final grade reads VR too",
+        },
+        stat("requested", "RA1", "1"),
+        stat("failed", "RA1", "0 \\(0%\\)"),
+        stat("evaluated", "RA1", "1 \\(100%\\)"),
+        stat("requested", "internal", "1"),
+        stat("requested", "final", "1"),
+        stat("total", "final", "4"),
+        {
+            trigger: ".o_grade_matrix tbody tr:nth-child(2) input.o_grade_matrix_notesinput",
+            content: "The comment can still be written",
+            run: "edit Waiting for the resolution && press Enter",
+        },
+        { trigger: ".o_grade_autosave[data-state='saved']", content: "Saved on its own" },
+    ],
+});
+
 // Issue #919: the counts at the foot of the grid. Selected by data attributes, never by label.
 function stat(row, col, text) {
     return {

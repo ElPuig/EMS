@@ -14,8 +14,8 @@
                     <field name="state" widget="badge" decoration-success="state == 'open'" decoration-warning="state == 'board'"
                            decoration-primary="state == 'ready'" decoration-info="state == 'published'" decoration-muted="state == 'final'"/>
                     <field name="board_readiness" widget="ems_readiness_badge" optional="show"/>
-                    <field name="claim_date_from" optional="hide"/>
-                    <field name="claim_date_to" optional="hide"/>
+                    <field name="claim_date_from" optional="hide" invisible="state not in ('published', 'final')"/>
+                    <field name="claim_date_to" optional="hide" invisible="state not in ('published', 'final')"/>
                 </list>
             </field>
         </record>

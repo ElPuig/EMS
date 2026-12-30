@@ -43,7 +43,8 @@ def build_claim_fixture(cls):
         'birth_date': '2000-01-01', 'main_group_id': cls.group.id, 'email': 'claim.student@example.com'})
     cls.env['ems.enrollment'].create({'student_id': cls.student.id, 'group_id': cls.group.id, 'subject_id': cls.subject.id})
     cls.grade_subject = cls.env['ems.grade_subject'].create({
-        'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1', 'teacher_id': cls.teacher.id,
+        'group_id': cls.group.id, 'subject_id': cls.subject.id, 'round': '1', 'teacher_id': cls.teacher.id})
+    cls.grade_subject.evaluation_id.write({
         'claim_date_from': fields.Datetime.now() - timedelta(days=1), 'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
     cls.grade_subject.fill_students()
     cls.line1 = cls.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == cls.outcome1)
@@ -75,7 +76,7 @@ class TestGradeClaim(TransactionCase):
         cls.Claim = cls.env['ems.grade_claim']
 
     def _publish(self):
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
 
     def _file(self, item=None, reason='RA1 left out my second project'):
         return self.Claim.ems_file_from_portal(self.student, self.student, item or f'outcome-{self.line1.id}', reason)
@@ -86,7 +87,7 @@ class TestGradeClaim(TransactionCase):
         items = self.Claim._ems_claimable_items(self.student, self.student)
         # RA1 graded; RA2 not graded, and no final grade until every outcome is evaluated.
         self.assertEqual([(kind, line) for __, kind, line, __ in items], [('outcome', self.line1)])
-        self.grade_subject.claim_date_to = fields.Datetime.now() - timedelta(days=1)
+        self.grade_subject.evaluation_id.claim_date_to = fields.Datetime.now() - timedelta(days=1)
         self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
 
     def test_the_claims_period_ends_at_its_time(self):
@@ -94,11 +95,11 @@ class TestGradeClaim(TransactionCase):
         self._publish()
         now = fields.Datetime.now()
         claimable = lambda: bool(self.Claim._ems_claimable_items(self.student, self.student))
-        self.grade_subject.claim_date_to = now + timedelta(minutes=5)
+        self.grade_subject.evaluation_id.claim_date_to = now + timedelta(minutes=5)
         self.assertTrue(claimable())
-        self.grade_subject.claim_date_to = now - timedelta(minutes=5)
+        self.grade_subject.evaluation_id.claim_date_to = now - timedelta(minutes=5)
         self.assertFalse(claimable())
-        self.grade_subject.write({'claim_date_from': now + timedelta(minutes=5), 'claim_date_to': now + timedelta(days=1)})
+        self.grade_subject.evaluation_id.write({'claim_date_from': now + timedelta(minutes=5), 'claim_date_to': now + timedelta(days=1)})
         self.assertFalse(claimable())
 
     def test_final_grade_claimable_once_every_outcome_is_evaluated(self):
@@ -142,6 +143,14 @@ class TestGradeClaim(TransactionCase):
         self.assertEqual(self.env['mail.mail'].search_count([('email_to', '=', 'claim.student@example.com')]),
                          mails_before + 1)
 
+    def test_a_claim_under_way_is_answered_with_the_convalidation_requested(self):
+        """Issue #1091: the claim filed before keeps its circuit and writes the hidden grade."""
+        self._publish()
+        claim = self._file()
+        self.grade_subject.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        claim.with_user(self.teacher_user).ems_accept(6)
+        self.assertEqual((claim.state, self.line1.score), ('accepted', 6))
+
     def test_pdac_is_claimed_where_it_is_set_not_where_it_is_carried(self):
         # Issue #934: the teacher corrects it by accepting the claim; once carried over it is the
         # same grade as before, so it is not claimed again.
@@ -150,12 +159,13 @@ class TestGradeClaim(TransactionCase):
         self._file().with_user(self.teacher_user).ems_accept(6)
         self.assertEqual((self.line1.score, self.line1.is_pdac), (6, False))
         self.line1.write({'is_pdac': True})
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         second = self.env['ems.grade_subject'].create({
-            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.evaluation_id.write({
             'claim_date_from': fields.Datetime.now() - timedelta(days=1), 'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
         second.fill_students()
-        second.state = 'published'
+        second.evaluation_id.state = 'published'
         self.assertEqual(self.Claim._ems_claimable_items(self.student, self.student), [])
 
     def test_deny_then_tutor_second_instance(self):
@@ -182,13 +192,14 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
         second = self.env['ems.grade_subject'].create({
-            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id,
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
+        second.evaluation_id.write({
             'claim_date_from': fields.Datetime.now() - timedelta(hours=1), 'claim_date_to': fields.Datetime.now() + timedelta(hours=1)})
         second.fill_students()
         # RA1 comes over with its 4 (graded in the 1st evaluation); RA2 is graded now.
         second.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome2).write(
             {'score': 6, 'is_scored': True})
-        second.state = 'published'
+        second.evaluation_id.state = 'published'
         self.assertEqual(self.student._ems_portal_current_round(), '2')
         items = self.Claim._ems_claimable_items(self.student, self.student)
         # And the module's final grade, which the 1st evaluation did not have yet.
@@ -214,7 +225,7 @@ class TestGradeClaim(TransactionCase):
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
-        second.state = 'published'
+        second.evaluation_id.state = 'published'
         html = self.env['ir.actions.report']._render_qweb_html('ems.report_student_grades', self.student.ids)[0].decode()
         pages = html.split('o_ems_grades_pdf_round')[1:]
         self.assertEqual(len(pages), 2)
@@ -228,7 +239,7 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         self.assertEqual(claim.escalation_deadline, self.grade_subject.claim_date_to)
         claim.with_user(self.teacher_user).ems_deny(self.env.ref('ems.grade_claim_denial_matches'), '')
-        self.grade_subject.claim_date_to = fields.Datetime.now()
+        self.grade_subject.evaluation_id.claim_date_to = fields.Datetime.now()
         claim.invalidate_recordset(['escalation_deadline'])
         # The last second of the second school day after the denial, in the centre's timezone.
         expected = self.env['ems.datetime_utils'].end_of_local_day(
@@ -266,10 +277,10 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         head = self.head_of_studies
         with self.assertRaises(UserError):
-            self.grade_subject.with_user(head).write({'state': 'final'})
+            self.grade_subject.evaluation_id.with_user(head).write({'state': 'final'})
         claim.with_user(self.teacher_user).ems_accept(5)
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.with_user(head).write({'state': 'final'})
+        self.grade_subject.evaluation_id.with_user(head).write({'state': 'final'})
         self.assertEqual(self.grade_subject.state, 'final')
 
     def test_the_apply_flag_alone_does_not_open_a_published_grade(self):
@@ -312,7 +323,7 @@ class TestGradeClaimCircuit(TransactionCase):
         cls.admin = cls.env.ref('base.user_admin')
 
     def _claim(self):
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
         return self.Claim.ems_file_from_portal(self.student, self.student, f'outcome-{self.line1.id}', 'RA1 left out my project')
 
     def _to_tutor(self):
@@ -395,17 +406,17 @@ class TestGradeClaimCircuit(TransactionCase):
         lines = self.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.outcome1)
         lines.write({'score': 4, 'is_scored': True})
         mine = lines.filtered(lambda line: line.student_id == self.student)
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
         claim = self.Claim.ems_file_from_portal(self.student, self.student, f'outcome-{mine.id}', 'RA1 left out my project')
         # Only who answers it, and only through the claim: a client cannot send the mark.
         with self.assertRaises(AccessError):
             claim.with_user(self.other_teacher_user).action_mark_provisional()
         # Whatever a client sends is dropped, even where it may write (an open session, before the claim).
-        self.grade_subject.state = 'open'
+        self.grade_subject.evaluation_id.state = 'open'
         mine.with_user(self.teacher_user).write({'is_provisional_student': True})
         mine.invalidate_recordset()
         self.assertFalse(mine.is_provisional_student)
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
         claim.with_user(self.teacher_user).action_mark_provisional()
         self.assertEqual((mine.is_provisional, (lines - mine).is_provisional, claim.provisional_marked), (True, False, True))
         self.assertTrue(self.grade_subject.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student).internal_is_provisional)
@@ -414,7 +425,7 @@ class TestGradeClaimCircuit(TransactionCase):
 
     def test_cannot_mark_when_the_session_does_not_allow_orientative_grades(self):
         claim = self._claim()
-        self.grade_subject.allow_provisional = False
+        self.grade_subject.evaluation_id.allow_provisional = False
         with self.assertRaises(UserError):
             claim.with_user(self.teacher_user).action_mark_provisional()
 
@@ -440,7 +451,7 @@ class TestGradeClaimCircuit(TransactionCase):
         self.assertFalse(claim.activity_ids.filtered(lambda activity: not activity.date_done and activity.user_id == self.teacher_user))
         # A deferred claim does not hold up the end of the evaluation.
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'final'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'final'})
         self.assertEqual(self.grade_subject.state, 'final')
 
     def test_a_substitute_means_the_teacher_is_not_unavailable(self):
@@ -453,7 +464,7 @@ class TestGradeClaimCircuit(TransactionCase):
 
     def test_the_head_of_studies_answers_for_the_teacher_when_nothing_can_be_deferred(self):
         claim = self._claim()
-        self.grade_subject.allow_provisional = False
+        self.grade_subject.evaluation_id.allow_provisional = False
         self._sick_leave(self.teacher)
         claim.invalidate_recordset()
         self.assertTrue(claim.teacher_unavailable)
@@ -533,7 +544,7 @@ class TestGradeClaimCircuit(TransactionCase):
         claim = self._claim()
         self._sick_leave(self.teacher)
         claim.with_user(self.head_of_studies).action_defer()
-        self.grade_subject.state = 'final'
+        self.grade_subject.evaluation_id.state = 'final'
         second = self.env['ems.grade_subject'].create({
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         second.fill_students()
@@ -547,4 +558,4 @@ class TestGradeClaimCircuit(TransactionCase):
         self.assertEqual((claim.state, second_line.score, self.line1.score), ('accepted', 7, 4))
         self.assertFalse(second_line.is_provisional)
         with self.assertRaises(UserError):
-            second.with_user(self.head_of_studies).write({'state': 'final'})
+            second.evaluation_id.with_user(self.head_of_studies).write({'state': 'final'})

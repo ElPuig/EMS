@@ -138,7 +138,7 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 |---------|-------------|
 | **Empresa** | Nota de prácticas en empresa (parte externa). Se informa manualmente, como un RA más. |
 | **Centro** | **Nota del centro**, calculada automáticamente a partir de los RA según sus pesos. |
-| **Final** | **Nota final** del módulo, que combina la nota del centro y la de empresa según los porcentajes de la planificación. Si la nota va seguida de **CV**, el módulo está convalidado para ese alumno: cuenta como aprobado con la nota de la convalidación. **CV** solo significa que se ha convalidado sin nota: aprobado, pero sin ninguna nota que cuente para la media. |
+| **Final** | **Nota final** del módulo, que combina la nota del centro y la de empresa según los porcentajes de la planificación. Si la nota va seguida de **CV**, el módulo está convalidado para ese alumno: cuenta como aprobado con la nota de la convalidación. **CV** solo significa que se ha convalidado sin nota: aprobado, pero sin ninguna nota que cuente para la media. **PQ CV** significa que se ha convalidado con la estancia en la empresa pendiente: la nota final llega cuando se califica la estancia. |
 | **Comentarios** | Observación libre por alumno (opcional). |
 
 ![Columnas de nota del módulo: Empresa, Centro, Final y Comentarios](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -157,6 +157,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
 | **De ellos, orientativas** | Notas orientativas (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
 | **Convalidados** | Alumnos con el módulo convalidado. No los ha evaluado el profesorado: se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
+| **Convalidación solicitada** | Alumnos que han pedido convalidar el módulo y esperan la resolución (**CS**). Se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
 | **Total de alumnos** | Todos los alumnos de la cuadrícula. |
 
 - Cuenta todo lo que se ve en la cuadrícula, también las notas orientativas y las notas de los RA ya superados en evaluaciones anteriores.
@@ -229,6 +230,7 @@ Puedes poner las notas, los comentarios y el análisis de la evaluación en una 
 - Una fila por alumno con **IDALU**, **Apellidos**, **Nombre** y **Correo electrónico**.
 - Una columna por RA, en el mismo orden que la cuadrícula; **Empresa**, si la programación le da peso; y **Comentarios**.
 - Las celdas grises son RA aprobados en una evaluación anterior: no se pueden cambiar y al subir el archivo se ignoran.
+- Las celdas grises con **CS** son de un alumno con la convalidación solicitada: al subir el archivo se ignoran sus notas y solo se lee el comentario.
 - Bajo el alumnado, el **Análisis de la evaluación (obligatorio)**: una fila por apartado, con el texto a la derecha. Si en este estado de la evaluación no lo puedes escribir, las celdas salen grises.
 
 ### Rellenarla
@@ -277,7 +279,7 @@ Cada evaluación (un grupo y una convocatoria) tiene un **estado** que determina
 
 El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º), una vez la evaluación de su grupo está en la junta.
 
-El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar.
+El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la sesión, verás las notas, pero no las podrás modificar. Si detectas un error cuando ya está **Lista para publicar** o **Publicada**, [solicita la modificación de la nota](grade-change-requests.md).
 
 **Quién puede consultar la junta.** A partir de la junta, todo el profesorado del grupo ve la vista por alumnos con lo que se escribe para el acta, y la puede abrir. Orientación y coordinación de convivencia ven las evaluaciones de todos los grupos. En ambos casos, solo lectura. Quien no tiene ninguna relación con un grupo no ve sus evaluaciones.
 
@@ -296,7 +298,11 @@ El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la
 
 ## Alumnos con un módulo convalidado
 
-Cuando secretaría completa la convalidación de un módulo que impartes, recibes un aviso (en el buzón de Odoo o por correo, según tus preferencias) sobre el alumno, con la nota y el número de registro de la convalidación. Es solo informativo: no tienes que marcar nada como hecho. Desde ese momento el alumno ya no cursa el módulo: sale de tus listas de asistencia y de la sesión de notas abierta, aunque ya le hubieras puesto alguna nota. En las rondas ya cerradas se mantiene, con la nota seguida de **CV**.
+Desde que el alumno pide la convalidación hasta que se resuelve, su fila muestra **CS** (*convalidación solicitada*) en todas las notas del módulo, en todas las evaluaciones del curso. Mientras tanto nadie puede ponerle nota, pero sí puedes escribir el comentario. No cuenta en los porcentajes ni hace falta su nota para llevar el módulo a la junta. Si ya le habías puesto notas, se guardan y vuelven a verse si se deniega la convalidación.
+
+![Un alumno con la convalidación solicitada, con CS en todas las notas, y su fila en el recuento](../../assets/teachers/teachers-14-convalidacio-sollicitada.png)
+
+Cuando secretaría completa la convalidación de un módulo que impartes, recibes un aviso (en el buzón de Odoo o por correo, según tus preferencias) sobre el alumno, con la nota y el número de registro de la convalidación. Es solo informativo: no tienes que marcar nada como hecho. Desde ese momento el alumno ya no cursa el módulo: sale de tus listas de asistencia y de la sesión de notas abierta, aunque ya le hubieras puesto alguna nota. En las rondas ya cerradas se mantiene, con la nota seguida de **CV**. Si se ha convalidado con la estancia en la empresa pendiente, se ven las notas de los RA de la resolución, con un candado porque no se pueden cambiar, y **PQ CV** como nota final.
 
 ---
 

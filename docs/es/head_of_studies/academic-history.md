@@ -36,11 +36,11 @@ Los ciclos que un alumno/a cursó con un **plan de estudios anterior** (los cicl
   - **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
   - **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
 
-  Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** también queda vacía mientras las prácticas no están calificadas.
+  Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** muestra **PQ** mientras las prácticas están pendientes, y queda vacía en los módulos que no tienen.
 - Las **ponderaciones** guardadas (interna/EM y por RA) son las vigentes ese curso: el histórico es autocontenido y conserva su significado aunque una programación posterior cambie los pesos.
 - El **resultado académico** se propone automáticamente a partir de las notas y de la matrícula de destino; secretaría/administración puede haberlo ajustado a mano.
 - Un registro marcado como **Curso actual** es de un curso que todavía no se ha cerrado: solo contiene las asignaturas convalidadas hasta ahora, sin resultado académico. Los filtros **Curso actual** y **Cursos cerrados** los separan en las consultas.
-- Una asignatura **convalidada** lleva la nota de la convalidación, la marca **CV** y su **expediente de convalidación** (número CONV).
+- Una asignatura **convalidada** lleva la nota de la convalidación, la marca **CV** y su **expediente de convalidación** (número CONV). Un módulo convalidado con la estancia en la empresa pendiente aparece como **Pendiente de calificar (PQ)**, con la nota del centro y la de cada RA, hasta que se califica la estancia.
 
 ## Aplicar una revisión de calificaciones
 

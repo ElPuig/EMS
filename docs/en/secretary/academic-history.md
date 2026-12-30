@@ -40,13 +40,13 @@ A module's state and final grade follow the same criteria as Esfer@:
 - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
 - **Failed placement:** **Not passed** until it is done again and passed.
 
-With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column reads **PQ** while the placement is pending, and is empty in modules without one.
 
 ## When records are created
 
 - **On a withdrawal:** the [withdrawal wizard](graduation-withdrawal.md) freezes the student's history **at that moment**, before detaching them from their group. A student leaving mid-course keeps the record of everything done until that day (subjects, grades, attendance), with the result **Withdrawn**. Once the history is frozen, the withdrawal **removes the student from everything operational**: their subject enrollments, the grade lines of the live sessions, the attendance lines and templates, and the group's delegate if it was them. From that moment they no longer appear in the group, in the evaluation matrix, in the attendance sessions or in the work placement grading — only in their academic history.
 - **On the course transition:** the transition wizard (run by the administrator at the end of the course) generates the records of every active student before cleaning up the operational data.
-- **When a convalidation is completed:** if the convalidation's course has no record yet, one is opened marked as **Current course**, holding only the convalidated subjects (grade, **CV** mark and CONV registration number), so teachers see the grade from day one. When the course is closed (transition, withdrawal or graduation) the record is completed with the rest of the subjects and the result, and loses the mark. A grade review cannot be applied to a current-course record: grades of the running course are corrected in the grade sessions.
+- **When a convalidation is completed:** if the convalidation's course has no record yet, one is opened marked as **Current course**, holding only the convalidated subjects (grade, **CV** mark and CONV registration number), so teachers see the grade from day one. When the course is closed (transition, withdrawal or graduation) the record is completed with the rest of the subjects and the result, and loses the mark. A grade review cannot be applied to a current-course record: grades of the running course are corrected in the grade sessions. A module convalidated with the work placement pending shows as **Pending qualification (PQ)**, with the centre grade and the grade of each learning outcome, until the placement is graded.
 - **From an academic certificate:** a course from before EMS, of this centre or another one, is added by hand, see [Adding a previous record](#adding-a-previous-record).
 
 Re-running the generation never duplicates a record: the existing one is refreshed.

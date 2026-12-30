@@ -44,6 +44,9 @@ registered by mistake can be undone: see [Undoing a withdrawal registered by mis
 - **Withdrawal** covers the student leaving on their own, whether that's their own decision or
   the school's administrative decision ("de oficio") — there's no separate option for that
   distinction, just note the specific circumstances in the reason field.
+- **The reason is not private:** the student's name and the reason appear in the group's evaluation board
+  minute, which the teaching team reads. Write it briefly and leave out delicate details. Without a
+  reason, the minute only says the kind of withdrawal.
 - **Expulsion** is for a student permanently expelled from the centre. It goes through the exact
   same steps below as a withdrawal (same cancellations, same history freeze, same portal
   revoke), the only difference is the final result: **Expelled** instead of **Withdrawal** —

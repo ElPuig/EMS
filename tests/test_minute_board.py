@@ -22,7 +22,7 @@ class TestMinuteBoard(TransactionCase):
         cls.board_type = cls.env.ref('__import__.minute_type_board')
 
     def _to_board(self):
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         start_board(self.grade_subject)
         return self.Minute.search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                    ('grade_round', '=', '1')])
@@ -36,7 +36,7 @@ class TestMinuteBoard(TransactionCase):
         # RA1 graded 4 (failed), RA2 not graded.
         self.assertEqual((line.passed_count, line.evaluated_count), (0, 1))
         self.assertEqual(minute.activity_ids.user_id, self.tutor_user)
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'open'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
         self.assertEqual(self._to_board(), minute)
 
     def test_pdf_prints_everything_recorded_at_the_board(self):
@@ -148,10 +148,162 @@ class TestMinuteBoard(TransactionCase):
         self.assertFalse(minute.activity_ids.filtered(
             lambda activity: activity.activity_type_id == self.env.ref('ems.mail_activity_board_minute_write')))
 
-    def test_withdrawals_of_the_term(self):
-        self.student.write({'exit_type': 'withdrawal', 'exit_date': self.today, 'exit_reason': 'Moved to another town'})
+    def _classmate(self, name, **vals):
+        """Another student of the group, enrolled in its subject."""
+        student = self.env['res.partner'].create({
+            'name': name, 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': self.group.id, **vals})
+        self.env['ems.enrollment'].create({
+            'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
+        return student
+
+    def _leave(self, student, reason=False, kind='withdrawal', days_ago=0):
+        """The exit as the withdrawal wizard registers it: it deletes the enrollments."""
+        student._ems_register_exit(kind, self.today - timedelta(days=days_ago), reason)
+
+    def _centre_text(self, text):
+        return self.env['res.company']._ems_centre_env()._(text)
+
+    def _set_current_course(self):
+        self.env.company.current_course_id = self.Minute._ems_board_course()
+
+    def test_withdrawals_are_filled_from_the_registered_exits(self):
+        """Issue #1026: the exit takes the student off the group and its enrollments, so they are read
+        from the academic history; without a reason, the kind of exit."""
+        self._set_current_course()
+        students = {name: self._classmate(name) for name in ('Exit A', 'Exit B', 'Exit C', 'Exit D', 'Exit E')}
+        self._leave(students['Exit A'], reason='Moved to\nanother town')
+        self._leave(students['Exit B'])
+        self._leave(students['Exit C'], kind='expulsion')
+        self._leave(students['Exit D'])
+        students['Exit D'].withdrawal_mode = 'ex_officio'   # its case file (TestExOfficioWithdrawal) sets it
+        self._leave(students['Exit E'])
+        students['Exit E'].withdrawal_mode = False   # those registered before issue #726
         minute = self._to_board()
-        self.assertIn('Claim Student: Moved to another town', minute.board_withdrawals)
+        self.assertEqual(minute.board_withdrawals.split('\n'), [
+            'Exit A: Moved to another town',
+            f"Exit B: {self._centre_text('Voluntary withdrawal')}",
+            f"Exit C: {self._centre_text('Expulsion')}",
+            f"Exit D: {self._centre_text('Ex officio withdrawal')}",
+            f"Exit E: {self._centre_text('Withdrawal')}"])
+
+    def test_calculated_data_is_only_ems_to_write(self):
+        """Neither on the screens nor by RPC, the administrator included."""
+        minute = self._to_board()
+        line = minute.board_student_ids[:1]
+        calculated = {minute: {'board_withdrawals': 'By hand', 'board_absence_count': 3, 'board_unjustified_count': 3,
+                               'board_period_from': '2020-01-01', 'board_period_to': '2020-01-01'},
+                      line: {'passed_count': 9, 'evaluated_count': 9}}
+        for user in (self.tutor_user, self.head_of_studies, self.env.ref('base.user_admin')):
+            for record, vals in calculated.items():
+                for name, value in vals.items():
+                    with self.subTest(user=user.login, field=name), self.assertRaisesRegex(UserError, 'calculated by EMS'):
+                        record.with_user(user).with_context(lang='en_US').write({name: value})
+        for record, vals in calculated.items():
+            fields_info = record.fields_get(list(vals), ['readonly'])
+            self.assertTrue(all(info['readonly'] for info in fields_info.values()))
+        with self.assertRaisesRegex(UserError, 'calculated by EMS'):
+            line.with_user(self.tutor_user).with_context(lang='en_US').create(
+                {'minute_id': minute.id, 'student_id': self.student.id, 'passed_count': 9})
+
+    def test_withdrawals_are_kept_up_to_date_until_the_minute_is_approved(self):
+        self._set_current_course()
+        students = [self._classmate(f'Up To Date {letter}') for letter in 'ABC']
+        self._leave(students[0], reason='First reason')
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        minute = self.grade_subject.evaluation_id._ems_board_minutes()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: First reason')
+        # The session starts, maybe days later.
+        students[0].exit_reason = 'Corrected reason'
+        self._leave(students[1], reason='Before the session')
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason\nUp To Date B: Before the session')
+        # On request, with an exit undone.
+        students[1]._ems_convert_to_student()
+        minute.with_user(self.tutor_user).action_board_refresh_grades()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason')
+        # The absences too, over the same term.
+        term = (minute.board_period_from, minute.board_period_to)
+        with patch.object(type(minute), '_ems_board_absences', return_value=(3, 4)) as absences:
+            minute.with_user(self.tutor_user).action_board_refresh_grades()
+        self.assertEqual((minute.board_absence_count, minute.board_unjustified_count), (3, 4))
+        self.assertEqual(absences.call_args.args[1:], term)
+        # Finished: the draft says what is registered then, and an approved minute is not touched.
+        self._leave(students[2], reason='During the board')
+        minute._ems_board_submit()
+        self.assertEqual(minute.board_withdrawals, 'Up To Date A: Corrected reason\nUp To Date C: During the board')
+        minute.state = 'approved'
+        students[0].exit_reason = 'Too late'
+        minute._ems_board_refresh_statistics()
+        self.assertIn('Corrected reason', minute.board_withdrawals)
+        # Up To Date C was in this minute's table and is listed: not again in the next.
+        self.assertFalse(self._next_board(minute, '2').board_withdrawals)
+
+    def test_withdrawals_leave_out_who_is_not_the_boards(self):
+        """Neither another group's students, nor who graduated, nor who came back."""
+        self._set_current_course()
+        other_group = self.group.copy({'acronym': 'Z', 'tutor_id': False})
+        self._leave(self._classmate('Other Group Student', main_group_id=other_group.id))
+        graduate = self._classmate('Graduate Student')
+        graduate.write({'exit_type': 'graduation', 'exit_date': self.today,
+                        'exit_course_id': self.env.company.current_course_id.id})
+        back = self._classmate('Back Student')
+        self._leave(back)
+        back._ems_convert_to_student()
+        self.assertFalse(self._to_board().board_withdrawals)
+
+    def test_expected_withdrawals_are_marked_apart(self):
+        """A withdrawal being processed: said so, with the tutor's note, after the registered ones."""
+        self._set_current_course()
+        self._leave(self._classmate('Registered Student'), reason='Found a job')
+        self._classmate('Expected Student').write({'withdrawal_expected': True, 'withdrawal_expected_note': 'Changes centre'})
+        self._classmate('Another Expected Student').withdrawal_expected = True
+        minute = self._to_board()
+        in_process = self._centre_text('%s: withdrawal in process')
+        self.assertEqual(minute.board_withdrawals.split('\n'), [
+            'Registered Student: Found a job',
+            in_process % 'Another Expected Student',
+            in_process % 'Expected Student' + ' (Changes centre)'])
+        self.assertIn('Expected Student', minute.board_student_ids.student_id.mapped('name'))
+
+    def _next_board(self, minute, grade_round):
+        following = minute.copy({'grade_round': grade_round})
+        following._ems_board_prefill()
+        return following
+
+    def test_each_withdrawal_is_in_one_minute(self):
+        """The next board lists whoever is in no minute yet, those registered late with an earlier exit
+        date included, and not those the previous minute already listed."""
+        self._set_current_course()
+        self._leave(self._classmate('Listed Student'))
+        late = self._classmate('Late Student')
+        first = self._to_board()
+        self.assertEqual(first.board_withdrawals, f"Listed Student: {self._centre_text('Voluntary withdrawal')}")
+        self._leave(late, reason='Registered late', days_ago=10)
+        self._leave(self._classmate('Joined Student'), reason='Joined after the first board')
+        second = self._next_board(first, '2')
+        self.assertEqual(second.board_withdrawals.split('\n'),
+                         ['Joined Student: Joined after the first board', 'Late Student: Registered late'])
+        self.assertFalse(self._next_board(second, '3').board_withdrawals)
+
+    def test_a_withdrawal_missing_from_the_previous_minute_is_in_the_next(self):
+        """The 1st evaluation's minutes of 2026 came out without theirs."""
+        self._set_current_course()
+        self._leave(self._classmate('Missing Student'), reason='Left out')
+        first = self._to_board()
+        first.sudo().write({'board_withdrawals': False, 'board_withdrawn_student_ids': [(5, 0, 0)]})
+        self.assertEqual(self._next_board(first, '2').board_withdrawals, 'Missing Student: Left out')
+
+    def test_an_exit_undone_and_registered_again_is_listed_again(self):
+        self._set_current_course()
+        student = self._classmate('Back Again Student')
+        self._leave(student)
+        first = self._to_board()
+        student._ems_convert_to_student()
+        student.main_group_id = self.group
+        second = self._next_board(first, '2')
+        self.assertFalse(second.board_withdrawals)
+        self._leave(student, reason='For good')
+        self.assertEqual(self._next_board(second, '3').board_withdrawals, 'Back Again Student: For good')
 
     def test_absence_statistics(self):
         # One student misses 2 of 4 hours (50%: above 25% and, unjustified, above 5%); another one
@@ -188,7 +340,7 @@ class TestMinuteBoard(TransactionCase):
         minute.board_student_ids.filtered(lambda line: line.student_id == self.student).family_comment = 'Keep working on RA2.'
         self.assertEqual(self.student._ems_portal_grade_rounds(), [])
         for state in ('ready', 'published'):
-            self.grade_subject.with_user(self.head_of_studies).write({'state': state})
+            self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
         self.assertEqual(self.student._ems_portal_grade_rounds()[0]['tutor_comment'], 'Keep working on RA2.')
 
     def test_family_comment_frozen_while_ready_to_publish(self):
@@ -197,14 +349,14 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
         line.with_user(self.tutor_user).family_comment = 'Before'
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()  # a later request: the compute is not stored
         self.assertTrue(minute.with_user(self.tutor_user).board_family_comment_frozen)
         with self.assertRaises(UserError):
             line.with_user(self.tutor_user).write({'family_comment': 'Late'})
         # The rest of the minute is still the tutor's to finish.
         line.with_user(self.tutor_user).write({'comments': 'Team comment'})
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         self.env.invalidate_all()
         line.with_user(self.tutor_user).family_comment = 'After going back'
         self.assertEqual(line.family_comment, 'After going back')
@@ -212,14 +364,14 @@ class TestMinuteBoard(TransactionCase):
     def test_nothing_changed_after_the_draft(self):
         minute = self._to_board()
         for state in ('ready', 'published'):
-            self.grade_subject.with_user(self.head_of_studies).write({'state': state})
+            self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
         self.assertTrue(minute.board_draft_snapshot)
         self.assertEqual(minute._ems_changes_since_draft(), [])
 
     def test_changes_after_the_draft_are_told_in_the_approved_minute_email(self):
         """Issue #958: what is changed once the draft is out is listed in the approved minute's email."""
         minute = self._to_board()
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
         self.line2.with_user(self.head_of_studies).write({'score': 6, 'is_scored': True})
         self._student_line(minute).sudo().write({'works': True, 'family_comment': 'Added later'})
         minute.board_difficulty_ids[0].sudo().tests = 'Added later'
@@ -248,7 +400,7 @@ class TestMinuteBoard(TransactionCase):
         """Issue #958: it is approved by publishing the grades. Approving it before would send it
         early and freeze it while the grades can still be corrected."""
         minute = self._to_board()
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
         self.assertEqual(minute.state, 'to_approve')
         self.env.invalidate_all()
         for user in (self.tutor_user, self.head_of_studies):
@@ -258,14 +410,14 @@ class TestMinuteBoard(TransactionCase):
         admin = create_role_user(self, 'academic_admin', 'board_approve_admin', name='Board Approve Admin')
         self.assertTrue(minute.with_user(admin).can_approve)
         # Published but not approved (the job could not): by hand again.
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'published'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'published'})
         self.env.invalidate_all()
         self.assertTrue(minute.with_user(self.tutor_user).can_approve)
 
     def test_board_minute_is_moved_by_its_evaluation_only(self):
         """Issue #958: what the evaluation does for it, only the administrator does by hand."""
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
-        minute = self.grade_subject._ems_board_minutes()
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        minute = self.grade_subject.evaluation_id._ems_board_minutes()
         self.env.invalidate_all()
         for user in (self.tutor_user, self.head_of_studies):
             mine = minute.with_user(user)
@@ -298,10 +450,10 @@ class TestMinuteBoard(TransactionCase):
     def test_minute_outlives_its_evaluation(self):
         """Issue #958: an evaluation may go in the very request that linked the minute to it."""
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.sudo().write({'state': 'board'})
+        self.grade_subject.evaluation_id.sudo().write({'state': 'board'})
         start_board(self.grade_subject)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
-        self.grade_subject.sudo().write({'state': 'open'})
+        self.grade_subject.evaluation_id.sudo().write({'state': 'open'})
         self.grade_subject.sudo().write({'round': '3'})
         self.env.flush_all()
         self.assertTrue(minute.exists())
@@ -398,7 +550,7 @@ class TestMinuteBoard(TransactionCase):
         with self.assertRaises(AccessError):
             self._apply(self.other_teacher_user, {str(line.id): {'comments': 'Not mine to write'}})
 
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'ready'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()
         tutor = line.with_user(self.tutor_user)
         self.assertEqual((tutor.can_edit_line, tutor.can_edit_family_comment), (True, False))
@@ -439,7 +591,7 @@ class TestMinuteBoardDecisions(TransactionCase):
             'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
 
     def _minute(self, session):
-        session.with_user(self.head_of_studies).write({'state': 'board'})
+        session.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         start_board(session)
         return self.env['ems.minute'].search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                               ('grade_round', '=', session.round)])
@@ -494,7 +646,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertFalse(self._board_line(third).decision)
         self.env['ems.grade_outcome_line'].sudo().search([('grade_subject_id', '=', third.id)]).write(
             {'score': 7, 'is_scored': True})
-        third.with_user(self.head_of_studies).write({'state': 'open'})
+        third.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
         line = self._board_line(third)
         line.minute_id.action_board_refresh_grades()
         self.assertEqual(line.decision, 'graduate')
@@ -509,12 +661,13 @@ class TestMinuteBoardDecisions(TransactionCase):
         self._pass_everything()
         self.final_session.unlink()
         session = self.env['ems.grade_subject'].create({
-            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id,
+            'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id})
+        session.evaluation_id.write({
             'claim_date_from': fields.Datetime.now(), 'claim_date_to': fields.Datetime.now()})
         session.fill_students()
         self.assertFalse(session.grade_subject_line_ids)
         # Nobody left to sit it: the second sitting's board does not list the student.
-        session.with_user(self.head_of_studies).write({'state': 'board'})
+        session.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         start_board(session)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)
@@ -550,7 +703,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.final_session.unlink()
         # The previous evaluations finalised, or the next one cannot be opened at all (issue #916).
         self._session('3')
-        self.env['ems.grade_subject'].search([('group_id', '=', self.group.id)]).state = 'final'
+        self.env['ems.grade_subject'].search([('group_id', '=', self.group.id)]).evaluation_id.state = 'final'
         wizard = self.env['ems.grade_evaluation_wizard'].with_user(self.head_of_studies).create({
             'mode': 'study', 'study_ids': [(6, 0, self.study.ids)]})
         wizard.line_ids.action = '4'
@@ -580,6 +733,14 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.final_session.planning_id.write({'internal_ponderation': 90.0, 'external_ponderation': 10.0})
         self.final_session.grade_outcome_line_ids.sudo().write({'score': 6, 'is_scored': True})
         self.assertEqual(self._board_line(self.final_session).decision, 'graduate')
+
+    def test_no_proposal_nor_count_with_a_requested_convalidation(self):
+        """Issue #1091: its hidden grades count for nothing and the board decides by itself."""
+        line = self._board_line(self.final_session)
+        self.final_session.grade_outcome_line_ids.sudo().write({'score': 7, 'is_scored': True})
+        self.final_session.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.decision, line.passed_count, line.evaluated_count), (False, 0, 0))
 
     def test_no_proposal_without_grades(self):
         self.final_session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student).sudo().unlink()

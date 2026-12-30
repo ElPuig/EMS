@@ -19,7 +19,7 @@ A reinforcement group has no study: its sessions count in its main groups' studi
 
 ## Life cycle
 
-`_ems_sync()` runs on every state change of a grade session, for its studies and rounds:
+`_ems_sync()` runs on every state change of an evaluation, for its studies and rounds:
 
 | Situation | Effect |
 |---|---|
@@ -33,8 +33,8 @@ It blocks nothing: no evaluation waits for it.
 ## Figures
 
 - By the **centre grade**: the final one waits for the work placement.
-- Every student is in exactly one of passed, failed, not evaluated and convalidated. A second sitting not sat (`is_not_sat`) is not evaluated.
-- The percentage is passed / (passed + failed), rounded as the grade grid's foot. **Convalidated students are out of it, here and in the grid's Centre and Final columns** (`CONVALIDATED` in `grade_matrix_field.js`), so both screens give the same number.
+- Every student is in exactly one of passed, failed, not evaluated, convalidated and convalidation requested (issue #1091; its column only shows when the analysis has any). A second sitting not sat (`is_not_sat`) is not evaluated.
+- The percentage is passed / (passed + failed), rounded as the grade grid's foot. **Convalidated students, and those with the convalidation requested, are out of it, here and in the grid's Centre and Final columns** (`CONVALIDATED` in `grade_matrix_field.js`), so both screens give the same number.
 - Earlier rounds of the course come from the live sessions; the previous course from the academic history, by group name and for all groups. No older course is shown.
 
 They are not stored while the sessions live, so a grade claim accepted later is counted. A native pivot was ruled out: the counts, the earlier rounds, the previous course and the teachers' texts come from four models, and a pivot over the grade lines would open every student's grade to the chiefs. The table is a QWeb template in a computed Html field; each group's row unfolds what its teachers wrote (`ems_unfoldable_html`, `unfoldable_html_field.js`), with the department's two texts right below.

@@ -290,15 +290,18 @@ class ems_course_transition_wizard(models.TransientModel):
         company. Since the planning may still give a non-zero external weight to earlier
         courses, 'has_final' is False for all of them and would report every first-course
         student as incomplete. Promotion there is decided by the internal grade alone.
+        A subject whose convalidation is still to be resolved is not closed either (issue #1091).
         """
         self.ensure_one()
         lines = self.env['ems.grade_subject_line']
         for session in self._last_round_sessions():
             group = session.group_id
             if group.course >= group.study_id._ems_last_course():
-                lines |= session.grade_subject_line_ids.filtered(lambda line: not line.has_final)
+                lines |= session.grade_subject_line_ids.filtered(
+                    lambda line: line.convalidation_requested or not line.has_final)
             else:
-                lines |= session.grade_subject_line_ids.filtered(lambda line: not line.internal_is_complete)
+                lines |= session.grade_subject_line_ids.filtered(
+                    lambda line: line.convalidation_requested or not line.internal_is_complete)
         return lines
 
     def _scope_templates(self):

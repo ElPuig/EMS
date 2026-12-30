@@ -2,16 +2,16 @@
 <odoo>
     <data>
         <record model="ir.actions.act_window" id="action_convalidation_info_reason_list">
-            <field name="name">Documentation request reasons</field>
+            <field name="name">Documents that can be requested</field>
             <field name="res_model">ems.convalidation.info_reason</field>
             <field name="view_mode">list,form</field>
         </record>
 
         <!-- The catalog the Head of Studies picks from when asking a convalidation applicant for
-             more documentation; maintained by the EMS administrator and the Heads of Studies
+             documents; maintained by the EMS administrator and the Heads of Studies
              themselves, who archive rather than delete (issue #654). -->
         <menuitem id="menu_ems_convalidation_info_reasons"
-                  name="Documentation request reasons"
+                  name="Documents that can be requested"
                   parent="menu_ems_configuration_convalidations"
                   action="action_convalidation_info_reason_list"
                   groups="ems.group_academic_admin,ems.group_head_of_studies"

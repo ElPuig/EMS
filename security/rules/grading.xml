@@ -33,9 +33,8 @@
     </record>
 
     <!-- Issue #878: the Head of Studies manages the evaluation calendar of the whole centre (states,
-         claims period, provisional grades), so every session. The grades themselves stay with the
-         teacher, tutor and Head of Studies rules on the lines; write() lets the Head of Studies change only the
-         managed fields (MANAGED_FIELDS). -->
+         claims period, orientative grades: ems.grade_evaluation), so every session. The grades themselves
+         stay with the teacher, tutor and Head of Studies rules on the lines. -->
     <record id="rule_grade_subject_head_of_studies" model="ir.rule">
         <field name="name">Grade session: Head of Studies (every session)</field>
         <field name="model_id" ref="ems.model_ems_grade_subject"/>
@@ -97,7 +96,8 @@
     </record>
 
     <!-- ems.grade_evaluation (issue #958): an evaluation is seen by whoever sees something of it, the
-         same rules as its subjects'. Nobody but the system writes it. -->
+         same rules as its subjects'. Only the Head of Studies and the administrator write it, and only what
+         is common to the group (issue #964, EmsGradeEvaluation.write). -->
     <record id="rule_grade_evaluation_admin" model="ir.rule">
         <field name="name">Evaluation: all data</field>
         <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
@@ -123,7 +123,7 @@
         <field name="name">Evaluation: the group's teachers, from the board on</field>
         <field name="model_id" ref="ems.model_ems_grade_evaluation"/>
         <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">['&amp;', ('group_id.teaching_user_ids', '=', user.id), '|', ('grade_subject_ids', 'any', [('state', '!=', 'open')]), '&amp;', ('grade_subject_ids', '=', False), ('state', '!=', 'open')]</field>
+        <field name="domain_force">[('state', '!=', 'open'), ('group_id.teaching_user_ids', '=', user.id)]</field>
     </record>
 
     <!-- ems.grade_outcome_line -->
@@ -388,6 +388,63 @@
         <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
         <field name="domain_force">[]</field>
     </record>
+    <!-- Issue #1051: grade change requests, read by the same people as the claims; every step is a method
+         that checks who takes it. -->
+    <record id="rule_grade_change_request_teacher" model="ir.rule">
+        <field name="name">Grade change request: own sessions and tutorship chain</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">['|', ('grade_subject_id.teaching_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_change_request_admin" model="ir.rule">
+        <field name="name">Grade change request: all data (admin)</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+    </record>
+
+    <record id="rule_grade_change_request_line_teacher" model="ir.rule">
+        <field name="name">Grade change request line: own sessions and tutorship chain</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_line"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">['|', ('request_id.grade_subject_id.teaching_user_ids', '=', user.id), ('request_id.student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_change_request_line_admin" model="ir.rule">
+        <field name="name">Grade change request line: all data (admin)</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_line"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+    </record>
+
+    <!-- The boxes that file and deny a request hold students' data: each one only reaches their own. -->
+    <record id="rule_grade_change_request_wizard_own" model="ir.rule">
+        <field name="name">Grade change request box: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_change_request_wizard_line_own" model="ir.rule">
+        <field name="name">Grade change request box line: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_wizard_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_change_request_deny_wizard_own" model="ir.rule">
+        <field name="name">Grade change request denial: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_deny_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
     <!-- Issue #917: archived evaluation analyses. A teacher reads their own; the Head of Studies (and
          the Director), quality and the administrator read every one. -->
     <record id="rule_grade_analysis_record_teacher" model="ir.rule">

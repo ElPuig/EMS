@@ -7,11 +7,11 @@ are gone."""
 from collections import defaultdict
 
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
 
 from ..shared import base
 from ..shared.server_flag import server_flag
-from .grade_subject import grade_round_selection
+from .grade_subject import EVALUATED_DOMAIN, grade_round_selection
 
 ANALYSIS_FIELDS = ("analysis_results", "analysis_improvements", "analysis_planning", "analysis_harmonization")
 # Only required when other groups of the study have the subject with a different team of teachers.
@@ -54,10 +54,10 @@ class EmsGradeSubject(models.Model):
         return required
 
     def _ems_required_analysis(self):
-        """{session id: the analysis fields it must have}. Only a session with some student who is
-        not convalidated asks for one. Two queries for every session."""
+        """{session id: the analysis fields it must have}. Only a session with some student to
+        evaluate (not convalidated, nor waiting for it) asks for one. Two queries for every session."""
         evaluated = {session.id for session, in self.env["ems.grade_subject_line"].sudo()._read_group(
-            [("grade_subject_id", "in", self._origin.ids), ("is_convalidated", "=", False)], ["grade_subject_id"])}
+            [("grade_subject_id", "in", self._origin.ids), *EVALUATED_DOMAIN], ["grade_subject_id"])}
         harmonized = self._ems_harmonization_sessions()
         return {
             grade_subject_id: tuple(name for name in ANALYSIS_FIELDS if name != HARMONIZATION_FIELD or grade_subject_id in harmonized)
@@ -193,7 +193,7 @@ class EmsGradeSubject(models.Model):
                 raise UserError(self.env["ems.minute"]._ems_board_not_started_message())
             raise UserError(_("The evaluation analysis is written by the subject's teachers and, once the evaluation has left open, by the group's tutor, until it is finalised and except while it is ready to publish. In the board only the tutor writes it. An administrator always can."))
         result = super().write(vals)
-        if analysis or "state" in vals:
+        if analysis:
             self._ems_sync_analysis_task()
         return result
 
@@ -207,20 +207,6 @@ class EmsGradeSubject(models.Model):
             sessions._ems_sync_analysis_task()
         return result
 
-    def _ems_check_state_change(self, new_state):
-        """No evaluation reaches the board without its analysis, unless whoever moves it says so;
-        none is finalised without it."""
-        super()._ems_check_state_change(new_state)
-        if new_state == "board" and not server_flag(self.env, SKIP_ANALYSIS):
-            moving = self.filtered(lambda session: session.state == "open")
-        elif new_state == "final":
-            moving = self.filtered(lambda session: session.state != "final")
-        else:
-            return
-        lines = moving._ems_pending_analysis_lines()
-        if lines:
-            raise UserError(_("The evaluation analysis is missing:\n%(lines)s", lines="\n".join(lines)))
-
     def _ems_archive_analysis(self, course):
         """Keep the written analyses of these sessions, which the course transition deletes."""
         self.env["ems.grade_analysis_record"].sudo().create([{
@@ -232,6 +218,28 @@ class EmsGradeSubject(models.Model):
             "teacher_ids": [(6, 0, session.teaching_teacher_ids.ids)],
             **{name: session[name] for name in ANALYSIS_FIELDS},
         } for session in self if any(session[name] for name in ANALYSIS_FIELDS)])
+
+
+class EmsGradeEvaluation(models.Model):
+    _inherit = "ems.grade_evaluation"
+
+    def _ems_state_changed(self, before, new_state):
+        super()._ems_state_changed(before, new_state)
+        self.grade_subject_ids._ems_sync_analysis_task()
+
+    def _ems_check_state_change(self, new_state):
+        """No evaluation reaches the board without its analysis, unless whoever moves it says so;
+        none is finalised without it."""
+        super()._ems_check_state_change(new_state)
+        if new_state == "board" and not server_flag(self.env, SKIP_ANALYSIS):
+            moving = self.filtered(lambda evaluation: evaluation.state == "open")
+        elif new_state == "final":
+            moving = self.filtered(lambda evaluation: evaluation.state != "final")
+        else:
+            return
+        lines = moving.grade_subject_ids._ems_pending_analysis_lines()
+        if lines:
+            raise UserError(_("The evaluation analysis is missing:\n%(lines)s", lines="\n".join(lines)))
 
 
 class EmsGradeAnalysisRecord(models.Model):

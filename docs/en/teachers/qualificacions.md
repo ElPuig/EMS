@@ -138,7 +138,7 @@ To the right of the outcome columns are the columns that summarise the subject g
 |--------|---------|
 | **External** | Work-placement grade (external part). Informed manually, like another outcome. |
 | **Internal** | **Internal grade**, computed automatically from the outcomes according to their weights. |
-| **Final** | **Final grade** of the subject, combining the internal and external grades according to the planning percentages. A grade followed by **CV** means the subject is convalidated for that student: it counts as passed with the convalidation's grade. **CV** alone means it was convalidated without a grade: passed, but with no grade to count towards the average. |
+| **Final** | **Final grade** of the subject, combining the internal and external grades according to the planning percentages. A grade followed by **CV** means the subject is convalidated for that student: it counts as passed with the convalidation's grade. **CV** alone means it was convalidated without a grade: passed, but with no grade to count towards the average. **PQ CV** means it was convalidated with the work placement pending: the final grade comes once the placement is graded. |
 | **Comments** | Free per-student remark (optional). |
 
 ![Subject-grade columns: External, Internal, Final and Comments](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -157,6 +157,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 | **Students not evaluated** | Students with no grade yet in that column. |
 | **Of which orientative** | Orientative grades (in **Internal**, those marked with an asterisk). Only shown when there is one. |
 | **Students convalidated** | Students with the module convalidated. The teachers have not evaluated them: they are counted apart and left out of the percentages. Only shown when there is one. |
+| **Convalidation requested** | Students who have asked to convalidate the module and wait for the resolution (**VR**). They are counted apart and left out of the percentages. Only shown when there is one. |
 | **Total students** | Every student in the grid. |
 
 - It counts everything the grid shows, orientative grades and outcomes passed in earlier evaluations included.
@@ -229,6 +230,7 @@ You can put the grades, the comments and the evaluation analysis in a spreadshee
 - One row per student with **IDALU**, **Last name**, **First name** and **Email**.
 - One column per learning outcome, in the grid's order; **External**, when the planning gives the work placement a weight; and **Comments**.
 - Grey cells are outcomes passed in an earlier evaluation: they cannot be changed and are ignored on upload.
+- Grey cells reading **VR** belong to a student whose convalidation is requested: on upload their grades are ignored and only the comment is read.
 - Under the students, the **Evaluation analysis (mandatory)**: one row per section, with the text on the right. When you cannot write it in the evaluation's current state, its cells are grey.
 
 ### Filling it in
@@ -277,7 +279,7 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 
 The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student), once the evaluation of the student's group is at the board.
 
-The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
+The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them. If you find a mistake once it is **Ready to publish** or **Published**, [request a grade change](grade-change-requests.md).
 
 **Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
 
@@ -296,7 +298,11 @@ The Head of Studies changes the state. If you do not have permission in the sess
 
 ## Students with a convalidated subject
 
-When the secretariat completes the convalidation of a subject you teach, you get a notice (in Odoo's inbox or by email, as your preferences say) about the student, with the grade and the convalidation's registration number. It is only for your information: there is nothing to mark as done. From then on the student no longer takes the subject: they leave your attendance lists and the open grade session, even if you had already graded them. Rounds already closed keep them, with the grade followed by **CV**.
+From the moment the student requests the convalidation until it is resolved, their row reads **VR** (*convalidation requested*) in every grade of the subject, in every evaluation of the course. Nobody can grade them meanwhile, but you can still write the comment. They do not count in the percentages, and their grade is not needed to take the subject to the board. If you had already entered grades, they are kept and shown again if the convalidation is refused.
+
+![A student with the convalidation requested, with VR (CS in the screenshot) in every grade, and their row in the counts](../../assets/teachers/teachers-14-convalidacio-sollicitada.png)
+
+When the secretariat completes the convalidation of a subject you teach, you get a notice (in Odoo's inbox or by email, as your preferences say) about the student, with the grade and the convalidation's registration number. It is only for your information: there is nothing to mark as done. From then on the student no longer takes the subject: they leave your attendance lists and the open grade session, even if you had already graded them. Rounds already closed keep them, with the grade followed by **CV**. If it was convalidated with the work placement pending, they show the outcomes' grades of the resolution, with a padlock because they cannot be changed, and **PQ CV** as the final grade.
 
 ---
 

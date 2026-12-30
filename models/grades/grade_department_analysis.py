@@ -9,13 +9,13 @@ from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
 from .grade_analysis import ANALYSIS_FIELDS
-from .grade_subject import grade_round_selection
+from .grade_subject import EVALUATED_DOMAIN, grade_round_selection
 
 DEPARTMENT_ANALYSIS_TASK = "ems.mail_activity_grade_department_analysis"
 # The evaluation of a group is still to be decided: nothing to analyse yet.
 UNDECIDED_STATES = ("open", "board")
 TEXT_FIELDS = ("results_analysis", "improvement_proposals")
-COUNTS = ("passed", "failed", "pending", "convalidated")
+COUNTS = ("passed", "failed", "pending", "convalidated", "requested")
 
 
 def pass_rate(passed, failed):
@@ -114,17 +114,17 @@ class EmsGradeDepartmentAnalysis(models.Model):
 
     @api.model
     def _ems_count_grades(self, sessions):
-        """{session id: {passed, failed, pending, convalidated}} by the centre grade: the final one
-        waits for the work placement. Every student is in exactly one of the four. Two queries."""
+        """{session id: {passed, failed, pending, convalidated, requested}} by the centre grade: the
+        final one waits for the work placement. Every student is in exactly one of them. Two queries."""
         Line = self.env["ems.grade_subject_line"].sudo()
         counts = defaultdict(lambda: dict.fromkeys(COUNTS, 0))
-        for session, convalidated, not_sat, scored, count in Line._read_group(
+        for session, convalidated, requested, not_sat, scored, count in Line._read_group(
                 [("grade_subject_id", "in", sessions.ids)],
-                ["grade_subject_id", "is_convalidated", "is_not_sat", "internal_is_scored"], ["__count"]):
-            key = "convalidated" if convalidated else "failed" if scored and not not_sat else "pending"
+                ["grade_subject_id", "is_convalidated", "convalidation_requested", "is_not_sat", "internal_is_scored"], ["__count"]):
+            key = "convalidated" if convalidated else "requested" if requested else "failed" if scored and not not_sat else "pending"
             counts[session.id][key] += count
         for session, count in Line._read_group(
-                [("grade_subject_id", "in", sessions.ids), ("is_convalidated", "=", False), ("is_not_sat", "=", False),
+                [("grade_subject_id", "in", sessions.ids), *EVALUATED_DOMAIN, ("is_not_sat", "=", False),
                  ("internal_is_scored", "=", True), ("internal_score", ">=", 5)], ["grade_subject_id"], ["__count"]):
             counts[session.id]["passed"] = count
             counts[session.id]["failed"] -= count
@@ -260,12 +260,6 @@ class EmsGradeDepartmentAnalysis(models.Model):
 class EmsGradeSubject(models.Model):
     _inherit = "ems.grade_subject"
 
-    def write(self, vals):
-        result = super().write(vals)
-        if "state" in vals:
-            self.env["ems.grade_department_analysis"]._ems_sync(self.sudo())
-        return result
-
     def _ems_archive_analysis(self, course):
         super()._ems_archive_analysis(course)
         analyses = self.env["ems.grade_department_analysis"].sudo().search([
@@ -273,3 +267,11 @@ class EmsGradeSubject(models.Model):
             ("study_id", "in", (self.group_id.study_id | self.group_id.parent_group_ids.study_id).ids)])
         for analysis_id, figures in analyses._ems_figures().items():
             analyses.browse(analysis_id).figures_archive = figures
+
+
+class EmsGradeEvaluation(models.Model):
+    _inherit = "ems.grade_evaluation"
+
+    def _ems_state_changed(self, before, new_state):
+        super()._ems_state_changed(before, new_state)
+        self.env["ems.grade_department_analysis"]._ems_sync(self.sudo().grade_subject_ids)

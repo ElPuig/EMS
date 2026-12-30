@@ -243,6 +243,13 @@
 }
 
 /* A grade still to be entered (issue #934): its label must not read like a grade. */
+/* Issue #1091: a subject whose convalidation is still to be resolved, neither passed nor failed. */
+.o_grade_matrix td.o_grade_cell_requested {
+    background-color: #e7e9f5;
+    color: #41464b;
+    font-weight: normal;
+}
+
 .o_grade_matrix td.o_grade_cell_pending > span {
     font-size: 0.75em;
     font-weight: normal;

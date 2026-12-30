@@ -581,7 +581,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         )
         # The tutor edits in it from the board on (issue #973).
         write_grade_analysis(sessions)
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-02.png',
@@ -602,7 +602,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             run=[open_row, edit], wait_after=['.o_grade_tutor_scroll tbody tr', 'input.o_grade_matrix_input'],
             marks=[('input.o_grade_matrix_input', '1', 'right')],
         )
-        sessions.sudo().write({'state': 'open'})
+        sessions.evaluation_id.sudo().write({'state': 'open'})
 
         # --- Work placement evaluation (EM) ---
         em_url = '/odoo/action-ems.action_em_grading_wizard'
@@ -640,7 +640,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         # The 2nd evaluation in the board: the minute exists, with its forecast and "Drops out".
         write_grade_analysis(sessions)
         sessions.sudo().write({'round': '2'})
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         # Before the session starts: its button, and everything read only.
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-05a.png',
@@ -678,9 +678,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             wait_after=['.o_ems_board_stepper', '.o_grade_evaluation_group .o_form_view'], max_height=650,
         )
         # The 3rd evaluation: the outcomes read again and the enrollment proposal, from the view.
-        sessions.sudo().write({'state': 'open'})
+        sessions.evaluation_id.sudo().write({'state': 'open'})
         sessions.sudo().write({'round': '3'})
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self.env['ems.minute'].search(
             [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
@@ -718,7 +718,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                 line.write({'score': score, 'is_scored': True})
             sessions |= session
         write_grade_analysis(sessions)
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_tutor_scroll', 'JuntaAvaluacio-tutors-08.png',

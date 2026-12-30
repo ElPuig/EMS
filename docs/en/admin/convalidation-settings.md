@@ -4,7 +4,7 @@
 
 # Convalidation settings
 
-Configure which levels allow convalidations, when requests can be submitted from the portal, the texts of the official resolution the Director issues and the reasons offered when documentation is requested.
+Configure which levels allow convalidations, when requests can be submitted from the portal, the texts of the official resolution the Director issues and the documents an applicant can be asked for.
 
 **Required role:** Administrator (Settings)
 
@@ -82,17 +82,18 @@ Changes apply to resolutions issued from then on.
 
 ---
 
-## Documentation request reasons
+## Documents that can be requested
 
-When the Head of Studies asks an applicant for more documentation, they pick a reason from a list. You maintain that list.
+When the Head of Studies or the secretariat asks an applicant for documentation, they pick the documents from a list. You maintain that list.
 
-**Required role:** EMS administrator, or Head of Studies/Deputy Head of Studies/Director (they can create, edit and archive reasons, not delete them)
+**Required role:** EMS administrator, or Head of Studies/Deputy Head of Studies/Director (they can create, edit and archive documents, not delete them)
 
-Navigate to: **Academic management → Configuration → Convalidations → Documentation request reasons**
+Navigate to: **Academic management → Configuration → Convalidations → Documents that can be requested**
 
-- **Name:** the text the applicant reads in the email and on the portal. Write it in each language with the language button next to the field.
-- **Order:** drag the rows to sort them. The first one comes selected when documentation is requested, so put the most usual reason first (by default, **Missing official grade certificate from the previous centre**).
-- To stop offering a reason without losing the requests that used it, archive it.
+- **Name:** the name of the document, which the applicant reads in the email and on the portal. Write it in each language with the language button next to the field.
+- **Verified by the secretariat:** when ticked, the applicant has to take the original to the secretariat, which checks it and scans it; otherwise they attach it on the portal. It is only the default, and can be changed on each request. The grade certificate and the official titles come ticked.
+- **Order:** drag the rows to sort them. The first one is already there when documentation is requested, so put the most usual one first (by default, **Official grade certificate from the previous centre**).
+- To stop offering a document without losing the requests that used it, archive it.
 
 ---
 

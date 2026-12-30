@@ -52,5 +52,10 @@ registry.category("web_tour.tours").add("ems_em_grading_wizard_apply", {
             trigger: ".o_em_matrix tbody tr input[data-column='0']:value(7)",
             content: "The applied score is confirmed after the reload",
         },
+        // The typed score already reads "7" before the reload: only this says the save has finished.
+        {
+            trigger: ".o_form_view .o_form_saved",
+            content: "The form is saved",
+        },
     ],
 });

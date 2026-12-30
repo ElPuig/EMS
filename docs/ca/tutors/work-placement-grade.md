@@ -42,6 +42,8 @@ La capçalera de cada columna de mòdul us diu on va a parar la seva nota:
 - **Curs actual:** un mòdul del curs en marxa. La nota final del mòdul es recalcula a l'instant amb la nota de centre ja registrada.
 - **Curs anterior:** un mòdul d'un curs anterior, ja a l'històric acadèmic de l'estudiant, que esperava l'estada per tancar la nota final. La final es completa amb els pesos que tenia aquell mòdul en aquell moment.
 
+Un mòdul **convalidat amb l'estada pendent** també hi surt, encara que l'estudiant ja no el cursi: les notes dels RA venen de la convalidació i només hi falta la de l'estada.
+
 Els mòduls sense pes d'estada no hi surten mai: la seva nota final no depèn de l'estada.
 
 ## Una nota inferior a 5: el mòdul queda suspès

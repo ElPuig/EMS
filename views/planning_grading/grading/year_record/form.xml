@@ -133,6 +133,7 @@
                                 <field name="result_state"/>
                                 <field name="final_pending" readonly="1"/>
                                 <field name="is_convalidated" readonly="1"/>
+                                <field name="convalidated_without_em" readonly="1" invisible="not convalidated_without_em"/>
                                 <field name="is_recognized" readonly="1" invisible="not is_recognized"/>
                                 <field name="convalidation_number" readonly="1" invisible="not convalidation_number"/>
                                 <field name="attendance_rate" readonly="1"/>

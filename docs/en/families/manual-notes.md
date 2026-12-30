@@ -10,11 +10,11 @@ This guide explains how students and their families check the grades of each eva
 
 ## Checking the grades
 
-The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team.
+The **Grades** card shows the student's grades once the school **publishes** an evaluation; when it does, you may receive an email saying so, with a button to the portal. It shows nothing before: the grades are still being prepared by the teaching team. If the centre corrects a grade after publishing it, you get an email telling you; the corrected grade is in the portal.
 
 The page has two blocks: **Current evaluation**, the last one published, with its table and its claims; and **Previous evaluations**, each one with its table and the claims resolved in it. Each table has one row per module:
 
-* **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is an **orientative** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated.
+* **Grade:** the module's grade, **green** when passed and **red** when failed. In **yellow with an asterisk** (`*`) it is an **orientative** grade: some learning outcomes have not been evaluated yet, so it may change. **Pending** means it has no grade yet, and **CV** that the module is convalidated. **VR** means that you have requested the convalidation and it is not resolved yet: until then no grade of the module is shown. **PQ CV** means it is convalidated, but the final grade waits for the work placement (EM).
 * **RA1, RA2…:** the grade of each **learning outcome** (RA) of the module. Hover over a cell to see the outcome's name. An asterisk (`*`) marks an orientative grade, **Pending** an outcome with no grade yet, **PDAC** an outcome whose right to continuous assessment was lost (it counts as a 1 and is explained in the comments), **Did not sit** an outcome of the second sitting that was not sat (with none sat, the module grade says so too), a tick (`✓`) one already passed in an earlier evaluation and a `↺` a grade from an earlier evaluation that has not been evaluated again. The cells in **grey** are outcomes the module does not have. Once the evaluation is **finalised**, a **padlock** next to a grade (of an outcome or of the module) means it is passed for good and will not change; grades without it can still be recovered.
 * **Comments:** the teacher's comment for the module, if any.
 

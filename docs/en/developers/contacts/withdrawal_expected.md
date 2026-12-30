@@ -19,6 +19,8 @@ up absences. An **expected withdrawal** (issue #644) bridges that gap:
 - **Reverting** it turns every session the student was taken off for it into an absence (or keeps
   it justified, when the tutor had justified it), without notifying the family: the tutor gets them
   in their [daily summary](../shared/daily_summary.md).
+- The group's [evaluation board minute](../quality/evaluation_board_minute.md) lists the student as
+  "withdrawal in process", with the note (issue #1026).
 - Registering the withdrawal (or any exit) clears the mark; the archived lines stay as they are.
 
 **Module files:** `models/contacts/withdrawal_expected.py` (`res.partner`,

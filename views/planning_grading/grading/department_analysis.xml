@@ -8,6 +8,7 @@
             <td class="text-end fw-bold" data-figure="rate"><t t-if="row['rate'] is not None"><t t-out="row['rate']"/>%</t><t t-else="">-</t></td>
             <td class="text-end"><t t-out="row['pending']"/></td>
             <td class="text-end"><t t-out="row['convalidated']"/></td>
+            <td t-if="total['requested']" class="text-end" data-figure="requested"><t t-out="row['requested']"/></td>
             <td class="text-end"><t t-out="row['total']"/></td>
         </template>
 
@@ -25,6 +26,7 @@
                             <th class="text-end">Passed (%)</th>
                             <th class="text-end">Students not evaluated</th>
                             <th class="text-end">Students convalidated</th>
+                            <th t-if="total['requested']" class="text-end" title="Convalidation requested and pending resolution">Convalidation requested</th>
                             <th class="text-end">Total students</th>
                             <th t-foreach="rounds" t-as="earlier" class="text-end"><t t-out="earlier[1]"/> (%)</th>
                             <th class="text-end">Previous course (%)</th>
@@ -47,7 +49,7 @@
                                 </tr>
                                 <tr class="d-none">
                                     <td/>
-                                    <td t-att-colspan="9 + len(rounds)">
+                                    <td t-att-colspan="9 + len(rounds) + (1 if total['requested'] else 0)">
                                         <div class="o_ems_teacher_texts px-3 py-2">
                                             <span t-if="not row['texts']" class="fst-italic text-muted">Nothing written.</span>
                                             <t t-foreach="text_labels" t-as="name">
@@ -76,7 +78,7 @@
                     </tfoot>
                 </table>
                 <button type="button" class="btn btn-link p-0 mb-2" data-unfold-all="1" aria-expanded="false"><i class="fa fa-caret-right"/> <span class="o_unfold_label">Show all the teachers' comments</span><span class="o_fold_label">Hide the teachers' comments</span></button>
-                <p class="text-muted small">By the centre grade. The percentages are over the evaluated students (passed and failed); the convalidated ones are counted apart. The previous course is that of the academic history, at the end of the course.</p>
+                <p class="text-muted small">By the centre grade. The percentages are over the evaluated students (passed and failed). The students not evaluated, the convalidated ones and those with a convalidation requested and pending resolution do not count in the percentage. The previous course is that of the academic history, at the end of the course.</p>
             </div>
         </template>
 

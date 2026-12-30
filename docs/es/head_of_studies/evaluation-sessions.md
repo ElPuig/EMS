@@ -84,6 +84,8 @@ Solo la jefatura de estudios y la administración pueden hacerlo.
 
 También puedes elegir los grupos en **Listado de evaluaciones**: márcalos y abre **Acciones → Modificar la evaluación**. El mismo asistente se abre **Por grupo**, con esos grupos ya elegidos. La fila de un grupo de refuerzo lleva a sus grupos principales.
 
+Un grupo cuyo alumnado cursa todas las materias en otros grupos también tiene evaluación propia: la mueves igual que las demás, con la fecha y el aula de su junta, y el tutor hace la sesión y el acta. Las notas de ese alumnado se publican cuando publicas la evaluación del grupo donde cursa cada materia.
+
 Marca solo la evaluación en curso de cada grupo: si marcas otra (por ejemplo, la 1ª de un grupo que ya va por la 2ª), EMS te avisa de cuáles tienes que desmarcar y no abre el asistente.
 
 ![Modificar la evaluación de los grupos marcados en el listado](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
@@ -114,7 +116,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 | **Junta de evaluación** | Las notas las modifican el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el jefe de estudios y la administración. Al pasar las sesiones de un grupo, el [acta de la junta de evaluación](../tutors/board-minute.md) se rellena y queda a cargo de su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
-| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta o algún análisis pendiente. |
+| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta, alguna [solicitud de modificación de nota](../teachers/grade-change-requests.md) pendiente o algún análisis pendiente. |
 
 El jefe de estudios, el jefe de estudios adjunto y la dirección pueden corregir cualquier nota que todavía no se haya publicado: **Abierta**, **Junta de evaluación** o **Lista para publicar**, también la de un módulo que el alumno cursa con otro grupo.
 

@@ -29,7 +29,7 @@ When an analysis can be written, your daily summary brings the task **Analyse th
 Each row is a subject in a group:
 
 - **Students passed**, **Students failed** and **Passed (%)**: by the centre grade. The percentage is over the evaluated students (passed and failed).
-- **Students not evaluated** and **Students convalidated**: counted apart, out of the percentage.
+- **Students not evaluated**, **Students convalidated** and **Convalidation requested** (still to be resolved): counted apart, out of the percentage. The last column only shows when there is any case.
 - **1a (%)**, **2a (%)**…: the same group's percentage in the course's earlier evaluations.
 - **Previous course (%)**: last course's, with the grades at the end of the course.
 

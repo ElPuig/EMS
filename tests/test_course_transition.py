@@ -146,7 +146,7 @@ class TestCourseTransition(TransactionCase):
     def _session(self, group, subject, grade_round="1", state='final'):
         session = self.env['ems.grade_subject'].create({
             'group_id': group.id, 'subject_id': subject.id, 'round': grade_round})
-        session.state = state
+        session.evaluation_id.state = state
         return session
 
     def _graduate(self, name='CTW Graduate', **vals):
@@ -177,7 +177,7 @@ class TestCourseTransition(TransactionCase):
         session.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == student and line.outcome_id == outcome
         ).write({'score': 7, 'is_scored': True})
-        session.state = state
+        session.evaluation_id.state = state
         return session
 
     # --- ems.study.transition_state -----------------------------------------
@@ -423,6 +423,15 @@ class TestCourseTransition(TransactionCase):
         wizard = self._wizard()
         wizard.action_preview()
         self.assertEqual(wizard.incomplete_evaluation_count, 0)
+
+    def test_a_requested_convalidation_is_an_incomplete_evaluation(self):
+        """Issue #1091: graded or not, the subject is still to be resolved."""
+        student = self._student('CTW Requested')
+        self._scored(student, self.group1, self.subject_ext, self.outcome_ext)
+        self.env['ems.grade_subject_line'].search([('student_id', '=', student.id)]).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        wizard = self._wizard()
+        wizard.action_preview()
+        self.assertEqual(wizard.incomplete_evaluation_count, 1)
 
     def test_incomplete_evaluation_demands_the_em_in_the_last_course(self):
         """The mirror of the rule above: in the last course the external part is

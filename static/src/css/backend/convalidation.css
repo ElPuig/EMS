@@ -1,8 +1,52 @@
-/* Convalidation request form: the subjects' grade column is centred (issue #738). Odoo
+/* Convalidation request form: the subjects' grade columns are centred (issue #738). Odoo
    right-aligns every numeric column (the header's label span, the cells and the input while
    editing), and no view attribute changes it. */
 .o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="grade"] .o_list_number_th,
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="centre_grade"] .o_list_number_th,
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] td[name="centre_grade"],
 .o_ems_convalidation_form .o_field_widget[name="line_ids"] td[name="grade"],
 .o_ems_convalidation_form .o_field_widget[name="line_ids"] td[name="grade"] input {
     text-align: center !important;
+}
+
+/* The documents table: a long file name is shortened (its tooltip has it whole). The house style
+   sizes every list by its content (custom_style/institute.css), so Odoo's column widths don't apply. */
+.o_ems_convalidation_form .o_field_widget[name="document_ids"] .o_ems_attachment_name {
+    max-width: 7rem !important;
+}
+
+/* Its buttons stay in sight at the end of the row when the table is wider than the form. */
+.o_ems_convalidation_form .o_field_widget[name="document_ids"] td.o_list_button {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+}
+
+/* The form's list headers wrap (o_ems_wrap_list_headers), but a single short word never breaks in two. */
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="grade"],
+.o_ems_convalidation_form .o_field_widget[name="line_ids"] th[data-name="grade"] span {
+    white-space: nowrap;
+    word-break: normal;
+    min-width: 60px;
+}
+
+/* The convalidate dialog: the grade of every learning outcome looks like the dropdown it is before its row
+   is being edited, when Odoo only shows its value (nothing at all while blank). */
+.o_ems_select_cells tr.o_data_row:not(.o_selected_row) td[name="grade"] {
+    position: relative;
+    padding-left: 16px !important;
+    cursor: pointer;
+}
+.o_ems_select_cells tr.o_data_row:not(.o_selected_row) td[name="grade"]::after {
+    content: "\f107";
+    font-family: FontAwesome;
+    position: absolute;
+    inset: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    border: 1px solid #b9b3b5;
+    border-radius: 4px;
+    pointer-events: none;
 }

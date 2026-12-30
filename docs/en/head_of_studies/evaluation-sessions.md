@@ -84,6 +84,8 @@ Only the Head of Studies and the administrator can do it.
 
 You can also choose the groups in the **Evaluation list**: select them and open **Actions → Modify evaluation**. The same wizard opens **By group**, with those groups already chosen. A reinforcement group's row brings its main groups.
 
+A group whose students take every subject in other groups has an evaluation of its own too: you move it like the rest, with the date and room of its board, and the tutor holds the session and writes the minute. Those students' grades are published when you publish the evaluation of the group where they take each subject.
+
 Select only each group's evaluation in progress: if you select another one (for instance, the 1st of a group already in its 2nd), EMS says which ones to unselect and does not open the wizard.
 
 ![Modifying the evaluation of the groups selected in the list](../../assets/head_of_studies/evaluation-sessions-06-seleccio.png)
@@ -114,7 +116,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 | **Evaluation board** | Grades are changed by the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)), the Head of Studies and the administrator. Moving a group's sessions there fills in the [evaluation board minute](../tutors/board-minute.md), which is then the tutor's to write. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
-| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered or an analysis is pending. |
+| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered, a [grade change request](../teachers/grade-change-requests.md) is pending or an analysis is pending. |
 
 The Head of Studies, the Deputy Head of Studies and the Director can correct any grade not published yet: **Open**, **Evaluation board** or **Ready to publish**, also in a module the student takes with another group.
 

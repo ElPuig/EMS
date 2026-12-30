@@ -59,6 +59,8 @@ ACCESS_MATRIX = {
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
     'ems.history_record_delete_wizard': {
         'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #964: the Head of Studies changes only what is common to the group (write() checks it).
+    'ems.grade_evaluation': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
@@ -72,6 +74,12 @@ ACCESS_MATRIX = {
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    # Issue #1051: the same for the grade change requests; the boxes that file and deny them are the teachers'.
+    'ems.grade_change_request': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.line': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    'ems.grade_change_request.wizard_line': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.deny_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     # Every internal user: the gate is the session's can_edit, re-checked by every action (issue #961).
     'ems.grade_spreadsheet_wizard': {'teacher': 'rwc', 'secretary': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
@@ -84,7 +92,7 @@ ACCESS_MATRIX = {
     # maintains the Google groups staff belong to.
     'ems.google_group': {'teacher': 'r', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Heads of Studies maintain the reasons they pick from, archiving instead of deleting (issue #654).
-    'ems.convalidation.info_reason': {'teacher': '', 'tutor': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.convalidation.info_reason': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.convalidation.rejection_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #835: the administrator configures certificate types and their circuits; whoever
     # takes part in a circuit reads them. The wizard asks for a step's text; whether its user may
@@ -232,6 +240,13 @@ ACCESS_MATRIX = {
     'ems.non_teaching_type': {'teacher': 'r', 'department_chief': 'rwcu', 'settings_admin': 'rwcu'},
     'ems.outcome': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # Issue #720: whoever handles convalidation requests in the backend cancels them saying why.
+    'ems.convalidation.info_wizard.line': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #1080: only the secretariat verifies originals, and nobody writes the documents directly.
+    'ems.convalidation.document': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    # Issue #1079: written only through the convalidate dialog.
+    'ems.convalidation.line.outcome': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    'ems.convalidation.grant_wizard.outcome': {'teacher': '', 'tutor': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.convalidation.verification_wizard': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': '', 'director': '', 'academic_admin': 'rwcu'},
     'ems.convalidation.cancel_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard.line': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},

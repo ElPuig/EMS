@@ -4,7 +4,7 @@
 
 # Configuración de convalidaciones
 
-Configura qué niveles admiten convalidaciones, cuándo se pueden presentar solicitudes desde el portal, los textos de la resolución oficial que emite la dirección y los motivos que se ofrecen cuando se pide documentación.
+Configura qué niveles admiten convalidaciones, cuándo se pueden presentar solicitudes desde el portal, los textos de la resolución oficial que emite la dirección y los documentos que se pueden pedir a un solicitante.
 
 **Rol necesario:** Administrador (Configuración)
 
@@ -82,17 +82,18 @@ Los cambios se aplican a las resoluciones que se emitan a partir de ese momento.
 
 ---
 
-## Motivos de petición de documentación
+## Documentos que se pueden pedir
 
-Cuando Jefatura de Estudios pide más documentación a un solicitante, elige un motivo de una lista. Tú mantienes esa lista.
+Cuando Jefatura de Estudios o secretaría piden documentación a un solicitante, eligen los documentos de una lista. Tú mantienes esa lista.
 
-**Rol necesario:** administrador del EMS, o jefe de estudios, jefe de estudios adjunto o dirección (pueden crear, editar y archivar motivos, no borrarlos)
+**Rol necesario:** administrador del EMS, o jefe de estudios, jefe de estudios adjunto o dirección (pueden crear, editar y archivar documentos, no borrarlos)
 
-Navega a: **Gestión académica → Configuración → Convalidaciones → Motivos de petición de documentación**
+Navega a: **Gestión académica → Configuración → Convalidaciones → Documentos que se pueden pedir**
 
-- **Nombre:** el texto que el solicitante lee en el correo y en el portal. Escríbelo en cada idioma con el botón de idioma junto al campo.
-- **Orden:** arrastra las filas para ordenarlas. La primera aparece seleccionada cuando se pide documentación, así que pon primero el motivo más habitual (por defecto, **Falta el certificado de notas oficial del centro de procedencia**).
-- Para dejar de ofrecer un motivo sin perder las solicitudes que lo han usado, archívalo.
+- **Nombre:** el nombre del documento, que el solicitante lee en el correo y en el portal. Escríbelo en cada idioma con el botón de idioma junto al campo.
+- **Lo verifica secretaría:** si está marcado, el solicitante tiene que llevar el original a secretaría, que lo comprueba y lo escanea; si no, lo adjunta en el portal. Es el valor que sale por defecto, y se puede cambiar en cada petición. Vienen marcados el certificado de notas y los títulos oficiales.
+- **Orden:** arrastra las filas para ordenarlas. El primero ya aparece cuando se pide documentación, así que pon primero el más habitual (por defecto, **Certificado de notas oficial del centro de procedencia**).
+- Para dejar de ofrecer un documento sin perder las solicitudes que lo han usado, archívalo.
 
 ---
 

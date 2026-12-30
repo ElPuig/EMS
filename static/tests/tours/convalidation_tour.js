@@ -197,8 +197,8 @@ registry.category("web_tour.tours").add("ems_convalidation_ministry", {
     ],
 });
 
-// The Head of Studies asks the applicant for more documentation (issue #577): the most usual
-// reason comes preselected, and the request waits for it until it arrives - here on paper.
+// The Head of Studies asks the applicant for documents (issues #577 and #1080), drops one of them, and
+// the request waits for the other until it arrives - here on paper.
 registry.category("web_tour.tours").add("ems_convalidation_request_info", {
     test: true,
     url: "/odoo/action-ems.action_convalidation",
@@ -209,20 +209,39 @@ registry.category("web_tour.tours").add("ems_convalidation_request_info", {
             content: "Open the pending request",
             run: "click",
         },
-        ...clickAction("action_request_info", "Ask for more documentation"),
+        ...clickAction("action_request_info", "Ask for documents"),
         {
-            trigger: ".modal .o_field_widget[name='reason_id'] input",
-            content: "A reason comes preselected",
-            run() {
-                if (!this.anchor.value) {
-                    throw new Error("No reason preselected");
-                }
-            },
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row td[name='reason_id']:contains('Usual tour document')",
+            content: "The most usual document comes preselected",
         },
         {
-            trigger: ".modal .o_field_widget[name='message'] textarea",
-            content: "Add the details",
-            run: "edit Name and code of the previous centre",
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row td[name='details']",
+            content: "Add its details",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='details'] textarea",
+            content: "Say what exactly is needed",
+            run: "edit With the hours of each module",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_field_x2many_list_row_add a",
+            content: "Add another document",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='reason_id'] input",
+            content: "Look it up",
+            run: "edit Other tour document",
+        },
+        {
+            trigger: ".o-autocomplete--dropdown-menu .dropdown-item:contains('Other tour document')",
+            content: "Pick it",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_selected_row [name='requires_verification'] input:checked",
+            content: "The secretariat verifies this one, as the catalog says",
         },
         {
             trigger: ".modal footer button[name='action_send']",
@@ -230,13 +249,147 @@ registry.category("web_tour.tours").add("ems_convalidation_request_info", {
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='verification'].o_arrow_button_current",
+            content: "The request waits for the secretariat",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
+            content: "Open what was asked for",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_discard']",
+            content: "The second document is no longer needed",
+            run: "click",
+        },
+        {
+            trigger: ".modal footer button.btn-primary",
+            content: "Confirm",
+            run: "click",
+        },
+        {
             trigger: ".o_form_view .o_statusbar_status button[data-value='documentation'].o_arrow_button_current",
-            content: "The request waits for the documentation",
+            content: "Only the applicant's document is left",
         },
         ...clickAction("action_documentation_received", "It arrived on paper"),
         {
             trigger: ".o_form_view .o_statusbar_status button[data-value='pending'].o_arrow_button_current",
             content: "The request is back under review",
+        },
+    ],
+});
+
+// Issue #1080: the secretariat finds the request under its default filter, scans one original and says
+// why the other one could not be verified.
+registry.category("web_tour.tours").add("ems_convalidation_verify", {
+    test: true,
+    url: "/odoo/action-ems.action_convalidation",
+    steps: () => [
+        ...searchTestCourse,
+        {
+            trigger: ".o_list_view .o_data_row td[name='student_id']:contains('Convalidation Student')",
+            content: "The request is listed for the secretariat",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='verification'].o_arrow_button_current",
+            content: "It waits for the originals",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
+            content: "Open the supporting documents",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='attachment_ids'] .o_attachment",
+            content: "The applicant's own files are listed apart",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Usual tour document') button[name='action_open_verification'].btn-primary",
+            content: "The first original is right",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='attachment_ids'] input[type='file']:not(:visible)",
+            content: "Upload its scan",
+            run() {
+                const transfer = new DataTransfer();
+                transfer.items.add(new File(["%PDF-1.4 tour"], "scan.pdf", { type: "application/pdf" }));
+                this.anchor.files = transfer.files;
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
+            trigger: ".modal .o_field_widget[name='attachment_ids'] .o_attachment:contains('scan')",
+            content: "It is uploaded",
+        },
+        {
+            trigger: ".modal footer button[name='action_confirm']",
+            content: "Save it",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:has(td[name='state'] .text-bg-success) td[name='attachment_ids'] .o_ems_attachment:contains('scan.pdf')",
+            content: "Verified, with its scan",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row:contains('Other tour document') button[name='action_open_verification'].btn-primary",
+            content: "The second one is not",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='result'] input[data-value='not_verified']",
+            content: "It could not be verified",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='notes'] textarea",
+            content: "Say why",
+            run: "edit It is a photocopy",
+        },
+        {
+            trigger: ".modal footer button[name='action_confirm']",
+            content: "Save it, without any file",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids'] .o_data_row td[name='state'] .text-bg-danger",
+            content: "It reads as not verified",
+        },
+        {
+            trigger: ".o_form_view .o_statusbar_status button[data-value='pending'].o_arrow_button_current",
+            content: "Nothing pending: the request is back under review",
+        },
+    ],
+});
+
+// ...and the Head of Studies is told, without being offered the secretariat's buttons.
+registry.category("web_tour.tours").add("ems_convalidation_unverified", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_ems_convalidation_unverified:contains('Other tour document'):contains('It is a photocopy')",
+            content: "The document that could not be verified, and why",
+        },
+        {
+            trigger: ".o_form_view .o_notebook .nav-link[name='documents']",
+            content: "Open the supporting documents",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .o_field_widget[name='document_ids']:not(:has(button[name='action_open_verification']))",
+            content: "Only the secretariat verifies",
+        },
+    ],
+});
+
+// The applicant sees which originals to take to the secretariat.
+registry.category("web_tour.tours").add("ems_portal_convalidation_originals", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_ems_convalidation_info_request:has(.o_ems_convalidation_asked_document:nth-child(2)) .o_ems_convalidation_take_original",
+            content: "Both documents are listed, to be taken to the secretariat",
         },
     ],
 });
@@ -446,6 +599,102 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_wi
         gradelessCvStep(".o_grade_tutor"),
     ],
 });
+
+// Issue #1079: only a subject with a work placement can leave it pending, and that asks for the grade
+// of every learning outcome. The pencil at the end of the row opens the dialog again.
+const EM_SUBJECT = ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('Test Subject One')";
+const GRANT_MODE = ".modal .o_field_widget[name='mode'] select";
+registry.category("web_tour.tours").add("ems_convalidation_em_pending", {
+    test: true,
+    steps: () => [
+        {
+            trigger: ".o_form_view .o_field_widget[name='line_ids'] .o_data_row:contains('Test Subject Two') button[name='action_open_grant']",
+            content: "Convalidate the subject without a work placement",
+            run: "click",
+        },
+        {
+            trigger: `${GRANT_MODE}:not(:has(option[value='"em_pending"']))`,
+            content: "Leaving the placement pending is not offered",
+        },
+        { trigger: ".modal footer button.o_form_button_cancel, .modal footer button[special='cancel']", content: "Leave it", run: "click" },
+        {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} button[name='action_open_grant']`,
+            content: "Convalidate the subject with one",
+            run: "click",
+        },
+        { trigger: GRANT_MODE, content: "Leave the placement pending", run: 'select "em_pending"' },
+        {
+            trigger: ".modal .o_field_widget[name='outcome_line_ids'] .o_data_row:contains('RA1') td[name='grade']",
+            content: "The learning outcomes are listed",
+            run: "click",
+        },
+        { trigger: ".modal .o_field_widget[name='outcome_line_ids'] td[name='grade'] select", content: "Grade it", run: 'select "8"' },
+        { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The centre grade follows" },
+        { trigger: ".modal footer button[name='action_grant']", content: "Convalidate", run: "click" },
+        {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT}:has(td[name='centre_grade']:contains('8')) td[name='grade']:contains('PQ')`,
+            content: "Its grade is pending qualification",
+        },
+        {
+            trigger: `body:not(:has(.modal)) ${EM_SUBJECT} td[name='outcomes_summary']:contains('RA1:'):contains('8')`,
+            content: "The grade of each outcome is on the request",
+        },
+        { trigger: `${EM_SUBJECT} button[name='action_open_grant'].fa-pencil, ${EM_SUBJECT} button[name='action_open_grant']:has(.fa-pencil)`, content: "Edit it", run: "click" },
+        { trigger: ".modal .o_field_widget[name='centre_grade']:contains('8')", content: "The dialog starts from what was entered" },
+        { trigger: ".modal footer button[name='action_grant']", content: "Keep it", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_form_view .o_form_saved", content: "Saved" },
+    ],
+});
+
+// Until its placement is graded, the subject reads "PQ CV" in both grade views; graded and failed, it
+// is no longer a passed one.
+const emPendingStep = (table) => ({
+    trigger: `${table} tbody tr td.o_grade_matrix_final:not(.o_grade_cell_pass):contains('PQ CV')`,
+    content: "The final grade waits for the work placement",
+});
+
+// The learning outcomes read what the resolution says, and cannot be changed there.
+const convalidatedOutcomeStep = (table) => ({
+    trigger: `${table} tbody tr td.o_grade_cell_locked.o_grade_cell_pass:contains('8')`,
+    content: "The convalidated outcome shows its grade",
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_pending", {
+    test: true,
+    steps: () => [emPendingStep(".o_grade_matrix"), convalidatedOutcomeStep(".o_grade_matrix")],
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_tutor_matrix_em_pending", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [openEvaluation(), emPendingStep(".o_grade_tutor"), convalidatedOutcomeStep(".o_grade_tutor")],
+});
+
+registry.category("web_tour.tours").add("ems_convalidation_grade_matrix_em_failed", {
+    test: true,
+    steps: () => [{
+        trigger: ".o_grade_matrix tbody tr td.o_grade_matrix_final.o_grade_cell_fail:contains('4 CV')",
+        content: "Failed because of the placement",
+    }],
+});
+
+// The student's tutor grades it from the usual work placement screen.
+registry.category("web_tour.tours").add("ems_convalidation_grade_placement", {
+    test: true,
+    url: "/odoo/action-ems.action_em_grading_wizard",
+    steps: () => [
+        { trigger: ".o_form_view .o_field_widget[name='group_id'] input", content: "Look for the group", run: "edit TCVL2TCV" },
+        { trigger: ".o-autocomplete--dropdown-item:contains('TCVL2TCV')", content: "Pick it", run: "click" },
+        {
+            trigger: ".o_em_matrix tbody tr:contains('Convalidation') input[data-column='0']",
+            content: "Grade the student's placement",
+            run: "edit 7",
+        },
+        { trigger: ".o_form_statusbar button[name='action_apply']", content: "Apply changes", run: "click" },
+        { trigger: ".o_em_matrix tbody tr input[data-column='0']:value(7)", content: "Applied" },
+    ],
+});
+
 // Whether the documents are required, and that only the guidance for these grounds is shown.
 function assertGuidance(basis, origin, required) {
     const input = document.querySelector(".o_ems_convalidation_new input[name='documents']");

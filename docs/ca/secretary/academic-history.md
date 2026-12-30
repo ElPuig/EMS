@@ -40,13 +40,13 @@ L'estat d'un mòdul i la seva nota final segueixen el mateix criteri que Esfer@:
 - **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
 - **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
 
-Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** també queda buida mentre l'estada no està qualificada.
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** mostra **PQ** mentre l'estada està pendent, i queda buida als mòduls que no en tenen.
 
 ## Quan es creen els registres
 
 - **En una baixa:** l'[assistent de baixa](graduation-withdrawal.md) congela l'històric de l'alumne/a **en aquell moment**, abans de desvincular-lo del seu grup. Qui deixa el centre a mig curs conserva el registre de tot el que va fer fins aquell dia (mòduls, notes, assistència), amb el resultat **Baixa**. Un cop congelat l'històric, la baixa **treu l'alumne/a de tot allò operatiu**: les seves inscripcions a mòduls, les línies de notes de les sessions vives, les línies i plantilles d'assistència, i el delegat del grup si ho era. A partir d'aquell moment ja no surt al grup, ni a la matriu d'avaluació, ni a les sessions d'assistència, ni a la qualificació de l'estada — només al seu històric acadèmic.
 - **En la transició de curs:** l'assistent de transició (executat per l'administrador al final del curs) genera els registres de tot l'alumnat actiu abans de netejar les dades operatives.
-- **En completar una convalidació:** si el curs de la convalidació encara no té registre, se n'obre un marcat com a **Curs actual**, amb només les assignatures convalidades (nota, marca **CV** i número de registre CONV). Així el professorat veu la nota des del primer dia. En tancar el curs (transició, baixa o graduació) el registre es completa amb la resta d'assignatures i el resultat, i perd la marca. Sobre un registre del curs actual no es pot aplicar una revisió de qualificacions: les notes del curs en marxa es corregeixen a les sessions d'avaluació.
+- **En completar una convalidació:** si el curs de la convalidació encara no té registre, se n'obre un marcat com a **Curs actual**, amb només les assignatures convalidades (nota, marca **CV** i número de registre CONV). Així el professorat veu la nota des del primer dia. En tancar el curs (transició, baixa o graduació) el registre es completa amb la resta d'assignatures i el resultat, i perd la marca. Sobre un registre del curs actual no es pot aplicar una revisió de qualificacions: les notes del curs en marxa es corregeixen a les sessions d'avaluació. Un mòdul convalidat amb l'estada a l'empresa pendent hi surt com a **Pendent de qualificar (PQ)**, amb la nota del centre i la de cada RA, fins que es qualifica l'estada.
 - **Des d'un certificat acadèmic:** un curs d'abans d'EMS, d'aquest centre o d'un altre, s'afegeix a mà, vegeu [Afegir un expedient anterior](#afegir-un-expedient-anterior).
 
 Tornar a executar la generació mai no duplica un registre: el que ja existeix s'actualitza.

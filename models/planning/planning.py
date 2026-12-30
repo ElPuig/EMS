@@ -100,6 +100,20 @@ class EmsPlanning(models.Model):
             # before post_init_hook backfills it (see check_course_id_required's own comment).
             planning.name = "%s (%s)" % (base, planning.course_id.name) if planning.course_id else base
 
+    @api.model
+    def _ems_of_course(self, study, subject, course, or_latest=False):
+        """The teaching plan of `subject` in `study` for `course`, archived ones included: a past
+        course's plan may have been archived since. With `or_latest`, the most recent one when
+        that course has none yet (e.g. the course being enrolled into). sudo: read by roles
+        without access to the plannings."""
+        plannings = self.sudo().with_context(active_test=False)
+        domain = [('study_id', '=', study.id), ('subject_id', '=', subject.id)]
+        planning = plannings.search(domain + [('course_id', '=', course.id)], limit=1) if course else plannings.browse()
+        if planning or not or_latest:
+            return planning
+        return plannings.search(domain).sorted(
+            lambda planning: (planning.active, planning.course_id.start), reverse=True)[:1]
+
     @api.model_create_multi
     def create(self, vals_list):
         plannings = super().create(vals_list)

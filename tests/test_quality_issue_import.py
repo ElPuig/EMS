@@ -54,6 +54,9 @@ class TestQualityIssueImport(TransactionCase):
         cls.document = cls.env['ems.quality.document'].create({'name': 'Procediment de proves', 'code': 'PS9.01'})
         cls.process = cls.env.ref('__import__.quality_process_pc2')
         cls.origin = cls.env.ref('__import__.quality_origin_observation')
+        # A clean install only has the current course: the import falls back to it for older dates.
+        Course = cls.env['ems.course']
+        cls.course = Course.search([('start', '=', 2025)], limit=1) or Course.create({'start': 2025, 'end': 2026})
 
     def _wizard(self):
         return self.env['ems.quality.issue.import'].with_user(self.coordination).create({})
@@ -223,7 +226,7 @@ class TestQualityIssueImport(TransactionCase):
         observation, change, nonconformity = (self._by_ref(records, ref) for ref in ('Z-OM-1', 'Z-PC-1', 'Z-NC-1'))
         self.assertEqual((observation.type, observation.process_id, observation.origin_id), ('obs', self.process, self.origin))
         self.assertEqual((observation.entry_date, observation.proposal_date), (date(2025, 10, 15), date(2025, 10, 20)))
-        self.assertEqual(observation.course_id.start, 2025, "October 2025 falls in 2025-2026.")
+        self.assertEqual(observation.course_id, self.course, "October 2025 falls in 2025-2026.")
         self.assertIn('href="https://example.com/acta"', observation.links)
         self.assertTrue(observation.code.startswith('OM-'))
         self.assertEqual((change.document_ids, change.parent_id), (self.document, observation))

@@ -388,6 +388,44 @@
         <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
         <field name="domain_force">[]</field>
     </record>
+    <!-- Issue #1051: grade change requests, read by the same people as the claims; every step is a method
+         that checks who takes it. -->
+    <record id="rule_grade_change_request_teacher" model="ir.rule">
+        <field name="name">Grade change request: own sessions and tutorship chain</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">['|', ('grade_subject_id.teaching_user_ids', '=', user.id), ('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_change_request_admin" model="ir.rule">
+        <field name="name">Grade change request: all data (admin)</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+    </record>
+
+    <record id="rule_grade_change_request_line_teacher" model="ir.rule">
+        <field name="name">Grade change request line: own sessions and tutorship chain</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_line"/>
+        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
+        <field name="domain_force">['|', ('request_id.grade_subject_id.teaching_user_ids', '=', user.id), ('request_id.student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_grade_change_request_line_admin" model="ir.rule">
+        <field name="name">Grade change request line: all data (admin)</field>
+        <field name="model_id" ref="ems.model_ems_grade_change_request_line"/>
+        <field name="groups" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        <field name="domain_force">[]</field>
+    </record>
+
     <!-- Issue #917: archived evaluation analyses. A teacher reads their own; the Head of Studies (and
          the Director), quality and the administrator read every one. -->
     <record id="rule_grade_analysis_record_teacher" model="ir.rule">

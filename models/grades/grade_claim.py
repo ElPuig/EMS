@@ -46,7 +46,7 @@ class EmsGradeClaim(models.Model):
     See docs/en/developers/grades/grade_claim.md."""
     _name = "ems.grade_claim"
     _description = "Grade claim: a student asks for a published grade to be reviewed."
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "ems.grade_decision_mixin"]
     _order = "create_date desc, id desc"
     _sql_constraints = [
         ("grade_claim_unique", "UNIQUE(claim_key)", "This grade has already been claimed."),
@@ -276,17 +276,6 @@ class EmsGradeClaim(models.Model):
 
     # --- who may do what -------------------------------------------------------------------------
 
-    def _ems_user_mediates(self):
-        """The Head of Studies in the student's tutor's chain (tutor_scope_user_ids, which reaches
-        the Director too) and an administrator: the third instance, and whoever answers for a teacher
-        on sick leave (developer, issue #1041: the studies management is responsible for them, not the
-        department chiefs)."""
-        self.ensure_one()
-        user = self.env.user
-        if user.has_group("ems.group_academic_admin"):
-            return True
-        return user.has_group("ems.group_head_of_studies") and base.EmsBase.user_acts_as_tutor(self, self.student_id.tutor_id)
-
     def _ems_user_answers(self):
         self.ensure_one()
         if self.env.user.has_group("ems.group_academic_admin"):
@@ -470,11 +459,6 @@ class EmsGradeClaim(models.Model):
 
     # --- answering (backend) ----------------------------------------------------------------------
 
-    def _ems_head_users(self):
-        """The Heads of Studies above the student's tutor (the Director too, when they hold the role)."""
-        self.ensure_one()
-        return self.student_id.tutor_id.sudo().tutor_scope_user_ids.filtered(lambda user: user.has_group("ems.group_head_of_studies"))
-
     def _ems_answer_users(self, waiting=None):
         """Who gets the answering task: the session's teachers in the first instance, the student's tutor
         in the second (and, when they are on sick leave without a substitute, the Heads of Studies, who
@@ -553,7 +537,7 @@ class EmsGradeClaim(models.Model):
             raise UserError(_("Before changing the grade, talk to the teacher and write down what you agreed (or why it was not possible)."))
         claim = self.sudo()
         # The session is published: only an accepted claim opens this one grade (and only it).
-        apply_env = claim.with_context(ems_grade_claim_apply=True)
+        apply_env = claim._ems_correcting()
         if claim.kind == "outcome":
             apply_env._ems_target_outcome_line().write({"score": new_score, "is_scored": True})
         else:
@@ -646,11 +630,7 @@ class EmsGradeClaim(models.Model):
     def _ems_send_resolution(self, instance):
         """Email the student (and the family while a minor) the answer of one instance, or the deferral:
         card layout, a button to the portal. Queued, sent by the mail queue."""
-        template = self.env.ref("ems.email_template_grade_claim_answered").sudo()
-        for recipient in self.student_id._ems_informed_recipients().filtered("email"):
-            lang = recipient.lang or self.student_id.lang or self.env.lang
-            template.with_context(lang=lang, ems_claim_instance=instance).send_mail(
-                self.id, force_send=False, email_values={"email_to": recipient.email})
+        self._ems_mail_student("ems.email_template_grade_claim_answered", ems_claim_instance=instance)
 
     def _ems_notify_teachers_of_change(self):
         """The teachers of the session find in their daily summary that the Head of Studies changed a grade."""
@@ -695,10 +675,6 @@ class EmsGradeClaim(models.Model):
         action = self.env["ir.actions.act_window"]._for_xml_id("ems.action_grade_claim_answer_wizard")
         action["context"] = {"default_claim_id": self.id, "default_decision": decision}
         return action
-
-    def _ems_grades_portal_url(self):
-        # The grades layout's button (ems.mail_layout_grades): the student's own link.
-        return self.student_id._ems_grades_portal_url()
 
 
 class EmsGradeClaimAnswerWizard(models.TransientModel):

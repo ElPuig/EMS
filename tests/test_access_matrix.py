@@ -70,6 +70,12 @@ ACCESS_MATRIX = {
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    # Issue #1051: the same for the grade change requests; the boxes that file and deny them are the teachers'.
+    'ems.grade_change_request': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.line': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    'ems.grade_change_request.wizard_line': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.deny_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     # Every internal user: the gate is the session's can_edit, re-checked by every action (issue #961).
     'ems.grade_spreadsheet_wizard': {'teacher': 'rwc', 'secretary': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},

@@ -9,16 +9,19 @@
                     <i class="fa fa-arrow-left me-1"/>Evaluations
                 </button>
                 <!-- The actions on the subject on screen (issue #961: its spreadsheet), here instead of
-                     in the embedded form's own header. -->
-                <Dropdown t-if="hasSessionActions" menuClass="'o_ems_actions_menu'">
+                     in the embedded form's own header, and the request to change a grade that can no
+                     longer be changed here (issue #1051). -->
+                <Dropdown t-if="hasSessionActions or canRequestChange" menuClass="'o_ems_actions_menu'">
                     <button type="button" class="btn btn-secondary o_ems_actions_toggle">
                         Actions<i class="fa fa-caret-down ms-1"/>
                     </button>
                     <t t-set-slot="content">
-                        <DropdownItem attrs="{ name: 'action_download_grade_template' }"
+                        <DropdownItem t-if="hasSessionActions" attrs="{ name: 'action_download_grade_template' }"
                                       onSelected="() => this.runSessionAction('action_download_grade_template')">Download template</DropdownItem>
-                        <DropdownItem attrs="{ name: 'action_upload_grades' }"
+                        <DropdownItem t-if="hasSessionActions" attrs="{ name: 'action_upload_grades' }"
                                       onSelected="() => this.runSessionAction('action_upload_grades')">Upload grades</DropdownItem>
+                        <DropdownItem t-if="canRequestChange" attrs="{ name: 'request_grade_change' }"
+                                      onSelected="() => this.requestChange()">Request a grade change</DropdownItem>
                     </t>
                 </Dropdown>
                 <span t-if="state.view" class="o_grade_evaluation_title">

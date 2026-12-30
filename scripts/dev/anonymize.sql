@@ -191,6 +191,8 @@ SELECT pg_temp.anon('ems_grade_claim', 'review_details', $$'(anonymised)'$$, 're
 SELECT pg_temp.anon('ems_grade_claim', 'head_escalation_reason', $$'(anonymised)'$$, 'head_escalation_reason IS NOT NULL');
 SELECT pg_temp.anon('ems_grade_claim', 'head_details', $$'(anonymised)'$$, 'head_details IS NOT NULL');
 SELECT pg_temp.anon('ems_grade_claim', 'head_talk_note', $$'(anonymised)'$$, 'head_talk_note IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_change_request', 'reason', $$'(anonymised)'$$, 'reason IS NOT NULL');
+SELECT pg_temp.anon('ems_grade_change_request', 'answer_note', $$'(anonymised)'$$, 'answer_note IS NOT NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'notes', 'NULL');
 SELECT pg_temp.anon('ems_attendance_issue_status', 'send_to', $$'recipient' || id || '@example.com'$$, 'send_to IS NOT NULL');
 SELECT pg_temp.anon('ems_student_year_record', 'tutor_name', $$'Tutor'$$, 'tutor_name IS NOT NULL');

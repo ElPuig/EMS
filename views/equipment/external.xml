@@ -59,7 +59,7 @@
             <field name="name">ems.equipment.external.list</field>
             <field name="model">ems.equipment.external</field>
             <field name="arch" type="xml">
-                <list string="INDIC and GLPI" create="0" edit="0" delete="0" decoration-muted="ignored or not listed">
+                <list string="INDIC and GLPI" create="0" edit="0" delete="0" class="o_ems_header_actions" decoration-muted="ignored or not listed">
                     <header>
                         <button name="action_ignore" type="object" string="Do not warn about it" groups="ems.group_equipment"/>
                         <button name="action_follow" type="object" string="Warn again" groups="ems.group_equipment"/>

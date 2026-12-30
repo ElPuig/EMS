@@ -151,6 +151,14 @@
         </t>
     </template>
 
+    <!-- Accepting the loan of a laptop: asked by the centre, not by whoever prepares it. -->
+    <template id="mail_layout_equipment">
+        <t t-call="ems.mail_layout_card">
+            <t t-set="area">Laptops</t>
+            <t t-set="reply_note">Answering this message writes to the centre.</t>
+        </t>
+    </template>
+
     <!-- Convalidation requests: asking the student for more information and the resolution. -->
     <template id="mail_layout_convalidations">
         <t t-call="ems.mail_layout_card">

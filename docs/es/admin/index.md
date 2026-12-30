@@ -49,7 +49,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Encuestas: integración con LimeSurvey](survey.md) — El ciclo de vida de la encuesta (borrador → destinatarios → subida → abierta → cerrada → descarga) y quién puede gestionar qué encuestas.
 - [Inventario de portátiles](equipment.md) — Configurar, importar, encontrar, contar y dar de baja los portátiles del centro.
 - [Recepción de portátiles y albaranes](equipment-delivery.md) — Subir el albarán, registrar los portátiles con una foto de la etiqueta y preparar los documentos de una reclamación.
-- [Préstamo de portátiles](equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
+- [Préstamo de portátiles](equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir que los acepten, entregarlos y recuperarlos.
 - [Comparar los portátiles con INDIC y GLPI](equipment-external.md) — Subir sus ficheros y revisar qué no cuadra y qué hay que hacer.
 
 ---

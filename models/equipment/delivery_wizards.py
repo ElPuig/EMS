@@ -100,7 +100,19 @@ class EmsEquipmentClaimWizard(models.TransientModel):
                 name = re.sub(r'[^\w.\- ]+', '_', serials[photo.res_id])
                 target.writestr(f"{_('Photos of the labels')}/{name}.{'png' if photo.mimetype == 'image/png' else 'jpg'}", photo.raw or b'')
                 photo.invalidate_recordset()
+            self._ems_zip_reports(target, serials)
         return archive
+
+    def _ems_zip_reports(self, target, serials):
+        """The police reports: one is usually the same for several, and it goes only once."""
+        # sudo: nobody reads the attachments of a field by themselves; the access was checked before.
+        reports = self.env['ir.attachment'].sudo().search([
+            ('res_model', '=', 'ems.equipment'), ('res_field', '=', 'retire_report'), ('res_id', 'in', self.equipment_ids.ids)])
+        for position, same in enumerate(reports.grouped('checksum').values(), start=1):
+            equipment = self.env['ems.equipment'].browse(same[0].res_id)
+            name = re.sub(r'[^\w.\- ]+', '_', equipment.retire_report_name or f"{serials[equipment.id]}.pdf")
+            target.writestr(f"{_('Police reports')}/{position} {name}", same[0].raw or b'')
+            same.invalidate_recordset()
 
     def _ems_spreadsheet(self):
         buffer = io.BytesIO()

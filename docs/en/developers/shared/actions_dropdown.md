@@ -69,7 +69,7 @@ own ⚙ menu next to it keeps the actions bound to the model (export, delete, se
   action's context, for a list view shared with a native app (the enrollments' `sale.order` list is
   also the Sales app's, which must keep its own buttons loose).
 - Used on Pre-inscripció (`applicants.xml`), Propostes de matrícula (`list_tutor.xml`), the
-  contact data requests list (`request.xml`) and Matrícules (`action_ems_enrollments`).
+  contact data requests list (`request.xml`), the equipment lists (`equipment.xml`, `external.xml`) and Matrícules (`action_ems_enrollments`).
 - The buttons stay ordinary `<header>` buttons, so they keep `invisible=`, `groups=` and
   `confirm=`; a `display="always"` button (shown with no selection) stays loose.
 - **A lone button stays loose**, as on a form: the dropdown is only rendered when two or more

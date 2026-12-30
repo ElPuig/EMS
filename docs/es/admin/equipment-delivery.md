@@ -73,13 +73,13 @@ Para ver qué portátiles todavía no tienen, aplica el filtro **Sin albarán** 
 
 ## Documentos para una denuncia o la aseguradora
 
-1. En **Inventario → Equipamiento**, marca los portátiles (por ejemplo, con el filtro **De baja**) y haz clic en **Documentos para una reclamación**. Desde una ficha, está en **Acciones**.
+1. En **Inventario → Equipamiento**, marca los portátiles (por ejemplo, con el filtro **De baja**) y haz clic en **Acciones → Documentos para una reclamación**. También está en **Acciones** en la ficha de cada portátil.
 2. EMS avisa de cuáles no tienen albarán.
 3. Haz clic en **Descargar**.
 
 ![Documentos para una reclamación](../../assets/admin/admin-equipment-claim.png)
 
-El ZIP contiene una hoja de cálculo con los portátiles (número de serie, código SACE, modelo, precio, fecha de recepción y de baja), sus albaranes y las fotos de las etiquetas. No incluye el nombre de ninguna persona.
+El ZIP contiene una hoja de cálculo con los portátiles (número de serie, código SACE, modelo, precio, fecha de recepción y de baja), sus albaranes, las fotos de las etiquetas y las denuncias que se hayan adjuntado. La hoja de cálculo no incluye el nombre de ninguna persona.
 
 ---
 

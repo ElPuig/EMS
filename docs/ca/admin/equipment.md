@@ -71,17 +71,34 @@ La columna **Per fer** diu què necessita cada un:
 
 | Per fer | Què cal fer |
 |---------|-------------|
-| **Escriure'n les adreces** | Omple **Per a**, **Adreça de VPN** i **Adreça IP de Wi-Fi** a la mateixa llista i desa. El portàtil passa a **Disponible** |
+| **Escriure'n les adreces** | Obre'n la fitxa i omple **Per a**, **Adreça de VPN** i **Adreça IP de Wi-Fi**, o [assigna-les a uns quants alhora](#assignar-les-adreces-a-uns-quants-portàtils). El portàtil passa a **Disponible** |
 | **Preparar-lo per a qui el tindrà** | Està assignat a algú: baixa el [fitxer per a Ansible](equipment-loans.md#preparar-i-lliurar), executa'l i fes clic a **Ja està configurat** |
 | **Preparar-lo amb l'usuari convidat** | El mateix, amb l'usuari `convidat` |
 | **Revisar-lo: l'han retornat** | Comprova'l i fes clic a **Ja està configurat** |
 | **Canviar-ne la contrasenya** | Baixa el fitxer per a Ansible, executa'l i fes clic a **Ja està configurat** |
 
-Per a uns quants alhora, marca'ls i fes servir els botons de dalt.
+La columna **Fitxer d'Ansible** diu si el portàtil ja surt en un fitxer (**Generat**) o encara no (**Sense generar**). Si després en canvia l'usuari, la contrasenya o alguna adreça, cal un altre fitxer. Per separar-los, fes servir els filtres **Sense el fitxer d'Ansible** i **Amb el fitxer d'Ansible**.
+
+Per a uns quants alhora, marca'ls i fes servir **Accions**.
+
+En fer clic a **Ja està configurat**, l'EMS et demana confirmació, t'avisa si d'algun no se n'ha generat el fitxer i et diu a quin estat passa cada portàtil. Quan ho confirmes, surten d'aquesta llista: els trobaràs a **Inventari → Equipament**.
+
+![Confirmar que estan configurats](../../assets/admin/admin-equipment-configured.png)
 
 **Usuari convidat**: marca-ho si el portàtil ha de funcionar amb l'usuari `convidat`, sense cap persona concreta. L'EMS no en guarda la contrasenya.
 
-Per tornar a configurar un portàtil disponible, fes clic a **Torna'l a configuració** a la llista de l'inventari o a **Accions**.
+Per tornar a configurar un portàtil disponible, fes clic a **Accions → Torna'l a configuració**, a la llista de l'inventari o a la seva fitxa.
+
+### Assignar les adreces a uns quants portàtils
+
+1. Marca'ls a la llista i fes clic a **Accions → Assigna adreces**.
+2. Tria si són per a l'alumnat o per al professorat. L'EMS proposa la primera adreça de VPN lliure del rang.
+3. Escriu la primera adreça de Wi-Fi.
+4. Revisa quines rebrà cada portàtil i fes clic a **Assigna-les**.
+
+![Assignar adreces](../../assets/admin/admin-equipment-addresses.png)
+
+Les adreces es reparteixen seguides i se salten les que ja estan ocupades. Els portàtils que ja en tenen les conserven.
 
 ---
 
@@ -114,8 +131,9 @@ En acabar, tot el que s'ha llegit queda registrat en aquest lloc amb la data d'a
 
 ## Donar de baixa un portàtil
 
-1. A la fitxa, fes clic a **Accions → Dona de baixa**. Per a uns quants alhora, marca'ls a la llista.
+1. A la fitxa, fes clic a **Accions → Dona de baixa**. Per a uns quants alhora, marca'ls a la llista i fes servir **Accions**.
 2. Tria el motiu (robat, perdut, retirat, retornat a la Generalitat...), la data i els detalls, com ara el número de denúncia.
+3. Si l'han robat o s'ha perdut i ja tens la denúncia, puja-la. Si no, afegeix-la més endavant amb **Accions → Adjunta la denúncia**: la mateixa serveix per a uns quants portàtils.
 
 Si en rebeu un altre al seu lloc després d'una avaria, tria **Substituït per una avaria** i indica el nou a **Substituït per**. Per a una denúncia o l'asseguradora, vegeu [Recepció de portàtils i albarans](equipment-delivery.md).
 

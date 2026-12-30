@@ -24,7 +24,7 @@ Esta sección contiene los manuales para **familias y alumnos**.
 | [Inscribirse en una movilidad de grupo Erasmus+](manual-erasmus-grup.md) | Cómo inscribirse desde el portal con un clic, ver el resultado y, si te seleccionan, entregar los documentos |
 | [Revisar los datos de contacto](manual-dades-contacte.md) | Cómo revisar y completar los datos de contacto del alumno y de la familia en el portal |
 | [Inasistencias colectivas](manual-vagues.md) | Cómo un grupo propone y vota una inasistencia colectiva, cómo cada alumno se suma y cómo la familia de un alumno menor acusa recibo |
-| [Aceptar la custodia de un portátil](manual-portatil.md) | Cómo aceptar en el portal la custodia del portátil que presta el centro y consultar su contraseña |
+| [Aceptar el préstamo de un portátil](manual-portatil.md) | Cómo aceptar en el portal el préstamo de un portátil del centro y consultar su contraseña |
 
 ---
 

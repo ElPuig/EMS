@@ -23,7 +23,7 @@ erDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> pending: downloading the file for Ansible, or "Change the password"
-    pending --> applied: "Mark as prepared", or "The new password is on the laptop"
+    pending --> applied: "It is configured"
     pending --> [*]: changed again
     applied --> [*]: a newer one is applied
 ```

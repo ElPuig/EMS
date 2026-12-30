@@ -39,7 +39,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
 - [Inventario de portátiles](../admin/equipment.md) — Consultar los portátiles del centro: dónde están y en qué estado (solo consulta).
 - [Recepción de portátiles y albaranes](../admin/equipment-delivery.md) — Subir los albaranes de los portátiles y preparar los documentos de una reclamación.
-- [Préstamo de portátiles](../admin/equipment-loans.md) — Consultar quién tiene cada portátil y si ha aceptado su custodia (solo consulta).
+- [Préstamo de portátiles](../admin/equipment-loans.md) — Consultar quién tiene cada portátil y si ha aceptado el préstamo (solo consulta).
 - [Comparar los portátiles con INDIC y GLPI](../admin/equipment-external.md) — Consultar qué no cuadra (solo consulta).
 
 ## Temas previstos

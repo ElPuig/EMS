@@ -71,13 +71,13 @@ class ResPartner(models.Model):
         return summary
 
     def _ems_on_coming_of_age(self):
-        """The custody the family accepted ends when the student turns 18: they are asked themselves,
+        """What the family accepted ends when the student turns 18: they are asked themselves,
         and keep the laptop meanwhile."""
         super()._ems_on_coming_of_age()
-        loans = self._ems_active_equipment_loans().filtered(lambda loan: loan.custody_state in ('pending', 'yes'))
-        if loans and loans._ems_custody_template('student'):
-            loans.custody_ids.filtered(lambda authorization: authorization.status == 'pending').unlink()
-            loans._ems_ask_custody()
+        loans = self._ems_active_equipment_loans().filtered(lambda loan: loan.acceptance_state in ('pending', 'yes'))
+        if loans and loans._ems_acceptance_template('student'):
+            loans.acceptance_ids.filtered(lambda authorization: authorization.status == 'pending').unlink()
+            loans._ems_ask_acceptance()
 
 
 class HrEmployee(models.Model):
@@ -115,26 +115,26 @@ class EmsAuthorization(models.Model):
 
     loan_id = fields.Many2one(
         string="Equipment loan", comodel_name='ems.equipment.loan', index=True, readonly=True, ondelete='cascade',
-        help="The laptop whose custody is asked for.")
+        help="The loan that is to be accepted.")
 
     def _ems_can_answer(self):
-        """On the portal: a custody already accepted, or whose loan has ended, is not answered again."""
+        """On the portal: a loan already accepted, or that has ended, is not answered again."""
         self.ensure_one()
         loan = self.sudo().loan_id
-        return not loan or (self.status != 'yes' and loan.state in ACTIVE_STATES and self == loan.custody_ids.sorted('id')[-1:])
+        return not loan or (self.status != 'yes' and loan.state in ACTIVE_STATES and self == loan.acceptance_ids.sorted('id')[-1:])
 
     def _ems_text_values(self):
         values = super()._ems_text_values()
         if self.loan_id:
-            values.update(self.sudo().loan_id._ems_custody_values())
+            values.update(self.sudo().loan_id._ems_acceptance_values())
         return values
 
     def write(self, vals):
         answered = self.filtered(lambda authorization: authorization.loan_id and authorization.status != vals['status']) \
             if 'status' in vals else self.browse()
         if any(not authorization._ems_can_answer() for authorization in answered):
-            raise ValidationError(_("The custody of this laptop is already accepted, or its loan has ended."))
+            raise ValidationError(_("The loan of this laptop is already accepted, or it has ended."))
         result = super().write(vals)
         if answered and vals['status'] != 'pending':
-            answered.sudo().loan_id._ems_custody_answered()
+            answered.sudo().loan_id._ems_loan_answered()
         return result

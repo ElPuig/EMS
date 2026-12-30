@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
+import { clickAction, clickListHeaderAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 const scan = (code) => [
     { trigger: ".o_ems_equipment_scan input", content: `Type ${code}`, run: `edit ${code}` },
@@ -81,5 +81,50 @@ registry.category("web_tour.tours").add("ems_equipment_configuration", {
         { trigger: ".o_list_button_save", run: "click" },
         { trigger: ".o_data_row td:contains('203.0.113.9')" },
         { trigger: ".o_list_view:not(:has(.o_selected_row))" },
+    ],
+});
+
+// Several laptops of the list to configure are given their addresses at once.
+registry.category("web_tour.tours").add("ems_equipment_addresses", {
+    test: true,
+    url: "/odoo/action-ems.action_equipment_configure",
+    steps: () => [
+        { trigger: ".o_searchview_input", run: "edit TQTOUR" },
+        { trigger: ".o_searchview_autocomplete .o_menu_item:contains('Serial number')", run: "click" },
+        { trigger: ".o_data_row:contains('TQTOUR01'):contains('Write its addresses')" },
+        { trigger: ".o_list_view:not(:has(.o_data_row:contains('Tour laptop'):not(:contains('TQTOUR'))))" },
+        { trigger: "thead .o_list_record_selector input", run: "click" },
+        ...clickListHeaderAction("action_give_addresses"),
+        { trigger: ".modal .o_field_widget[name='audience'] label:contains('Students')", run: "click" },
+        { trigger: ".modal .o_field_widget[name='first_vpn'] input", run: "edit 198.51.100.20" },
+        { trigger: ".modal .o_field_widget[name='first_lan'] input", run: "edit 192.0.2.20 && press Tab" },
+        { trigger: ".modal .o_data_row:contains('TQTOUR02'):contains('198.51.100.21'):contains('192.0.2.21')" },
+        { trigger: ".modal-footer button:contains('Give them')", run: "click" },
+        { trigger: ".o_notification:contains('TQTOUR01, TQTOUR02: Available')" },
+        { trigger: "body:not(:has(.modal))" },
+        { trigger: ".o_list_view:not(:has(.o_data_row:contains('TQTOUR01')))" },
+    ],
+});
+
+// A click on a row opens it: nothing is changed by mistake on the list. And retiring with the police report.
+registry.category("web_tour.tours").add("ems_equipment_configure_one", {
+    test: true,
+    url: "/odoo/action-ems.action_equipment_configure",
+    steps: () => [
+        { trigger: ".o_searchview_input", run: "edit TQTOUR01" },
+        { trigger: ".o_searchview_autocomplete .o_menu_item:contains('Serial number')", run: "click" },
+        { trigger: ".o_data_row td:contains('TQTOUR01')", run: "click" },
+        { trigger: ".o_form_view .o_field_widget[name='serial'] input:value('TQTOUR01')" },
+        ...clickAction("action_configured"),
+        { trigger: ".modal p:contains('Do you confirm')" },
+        { trigger: ".modal-footer button:contains('It is configured')", run: "click" },
+        { trigger: ".o_notification:contains('TQTOUR01: Available')" },
+        { trigger: ".o_arrow_button_current:contains('Available')" },
+        ...clickAction("action_retire"),
+        { trigger: ".modal .o_field_widget[name='reason'] select", run: "selectByLabel Stolen" },
+        { trigger: ".modal .o_field_widget[name='report']" },
+        { trigger: ".modal button[name='action_confirm']", run: "click" },
+        { trigger: ".o_field_widget[name='retire_report']" },
+        { trigger: ".o_form_view .o_form_saved" },
     ],
 });

@@ -35,7 +35,7 @@ A loan loaded as already delivered sets it too. Returning the laptop does not ch
 
 ## The assistant
 
-`ems.equipment.ansible_wizard`: the chosen laptops or loans or, from the menu, every assigned one, those in use whose password has been changed and those waiting for the guest user (`guest_ids`, with no loan). Each line shows what the laptop lacks (serial number, WiFi or VPN address, a corporate email, a name Ubuntu accepts as a user); those lines are left out of the file. Downloading stamps `ansible_date` on the loans. The laptop is marked by hand (`action_configured()`, or **Mark as prepared** on the loan), once Ansible has finished without errors.
+`ems.equipment.ansible_wizard`: the chosen laptops or loans or, from the menu, every assigned one, those in use whose password has been changed and those waiting for the guest user (`guest_ids`, with no loan). Each line shows what the laptop lacks (serial number, WiFi or VPN address, a corporate email, a name Ubuntu accepts as a user); those lines are left out of the file. Downloading stamps `ansible_date` on the loans and `ansible_key` on the laptops ([equipment.md](equipment.md)). The laptop is marked by hand (`action_configured()`, on the laptop or on its loan), once Ansible has finished without errors.
 
 ## Access control
 

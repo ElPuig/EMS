@@ -73,13 +73,13 @@ Per veure quins portàtils encara no en tenen, aplica el filtre **Sense albarà*
 
 ## Documents per a una denúncia o l'asseguradora
 
-1. A **Inventari → Equipament**, marca els portàtils (per exemple, amb el filtre **De baixa**) i fes clic a **Documents per a una reclamació**. Des d'una fitxa, és a **Accions**.
+1. A **Inventari → Equipament**, marca els portàtils (per exemple, amb el filtre **De baixa**) i fes clic a **Accions → Documents per a una reclamació**. També és a **Accions** a la fitxa de cada portàtil.
 2. L'EMS avisa de quins no tenen albarà.
 3. Fes clic a **Descarregar**.
 
 ![Documents per a una reclamació](../../assets/admin/admin-equipment-claim.png)
 
-El ZIP conté un full de càlcul amb els portàtils (número de sèrie, codi SACE, model, preu, data de recepció i de baixa), els seus albarans i les fotos de les etiquetes. No inclou el nom de cap persona.
+El ZIP conté un full de càlcul amb els portàtils (número de sèrie, codi SACE, model, preu, data de recepció i de baixa), els seus albarans, les fotos de les etiquetes i les denúncies que s'hagin adjuntat. El full de càlcul no inclou el nom de cap persona.
 
 ---
 

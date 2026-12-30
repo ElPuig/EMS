@@ -46,7 +46,7 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
 - [Laptop inventory](../admin/equipment.md) — Configuring, importing, finding, counting and retiring the centre's laptops.
 - [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading the delivery note, registering the laptops with a photo of the label and preparing the documents of a claim.
-- [Laptop loans](../admin/equipment-loans.md) — Lending laptops to students and staff, asking for their custody, handing them over and getting them back.
+- [Laptop loans](../admin/equipment-loans.md) — Lending laptops to students and staff, asking them to accept them, handing them over and getting them back.
 - [Comparing the laptops with INDIC and GLPI](../admin/equipment-external.md) — Uploading their files and checking what does not match and what to do.
 
 ---

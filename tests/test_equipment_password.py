@@ -13,7 +13,7 @@ from odoo.tools import mute_logger
 
 from .common import (create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
                      next_student_id)
-from .test_equipment_loan import activate_custody_forms
+from .test_equipment_loan import activate_loan_forms
 
 
 class PasswordCase:
@@ -21,7 +21,7 @@ class PasswordCase:
     @classmethod
     def _set_up_password(cls):
         mock_outgoing_email(cls)
-        activate_custody_forms(cls.env)
+        activate_loan_forms(cls.env)
         cls.manager = create_role_user(cls, 'tac_admin', 'test_password_manager')
         cls.tutor_user = create_role_user(cls, 'teacher', 'test_password_tutor')
         cls.teacher_user = create_role_user(cls, 'teacher', 'test_password_teacher')
@@ -170,7 +170,7 @@ class TestEquipmentPassword(PasswordCase, TransactionCase):
         self._deliver()
         self.loan.sudo()._ems_set_returned()
         self.assertTrue(self.loan.sudo().password_ids, "The user is still on the laptop")
-        self.laptop.action_configured()
+        self.laptop._ems_configured()
         self.laptop.write({'audience': 'staff', 'vpn_ip': '203.0.113.61'})
         following = self.env['ems.equipment.loan'].with_user(self.manager).create({
             'equipment_id': self.laptop.id, 'borrower_type': 'staff', 'employee_id': self.teacher.id})

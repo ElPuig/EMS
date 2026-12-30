@@ -11,7 +11,7 @@ erDiagram
     EQUIPMENT ||--o{ EQUIPMENT_LOAN : "is lent in"
     STUDENT |o--o{ EQUIPMENT_LOAN : borrows
     EMPLOYEE |o--o{ EQUIPMENT_LOAN : borrows
-    EQUIPMENT_LOAN ||--o{ AUTHORIZATION : "custody of a student"
+    EQUIPMENT_LOAN ||--o{ AUTHORIZATION : "a student accepts it"
     AUTHORIZATION_TEMPLATE ||--o{ AUTHORIZATION : "text"
 ```
 
@@ -29,7 +29,7 @@ stateDiagram-v2
     [*] --> delivered : already_delivered (loading current loans)
     assigned --> prepared : action_prepare
     prepared --> assigned : action_undo_prepare
-    prepared --> delivered : action_deliver (custody accepted + label read)
+    prepared --> delivered : action_deliver (accepted + label read)
     delivered --> returned : action_return (label read)
     delivered --> lost : the laptop is retired as stolen or lost
     lost --> delivered : that retirement is undone
@@ -41,26 +41,29 @@ stateDiagram-v2
 - Delivering and returning go through `ems.equipment.handover_wizard`, whose `ems_scan()` must read the label of that very laptop.
 - Returning it sends it to **Configuration** (`to_configure`) unless that box is unticked.
 - A laptop with the guest user (`equipment.guest_user`) already installed is prepared as soon as it is assigned: Ansible has nothing to do.
-- `ems.equipment.assign_wizard` lends to a group: each label goes to the next student without a laptop.
+- `origin_space_id` keeps the place it was in when delivered: it is the one proposed for its return, where the place is required.
+- `ems.equipment.assign_wizard` lends to a group: each label goes to the next student without a laptop, `action_auto_assign()` gives a free one to each of them, and `taken_ids` keeps those already chosen out of the other lines.
+- `group_id` follows the student while the loan is active and stays afterwards: a student who has left has no group.
 - A laptop with no audience takes the borrower's; with the other one it is refused, because its VPN address belongs to another range.
 
-## Custody
+## Accepting the loan
 
 | Borrower | Where it is answered | Record |
 |----------|----------------------|--------|
 | Student | Portal, like any other authorization: the family of an underage student, or the adult student | `ems.authorization` with `loan_id`, form of type `equipment` |
-| Staff | In EMS, on the loan; only the borrower (`is_borrower`), never for them | `staff_custody`, its date and `custody_text`, the text as it was accepted |
+| Staff | In EMS, on the loan; only the borrower (`is_borrower`), never for them | `staff_acceptance`, its date and `acceptance_text`, the text as it was accepted |
 
-- Both forms are seeded archived in `data/custom/` until the centre checks their text; `action_ask_custody()` refuses while there is no active one.
-- An accepted custody is final (`EmsAuthorization.write()`, `_ems_can_answer()`). After a refusal a new one is created.
+- Both forms are seeded archived in `data/custom/` until the centre checks their text; `action_ask_acceptance()` refuses while there is no active one.
+- An accepted loan is final (`EmsAuthorization.write()`, `_ems_can_answer()`). After a refusal a new one is created.
 - It lasts as long as its loan, not one course: the portal lists it whatever its `course_id`.
-- Whoever assigned the laptop hears of the answer in their daily summary (`ems.info_notice`). Staff get a task (`mail_activity_equipment_custody`).
+- The email is the centre's, not that of whoever prepares the laptops: `mail_layout_equipment`, sent and answered to the company's address (`_ems_centre_email_values()`).
+- Whoever assigned the laptop hears of the answer in their daily summary (`ems.info_notice`). Staff get a task (`mail_activity_equipment_acceptance`).
 
 ## The borrower leaves, comes back or turns 18
 
-`res.partner.write()` and `hr.employee.write()` react to `active`: loans not delivered are cancelled; a delivered one gets `borrower_left_date` and a `mail_activity_equipment_recover` task for whoever is chosen in Task Assignment or, with nobody chosen, the TAC coordination. Nothing is blocked: `_ems_leave_centre()` adds the pending laptop to its issues. Reactivating the person clears both.
+`res.partner.write()` and `hr.employee.write()` react to `active`: loans not delivered are cancelled; a delivered one gets `borrower_left_date` and a `mail_activity_equipment_recover` task, named after them and the laptop (`_ems_task_summary()`), for whoever is chosen in Task Assignment or, with nobody chosen, the TAC coordination. Nothing is blocked: `_ems_leave_centre()` adds the pending laptop to its issues. Reactivating the person clears both.
 
-`_ems_on_coming_of_age()` asks the student for a new custody and keeps the family's as history; the loan does not change state.
+`_ems_on_coming_of_age()` asks the student to accept it and keeps the family's as history; the loan does not change state.
 
 ## Access control
 
@@ -69,17 +72,17 @@ stateDiagram-v2
 | Equipment administrator, equipment manager | all | all |
 | Secretariat | all, read | none |
 | Tutor and every chief above them (`tutor_scope_user_ids`) | their students', read | none |
-| Any member of staff | their own, read | accept or refuse its custody |
+| Any member of staff | their own, read | accept it or not |
 
 `res.partner.ems_equipment_label` (student list, form, filters) follows the same scope, computed per reader. `hr.employee.ems_equipment_label` is restricted to equipment and secretariat.
 
 ## Loading the current loans
 
-Standard import with `static/import/equipment_loan.csv`: `borrower_key` (not stored) takes the student's IDALU or anybody's corporate email, and `already_delivered` starts the loan as delivered, with its custody still to be asked for.
+Standard import with `static/import/equipment_loan.csv`: `borrower_key` (not stored) takes the student's IDALU or anybody's corporate email, and `already_delivered` starts the loan as delivered, still to be accepted.
 
 ## Cost
 
-Measured with 1,146 active loans (synthetic, rolled back, cold): list for a manager 7 ms (4 queries), for a tutor 56 ms (27, most of them the first resolution of their scope; 4 ms warm); a page of students with the laptop column 27 ms against 17 ms without it; the "Without a laptop" filter 18 ms; the group assistant 6 ms. Archiving a person costs one indexed query.
+Measured with 1,146 active loans (synthetic, rolled back, cold): list for a manager 7 ms (4 queries), for a tutor 56 ms (27, most of them the first resolution of their scope; 4 ms warm); a page of students with the laptop column 27 ms against 17 ms without it; the "Without a laptop" filter 18 ms; the group assistant 6 ms, 30 ms with the laptops assigned automatically. Archiving a person costs one indexed query.
 
 ## Tests
 

@@ -4,7 +4,7 @@
 
 # Portátiles de tu alumnado
 
-Ver qué portátil del centro tiene cada alumno que tutorizas y si la familia ha aceptado su custodia.
+Ver qué portátil del centro tiene cada alumno que tutorizas y si la familia ha aceptado el préstamo.
 
 **Rol necesario:** Tutor. Tu jefe de seminario, tu jefe de departamento y tu jefe de estudios también lo ven para tu alumnado, y la dirección para el de todos los tutores.
 
@@ -12,9 +12,9 @@ Ver qué portátil del centro tiene cada alumno que tutorizas y si la familia ha
 
 ## Ver los préstamos
 
-Abre **Equipamiento → Préstamos → Préstamos**. Están los portátiles de tu alumnado (y el tuyo, si tienes), con el estado del préstamo y de la custodia.
+Abre **Equipamiento → Préstamos → Préstamos**. Están los portátiles de tu alumnado (y el tuyo, si tienes), con el estado del préstamo y si está aceptado.
 
-- El filtro **Custodia no aceptada** muestra a quién le falta responder.
+- El filtro **Préstamo no aceptado** muestra a quién le falta responder.
 - Los préstamos los gestiona el equipo de equipamiento: tú solo los consultas.
 
 ## Verlo en la lista y en la ficha

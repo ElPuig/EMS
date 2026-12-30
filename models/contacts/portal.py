@@ -728,7 +728,7 @@ class ems_contact_portal(models.Model):
                                  ('is_enrollment_default', '=', True)])
         return self.env['ems.authorization'].sudo().search([
             ('partner_id', '=', self.id),
-            # A laptop custody lasts as long as its loan, not one course (issue #1083).
+            # What is accepted for a lent laptop lasts as long as its loan, not one course (issue #1083).
             '|', ('course_id', 'in', courses.ids), ('loan_id.state', 'in', ('assigned', 'prepared', 'delivered')),
         ], order='course_id desc, id')
 

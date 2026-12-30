@@ -49,7 +49,7 @@ Aquesta secció conté els manuals per a **administradors**.
 - [Enquestes: integració amb LimeSurvey](survey.md) — El cicle de vida de l'enquesta (esborrany → destinataris → pujada → oberta → tancada → descàrrega) i qui pot gestionar quines enquestes.
 - [Inventari de portàtils](equipment.md) — Configurar, importar, trobar, comptar i donar de baixa els portàtils del centre.
 - [Recepció de portàtils i albarans](equipment-delivery.md) — Pujar l'albarà, registrar els portàtils amb una foto de l'etiqueta i preparar els documents d'una reclamació.
-- [Préstec de portàtils](equipment-loans.md) — Prestar portàtils a l'alumnat i al personal, demanar-ne la custòdia, lliurar-los i recuperar-los.
+- [Préstec de portàtils](equipment-loans.md) — Prestar portàtils a l'alumnat i al personal, demanar que els acceptin, lliurar-los i recuperar-los.
 - [Comparar els portàtils amb INDIC i GLPI](equipment-external.md) — Pujar-ne els fitxers i revisar què no quadra i què cal fer.
 
 ---

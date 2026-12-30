@@ -43,7 +43,7 @@ Technical reference for developers working on the EMS module.
 |-------|-------------|
 | [Equipment inventory](equipment/equipment.md) | `ems.equipment` and why it is not `maintenance`: identifiers and label formats, retirement, VPN ranges, counts of a place, the scanner widget |
 | [Reception of equipment](equipment/equipment_delivery.md) | `ems.equipment.delivery`: delivery notes, registering each laptop by reading its label (or a photo of it), what counts as documented for the insurance company and the ZIP for a claim |
-| [Equipment loans](equipment/equipment_loan.md) | `ems.equipment.loan`: the circuit, the custody (an EMS authorization for students, accepted in EMS by staff), who sees it, leaving, coming of age and theft |
+| [Equipment loans](equipment/equipment_loan.md) | `ems.equipment.loan`: the circuit, who accepts it (an EMS authorization for students, in EMS for staff), who sees it, leaving, coming of age and theft |
 | [File for Ansible](equipment/ansible_file.md) | The CSV from which Ansible prepares the assigned laptops: columns, which user is created and which one removed |
 | [Laptop password](equipment/laptop_password.md) | How it is encrypted, who sees it and how it is written down, changing it and the page on the portal |
 | [INDIC and GLPI](equipment/external_inventories.md) | What the other two inventories say: reading their files without keeping personal data, the SQL view of warnings and what each one means |

@@ -7,7 +7,7 @@
             <field name="arch" type="xml">
                 <list string="Loans" decoration-danger="borrower_left_date" decoration-muted="state in ('returned', 'lost', 'cancelled')">
                     <header>
-                        <button name="action_ask_custody" type="object" string="Ask for the custody" groups="ems.group_equipment"/>
+                        <button name="action_ask_acceptance" type="object" string="Ask to accept the loan" groups="ems.group_equipment"/>
                     </header>
                     <field name="borrower_name"/>
                     <field name="group_id" optional="show"/>
@@ -17,10 +17,10 @@
                     <field name="delivery_date" optional="show"/>
                     <field name="return_date" optional="hide"/>
                     <field name="borrower_left_date" optional="hide"/>
-                    <field name="custody_state" widget="badge" decoration-success="custody_state == 'yes'"
-                           decoration-warning="custody_state == 'pending'" decoration-danger="custody_state == 'no'"/>
+                    <field name="acceptance_state" widget="badge" decoration-success="acceptance_state == 'yes'"
+                           decoration-warning="acceptance_state == 'pending'" decoration-danger="acceptance_state == 'no'"/>
                     <field name="state" widget="badge" decoration-success="state == 'delivered'"
-                           decoration-info="state in ('assigned', 'prepared')" decoration-danger="state == 'lost'"/>
+                           decoration-warning="state == 'assigned'" decoration-info="state == 'prepared'" decoration-danger="state == 'lost'"/>
                 </list>
             </field>
         </record>
@@ -32,12 +32,12 @@
                 <form string="Loan">
                     <header>
                         <div name="ems_actions" string="Actions">
-                            <button name="action_ask_custody" type="object" string="Ask for the custody" groups="ems.group_equipment"
-                                    invisible="not id or state not in ('assigned', 'prepared', 'delivered') or custody_state not in ('none', 'no')"/>
-                            <button name="action_ask_custody" type="object" string="Ask for the custody again" groups="ems.group_equipment"
-                                    invisible="state not in ('assigned', 'prepared', 'delivered') or custody_state != 'pending'"/>
-                            <button name="action_prepare" type="object" string="Mark as prepared" groups="ems.group_equipment"
-                                    invisible="not id or state != 'assigned'"/>
+                            <button name="action_ask_acceptance" type="object" string="Ask to accept the loan" groups="ems.group_equipment"
+                                    invisible="not id or state not in ('assigned', 'prepared', 'delivered') or acceptance_state not in ('none', 'no')"/>
+                            <button name="action_ask_acceptance" type="object" string="Ask to accept it again" groups="ems.group_equipment"
+                                    invisible="state not in ('assigned', 'prepared', 'delivered') or acceptance_state != 'pending'"/>
+                            <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment"
+                                    invisible="not id or state != 'assigned' and (state not in ('prepared', 'delivered') or password_state != 'pending')"/>
                             <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
                                     invisible="not id or state != 'assigned' and (state not in ('prepared', 'delivered') or password_state != 'pending')"/>
                             <button name="action_show_password" type="object" string="See the password"
@@ -45,21 +45,19 @@
                             <button name="action_new_password" type="object" string="Change the password" groups="ems.group_equipment"
                                     invisible="not id or state not in ('assigned', 'prepared', 'delivered') or guest_user"
                                     confirm="A new password is generated. The laptop keeps the previous one until Ansible changes it. Continue?"/>
-                            <button name="action_password_applied" type="object" string="The new password is on the laptop" groups="ems.group_equipment"
-                                    invisible="state not in ('prepared', 'delivered') or password_state != 'pending'"/>
                             <button name="action_undo_prepare" type="object" string="It is not prepared yet" groups="ems.group_equipment"
-                                    invisible="state != 'prepared'"/>
+                                    invisible="state != 'prepared'" confirm="It goes back to the equipment to configure. Continue?"/>
                             <button name="action_deliver" type="object" string="Deliver" groups="ems.group_equipment"
-                                    invisible="state != 'prepared' or custody_state != 'yes'"/>
+                                    invisible="state != 'prepared' or acceptance_state != 'yes'"/>
                             <button name="action_return" type="object" string="Register its return" groups="ems.group_equipment"
                                     invisible="state != 'delivered'"/>
                             <button name="action_cancel" type="object" string="Cancel the loan" groups="ems.group_equipment"
                                     invisible="not id or state not in ('assigned', 'prepared')"
                                     confirm="The laptop is free again. Continue?"/>
-                            <button name="action_accept_custody" type="object" string="Accept the custody"
-                                    invisible="not is_borrower or staff_custody != 'pending'"/>
-                            <button name="action_reject_custody" type="object" string="Do not accept it"
-                                    invisible="not is_borrower or staff_custody != 'pending'"
+                            <button name="action_accept_loan" type="object" string="Accept the loan"
+                                    invisible="not is_borrower or staff_acceptance != 'pending'"/>
+                            <button name="action_reject_loan" type="object" string="Do not accept it"
+                                    invisible="not is_borrower or staff_acceptance != 'pending'"
                                     confirm="You will not be lent the laptop. Continue?"/>
                         </div>
                         <field name="state" widget="statusbar" statusbar_visible="assigned,prepared,delivered,returned"/>
@@ -67,13 +65,13 @@
                     <sheet>
                         <field name="is_borrower" invisible="1"/>
                         <field name="guest_user" invisible="1"/>
-                        <field name="staff_custody" invisible="1"/>
+                        <field name="staff_acceptance" invisible="1"/>
                         <field name="already_delivered" invisible="1"/>
                         <div class="alert alert-danger" role="alert" invisible="not borrower_left_date">
                             <field name="borrower_name" class="oe_inline"/> left the centre on <field name="borrower_left_date" class="oe_inline"/> without returning the laptop.
                         </div>
-                        <div class="alert alert-info" role="alert" invisible="state != 'prepared' or custody_state == 'yes'">
-                            It cannot be delivered until the custody is accepted.
+                        <div class="alert alert-info" role="alert" invisible="state != 'prepared' or acceptance_state == 'yes'">
+                            It cannot be delivered until the loan is accepted.
                         </div>
                         <div class="alert alert-warning" role="alert" invisible="not other_loan or state != 'assigned'">
                             They already have another laptop: <field name="other_loan" class="oe_inline"/>
@@ -92,9 +90,9 @@
                                 <field name="equipment_id" options="{'no_create': True}" readonly="id"
                                        groups="ems.group_equipment,ems.group_secretary"/>
                                 <field name="equipment_label" string="Laptop" groups="!ems.group_equipment,!ems.group_secretary"/>
-                                <field name="custody_state" widget="badge" decoration-success="custody_state == 'yes'"
-                                       decoration-warning="custody_state == 'pending'" decoration-danger="custody_state == 'no'"/>
-                                <field name="staff_custody_date" invisible="not staff_custody_date"/>
+                                <field name="acceptance_state" widget="badge" decoration-success="acceptance_state == 'yes'"
+                                       decoration-warning="acceptance_state == 'pending'" decoration-danger="acceptance_state == 'no'"/>
+                                <field name="staff_acceptance_date" invisible="not staff_acceptance_date"/>
                                 <field name="vpn_ip" invisible="not vpn_ip"/>
                                 <field name="username" invisible="not username"/>
                                 <field name="can_see_password" invisible="1"/>
@@ -121,9 +119,9 @@
                             </group>
                         </group>
                         <notebook>
-                            <page string="Custody" name="custody" invisible="not custody_ids and not staff_custody">
-                                <field name="custody_text_shown" invisible="not staff_custody"/>
-                                <field name="custody_ids" readonly="1" invisible="not custody_ids" groups="ems.group_equipment,ems.group_secretary">
+                            <page string="Conditions of the loan" name="acceptance" invisible="not acceptance_ids and not staff_acceptance">
+                                <field name="acceptance_text_shown" invisible="not staff_acceptance"/>
+                                <field name="acceptance_ids" readonly="1" invisible="not acceptance_ids" groups="ems.group_equipment,ems.group_secretary">
                                     <list no_open="1">
                                         <field name="template_id"/>
                                         <field name="status"/>
@@ -163,18 +161,18 @@
                     <filter string="In progress" name="active_loans" domain="[('state', 'in', ('assigned', 'prepared', 'delivered'))]"/>
                     <separator/>
                     <filter string="To prepare" name="to_prepare" domain="[('state', '=', 'assigned')]"/>
-                    <filter string="Ready to deliver" name="to_deliver" domain="[('state', '=', 'prepared'), ('custody_state', '=', 'yes')]"/>
+                    <filter string="Ready to deliver" name="to_deliver" domain="[('state', '=', 'prepared'), ('acceptance_state', '=', 'yes')]"/>
                     <filter string="Password to change" name="password_pending" domain="[('state', 'in', ('prepared', 'delivered')), ('password_state', '=', 'pending')]"/>
                     <filter string="To get back" name="to_recover" domain="[('borrower_left_date', '!=', False), ('state', '=', 'delivered')]"/>
                     <separator/>
-                    <filter string="Custody not accepted" name="no_custody" domain="[('state', 'in', ('assigned', 'prepared', 'delivered')), ('custody_state', '!=', 'yes')]"/>
+                    <filter string="Loan not accepted" name="not_accepted" domain="[('state', 'in', ('assigned', 'prepared', 'delivered')), ('acceptance_state', '!=', 'yes')]"/>
                     <separator/>
                     <filter string="Students" name="students" domain="[('borrower_type', '=', 'student')]"/>
                     <filter string="Staff" name="staff" domain="[('borrower_type', '=', 'staff')]"/>
                     <group expand="0" string="Group By">
                         <filter string="Group" name="group_group" context="{'group_by': 'group_id'}"/>
                         <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
-                        <filter string="Custody" name="group_custody" context="{'group_by': 'custody_state'}"/>
+                        <filter string="Acceptance" name="group_acceptance" context="{'group_by': 'acceptance_state'}"/>
                     </group>
                 </search>
             </field>
@@ -206,10 +204,10 @@
                     <widget name="ems_equipment_scan"/>
                     <group>
                         <field name="label_read"/>
+                        <field name="space_id" options="{'no_create': True}" invisible="kind != 'return'" required="kind == 'return'"/>
                         <field name="charger"/>
                         <field name="damaged" invisible="kind != 'return'"/>
                         <field name="to_configure" invisible="kind != 'return'"/>
-                        <field name="space_id" options="{'no_create': True}" invisible="kind != 'return'"/>
                         <field name="note"/>
                         <field name="delivery_note" string="When it was delivered" invisible="kind != 'return' or not delivery_note"/>
                     </group>
@@ -228,20 +226,28 @@
             <field name="model">ems.equipment.assign_wizard</field>
             <field name="arch" type="xml">
                 <form string="Lend to a group">
-                    <field name="custody_active" invisible="1"/>
+                    <field name="acceptance_active" invisible="1"/>
                     <group>
                         <field name="group_id" options="{'no_create': True}"/>
-                        <field name="ask_custody" invisible="not custody_active"/>
+                        <field name="ask_acceptance" invisible="not acceptance_active"/>
                     </group>
-                    <div class="alert alert-warning" role="alert" invisible="custody_active">
-                        The custody text is not active yet: it will have to be asked for later.
+                    <div class="alert alert-warning" role="alert" invisible="acceptance_active">
+                        The text of the loan is not active yet: its acceptance will have to be asked for later.
                     </div>
-                    <p invisible="not line_ids">Read the labels one by one: each laptop goes to the next student of the list.</p>
+                    <field name="taken_ids" invisible="1"/>
+                    <div class="alert alert-info d-flex flex-wrap align-items-center gap-4" role="status" invisible="not line_ids">
+                        <span>Students without a laptop: <field name="student_count" class="oe_inline fw-bold"/></span>
+                        <span>Laptops left to choose: <field name="available_count" class="oe_inline fw-bold"/></span>
+                        <button name="action_auto_assign" type="object" string="Assign automatically" class="btn-secondary ms-auto"
+                                invisible="not student_count or not available_count"/>
+                    </div>
+                    <p invisible="not line_ids">Read the labels one by one, each laptop goes to the next student of the list, or choose them in it.</p>
                     <widget name="ems_equipment_scan" invisible="not line_ids"/>
                     <field name="line_ids" invisible="not group_id">
                         <list editable="bottom" create="0" delete="1">
                             <field name="student_id" readonly="1" force_save="1" options="{'no_open': True}"/>
-                            <field name="equipment_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="equipment_id" options="{'no_create': True, 'no_open': True}"
+                                   domain="[('state', '=', 'available'), ('audience', '!=', 'staff'), ('id', 'not in', parent.taken_ids)]"/>
                         </list>
                     </field>
                     <footer>

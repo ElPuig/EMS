@@ -13,7 +13,7 @@ GUEST_USER = 'convidat'
 BORROWER_FIELDS = frozenset({'equipment_id', 'student_id', 'employee_id', 'borrower_type'})
 FREE_FIELDS = BORROWER_FIELDS | {'note', 'assign_date', 'delivery_date', 'already_delivered', 'charger_delivered', 'borrower_key'}
 RECOVER_TASK = 'ems.mail_activity_equipment_recover'
-CUSTODY_TASK = 'ems.mail_activity_equipment_custody'
+ACCEPTANCE_TASK = 'ems.mail_activity_equipment_acceptance'
 
 
 class EmsEquipmentLoan(models.Model):
@@ -50,7 +50,9 @@ class EmsEquipmentLoan(models.Model):
         string="Borrower (IDALU or email)", store=False,
         help="Only to import loans: the student's IDALU, or the corporate email of the student or the teacher.")
     borrower_name = fields.Char(string="Borrower", compute='_compute_borrower_name', store=True, compute_sudo=True)
-    group_id = fields.Many2one(string="Group", related='student_id.main_group_id', store=True, index=True)
+    group_id = fields.Many2one(
+        string="Group", comodel_name='ems.group', compute='_compute_group_id', store=True, compute_sudo=True, index=True,
+        help="The student's group. Once they return the laptop or leave the centre, the one they were in.")
     state = fields.Selection(
         selection=[('assigned', "Assigned"), ('prepared', "Prepared"), ('delivered', "Delivered"),
                    ('returned', "Returned"), ('lost', "Stolen or lost"), ('cancelled', "Cancelled")],
@@ -61,8 +63,8 @@ class EmsEquipmentLoan(models.Model):
         string="Assigned on", required=True, copy=False, default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     already_delivered = fields.Boolean(
         string="They already have it", copy=False,
-        help="For the laptops handed over before EMS managed the loans: the loan starts as delivered, and the "
-             "custody is asked for afterwards.")
+        help="For the laptops handed over before EMS managed the loans: the loan starts as delivered, and it is "
+             "accepted afterwards.")
     prepared_date = fields.Date(string="Prepared on", readonly=True, copy=False)
     prepared_uid = fields.Many2one(string="Prepared by", comodel_name='res.users', readonly=True, copy=False)
     username = fields.Char(
@@ -74,6 +76,9 @@ class EmsEquipmentLoan(models.Model):
         string="Last in an Ansible file", readonly=True, copy=False, help="Last time it was in a file for Ansible.")
     delivery_date = fields.Date(string="Delivered on", copy=False, tracking=True)
     delivery_uid = fields.Many2one(string="Delivered by", comodel_name='res.users', readonly=True, copy=False)
+    origin_space_id = fields.Many2one(
+        string="Place before the loan", comodel_name='ems.space', readonly=True, copy=False,
+        help="Where it was kept when it was handed over: the place proposed for its return.")
     charger_delivered = fields.Boolean(string="Delivered with its charger", default=True, copy=False)
     delivery_note = fields.Text(string="State when delivered", readonly=True, copy=False)
     return_date = fields.Date(string="Returned on", readonly=True, copy=False, tracking=True)
@@ -88,16 +93,16 @@ class EmsEquipmentLoan(models.Model):
         string="Left the centre on", readonly=True, copy=False, tracking=True,
         help="The borrower has left the centre and has not returned the laptop.")
 
-    # A student's custody is an EMS authorization, answered on the portal; staff answer here.
-    custody_ids = fields.One2many(string="Custody authorizations", comodel_name='ems.authorization', inverse_name='loan_id')
-    staff_custody = fields.Selection(
-        selection=[('pending', "Pending"), ('yes', "Accepted"), ('no', "Rejected")], readonly=True, copy=False)
-    staff_custody_date = fields.Datetime(string="Answered on", readonly=True, copy=False)
-    custody_state = fields.Selection(
-        selection=[('none', "Not asked"), ('pending', "Pending"), ('yes', "Accepted"), ('no', "Rejected")],
-        string="Custody", compute='_compute_custody_state', store=True, compute_sudo=True, tracking=True)
-    custody_text = fields.Html(string="Accepted text", readonly=True, copy=False, sanitize=False)
-    custody_text_shown = fields.Html(string="Custody text", compute='_compute_custody_text_shown', compute_sudo=True, sanitize=False)
+    # A student's loan is accepted with an EMS authorization, on the portal; staff accept theirs here.
+    acceptance_ids = fields.One2many(string="Answers of the borrower", comodel_name='ems.authorization', inverse_name='loan_id')
+    staff_acceptance = fields.Selection(
+        selection=[('pending', "Pending"), ('yes', "Accepted"), ('no', "Not accepted")], readonly=True, copy=False)
+    staff_acceptance_date = fields.Datetime(string="Answered on", readonly=True, copy=False)
+    acceptance_state = fields.Selection(
+        selection=[('none', "Not asked"), ('pending', "Pending"), ('yes', "Accepted"), ('no', "Not accepted")],
+        string="Acceptance", compute='_compute_acceptance_state', store=True, compute_sudo=True, tracking=True)
+    acceptance_text = fields.Html(string="Accepted text", readonly=True, copy=False, sanitize=False)
+    acceptance_text_shown = fields.Html(string="Text of the conditions", compute='_compute_acceptance_text_shown', compute_sudo=True, sanitize=False)
     is_borrower = fields.Boolean(compute='_compute_is_borrower', compute_sudo=True)
     guest_user = fields.Boolean(related='equipment_id.guest_user')
     other_loan = fields.Char(compute='_compute_other_loan', compute_sudo=True)
@@ -114,24 +119,32 @@ class EmsEquipmentLoan(models.Model):
         for loan in self:
             loan.borrower_name = loan.student_id.name or loan.employee_id.name
 
+    @api.depends('student_id.main_group_id')
+    def _compute_group_id(self):
+        """It follows the student while they have the laptop, and stays afterwards: who leaves the centre
+        has no group any more, and the history has to say which one theirs was."""
+        for loan in self:
+            current = loan.student_id.main_group_id
+            loan.group_id = current if current and loan.state in ACTIVE_STATES else loan.group_id
+
     @api.depends('borrower_name', 'equipment_label')
     def _compute_display_name(self):
         for loan in self:
             loan.display_name = " - ".join(filter(None, [loan.borrower_name, loan.equipment_label]))
 
-    @api.depends('custody_ids.status', 'staff_custody')
-    def _compute_custody_state(self):
+    @api.depends('acceptance_ids.status', 'staff_acceptance')
+    def _compute_acceptance_state(self):
         for loan in self:
             # The latest one: a student who turns 18 is asked again, and the family's stays as history.
-            last = loan.custody_ids.sorted('id')[-1:]
-            loan.custody_state = last.status or loan.staff_custody or 'none'
+            last = loan.acceptance_ids.sorted('id')[-1:]
+            loan.acceptance_state = last.status or loan.staff_acceptance or 'none'
 
-    @api.depends('custody_text', 'staff_custody', 'equipment_label', 'borrower_name')
-    def _compute_custody_text_shown(self):
-        template = self._ems_custody_template('staff')
+    @api.depends('acceptance_text', 'staff_acceptance', 'equipment_label', 'borrower_name')
+    def _compute_acceptance_text_shown(self):
+        template = self._ems_acceptance_template('staff')
         for loan in self:
-            loan.custody_text_shown = loan.custody_text or (
-                loan.staff_custody and template and template._ems_render_text(loan._ems_custody_values()))
+            loan.acceptance_text_shown = loan.acceptance_text or (
+                loan.staff_acceptance and template and template._ems_render_text(loan._ems_acceptance_values()))
 
     @api.depends_context('uid')
     @api.depends('employee_id.user_id')
@@ -257,90 +270,108 @@ class EmsEquipmentLoan(models.Model):
         """self, allowed to change what only the circuit's actions change (see write())."""
         return self.with_context(ems_equipment_flow=SERVER_FLAG)
 
-    # --- custody -------------------------------------------------------------------------------
+    # --- accepting the loan ----------------------------------------------------------------------
 
     @api.model
-    def _ems_custody_template(self, borrower_type):
-        """The active custody form of students or of staff (Authorizations > Forms), if any."""
+    def _ems_acceptance_template(self, borrower_type):
+        """The active form with the conditions, for students or for staff (Authorizations > Forms), if any."""
         return self.env['ems.authorization.template'].sudo().search(
             [('auth_type', '=', 'equipment' if borrower_type == 'student' else 'equipment_staff')], limit=1)
 
-    def _ems_custody_values(self):
+    def _ems_acceptance_values(self):
         self.ensure_one()
         return {'{{borrower_name}}': self.borrower_name or '', '{{equipment}}': self.equipment_label or ''}
 
-    def action_ask_custody(self):
-        """Asks for the custody, or insists when there is no answer yet."""
-        loans = self.filtered(lambda loan: loan.state in ACTIVE_STATES and loan.custody_state != 'yes')
+    def action_ask_acceptance(self):
+        """Asks to accept the loan, or insists when there is no answer yet."""
+        loans = self.filtered(lambda loan: loan.state in ACTIVE_STATES and loan.acceptance_state != 'yes')
         if not loans:
-            raise UserError(_("These loans need no custody: they are closed or it is already accepted."))
-        issues = loans._ems_ask_custody()
+            raise UserError(_("There is nothing to ask: these loans are closed or already accepted."))
+        issues = loans._ems_ask_acceptance()
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {
-                'title': _("Custody"), 'type': 'warning' if issues else 'success', 'sticky': bool(issues),
-                'message': "\n".join([_("Custody asked for: %(count)s.", count=len(loans))] + issues),
+                'title': _("Acceptance"), 'type': 'warning' if issues else 'success', 'sticky': bool(issues),
+                'message': "\n".join([_("Asked to accept: %(count)s.", count=len(loans))] + issues),
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
 
-    def _ems_ask_custody(self):
+    def _ems_ask_acceptance(self):
         """Creates the authorization of each student (unless one is still waiting) and emails whoever
         answers it, or gives the member of staff a task. Returns what went wrong, as messages."""
         issues = []
         # sudo: who lends laptops does not maintain the authorizations.
         for loan in self.sudo():
-            template = loan._ems_custody_template(loan.borrower_type)
+            template = loan._ems_acceptance_template(loan.borrower_type)
             if not template:
                 raise UserError(_(
-                    "The custody text is not active yet. Check it in Academic management > Configuration > "
+                    "The text of the loan is not active yet. Check it in Academic management > Configuration > "
                     "Authorization Forms (\"Archived\" filter) and unarchive it."))
             if loan.employee_id:
-                if loan.staff_custody != 'pending':
-                    loan.write({'staff_custody': 'pending', 'staff_custody_date': False, 'custody_text': False})
+                if loan.staff_acceptance != 'pending':
+                    loan.write({'staff_acceptance': 'pending', 'staff_acceptance_date': False, 'acceptance_text': False})
                 if loan.employee_id.user_id:
-                    loan._ems_sync_user_tasks(self.env.ref(CUSTODY_TASK), loan.employee_id.user_id, loan._ems_today())
+                    loan._ems_sync_user_tasks(self.env.ref(ACCEPTANCE_TASK), loan.employee_id.user_id, loan._ems_today(),
+                                              summary=loan._ems_task_summary(ACCEPTANCE_TASK, loan.employee_id.user_id))
                 else:
                     issues.append(_("%(borrower)s has no EMS user.", borrower=loan.borrower_name))
                 continue
-            custody = loan.custody_ids.filtered(lambda authorization: authorization.status == 'pending')[-1:]
+            asked = loan.acceptance_ids.filtered(lambda authorization: authorization.status == 'pending')[-1:]
             student = loan.student_id
             course = student._ems_course_in_force()
-            if not custody:
-                custody = self.env['ems.authorization'].sudo().create({
+            if not asked:
+                asked = self.env['ems.authorization'].sudo().create({
                     'partner_id': student.id, 'course_id': course.id, 'template_id': template.id, 'loan_id': loan.id})
-            _sent, issue = student._ems_send_authorization_notification(custody, custody.course_id)
+            _sent, issue = student._ems_send_authorization_notification(
+                asked, asked.course_id, layout='ems.mail_layout_equipment', email_values=self._ems_centre_email_values())
             if issue:
                 issues.append(issue)
         return issues
 
-    def action_accept_custody(self):
-        self._ems_answer_custody('yes')
+    def action_accept_loan(self):
+        self._ems_answer_loan('yes')
 
-    def action_reject_custody(self):
-        self._ems_answer_custody('no')
+    def action_reject_loan(self):
+        self._ems_answer_loan('no')
 
-    def _ems_answer_custody(self, answer):
+    def _ems_answer_loan(self, answer):
         """The member of staff answers about their own laptop; nobody else can do it for them."""
         self.ensure_one()
         self.check_access('read')
-        if not self.is_borrower or self.staff_custody != 'pending' or self.state not in ACTIVE_STATES:
+        if not self.is_borrower or self.staff_acceptance != 'pending' or self.state not in ACTIVE_STATES:
             raise UserError(_("Only whoever is lent the laptop answers, and only while it is being asked."))
         loan = self.sudo()
-        loan.write({'staff_custody': answer, 'staff_custody_date': fields.Datetime.now(),
-                    'custody_text': loan.custody_text_shown})
-        loan._ems_sync_user_tasks(self.env.ref(CUSTODY_TASK), loan.employee_id.user_id, loan._ems_today(), done=True)
-        loan._ems_custody_answered()
+        loan.write({'staff_acceptance': answer, 'staff_acceptance_date': fields.Datetime.now(),
+                    'acceptance_text': loan.acceptance_text_shown})
+        loan._ems_sync_user_tasks(self.env.ref(ACCEPTANCE_TASK), loan.employee_id.user_id, loan._ems_today(), done=True)
+        loan._ems_loan_answered()
 
-    def _ems_custody_answered(self):
+    def _ems_loan_answered(self):
         """Whoever assigned the laptop hears of the answer in their daily summary."""
         for loan in self:
             def compose(user, loan=loan):
                 translated = loan.with_context(lang=user.lang or self.env.lang)
-                answer = dict(translated._fields['custody_state']._description_selection(translated.env))[loan.custody_state]
-                return translated.env._("Custody of the laptop %(laptop)s, %(borrower)s: %(answer)s.",
+                answer = dict(translated._fields['acceptance_state']._description_selection(translated.env))[loan.acceptance_state]
+                return translated.env._("Loan of the laptop %(laptop)s, %(borrower)s: %(answer)s.",
                                         laptop=loan.equipment_label, borrower=loan.borrower_name, answer=answer)
             self.env['ems.info_notice']._ems_queue(loan.create_uid, loan, compose)
+
+    def _ems_task_summary(self, task, users):
+        """The name of a task of the loan, in the language of whoever gets it: with whose laptop it is
+        and which one, their list of tasks needs nothing else."""
+        self.ensure_one()
+        loan = self.with_context(lang=users[:1].lang or self.env.lang)
+        if task == RECOVER_TASK:
+            return loan.env._("Get back the laptop of %(borrower)s (%(laptop)s)", borrower=loan.borrower_name,
+                              laptop=loan.serial or loan.equipment_label)
+        return loan.env._("Accept the loan of the laptop %(laptop)s", laptop=loan.serial or loan.equipment_label)
+
+    def _ems_centre_email_values(self):
+        """Asking to accept the loan is the centre's business, not that of whoever prepares the
+        laptops: the answers go to the centre's address and not to them."""
+        partner = self.env.company.partner_id
+        return {'author_id': partner.id, 'reply_to': partner.email_formatted}
 
     # --- circuit -------------------------------------------------------------------------------
 
@@ -362,6 +393,10 @@ class EmsEquipmentLoan(models.Model):
             loan.write({'state': 'prepared', 'prepared_date': self._ems_today(), 'prepared_uid': self.env.uid,
                         'vpn_ip': loan.equipment_id.vpn_ip})
             loan._ems_install_user()
+
+    def action_configured(self):
+        """The laptop is ready, or has its new password: the same as from the list to configure."""
+        return self.equipment_id.action_configured()
 
     def action_ansible_file(self):
         """The file for Ansible of the chosen loans (see ems.equipment.ansible_wizard)."""
@@ -412,14 +447,14 @@ class EmsEquipmentLoan(models.Model):
     def _ems_check_deliverable(self):
         self._ems_expect('prepared')
         for loan in self:
-            if loan.custody_state != 'yes':
-                raise UserError(_("%(borrower)s has not accepted the custody of the laptop yet.", borrower=loan.borrower_name))
+            if loan.acceptance_state != 'yes':
+                raise UserError(_("%(borrower)s has not accepted the loan of the laptop yet.", borrower=loan.borrower_name))
 
     def _ems_set_delivered(self, **values):
         for loan in self._ems_flow():
             date = values.get('delivery_date') or loan.delivery_date or self._ems_today()
             loan.write({'delivery_uid': self.env.uid, **values, 'state': 'delivered', 'delivery_date': date,
-                        'vpn_ip': loan.equipment_id.vpn_ip})
+                        'vpn_ip': loan.equipment_id.vpn_ip, 'origin_space_id': loan.equipment_id.space_id.id})
             loan.equipment_id.space_id = False
             if not loan.username:  # A loan from before EMS, which was never marked as prepared.
                 loan._ems_install_user()
@@ -452,12 +487,12 @@ class EmsEquipmentLoan(models.Model):
             loan._ems_flow().write({'state': 'delivered', 'return_date': False})
 
     def _ems_close_tasks(self, done=False):
-        """Nothing else to ask: an unanswered custody is withdrawn and the tasks end."""
+        """Nothing else to ask: a question not answered yet is withdrawn and the tasks end."""
         # sudo: tasks and authorizations of other people.
         for loan in self.sudo():
-            loan.custody_ids.filtered(lambda authorization: authorization.status == 'pending').unlink()
-            if loan.staff_custody == 'pending':
-                loan.staff_custody = False
+            loan.acceptance_ids.filtered(lambda authorization: authorization.status == 'pending').unlink()
+            if loan.staff_acceptance == 'pending':
+                loan.staff_acceptance = False
             if done:
                 loan.activity_ids.action_feedback()
             else:
@@ -469,10 +504,12 @@ class EmsEquipmentLoan(models.Model):
         """The exit is never blocked: what was not handed over is cancelled, and a laptop not returned
         becomes a task for whoever gets the laptops back."""
         self.filtered(lambda loan: loan.state in ('assigned', 'prepared')).action_cancel()
-        users = self._ems_recover_users()
+        by_language = self._ems_recover_users().grouped('lang')
         for loan in self.filtered(lambda loan: loan.state == 'delivered' and not loan.borrower_left_date):
             loan.borrower_left_date = self._ems_today()
-            loan._ems_sync_user_tasks(self.env.ref(RECOVER_TASK), users, self._ems_today())
+            for users in by_language.values():
+                loan._ems_sync_user_tasks(self.env.ref(RECOVER_TASK), users, self._ems_today(),
+                                          summary=loan._ems_task_summary(RECOVER_TASK, users))
 
     def _ems_borrower_back(self):
         for loan in self.filtered('borrower_left_date'):

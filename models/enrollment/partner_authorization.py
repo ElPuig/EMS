@@ -8,13 +8,14 @@ class ResPartnerAuthorization(models.Model):
     Family' form asked of a student who turns 18 (issue #525)."""
     _inherit = 'res.partner'
 
-    def _ems_send_authorization_notification(self, authorizations, course):
+    def _ems_send_authorization_notification(self, authorizations, course, layout=False, email_values=None):
         """One email per recipient listing every authorization just sent for this student.
 
         Not one per authorization: a Departament d'Educació batch is routinely three or four
         forms at once, and that is how a family starts ignoring the channel. The recipient is
         the student himself when adult and his family when he is a minor
-        (_ems_notification_recipients(), shared with the portal access wizard).
+        (_ems_notification_recipients(), shared with the portal access wizard). It is signed and
+        answered as the template says unless the caller gives another `layout` and `email_values`.
 
         Returns (emails queued, issue message or None).
         """
@@ -39,7 +40,7 @@ class ResPartnerAuthorization(models.Model):
                 student_name=self.name,
             ).sudo().send_mail(
                 self.id, force_send=False,
-                email_values={'email_to': recipient.email},
+                email_layout_xmlid=layout, email_values={**(email_values or {}), 'email_to': recipient.email},
             )
         return len(addressable), None
 

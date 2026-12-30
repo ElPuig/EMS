@@ -1088,8 +1088,6 @@ msgid "Acceptance Only"
 msgstr "Solo aceptación"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__custody_state__yes
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_custody__yes
 msgid "Accepted"
 msgstr "Aceptada"
 
@@ -2643,6 +2641,9 @@ msgstr "Puede editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_delivery_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_address_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configured_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_report_wizard_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2830,6 +2831,10 @@ msgstr "Aula"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_external__equipment_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__equipment_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__equipment_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__equipment_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__equipment_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__equipment_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__equipment_ids
 msgid "Equipment"
 msgstr "Equipamiento"
 
@@ -3503,6 +3508,10 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3739,6 +3748,10 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4327,6 +4340,10 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -6132,6 +6149,10 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_warning__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -7000,6 +7021,10 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7236,6 +7261,10 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_password_view__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -8830,8 +8859,8 @@ msgstr "Plan de pago"
 #: code:addons/ems/models/erasmus/group_path.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_share__pending_amount
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__custody_state__pending
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_custody__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__acceptance_state__pending
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_acceptance__pending
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -10652,6 +10681,7 @@ msgstr "Alumno/a:"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_kanban
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_kanban
 #: code:addons/ems/models/erasmus/call.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_address_wizard__audience__student
 msgid "Students"
 msgstr "Estudiantes"
 
@@ -11009,6 +11039,7 @@ msgstr "Derechos de acceso del profesor."
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__audience__staff
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_vpn_range__audience__staff
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_address_wizard__audience__staff
 msgid "Teachers"
 msgstr "Profesorado"
 
@@ -12093,6 +12124,7 @@ msgstr "Indica si hay nota final (la nota calculada está disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard_column__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Asistente"
 
@@ -13816,6 +13848,7 @@ msgstr "Usa flujo de matrícula"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_graduation_wizard_line__warning
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__warning
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__warning
 msgid "Warning"
 msgstr "Aviso"
 
@@ -18845,6 +18878,7 @@ msgstr "Certificado de profesionalidad o acreditación de competencias"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line__resolution_notes
 #: model_terms:ir.ui.view,arch_db:ems.convalidation_request_summary
 #: code:addons/ems/models/employees/staff_walkout_control_sheet.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__problem
 msgid "Remarks"
 msgstr "Observaciones"
 
@@ -20439,7 +20473,7 @@ msgstr "Respondido por"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_satisfaction__answer_date
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__join_date
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__staff_custody_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__staff_acceptance_date
 msgid "Answered on"
 msgstr "Respondido el"
 
@@ -24676,6 +24710,7 @@ msgstr "Asignado por"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__state__assigned
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__assigned
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__next_state__assigned
 msgid "Assigned"
 msgstr "Asignado"
 
@@ -38102,6 +38137,7 @@ msgstr "Respuestas dadas"
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_body
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__state__available
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__next_state__available
 msgid "Available"
 msgstr "Disponible"
 
@@ -39360,6 +39396,7 @@ msgstr "Lista definitiva de participantes y docentes acompañantes"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_document__group_audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__audience
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_vpn_range__audience
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__audience
 msgid "For"
 msgstr "Para"
 
@@ -47514,6 +47551,7 @@ msgstr "Prefinanciación adicional"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__ansible_state__ready
 msgid "Generated"
 msgstr "Generado"
 
@@ -50927,8 +50965,6 @@ msgstr "Anulada"
 #: model:ir.model.fields.selection,name:ems.selection__ems_certificate__state__rejected
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__custody_state__no
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_custody__no
 msgid "Rejected"
 msgstr "Rechazada"
 
@@ -55100,7 +55136,7 @@ msgid "Long text"
 msgstr "Texto largo"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__custody_state__none
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__acceptance_state__none
 msgid "Not asked"
 msgstr "No pedida"
 
@@ -63488,63 +63524,6 @@ msgstr ""
 "                            <a t-attf-href=\"{{ object.get_base_url() }}/my/convalidaciones\">Convalidations</a>.\n"
 "                        </p>\n"
 "                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-convalidacions.html\">Requesting convalidations from the portal.</a></p>\n"
-"                        <p>\n"
-"                            Saludos cordiales,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
-"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-
-#. module: ems
-#: model:mail.template,body_html:ems.email_template_authorization_send
-msgid ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hello,</p>\n"
-"                        <p>\n"
-"                            There are new authorizations to answer for\n"
-"                            <strong t-out=\"object.name\"/>, academic year\n"
-"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
-"                        </p>\n"
-"                        <ul>\n"
-"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
-"                                <t t-out=\"authorization_name\"/>\n"
-"                            </li>\n"
-"                        </ul>\n"
-"                        <p>\n"
-"                            You can answer them from the school portal:\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
-"                        </p>\n"
-"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
-"                        <p>\n"
-"                            Kind regards,<br/>\n"
-"                            <t t-out=\"user.company_id.name\"/>\n"
-"                            <t t-if=\"user.company_id.phone\"><br/>📞 <t t-out=\"user.company_id.phone\"/></t>\n"
-"                            <t t-if=\"user.company_id.email\"><br/>✉️ <t t-out=\"user.company_id.email\"/></t>\n"
-"                        </p>\n"
-"                    </div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n"
-"                        <p>Hola,</p>\n"
-"                        <p>\n"
-"                            There are new authorizations to answer for\n"
-"                            <strong t-out=\"object.name\"/>, academic year\n"
-"                            <strong t-out=\"ctx.get('course_name')\"/>:\n"
-"                        </p>\n"
-"                        <ul>\n"
-"                            <li t-foreach=\"ctx.get('authorization_names', [])\" t-as=\"authorization_name\">\n"
-"                                <t t-out=\"authorization_name\"/>\n"
-"                            </li>\n"
-"                        </ul>\n"
-"                        <p>\n"
-"                            You can answer them from the school portal:\n"
-"                            <a t-attf-href=\"{{ object.get_base_url() }}/my/gestion-matriculas\">Enrollment and authorizations</a>.\n"
-"                        </p>\n"
-"                        <p>A more detailed manual is available: <a t-attf-href=\"https://docs.ems.elpuig.xeill.net/en/families/manual-portal-alumne.html\">Student portal guide.</a></p>\n"
 "                        <p>\n"
 "                            Saludos cordiales,<br/>\n"
 "                            <t t-out=\"user.company_id.name\"/>\n"
@@ -73422,12 +73401,13 @@ msgstr "%(serial)s no está registrado."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment.py:0
-msgid "%(value)s is not a MAC address, like C8:95:CE:F2:75:4C."
-msgstr "%(value)s no es una dirección MAC, como C8:95:CE:F2:75:4C."
+msgid "%(value)s is not a MAC address, like C8:95:CE:00:00:4C."
+msgstr "%(value)s no es una dirección MAC, como C8:95:CE:00:00:4C."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment.py:0
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
 msgid "%(value)s is not an IP address, like 192.168.0.1."
 msgstr "%(value)s no es una dirección IP, como 192.168.0.1."
 
@@ -73843,6 +73823,7 @@ msgstr "El de la coordinación TAC: lo mismo que el gestor, más las categorías
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment.py:0
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
 msgid "The VPN address %(address)s is not in the ranges of \"%(audience)s\"."
 msgstr "La dirección de VPN %(address)s no está en los rangos de «%(audience)s»."
 
@@ -73939,6 +73920,7 @@ msgstr "Desmarcadlo para lo que no tiene número de serie (llaves...): se identi
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__vpn_ip
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__vpn_ip
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__vpn_ip
 msgid "VPN address"
 msgstr "Dirección de VPN"
 
@@ -73971,6 +73953,7 @@ msgstr "Si el portátil se presta al alumnado o al profesorado: las direcciones 
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment__lan_ip
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__lan_ip
 msgid "WiFi IP address"
 msgstr "Dirección IP de Wi-Fi"
 
@@ -74052,8 +74035,8 @@ msgstr "%(borrower)s no tiene usuario de EMS."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
-msgid "%(borrower)s has not accepted the custody of the laptop yet."
-msgstr "%(borrower)s aún no ha aceptado la custodia del portátil."
+msgid "%(borrower)s has not accepted the loan of the laptop yet."
+msgstr "%(borrower)s aún no ha aceptado el préstamo del portátil."
 
 #. module: ems
 #. odoo-python
@@ -74128,8 +74111,8 @@ msgstr "<code>{{equipment}}</code> - El portátil, con el número de serie"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/enrollment/authorization.py:0
-msgid "A laptop custody is only asked for from its loan: it cannot apply to the enrollment nor be sent during the course."
-msgstr "La custodia de un portátil solo se pide desde su préstamo: no se puede aplicar a la matrícula ni enviar durante el curso."
+msgid "The conditions of a laptop loan are only sent from the loan: they cannot apply to the enrollment nor be sent during the course."
+msgstr "Las condiciones del préstamo de un portátil solo se envían desde su préstamo: no se pueden aplicar a la matrícula ni enviar durante el curso."
 
 #. module: ems
 #. odoo-python
@@ -74139,34 +74122,34 @@ msgstr "Un préstamo cambia de estado con sus propias acciones."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-msgid "Accept the custody"
-msgstr "Acepta la custodia"
+msgid "Accept the loan"
+msgstr "Acepta el préstamo"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__custody_text
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__acceptance_text
 msgid "Accepted text"
 msgstr "Texto aceptado"
 
 #. module: ems
-#: model:mail.activity.type,name:ems.mail_activity_equipment_custody
-msgid "Answer the custody of your laptop"
-msgstr "Responded a la custodia de vuestro portátil"
+#: model:mail.activity.type,name:ems.mail_activity_equipment_acceptance
+msgid "Accept the loan of your laptop"
+msgstr "Aceptad el préstamo de vuestro portátil"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
-msgid "Ask for the custody"
-msgstr "Pide la custodia"
+msgid "Ask to accept the loan"
+msgstr "Pide la aceptación del préstamo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-msgid "Ask for the custody again"
-msgstr "Vuelve a pedir la custodia"
+msgid "Ask to accept it again"
+msgstr "Vuelve a pedir la aceptación"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__ask_custody
-msgid "Ask for the custody now"
-msgstr "Pedir la custodia ahora"
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__ask_acceptance
+msgid "Ask to accept it now"
+msgstr "Pedir la aceptación ahora"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__assign_date
@@ -74207,43 +74190,43 @@ msgstr "Préstamo actual"
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
 #: code:addons/ems/models/equipment/loan_wizards.py:0
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__custody_state
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__acceptance_state
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
-msgid "Custody"
-msgstr "Custodia"
+msgid "Acceptance"
+msgstr "Aceptación"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__custody_active
-msgid "Custody Active"
-msgstr "Custodia activa"
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__acceptance_active
+msgid "Acceptance Active"
+msgstr "Aceptación activa"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
-msgid "Custody asked for: %(count)s."
-msgstr "Custodias pedidas: %(count)s."
+msgid "Asked to accept: %(count)s."
+msgstr "Aceptaciones pedidas: %(count)s."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__custody_ids
-msgid "Custody authorizations"
-msgstr "Autorizaciones de custodia"
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__acceptance_ids
+msgid "Answers of the borrower"
+msgstr "Respuestas de quien recibe el préstamo"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
-msgid "Custody not accepted"
-msgstr "Custodia no aceptada"
+msgid "Loan not accepted"
+msgstr "Préstamo no aceptado"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
-msgid "Custody of the laptop %(laptop)s, %(borrower)s: %(answer)s."
-msgstr "Custodia del portátil %(laptop)s, %(borrower)s: %(answer)s."
+msgid "Loan of the laptop %(laptop)s, %(borrower)s: %(answer)s."
+msgstr "Préstamo del portátil %(laptop)s, %(borrower)s: %(answer)s."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__custody_text_shown
-msgid "Custody text"
-msgstr "Texto de la custodia"
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__acceptance_text_shown
+msgid "Text of the conditions"
+msgstr "Texto de las condiciones"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__damaged
@@ -74298,7 +74281,7 @@ msgstr "Entrega o devolución de un portátil prestado"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 msgid "Do not accept it"
-msgstr "No la acepto"
+msgstr "No lo acepto"
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_equipment_loan
@@ -74320,8 +74303,8 @@ msgstr "Todos los alumnos de la lista ya tienen portátil."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_equipment_loan__already_delivered
-msgid "For the laptops handed over before EMS managed the loans: the loan starts as delivered, and the custody is asked for afterwards."
-msgstr "Para los portátiles entregados antes de que EMS gestionara los préstamos: el préstamo empieza como entregado y la custodia se pide después."
+msgid "For the laptops handed over before EMS managed the loans: the loan starts as delivered, and it is accepted afterwards."
+msgstr "Para los portátiles entregados antes de que EMS gestionara los préstamos: el préstamo empieza como entregado y se acepta después."
 
 #. module: ems
 #: model:mail.activity.type,name:ems.mail_activity_equipment_recover
@@ -74335,8 +74318,8 @@ msgstr "Es quien lo tiene prestado"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-msgid "It cannot be delivered until the custody is accepted."
-msgstr "No se puede entregar hasta que se acepte la custodia."
+msgid "It cannot be delivered until the loan is accepted."
+msgstr "No se puede entregar hasta que se acepte el préstamo."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
@@ -74361,13 +74344,13 @@ msgstr "Etiqueta leída"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_authorization_template__auth_type__equipment_staff
-msgid "Laptop custody (staff)"
-msgstr "Custodia de portátil (personal)"
+msgid "Laptop loan (staff)"
+msgstr "Préstamo de portátil (personal)"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_authorization_template__auth_type__equipment
-msgid "Laptop custody (students)"
-msgstr "Custodia de portátil (alumnado)"
+msgid "Laptop loan (students)"
+msgstr "Préstamo de portátil (alumnado)"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__borrower_left_date
@@ -74388,15 +74371,18 @@ msgid "Lend laptops to a group"
 msgstr "Prestar portátiles a un grupo"
 
 #. module: ems
+#. odoo-python
 #: model:ir.actions.act_window,name:ems.action_equipment_assign
 #: model:ir.ui.menu,name:ems.menu_equipment_assign
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
+#: code:addons/ems/models/equipment/loan_wizards.py:0
 msgid "Lend to a group"
 msgstr "Presta a un grupo"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_count_line__result__lent
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_warning_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__next_state__lent
 msgid "Lent"
 msgstr "Prestado"
 
@@ -74436,12 +74422,6 @@ msgid "Loans"
 msgstr "Préstamos"
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_list
-msgid "Mark as prepared"
-msgstr "Marca como preparado"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__employee_id
 msgid "Member of staff"
 msgstr "Persona del personal"
@@ -74461,7 +74441,7 @@ msgstr "Solo para importar préstamos: el IDALU del alumno, o el correo corporat
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
 msgid "Only whoever is lent the laptop answers, and only while it is being asked."
-msgstr "Solo responde quien tiene prestado el portátil, y mientras la custodia está pedida."
+msgstr "Solo responde quien tiene prestado el portátil, y mientras se le pide la aceptación."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__other_loan
@@ -74493,12 +74473,6 @@ msgstr "Preparado el"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/loan_wizards.py:0
-msgid "Read the label of at least one laptop."
-msgstr "Leed la etiqueta de al menos un portátil."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/equipment/loan_wizards.py:0
 msgid "Read the label of the laptop first: it must be the one of this loan."
 msgstr "Leed primero la etiqueta del portátil: debe ser el de este préstamo."
 
@@ -74506,11 +74480,6 @@ msgstr "Leed primero la etiqueta del portátil: debe ser el de este préstamo."
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_handover_wizard_form
 msgid "Read the label of the laptop: it must be the one of this loan."
 msgstr "Leed la etiqueta del portátil: debe ser el de este préstamo."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
-msgid "Read the labels one by one: each laptop goes to the next student of the list."
-msgstr "Leed las etiquetas una a una: cada portátil se asigna al siguiente alumno de la lista."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_search
@@ -74551,9 +74520,9 @@ msgid "Returned with its charger"
 msgstr "Devuelto con cargador"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__staff_custody
-msgid "Staff Custody"
-msgstr "Custodia del personal"
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__staff_acceptance
+msgid "Staff Acceptance"
+msgstr "Aceptación del personal"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_handover_wizard__note
@@ -74595,19 +74564,19 @@ msgstr "Quien lo tiene prestado ha dejado el centro y no ha devuelto el portáti
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/borrower.py:0
-msgid "The custody of this laptop is already accepted, or its loan has ended."
-msgstr "La custodia de este portátil ya está aceptada, o el préstamo ha terminado."
+msgid "The loan of this laptop is already accepted, or it has ended."
+msgstr "El préstamo de este portátil ya está aceptado, o ha terminado."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
-msgid "The custody text is not active yet. Check it in Academic management > Configuration > Authorization Forms (\"Archived\" filter) and unarchive it."
-msgstr "El texto de la custodia aún no está activo. Revisadlo en Gestión académica > Configuración > Formularios de autorización (filtro «Archivado») y desarchivadlo."
+msgid "The text of the loan is not active yet. Check it in Academic management > Configuration > Authorization Forms (\"Archived\" filter) and unarchive it."
+msgstr "El texto del préstamo aún no está activo. Revisadlo en Gestión académica > Configuración > Formularios de autorización (filtro «Archivado») y desarchivadlo."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
-msgid "The custody text is not active yet: it will have to be asked for later."
-msgstr "El texto de la custodia aún no está activo: habrá que pedirla más adelante."
+msgid "The text of the loan is not active yet: its acceptance will have to be asked for later."
+msgstr "El texto del préstamo aún no está activo: habrá que pedir su aceptación más adelante."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
@@ -74633,8 +74602,8 @@ msgstr "El portátil se entregó: el préstamo se conserva."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_authorization__loan_id
-msgid "The laptop whose custody is asked for."
-msgstr "El portátil cuya custodia se pide."
+msgid "The loan that is to be accepted."
+msgstr "El préstamo que se ha de aceptar."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_employee__ems_equipment_label
@@ -74654,8 +74623,8 @@ msgstr "No hay ningún préstamo"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/equipment_loan.py:0
-msgid "These loans need no custody: they are closed or it is already accepted."
-msgstr "Estos préstamos no necesitan custodia: están cerrados o ya está aceptada."
+msgid "There is nothing to ask: these loans are closed or already accepted."
+msgstr "No hay nada que pedir: estos préstamos están cerrados o ya están aceptados."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
@@ -74760,6 +74729,8 @@ msgstr "Portátil de un fichero para Ansible"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__line_ids
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__line_ids
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_equipment
 msgid "Laptops"
 msgstr "Portátiles"
 
@@ -75543,6 +75514,7 @@ msgstr "Contraseña nueva"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__password_state__none
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__ansible_state__missing
 msgid "Not generated"
 msgstr "Sin generar"
 
@@ -75609,11 +75581,6 @@ msgstr "Alguien ha visto la contraseña de un portátil"
 #: model_terms:ir.ui.view,arch_db:ems.portal_my_home_ems_custom_landing
 msgid "The laptop the centre has lent you and its password"
 msgstr "El portátil que te ha prestado el centro y su contraseña"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
-msgid "The new password is on the laptop"
-msgstr "La contraseña nueva ya está en el portátil"
 
 #. module: ems
 #. odoo-python
@@ -75823,8 +75790,13 @@ msgid "It is %(serial)s of %(delivery)s"
 msgstr "Es %(serial)s, del albarán %(delivery)s"
 
 #. module: ems
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+#: code:addons/ems/models/equipment/equipment.py:0
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configured_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
 msgid "It is configured"
 msgstr "Ya está configurado"
 
@@ -76111,3 +76083,354 @@ msgstr "En préstamo"
 #: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Received on"
 msgstr "Recibido el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "%(count)s more"
+msgstr "%(count)s más"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "- Ansible file:"
+msgstr "- Fichero de Ansible:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_loan.py:0
+msgid "Accept the loan of the laptop %(laptop)s"
+msgstr "Aceptad el préstamo del portátil %(laptop)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "Addresses given"
+msgstr "Direcciones asignadas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__ansible_key
+msgid "Ansible Key"
+msgstr "Clave de Ansible"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__ansible_state
+msgid "Ansible file"
+msgstr "Fichero de Ansible"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.mail_layout_equipment
+msgid "Answering this message writes to the centre."
+msgstr "Si respondéis a este mensaje, escribís al centro."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configured_wizard_form
+msgid "Are you sure that you want to mark them as configured?"
+msgstr "¿Seguro que los queréis marcar como configurados?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
+msgid "Assign automatically"
+msgstr "Asigna automáticamente"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_report_wizard_form
+msgid "Attach"
+msgstr "Adjunta"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_report_wizard_form
+msgid "Attach the police report"
+msgstr "Adjunta la denuncia"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_report_wizard
+msgid "Attach the police report to stolen or lost equipment"
+msgstr "Adjuntar la denuncia a equipos robados o perdidos"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/loan_wizards.py:0
+msgid "Choose at least one laptop."
+msgstr "Elegid al menos un portátil."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "Conditions of the loan"
+msgstr "Condiciones del préstamo"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_configured_wizard
+msgid "Confirm that the equipment is configured"
+msgstr "Confirmar que el equipo está configurado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configured_wizard_form
+msgid "Do you confirm that this equipment is configured?"
+msgstr "¿Confirmáis que este equipamiento está configurado?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_address_wizard__first_vpn
+msgid "Empty: no VPN address is given."
+msgstr "En blanco: no se asigna ninguna dirección de VPN."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_address_wizard__first_lan
+msgid "Empty: no WiFi address is given."
+msgstr "En blanco: no se asigna ninguna dirección de Wi-Fi."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__first_vpn
+msgid "First VPN address"
+msgstr "Primera dirección de VPN"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__first_lan
+msgid "First WiFi address"
+msgstr "Primera dirección de Wi-Fi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_loan.py:0
+msgid "Get back the laptop of %(borrower)s (%(laptop)s)"
+msgstr "Recuperad el portátil de %(borrower)s (%(laptop)s)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_address_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
+msgid "Give addresses"
+msgstr "Asigna direcciones"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_address_wizard
+msgid "Give addresses to several laptops"
+msgstr "Asignar direcciones a varios portátiles"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_address_wizard_form
+msgid "Give them"
+msgstr "Asígnalas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__next_state
+msgid "It becomes"
+msgstr "Pasa a"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
+msgid "It cannot be lent until it is configured. Continue?"
+msgstr "No se puede prestar hasta que esté configurado. ¿Queréis continuar?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_loan_form
+msgid "It goes back to the equipment to configure. Continue?"
+msgstr "Vuelve a los equipos por configurar. ¿Queréis continuar?"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "It is for others: change it first on its form."
+msgstr "Es para otras personas: cambiadlo antes en su ficha."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "It is retired."
+msgstr "Está dado de baja."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__next_state
+msgid "Its state once it is configured."
+msgstr "Su estado una vez configurado."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_address_wizard_line
+msgid "Laptop and the addresses it is given"
+msgstr "Portátil y direcciones que se le asignan"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configured_wizard_form
+msgid "Laptops for which no Ansible file has been generated:"
+msgstr "Portátiles de los que no se ha generado ningún fichero de Ansible:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__available_count
+msgid "Laptops left to choose"
+msgstr "Portátiles disponibles"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
+msgid "Laptops left to choose:"
+msgstr "Portátiles disponibles:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__taken_ids
+msgid "Laptops of the list"
+msgstr "Portátiles de la lista"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__missing_count
+msgid "Missing Count"
+msgstr "Número sin fichero"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__acceptance_state__no
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_acceptance__no
+msgid "Not accepted"
+msgstr "No aceptado"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__retire_report
+msgid "Of a stolen or lost one: it goes in the documents for a claim."
+msgstr "De un equipo robado o perdido: se incluye en la documentación para reclamar."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_retire_wizard__report
+msgid "One for all of them. It can also be attached later, on their forms."
+msgstr "Una para todos. También se puede adjuntar más adelante, en la ficha de cada equipo."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_loan__origin_space_id
+msgid "Place before the loan"
+msgstr "Lugar antes del préstamo"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__retire_report
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__report
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_retire_wizard__report
+msgid "Police report"
+msgstr "Denuncia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/delivery_wizards.py:0
+msgid "Police reports"
+msgstr "Denuncias"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
+msgid "Read the labels one by one, each laptop goes to the next student of the list, or choose them in it."
+msgstr "Leed las etiquetas de una en una y cada portátil irá al siguiente alumno de la lista, o elegidlos en la misma lista."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__ready_count
+msgid "Ready Count"
+msgstr "Número de preparados"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__report_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_retire_wizard__report_name
+msgid "Report Name"
+msgstr "Nombre de la denuncia"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__retire_report_name
+msgid "Retire Report Name"
+msgstr "Nombre del fichero de la denuncia"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_assign_wizard__student_count
+msgid "Students without a laptop"
+msgstr "Alumnos sin portátil"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_assign_wizard_form
+msgid "Students without a laptop:"
+msgstr "Alumnos sin portátil:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "The police report goes with what was retired as stolen or lost."
+msgstr "La denuncia es para los equipos dados de baja por robo o pérdida."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__group_id
+msgid "The student's group. Once they return the laptop or leave the centre, the one they were in."
+msgstr "El grupo del alumno. Cuando devuelve el portátil o deja el centro, el grupo en el que estaba."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "There are no free addresses left in the range."
+msgstr "No quedan direcciones libres en el rango."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_wizards.py:0
+msgid "There is no address to give."
+msgstr "No hay ninguna dirección que asignar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/loan_wizards.py:0
+msgid "There is no laptop left to assign, or every student of the list has one."
+msgstr "No queda ningún portátil por asignar, o todos los alumnos de la lista ya tienen uno."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_assign_wizard__taken_ids
+msgid "Those already chosen for a student are not offered for the others."
+msgstr "Los que ya se han elegido para un alumno no se ofrecen a los demás."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+msgid "To be configured"
+msgstr "Por configurar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__ansible_key
+msgid "What the last file for Ansible said of it: see _ems_ansible_key()."
+msgstr "Lo que decía de él el último fichero para Ansible: ver _ems_ansible_key()."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_loan__origin_space_id
+msgid "Where it was kept when it was handed over: the place proposed for its return."
+msgstr "Dónde estaba cuando se entregó: es el lugar que se propone cuando se devuelve."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__ansible_state
+msgid "Whether it is in a file for Ansible. When its user, its password or its addresses change afterwards, another file is needed."
+msgstr "Si sale en un fichero para Ansible. Si después cambian el usuario, la contraseña o las direcciones, hace falta otro fichero."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "With its Ansible file"
+msgstr "Con el fichero de Ansible"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_search
+msgid "Without an Ansible file"
+msgstr "Sin el fichero de Ansible"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_address_wizard_form
+msgid "Write the first address of each kind: every laptop without one takes the next that is free."
+msgstr "Escribid la primera dirección de cada tipo: cada portátil que no la tenga tomará la siguiente que esté libre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/loan_wizards.py:0
+msgid "Write the place where the laptop is kept."
+msgstr "Escribid el lugar donde se guarda el portátil."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_address_wizard_form
+msgid "e.g. 192.168.0.10"
+msgstr "p. ej. 192.168.0.10"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__acceptance_state__yes
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__staff_acceptance__yes
+msgid "Accepted"
+msgstr "Aceptado"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__given
+msgid "Given"
+msgstr "Asignada"

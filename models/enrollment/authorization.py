@@ -5,8 +5,8 @@ from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 from ..shared import base
 
-# The custody of a lent laptop (models/equipment/equipment_loan.py): only its loan asks for it.
-CUSTODY_TYPES = ('equipment', 'equipment_staff')
+# What whoever is lent a laptop accepts (models/equipment/equipment_loan.py): only its loan asks for it.
+LOAN_TYPES = ('equipment', 'equipment_staff')
 
 class EmsAuthorizationTemplate(models.Model):
     _name = 'ems.authorization.template'
@@ -43,8 +43,8 @@ class EmsAuthorizationTemplate(models.Model):
         ('share', 'Share with Family'),
         ('leave', 'Leave the Centre'),
         ('phone', 'Does not bring a phone'),
-        ('equipment', 'Laptop custody (students)'),
-        ('equipment_staff', 'Laptop custody (staff)'),
+        ('equipment', 'Laptop loan (students)'),
+        ('equipment_staff', 'Laptop loan (staff)'),
         ('other', 'Other / General')
     ], string="Authorization Type", default='other',
     help="Select the specific type to automatically update the student's file. 'Share with Family' "
@@ -66,18 +66,18 @@ class EmsAuthorizationTemplate(models.Model):
 
     @api.onchange('auth_type')
     def _onchange_auth_type(self):
-        if self.auth_type in CUSTODY_TYPES:
+        if self.auth_type in LOAN_TYPES:
             self.apply_on_enrollment = self.sendable_during_course = False
 
     @api.constrains('apply_on_enrollment', 'sendable_during_course', 'auth_type')
     def _check_has_a_route(self):
         """A form that neither applies to the enrollment nor can be sent would never reach
-        anybody. A laptop custody is the exception: only its loan asks for it (issue #1083)."""
+        anybody. A laptop loan is the exception: only the loan itself asks for it (issue #1083)."""
         for template in self:
-            if template.auth_type in CUSTODY_TYPES:
+            if template.auth_type in LOAN_TYPES:
                 if template.apply_on_enrollment or template.sendable_during_course:
-                    raise ValidationError(_("A laptop custody is only asked for from its loan: it cannot apply to the "
-                                            "enrollment nor be sent during the course."))
+                    raise ValidationError(_("The conditions of a laptop loan are only sent from the loan: they cannot apply to "
+                                            "the enrollment nor be sent during the course."))
                 continue
             if not (template.apply_on_enrollment or template.sendable_during_course):
                 raise ValidationError(_(
@@ -229,7 +229,7 @@ class EmsAuthorization(models.Model):
         cancelled enrollment may legitimately coexist with an active one for the same
         (student, course) - sale_order_unique_enrollment_per_course excludes cancelled
         orders, so a blanket (partner, course, template) index would not even build on
-        real data. A laptop custody is left out too: it belongs to its loan, and a student may be
+        real data. A laptop loan's is left out too: it belongs to that loan, and a student may be
         lent another laptop the same year. Same technique as sale.order.init().
         """
         self.env.cr.execute("""

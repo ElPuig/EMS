@@ -73,13 +73,13 @@ To see which laptops still have none, use the filter **Without a delivery note**
 
 ## Documents for the police or the insurance company
 
-1. In **Inventory → Equipment**, tick the laptops (for example, with the filter **Retired**) and click **Documents for a claim**. On a laptop's form, it is in **Actions**.
+1. In **Inventory → Equipment**, tick the laptops (for example, with the filter **Retired**) and click **Actions → Documents for a claim**. It is also in **Actions** on each laptop's form.
 2. EMS says which ones have no delivery note.
 3. Click **Download**.
 
 ![Documents for a claim](../../assets/admin/admin-equipment-claim.png)
 
-The ZIP has a spreadsheet with the laptops (serial number, SACE code, model, price, dates of arrival and retirement), their delivery notes and the photos of the labels. It has nobody's name.
+The ZIP has a spreadsheet with the laptops (serial number, SACE code, model, price, dates of arrival and retirement), their delivery notes, the photos of the labels and the police reports attached. The spreadsheet has nobody's name.
 
 ---
 

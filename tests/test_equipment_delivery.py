@@ -90,9 +90,9 @@ class TestEquipmentDelivery(DeliveryCase, TransactionCase):
         line = self._line('TDL0AAA1')
         self.assertEqual((line.equipment_id, line.read_uid, line.state), (laptop, self.manager, 'registered'))
         self.assertEqual((self.delivery.state, self.delivery.pending_count), ('partial', 2))
-        self.assertEqual(self.lines.ems_scan('C895CEF2754C')['type'], 'success', "its MAC address, read apart")
-        self.assertEqual(laptop.mac, 'C8:95:CE:F2:75:4C')
-        for code, kind in (('TDL0AAA1', 'info'), ('C895CEF2754D', 'warning'), ('0195891234567', 'warning'), ('', 'warning')):
+        self.assertEqual(self.lines.ems_scan('C895CE00004C')['type'], 'success', "its MAC address, read apart")
+        self.assertEqual(laptop.mac, 'C8:95:CE:00:00:4C')
+        for code, kind in (('TDL0AAA1', 'info'), ('C895CE00004D', 'warning'), ('0195891234567', 'warning'), ('', 'warning')):
             with self.subTest(code=code):
                 self.assertEqual(self.lines.ems_scan(code)['type'], kind)
         self._line('TDL0AAA2').action_register()
@@ -100,23 +100,23 @@ class TestEquipmentDelivery(DeliveryCase, TransactionCase):
         self.assertEqual(self.delivery.state, 'done')
 
     def test_photo_of_the_boxes(self):
-        answers = self.lines.ems_scan_photo(['STDL0AAA1', 'STDL0AAA2', 'C895CEF2754C'])
+        answers = self.lines.ems_scan_photo(['STDL0AAA1', 'STDL0AAA2', 'C895CE00004C'])
         self.assertEqual([answer['type'] for answer in answers], ['success', 'success'])
         self.assertFalse(self._laptop('TDL0AAA1').mac or self._laptop('TDL0AAA2').mac, "Which of the two it belongs to is not known")
         # Without Lenovo's codes, the one a delivery note lists; the other code is said, not dropped.
-        found, rest = self.lines.ems_scan_photo(['TDL0AAA3', 'L24C3P73', 'C895CEF2754D'])
-        self.assertEqual((found['type'], self._laptop('TDL0AAA3').mac), ('success', 'C8:95:CE:F2:75:4D'))
-        self.assertEqual([option['args'] for option in rest['options']], [['L24C3P73']])
+        found, rest = self.lines.ems_scan_photo(['TDL0AAA3', 'L24X0X00', 'C895CE00004D'])
+        self.assertEqual((found['type'], self._laptop('TDL0AAA3').mac), ('success', 'C8:95:CE:00:00:4D'))
+        self.assertEqual([option['args'] for option in rest['options']], [['L24X0X00']])
 
     def test_every_box_can_be_registered(self):
         """In no delivery note: it is registered all the same, with what its label says."""
-        [answer] = self.lines.ems_scan_photo(['1S83LGS08E00TDL0ZZZ9', 'STDL0ZZZ9', 'C895CEF2754C'])
+        [answer] = self.lines.ems_scan_photo(['1S83LGS08E00TDL0ZZZ9', 'STDL0ZZZ9', 'C895CE00004C'])
         self.assertEqual(answer['type'], 'warning')
         self.assertFalse(self._laptop('TDL0ZZZ9'), "Whoever has it in their hands decides")
         [option] = answer['options']
         self.assertEqual(getattr(self.lines, option['method'])(*option['args'])['type'], 'success')
         laptop = self._laptop('TDL0ZZZ9')
-        self.assertEqual((laptop.brand, laptop.model, laptop.mac, laptop.documented), ('Lenovo', '83LGS08E00', 'C8:95:CE:F2:75:4C', False))
+        self.assertEqual((laptop.brand, laptop.model, laptop.mac, laptop.documented), ('Lenovo', '83LGS08E00', 'C8:95:CE:00:00:4C', False))
         # Its delivery note comes later.
         self._add(self.delivery, 'TDL0ZZZ9')
         self.assertEqual((self._line('TDL0ZZZ9').equipment_id, laptop.documented), (laptop, True))

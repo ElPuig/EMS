@@ -71,17 +71,34 @@ The **To do** column says what each one needs:
 
 | To do | What to do |
 |-------|------------|
-| **Write its addresses** | Fill in **For**, **VPN address** and **WiFi IP address** on the list itself and save. The laptop becomes **Available** |
+| **Write its addresses** | Open its form and fill in **For**, **VPN address** and **WiFi IP address**, or [give them to several at once](#giving-addresses-to-several-laptops). The laptop becomes **Available** |
 | **Prepare it for its borrower** | It is assigned to somebody: download the [file for Ansible](equipment-loans.md#preparing-and-handing-over), run it and click **It is configured** |
 | **Prepare it with the guest user** | The same, with the user `convidat` |
 | **Check it: it has been returned** | Check it and click **It is configured** |
 | **Change its password** | Download the file for Ansible, run it and click **It is configured** |
 
-For several at once, tick them and use the buttons above.
+The **Ansible file** column says whether the laptop is already in a file (**Generated**) or not yet (**Not generated**). If its user, its password or an address changes afterwards, another file is needed. To tell them apart, use the filters **Without an Ansible file** and **With its Ansible file**.
+
+For several at once, tick them and use **Actions**.
+
+When you click **It is configured**, EMS asks for confirmation, warns about those with no file generated and says what each laptop becomes. Once confirmed they leave this list: they are in **Inventory → Equipment**.
+
+![Confirming that they are configured](../../assets/admin/admin-equipment-configured.png)
 
 **Guest user**: tick it if the laptop has to work with the user `convidat`, with no particular person. EMS does not keep its password.
 
-To configure an available laptop again, click **Send it to be configured** on the inventory list or in **Actions**.
+To configure an available laptop again, click **Actions → Send it to be configured**, on the inventory list or on its form.
+
+### Giving addresses to several laptops
+
+1. Tick them on the list and click **Actions → Give addresses**.
+2. Choose whether they are for students or for teachers. EMS proposes the first free VPN address of the range.
+3. Write the first WiFi address.
+4. Check which ones each laptop will get and click **Give them**.
+
+![Giving addresses](../../assets/admin/admin-equipment-addresses.png)
+
+The addresses are given one after another, skipping those already in use. Laptops that already have them keep theirs.
 
 ---
 
@@ -114,8 +131,9 @@ When you finish, everything read is registered in that place with today's date, 
 
 ## Retiring a laptop
 
-1. On its form, click **Actions → Retire**. For several at once, tick them in the list.
+1. On its form, click **Actions → Retire**. For several at once, tick them in the list and use **Actions**.
 2. Choose the reason (stolen, lost, withdrawn, returned to the Generalitat...), the date and the details, such as the police report number.
+3. If it was stolen or lost and you already have the police report, upload it. Otherwise add it later with **Actions → Attach the police report**: the same one serves several laptops.
 
 If you receive another one in its place after a breakdown, choose **Replaced after a breakdown** and set the new one in **Replaced by**. For a police report or the insurance company, see [Receiving laptops and delivery notes](equipment-delivery.md).
 

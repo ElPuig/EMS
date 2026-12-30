@@ -71,17 +71,34 @@ La columna **Por hacer** dice qué necesita cada uno:
 
 | Por hacer | Qué hay que hacer |
 |-----------|-------------------|
-| **Escribir las direcciones** | Rellena **Para**, **Dirección de VPN** y **Dirección IP de Wi-Fi** en la misma lista y guarda. El portátil pasa a **Disponible** |
+| **Escribir las direcciones** | Abre su ficha y rellena **Para**, **Dirección de VPN** y **Dirección IP de Wi-Fi**, o [asígnalas a varios a la vez](#asignar-las-direcciones-a-varios-portátiles). El portátil pasa a **Disponible** |
 | **Prepararlo para quien lo tendrá** | Está asignado a alguien: descarga el [fichero para Ansible](equipment-loans.md#preparar-y-entregar), ejecútalo y haz clic en **Ya está configurado** |
 | **Prepararlo con el usuario invitado** | Lo mismo, con el usuario `convidat` |
 | **Revisarlo: lo han devuelto** | Compruébalo y haz clic en **Ya está configurado** |
 | **Cambiar la contraseña** | Descarga el fichero para Ansible, ejecútalo y haz clic en **Ya está configurado** |
 
-Para varios a la vez, márcalos y usa los botones de arriba.
+La columna **Fichero de Ansible** dice si el portátil ya sale en un fichero (**Generado**) o aún no (**Sin generar**). Si después cambia el usuario, la contraseña o alguna dirección, hace falta otro fichero. Para separarlos, usa los filtros **Sin el fichero de Ansible** y **Con el fichero de Ansible**.
+
+Para varios a la vez, márcalos y usa **Acciones**.
+
+Al hacer clic en **Ya está configurado**, EMS te pide confirmación, te avisa si de alguno no se ha generado el fichero y te dice a qué estado pasa cada portátil. Cuando lo confirmas, salen de esta lista: los encontrarás en **Inventario → Equipamiento**.
+
+![Confirmar que están configurados](../../assets/admin/admin-equipment-configured.png)
 
 **Usuario invitado**: márcalo si el portátil tiene que funcionar con el usuario `convidat`, sin ninguna persona concreta. EMS no guarda su contraseña.
 
-Para volver a configurar un portátil disponible, haz clic en **Devolverlo a configuración** en la lista del inventario o en **Acciones**.
+Para volver a configurar un portátil disponible, haz clic en **Acciones → Devolverlo a configuración**, en la lista del inventario o en su ficha.
+
+### Asignar las direcciones a varios portátiles
+
+1. Márcalos en la lista y haz clic en **Acciones → Asigna direcciones**.
+2. Elige si son para el alumnado o para el profesorado. EMS propone la primera dirección de VPN libre del rango.
+3. Escribe la primera dirección de Wi-Fi.
+4. Revisa cuáles recibirá cada portátil y haz clic en **Asígnalas**.
+
+![Asignar direcciones](../../assets/admin/admin-equipment-addresses.png)
+
+Las direcciones se reparten seguidas y se saltan las que ya están ocupadas. Los portátiles que ya tienen las conservan.
 
 ---
 
@@ -114,8 +131,9 @@ Al terminar, todo lo leído queda registrado en ese lugar con la fecha de hoy, y
 
 ## Dar de baja un portátil
 
-1. En la ficha, haz clic en **Acciones → Dar de baja**. Para varios a la vez, márcalos en la lista.
+1. En la ficha, haz clic en **Acciones → Dar de baja**. Para varios a la vez, márcalos en la lista y usa **Acciones**.
 2. Elige el motivo (robado, perdido, retirado, devuelto a la Generalitat...), la fecha y los detalles, como el número de denuncia.
+3. Si lo han robado o se ha perdido y ya tienes la denuncia, súbela. Si no, añádela más adelante con **Acciones → Adjunta la denuncia**: la misma sirve para varios portátiles.
 
 Si recibís otro en su lugar después de una avería, elige **Sustituido por una avería** e indica el nuevo en **Sustituido por**. Para una denuncia o la aseguradora, consulta [Recepción de portátiles y albaranes](equipment-delivery.md).
 

@@ -5,10 +5,12 @@
             <field name="name">ems.equipment.list</field>
             <field name="model">ems.equipment</field>
             <field name="arch" type="xml">
-                <list string="Equipment" decoration-muted="state == 'retired'">
+                <list string="Equipment" decoration-muted="state == 'retired'" class="o_ems_header_actions">
                     <header>
-                        <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"/>
+                        <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"
+                                confirm="It cannot be lent until it is configured. Continue?"/>
                         <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"/>
+                        <button name="action_attach_report" type="object" string="Attach the police report" groups="ems.group_equipment"/>
                         <button name="action_claim_documents" type="object" string="Documents for a claim"/>
                     </header>
                     <field name="category_id" optional="hide"/>
@@ -28,8 +30,8 @@
                     <field name="retire_date" optional="hide"/>
                     <field name="retire_reason" optional="hide"/>
                     <field name="config_step" optional="hide"/>
-                    <field name="state" widget="badge" decoration-warning="state == 'registered'" decoration-success="state == 'available'"
-                           decoration-info="state in ('assigned', 'lent')" decoration-danger="state == 'retired'"/>
+                    <field name="state" widget="badge" decoration-muted="state == 'registered'" decoration-success="state == 'available'"
+                           decoration-warning="state == 'assigned'" decoration-info="state == 'lent'" decoration-danger="state == 'retired'"/>
                 </list>
             </field>
         </record>
@@ -49,7 +51,7 @@
                             <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
                                     invisible="config_step not in ('ansible', 'guest', 'password')"/>
                             <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"
-                                    invisible="state != 'available'"/>
+                                    invisible="state != 'available'" confirm="It cannot be lent until it is configured. Continue?"/>
                             <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"
                                     invisible="not id or state == 'retired'"/>
                             <button name="action_claim_documents" type="object" string="Documents for a claim" invisible="not id"/>
@@ -69,6 +71,7 @@
                         </div>
                         <div class="alert alert-info" role="alert" invisible="not config_step">
                             To do: <field name="config_step" class="oe_inline"/>
+                            <span invisible="not ansible_state"> - Ansible file: <field name="ansible_state" class="oe_inline"/></span>
                         </div>
                         <div class="oe_title">
                             <label for="serial" invisible="not serial_required"/>
@@ -103,6 +106,8 @@
                                 <field name="retire_reason"/>
                                 <field name="replacement_id" invisible="retire_reason != 'replaced'" domain="[('state', '!=', 'retired'), ('id', '!=', id)]" options="{'no_create': True}"/>
                                 <field name="retire_note"/>
+                                <field name="retire_report_name" invisible="1"/>
+                                <field name="retire_report" filename="retire_report_name" invisible="retire_reason not in ('stolen', 'lost')"/>
                             </group>
                         </group>
                         <notebook>
@@ -200,29 +205,32 @@
             </field>
         </record>
 
-        <!-- The list the technician works on: the addresses are written on it. -->
+        <!-- The list the technician works on: the addresses are written on the form of each one, or given to
+             many at once from its actions. -->
         <record id="view_equipment_configure_list" model="ir.ui.view">
             <field name="name">ems.equipment.configure.list</field>
             <field name="model">ems.equipment</field>
             <field name="priority">20</field>
             <field name="arch" type="xml">
-                <list string="Equipment to configure" editable="bottom" create="0" delete="0" open_form_view="1" multi_edit="1">
+                <list string="Equipment to configure" create="0" delete="0" class="o_ems_header_actions">
                     <header>
-                        <button name="action_ansible_file" type="object" string="File for Ansible"/>
-                        <button name="action_configured" type="object" string="It is configured"/>
+                        <button name="action_give_addresses" type="object" string="Give addresses" groups="ems.group_equipment"/>
+                        <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"/>
+                        <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment"/>
                     </header>
-                    <field name="serial" readonly="1"/>
+                    <field name="serial"/>
                     <field name="model" optional="show"/>
                     <field name="audience"/>
                     <field name="vpn_ip"/>
                     <field name="lan_ip"/>
                     <field name="mac" optional="show"/>
-                    <field name="guest_user" optional="show"/>
+                    <field name="guest_user" optional="hide"/>
                     <field name="installed_username" optional="hide"/>
-                    <field name="space_id" optional="hide" options="{'no_create': True}"/>
+                    <field name="space_id" optional="hide"/>
                     <field name="borrower_name" optional="show"/>
                     <field name="config_step" widget="badge" decoration-warning="config_step == 'network'" decoration-info="config_step != 'network'"/>
-                    <button name="action_configured" type="object" string="It is configured" class="btn-link"
+                    <field name="ansible_state" widget="badge" decoration-success="ansible_state == 'ready'" decoration-warning="ansible_state == 'missing'"/>
+                    <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment" class="btn-link"
                             invisible="config_step in (False, 'network')"/>
                 </list>
             </field>
@@ -242,6 +250,9 @@
                     <filter string="Without addresses" name="step_network" domain="[('config_step', '=', 'network')]"/>
                     <filter string="To prepare with Ansible" name="step_ansible" domain="[('config_step', 'in', ('ansible', 'guest', 'password'))]"/>
                     <filter string="Returned, to check" name="step_check" domain="[('config_step', '=', 'check')]"/>
+                    <separator/>
+                    <filter string="Without an Ansible file" name="ansible_missing" domain="[('ansible_state', '=', 'missing')]"/>
+                    <filter string="With its Ansible file" name="ansible_ready" domain="[('ansible_state', '=', 'ready')]"/>
                     <separator/>
                     <filter string="For students" name="for_students" domain="[('audience', '=', 'student')]"/>
                     <filter string="For teachers" name="for_teachers" domain="[('audience', '=', 'staff')]"/>
@@ -280,9 +291,93 @@
                         <field name="replacement_id" options="{'no_create': True}" invisible="reason != 'replaced' or len(equipment_ids) != 1"/>
                         <field name="date"/>
                         <field name="note" placeholder="Report number, what is wrong with it..."/>
+                        <field name="report_name" invisible="1"/>
+                        <field name="report" filename="report_name" invisible="reason not in ('stolen', 'lost')"/>
                     </group>
                     <footer>
                         <button name="action_confirm" type="object" string="Retire" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_report_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.report_wizard.form</field>
+            <field name="model">ems.equipment.report_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Attach the police report">
+                    <group>
+                        <field name="equipment_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                        <field name="report_name" invisible="1"/>
+                        <field name="report" filename="report_name"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Attach" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_configured_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.configured_wizard.form</field>
+            <field name="model">ems.equipment.configured_wizard</field>
+            <field name="arch" type="xml">
+                <form string="It is configured">
+                    <div class="alert alert-warning" role="alert" invisible="not missing_count">
+                        <p class="mb-1">Laptops for which no Ansible file has been generated: <field name="missing_count" class="oe_inline fw-bold"/></p>
+                        <p class="mb-0">Are you sure that you want to mark them as configured?</p>
+                    </div>
+                    <p invisible="missing_count">Do you confirm that this equipment is configured?</p>
+                    <field name="equipment_ids" readonly="1" force_save="1">
+                        <list no_open="1" decoration-warning="ansible_state == 'missing'">
+                            <field name="serial"/>
+                            <field name="model"/>
+                            <field name="borrower_name"/>
+                            <field name="config_step"/>
+                            <field name="ansible_state"/>
+                            <field name="next_state" widget="badge" decoration-success="next_state == 'available'"
+                                   decoration-warning="next_state == 'assigned'" decoration-info="next_state == 'lent'"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_confirm" type="object" string="It is configured" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_equipment_address_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.address_wizard.form</field>
+            <field name="model">ems.equipment.address_wizard</field>
+            <field name="arch" type="xml">
+                <form string="Give addresses">
+                    <field name="equipment_ids" invisible="1"/>
+                    <field name="ready_count" invisible="1"/>
+                    <p>Write the first address of each kind: every laptop without one takes the next that is free.</p>
+                    <group>
+                        <group>
+                            <field name="audience" widget="radio" options="{'horizontal': true}" required="1"/>
+                        </group>
+                        <group>
+                            <field name="first_vpn"/>
+                            <field name="first_lan" placeholder="e.g. 192.168.0.10"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-danger" role="alert" invisible="not warning"><field name="warning"/></div>
+                    <field name="line_ids" readonly="1" force_save="1" invisible="not line_ids">
+                        <list no_open="1" decoration-muted="not given and not problem" decoration-danger="problem">
+                            <field name="given" column_invisible="1"/>
+                            <field name="equipment_id" options="{'no_open': True}"/>
+                            <field name="vpn_ip"/>
+                            <field name="lan_ip"/>
+                            <field name="problem"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_confirm" type="object" string="Give them" class="btn-primary" invisible="not ready_count"/>
                         <button special="cancel" string="Cancel" class="btn-secondary"/>
                     </footer>
                 </form>

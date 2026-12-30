@@ -39,7 +39,7 @@ This section contains the manuals for **secretariat staff**.
 - [Transferring a student's tutorship](tutorship-transfer.md) — A student who only attends another group's classes is followed by that group's tutor, while their group and tutor in Esfer@ stay the official ones.
 - [Laptop inventory](../admin/equipment.md) — Looking up the centre's laptops: where they are and in what state (read only).
 - [Receiving laptops and delivery notes](../admin/equipment-delivery.md) — Uploading the delivery notes of the laptops and preparing the documents of a claim.
-- [Laptop loans](../admin/equipment-loans.md) — Looking up who has each laptop and whether they accepted its custody (read only).
+- [Laptop loans](../admin/equipment-loans.md) — Looking up who has each laptop and whether they accepted the loan (read only).
 - [Comparing the laptops with INDIC and GLPI](../admin/equipment-external.md) — Looking up what does not match (read only).
 
 ## Planned Topics

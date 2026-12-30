@@ -15,7 +15,7 @@ from odoo.tests.common import HttpCase, tagged
 
 from .common import (DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user, mock_outgoing_email,
                      next_student_id)
-from .test_equipment_loan import activate_custody_forms
+from .test_equipment_loan import activate_loan_forms
 
 MANAGER = 'doc_shot_equipment'
 
@@ -68,7 +68,7 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
                       login=MANAGER, wait_for='.o_list_renderer .o_data_row')
 
     def _setup_loans(self):
-        activate_custody_forms(self.env)
+        activate_loan_forms(self.env)
         self.teacher_user = create_role_user(self, 'teacher', 'doc_shot_loan_teacher', lang='ca_ES', name='Docent Exemple')
         teacher = create_role_employee(self, self.teacher_user, name='Docent Exemple')
         _level, _study, group = create_level_study_group(self, 'EX1A')
@@ -84,15 +84,15 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         self.loan, self.delivered = Loan.create([
             {'equipment_id': self.laptops[0].id, 'student_id': self.students[0].id},
             {'equipment_id': self.laptops[1].id, 'student_id': self.students[1].id}])
-        (self.loan | self.delivered).action_ask_custody()
-        for custody in (self.loan | self.delivered).sudo().custody_ids:
-            custody.write({'status': 'yes', 'signed_document': base64.b64encode(b'%PDF-1.4'), 'signed_document_name': 'custodia.pdf'})
+        (self.loan | self.delivered).action_ask_acceptance()
+        for asked in (self.loan | self.delivered).sudo().acceptance_ids:
+            asked.write({'status': 'yes', 'signed_document': base64.b64encode(b'%PDF-1.4'), 'signed_document_name': 'prestec.pdf'})
         (self.loan | self.delivered).action_prepare()
         self.delivered._ems_set_delivered(charger_delivered=True)
         self.staff_loan = Loan.create({'equipment_id': self.laptops[4].id, 'borrower_type': 'staff', 'employee_id': teacher.id})
-        self.staff_loan.action_ask_custody()
+        self.staff_loan.action_ask_acceptance()
         portal_loan = Loan.create({'equipment_id': self.spare[2].id, 'student_id': self.students[2].id})
-        portal_loan.action_ask_custody()
+        portal_loan.action_ask_acceptance()
         self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Laia Exemple', 'login': 'doc_shot_loan_portal', 'password': 'doc_shot_loan_portal', 'lang': 'ca_ES',
             'partner_id': self.students[2].id, 'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]})
@@ -113,19 +113,31 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
              'context': {'default_loan_id': self.loan.id, 'default_kind': 'deliver'}}])
         self._capture(f'/odoo/action-{wizards.id}', '.modal-content', 'admin-equipment-loan-deliver.png', login=MANAGER,
                       wait_for='.modal .o_ems_equipment_scan')
+        more = self.students[3].copy({'name': 'Nil Exemple', 'student_id': next_student_id(), 'email': 'nil@example.com'})
         wizard = self.env['ems.equipment.assign_wizard'].with_user(self.manager).create({
-            'group_id': self.group.id, 'line_ids': [(0, 0, {'student_id': self.students[3].id})]})
+            'group_id': self.group.id, 'line_ids': [(0, 0, {'student_id': student.id}) for student in (self.students[3], more)]})
         wizard.ems_scan(self.spare[0].serial)
         shown = self.env['ir.actions.act_window'].create({
             'name': 'Presta a un grup', 'res_model': wizard._name, 'view_mode': 'form', 'target': 'new', 'res_id': wizard.id})
         self._capture(f'/odoo/action-{shown.id}', '.modal-content', 'admin-equipment-loan-group.png', login=MANAGER,
                       wait_for='.modal .o_data_row')
-        self._capture(url % self.staff_loan.id, '.o_content', 'portatil-custodia.png', login='doc_shot_loan_teacher',
+        self._capture(url % self.staff_loan.id, '.o_content', 'portatil-prestec.png', login='doc_shot_loan_teacher',
                       wait_for='.o_form_view .o_ems_actions_toggle', max_height=760)
         self._capture(f'/odoo/res.partner/{self.students[1].id}', ".o_inner_group:has([name='ems_equipment_label'])", 'tutor-portatil.png',
                       login='doc_shot_loan_teacher', wait_for=".o_field_widget[name='ems_equipment_label']")
-        self._capture('/my/gestion-matriculas', '#portal_authorizations', 'portatil-custodia-portal.png',
+        self._capture('/my/gestion-matriculas', '#portal_authorizations', 'portatil-prestec-portal.png',
                       login='doc_shot_loan_portal', wait_for='#portal_authorizations .ems-auth-answer')
+
+    def spare_guest(self):
+        return self.env['ems.equipment'].create({
+            'serial': 'EX0MAV88', 'brand': 'Lenovo', 'model': '300w Gen 5', 'audience': 'student', 'vpn_ip': '198.51.100.18',
+            'lan_ip': '192.0.2.18', 'guest_user': True})
+
+    def _capture_wizard(self, model, name, filename, wait_for, values):
+        shown = self.env['ir.actions.act_window'].create({
+            'name': name, 'res_model': model, 'view_mode': 'form', 'target': 'new', 'context': {'dialog_size': 'extra-large'},
+            'res_id': self.env[model].with_user(self.manager).create(values).id})
+        self._capture(f'/odoo/action-{shown.id}', '.modal-content', filename, login=MANAGER, wait_for=f'.modal {wait_for}')
 
     def test_capture_delivery_screenshots(self):
         delivery = self.env['ems.equipment.delivery'].with_user(self.manager).create({
@@ -151,10 +163,18 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         prepared, returned = self.env['ems.equipment'].search([('serial', 'in', ('EX0MAV11', 'EX0MAV22'))], order='serial')
         returned.to_configure = True
         prepared.guest_user = True
+        prepared._ems_in_ansible_file()
+        waiting = self.env['ems.equipment'].create([
+            {'serial': f'EX0DLV0{n}', 'brand': 'Lenovo', 'model': '300w Gen 5'} for n in (5, 6)])
         action = self.env.ref('ems.action_equipment_configure').sudo()
         action.domain = str([('config_step', '!=', False), ('serial', 'like', 'EX0')])
         self._capture('/odoo/action-ems.action_equipment_configure', '.o_list_renderer', 'admin-equipment-configure.png', login=MANAGER,
                       wait_for='.o_data_row + .o_data_row')
+        waiting |= self.env['ems.equipment'].search([('serial', 'in', ('EX0DLV01', 'EX0DLV02'))])
+        self._capture_wizard('ems.equipment.address_wizard', "Assigna adreces", 'admin-equipment-addresses.png', "[name='line_ids'] .o_data_row", {
+            'equipment_ids': waiting.ids, 'audience': 'student', 'first_lan': '192.0.2.40'})
+        self._capture_wizard('ems.equipment.configured_wizard', "Ja està configurat", 'admin-equipment-configured.png',
+                             '.o_data_row', {'equipment_ids': (prepared | self.spare_guest()).ids})
         wizard = self.env['ems.equipment.claim_wizard'].with_user(self.manager).create({'equipment_ids': self.laptops[3].ids})
         shown = self.env['ir.actions.act_window'].create({
             'name': 'Documents per a una reclamació', 'res_model': wizard._name, 'view_mode': 'form', 'target': 'new',

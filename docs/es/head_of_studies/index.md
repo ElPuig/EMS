@@ -46,7 +46,7 @@ Esta sección contiene los manuales para **Jefatura de Estudios, Jefatura de Est
 - [Traspasar la tutoría de un alumno](tutorship-transfer.md) — Un alumno que solo asiste a las clases de otro grupo pasa a ser seguido por el tutor de ese grupo, mientras su grupo y su tutor de Esfer@ siguen siendo los oficiales.
 - [Inventario de portátiles](../admin/equipment.md) — Configurar, importar, encontrar, contar y dar de baja los portátiles del centro.
 - [Recepción de portátiles y albaranes](../admin/equipment-delivery.md) — Subir el albarán, registrar los portátiles con una foto de la etiqueta y preparar los documentos de una reclamación.
-- [Préstamo de portátiles](../admin/equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir su custodia, entregarlos y recuperarlos.
+- [Préstamo de portátiles](../admin/equipment-loans.md) — Prestar portátiles al alumnado y al personal, pedir que los acepten, entregarlos y recuperarlos.
 - [Comparar los portátiles con INDIC y GLPI](../admin/equipment-external.md) — Subir sus ficheros y revisar qué no cuadra y qué hay que hacer.
 
 ---

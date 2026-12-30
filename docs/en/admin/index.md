@@ -49,7 +49,7 @@ This section contains the manuals for **administrators**.
 - [Surveys: LimeSurvey Integration](survey.md) — The survey lifecycle (draft → recipients → upload → open → close → download) and who can manage which surveys.
 - [Laptop inventory](equipment.md) — Configuring, importing, finding, counting and retiring the centre's laptops.
 - [Receiving laptops and delivery notes](equipment-delivery.md) — Uploading the delivery note, registering the laptops with a photo of the label and preparing the documents of a claim.
-- [Laptop loans](equipment-loans.md) — Lending laptops to students and staff, asking for their custody, handing them over and getting them back.
+- [Laptop loans](equipment-loans.md) — Lending laptops to students and staff, asking them to accept them, handing them over and getting them back.
 - [Comparing the laptops with INDIC and GLPI](equipment-external.md) — Uploading their files and checking what does not match and what to do.
 
 ---

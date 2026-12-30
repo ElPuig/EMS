@@ -39,7 +39,7 @@ Aquesta secció conté els manuals per al **personal de secretaria**.
 - [Traspassar la tutoria d'un alumne](tutorship-transfer.md) — Un alumne que només assisteix a les classes d'un altre grup passa a ser seguit pel tutor d'aquest grup, mentre el seu grup i el seu tutor d'Esfer@ continuen sent els oficials.
 - [Inventari de portàtils](../admin/equipment.md) — Consultar els portàtils del centre: on són i en quin estat (només consulta).
 - [Recepció de portàtils i albarans](../admin/equipment-delivery.md) — Pujar els albarans dels portàtils i preparar els documents d'una reclamació.
-- [Préstec de portàtils](../admin/equipment-loans.md) — Consultar qui té cada portàtil i si n'ha acceptat la custòdia (només consulta).
+- [Préstec de portàtils](../admin/equipment-loans.md) — Consultar qui té cada portàtil i si n'ha acceptat el préstec (només consulta).
 - [Comparar els portàtils amb INDIC i GLPI](../admin/equipment-external.md) — Consultar què no quadra (només consulta).
 
 ## Temes previstos

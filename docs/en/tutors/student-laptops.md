@@ -4,7 +4,7 @@
 
 # Your students' laptops
 
-Seeing which of the centre's laptops each student you tutor has, and whether the family has accepted its custody.
+Seeing which of the centre's laptops each student you tutor has, and whether the family has accepted the loan.
 
 **Role required:** Tutor. Your Seminar Chief, your Department Chief and your Head of Studies also see it for your students, and the Director for every tutor's students.
 
@@ -12,9 +12,9 @@ Seeing which of the centre's laptops each student you tutor has, and whether the
 
 ## Seeing the loans
 
-Open **Equipment → Loans → Loans**. It lists your students' laptops (and your own, if you have one), with the state of the loan and of the custody.
+Open **Equipment → Loans → Loans**. It lists your students' laptops (and your own, if you have one), with the state of the loan and whether it is accepted.
 
-- The **Custody not accepted** filter shows who still has to answer.
+- The **Loan not accepted** filter shows who still has to answer.
 - The equipment team manages the loans: you only look them up.
 
 ## Seeing it on the list and on the form

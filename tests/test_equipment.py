@@ -2,6 +2,8 @@
 
 import base64
 import io
+import re
+import zipfile
 
 import psycopg2
 from PIL import Image
@@ -51,10 +53,10 @@ class TestEquipment(TransactionCase):
     # --- identifiers -----------------------------------------------------------------------
 
     def test_identifiers_are_stored_in_one_form(self):
-        laptop = self.Equipment.create({'serial': ' tq0aaaa2 ', 'mac': 'c895cef2754c', 'sace': ''})
-        self.assertEqual((laptop.serial, laptop.mac, laptop.sace), ('TQ0AAAA2', 'C8:95:CE:F2:75:4C', False))
-        laptop.mac = 'c8-95-ce-f2-75-4d'
-        self.assertEqual(laptop.mac, 'C8:95:CE:F2:75:4D')
+        laptop = self.Equipment.create({'serial': ' tq0aaaa2 ', 'mac': 'c895ce00004c', 'sace': ''})
+        self.assertEqual((laptop.serial, laptop.mac, laptop.sace), ('TQ0AAAA2', 'C8:95:CE:00:00:4C', False))
+        laptop.mac = 'c8-95-ce-00-00-4d'
+        self.assertEqual(laptop.mac, 'C8:95:CE:00:00:4D')
 
     @mute_logger('odoo.sql_db')
     def test_duplicates_are_refused_even_against_a_retired_one(self):
@@ -66,13 +68,13 @@ class TestEquipment(TransactionCase):
 
     def test_label_formats(self):
         """Every code a box or a laptop carries leads to the same serial number."""
-        for code in ('TQ0AAAA1', 'tq0aaaa1', 'STQ0AAAA1', '1S83LGS08E00TQ0AAAA1', 'tQ0AAAA1R990B1302001'):
+        for code in ('TQ0AAAA1', 'tq0aaaa1', 'STQ0AAAA1', '1S83LGS08E00TQ0AAAA1', 'tQ0AAAA1R990B0000000'):
             with self.subTest(code=code):
                 self.assertEqual(self.Equipment._ems_find_by_label(code), self.laptop)
 
     def test_qr_of_a_box(self):
         """It is a text of several lines, that a barcode reader sends one by one."""
-        code = 'SN.MO:\nTQ0AAAA1PW90B5B21003\n(1S)MTM.SN:\n1S83LGS08E00TQ0AAAA1'
+        code = 'SN.MO:\nTQ0AAAA1PW90B0B00000\n(1S)MTM.SN:\n1S83LGS08E00TQ0AAAA1'
         self.assertEqual(self.Equipment._ems_find_by_label(code), self.laptop)
         self.assertEqual(self.Equipment._ems_suggested_serial(code), 'TQ0AAAA1')
         self.assertFalse(self.Equipment._ems_suggested_serial('SN.MO:'))
@@ -80,13 +82,13 @@ class TestEquipment(TransactionCase):
     def test_photo_of_a_label(self):
         """Every code of a box at once: only its serial number and its MAC address count."""
         expected = lambda codes: [code for code in codes if code == 'TQ0AAAA1']
-        box = ['0TPHO01', '3792793488317', 'C895CEF2754C', 'TQ0PHO01', '1S83LGS08E00TQ0PHO01', 'TQ0PHO01PW90B5B21003', 'STQ0PHO01']
+        box = ['0TPHO01', '3790000000017', 'C895CE00004C', 'TQ0PHO01', '1S83LGS08E00TQ0PHO01', 'TQ0PHO01PW90B0B00000', 'STQ0PHO01']
         for codes, labels, others in (
-                (box, [('TQ0PHO01', 'C895CEF2754C', '83LGS08E00')], []),
-                (['STQ0PHO01', 'STQ0PHO02', 'C895CEF2754C'], [('TQ0PHO01', False, False), ('TQ0PHO02', False, False)], []),
-                (['0TQAAA1', 'TQ0AAAA1', 'C895CEF2754C'], [('TQ0AAAA1', 'C895CEF2754C', False)], ['0TQAAA1']),
-                (['5CG1234XYZ', 'L24C3P73'], [], ['5CG1234XYZ', 'L24C3P73']),
-                (['3792793488317', 'C895CEF2754C'], [], [])):
+                (box, [('TQ0PHO01', 'C895CE00004C', '83LGS08E00')], []),
+                (['STQ0PHO01', 'STQ0PHO02', 'C895CE00004C'], [('TQ0PHO01', False, False), ('TQ0PHO02', False, False)], []),
+                (['0TQAAA1', 'TQ0AAAA1', 'C895CE00004C'], [('TQ0AAAA1', 'C895CE00004C', False)], ['0TQAAA1']),
+                (['5CG1234XYZ', 'L24X0X00'], [], ['5CG1234XYZ', 'L24X0X00']),
+                (['3790000000017', 'C895CE00004C'], [], [])):
             with self.subTest(codes=codes):
                 found, left = self.Equipment._ems_photo_labels(codes, expected)
                 self.assertEqual([(label['serial'], label['mac'], label['machine']) for label in found], labels)
@@ -94,15 +96,15 @@ class TestEquipment(TransactionCase):
 
     def test_find_with_a_photo(self):
         wizard = self.env['ems.equipment.scan_wizard'].with_user(self.manager).create({})
-        [answer] = wizard.ems_scan_photo(['0TQAAA1', 'TQ0AAAA1', 'C895CEF2754C'])
+        [answer] = wizard.ems_scan_photo(['0TQAAA1', 'TQ0AAAA1', 'C895CE00004C'])
         self.assertEqual((answer['res_id'], answer['photo_for']), (self.laptop.id, self.laptop.id))
-        for codes in (['STQ0PHO01', 'STQ0PHO02'], ['STQ0PHO01'], [], ['3792793488317']):
+        for codes in (['STQ0PHO01', 'STQ0PHO02'], ['STQ0PHO01'], [], ['3790000000017']):
             with self.subTest(codes=codes):
                 [answer] = wizard.ems_scan_photo(codes)
                 self.assertEqual((answer['type'], 'options' in answer), ('warning', False))
-        [answer] = wizard.ems_scan_photo(['5CG1234XYZ', 'L24C3P73'])
+        [answer] = wizard.ems_scan_photo(['5CG1234XYZ', 'L24X0X00'])
         self.assertEqual([(option['method'], option['args']) for option in answer['options']],
-                         [('ems_scan', ['5CG1234XYZ']), ('ems_scan', ['L24C3P73'])], "Another brand: whoever reads it chooses")
+                         [('ems_scan', ['5CG1234XYZ']), ('ems_scan', ['L24X0X00'])], "Another brand: whoever reads it chooses")
 
     def test_photo_is_kept_once(self):
         first, second = (base64.b64encode(image_to_bytes(size)) for size in ((10, 20), (30, 40)))
@@ -113,8 +115,8 @@ class TestEquipment(TransactionCase):
             self.laptop.with_user(create_role_user(self, 'secretary', 'test_photo_secretary')).ems_store_label_photo(first)
 
     def test_suggested_serial_keeps_a_real_leading_s(self):
-        for code, expected in (('SPW0MAVQ1', 'PW0MAVQ1'), ('S1234567', 'S1234567'), ('1S83LGS08E00PW0MAVQ1', 'PW0MAVQ1'),
-                               ('r911R9VDR990B1302001', 'R911R9VD'), ('', False)):
+        for code, expected in (('SPW0XXXX1', 'PW0XXXX1'), ('S1234567', 'S1234567'), ('1S83LGS08E00PW0XXXX1', 'PW0XXXX1'),
+                               ('r900X9XDR990B0000000', 'R900X9XD'), ('', False)):
             with self.subTest(code=code):
                 self.assertEqual(self.Equipment._ems_suggested_serial(code), expected)
 
@@ -135,8 +137,8 @@ class TestEquipment(TransactionCase):
     # --- addresses -------------------------------------------------------------------------
 
     def test_wrong_addresses_are_refused(self):
-        for vals in ({'mac': 'C8:95'}, {'lan_ip': '192.168.300.1'}, {'audience': 'staff', 'vpn_ip': '10.0.4.16620'},
-                     {'audience': False, 'vpn_ip': '10.0.4.166'}):
+        for vals in ({'mac': 'C8:95'}, {'lan_ip': '192.168.300.1'}, {'audience': 'staff', 'vpn_ip': '198.51.100.16620'},
+                     {'audience': False, 'vpn_ip': '198.51.100.166'}):
             with self.subTest(vals=vals), self.assertRaises(ValidationError):
                 self.laptop.write(vals)
 
@@ -196,6 +198,12 @@ class TestEquipment(TransactionCase):
         answer = self.env['ems.equipment.scan_wizard'].with_user(secretary).create({}).ems_scan('TQ0ZZZZ9')
         self.assertEqual(answer['type'], 'warning')
 
+    def test_secretary_is_offered_nothing_to_change(self):
+        views = self.Equipment.with_user(create_role_user(self, 'secretary', 'test_equipment_arch'))
+        for view, offered in (('view_equipment_list', ['action_claim_documents']), ('view_equipment_configure_list', [])):
+            arch = views.get_view(self.env.ref(f'ems.{view}').id, 'list')['arch']
+            self.assertEqual(re.findall(r'<button name="(\w+)"', arch), offered, view)
+
     def test_scan_wizard(self):
         wizard = self.env['ems.equipment.scan_wizard'].with_user(self.manager).create({})
         self.assertEqual(wizard.ems_scan('STQ0AAAA1')['res_id'], self.laptop.id)
@@ -209,6 +217,71 @@ class TestEquipment(TransactionCase):
         self.assertEqual((self.laptop.state, self.laptop.config_step), ('available', False))
         self.laptop.lan_ip = False
         self.assertEqual(self.laptop.state, 'registered')
+
+    def test_police_report(self):
+        """One for everything stolen at once, also added later; it goes once in the documents for a claim."""
+        other = self.Equipment.create({'serial': 'TQ0AAAA7'})
+        both = self.laptop | other
+        report = base64.b64encode(b'%PDF-1.4 report')
+        with self.assertRaises(UserError):
+            both.action_attach_report()
+        self.env['ems.equipment.retire_wizard'].with_user(self.manager).create({
+            'equipment_ids': [(6, 0, both.ids)], 'reason': 'stolen', 'date': '2026-01-10', 'report': report,
+            'report_name': 'report.pdf'}).action_confirm()
+        self.assertEqual((self.laptop.retire_report, other.retire_report_name), (report, 'report.pdf'))
+        self.assertEqual(self._claim_reports(both), {'Police reports/1 report.pdf': b'%PDF-1.4 report'})
+        action = other.action_attach_report()
+        self.env[action['res_model']].with_user(self.manager).with_context(**action['context']).create(
+            {'report': base64.b64encode(b'second'), 'report_name': 'second.pdf'}).action_confirm()
+        self.assertEqual(len(self._claim_reports(both)), 2)
+        both.action_undo_retire()
+        self.assertFalse(self.laptop.retire_report or other.retire_report_name)
+        self.assertFalse(self._claim_reports(both))
+
+    def _claim_reports(self, equipments):
+        wizard = self.env['ems.equipment.claim_wizard'].with_user(self.manager).create({'equipment_ids': [(6, 0, equipments.ids)]})
+        with wizard._ems_zip() as file, zipfile.ZipFile(file) as archive:
+            return {name: archive.read(name) for name in archive.namelist() if name.startswith('Police reports/')}
+
+    # --- giving addresses to many (issue #1089) ------------------------------------------------
+
+    def _addresses(self, equipments, **vals):
+        context = equipments.action_give_addresses()['context']
+        return self.env['ems.equipment.address_wizard'].with_user(self.manager).with_context(**context).create(vals)
+
+    def test_give_addresses(self):
+        """In order, without the ones somebody has, retired laptops included; nothing is saved before confirming."""
+        self.env['ems.equipment.vpn_range'].search([]).unlink()
+        self.env['ems.equipment.vpn_range'].create([
+            {'audience': 'student', 'ip_from': '198.51.100.253', 'ip_to': '198.51.101.4'},
+            {'audience': 'staff', 'ip_from': '203.0.113.1', 'ip_to': '203.0.113.50'}])
+        self.laptop.write({'audience': 'student', 'vpn_ip': '198.51.100.253', 'lan_ip': '192.0.2.11'})
+        self.laptop._ems_retire('stolen', '2026-01-10')
+        given, first, second, third, teachers = self.Equipment.create([
+            {'serial': 'TQ0DDDD0', 'audience': 'student', 'vpn_ip': '198.51.101.1', 'lan_ip': '192.0.2.50'},
+            {'serial': 'TQ0DDDD1'}, {'serial': 'TQ0DDDD2', 'audience': 'student', 'lan_ip': '192.0.2.60'},
+            {'serial': 'TQ0DDDD3'}, {'serial': 'TQ0DDDD4', 'audience': 'staff'}])
+        chosen = third | first | second | given
+        wizard = self._addresses(chosen, first_lan='192.0.2.10')
+        self.assertEqual((wizard.audience, wizard.first_vpn, wizard.ready_count), ('student', '198.51.100.254', 3))
+        self.assertEqual(wizard.line_ids.mapped(lambda line: (line.equipment_id, line.vpn_ip, line.lan_ip, line.given)), [
+            (given, '198.51.101.1', '192.0.2.50', False), (first, '198.51.100.254', '192.0.2.10', True),
+            (second, '198.51.101.2', '192.0.2.60', True), (third, '198.51.101.3', '192.0.2.12', True)])
+        self.assertFalse(first.vpn_ip)
+        notice = wizard.action_confirm()['params']['message']
+        self.assertEqual(notice, 'TQ0DDDD1, TQ0DDDD2, TQ0DDDD3: Available')
+        self.assertEqual((third.vpn_ip, third.lan_ip, third.audience, third.state), ('198.51.101.3', '192.0.2.12', 'student', 'available'))
+        # Only one address left, and one laptop that is for others.
+        rest = self.Equipment.create([{'serial': 'TQ0DDDD5'}, {'serial': 'TQ0DDDD6'}])
+        wizard = self._addresses(rest | teachers, audience='student', first_vpn='198.51.101.2')
+        self.assertEqual(wizard.line_ids.mapped(lambda line: (line.vpn_ip, bool(line.problem))),
+                         [(False, True), ('198.51.101.4', False), (False, True)])
+        for wrong in ({'first_vpn': '203.0.113.9'}, {'first_lan': '10.0.x'}):
+            with self.subTest(wrong=wrong):
+                wizard = self._addresses(rest, audience='student', **wrong)
+                self.assertTrue(wizard.warning)
+                with self.assertRaises(UserError):
+                    wizard.action_confirm()
 
     # --- counts ----------------------------------------------------------------------------
 

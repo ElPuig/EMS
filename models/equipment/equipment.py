@@ -20,7 +20,9 @@ RETIRE_REASONS = [
 # Physically at the centre, whatever still has to be done to it.
 AT_CENTRE = ('registered', 'available', 'assigned')
 # Computed, or set only by EMS's own flows (retiring it and undoing it): see write().
-FLOW_FIELDS = frozenset({'state', 'config_step', 'retire_date', 'retire_reason', 'retire_note'})
+FLOW_FIELDS = frozenset({'state', 'config_step', 'retire_date', 'retire_reason', 'retire_note', 'ansible_key', 'ansible_state'})
+# What there still is to do with Ansible: see _ems_config_step().
+ANSIBLE_STEPS = ('ansible', 'guest', 'password')
 # What a person may type in different ways and must be compared as one: kept in a single form.
 IDENTIFIERS = ('serial', 'code', 'sace', 'mac', 'lan_ip', 'vpn_ip')
 # Lenovo's '1S' code: 1S + the 10 characters of the machine type + the 8 of the serial number.
@@ -30,6 +32,8 @@ MAC_CODE = re.compile(r'^[0-9A-F]{12}$')
 PRODUCT_CODE = re.compile(r'^\d{13}$')
 # A photo of some boxes has about eight codes for each one.
 PHOTO_CODES = 100
+# How many are named in a notice; the rest are only counted.
+NAMED = 10
 
 
 class EmsEquipment(models.Model):
@@ -97,10 +101,24 @@ class EmsEquipment(models.Model):
                    ('guest', "Prepare it with the guest user"), ('ansible', "Prepare it for its borrower"),
                    ('password', "Change its password")],
         string="To do", compute='_compute_state', store=True, compute_sudo=True, index='btree_not_null')
+    ansible_key = fields.Char(
+        readonly=True, copy=False, help="What the last file for Ansible said of it: see _ems_ansible_key().")
+    ansible_state = fields.Selection(
+        selection=[('missing', "Not generated"), ('ready', "Generated")], string="Ansible file",
+        compute='_compute_ansible_state', store=True, compute_sudo=True,
+        help="Whether it is in a file for Ansible. When its user, its password or its addresses change afterwards, "
+             "another file is needed.")
+    next_state = fields.Selection(
+        selection=[('available', "Available"), ('assigned', "Assigned"), ('lent', "Lent")], string="It becomes",
+        compute='_compute_next_state', help="Its state once it is configured.")
     retire_date = fields.Date(string="Retired on", readonly=True, copy=False, tracking=True)
     retire_reason = fields.Selection(
         selection=RETIRE_REASONS, string="Reason for retiring", readonly=True, copy=False, tracking=True)
     retire_note = fields.Text(string="Retirement details", readonly=True, copy=False)
+    retire_report = fields.Binary(
+        string="Police report", attachment=True, copy=False,
+        help="Of a stolen or lost one: it goes in the documents for a claim.")
+    retire_report_name = fields.Char(copy=False)
     replacement_id = fields.Many2one(
         string="Replaced by", comodel_name='ems.equipment', copy=False, index='btree_not_null', ondelete='restrict',
         tracking=True, help="The one received in its place after a breakdown.")
@@ -158,6 +176,35 @@ class EmsEquipment(models.Model):
             return 'check'
         return self.guest_user and self.installed_username != GUEST_USER and 'guest'
 
+    def _ems_ansible_key(self):
+        """What a file for Ansible says of it, as a text: another one means that the file is out of date."""
+        self.ensure_one()
+        loan = self.current_loan_id
+        return "|".join(str(value or '') for value in (
+            self.serial, self.lan_ip, self.vpn_ip, self.audience, self.installed_username, loan.id,
+            loan._ems_borrower_username() if loan else GUEST_USER, loan.password_ids.sorted('id')[-1:].id))
+
+    @api.depends('ansible_key', 'config_step', 'serial', 'lan_ip', 'vpn_ip', 'audience', 'installed_username', 'guest_user',
+                 'current_loan_id.password_ids', 'current_loan_id.student_id.student_email', 'current_loan_id.employee_id.work_email')
+    def _compute_ansible_state(self):
+        for equipment in self:
+            if equipment.config_step not in ANSIBLE_STEPS:
+                equipment.ansible_state = False
+            else:
+                ready = equipment.ansible_key and equipment.ansible_key == equipment._ems_ansible_key()
+                equipment.ansible_state = 'ready' if ready else 'missing'
+
+    def _ems_in_ansible_file(self):
+        """They have just been written in a file. sudo: nobody has access to the passwords."""
+        for equipment in self.sudo():
+            equipment.ansible_key = equipment._ems_ansible_key()
+
+    @api.depends('current_loan_id.state')
+    def _compute_next_state(self):
+        for equipment in self:
+            loan = equipment.current_loan_id
+            equipment.next_state = ('lent' if loan.state == 'delivered' else 'assigned') if loan else 'available'
+
     @api.depends('delivery_line_ids.delivery_id.has_file')
     def _compute_documented(self):
         for equipment in self:
@@ -181,7 +228,7 @@ class EmsEquipment(models.Model):
     def _check_addresses(self):
         for equipment in self:
             if equipment.mac and not re.fullmatch(r'([0-9A-F]{2}:){5}[0-9A-F]{2}', equipment.mac):
-                raise ValidationError(_("%(value)s is not a MAC address, like C8:95:CE:F2:75:4C.", value=equipment.mac))
+                raise ValidationError(_("%(value)s is not a MAC address, like C8:95:CE:00:00:4C.", value=equipment.mac))
             if equipment.lan_ip and parse_ip(equipment.lan_ip) is None:
                 raise ValidationError(_("%(value)s is not an IP address, like 192.168.0.1.", value=equipment.lan_ip))
 
@@ -369,7 +416,13 @@ class EmsEquipment(models.Model):
     # --- actions -------------------------------------------------------------------------------
 
     def action_configured(self):
-        """The technician has done what each one had pending (see _ems_config_step())."""
+        """The technician has done what each one had pending: it is always confirmed first (see
+        ems.equipment.configured_wizard)."""
+        return self._ems_to_configure()._ems_wizard_action(
+            'ems.equipment.configured_wizard', _("It is configured"), dialog_size='large')
+
+    def _ems_to_configure(self):
+        """Those of self that can be marked as configured."""
         self.check_access('write')
         pending = self.filtered('config_step')
         if not pending:
@@ -378,6 +431,11 @@ class EmsEquipment(models.Model):
         if lacking:
             raise UserError(_("Write first the VPN and WiFi addresses of: %(equipment)s.",
                               equipment=", ".join(lacking.mapped('display_name'))))
+        return pending
+
+    def _ems_configured(self):
+        """Marks as done what each one had pending (see _ems_config_step())."""
+        pending = self._ems_to_configure()
         by_step = pending.grouped('config_step')
         nothing = self.browse()
         by_step.get('ansible', nothing).current_loan_id.action_prepare()
@@ -385,12 +443,32 @@ class EmsEquipment(models.Model):
         free = by_step.get('check', nothing) | by_step.get('guest', nothing)
         free.filtered('guest_user').installed_username = GUEST_USER
         free.to_configure = False
+        return pending
 
     def action_configure_again(self):
         self.check_access('write')
         if self.filtered(lambda equipment: equipment.state != 'available'):
             raise UserError(_("Only available equipment can be sent back to be configured."))
         self.to_configure = True
+        return self._ems_state_notification(_("To be configured"))
+
+    def _ems_state_notification(self, title):
+        """Says where each one has gone: it usually leaves the list it was chosen in."""
+        states = dict(self._fields['state']._description_selection(self.env))
+        steps = dict(self._fields['config_step']._description_selection(self.env))
+        lines = []
+        for (state, step), equipments in self.grouped(lambda equipment: (equipment.state, equipment.config_step)).items():
+            names = [equipment.serial or equipment.code for equipment in equipments[:NAMED]]
+            if len(equipments) > NAMED:
+                names.append(_("%(count)s more", count=len(equipments) - NAMED))
+            lines.append(f"{', '.join(names)}: {states[state]}{f' ({steps[step]})' if step else ''}")
+        return {
+            'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+                'title': title, 'type': 'success', 'message': "\n".join(lines),
+                'next': {'type': 'ir.actions.act_window_close'}}}
+
+    def action_give_addresses(self):
+        return self._ems_wizard_action('ems.equipment.address_wizard', _("Give addresses"), dialog_size='extra-large')
 
     def action_ansible_file(self):
         """The file for Ansible of the chosen ones (see ems.equipment.ansible_wizard)."""
@@ -418,11 +496,18 @@ class EmsEquipment(models.Model):
             'retire_reason': reason, 'retire_date': date, 'retire_note': note, 'space_id': False,
             'replacement_id': replacement.id if replacement else False})
 
-    def action_claim_documents(self):
+    def _ems_wizard_action(self, model, name, **context):
         return {
-            'type': 'ir.actions.act_window', 'name': _("Documents for a claim"), 'res_model': 'ems.equipment.claim_wizard',
-            'view_mode': 'form', 'target': 'new', 'context': {'default_equipment_ids': self.ids},
-        }
+            'type': 'ir.actions.act_window', 'name': name, 'res_model': model, 'view_mode': 'form', 'target': 'new',
+            'context': {'default_equipment_ids': self.ids, **context}}
+
+    def action_claim_documents(self):
+        return self._ems_wizard_action('ems.equipment.claim_wizard', _("Documents for a claim"))
+
+    def action_attach_report(self):
+        if self.filtered(lambda equipment: equipment.retire_reason not in ('stolen', 'lost')):
+            raise UserError(_("The police report goes with what was retired as stolen or lost."))
+        return self._ems_wizard_action('ems.equipment.report_wizard', _("Attach the police report"))
 
     def _ems_open_form(self):
         self.ensure_one()
@@ -431,15 +516,13 @@ class EmsEquipment(models.Model):
             'views': [(False, 'form')], 'target': 'current'}
 
     def action_retire(self):
-        return {
-            'type': 'ir.actions.act_window', 'name': _("Retire equipment"), 'res_model': 'ems.equipment.retire_wizard',
-            'view_mode': 'form', 'target': 'new', 'context': {'default_equipment_ids': self.ids},
-        }
+        return self._ems_wizard_action('ems.equipment.retire_wizard', _("Retire equipment"))
 
     def action_undo_retire(self):
         retired = self.filtered(lambda equipment: equipment.state == 'retired')
         retired._ems_flow().write({
-            'retire_reason': False, 'retire_date': False, 'retire_note': False, 'replacement_id': False})
+            'retire_reason': False, 'retire_date': False, 'retire_note': False, 'replacement_id': False,
+            'retire_report': False, 'retire_report_name': False})
         for equipment in retired:
             equipment.loan_ids[:1]._ems_undo_lost()
 

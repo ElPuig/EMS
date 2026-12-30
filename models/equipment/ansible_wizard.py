@@ -90,6 +90,7 @@ class EmsEquipmentAnsibleWizard(models.TransientModel):
         writer.writerows(line._ems_row() for line in lines)
         self.file = base64.b64encode(buffer.getvalue().encode())
         lines.loan_id._ems_flow().ansible_date = fields.Datetime.now()
+        lines.equipment_id._ems_in_ansible_file()
         name = f"portatils-{self.env['ems.datetime_utils'].get_local_datetime():%Y%m%d-%H%M}.csv"
         return {'type': 'ir.actions.act_url', 'target': 'download',
                 'url': f'/web/content/{self._name}/{self.id}/file/{name}?download=true'}

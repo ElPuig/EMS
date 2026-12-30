@@ -52,7 +52,7 @@ The note's `state`, `line_count` and `pending_count` are computed from its lines
 
 ## Claim
 
-`ems.equipment.claim_wizard` builds a ZIP (a spreadsheet, each delivery note once and the photos of the labels) in a temporary file, and `/ems/equipment/claim/<wizard>` streams it, only to whoever created the assistant. It has no borrower's name: it leaves the centre.
+`ems.equipment.claim_wizard` builds a ZIP (a spreadsheet, each delivery note once, the photos of the labels and each police report once) in a temporary file, and `/ems/equipment/claim/<wizard>` streams it, only to whoever created the assistant. Neither the spreadsheet nor the names of the files have the borrower's name: it leaves the centre.
 
 ## Access control
 

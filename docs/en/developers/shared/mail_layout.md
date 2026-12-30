@@ -42,6 +42,7 @@ for a reader who may open it.
 | `mail_layout_coexistence` | Coexistence | - | - | yes | strike notifications (3) and escalation |
 | `mail_layout_notices` | Notices | - | - | yes | notices to groups and families |
 | `mail_layout_secretariat` | Secretariat | School Secretariat | - | yes, except the enrolment | enrolment, authorizations, contact data request |
+| `mail_layout_equipment` | Laptops | - | - | yes, to the centre's address | asking to accept the loan of a laptop |
 | `mail_layout_convalidations` | Convalidations | - | - | yes | information request, resolution |
 | `mail_layout_withdrawal` | Ex officio withdrawal | - | - | yes | the 5 emails to the family along the circuit |
 | `mail_layout_erasmus` | Erasmus+ | - | - | yes | the 20 Erasmus+ templates |

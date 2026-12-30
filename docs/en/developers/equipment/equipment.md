@@ -12,7 +12,7 @@ Odoo's `maintenance` brings an equipment record, but `hr_maintenance` installs i
 
 - it assigns equipment to an employee or a department only; students borrow laptops too;
 - it makes every `hr.group_hr_user` an equipment manager with full rights, which in EMS includes the TAC, the management team and the secretariat's administrator;
-- none of what the centre needs is there: audience, VPN and WiFi addresses, label reading, counts, loans with a custody authorization.
+- none of what the centre needs is there: audience, VPN and WiFi addresses, label reading, counts, loans that the borrower has to accept.
 
 ## Data model
 
@@ -81,13 +81,21 @@ stateDiagram-v2
 
 | `config_step` | What is missing | How it is done |
 |---------------|-----------------|----------------|
-| `network` | VPN or WiFi address (`network_required`) | Writing them on the list |
+| `network` | VPN or WiFi address (`network_required`) | On the form, or `action_give_addresses()` for several |
 | `check` | `to_configure`: it was returned or sent back | `action_configured()` |
 | `guest` | `guest_user` without that user installed | [Ansible](ansible_file.md), then `action_configured()` |
 | `ansible` | Its loan is assigned and not prepared | Ansible, then `action_configured()` (prepares the loan) |
 | `password` | Its loan has a password to be changed | Ansible, then `action_configured()` |
 
+`action_configured()` always opens `ems.equipment.configured_wizard`, which shows what each laptop becomes (`next_state`) and which ones have no file for Ansible; confirming it calls `_ems_configured()` and answers with where each one went (`_ems_state_notification()`), since they leave the list. The list is not editable in place: a click opens the form.
+
+`ansible_state` (stored) says whether the laptop is in a file for Ansible: `missing` or `ready`, empty when it does not need one. Downloading the file keeps in `ansible_key` what it said (`_ems_ansible_key()`: user, addresses, audience and last password); another key means that the file is out of date.
+
+`ems.equipment.address_wizard` gives addresses to several laptops: from the first one written, the next nobody has (`_ems_free()`, in batches of 64), skipping `.0`, `.255` and those of retired equipment. The VPN ones stop at the end of the range the first belongs to. Laptops that already have them keep them.
+
 The retirement fields only change through EMS's own flows: `create()`/`write()` refuse them unless `_ems_flow()` (a `SERVER_FLAG`, not a plain context key) or `env.su`. Retiring a lent laptop as stolen or lost closes its loan (`_ems_set_lost()`) and undoing it reopens the loan; any other reason needs the return first. There is no `active` field: a retired laptop has to be found by whoever reads its label.
+
+`retire_report` is the police report of a stolen or lost one, written when retiring it, on the form or for several at once (`ems.equipment.report_wizard`); undoing the retirement removes it.
 
 A retired laptop **keeps its addresses**: a stolen one's VPN key may still be valid. `action_release_addresses()` frees them once the key has been revoked.
 
@@ -133,7 +141,7 @@ Record level: none, every manager works on the whole centre.
 
 ## Cost
 
-Measured on 1,500 laptops in one place (synthetic, rolled back): finding a label 2 ms (2 queries, indexed), a page of the list 4 ms, reading one label in a count 6 ms, opening the count 17 ms, finishing it 0.2 s; the list of what has to be configured 3 ms (2 queries), writing the addresses of 40 laptops 20 ms. A photo takes 0.7 to 4 s to read, in the browser, and 200 to 350 KB in the filestore. The only query that grows is the count's own list of what is still to be read, bounded by the place (`space_id` is indexed).
+Measured on 1,500 laptops in one place (synthetic, rolled back): finding a label 2 ms (2 queries, indexed), a page of the list 4 ms, reading one label in a count 6 ms, opening the count 17 ms, finishing it 0.2 s; the list of what has to be configured 3 ms (2 queries), giving addresses to 200 laptops with 800 already in use, 0.1 s to propose them (58 queries) and 0.3 s to write them; a file for Ansible of 200, 40 ms to mark them.  A photo takes 0.7 to 4 s to read, in the browser, and 200 to 350 KB in the filestore. The only query that grows is the count's own list of what is still to be read, bounded by the place (`space_id` is indexed).
 
 ## Tests
 

@@ -24,7 +24,7 @@ This section contains the manuals for **families and students**.
 | [Enrolling in an Erasmus+ group mobility](manual-erasmus-grup.md) | How to enrol from the portal with one click, see the result and, if selected, hand in the documents |
 | [Reviewing the contact details](manual-dades-contacte.md) | How to review and complete the contact details of the student and the family on the portal |
 | [Student walkouts](manual-vagues.md) | How a group proposes and votes to support a student walkout, how each student joins it and how the family of a minor acknowledges receipt of it |
-| [Accepting a laptop's custody](manual-portatil.md) | How to accept on the portal the custody of the laptop the centre lends, and look up its password |
+| [Accepting the loan of a laptop](manual-portatil.md) | How to accept on the portal the loan of one of the centre's laptops, and look up its password |
 
 ---
 

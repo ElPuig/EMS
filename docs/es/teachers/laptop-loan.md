@@ -4,27 +4,27 @@
 
 # El portátil que te presta el centro
 
-Aceptar la custodia del portátil que te prestan y consultar sus datos.
+Aceptar el préstamo del portátil y consultar sus datos.
 
 ---
 
-## Aceptar la custodia
+## Aceptar el préstamo
 
-Cuando te asignan un portátil, recibes la tarea **Responded a la custodia de vuestro portátil**.
+Cuando te asignan un portátil, recibes la tarea **Aceptad el préstamo del portátil...**.
 
 1. Abre la tarea o ve a **Equipamiento → Préstamos → Préstamos** y abre tu préstamo.
-2. Lee el texto en la pestaña **Custodia**.
-3. Haz clic en **Acciones → Acepta la custodia**. Si no lo quieres, elige **No la acepto**.
+2. Lee el texto en la pestaña **Condiciones del préstamo**.
+3. Haz clic en **Acciones → Acepta el préstamo**. Si no lo quieres, elige **No lo acepto**.
 
-![Aceptar la custodia de un portátil](../../assets/teachers/portatil-custodia.png)
+![Aceptar el préstamo de un portátil](../../assets/teachers/portatil-prestec.png)
 
-El portátil se te entrega cuando has aceptado la custodia y ya está preparado.
+El portátil se te entrega cuando has aceptado el préstamo y ya está preparado.
 
 ---
 
 ## Consultar tu préstamo
 
-En **Equipamiento → Préstamos → Préstamos** está tu portátil, con el número de serie, la fecha de entrega y si llevaba cargador. El texto que aceptaste queda en la pestaña **Custodia**.
+En **Equipamiento → Préstamos → Préstamos** está tu portátil, con el número de serie, la fecha de entrega y si llevaba cargador. El texto que aceptaste queda en la pestaña **Condiciones del préstamo**.
 
 Para saber la contraseña del portátil, abre el préstamo y haz clic en **Acciones → Ver la contraseña**. Queda registrado quién la ha consultado. Si quieres cambiarla, pídelo a la coordinación TAC.
 

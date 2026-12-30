@@ -16,8 +16,8 @@ from .common import (create_level_study_group, create_role_employee, create_role
                      next_student_id)
 
 
-def activate_custody_forms(env):
-    """The custody forms ship archived until the centre checks their text."""
+def activate_loan_forms(env):
+    """The forms of the loans ship archived until the centre checks their text."""
     forms = env['ems.authorization.template'].with_context(active_test=False).search(
         [('auth_type', 'in', ('equipment', 'equipment_staff'))])
     forms.active = True
@@ -50,14 +50,14 @@ class TestEquipmentLoan(TransactionCase):
             {'serial': 'TLN0AAA2', 'audience': 'student', 'vpn_ip': '198.51.100.8', 'lan_ip': '192.0.2.8'},
             {'serial': 'TLN0AAA3', 'audience': 'staff', 'vpn_ip': '203.0.113.9', 'lan_ip': '192.0.2.9'}])
         cls.room = cls.env['ems.space'].create({'code': 'TLN-A', 'name': 'Test Loan Room'})
-        cls.forms = activate_custody_forms(cls.env)
+        cls.forms = activate_loan_forms(cls.env)
 
     def _lend(self, student=None, laptop=None, **vals):
         return self.Loan.create({'equipment_id': (laptop or self.laptop).id, 'student_id': (student or self.adult).id, **vals})
 
     def _sign(self, loan, answer='yes'):
         """The family or the student answers on the portal (its controller writes with sudo)."""
-        loan.sudo().custody_ids.sorted('id')[-1:].write({'status': answer, 'signed_document': base64.b64encode(b'%PDF-1.4')})
+        loan.sudo().acceptance_ids.sorted('id')[-1:].write({'status': answer, 'signed_document': base64.b64encode(b'%PDF-1.4')})
 
     def _handover(self, loan, kind, label=None, **vals):
         action = loan.action_deliver() if kind == 'deliver' else loan.action_return()
@@ -66,7 +66,7 @@ class TestEquipmentLoan(TransactionCase):
         return wizard, answer
 
     def _deliver(self, loan):
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         self._sign(loan)
         loan.action_prepare()
         self._handover(loan, 'deliver')[0].action_confirm()
@@ -76,15 +76,15 @@ class TestEquipmentLoan(TransactionCase):
 
     def test_whole_circuit(self):
         loan = self._lend()
-        self.assertEqual((loan.state, loan.custody_state, self.laptop.current_loan_id), ('assigned', 'none', loan))
-        loan.action_ask_custody()
-        custody = loan.sudo().custody_ids
-        self.assertEqual((loan.custody_state, custody.partner_id), ('pending', self.adult))
-        self.assertIn('Loan 300w (TLN0AAA1)', custody.legal_text_rendered)
-        self.assertIn('Tlnadult', custody.legal_text_rendered)
+        self.assertEqual((loan.state, loan.acceptance_state, self.laptop.current_loan_id), ('assigned', 'none', loan))
+        loan.action_ask_acceptance()
+        asked = loan.sudo().acceptance_ids
+        self.assertEqual((loan.acceptance_state, asked.partner_id), ('pending', self.adult))
+        self.assertIn('Loan 300w (TLN0AAA1)', asked.legal_text_rendered)
+        self.assertIn('Tlnadult', asked.legal_text_rendered)
         loan.action_prepare()
         self.assertEqual(loan.vpn_ip, '198.51.100.7')
-        with self.assertRaisesRegex(UserError, 'custody'):
+        with self.assertRaisesRegex(UserError, 'not accepted'):
             loan.action_deliver()
         self._sign(loan)
         # The wrong laptop is not handed over.
@@ -104,18 +104,18 @@ class TestEquipmentLoan(TransactionCase):
         # Free again, for another student, once somebody has checked it.
         with self.assertRaisesRegex(UserError, 'configured'):
             self._lend(self.minor)
-        self.laptop.action_configured()
+        self.laptop._ems_configured()
         self.assertEqual(self.laptop.state, 'available')
         self._lend(self.minor)
 
     def test_returned_and_ready_for_the_next_one(self):
         loan = self._deliver(self._lend())
-        self._handover(loan, 'return', to_configure=False)[0].action_confirm()
+        self._handover(loan, 'return', space_id=self.room.id, to_configure=False)[0].action_confirm()
         self.assertEqual(self.laptop.state, 'available')
 
     def test_unprepared_is_not_delivered(self):
         loan = self._lend()
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         self._sign(loan)
         with self.assertRaises(UserError):
             loan.action_deliver()
@@ -123,47 +123,47 @@ class TestEquipmentLoan(TransactionCase):
         loan.action_undo_prepare()
         self.assertEqual(loan.state, 'assigned')
 
-    def test_custody_form_must_be_active(self):
+    def test_loan_form_must_be_active(self):
         self.forms.active = False
         with self.assertRaisesRegex(UserError, 'not active'):
-            self._lend().action_ask_custody()
+            self._lend().action_ask_acceptance()
 
-    def test_custody_forms_only_go_with_a_loan(self):
+    def test_loan_forms_only_go_with_a_loan(self):
         for route in ('apply_on_enrollment', 'sendable_during_course'):
             with self.subTest(route=route), self.assertRaises(ValidationError):
                 self.forms[0][route] = True
 
-    def test_accepted_custody_is_final(self):
+    def test_accepted_loan_is_final(self):
         loan = self._lend()
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         self._sign(loan, 'no')
-        self.assertEqual(loan.custody_state, 'no')
+        self.assertEqual(loan.acceptance_state, 'no')
         # Asked again after a refusal, it is a new one.
-        loan.action_ask_custody()
-        self.assertEqual((len(loan.sudo().custody_ids), loan.custody_state), (2, 'pending'))
-        loan.action_ask_custody()
-        self.assertEqual(len(loan.sudo().custody_ids), 2, "asking again while it is pending only insists")
+        loan.action_ask_acceptance()
+        self.assertEqual((len(loan.sudo().acceptance_ids), loan.acceptance_state), (2, 'pending'))
+        loan.action_ask_acceptance()
+        self.assertEqual(len(loan.sudo().acceptance_ids), 2, "asking again while it is pending only insists")
         self._sign(loan)
         with self.assertRaises(ValidationError):
             self._sign(loan, 'no')
         notices = self.env['ems.info_notice'].sudo().search([('res_model', '=', loan._name), ('res_id', '=', loan.id)])
         self.assertEqual((len(notices), notices.user_id), (2, self.manager))
         with self.assertRaises(UserError):
-            loan.action_ask_custody()
+            loan.action_ask_acceptance()
 
-    def test_cancel_withdraws_the_custody(self):
+    def test_cancel_withdraws_the_question(self):
         loan = self._lend()
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         loan.action_cancel()
-        self.assertEqual((loan.state, len(loan.sudo().custody_ids), self.laptop.current_loan_id.id), ('cancelled', 0, False))
+        self.assertEqual((loan.state, len(loan.sudo().acceptance_ids), self.laptop.current_loan_id.id), ('cancelled', 0, False))
 
-    def test_portal_shows_the_custody_of_another_course(self):
+    def test_portal_shows_the_loan_of_another_course(self):
         loan = self._lend()
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         course = self.env['ems.course'].search([('is_current', '=', False), ('is_enrollment_default', '=', False)], limit=1)
-        custody = loan.sudo().custody_ids
-        custody.course_id = course
-        self.assertIn(custody, self.adult.get_portal_authorizations())
+        asked = loan.sudo().acceptance_ids
+        asked.course_id = course
+        self.assertIn(asked, self.adult.get_portal_authorizations())
         loan.action_cancel()
         self.assertFalse(self.adult.get_portal_authorizations().filtered('loan_id'))
 
@@ -211,16 +211,16 @@ class TestEquipmentLoan(TransactionCase):
                          (self.adult, 'delivered', '2026-10-05', '198.51.100.7'))
         self.assertEqual((staff_loan.employee_id, staff_loan.borrower_type, staff_loan.charger_delivered, self.staff_laptop.state),
                          (self.teacher, 'staff', False, 'lent'))
-        # Their custody is asked for afterwards.
-        student_loan.action_ask_custody()
-        self.assertEqual((student_loan.custody_state, student_loan.state), ('pending', 'delivered'))
+        # They accept it afterwards.
+        student_loan.action_ask_acceptance()
+        self.assertEqual((student_loan.acceptance_state, student_loan.state), ('pending', 'delivered'))
         with self.assertRaises(UserError):
             self.Loan.create({'equipment_id': self.laptop.id, 'borrower_key': 'nobody@example.com'})
 
     def test_circuit_cannot_be_written(self):
         loan = self._lend()
         for context in ({}, {'ems_equipment_flow': True}):
-            for vals in ({'state': 'delivered'}, {'staff_custody': 'yes'}, {'student_id': self.minor.id}):
+            for vals in ({'state': 'delivered'}, {'staff_acceptance': 'yes'}, {'student_id': self.minor.id}):
                 with self.subTest(context=context, vals=vals), self.assertRaises(UserError):
                     loan.with_context(**context).write(vals)
             with self.assertRaises(UserError):
@@ -235,22 +235,23 @@ class TestEquipmentLoan(TransactionCase):
 
     def test_staff_accept_in_ems(self):
         loan = self._lend_to_teacher()
-        loan.action_ask_custody()
+        loan.action_ask_acceptance()
         task = loan.sudo().activity_ids
-        self.assertEqual((task.user_id, loan.custody_state), (self.teacher_user, 'pending'))
+        self.assertEqual((task.user_id, loan.acceptance_state), (self.teacher_user, 'pending'))
+        self.assertEqual(task.summary, "Accept the loan of the laptop TLN0AAA3")
         # Nobody answers for them.
         with self.assertRaises(UserError):
-            loan.action_accept_custody()
+            loan.action_accept_loan()
         own = loan.with_user(self.teacher_user)
-        self.assertIn('TLN0AAA3', own.custody_text_shown)
-        own.action_accept_custody()
-        self.assertEqual((loan.custody_state, bool(loan.staff_custody_date)), ('yes', True))
+        self.assertIn('TLN0AAA3', own.acceptance_text_shown)
+        own.action_accept_loan()
+        self.assertEqual((loan.acceptance_state, bool(loan.staff_acceptance_date)), ('yes', True))
         self.assertFalse(loan.sudo().activity_ids)
         # What was accepted stays as it was, whatever happens to the form.
         self.forms.legal_text = '<p>Another text</p>'
-        self.assertIn('TLN0AAA3', loan.custody_text_shown)
+        self.assertIn('TLN0AAA3', loan.acceptance_text_shown)
         with self.assertRaises(UserError):
-            own.action_reject_custody()
+            own.action_reject_loan()
 
     def test_second_laptop_for_staff_only_warns(self):
         self._lend_to_teacher()
@@ -267,12 +268,13 @@ class TestEquipmentLoan(TransactionCase):
         summary = self.adult._ems_leave_centre()
         self.assertTrue(any('TLN0AAA1' in issue for issue in summary['issues']))
         self.assertEqual((loan.state, bool(loan.borrower_left_date), loan.sudo().activity_ids.user_id), ('delivered', True, self.manager))
+        self.assertEqual(loan.sudo().activity_ids.summary, "Get back the laptop of Tlnadult (TLN0AAA1)")
         self.minor.active = False
         self.assertEqual(pending.state, 'cancelled', "what was not handed over is not claimed")
         self.adult.active = True
         self.assertFalse(loan.borrower_left_date or loan.sudo().activity_ids)
         self.adult.active = False
-        self._handover(loan, 'return')[0].action_confirm()
+        self._handover(loan, 'return', space_id=self.room.id)[0].action_confirm()
         self.assertFalse(loan.borrower_left_date or loan.sudo().activity_ids)
 
     def test_teacher_leaves_with_the_laptop(self):
@@ -286,9 +288,9 @@ class TestEquipmentLoan(TransactionCase):
 
     def test_coming_of_age_asks_again(self):
         loan = self._deliver(self._lend())
-        family_answer = loan.sudo().custody_ids
+        family_answer = loan.sudo().acceptance_ids
         self.adult._ems_on_coming_of_age()
-        self.assertEqual((loan.state, loan.custody_state, len(loan.sudo().custody_ids)), ('delivered', 'pending', 2))
+        self.assertEqual((loan.state, loan.acceptance_state, len(loan.sudo().acceptance_ids)), ('delivered', 'pending', 2))
         self.assertTrue(family_answer.signed_document)
 
     def test_stolen_and_undone(self):
@@ -315,14 +317,14 @@ class TestEquipmentLoan(TransactionCase):
         wizard._onchange_group_id()
         self.assertEqual(wizard.line_ids.student_id._origin, self.adult, "only those without a laptop")
         wizard = wizard.create({'group_id': self.group.id, 'line_ids': [(0, 0, {'student_id': self.adult.id})]})
-        self.assertTrue(wizard.ask_custody)
+        self.assertTrue(wizard.ask_acceptance)
         with self.assertRaises(UserError):
             wizard.action_confirm()
         kinds = [wizard.ems_scan(code)['type'] for code in ('TLN0XXXX', 'TLN0AAA1', 'TLN0AAA2', 'TLN0AAA2')]
         self.assertEqual(kinds, ['warning', 'danger', 'success', 'info'])
         wizard.action_confirm()
         loan = self.other.current_loan_id
-        self.assertEqual((loan.student_id, loan.custody_state), (self.adult, 'pending'))
+        self.assertEqual((loan.student_id, loan.acceptance_state), (self.adult, 'pending'))
 
     # --- who sees it -----------------------------------------------------------------------
 
@@ -426,7 +428,7 @@ class TestEquipmentLoan(TransactionCase):
         self.assertEqual({name: row[name] for name in ('serial', 'username', 'usercomment', 'olduser', 'action', 'destination', 'password_hash')}, {
             'serial': 'TLN0AAA1', 'username': 'convidat', 'usercomment': 'Convidat', 'olduser': 'usuariinstall', 'action': 'new',
             'destination': 'alumnes', 'password_hash': ''})
-        self.laptop.action_configured()
+        self.laptop._ems_configured()
         self.assertEqual((self.laptop.state, self.laptop.installed_username), ('available', 'convidat'))
         # Lent, there is nothing left to do to it, and EMS has no password of it.
         self.adult.student_email = False
@@ -463,15 +465,105 @@ class TestEquipmentLoan(TransactionCase):
         with self.assertRaisesRegex(UserError, 'TLN0AAA4'):
             (self.laptop | self.other | bare).action_configured()
         self.assertEqual(loan.state, 'assigned')
-        (self.laptop | self.other | self.staff_laptop).action_configured()
+        (self.laptop | self.other | self.staff_laptop)._ems_configured()
         self.assertEqual((loan.state, self.laptop.state, self.other.state), ('prepared', 'assigned', 'available'))
         loan.action_new_password()
         self.assertEqual(self.laptop.config_step, 'password')
-        self.laptop.action_configured()
+        self.laptop._ems_configured()
         self.assertEqual((loan.password_state, self.laptop.config_step), ('applied', False))
         with self.assertRaises(UserError):
-            self.laptop.action_configured()
+            self.laptop._ems_configured()
         with self.assertRaises(UserError):
             self.laptop.action_configure_again()
         self.staff_laptop.action_configure_again()
         self.assertEqual(self.staff_laptop.config_step, 'check')
+
+    # --- after the first real test (issue #1089) -----------------------------------------------
+
+    def test_group_stays_in_the_history(self):
+        """The group of who leaves, or returns the laptop, is the one they were in."""
+        loan = self._deliver(self._lend())
+        _level, _study, other_group = create_level_study_group(self, 'TLP')
+        self.adult.main_group_id = other_group
+        self.assertEqual(loan.group_id, other_group, "while they have it, it follows them")
+        self.adult.main_group_id = False
+        self.assertEqual(loan.group_id, other_group)
+        self._handover(loan, 'return', space_id=self.room.id)[0].action_confirm()
+        self.adult.main_group_id = self.group
+        self.assertEqual(loan.group_id, other_group)
+
+    def test_return_needs_a_place(self):
+        """The one it had before the loan is proposed."""
+        self.laptop.space_id = self.room
+        loan = self._deliver(self._lend())
+        self.assertEqual((loan.origin_space_id, self.laptop.space_id.id), (self.room, False))
+        wizard = self._handover(loan, 'return')[0]
+        self.assertEqual(wizard.space_id, self.room)
+        wizard.space_id = False
+        with self.assertRaisesRegex(UserError, 'place'):
+            wizard.action_confirm()
+
+    def test_the_centre_asks_to_accept(self):
+        """The email is the centre's, not that of whoever prepares the laptops."""
+        self.adult.lang = 'ca_ES'
+        self.env.company.email = 'centre@example.com'
+        self._lend().action_ask_acceptance()
+        mail = self.env['mail.mail'].sudo().search([('model', '=', 'res.partner'), ('res_id', '=', self.adult.id)], limit=1, order='id desc')
+        self.assertEqual(mail.author_id, self.env.company.partner_id)
+        self.assertIn('centre@example.com', mail.reply_to)
+        self.assertNotIn('Tln Manager', mail.body_html)
+        self.assertNotIn('whoever sent it', mail.body_html)
+        self.assertNotRegex(mail.body_html, 'Hello|Kind regards|Answering this message')
+
+    def test_ansible_state(self):
+        """It is generated until what the file says of the laptop changes."""
+        self.adult.student_email = 'tlnadult@example.com'
+        loan = self._lend()
+        self.assertEqual((self.laptop.ansible_state, self.other.ansible_state), ('missing', False))
+        self._rows(self._ansible(loan))
+        self.assertEqual(self.laptop.ansible_state, 'ready')
+        changes = (lambda: self.laptop.write({'lan_ip': '192.0.2.77'}), lambda: self.adult.write({'student_email': 'tlnother@example.com'}),
+                   lambda: loan.action_new_password())
+        for number, change in enumerate(changes):
+            with self.subTest(number=number):
+                change()
+                self.assertEqual(self.laptop.ansible_state, 'missing')
+                self._rows(self._ansible(loan))
+                self.assertEqual(self.laptop.ansible_state, 'ready')
+        self.laptop._ems_configured()
+        self.assertFalse(self.laptop.ansible_state)
+        for context in ({}, {'ems_equipment_flow': True}):
+            with self.assertRaises(UserError):
+                self.laptop.with_context(**context).ansible_key = 'x'
+
+    def test_configured_is_confirmed(self):
+        """Nothing changes until it is, whoever has no file is pointed out, and it says where each one goes."""
+        self.adult.student_email = 'tlnadult@example.com'
+        loan = self._lend()
+        self.other.to_configure = True
+        action = (self.laptop | self.other | self.staff_laptop).action_configured()
+        wizard = self.env[action['res_model']].with_user(self.manager).with_context(**action['context']).create({})
+        self.assertEqual((loan.state, wizard.equipment_ids, wizard.missing_count), ('assigned', self.laptop | self.other, 1))
+        self.assertEqual((self.laptop.next_state, self.other.next_state), ('assigned', 'available'))
+        notice = wizard.action_confirm()['params']['message']
+        self.assertEqual((loan.state, self.other.state), ('prepared', 'available'))
+        self.assertEqual(set(notice.split('\n')), {'TLN0AAA1: Assigned', 'TLN0AAA2: Available'})
+
+    def test_lend_to_a_group_automatically(self):
+        """One free laptop for each student without one, in order; what was chosen by hand stays."""
+        third = self.Equipment.create({'serial': 'TLN0AAA5', 'audience': 'student', 'vpn_ip': '198.51.100.9', 'lan_ip': '192.0.2.15'})
+        free = self.env['ems.equipment'].search([('state', '=', 'available'), ('audience', '!=', 'staff'), ('serial', '!=', False)])
+        wizard = self.env['ems.equipment.assign_wizard'].with_user(self.manager).create({
+            'group_id': self.group.id, 'line_ids': [(0, 0, {'student_id': self.adult.id, 'equipment_id': third.id}),
+                                                    (0, 0, {'student_id': self.minor.id})]})
+        self.assertEqual((wizard.taken_ids, wizard.student_count, wizard.available_count), (third, 1, len(free) - 1))
+        action = wizard.action_auto_assign()
+        self.assertEqual((action['res_id'], wizard.line_ids[0].equipment_id, wizard.line_ids[1].equipment_id), (wizard.id, third, (free - third)[0]))
+        with self.assertRaises(UserError):
+            wizard.action_auto_assign()
+        # More students than laptops: the last ones are left without.
+        (free - self.other)._ems_retire('other', '2026-01-10')
+        wizard = wizard.create({'group_id': self.group.id, 'line_ids': [
+            (0, 0, {'student_id': student.id}) for student in self.adult | self.minor]})
+        wizard.action_auto_assign()
+        self.assertEqual(wizard.line_ids.mapped(lambda line: line.equipment_id.id), [self.other.id, False])

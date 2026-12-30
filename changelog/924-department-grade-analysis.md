@@ -1,7 +1,7 @@
 # What's new:
 
 ## Department analyses of the evaluation results:
-- Once every group of a study has held its evaluation board, its Department Chief and Seminar Chief get a task to write the data analysis and the improvement proposals, in Evaluations > Department analyses. It replaces the old spreadsheet.
+- Once every group of a study has held its evaluation board, its Department Chief and Seminar Chief get a task to write the data analysis and the improvement proposals, in Evaluations > Department analyses.
 - The screen shows, per subject and group, the students passed, failed, not evaluated and convalidated, the percentage of passes, that of the earlier evaluations and that of the previous course, and what the teachers wrote in their own analysis.
 - Transversal subjects (languages, training and labour guidance) are analysed by their own department, set on the subject's form.
 - The figures are kept when the course closes.

@@ -148,6 +148,15 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         self.assertIn('67%', analysis.results_html)
         self.assertEqual((row['previous'], row['previous_subject']), (67, 67))
 
+    def test_a_reinforcement_group_counts_in_its_main_groups_study(self):
+        reinforcement = self.env['ems.group'].create({
+            'group_type': 'reinforcement', 'name': 'DA Reinforcement', 'parent_group_ids': [(6, 0, self.group.ids)]})
+        session = self.env['ems.grade_subject'].create({
+            'group_id': reinforcement.id, 'subject_id': self.subject.id, 'round': '1', 'teacher_id': self.teacher.id})
+        self.assertIn(session, self.Analysis._ems_study_sessions(self.study)[(self.study, '1')])
+        self.sessions.state = 'ready'
+        self.assertFalse(self._analyses(), "The reinforcement group's evaluation is still open")
+
     def test_spreadsheet(self):
         own, transversal = self._past_board()
         own.write({'results_analysis': '=1+1', 'improvement_proposals': 'More practice'})

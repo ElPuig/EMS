@@ -206,6 +206,8 @@ Cada evaluación de cada materia necesita, además de las notas, su **análisis*
 
 Para el análisis de los resultados tienes las cifras en el [resumen de aprobados y suspendidos](#resumen-de-aprobados-y-suspendidos).
 
+Después de la junta, el jefe de departamento y el jefe de seminario leen lo que has escrito junto a los resultados para hacer el [análisis del departamento](../department_chiefs/evaluation-results.md).
+
 Mientras falte alguna parte, un **aviso rojo** sobre la cuadrícula dice cuántas has escrito y cuáles faltan; **Escribirlo ahora** te lleva a los campos. Al dejar un módulo con el análisis pendiente después de haber puesto notas, se abre una ventana para escribirlo (puedes elegir **Más tarde**), y tienes la tarea en tu resumen diario hasta que lo completes. Las notas se guardan igualmente.
 
 Lo escribes tú hasta que el grupo pasa a la junta. **En la junta solo lo escribe el tutor**: si no lo has terminado, envíale los textos; en tu resumen diario tendrás la tarea **Enviar al tutor el análisis de la evaluación** hasta que esté completo. Mientras la evaluación está lista para publicar no se puede escribir, y una vez publicada puedes volver a completarlo hasta que se finalice.

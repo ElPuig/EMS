@@ -493,6 +493,7 @@ from . import test_custom_style
 from . import test_custom_style_tour
 from . import test_erasmus_resolution_form
 from . import test_docs_screenshots_erasmus_resolution
+from . import test_docs_screenshots_department_analysis
 from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour

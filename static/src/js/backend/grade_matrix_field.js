@@ -15,6 +15,9 @@ import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_aut
 import { editKeyMove } from "./grade_matrix_edit";
 import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_link";
 
+// Not evaluated, so counted apart and out of the percentages (issue #924), but a pass: green cell.
+const CONVALIDATED = { state: "convalidated", isPass: true };
+
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
 // notes). All editing happens in a LOCAL BUFFER: typing, block paste, delete, arrows, the override
@@ -23,9 +26,6 @@ import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_lin
 // on its own (grade_autosave.js; the lines are written through apply_grade_changes, not the form's
 // record, so Odoo's form autosave does not reach them) and the model recomputes everything server-side
 // (the single source of truth for the calculations).
-// Not evaluated, so counted apart and out of the percentages (issue #924), but a pass: green cell.
-const CONVALIDATED = { state: "convalidated", isPass: true };
-
 export class GradeMatrixField extends Component {
     static template = "ems.GradeMatrixField";
     static props = { ...standardFieldProps };

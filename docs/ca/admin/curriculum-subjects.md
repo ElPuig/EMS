@@ -33,6 +33,7 @@ En obrir el menú es mostra una llista de totes les assignatures ordenada per co
    - **Hores internes** / **Hores externes** (p. ex., hores de pràctiques) — les **Hores totals** es calculen automàticament.
    - **Crèdits ECTS**.
    - **Tutoria**: marca si aquesta assignatura és una hora de tutoria.
+   - **L'analitza el departament**: el departament que [n'analitza els resultats](../department_chiefs/evaluation-results.md) a tots els estudis. Omple'l només a les assignatures transversals (idiomes, itinerari personal per a l'ocupabilitat); si és buit, ho fa el departament que gestiona cada estudi.
 4. A la pestanya **Estudis**, vincula els estudis als quals pertany aquesta assignatura.
 5. Usa les pestanyes **Resultat d'aprenentatge** i **Contingut** per construir el desglossament curricular de l'assignatura.
 6. Opcionalment, afegeix notes lliures a la pestanya **Notes**.

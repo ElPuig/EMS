@@ -86,14 +86,14 @@ class TestQualityAction(TransactionCase):
     def test_overdue_only_while_open(self):
         action = self._action(department_id=self.department.id)
         action.deadline_date = fields.Date.context_today(action) - timedelta(days=1)
-        self.assertTrue(action.is_late)
+        self.assertEqual(action.deadline_state, 'late')
         self.env['ems.quality.followup'].create({
             'action_id': action.id,
             'date': fields.Date.context_today(action),
             'state': 'closed',
             'description': 'Done',
         })
-        self.assertFalse(action.is_late, "a closed action is not overdue any more")
+        self.assertFalse(action.deadline_state, "a closed action is not overdue any more")
 
     def test_scope_name(self):
         self.assertEqual(self._action(department_id=self.department.id).scope_name, self.department.name)

@@ -50,7 +50,7 @@ class TestAnonymizeProduction(TransactionCase):
         cls.mail_server = cls.env['ir.mail_server'].create(
             {'name': 'Kept', 'smtp_host': 'smtp.example.com', 'smtp_user': 'relay-user', 'smtp_pass': 'relay-pass'})
         build_claim_fixture(cls)
-        cls.grade_subject.state = 'published'
+        cls.grade_subject.evaluation_id.state = 'published'
         cls.claim = cls.env['ems.grade_claim'].ems_file_from_portal(
             cls.student, cls.student, f'outcome-{cls.line1.id}', f'{REAL_NAME} disagrees')
         cls.claim.head_details = f'Talked to {REAL_NAME}'

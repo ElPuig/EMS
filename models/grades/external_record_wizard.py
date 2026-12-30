@@ -271,9 +271,7 @@ class EmsExternalRecordWizard(models.TransientModel):
     def _planning(self, subject, course):
         if not (subject and course and self.study_id):
             return self.env['ems.planning']
-        return self.env['ems.planning'].sudo().with_context(active_test=False).search([
-            ('study_id', '=', self.study_id.id), ('subject_id', '=', subject.id),
-            ('course_id', '=', course.id)], limit=1)
+        return self.env['ems.planning']._ems_of_course(self.study_id, subject, course)
 
     @api.model
     def _plan_outcome_number(self, outcome):

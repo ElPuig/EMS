@@ -11,7 +11,7 @@
                                 display="always" class="o_quality_load_links"
                                 groups="ems.group_quality_admin,ems.group_director"/>
                     </header>
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="procedure_id"/>
                     <field name="process_id"/>

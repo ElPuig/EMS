@@ -139,7 +139,7 @@ class TestEnrollment(TransactionCase):
 
     def test_create_enrollment_ignores_board_or_final_session(self):
         session = self._create_session()
-        session.write({'state': 'final'})
+        session.evaluation_id.write({'state': 'final'})
         self._create_enrollment()
         lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student)
         self.assertFalse(lines)
@@ -181,7 +181,7 @@ class TestEnrollment(TransactionCase):
     def test_delete_enrollment_ignores_board_or_final_session_lines(self):
         session = self._create_session()
         enrollment = self._create_enrollment()
-        session.write({'state': 'final'})
+        session.evaluation_id.write({'state': 'final'})
 
         enrollment.unlink()
 

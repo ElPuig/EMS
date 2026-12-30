@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.60.1',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.61.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -118,6 +118,16 @@
             # After views/quality/action/: its action uses view_quality_action_search.
             'views/minutes_agreements/agreement/menu.xml',
             'views/quality/process_map/menu.xml',
+            # Quality records and their proposals (issue #889).
+            # Before the records' list, whose header opens it.
+            'views/quality/issue_import/form.xml',
+            'views/quality/issue/list.xml',
+            'views/quality/issue/kanban.xml',
+            'views/quality/issue/form.xml',
+            'views/quality/issue/search.xml',
+            'views/quality/issue/menu.xml',
+            'views/quality/dashboard/action.xml',
+            'views/quality/origin/views.xml',
 
         # Before form.xml: the settings button references this action by XML ID.
         'views/settings/course.xml',
@@ -261,7 +271,9 @@
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
             'views/planning_grading/grading/claim.xml',
+            'views/planning_grading/grading/change_request.xml',
             'views/planning_grading/grading/analysis_record.xml',
+            'views/planning_grading/grading/department_analysis.xml',
             'views/planning_grading/grading/board_difficulty_default.xml',
             'views/planning_grading/grading/board_settings.xml',
             'views/planning_grading/grading/import_wizard.xml',
@@ -500,6 +512,7 @@
         'mails/certificates/certificate.xml',
         'mails/grades/grades_published.xml',
         'mails/grades/grade_claim_answered.xml',
+        'mails/grades/grade_changed.xml',
         'mails/erasmus/application.xml',
         'mails/erasmus/call.xml',
         'mails/erasmus/resolution.xml',
@@ -623,6 +636,8 @@
         'data/custom/ccff/ems.planning_outcome-opt.csv',
         'data/custom/ems.space.csv',
         'data/custom/ems.group.csv',
+        # The management team, which answers for agreements as a workgroup (issue #889).
+        'data/custom/ems.workgroup.csv',
         'data/custom/hr.department.csv',
         'data/custom/resource.calendar.csv',
         'data/custom/resource.calendar.attendance.csv',
@@ -641,6 +656,7 @@
         'data/custom/quality/ems.quality.process.csv',
         'data/custom/quality/ems.quality.procedure.csv',
         'data/custom/quality/ems.quality.document.csv',
+        'data/custom/quality/ems.quality.origin.csv',
         'data/custom/quality/ems.minute.section.csv',
         'data/custom/quality/ems.minute.type.csv',
         'data/custom/quality/ems.minute.type.section.csv',
@@ -725,6 +741,7 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/server_action_confirmation.js',
+            'ems/static/tests/tours/grade_department_analysis_tour.js',
             'ems/static/tests/tours/permission_forms_tour.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/db_backup_tour.js',
@@ -735,6 +752,8 @@
             'ems/static/tests/tours/asp_schedule_tour.js',
             'ems/static/tests/tours/job_position_tour.js',
             'ems/static/tests/tours/quality_tour.js',
+            'ems/static/tests/tours/quality_issue_tour.js',
+            'ems/static/tests/tours/quality_dashboard_tour.js',
             'ems/static/tests/tours/space_reservation_tour.js',
             'ems/static/tests/tours/minute_tour.js',
             'ems/static/tests/tours/minute_thread_tour.js',

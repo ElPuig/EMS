@@ -21,7 +21,16 @@ class EmsWorkgroup(models.Model):
 		result = super().write(vals)
 		if previous_users is not None:
 			self._ems_sync_quality_committee(left=previous_users - committee.employee_ids.user_id)
+		if 'employee_ids' in vals:
+			self._ems_sync_responsible_agreements()
 		return result
+
+	def _ems_sync_responsible_agreements(self):
+		"""Whoever joins a workgroup answering for an open agreement gets its task and follows it,
+		and whoever leaves loses the task (issue #889): the members answer for it as they are now."""
+		actions = self.env['ems.quality.action'].sudo().search([('responsible_workgroup_ids', 'in', self.ids), ('state', '!=', 'closed')])
+		actions._ems_subscribe_people()
+		actions._ems_sync_tasks()
 
 	def unlink(self):
 		committee = self._ems_quality_committee() & self

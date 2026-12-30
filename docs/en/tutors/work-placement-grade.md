@@ -42,6 +42,8 @@ The header of each module column tells you where its grade goes:
 - **Current course:** a module of the course in progress. The final grade of the module is recalculated on the spot with the centre grade already registered.
 - **Previous course:** a module of an earlier course, already in the student's academic history, that was waiting for the placement to close its final grade. The final is completed with the weights that module had at the time.
 
+A module **convalidated with the placement pending** is listed too, even though the student no longer takes it: its outcomes' grades come from the convalidation and only the placement's is missing.
+
 Modules with no placement weight never appear here: their final grade does not depend on the placement.
 
 ## A grade below 5: the module is failed

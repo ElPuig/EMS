@@ -12,8 +12,9 @@ class EmsQualityProcess(models.Model):
         ('unique_code', 'unique (code)', "Another process already uses this code."),
     ]
 
-    # Only the documentary structure lives here. Everything else about a process (owner,
-    # purpose, review dates) is written in its own sheet in Drive, reached through the links.
+    # Only the documentary structure lives here, plus the post answering for the process, which decides
+    # whose records Quality > Records opens on. Everything else about it (purpose, review dates) is
+    # written in its own sheet in Drive, reached through the links.
     code = fields.Char(string="Code", required=True, help="As in the centre's process map: PE1, PC2, PS1...")
     name = fields.Char(string="Name", required=True, translate=True)
     kind = fields.Selection(
@@ -22,6 +23,8 @@ class EmsQualityProcess(models.Model):
         required=True,
         default='key',
     )
+    owner_role_id = fields.Many2one(string="Process owner", comodel_name="ems.role",
+                                    help="The post answering for the process: its holder finds its records under \"My processes\".")
     procedure_ids = fields.One2many(string="Procedures", comodel_name="ems.quality.procedure", inverse_name="process_id")
     procedure_count = fields.Integer(string="Number of procedures", compute="_compute_procedure_count")
     document_ids = fields.One2many(string="Documents", comodel_name="ems.quality.document", inverse_name="process_id")

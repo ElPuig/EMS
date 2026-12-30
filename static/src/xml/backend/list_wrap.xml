@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- A table cell can't limit its own lines (css/backend/list_wrap.css): its text needs a box. -->
+    <t t-name="ems.ListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='canUseFormatter(column, record)']" position="replace">
+            <t t-if="canUseFormatter(column, record)">
+                <span t-if="['char', 'many2one', 'selection'].includes(column.fieldType)" class="o_ems_cell_text" t-out="getFormattedValue(column, record)"/>
+                <t t-else="" t-out="getFormattedValue(column, record)"/>
+            </t>
+        </xpath>
+    </t>
+</templates>

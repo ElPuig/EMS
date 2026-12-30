@@ -77,7 +77,7 @@ class TestGradeAnalysis(TransactionCase):
             with self.assertRaises(UserError):
                 self._as(user).write({'analysis_results': 'No'})
         # Issue #951: in the board only the tutor's chain writes it.
-        self.session.state = 'board'
+        self.session.evaluation_id.state = 'board'
         # The tutor's chain too waits for the board's session to start.
         with self.assertRaisesRegex(UserError, 'has not been started'):
             self._as(self.tutor_user).write({'analysis_results': 'Not yet'})
@@ -87,12 +87,12 @@ class TestGradeAnalysis(TransactionCase):
             self._as(self.teacher_user).write({'analysis_results': 'Written in the board'})
         for user in (self.tutor_user, self.hos_user):
             self._as(user).write({'analysis_results': user.login})
-        self.session.state = 'ready'
+        self.session.evaluation_id.state = 'ready'
         with self.assertRaises(UserError):
             self._as(self.tutor_user).write({'analysis_results': 'Frozen'})
-        self.session.state = 'published'
+        self.session.evaluation_id.state = 'published'
         self._as(self.teacher_user).write({'analysis_results': 'After publishing'})
-        self.session.state = 'final'
+        self.session.evaluation_id.state = 'final'
         with self.assertRaises(UserError):
             self._as(self.teacher_user).write({'analysis_results': 'Too late'})
 
@@ -106,11 +106,11 @@ class TestGradeAnalysis(TransactionCase):
 
     def test_board_needs_it_unless_told_otherwise(self):
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).write({'state': 'board'})
+            self._as(self.hos_user).evaluation_id.write({'state': 'board'})
         # A caller sending the flag itself lifts nothing (issue #976).
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+            self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self.assertEqual(self.session.state, 'board')
 
     def test_task_asks_to_send_it_to_the_tutor_in_the_board(self):
@@ -118,31 +118,31 @@ class TestGradeAnalysis(TransactionCase):
         tutor_teaches = {'teacher_id': self.tutor.id, 'group_id': self.group.id, 'subject_id': self.subject.id}
         self.env['ems.teaching'].create(tutor_teaches)
         self.session.invalidate_recordset()
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         start_board(self.session)
         self.assertEqual(self._send_tasks().user_id, self.teacher_user)
         self.assertEqual(self._tasks().user_id, self.tutor_user, "A tutor who teaches it writes it")
-        self._as(self.hos_user).write({'state': 'open'})
+        self._as(self.hos_user).evaluation_id.write({'state': 'open'})
         self.assertFalse(self._send_tasks())
         self.assertEqual(self._tasks().user_id, self.teacher_user | self.tutor_user)
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self._as(self.tutor_user).write(TEXTS)
         self.assertFalse(self._send_tasks() | self._tasks())
 
     def test_no_task_while_ready_to_publish(self):
         """Nobody asked can write it then; the task comes back with the publication."""
-        self._as(self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
-        self.session.state = 'ready'
+        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        self.session.evaluation_id.state = 'ready'
         self.assertFalse(self._send_tasks() | self._tasks())
-        self.session.state = 'published'
+        self.session.evaluation_id.state = 'published'
         self.assertEqual(self._tasks().user_id, self.teacher_user)
 
     def test_finalising_always_needs_it(self):
-        self.session.state = 'published'
+        self.session.evaluation_id.state = 'published'
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'final'})
+            self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=True).write({'state': 'final'})
         self.session.write(TEXTS)
-        self._as(self.hos_user).write({'state': 'final'})
+        self._as(self.hos_user).evaluation_id.write({'state': 'final'})
 
     def test_state_wizard_warns_and_lets_force(self):
         wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.hos_user).create({
@@ -184,7 +184,7 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
         build_claim_fixture(cls)
         cls.hos_user = cls.tutor.parent_id.parent_id.user_id
         cls.session = cls.grade_subject
-        cls.session.state = 'board'
+        cls.session.evaluation_id.state = 'board'
         cls.minute = cls.env['ems.minute'].search([('group_id', '=', cls.group.id), ('grade_round', '=', '1')])
 
     def _minute(self, user):
@@ -225,7 +225,7 @@ class TestGradeAnalysisBoardMinute(TransactionCase):
     def _past_the_board(self):
         """While the board is open the minute is only sent by finishing its session: by hand it is
         offered once the evaluation has left it, with the minute back in the meeting."""
-        self.session.with_context(ems_skip_analysis_check=True).state = 'ready'
+        self.session.evaluation_id.with_context(ems_skip_analysis_check=True).state = 'ready'
         self.minute.state = 'meeting'
 
     def _admin(self):

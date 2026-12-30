@@ -96,7 +96,8 @@ Found while capturing the tutors' manual screenshots (the tutor's own tour only 
 
 | View | File | Notes |
 |------|------|-------|
-| "Custom schedule" toggle | `views/community/contact/form.xml`, Studies tab, next to "WPI enrolled" | Same `readonly` conditions as `enrollment_ids`, plus read-only while slots exist |
-| Per-subject icon buttons (customize / not in person / follow the group again; which ones show tells the subject's state), not-in-person rows muted | Same file, `enrollment_ids` list | Shown only with `custom_schedule`; `is_custom_schedule` is an invisible column, only there for the buttons' `invisible=` |
-| Slot list and "Every subject follows its group" button | Same file, "Custom schedule" section below the enrollment list | Shown only with `custom_schedule`; a `broken` row is red. Its subject column only offers enrollments already customized (`slot_ids != False`) |
+| "Custom schedule" toggle | `views/community/contact/form.xml`, Studies tab, next to "WPI enrolled" | Read-only without a main group, without `can_customize_schedule`, or while any subject is customized (`enrollment_is_customized`: slots or not in person) |
+| Per-subject icon buttons (customize / not in person / follow the group again; which ones show tells the subject's state) | Same file, `enrollment_ids` list | Shown only with `custom_schedule`; `is_custom_schedule` is an invisible column, only there for the buttons' `invisible=` |
+| Slot list and "Every subject follows its group" button | Same file, "Custom schedule" section below the enrollment list | Shown only with `custom_schedule`; a `broken` row is told apart by its status. Its subject column only offers enrollments already customized (`slot_ids != False`) |
+| Row colours: `decoration-muted` (not in person), `decoration-danger` (`broken`) | Same file, both lists | Declared, but not visible with the institute style: `static/src/custom_style/institute.css` sets the text colour of every list cell, over the row's. The manuals therefore don't mention them |
 | Broken-slot banner | `views/community/contact/form.xml`, above the sheet | Same pattern as `pending_classroom_conflict_count` on the group and employee forms |

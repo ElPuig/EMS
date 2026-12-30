@@ -14,7 +14,7 @@ Score the admitted applications with the criteria of art. 12 of the call, organi
 
 When the application period is over, EMS closes the applications on its own (within the hour after the closing date). At that moment EMS saves, for every submitted application:
 
-- **A. Record average:** every module of the student's current cycle, all its years. Past years count with the final grade; this year's modules with the provisional grade of the learning outcomes evaluated so far. A module repeated counts once, with its latest grade. Convalidated modules and modules with nothing evaluated yet are left out. The average is weighted by the hours of each module.
+- **A. Record average:** every module of the student's current cycle, all its years. Past years count with the final grade; this year's modules with the provisional grade of the learning outcomes evaluated so far. A module repeated counts once, with its latest grade. Convalidated modules, those with the convalidation requested and modules with nothing evaluated yet are left out. The average is weighted by the hours of each module.
 - **F. Conduct warnings:** the student's warnings in this cycle up to the closing date. EMS only has the warnings recorded since it started being used.
 
 Later warnings do not change F. The average, however, you can compute again whenever you like (for example, after the 1st assessment): click **Actions > Recompute the record average** on the call. EMS computes it again for every submitted application with the grades it has at that moment, and notes in the call's history which averages changed, from what to what. You can do it as many times as needed, until the provisional resolution is published.

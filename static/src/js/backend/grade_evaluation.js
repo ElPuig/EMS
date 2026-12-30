@@ -119,6 +119,21 @@ export class GradeEvaluation extends Component {
         return this.state.tab === "subjects" && !!this.current?.can_edit;
     }
 
+    get canRequestChange() {
+        return !!this.state.view?.can_request_change;
+    }
+
+    // For the student on screen, if the students are; the box offers the others too.
+    requestChange() {
+        const { evaluation_id } = this.state.view;
+        return this.action.doAction("ems.action_grade_change_request_wizard", {
+            additionalContext: {
+                default_evaluation_id: evaluation_id,
+                default_student_id: (this.state.tab === "students" && this.students?.studentId?.()) || false,
+            },
+        });
+    }
+
     // They work on what is saved: the grid's pending grades and the analysis are written first, and the
     // form is read again when their dialog closes. The server checks the permission again.
     async runSessionAction(method) {

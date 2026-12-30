@@ -33,6 +33,7 @@ Opening the menu shows a list of all subjects sorted by code. Each row shows the
    - **Internal hours** / **External hours** (e.g., work-placement hours) — **Total hours** is calculated automatically.
    - **ECTS Credits**.
    - **Tutorship**: check if this subject is a tutoring slot.
+   - **Analysed by the department**: the department that [analyses its results](../department_chiefs/evaluation-results.md) in every study. Fill it in only for transversal subjects (languages, training and labour guidance); if blank, the department that manages each study does.
 4. In the **Studies** tab, link the studies this subject belongs to.
 5. Use the **Learning Outcome** and **Content** tabs to build the subject's curriculum breakdown.
 6. Optionally, add free-form notes in the **Notes** tab.

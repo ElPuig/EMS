@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -15,15 +16,20 @@ CONVALIDATED_GRADE = 5
 # How a subject is convalidated. Without grade, it reads as a plain "Convalidated" (CV) and does
 # not count towards the average. With a fixed 5 (issue #738), it counts as a 5 whatever the
 # previous studies hold, and the resolution says so: the secretariat registers it differently
-# in Esfera.
+# in Esfera. With the placement pending (issue #1079), only the centre part is convalidated, with
+# the grade of every learning outcome: the module stays pending qualification until its work
+# placement (EM) is graded.
 GRADE_TYPES = [
     ('grade', 'With grade'),
     ('without_grade', 'Without grade'),
     ('fixed_five', 'With a fixed 5'),
+    ('em_pending', 'With the work placement pending'),
 ]
 GRADE_TYPE_HELP = ("Without grade, the resolution shows the subject as \"Convalidated (CV)\" and the grades as "
                    "CV, and it does not count towards the average. With a fixed 5, it counts as a 5 whatever the "
-                   "previous studies hold, and the resolution shows it as \"Convalidated (5)\".")
+                   "previous studies hold, and the resolution shows it as \"Convalidated (5)\". With the work "
+                   "placement pending, every learning outcome gets its grade and the subject has no final grade "
+                   "until the placement is graded.")
 
 # States a request can no longer move on from.
 CLOSED_STATES = ('completed', 'rejected', 'cancelled')
@@ -45,7 +51,7 @@ FILED_FIELDS = {'student_id', 'course_id', 'study_id', 'basis', 'prior_studies_o
 
 # States in which the Head of Studies still decides the subjects, and in which the applicant can
 # be asked for (and send) more documentation: before the resolution exists.
-REVIEW_STATES = ('pending', 'documentation', 'ministry')
+REVIEW_STATES = ('pending', 'documentation', 'verification', 'ministry')
 
 # States in which the resolution comments can still change (issue #657): until the Director
 # issues the resolution, whose PDF prints them. From then on the PDF, the email the secretariat's
@@ -54,10 +60,11 @@ RESOLUTION_NOTES_STATES = REVIEW_STATES + ('direction',)
 
 # Whose turn each state is (issue #610): what each role finds when opening the list. 'ministry' is
 # the Head of Studies' too (they record the Ministry's answer); 'documentation' is nobody's - the
-# request waits for the applicant - and the closed states need no one.
+# request waits for the applicant - and the closed states need no one. 'verification' is the
+# secretariat's: the original documents they have to check (issue #1080).
 HEAD_OF_STUDIES_STATES = ('pending', 'ministry')
 DIRECTOR_STATES = ('direction',)
-SECRETARY_STATES = ('in_progress',)
+SECRETARY_STATES = ('verification', 'in_progress')
 
 
 class EmsConvalidation(models.Model):
@@ -127,11 +134,13 @@ class EmsConvalidation(models.Model):
     # resolution, or by the Ministry, which the request waits for. Every resolution then goes to
     # the secretariat, who registers it in Esfera and closes the request. Only then does the grade
     # reach the student's own grades. While under review it can wait for the applicant's
-    # documentation (issue #577), then goes back to where it was.
+    # documentation (issue #577), or for the secretariat to verify the originals of what was asked
+    # for (issue #1080), then goes back to where it was.
     state = fields.Selection(string="State", default='pending', required=True, index=True,
                              copy=False, readonly=True, tracking=True, selection=[
                                  ('pending', 'Pending'),
                                  ('documentation', 'Pending documentation'),
+                                 ('verification', 'Pending verification'),
                                  ('ministry', 'In process at the Ministry'),
                                  ('direction', 'Pending the Director'),
                                  ('in_progress', 'Pending the secretariat'),
@@ -153,12 +162,13 @@ class EmsConvalidation(models.Model):
                                         groups=DECISION_GROUPS)
     ministry_resolution_filename = fields.Char(string="Ministry resolution file name", copy=False,
                                                groups=DECISION_GROUPS)
-    info_request_reason_id = fields.Many2one(string="Reason for the request", comodel_name='ems.convalidation.info_reason',
-                                             readonly=True, copy=False, ondelete='set null',
-                                             help="Why the applicant was last asked for more documentation.")
-    info_request = fields.Text(string="Documentation requested", readonly=True, copy=False,
-                               help="The details of the last request for information sent to the applicant, "
-                                    "shown on the portal next to the answer form while the request is under review.")
+    # What the applicant was asked for (issue #1080), one record per document, each holding its own
+    # files, whoever provided them. `attachment_ids` is what came with the request, without being asked.
+    document_ids = fields.One2many(string="Documents asked for", comodel_name='ems.convalidation.document',
+                                   inverse_name='convalidation_id', readonly=True, copy=False,
+                                   groups=DECISION_GROUPS)
+    unverified_html = fields.Html(string="Documents that could not be verified",
+                                  compute='_compute_unverified_html', sanitize=False, groups=DECISION_GROUPS)
     info_request_date = fields.Date(string="Documentation requested on", readonly=True, copy=False)
     cancel_reason = fields.Text(string="Reason for cancelling", readonly=True, copy=False,
                                 help="Why the centre cancelled the request, shown to the student too. "
@@ -245,6 +255,15 @@ class EmsConvalidation(models.Model):
             convalidation.granted_count = len(convalidation.line_ids.filtered(lambda line: line.state == 'granted'))
             convalidation.pending_count = len(convalidation.line_ids.filtered(lambda line: line.state == 'pending'))
 
+    @api.depends('document_ids.state', 'document_ids.verification_notes', 'document_ids.is_superseded')
+    def _compute_unverified_html(self):
+        for convalidation in self:
+            unverified = convalidation.document_ids.filtered(
+                lambda document: document.state == 'not_verified' and not document.is_superseded)
+            convalidation.unverified_html = self.env['ems.base'].build_html_list(
+                [f"{document.display_name} - {document.verification_notes}" for document in unverified]
+            ) if unverified else False
+
     @api.depends('resolution_pdf_id')
     def _compute_resolution_pdf_link(self):
         for convalidation in self:
@@ -264,7 +283,7 @@ class EmsConvalidation(models.Model):
         for convalidation in self:
             convalidation.can_see_decisions = can_see
 
-    @api.depends('state', 'line_ids')
+    @api.depends('state', 'line_ids', 'document_ids.state')
     @api.depends_context('uid', 'lang')
     def _compute_student_view_html(self):
         """The request as the portal shows it to the student (same template, so the two never
@@ -355,6 +374,10 @@ class EmsConvalidation(models.Model):
             # The state only moves through the circuit's own actions, which write it with sudo.
             if 'state' in vals:
                 raise UserError(_("The state of a request only changes through its buttons."))
+            # The scans go on the document they verify, never among the applicant's own files.
+            if 'attachment_ids' in vals and 'verification' in self.mapped('state'):
+                raise UserError(_("The applicant's files cannot be changed while the secretariat verifies the "
+                                  "originals: attach each scan to its document."))
             if 'resolution_notes' in vals and self.filtered(
                     lambda convalidation: convalidation.state not in RESOLUTION_NOTES_STATES):
                 raise UserError(_("The resolution comments cannot be changed once the resolution is issued."))
@@ -366,8 +389,10 @@ class EmsConvalidation(models.Model):
         return res
 
     def unlink(self):
-        # The lines' own unlink keeps the grades in sync; the database cascade would not.
+        # The lines' own unlink keeps the grades in sync, and the documents' deletes their files;
+        # the database cascade would do neither.
         self.line_ids.unlink()
+        self.sudo().document_ids.unlink()
         return super().unlink()
 
     def _ems_link_attachments(self):
@@ -453,8 +478,8 @@ class EmsConvalidation(models.Model):
 
     # --- tasks ---------------------------------------------------------------
 
-    # Task type -> the position (ems.role) whose holder gets it. The registration in Esfera is
-    # the whole secretariat's instead, see _ems_task_recipients().
+    # Task type -> the position (ems.role) whose holder gets it. The registration in Esfera and the
+    # verification of originals are the whole secretariat's instead, see _ems_task_recipients().
     _EMS_TASK_ROLES = {
         'ems.mail_activity_convalidation_review': 'ems.role_dhos',
         'ems.mail_activity_convalidation_resolution': 'ems.role_director',
@@ -463,6 +488,7 @@ class EmsConvalidation(models.Model):
         'ems.mail_activity_convalidation_review',
         'ems.mail_activity_convalidation_resolution',
         'ems.mail_activity_convalidation_registration',
+        'ems.mail_activity_convalidation_verification',
     )
 
     def _ems_task_recipients(self, xmlid):
@@ -474,11 +500,12 @@ class EmsConvalidation(models.Model):
         - the review is the Deputy Head of Studies' (ems.role_dhos), who handles vocational
           training;
         - the official resolution is the Director's (ems.role_director);
-        - the registration in Esfera is the whole secretariat's (ems.group_secretary)."""
+        - the registration in Esfera and the verification of original documents are the whole
+          secretariat's (ems.group_secretary)."""
         base = self.env['ems.base']
         if xmlid in self._EMS_TASK_ROLES:
             return base.role_task_users(self._EMS_TASK_ROLES[xmlid])
-        if xmlid == 'ems.mail_activity_convalidation_registration':
+        if xmlid in ('ems.mail_activity_convalidation_registration', 'ems.mail_activity_convalidation_verification'):
             return base.secretariat_task_users()
         return self.env['res.users']
 
@@ -654,9 +681,11 @@ class EmsConvalidation(models.Model):
 
     def _ems_is_cancellable(self):
         """The applicant can withdraw a request until the Head of Studies proposes a resolution
-        or files it with the Ministry - waiting for their documentation included."""
+        or files it with the Ministry - waiting for their documentation, or for the
+        secretariat to verify it, included."""
         self.ensure_one()
-        return self.state == 'pending' or (self.state == 'documentation' and not self.resolved_by_ministry)
+        return self.state == 'pending' or (
+            self.state in ('documentation', 'verification') and not self.resolved_by_ministry)
 
     def _ems_resolution_is_official(self):
         """Whether the applicant may see the resolution: what was decided for each subject, the
@@ -708,6 +737,8 @@ class EmsConvalidation(models.Model):
                 _("Convalidation request reopened"),
                 _("The request has been reopened by %s.") % self.env.user.name)
         self._ems_schedule_task('ems.mail_activity_convalidation_review')
+        # Back to waiting for the documents that were still pending when it was cancelled.
+        self._ems_sync_documentation_state()
 
     def action_send_to_ministry(self):
         """The Head of Studies has filed the request with the Ministry, which resolves it. It
@@ -868,37 +899,49 @@ class EmsConvalidation(models.Model):
             self.env['ems.info_notice']._ems_queue(user, student, lambda _user, body=body: body)
 
     def action_request_info(self):
-        """Ask the student (or the family) for more documentation, by email and on the portal."""
+        """Ask the student (or the family) for documents, by email and on the portal."""
         self.ensure_one()
         self._ems_check_state(REVIEW_STATES)
         return {
             'type': 'ir.actions.act_window',
-            'name': _("Request information"),
+            'name': _("Request documentation"),
             'res_model': 'ems.convalidation.info_wizard',
             'view_mode': 'form',
             'target': 'new',
             'context': {'default_convalidation_id': self.id},
         }
 
-    def _ems_wait_for_documentation(self):
-        """The applicant has been asked for documentation: the request waits for it, and the
-        review task leaves the Head of Studies' to-do list until it arrives."""
-        self.sudo().write({'state': 'documentation'})
-        self._ems_close_tasks()
+    def _ems_sync_documentation_state(self):
+        """Put each request under review where its pending documents say: with the secretariat while
+        there is an original to verify, waiting for the applicant while something is to be attached,
+        and otherwise back where it was - the Ministry's hands, or the Head of Studies' review. The
+        task follows: the previous step's is closed and the next one's, if any, scheduled."""
+        for convalidation in self.filtered(lambda convalidation: convalidation.state in REVIEW_STATES):
+            pending = convalidation.sudo().document_ids.filtered(lambda document: document.state == 'pending')
+            under_review = not pending
+            if pending.filtered('requires_verification'):
+                state, task = 'verification', 'ems.mail_activity_convalidation_verification'
+            elif pending:
+                state, task = 'documentation', False
+            else:
+                state = 'ministry' if convalidation.resolved_by_ministry else 'pending'
+                task = 'ems.mail_activity_convalidation_review'
+            if convalidation.state == state:
+                continue
+            convalidation.sudo().state = state
+            convalidation._ems_close_tasks()
+            if task:
+                convalidation._ems_schedule_task(task)
+            if under_review:
+                convalidation._ems_post_note(_("Documentation received: the request is back under review."))
 
     def action_documentation_received(self):
-        """The documentation arrived some other way (on paper, by email): back to review."""
+        """What was to be attached on the portal arrived some other way (on paper, by email). The
+        originals still need the secretariat's own result."""
         self._ems_check_head_of_studies()
         self._ems_check_state(('documentation',))
-        self._ems_resume_review()
-
-    def _ems_resume_review(self):
-        """Back to where the request was when the documentation was asked for - the Ministry's
-        hands, or the Head of Studies' review - with the review task scheduled again."""
-        for convalidation in self.filtered(lambda convalidation: convalidation.state == 'documentation'):
-            convalidation.sudo().write({'state': 'ministry' if convalidation.resolved_by_ministry else 'pending'})
-            convalidation._ems_schedule_task('ems.mail_activity_convalidation_review')
-            convalidation._ems_post_note(_("Documentation received: the request is back under review."))
+        self._ems_portal_pending_documents().state = 'received'
+        self._ems_sync_documentation_state()
 
     # --- portal helpers ------------------------------------------------------
 
@@ -954,17 +997,33 @@ class EmsConvalidation(models.Model):
         ]).mapped('subject_id')
         return enrolled - taken
 
-    def _ems_portal_add_documents(self, attachments, message):
-        """A reply from the portal: the files land in the request's own documents, and the text
-        in the chatter, where the Head of Studies reads it."""
+    def _ems_portal_pending_documents(self):
+        """What the applicant still has to attach on the portal."""
+        return self.sudo().document_ids.filtered(
+            lambda document: document.state == 'pending' and not document.requires_verification)
+
+    def _ems_portal_add_documents(self, attachments, message, by_document=None):
+        """A reply from the portal: the text lands in the chatter, where the Head of Studies reads it,
+        and each file on the document it was asked for as (`by_document`, {document: its files, already
+        among `attachments`}), or among the request's own files when it answers none. One answer is
+        enough for the portal's part: whatever it leaves out reads as not provided, so an applicant
+        who does not have a document can say so, and the Head of Studies asks again if needed."""
         self.ensure_one()
-        if attachments:
-            self.sudo().attachment_ids = [(4, attachment.id) for attachment in attachments]
+        by_document = by_document or {}
+        general = attachments.filtered(lambda attachment: not any(attachment in files for files in by_document.values()))
+        for document in self._ems_portal_pending_documents():
+            files = by_document.get(document, attachments.browse())
+            document.write({
+                'state': 'received' if files or general else 'missing',
+                'attachment_ids': [(6, 0, files.ids)],
+            })
+        if general:
+            self.sudo().attachment_ids = [(4, attachment.id) for attachment in general]
         body = Markup("<p>{}</p>{}").format(
             message or _("New documentation attached."),
             self.env['ems.base'].build_html_list(attachments.mapped('name')) if attachments else Markup(""))
         self._ems_post_communication(_("Documentation added by the applicant"), body)
-        self._ems_resume_review()
+        self._ems_sync_documentation_state()
 
 
 class EmsConvalidationLine(models.Model):
@@ -992,6 +1051,13 @@ class EmsConvalidationLine(models.Model):
                                 "student's grades once the secretariat completes the request.")
     grade_type = fields.Selection(string="Grade type", selection=GRADE_TYPES, required=True, default='grade',
                                   help=GRADE_TYPE_HELP)
+    # Issue #1079: the grade of every learning outcome, when the work placement stays pending. Only
+    # written by _ems_grant_em_pending(), in sudo after checking who decides.
+    outcome_ids = fields.One2many(string="Learning outcomes", comodel_name='ems.convalidation.line.outcome',
+                                  inverse_name='line_id', readonly=True)
+    centre_grade = fields.Integer(string="Centre grade", compute='_compute_centre_grade',
+                                  help="What the learning outcomes' grades yield with the teaching plan's weights.")
+    outcomes_summary = fields.Char(string="Learning outcomes' grades", compute='_compute_centre_grade')
     resolution_notes = fields.Char(string="Remarks",
                                    help="Where the resolution comes from, e.g. \"Granted by the Department, "
                                         "file no. 1234\". Shown to the student with the resolution.")
@@ -1015,6 +1081,25 @@ class EmsConvalidationLine(models.Model):
     def _compute_display_name(self):
         for line in self:
             line.display_name = line.subject_id.display_name or ""
+
+    @api.depends('grade_type', 'outcome_ids.grade', 'outcome_ids.weight')
+    def _compute_centre_grade(self):
+        GradeLine = self.env['ems.grade_subject_line']
+        for line in self:
+            outcomes = line.outcome_ids if line.grade_type == 'em_pending' else line.outcome_ids.browse()
+            line.centre_grade = GradeLine._internal_from_outcomes(
+                [(outcome.grade, outcome.weight) for outcome in outcomes])
+            # A no-break space, so that no line ends between an outcome and its grade.
+            line.outcomes_summary = ", ".join(
+                f"{outcome.outcome_id.acronym}:\u00a0{outcome.grade}" for outcome in outcomes)
+
+    def _ems_planning(self):
+        """The teaching plan the subject is convalidated against: which outcomes it has, how much
+        each weighs, and whether it has a work placement."""
+        self.ensure_one()
+        convalidation = self.convalidation_id
+        return self.env['ems.planning']._ems_of_course(
+            convalidation.study_id, self.subject_id, convalidation.course_id, or_latest=True)
 
     @api.constrains('subject_id', 'convalidation_id')
     def _check_subject_in_study(self):
@@ -1048,14 +1133,29 @@ class EmsConvalidationLine(models.Model):
                 raise ValidationError(_("A convalidated subject's grade must be between %(min)s and 10.")
                                       % {'min': CONVALIDATED_GRADE})
 
+    @api.constrains('state', 'grade_type', 'subject_id')
+    def _check_em_pending(self):
+        """Convalidated with the work placement pending: the subject must have one, and every
+        learning outcome its grade."""
+        for line in self.filtered(lambda line: line.state == 'granted' and line.grade_type == 'em_pending'):
+            planning = line._ems_planning()
+            if not planning.external_ponderation:
+                raise ValidationError(_("%s has no work placement in its teaching plan: convalidate it another way.")
+                                      % line.subject_id.display_name)
+            missing = planning.planning_outcome_ids.outcome_id - line.sudo().outcome_ids.outcome_id
+            if missing or not line.sudo().outcome_ids:
+                raise ValidationError(_("Enter the grade of every learning outcome. Missing: %s")
+                                      % ", ".join(missing.mapped('acronym')))
+
     @api.model_create_multi
     def create(self, vals_list):
         decided = [vals for vals in vals_list if vals.get('state', 'pending') != 'pending']
         if decided:
             self._ems_check_can_decide()
-            self.env['ems.convalidation'].browse(
-                [vals['convalidation_id'] for vals in decided if vals.get('convalidation_id')]
-            )._ems_check_state(REVIEW_STATES)
+        # Nobody adds a subject to a request that is already proposed or resolved.
+        self.env['ems.convalidation'].browse(
+            [vals['convalidation_id'] for vals in (decided if self.env.su else vals_list) if vals.get('convalidation_id')]
+        )._ems_check_state(REVIEW_STATES)
         lines = super().create(vals_list)
         lines._ems_check_enrolled()
         lines._ems_sync_grades()
@@ -1078,6 +1178,9 @@ class EmsConvalidationLine(models.Model):
         # A changed subject leaves its previous one to be re-evaluated too.
         previous_pairs, courses = self._ems_grade_keys()
         moved = self.filtered(lambda line: line.subject_id.id != vals.get('subject_id', line.subject_id.id))
+        # The outcomes' grades belong to that subject, convalidated that way.
+        stale = moved if vals.get('grade_type', 'em_pending') == 'em_pending' else self
+        stale.sudo().outcome_ids.unlink()
         res = super().write(vals)
         moved._ems_check_enrolled()
         self._ems_sync_grades(previous_pairs, courses)
@@ -1086,6 +1189,8 @@ class EmsConvalidationLine(models.Model):
     def unlink(self):
         if self.filtered(lambda line: line.state != 'pending'):
             self._ems_check_can_decide()
+        if not self.env.su:
+            self.convalidation_id._ems_check_state(REVIEW_STATES)
         self._ems_restore_attendance()
         pairs, courses = self._ems_grade_keys()
         res = super().unlink()
@@ -1142,6 +1247,21 @@ class EmsConvalidationLine(models.Model):
     def action_grant(self):
         self.write({'state': 'granted'})
 
+    def _ems_grant_em_pending(self, grades):
+        """Convalidate the centre part of the subject with the grade of each learning outcome
+        ({outcome: grade}), leaving its work placement to be graded (issue #1079). Each outcome's
+        weight is frozen with it: the teaching plan may change after the resolution."""
+        self.ensure_one()
+        self._ems_check_can_decide()
+        line = self.sudo()
+        line.outcome_ids.unlink()
+        line.outcome_ids = [(0, 0, {
+            'outcome_id': planned.outcome_id.id,
+            'weight': planned.ponderation,
+            'grade': grades[planned.outcome_id],
+        }) for planned in self._ems_planning().planning_outcome_ids if grades.get(planned.outcome_id)]
+        self.write({'state': 'granted', 'grade_type': 'em_pending'})
+
     def action_reject(self):
         self.write({'state': 'rejected'})
 
@@ -1156,6 +1276,8 @@ class EmsConvalidationLine(models.Model):
             return self.env._("%(subject)s, convalidated (CV)", subject=subject)
         if self.grade_type == 'fixed_five':
             return self.env._("%(subject)s, convalidated (5)", subject=subject)
+        if self.grade_type == 'em_pending':
+            return self.env._("%(subject)s, convalidated with the work placement (EM) pending", subject=subject)
         return self.env._("%(subject)s, with a %(grade)s", subject=subject, grade=self.grade)
 
     def _ems_rejection_text(self):
@@ -1170,8 +1292,11 @@ class EmsConvalidationLine(models.Model):
 
     def _ems_resolved_grade(self):
         """The grade the subject reaches the student's grades with: 0 when convalidated without
-        a grade, which the grades read as a plain CV, and 5 when the 5 is fixed."""
+        a grade, which the grades read as a plain CV, 5 when the 5 is fixed, and the centre part's
+        grade when the work placement is pending."""
         self.ensure_one()
+        if self.grade_type == 'em_pending':
+            return self.centre_grade
         return {'without_grade': 0, 'fixed_five': CONVALIDATED_GRADE}.get(self.grade_type, self.grade)
 
     # --- grades sync ---------------------------------------------------------
@@ -1190,16 +1315,47 @@ class EmsConvalidationLine(models.Model):
         ], limit=1)
 
     @api.model
-    def _ems_convalidation_grade(self, student, subject):
-        """The grade 'subject' is convalidated with for 'student' (0 when without a grade), or None
-        when it is not convalidated."""
-        line = self._ems_convalidation_line(student, subject)
-        return line._ems_resolved_grade() if line else None
+    def _ems_convalidated_outcomes(self, students):
+        """{(student id, subject id): {outcome id, as text: grade}} of the subjects these students have
+        convalidated with the work placement pending. One search, in sudo as _ems_convalidation_line."""
+        grades = defaultdict(dict)
+        for outcome in self.env['ems.convalidation.line.outcome'].sudo().search([
+                ('line_id.student_id', 'in', students.ids),
+                ('line_id.state', '=', 'granted'),
+                ('line_id.convalidation_id.state', '=', 'completed')]):
+            grades[(outcome.line_id.student_id.id, outcome.line_id.subject_id.id)][str(outcome.outcome_id.id)] = outcome.grade
+        return grades
+
+    @api.model
+    def _ems_requested_pairs(self, students, subjects):
+        """{(student, subject)} whose convalidation is requested and still to be resolved (issue #1091),
+        whatever is decided for the subject meanwhile. Not one asked for a course to come, while
+        enrolling: it says nothing about the grades of the one in progress. One search, in sudo as
+        _ems_convalidation_line."""
+        lines = self.sudo().search([
+            ('student_id', 'in', students.ids), ('subject_id', 'in', subjects.ids),
+            ('convalidation_id.state', 'not in', CLOSED_STATES),
+            ('course_id.start', '<=', self.env.company.current_course_id.start)])
+        return {(line.student_id.id, line.subject_id.id) for line in lines}
+
+    @api.model
+    def _ems_backfill_requested(self):
+        """Block the grades of the requests already under way when issue #1091 is installed."""
+        self.sudo().search([('convalidation_id.state', 'not in', CLOSED_STATES)])._ems_sync_grades()
+
+    def _ems_grade_mirror(self):
+        """What the student's grades and history copy from the line their subject is convalidated
+        through; the empty recordset when it is not."""
+        return {
+            'is_convalidated': bool(self),
+            'convalidation_grade': self._ems_resolved_grade() if self else 0,
+            'convalidated_without_em': self.grade_type == 'em_pending',
+        }
 
     @api.model
     def _ems_is_convalidated(self, student, subject):
         """Whether 'subject' is convalidated for 'student'."""
-        return self._ems_convalidation_grade(student, subject) is not None
+        return bool(self._ems_convalidation_line(student, subject))
 
     def _ems_grade_keys(self):
         """The (student, subject) pairs and the courses these lines touch, read before a change
@@ -1216,23 +1372,28 @@ class EmsConvalidationLine(models.Model):
         GradeLine = self.env['ems.grade_subject_line'].sudo().with_context(ems_convalidation_sync=True)
         SubjectRecord = self.env['ems.student.year_record.subject'].sudo()
         YearRecord = self.env['ems.student.year_record'].sudo()
+        requested_pairs = self._ems_requested_pairs(
+            self.env['res.partner'].union(*(student for student, __ in pairs)),
+            self.env['ems.subject'].union(*(subject for __, subject in pairs)))
         for student, subject in pairs:
             line = self._ems_convalidation_line(student, subject)
-            grade = line._ems_resolved_grade() if line else None
-            convalidated = grade is not None
+            mirror = line._ems_grade_mirror()
+            convalidated = mirror['is_convalidated']
+            requested = not convalidated and (student.id, subject.id) in requested_pairs
             GradeLine.search([
+                ('student_id', '=', student.id), ('grade_subject_id.subject_id', '=', subject.id),
+                ('convalidation_requested', '!=', requested),
+            ]).write({'convalidation_requested': requested})
+            differs = expression.OR([[(field, '!=', value)] for field, value in mirror.items()])
+            GradeLine.search(expression.AND([differs, [
                 ('student_id', '=', student.id),
                 ('grade_subject_id.subject_id', '=', subject.id),
-                '|', ('is_convalidated', '!=', convalidated),
-                ('convalidation_grade', '!=', grade or 0),
-            ]).write({'is_convalidated': convalidated, 'convalidation_grade': grade or 0})
-            changed = SubjectRecord.search([
+            ]])).write(mirror)
+            changed = SubjectRecord.search(expression.AND([differs, [
                 ('record_id.student_id', '=', student.id),
                 ('record_id.course_id', 'in', courses.ids),
                 ('subject_id', '=', subject.id),
-                '|', ('is_convalidated', '!=', convalidated),
-                ('convalidation_grade', '!=', grade or 0),
-            ])
+            ]]))
             # Revoked on a course still running: the subject was only there because of the
             # convalidation, so it goes (and the record with it once nothing is left).
             dropped = changed.filtered(lambda record: record.record_id.is_provisional and not convalidated)
@@ -1240,7 +1401,7 @@ class EmsConvalidationLine(models.Model):
                 records = dropped.record_id
                 dropped.unlink()
                 records.filtered(lambda record: not record.subject_record_ids).unlink()
-            (changed - dropped)._ems_set_convalidated(convalidated, grade or 0, line.convalidation_id)
+            (changed - dropped)._ems_set_convalidated(line)
             # The convalidation's own course records the subject, whether its history is frozen
             # already (the student was withdrawn before any round was graded) or not generated
             # yet: then a provisional record is opened, so the grade shows in the history - the
@@ -1252,7 +1413,8 @@ class EmsConvalidationLine(models.Model):
                 for year_record in year_records:
                     if subject not in year_record.subject_record_ids.subject_id:
                         year_record.subject_record_ids = [
-                            (0, 0, SubjectRecord._convalidated_vals(line, year_record.study_id))]
+                            (0, 0, SubjectRecord._convalidated_vals(
+                                line, year_record.study_id, GradeLine._ems_placement_grade(student, subject)))]
 
     # --- attendance while the request is open (issue #644) --------------------------------------
 
@@ -1293,6 +1455,31 @@ class EmsConvalidationLine(models.Model):
                               "in your roll-calls again, and the sessions they were not required to attend count as "
                               "absences.", student=student.name),
                 self.env['ems.base'].build_html_list(lines.subject_id.with_env(student.env).mapped('display_name'))))
+
+
+class EmsConvalidationLineOutcome(models.Model):
+    """Read-only for everybody: ems.convalidation.line._ems_grant_em_pending() writes it."""
+    _name = 'ems.convalidation.line.outcome'
+    _description = "Convalidation request line: the grade of one learning outcome, with the work placement pending."
+    _order = 'outcome_id'
+    _sql_constraints = [
+        ('unique_outcome_per_line', 'unique (line_id, outcome_id)',
+         'A learning outcome is only graded once per convalidated subject.'),
+        ('grade_range', f'CHECK (grade BETWEEN {CONVALIDATED_GRADE} AND 10)',
+         'The grade of a convalidated learning outcome must be between 5 and 10.'),
+    ]
+
+    line_id = fields.Many2one(string="Subject", comodel_name='ems.convalidation.line', required=True,
+                              ondelete='cascade', index=True)
+    outcome_id = fields.Many2one(string="Learning outcome", comodel_name='ems.outcome', required=True,
+                                 ondelete='restrict')
+    grade = fields.Integer(string="Grade", required=True)
+    weight = fields.Float(string="Weight (%)", help="The outcome's weight in the teaching plan when it was decided.")
+
+    @api.depends('outcome_id')
+    def _compute_display_name(self):
+        for line_outcome in self:
+            line_outcome.display_name = line_outcome.outcome_id.display_name or ""
 
 
 class EmsConvalidationAttachment(models.Model):

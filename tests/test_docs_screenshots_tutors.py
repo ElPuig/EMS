@@ -302,8 +302,8 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
 
     def test_capture_custom_schedule(self):
         """custom-schedule.md: Programació split between groups A and B, Bases de dades not in
-        person; then the B session moves to another time (a teacher's schedule change) and the
-        slot turns red, with the warning at the top of the form."""
+        person, Entorns following the group (so every row button shows); then the B session moves to another time (a teacher's schedule change) and the
+        slot is no longer taught, with the warning at the top of the form."""
         space_type = self.env.ref('ems.space_type_classroom')
         location = self.env.ref('ems.work_location_main')
         space_a, space_b = self.env['ems.space'].create([
@@ -311,9 +311,10 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
              'work_location_id': location.id}
             for code in ('A', 'B')
         ])
-        programming, databases = self.env['ems.subject'].create([
+        programming, databases, environments = self.env['ems.subject'].create([
             {'code': code, 'acronym': acronym, 'name': name, 'study_ids': [(6, 0, [self.study.id])]}
-            for code, acronym, name in (('DOCTUTCS1', 'PRG', 'Programació'), ('DOCTUTCS2', 'BD', 'Bases de dades'))
+            for code, acronym, name in (('DOCTUTCS1', 'PRG', 'Programació'), ('DOCTUTCS2', 'BD', 'Bases de dades'),
+                                         ('DOCTUTCS3', 'ED', 'Entorns de desenvolupament'))
         ])
         other_teacher = self.env['hr.employee'].create({'name': '0000 Professora Grup B', 'employee_type': 'teacher'})
 
@@ -331,10 +332,11 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         lines(programming, self.group, self.teacher, space_a, [('0', 9.0), ('1', 9.0)])
         group_b_lines = lines(programming, self.other_group, other_teacher, space_b, [('2', 9.0), ('3', 9.0)])
         lines(databases, self.group, self.teacher, space_a, [('3', 11.0)])
+        lines(environments, self.group, self.teacher, space_a, [('4', 9.0)])
         Enrollment = self.env['ems.enrollment']
-        programming_enrollment, databases_enrollment = Enrollment.create([
+        programming_enrollment, databases_enrollment, _environments_enrollment = Enrollment.create([
             {'student_id': self.student.id, 'group_id': self.group.id, 'subject_id': subject.id}
-            for subject in (programming, databases)
+            for subject in (programming, databases, environments)
         ])
         self.student.custom_schedule = True
         programming_enrollment.action_customize_slots()
@@ -347,10 +349,13 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         url = self._student_url(self.student)
         open_tab = "document.querySelector(\".o_notebook .nav-link[name='studies']\").click();"
         slots = "div[name='enrollment_slot_ids'] .o_data_row"
-        # A wider margin than the default: the enrollment list overflows the notebook by a few pixels
-        # (Bootstrap's negative row margins), which clipped its last row button.
-        self._capture(url, '.o_notebook', 'horari-personalitzat-01-franges.png', padding=24,
-                      login='doc_shot_tutor', wait_for='.o_notebook', run=open_tab, wait_after=slots)
+        # Scrolled to the top first: the slots fall below the fold, where they come out blank.
+        scroll = "document.querySelector('.o_notebook').scrollIntoView({block: 'start'})"
+        clip = self._union_clip_js(['.o_notebook .o_notebook_headers', "div[name='enrollment_slot_ids']"])
+        self._capture(url, '#ems-clip', 'horari-personalitzat-01-franges.png', padding=0,
+                      login='doc_shot_tutor', wait_for='.o_notebook',
+                      run=[open_tab, scroll, clip], wait_after=[slots, slots, '#ems-clip'],
+                      beyond_viewport=False)
 
         # The group B Wednesday class moves to another time: the slot no longer matches anything.
         group_b_lines[0].with_context(**{EMS_BYPASS_TEMPLATE_LOCK_KEY: True}).action_archive()
@@ -581,7 +586,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         )
         # The tutor edits in it from the board on (issue #973).
         write_grade_analysis(sessions)
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-02.png',
@@ -602,7 +607,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             run=[open_row, edit], wait_after=['.o_grade_tutor_scroll tbody tr', 'input.o_grade_matrix_input'],
             marks=[('input.o_grade_matrix_input', '1', 'right')],
         )
-        sessions.sudo().write({'state': 'open'})
+        sessions.evaluation_id.sudo().write({'state': 'open'})
 
         # --- Work placement evaluation (EM) ---
         em_url = '/odoo/action-ems.action_em_grading_wizard'
@@ -640,7 +645,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
         # The 2nd evaluation in the board: the minute exists, with its forecast and "Drops out".
         write_grade_analysis(sessions)
         sessions.sudo().write({'round': '2'})
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         # Before the session starts: its button, and everything read only.
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_evaluation', 'JuntaAvaluacio-tutors-05a.png',
@@ -678,9 +683,9 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             wait_after=['.o_ems_board_stepper', '.o_grade_evaluation_group .o_form_view'], max_height=650,
         )
         # The 3rd evaluation: the outcomes read again and the enrollment proposal, from the view.
-        sessions.sudo().write({'state': 'open'})
+        sessions.evaluation_id.sudo().write({'state': 'open'})
         sessions.sudo().write({'round': '3'})
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self.env['ems.minute'].search(
             [('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'decision': 'repeat'})
@@ -718,7 +723,7 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
                 line.write({'score': score, 'is_scored': True})
             sessions |= session
         write_grade_analysis(sessions)
-        sessions.sudo().write({'state': 'board'})
+        sessions.evaluation_id.sudo().write({'state': 'board'})
         start_board(sessions)
         self._capture(
             '/odoo/action-ems.action_grade_evaluation_list', '.o_grade_tutor_scroll', 'JuntaAvaluacio-tutors-08.png',

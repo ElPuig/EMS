@@ -1,0 +1,13 @@
+id,name,sequence
+__import__.quality_origin_audit,Auditoria,10
+__import__.quality_origin_mailbox,Bústia de queixes i suggeriments,20
+__import__.quality_origin_survey,Enquestes de satisfacció,30
+__import__.quality_origin_observation,Observació personal,40
+__import__.quality_origin_review,RxD,50
+__import__.quality_origin_improvement_team,Equips de millora,60
+__import__.quality_origin_meeting,Reunió,70
+__import__.quality_origin_communication,"Comunicació (oral, correu electrònic, etc.)",80
+__import__.quality_origin_swot_process,DAFO (procés),90
+__import__.quality_origin_swot_plan,DAFO (PdD),100
+__import__.quality_origin_supplier,Proveïdors,110
+__import__.quality_origin_other,Altres,120

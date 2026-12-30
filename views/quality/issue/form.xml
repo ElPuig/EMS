@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_form">
+            <field name="name">ems.quality.issue.form</field>
+            <field name="model">ems.quality.issue</field>
+            <field name="arch" type="xml">
+                <!-- Read-only for whoever may only read it (ems_can_edit_form, from can_edit): the
+                     responsible people of its actions read it and write its evolution. -->
+                <form js_class="ems_can_edit_form">
+                    <header>
+                        <!-- Readonly on purpose: the state comes from the evolution, so moving it
+                             forward means adding an entry and saying why. -->
+                        <field name="state" widget="statusbar" readonly="1"/>
+                    </header>
+                    <!-- One page, no tabs: what was detected first and large, then everything done about it
+                         in the order it happens. -->
+                    <sheet class="o_ems_quality_issue">
+                        <!-- The type is chosen on opening the record and never changes (write() refuses it): from then
+                             on, the same band as on its card. -->
+                        <field name="type" widget="radio" options="{'horizontal': true}" invisible="id"/>
+                        <field name="type" widget="ems_quality_issue_head" readonly="1" invisible="not id"/>
+                        <field name="deadline_state" invisible="1"/>
+                        <div class="o_ems_issue_lead">
+                            <label for="description" string="What was detected"/>
+                            <field name="description" widget="list.text" placeholder="What was detected"/>
+                        </div>
+                        <!-- Two strips, each label over its value: what it is and its rating, and where it comes from. -->
+                        <div class="o_ems_issue_facts" name="facts">
+                            <div class="o_ems_issue_fact_wide">
+                                <label for="process_id"/>
+                                <!-- What each phase needs: _ems_missing(), which checks it on the server. A record may be
+                                     closed as discarded without them. -->
+                                <field name="process_id" required="not id or action_ids" options="{'no_create': True}"/>
+                            </div>
+                            <div>
+                                <label for="entry_date"/>
+                                <field name="entry_date"/>
+                            </div>
+                            <!-- Once open, the course is in the code. -->
+                            <div invisible="id">
+                                <label for="course_id"/>
+                                <field name="course_id"/>
+                            </div>
+                            <!-- An imported one was not opened by whoever imported it. -->
+                            <div invisible="not id or legacy_ref">
+                                <label for="create_uid" string="Opened by"/>
+                                <field name="create_uid" readonly="1"/>
+                            </div>
+                            <div>
+                                <label for="impact"/>
+                                <field name="impact" widget="ems_scale" options="{'max': 5}" invisible="type != 'risk'"/>
+                                <field name="impact" widget="ems_scale" options="{'max': 10}" invisible="type == 'risk'"/>
+                            </div>
+                            <div invisible="type != 'risk'">
+                                <label for="probability"/>
+                                <field name="probability" widget="ems_scale" options="{'max': 5}"/>
+                            </div>
+                            <div invisible="type not in ('om', 'obs', 'change')">
+                                <label for="opportunity"/>
+                                <field name="opportunity" widget="ems_scale" options="{'max': 10}"/>
+                            </div>
+                            <div invisible="not rating">
+                                <label for="rating"/>
+                                <div class="d-flex align-items-center gap-2">
+                                    <field name="total" class="w-auto fw-bold" invisible="type == 'nc'"/>
+                                    <field name="rating" widget="badge" class="w-auto" decoration-success="rating == 'low'"
+                                           decoration-warning="rating == 'medium'" decoration-danger="rating == 'high'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_ems_issue_facts o_ems_issue_source" name="source">
+                            <div class="o_ems_issue_origin">
+                                <label for="origin_id"/>
+                                <field name="origin_id" required="not id or action_ids" options="{'no_create': True}"/>
+                            </div>
+                            <div invisible="type != 'nc'">
+                                <label for="indicators"/>
+                                <field name="indicators"/>
+                            </div>
+                            <div class="o_ems_issue_fact_wide">
+                                <label for="links"/>
+                                <field name="links" placeholder="Paste a link, or a title with its link"/>
+                            </div>
+                            <div>
+                                <label for="document_ids"/>
+                                <field name="document_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </div>
+                            <div>
+                                <label for="minute_ids"/>
+                                <field name="minute_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_analysis" invisible="type != 'nc'">
+                            <h3>Root cause analysis</h3>
+                            <field name="analysis" widget="list.text" placeholder="Why it happened"/>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_actions">
+                            <h3>Actions</h3>
+                            <div class="o_ems_issue_inline">
+                                <label for="proposal_date"/>
+                                <field name="proposal_date" required="action_ids"/>
+                            </div>
+                            <!-- One action, or a nonconformity's repair and corrective ones (PLAN_ACTION_TYPES). -->
+                            <field name="action_ids" widget="ems_record_cards" context="{'ems_card_slots': ['repair', 'corrective'] if type == 'nc' else ['change'] if type == 'change' else ['preventive'] if type == 'risk' else ['improvement'], 'default_course_id': course_id}"
+                                   options="{'slot_field': 'type', 'header_fields': ['code', 'type', 'deadline_date', 'deadline_text', 'responsible_role_id', 'responsible_workgroup_ids', 'responsible_employee_ids', 'resources'], 'body_fields': ['name'], 'can_add': true, 'can_delete': true, 'hide_empty': true}">
+                                <list>
+                                    <field name="code" readonly="1"/>
+                                    <field name="type" readonly="1" force_save="1"/>
+                                    <field name="deadline_date" string="Deadline"/>
+                                    <field name="deadline_text" string="or" placeholder="When, in words"/>
+                                    <field name="responsible_role_id" string="Responsible post" options="{'no_create': True, 'no_open': True}" placeholder="Post"/>
+                                    <field name="responsible_workgroup_ids" string="Responsible workgroups" widget="many2many_tags" options="{'no_create': True}" placeholder="Workgroups"/>
+                                    <field name="responsible_employee_ids" string="Responsible people" widget="many2many_tags" options="{'no_create': True}" placeholder="People"/>
+                                    <field name="resources" placeholder="Resources"/>
+                                    <field name="name" string="What will be done" widget="text" placeholder="What will be done"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_efficacy">
+                            <h3>Assessment of efficacy</h3>
+                            <div class="o_ems_issue_facts">
+                                <div class="o_ems_issue_half">
+                                    <label for="completion_criteria"/>
+                                    <field name="completion_criteria" widget="list.text" placeholder="When will it be finished"/>
+                                </div>
+                                <div class="o_ems_issue_half">
+                                    <label for="efficacy_criteria"/>
+                                    <field name="efficacy_criteria" widget="list.text" placeholder="How will efficacy be measured"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_evolution">
+                            <h3>Evolution</h3>
+                            <field name="followup_ids">
+                                <list editable="bottom" default_order="date, id">
+                                    <field name="date" width="110px" options="{'max_date': 'today'}"/>
+                                    <field name="state" width="210px" widget="ems_editable_badge" decoration-primary="state == 'new'" decoration-info="state == 'in_progress'" decoration-warning="state == 'review'" decoration-success="state == 'closed'"/>
+                                    <field name="description"/>
+                                    <field name="author_employee_id" width="180px" readonly="1"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div class="o_ems_minute_block" name="block_related">
+                            <h3>Related records</h3>
+                            <div class="o_ems_issue_facts">
+                                <div class="o_ems_issue_fact_wide">
+                                    <label for="parent_id"/>
+                                    <field name="parent_id" options="{'no_create': True}"/>
+                                </div>
+                                <div invisible="not legacy_ref">
+                                    <label for="legacy_ref"/>
+                                    <field name="legacy_ref"/>
+                                </div>
+                            </div>
+                            <label for="child_ids" invisible="not child_ids"/>
+                            <field name="child_ids" readonly="1" invisible="not child_ids">
+                                <list>
+                                    <field name="code" width="190px"/>
+                                    <field name="type"/>
+                                    <field name="description"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </div>
+                        <field name="can_edit" invisible="1"/>
+                        <field name="active" invisible="1"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

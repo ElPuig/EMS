@@ -21,7 +21,7 @@ This section contains the manuals for **secretariat staff**.
 - [AMPA members](../tutors/ampa.md) — See which students of the centre are AMPA members and list them (manual shared with the tutors).
 - [Printing student cards](student-card.md) — Print the cards of a group, of a few students or of one as a PDF, what they show and how to print them double-sided.
 - [Authorizations: creating, sending and following up](authorizations.md) — Creating authorization forms, sending them to students during the course and following up the answers.
-- [Convalidations: registering resolutions](convalidations.md) — Registering resolved convalidations in Esfera and closing them so the student receives the resolution and sees the grade.
+- [Convalidations: verifying documents and registering resolutions](convalidations.md) — Checking the original documents, registering resolved convalidations in Esfera and closing them so the student receives the resolution and sees the grade.
 - [Certificates: registering, issuing and following up requests](certificates.md) — Registering a former student's request (even one who is not in EMS) and sending them the form, issuing certificates and following up every request.
 - [Contact data requests: asking families to update their details](../tutors/contact-data-requests.md) — Ask students and families to review their contact details from the portal, follow up the answers and approve the changes (shared manual with the tutors).
 - [Your check-ins and correction requests](../teachers/attendance-corrections.md) — Reviewing your own check-ins and check-outs and requesting a correction when one has the wrong time, for example after an automatic check-out (shared manual with the teachers).

@@ -44,8 +44,15 @@ happen to clash.
 Below the grid, a **Subject → Teacher(s)** table lists every subject (and, when set, topic)
 the student takes and who teaches it — a subject split into topics shows one row per topic.
 
-This tab is entirely read-only: to change anything, edit the relevant teacher's own Schedule
-tab, or the student's own enrollments, instead.
+This tab is entirely read-only. To change what it shows, edit the relevant teacher's own
+Schedule tab, the student's enrollments, or the student's
+[custom schedule](../tutors/custom-schedule.md).
+
+### Students with a custom schedule
+
+When a subject has a [custom schedule](../tutors/custom-schedule.md), the grid only shows the
+sessions chosen for the student, including those they take with another group. A subject marked
+**not in person** doesn't appear at all, although the student is still enrolled and graded in it.
 
 ### Dashed classes
 

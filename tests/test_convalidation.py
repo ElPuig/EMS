@@ -22,6 +22,20 @@ def close_convalidation_period(env):
     close_yearly_period(env, 'convalidation')
 
 
+def ask_for_documents(env, request, *lines):
+    """Ask for documents through the dialog: (catalog entry, details, verified by the secretariat)
+    each. Returns the new ones."""
+    before = request.sudo().document_ids
+    env['ems.convalidation.info_wizard'].create({
+        'convalidation_id': request.id,
+        'line_ids': [(0, 0, {'reason_id': env.ref(f'ems.convalidation_info_reason_{name}').id,
+                             'details': details, 'requires_verification': verified})
+                     for name, details, verified in lines],
+    }).action_send()
+    request.invalidate_recordset()
+    return request.document_ids - before
+
+
 def create_convalidation_fixtures(cls):
     """A vocational training study (its level allows convalidations) with two graded subjects and a
     tutorship, a group, the running course, and one user per role involved (Head of Studies,
@@ -180,7 +194,7 @@ class TestConvalidation(TransactionCase):
                 'group_id': self.group.id, 'subject_id': subject.id})
             session.fill_students()
         if state != 'open':
-            session.state = state
+            session.evaluation_id.state = state
         return session.grade_subject_line_ids.filtered(lambda line: line.student_id == student)
 
     # --- requests ------------------------------------------------------------
@@ -341,8 +355,7 @@ class TestConvalidation(TransactionCase):
         # The applicant can no longer cancel it, but can still be asked for documents.
         with self.assertRaises(UserError):
             request.action_cancel()
-        self.env['ems.convalidation.info_wizard'].with_user(self.head_of_studies).create({
-            'convalidation_id': request.id, 'message': "Send the Ministry's form"}).action_send()
+        self._ask_for_documentation(request, "Send the Ministry's form")
         # Waiting for it, still cancellable by nobody; once it arrives it is back with the Ministry.
         self.assertEqual(request.state, 'documentation')
         with self.assertRaises(UserError):
@@ -797,8 +810,7 @@ class TestConvalidation(TransactionCase):
         asking for documents and validating, and the secretary completing, all post. Followers
         would be emailed every later message - the resolution included."""
         request = self._request()
-        self.env['ems.convalidation.info_wizard'].with_user(self.head_of_studies).create({
-            'convalidation_id': request.id, 'message': "Attach the certificate"}).action_send()
+        self._ask_for_documentation(request, "Attach the certificate")
         request._ems_portal_add_documents(self.env['ir.attachment'], "Here it is")
         self._line(request).with_user(self.head_of_studies).action_grant()
         self._close(request)
@@ -821,39 +833,288 @@ class TestConvalidation(TransactionCase):
 
     # --- asking the student for more documentation ---------------------------
 
-    def _ask_for_documentation(self, request, message=None, reason=None):
-        vals = {'convalidation_id': request.id, 'message': message}
-        if reason:
-            vals['reason_id'] = reason.id
-        self.env['ems.convalidation.info_wizard'].with_user(self.head_of_studies).create(vals).action_send()
+    def _reason(self, name):
+        return self.env.ref(f'ems.convalidation_info_reason_{name}')
+
+    def _ask_for(self, request, *lines):
+        return ask_for_documents(self.env(user=self.head_of_studies), request, *lines)
+
+    def _ask_for_documentation(self, request, details=None, name='syllabus'):
+        return self._ask_for(request, (name, details, False))
+
+    def _scan(self, user=None, name='scan.pdf'):
+        """A file as the dialog's widget uploads it: not linked to any record yet."""
+        return self.env['ir.attachment'].with_user(user or self.secretary).create({
+            'name': name, 'raw': b'%PDF-1.4 scan', 'res_model': 'ems.convalidation.verification_wizard', 'res_id': 0})
+
+    def _verify(self, document, result='verified', files=None, notes=None, user=None):
+        user = user or self.secretary
+        files = self._scan(user) if files is None and result == 'verified' else files
+        self.env['ems.convalidation.verification_wizard'].with_user(user).create({
+            'document_id': document.id, 'result': result, 'notes': notes,
+            'attachment_ids': [(6, 0, files.ids if files else [])],
+        }).action_confirm()
+        document.invalidate_recordset()
+
+    def _request_mails(self, request):
+        return self.env['mail.mail'].sudo().search([
+            ('model', '=', 'ems.convalidation'), ('res_id', '=', request.id)])
 
     def test_head_of_studies_asks_for_documentation(self):
         request = self._request()
-        self._ask_for_documentation(request, "Please attach the academic certificate of your previous studies.")
+        document = self._ask_for_documentation(request, "With the hours of each module")
         # The request now waits for the applicant (issue #577).
         self.assertEqual(request.state, 'documentation')
-        # Kept on the request, for the portal to show it next to the answer form.
-        self.assertEqual(request.info_request_reason_id,
-                         self.env.ref('ems.convalidation_info_reason_previous_centre'))
-        self.assertEqual(request.info_request, "Please attach the academic certificate of your previous studies.")
+        self.assertEqual(document.reason_id, self._reason('syllabus'))
+        self.assertEqual((document.details, document.state), ("With the hours of each module", 'pending'))
         self.assertTrue(request.info_request_date)
-        mails = self.env['mail.mail'].sudo().search([
-            ('model', '=', 'ems.convalidation'), ('res_id', '=', request.id)])
-        self.assertEqual(len(mails), 1)
-        self.assertEqual(mails.email_to, self.student.email)
-        self.assertTrue(request.message_ids.filtered(
-            lambda message: 'academic certificate' in (message.body or '')))
+        mail = self._request_mails(request)
+        self.assertEqual(mail.email_to, self.student.email)
+        self.assertTrue(request.message_ids.filtered(lambda message: 'hours of each module' in (message.body or '')))
 
-    def test_the_reason_alone_is_enough_and_travels_in_the_email(self):
+    # --- documents verified by the secretariat (issue #1080) -------------------
+
+    def test_the_dialog_starts_with_the_most_usual_document(self):
+        reason = self.env['ems.convalidation.info_reason'].default_reason()
+        reason.requires_verification = True
+        wizard = self.env['ems.convalidation.info_wizard'].new({'convalidation_id': self._request().id})
+        self.assertEqual(wizard.line_ids.reason_id._origin, reason)
+        self.assertTrue(wizard.line_ids.requires_verification)
+
+    def test_verification_follows_the_catalog_unless_changed(self):
+        self._reason('title').requires_verification = True
+        self._reason('syllabus').requires_verification = False
+        wizard = self.env['ems.convalidation.info_wizard'].create({
+            'convalidation_id': self._request().id,
+            'line_ids': [(0, 0, {'reason_id': self._reason('title').id}),
+                         (0, 0, {'reason_id': self._reason('syllabus').id}),
+                         (0, 0, {'reason_id': self._reason('title').id, 'requires_verification': False})]})
+        self.assertEqual(wizard.line_ids.mapped('requires_verification'), [True, False, False])
+
+    def test_at_least_one_document_is_asked_for(self):
+        with self.assertRaises(UserError):
+            self._ask_for(self._request())
+
+    def test_the_email_tells_what_to_attach_from_what_to_take(self):
+        attach = {'en_US': 'Attach on the school portal', 'ca_ES': 'Adjunteu al portal', 'es_ES': 'Adjuntad en el portal'}
+        take = {'en_US': 'Take the original', 'ca_ES': "Porteu l'original", 'es_ES': 'Llevad el original'}
+        cases = [([('syllabus', None, False)], True, False), ([('title', None, True)], False, True),
+                 ([('syllabus', None, False), ('title', 'B2', True)], True, True)]
+        for lang in ('en_US', 'ca_ES', 'es_ES'):
+            if not self.env['res.lang']._lang_get(lang):
+                continue
+            self.student.lang = lang
+            for lines, attaches, takes in cases:
+                with self.subTest(lang=lang, lines=lines):
+                    request = self._request()
+                    self._ask_for(request, *lines)
+                    body = self._request_mails(request).body_html
+                    body = body.replace('&#39;', "'")
+                    self.assertEqual(attach[lang] in body, attaches)
+                    self.assertEqual(take[lang] in body, takes)
+                    for name, _details, _verified in lines:
+                        self.assertIn(self._reason(name).with_context(lang=lang).name, body)
+
+    def test_the_secretariat_verifies_every_original(self):
+        hold_position(self.env, 'ems.role_dhos', self.head_of_studies)
         request = self._request()
-        reason = self.env.ref('ems.convalidation_info_reason_syllabus')
-        self._ask_for_documentation(request, reason=reason)
-        self.assertEqual(request.info_request_reason_id, reason)
-        self.assertFalse(request.info_request)
-        mail = self.env['mail.mail'].sudo().search([
-            ('model', '=', 'ems.convalidation'), ('res_id', '=', request.id)])
-        reason_text = reason.with_context(lang=self.student.lang or 'en_US').name
-        self.assertIn(reason_text, mail.body_html)
+        certificate, title = self._ask_for(request, ('previous_centre', None, True), ('title', "English B2", True))
+        self.assertEqual(request.state, 'verification')
+        self.assertFalse(self._tasks(request, 'ems.mail_activity_convalidation_review'))
+        self.assertIn(self.secretary, self._tasks(request, 'ems.mail_activity_convalidation_verification').user_id)
+
+        self._verify(certificate)
+        self.assertEqual((certificate.state, certificate.verified_by_id), ('verified', self.secretary))
+        self.assertTrue(certificate.verification_date)
+        self.assertEqual(request.state, 'verification', "the other one is still pending")
+
+        self._verify(title, 'not_verified', notes="It is a photocopy")
+        self.assertEqual((title.state, title.attachment_ids.ids), ('not_verified', []))
+        self.assertEqual(request.state, 'pending')
+        self.assertFalse(self._tasks(request, 'ems.mail_activity_convalidation_verification'))
+        self.assertEqual(self._tasks(request, 'ems.mail_activity_convalidation_review').user_id, self.head_of_studies)
+        self.assertIn("English B2 - It is a photocopy", request.unverified_html)
+        self.assertNotIn(certificate.display_name, request.unverified_html)
+        # A warning, not a block: the Head of Studies decides.
+        self._line(request).with_user(self.head_of_studies).action_grant()
+        request.with_user(self.head_of_studies).action_propose()
+        self.assertEqual(request.state, 'direction')
+
+    def test_a_scan_that_could_not_be_verified_never_reads_as_verified(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        self._verify(document, 'not_verified', files=self._scan(), notes="The seal is missing")
+        self.assertEqual(document.state, 'not_verified')
+        self.assertEqual(document.attachment_ids.mapped('name'), ['scan.pdf'])
+
+    def test_a_result_needs_its_scan_or_its_reason(self):
+        document = self._ask_for(self._request(), ('title', None, True))
+        with self.assertRaises(UserError):
+            self._verify(document, files=self.env['ir.attachment'])
+        for notes in (None, '   '):
+            with self.assertRaises(UserError):
+                self._verify(document, 'not_verified', notes=notes)
+        self.assertEqual(document.state, 'pending')
+
+    def test_the_applicants_files_and_the_scans_are_kept_apart(self):
+        request = self._request()
+        syllabus, title = self._ask_for(request, ('syllabus', None, False), ('title', None, True))
+        upload = self.env['ir.attachment'].create({
+            'name': 'syllabus.pdf', 'raw': b'%PDF-1.4', 'res_model': request._name, 'res_id': request.id})
+        request._ems_portal_add_documents(upload, "", {syllabus: upload})
+        self._verify(title)
+        self.assertEqual((syllabus.provided_by, syllabus.attachment_ids), ('applicant', upload))
+        self.assertEqual(title.provided_by, 'secretariat')
+        # Each file in one place only: what was asked for is not repeated among what came with the request.
+        self.assertFalse(request.attachment_ids)
+        self.assertEqual((title.attachment_ids.res_model, title.attachment_ids.res_id), (title._name, title.id))
+        self.assertTrue(title.with_user(self.head_of_studies).attachment_ids.name)
+
+    def test_no_scan_joins_the_applicants_files_while_the_originals_are_verified(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        scan = {'attachment_ids': [(0, 0, {'name': 'scan.pdf', 'raw': b'%PDF-1.4'})]}
+        for user in (self.secretary, self.head_of_studies):
+            with self.assertRaises(UserError):
+                request.with_user(user).write(scan)
+        self._verify(document)
+        request.with_user(self.secretary).write(scan)
+        self.assertEqual(request.attachment_ids.mapped('name'), ['scan.pdf'])
+
+    def test_mixed_request_ends_when_both_sides_are_done(self):
+        """The secretariat and the applicant finish in any order, the Ministry's requests included."""
+        for ministry in (False, True):
+            for portal_first in (True, False):
+                with self.subTest(ministry=ministry, portal_first=portal_first):
+                    request = self._request()
+                    if ministry:
+                        request.with_user(self.head_of_studies).action_send_to_ministry()
+                    _syllabus, title = self._ask_for(request, ('syllabus', None, False), ('title', None, True))
+                    self.assertEqual(request.state, 'verification')
+                    if portal_first:
+                        request._ems_portal_add_documents(self.env['ir.attachment'], "I don't have it")
+                        self.assertEqual(request.state, 'verification')
+                        self._verify(title)
+                    else:
+                        self._verify(title)
+                        self.assertEqual(request.state, 'documentation')
+                        request.with_user(self.head_of_studies).action_documentation_received()
+                    self.assertEqual(request.state, 'ministry' if ministry else 'pending')
+
+    def test_an_answer_without_the_file_reads_as_not_provided(self):
+        request = self._request()
+        syllabus, other = self._ask_for(request, ('syllabus', None, False), ('other', "Anything", False))
+        upload = self.env['ir.attachment'].create({
+            'name': 'syllabus.pdf', 'raw': b'%PDF-1.4', 'res_model': request._name, 'res_id': request.id})
+        request._ems_portal_add_documents(upload, "I lost the other one", {syllabus: upload})
+        self.assertEqual((syllabus.state, other.state, request.state), ('received', 'missing', 'pending'))
+
+    def test_a_result_can_be_corrected_while_under_review(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        self._verify(document, 'not_verified', notes="Wrong student")
+        action = document.with_user(self.secretary).action_open_verification()
+        self.assertEqual(action['context']['default_notes'], "Wrong student")
+        self._verify(document)
+        self.assertEqual((document.state, request.state), ('verified', 'pending'))
+        self.assertFalse(request.unverified_html)
+        # Kept as it was: the same scan is confirmed again.
+        self._verify(document, files=document.attachment_ids)
+        self._line(request).with_user(self.head_of_studies).action_grant()
+        request.with_user(self.head_of_studies).action_propose()
+        with self.assertRaises(UserError):
+            self._verify(document, 'not_verified', notes="Too late")
+
+    def test_asking_again_replaces_what_could_not_be_verified(self):
+        request = self._request()
+        first = self._ask_for(request, ('title', None, True))
+        self._verify(first, 'not_verified', notes="It is a photocopy")
+        second = self._ask_for(request, ('title', "The original", True))
+        self.assertTrue(first.is_superseded)
+        self.assertEqual((second.state, request.state), ('pending', 'verification'))
+        self.assertFalse(request.unverified_html)
+        # Its button is gone, and by RPC it is refused too: the result goes on the new one.
+        with self.assertRaises(UserError):
+            first.with_user(self.secretary).action_open_verification()
+        with self.assertRaises(UserError):
+            self._verify(first)
+        self.assertEqual(first.state, 'not_verified')
+
+    def test_head_of_studies_drops_a_pending_document(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        with self.assertRaises(UserError):
+            document.with_user(self.secretary).action_discard()
+        document.with_user(self.head_of_studies).action_discard()
+        self.assertFalse(document.exists())
+        self.assertEqual(request.state, 'pending')
+        answered = self._ask_for(request, ('title', None, True))
+        self._verify(answered)
+        with self.assertRaises(UserError):
+            answered.with_user(self.head_of_studies).action_discard()
+
+    def test_the_applicant_can_cancel_while_the_originals_are_verified(self):
+        request = self._request()
+        self._ask_for(request, ('title', None, True))
+        request._ems_cancel()
+        self.assertEqual(request.state, 'cancelled')
+        self.assertFalse(request.activity_ids)
+        # Reopened, it goes back to waiting for the same document.
+        request.with_user(self.secretary).action_reopen()
+        self.assertEqual(request.state, 'verification')
+
+    def test_only_the_secretariat_verifies_by_rpc(self):
+        tutor = self._tutor_of()
+        request = self._request()
+        document, syllabus = self._ask_for(request, ('title', None, True), ('syllabus', None, False))
+        for user in (self.head_of_studies, self.director, tutor, self.teacher):
+            with self.subTest(user=user.name), self.assertRaises(UserError):
+                document.with_user(user).action_open_verification()
+        for user in (self.head_of_studies, self.secretary, tutor):
+            for forged in ({}, {'ems_verify': True, 'install_mode': True}):
+                with self.assertRaises(AccessError):
+                    document.with_user(user).with_context(**forged).write({'state': 'verified'})
+            with self.assertRaises(AccessError):
+                self.env['ems.convalidation.document'].with_user(user).create({
+                    'convalidation_id': request.id, 'reason_id': self._reason('title').id, 'state': 'verified'})
+            with self.assertRaises(AccessError):
+                document.with_user(user).unlink()
+        # What is to be attached on the portal has no original to verify.
+        with self.assertRaises(UserError):
+            document.browse(syllabus.id).with_user(self.secretary).action_open_verification()
+        self.assertEqual(document.state, 'pending')
+
+    def test_another_records_file_is_not_a_scan(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        applicants = self.env['ir.attachment'].create({
+            'name': 'copy.pdf', 'raw': b'%PDF-1.4', 'res_model': request._name, 'res_id': request.id})
+        with self.assertRaises(UserError):
+            self._verify(document, files=applicants)
+        with self.assertRaises(UserError):
+            document.with_user(self.secretary)._ems_set_verification(
+                'verified', self._scan(self.head_of_studies).with_user(self.secretary), None)
+
+    def test_tutor_reads_the_documents_as_the_applicant_does(self):
+        tutor = self._tutor_of()
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        self._verify(document, 'not_verified', files=self._scan(), notes="It is a photocopy")
+        for field_name in ('document_ids', 'unverified_html'):
+            with self.assertRaises(AccessError, msg=field_name):
+                request.with_user(tutor).read([field_name])
+        self.assertFalse(self.env['ir.attachment'].with_user(tutor).search([('id', 'in', document.attachment_ids.ids)]))
+        html = request.with_user(tutor).student_view_html
+        self.assertIn('o_ems_convalidation_asked_document', html)
+        self.assertNotIn('photocopy', html)
+
+    def test_deleting_a_request_deletes_its_scans(self):
+        request = self._request()
+        document = self._ask_for(request, ('title', None, True))
+        self._verify(document)
+        scan = document.attachment_ids
+        request.unlink()
+        self.assertFalse(scan.exists())
 
     def test_the_answer_puts_the_request_back_under_review(self):
         hold_position(self.env, 'ems.role_dhos', self.head_of_studies)
@@ -894,8 +1155,7 @@ class TestConvalidation(TransactionCase):
     def test_information_cannot_be_asked_for_once_completed(self):
         request = self._completed()
         with self.assertRaises(UserError):
-            self.env['ems.convalidation.info_wizard'].with_user(self.head_of_studies).create({
-                'convalidation_id': request.id, 'message': "Too late"}).action_send()
+            self._ask_for_documentation(request, "Too late")
 
     # --- tasks ---------------------------------------------------------------
 
@@ -941,7 +1201,8 @@ class TestConvalidation(TransactionCase):
         """Owned by positions, not by a configurable list: they stay out of that screen, like
         attendance corrections (docs/en/developers/shared/task_assignment.md)."""
         for xmlid in ('ems.mail_activity_convalidation_review', 'ems.mail_activity_convalidation_resolution',
-                      'ems.mail_activity_convalidation_registration'):
+                      'ems.mail_activity_convalidation_registration',
+                      'ems.mail_activity_convalidation_verification'):
             self.assertFalse(self.env.ref(xmlid).ems_task_assignment)
 
     # --- the student's own background ----------------------------------------
@@ -1406,9 +1667,9 @@ class TestConvalidation(TransactionCase):
         students = self.env['res.partner'].create([{
             'name': f'Convalidation Student {index}', 'contact_type': 'student', 'student_id': next_student_id(),
             'main_group_id': self.group.id, 'birth_date': '2000-01-01',
-        } for index in range(5)])
+        } for index in range(6)])
         requests = {}
-        for state, student in zip(('pending', 'documentation', 'ministry', 'direction', 'in_progress'), students):
+        for state, student in zip(('pending', 'documentation', 'verification', 'ministry', 'direction', 'in_progress'), students):
             request = self._request(student=student)
             request.sudo().write({'state': state})
             requests[state] = request
@@ -1425,7 +1686,7 @@ class TestConvalidation(TransactionCase):
         self.assertEqual(self._pending_for(self.head_of_studies, requests), {'pending', 'ministry'})
         self.assertEqual(self._pending_for(self.director, requests), {'direction'},
                          "the Director implies the Head of Studies' group, but only resolves")
-        self.assertEqual(self._pending_for(self.secretary, requests), {'in_progress'})
+        self.assertEqual(self._pending_for(self.secretary, requests), {'verification', 'in_progress'})
 
     def test_the_administrator_and_several_roles_find_the_sum(self):
         requests = self._one_request_per_open_state()
@@ -1433,8 +1694,8 @@ class TestConvalidation(TransactionCase):
         both = create_role_user(self, 'head_of_studies', 'test_convalidation_hos_secretary')
         both.groups_id = [(4, self.env.ref('ems.group_secretary').id)]
 
-        self.assertEqual(self._pending_for(admin, requests), {'pending', 'ministry', 'direction', 'in_progress'})
-        self.assertEqual(self._pending_for(both, requests), {'pending', 'ministry', 'in_progress'})
+        self.assertEqual(self._pending_for(admin, requests), {'pending', 'verification', 'ministry', 'direction', 'in_progress'})
+        self.assertEqual(self._pending_for(both, requests), {'pending', 'verification', 'ministry', 'in_progress'})
 
     def test_pending_for_me_follows_the_state_and_can_be_negated(self):
         requests = self._one_request_per_open_state()
@@ -1465,7 +1726,7 @@ class TestConvalidation(TransactionCase):
 
         self.assertEqual(found, mine)
         with self.assertRaises(AccessError):
-            mine.with_user(tutor).write({'info_request': 'x'})
+            mine.with_user(tutor).write({'cancel_reason': 'x'})
         with self.assertRaises(AccessError):
             mine.with_user(tutor).unlink()
         with self.assertRaises(AccessError):

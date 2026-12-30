@@ -16,8 +16,8 @@ class TestGradeEvaluationAccess(TransactionCase):
         cls.orientation = create_role_user(cls, 'orientation', 'test_eval_access_orientation', name='Access Orientation')
         cls.coexistence = create_role_user(cls, 'coexistence', 'test_eval_access_coexistence', name='Access Coexistence')
         write_grade_analysis(cls.grade_subject)
-        cls.grade_subject.with_user(cls.head_of_studies).write({'state': 'board'})
-        cls.minute = cls.grade_subject._ems_board_minutes()
+        cls.grade_subject.evaluation_id.with_user(cls.head_of_studies).write({'state': 'board'})
+        cls.minute = cls.grade_subject.evaluation_id._ems_board_minutes()
         start_board(cls.grade_subject)
         cls.evaluation = cls.grade_subject.evaluation_id
         cls.board_line = cls.minute.board_student_ids.filtered(lambda line: line.student_id == cls.student)
@@ -77,8 +77,8 @@ class TestGradeEvaluationChain(TransactionCase):
         write_grade_analysis(cls.grade_subject)
 
     def _to_board(self):
-        self.grade_subject.sudo().write({'state': 'board'})
-        return self.grade_subject._ems_board_minutes().with_env(self.env)
+        self.grade_subject.evaluation_id.sudo().write({'state': 'board'})
+        return self.grade_subject.evaluation_id._ems_board_minutes().with_env(self.env)
 
     def _guide(self, user):
         """The whole board, as the evaluation screen does it."""

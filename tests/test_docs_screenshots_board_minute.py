@@ -63,7 +63,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
         write_grade_analysis(sessions)
-        sessions.with_user(self.head_of_studies).write({'state': 'board'})
+        sessions.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
         return self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', grade_round)])
 
     # The form scrolls inside its own container: a block below the first screen comes out blank
@@ -75,6 +75,12 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
         return minute.board_student_ids.filtered(lambda line: line.student_id == self.students[index])
 
     def test_capture_board_minute(self):
+        # Two students gone before the evaluation and one whose withdrawal is being processed (issue #1026).
+        for name, reason in (('Emma Exemple Mas', 'Canvi de centre'), ('Ferran Exemple Riu', False)):
+            self.env['res.partner'].create({
+                'name': name, 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': self.group.id,
+            })._ems_register_exit('withdrawal', self.env['ems.datetime_utils'].get_local_today(), reason)
+        self.students[2].write({'withdrawal_expected': True, 'withdrawal_expected_note': 'Ha trobat feina'})
         # 2nd evaluation: the forecasts, a student who works and one who is leaving.
         minute = self._round('2', {
             0: [7, 6, 8, 6, 7, 5, 8, 7, 6], 1: [4, 5, 3, 6, 4, 5, 7, 6, 5],
@@ -97,6 +103,10 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_board_tutor', wait_for="div[name='block_board_students'] .o_data_row",
                       run=self.SHOW_STUDENTS, wait_after="div[name='block_board_students']",
                       viewport_width=1440, beyond_viewport=False)
+        self._capture(url, "div[name='block_board_statistics']", 'acta-junta-06-estadistiques.png',
+                      login='doc_shot_board_tutor', wait_for="div[name='board_withdrawals']",
+                      run=self.SHOW_STUDENTS.replace('block_board_students', 'block_board_statistics'),
+                      wait_after="div[name='block_board_statistics']", viewport_width=1440, beyond_viewport=False)
         # 3rd evaluation: EMS proposes "Promotes" to whoever passed everything; the tutor sets
         # "Repeats" for one who did not, and both get the enrollment proposal button.
         minute = self._round('3', {

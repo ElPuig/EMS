@@ -52,13 +52,13 @@ class TestGradeEvaluationTour(HttpCase):
         # They teach one of the three subjects.
         self.env['ems.teaching'].create({'teacher_id': self.group.tutor_id.id, 'group_id': self.group.id,
                                          'subject_id': self.sessions[1].subject_id.id})
-        self.sessions.write({'state': 'board'})
-        self.assertTrue(self.sessions._ems_board_minutes())
-        self.sessions.write({'state': 'open'})
+        self.sessions.evaluation_id.write({'state': 'board'})
+        self.assertTrue(self.sessions.evaluation_id._ems_board_minutes())
+        self.sessions.evaluation_id.write({'state': 'open'})
         self.start_tour("/odoo", "ems_grade_evaluation_reopened_tutor", login="tour_tutor_grade_evaluation_open")
 
     def test_board_evaluation_is_read_only_for_a_teacher(self):
-        self.sessions.write({'state': 'board'})
+        self.sessions.evaluation_id.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_read_only", login="tour_teacher_grade_evaluation")
 
     def test_board_evaluation_is_read_only_for_coexistence(self):
@@ -66,7 +66,7 @@ class TestGradeEvaluationTour(HttpCase):
         tutor_user = create_role_user(self, 'teacher', 'tour_tutor_grade_evaluation', name='Grade Evaluation Tour Tutor')
         self.group.tutor_id = create_role_employee(self, tutor_user, name='Grade Evaluation Tour Tutor')
         create_role_user(self, 'coexistence', 'tour_coexistence_grade_evaluation', name='Grade Evaluation Tour Coexistence')
-        self.sessions.write({'state': 'board'})
+        self.sessions.evaluation_id.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_board_support_reader", login="tour_coexistence_grade_evaluation")
 
     def test_head_of_studies_corrects_a_module_of_another_group_tour(self):
@@ -83,8 +83,8 @@ class TestGradeEvaluationTour(HttpCase):
         elsewhere = self.env['ems.grade_subject'].create({
             'group_id': group.id, 'subject_id': subject.id, 'round': '1', 'teacher_id': self.teacher.id})
         elsewhere.fill_students()
-        self.sessions.write({'state': 'ready'})
-        elsewhere.write({'state': 'board'})
+        self.sessions.evaluation_id.write({'state': 'ready'})
+        elsewhere.evaluation_id.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_head_of_studies_elsewhere", login="tour_hos_grade_evaluation")
         self.assertEqual(elsewhere.grade_outcome_line_ids.mapped('score'), [8])
 
@@ -131,5 +131,5 @@ class TestGradeEvaluationReinforcementTour(HttpCase):
         self.start_tour("/odoo", "ems_grade_evaluation_reinforcement_teacher", login="tour_teacher_reinforcement")
 
     def test_the_subject_shows_in_the_main_group_from_the_board(self):
-        self.sessions.write({'state': 'board'})
+        self.sessions.evaluation_id.write({'state': 'board'})
         self.start_tour("/odoo", "ems_grade_evaluation_reinforcement_tutor", login="tour_tutor_reinforcement")

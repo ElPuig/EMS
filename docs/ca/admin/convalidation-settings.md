@@ -4,7 +4,7 @@
 
 # Configuració de convalidacions
 
-Configura quins nivells admeten convalidacions, quan es poden presentar sol·licituds des del portal, els textos de la resolució oficial que emet la direcció i els motius que s'ofereixen quan es demana documentació.
+Configura quins nivells admeten convalidacions, quan es poden presentar sol·licituds des del portal, els textos de la resolució oficial que emet la direcció i els documents que es poden demanar a un sol·licitant.
 
 **Rol necessari:** Administrador (Configuració)
 
@@ -82,17 +82,18 @@ Els canvis s'apliquen a les resolucions que s'emetin a partir d'aquell moment.
 
 ---
 
-## Motius de petició de documentació
+## Documents que es poden demanar
 
-Quan cap d'estudis demana més documentació a un sol·licitant, tria un motiu d'una llista. Tu mantens aquesta llista.
+Quan cap d'estudis o secretaria demanen documentació a un sol·licitant, trien els documents d'una llista. Tu mantens aquesta llista.
 
-**Rol necessari:** administrador de l'EMS, o cap d'estudis, cap d'estudis adjunt o direcció (poden crear, editar i arxivar motius, no esborrar-los)
+**Rol necessari:** administrador de l'EMS, o cap d'estudis, cap d'estudis adjunt o direcció (poden crear, editar i arxivar documents, no esborrar-los)
 
-Navega a: **Gestió acadèmica → Configuració → Convalidacions → Motius de petició de documentació**
+Navega a: **Gestió acadèmica → Configuració → Convalidacions → Documents que es poden demanar**
 
-- **Nom:** el text que el sol·licitant llegeix al correu i al portal. Escriu-lo en cada idioma amb el botó d'idioma al costat del camp.
-- **Ordre:** arrossega les files per ordenar-les. La primera surt seleccionada quan es demana documentació, així que posa-hi primer el motiu més habitual (per defecte, **Falta el certificat de notes oficial del centre de procedència**).
-- Per deixar d'oferir un motiu sense perdre les sol·licituds que l'han fet servir, arxiva'l.
+- **Nom:** el nom del document, que el sol·licitant llegeix al correu i al portal. Escriu-lo en cada idioma amb el botó d'idioma al costat del camp.
+- **El verifica la secretaria:** si està marcat, el sol·licitant ha de portar l'original a secretaria, que el comprova i l'escaneja; si no, l'adjunta al portal. És el valor que surt per defecte, i es pot canviar a cada petició. Venen marcats el certificat de notes i els títols oficials.
+- **Ordre:** arrossega les files per ordenar-les. El primer ja surt quan es demana documentació, així que posa-hi primer el més habitual (per defecte, **Certificat de notes oficial del centre de procedència**).
+- Per deixar d'oferir un document sense perdre les sol·licituds que l'han fet servir, arxiva'l.
 
 ---
 

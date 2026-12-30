@@ -48,7 +48,7 @@ El canvi només afecta les **tasques noves**. Les que ja són a la safata d'alg�
 
 ## Compte: una llista buida vol dir que no s'avisa ningú
 
-Si un tipus de tasca **no té ningú assignat**, l'EMS no crea cap tasca: la línia es mostra **en vermell** i el formulari mostra un avís.
+Si un tipus de tasca **no té ningú assignat**, l'EMS no crea cap tasca: la columna **Assignat a** queda buida a la llista i el formulari mostra un avís.
 
 No es perd res —els documents pendents continuen a **Gestió acadèmica → Documents dels alumnes**—, però ningú no rep l'avís i un document pot quedar-s'hi sense que se n'adoni ningú. **Deixeu sempre com a mínim una persona a cada tipus de tasca.**
 

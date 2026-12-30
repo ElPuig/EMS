@@ -50,7 +50,7 @@
                                 <field name="subject_ids">
                                      <list expand="True" default_order="code asc, acronym asc">                                        
                                         <field name="code" column_invisible="True"/>
-                                        <field name="acronym"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>                                        
                                     </list>
                                 </field>

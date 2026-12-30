@@ -129,6 +129,24 @@ class TestQualityActionRules(TransactionCase):
         self.action.responsible_role_id = role
         self._only_follows_up(self.teacher_d)
 
+    def test_the_members_of_a_responsible_workgroup_follow_it_up(self):
+        """A workgroup answers for it, such as the management team (#889): its members report its
+        progress, as responsible people do, and so does whoever joins the group later."""
+        self.assertFalse(self._reads(self.teacher_c, self.action))
+        workgroup = self.env['ems.workgroup'].create({'name': 'ARules Management Team'})
+        self.action.responsible_workgroup_ids = workgroup
+        workgroup.employee_ids = self.env['hr.employee.public'].browse(self.teacher_c.employee_ids.ids)
+        self.assertTrue(self._reads(self.teacher_c, self.action))
+        self._only_follows_up(self.teacher_c)
+        self.assertTrue(self.env['ems.quality.action'].with_user(self.teacher_c).search(
+            [('id', '=', self.action.id)] + safe_eval(self._mine_domain(), {'uid': self.teacher_c.id})),
+            "the staff screen's 'Mine' facet finds it")
+
+    def _mine_domain(self):
+        arch = etree.fromstring(self.env['ems.quality.action'].get_view(
+            self.env.ref('ems.view_quality_action_search').id, 'search')['arch'])
+        return arch.xpath("//filter[@name='mine']")[0].get('domain')
+
     def test_the_people_involved_read_it_but_are_not_told_of_its_progress(self):
         """They are the ones who have to do something about it, not the ones who manage it. The
         minute tells them what was agreed: they neither follow it nor get its follow-up (#753)."""

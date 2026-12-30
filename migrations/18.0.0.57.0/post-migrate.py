@@ -28,7 +28,7 @@ def _boards_back_in_person(cr):
 def _unblock_reinforcement_evaluations(env):
     """Issue #1019: finishing a board left its students' reinforcement groups in the board."""
     env["ems.grade_subject"].search(
-        [("group_id.group_type", "=", "reinforcement"), ("state", "=", "board")])._ems_reinforcement_ready()
+        [("group_id.group_type", "=", "reinforcement"), ("state", "=", "board")]).evaluation_id._ems_reinforcement_ready()
 
 
 def _transfer_management(env):

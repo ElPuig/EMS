@@ -47,8 +47,15 @@ Debajo de la rejilla, una tabla **Asignatura → Docente(s)** lista cada asignat
 lo hay, tema) que cursa el alumno y quién la imparte — una asignatura repartida en temas
 muestra una fila por tema.
 
-Esta pestaña es de solo lectura: para cambiar cualquier cosa hay que editarlo desde la
-pestaña Horario del profesor correspondiente, o desde las matrículas del propio alumno.
+Esta pestaña es de solo lectura. Para cambiar lo que muestra, hay que editar la pestaña Horario
+del profesor correspondiente, las matrículas del alumno o su
+[horario personalizado](../tutors/custom-schedule.md).
+
+### Alumnos con horario personalizado
+
+Si una asignatura tiene [horario personalizado](../tutors/custom-schedule.md), la cuadrícula solo
+muestra las sesiones elegidas para el alumno, incluidas las que hace con otro grupo. Una asignatura
+marcada como **no presencial** no aparece, aunque el alumno sigue matriculado y evaluado en ella.
 
 ### Clases rayadas
 

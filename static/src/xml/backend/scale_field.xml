@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ems.ScaleField">
+        <span t-if="props.readonly" t-esc="value || ''"/>
+        <select t-else="" class="o_input pe-3" t-att-id="props.id" t-on-change="onChange">
+            <option value="0" t-att-selected="!value"/>
+            <option t-foreach="values" t-as="item" t-key="item" t-att-value="item" t-att-selected="item === value" t-esc="item"/>
+        </select>
+    </t>
+</templates>

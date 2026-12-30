@@ -81,11 +81,25 @@ class ResPartner(models.Model):
         rounds = defaultdict(list)
         for line in subject_lines.sorted(lambda line: (line.subject_id.code or "", line.id)):
             session = line.grade_subject_id
+            outcomes = [] if line.is_convalidated or line.convalidation_requested else outcomes_by_session[session.id]
+            if line.convalidated_without_em:
+                # Issue #1079: the grades of the resolution, not the ones given in the evaluation.
+                outcomes = [dict.fromkeys(("provisional", "pdac", "not_sat", "carried", "previous", "locked"), False)
+                            | {"acronym": outcome.acronym, "name": outcome.name,
+                               "score": line.convalidated_outcomes[str(outcome.id)]}
+                            for outcome in lines_by_session[session.id].outcome_id
+                            if str(outcome.id) in line.convalidated_outcomes]
             # A final grade only exists once every outcome is evaluated; until then the grids show
             # the internal grade as provisional, and so does the portal.
             score = line.final_score
-            if line.is_convalidated:
+            if line.is_convalidated and not line.convalidated_without_em:
                 status = "convalidated"
+            elif line.is_convalidated and not line.has_final:
+                status, score = "placement_pending", None
+            elif line.is_convalidated and line.final_score >= 5:
+                status = "convalidated"
+            elif line.convalidation_requested:
+                status, score = "convalidation_requested", None
             elif line.has_final:
                 status = "pass" if line.final_score >= 5 else "fail"
             elif line.is_not_sat:
@@ -103,10 +117,10 @@ class ResPartner(models.Model):
                 "locked": session.state == "final" and (
                     status == "convalidated" or (status == "pass" and not line.internal_is_provisional)),
                 # The same asterisk as the grids' final grade (issue #929).
-                "asterisk": line.internal_is_provisional,
+                "asterisk": line.internal_is_provisional and not line.convalidation_requested,
                 "notes": line.notes,
-                "pdac_note": "" if line.is_convalidated else lines_by_session[session.id]._ems_pdac_note(),
-                "outcomes": [] if line.is_convalidated else outcomes_by_session[session.id],
+                "pdac_note": "" if line.is_convalidated or line.convalidation_requested else lines_by_session[session.id]._ems_pdac_note(),
+                "outcomes": outcomes,
                 "claim_from": datetime_utils.format_local_datetime(session.claim_date_from),
                 "claim_to": datetime_utils.format_local_datetime(session.claim_date_to),
                 "published": session.state == "published",

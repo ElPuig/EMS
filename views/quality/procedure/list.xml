@@ -6,7 +6,7 @@
             <field name="model">ems.quality.procedure</field>
             <field name="arch" type="xml">
                 <list>
-                    <field name="code"/>
+                    <field name="code" width="125px"/>
                     <field name="name"/>
                     <field name="process_id"/>
                 </list>

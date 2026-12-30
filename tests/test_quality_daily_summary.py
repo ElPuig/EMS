@@ -123,6 +123,30 @@ class TestQualityDailySummary(TransactionCase):
         action = self._action(responsible_role_id=role.id)
         self.assertEqual(self._tasks(action, self.task_type).user_id, self.responsible | self.other_responsible)
 
+    def test_the_members_of_a_responsible_workgroup_get_the_task_and_follow_it(self):
+        """#889: a workgroup (the management team) answers for it as its members do, and the
+        notice names it among the responsible."""
+        workgroup = self.env['ems.workgroup'].create({'name': 'QSum Management Team',
+                                                      'employee_ids': [(6, 0, self.other_responsible_employee.ids)]})
+        action = self._action(responsible_employee_ids=[(5, 0, 0)], responsible_workgroup_ids=[(6, 0, workgroup.ids)],
+                              deadline_date=self.today + timedelta(days=30))
+        self.assertEqual(self._tasks(action, self.task_type).user_id, self.other_responsible)
+        self.assertIn(self.other_responsible.partner_id, action.message_partner_ids)
+        self.assertIn('QSum Management Team', self._notices(self.other_responsible, action).body)
+        self.assertEqual(action.state, 'analysed', "a responsible workgroup is a plan, as a responsible person is")
+
+    def test_the_task_follows_whoever_joins_or_leaves_the_responsible_workgroup(self):
+        """The reason it is a workgroup and not a copy of its members: the team changes."""
+        workgroup = self.env['ems.workgroup'].create({'name': 'QSum Changing Team',
+                                                      'employee_ids': [(6, 0, self.other_responsible_employee.ids)]})
+        action = self._action(responsible_employee_ids=[(5, 0, 0)], responsible_workgroup_ids=[(6, 0, workgroup.ids)])
+        workgroup.employee_ids = self.responsible_employee
+        self.assertEqual(self._tasks(action, self.task_type).user_id, self.responsible)
+        self.assertIn(self.responsible.partner_id, action.message_partner_ids)
+        self._follow_up(action, self.responsible, state='closed')
+        workgroup.employee_ids = self.other_responsible_employee
+        self.assertFalse(self._tasks(action, self.task_type), "a closed agreement gives nobody a task")
+
     def _post_warning(self, role):
         """The warning the minute's writer gets when choosing `role` as the agreement's post."""
         action = self.env['ems.quality.action'].with_user(self.writer).new({'responsible_role_id': role.id})

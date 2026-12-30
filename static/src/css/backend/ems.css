@@ -1,17 +1,13 @@
-th.o_column_sortable[data-name="code"],
-th.o_column_sortable[data-name="acronym"]{ 
-    width:125px !important; 
-    max-width:125px !important;
-}
-
 th.o_image_cell[data-name="image_1920"]{ 
     width:100px !important; 
     max-width:100px !important;
 }
 
-th.o_list_button{ 
-    width:32px !important; 
-    max-width:32px !important;
+/* One icon button. A column with several, or whose buttons carry their text, gets the width Odoo
+   works out for it. */
+:where(.o_list_table:not(:has(> tbody > tr > td.o_list_button :is(button > span, button + button)))) th.o_list_button{
+    width:36px !important; 
+    max-width:36px !important;
 }
 
 div[name="attachment_ids"] th.o_list_button{
@@ -25,6 +21,16 @@ div[name="attachment_ids"] th.o_list_button{
 .o_ems_list_text_buttons th.o_list_button{
     width: 9.5rem !important;
     max-width: 9.5rem !important;
+}
+
+/* The same, for a list with up to three icon-only buttons per row: side by side, not stacked. */
+.o_ems_list_icon_buttons th.o_list_button{
+    width: 100px !important;
+    max-width: 100px !important;
+}
+
+.o_ems_list_icon_buttons td.o_list_button > div{
+    flex-wrap: nowrap !important;
 }
 
 div.ems-kanban-label > span {

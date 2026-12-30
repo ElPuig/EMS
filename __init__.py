@@ -67,6 +67,8 @@ def post_init_hook(env):
     # Issue #622: each study starts out managed by the department that gives most of its
     # groups' classes (the centre's schedules, data/custom); from then on it is set on its form.
     env['ems.study']._backfill_managing_department()
+    # Issue #924: likewise the department that analyses each transversal subject's results.
+    env['ems.subject']._backfill_analysis_department()
     _translate_area_names(env)
     # Issue #723: the non-teaching types' schedule declaration codes, configured by the centre from then on
     # (the levels' codes are catalog data, data/cat/ems.level.csv, issue #751).
@@ -80,6 +82,7 @@ def post_init_hook(env):
     # Issue #463: the levels that store their phones, and the strike reason of a phone caught in use.
     env['res.company']._ems_seed_phone_storage_levels()
     env['ems.strike.reason']._ems_seed_notify_family_now()
+    env['ems.convalidation.info_reason']._ems_seed_requires_verification()
     # Issue #828: a new installation counts a student walkout's hours from the moment of the proposal.
     env['res.company'].search([]).write({'walkout_count_from': 'proposal'})
     # Issue #904: EMS's .po files also rename native 'hr' terms (job positions, work locations), but

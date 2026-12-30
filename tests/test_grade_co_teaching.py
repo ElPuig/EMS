@@ -66,7 +66,7 @@ class TestGradeCoTeaching(TransactionCase):
         self.assertIn(self.grade_subject, found)
 
     def test_co_teacher_answers_the_claims(self):
-        self.grade_subject.state = 'published'
+        self.grade_subject.evaluation_id.state = 'published'
         claim = self.env['ems.grade_claim'].ems_file_from_portal(
             self.student, self.student, f'outcome-{self.line1.id}', 'RA1 left out a project')
         self.assertEqual(claim._ems_answer_users(), self.teacher_user | self.co_user | self.substitute_user)

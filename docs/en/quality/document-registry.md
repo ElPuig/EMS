@@ -38,6 +38,9 @@ Open a process to see, in its tabs:
 To go to one of its procedures or documents, click its row: it opens in its own form, and the breadcrumbs take you back to the process. Every process, procedure and document opens on
 its **Document** tab.
 
+The **Process owner** is the post answering for it: its holder finds the records of the process under **My
+processes**, the facet the [records](records.md) open on. It is changed with **Edit**.
+
 The process sheet's link is set with **Edit**, in the **Link** field.
 
 ## Procedures

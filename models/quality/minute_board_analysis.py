@@ -163,5 +163,5 @@ class EmsGradeSubject(models.Model):
     def write(self, vals):
         result = super().write(vals)
         if set(ANALYSIS_FIELDS) & set(vals):
-            self.sudo()._ems_board_minutes([("state", "in", WRITING_STATES)])._ems_sync_board_analysis()
+            self.sudo().evaluation_id._ems_board_minutes([("state", "in", WRITING_STATES)])._ems_sync_board_analysis()
         return result

@@ -4,12 +4,13 @@
             <field name="name">ems.convalidation.info_reason.form</field>
             <field name="model">ems.convalidation.info_reason</field>
             <field name="arch" type="xml">
-                <form string="Documentation request reason">
+                <form string="Document that can be asked for">
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                         <field name="active" invisible="1"/>
                         <group>
                             <field name="name"/>
+                            <field name="requires_verification"/>
                             <field name="sequence"/>
                         </group>
                     </sheet>

@@ -31,12 +31,12 @@ Los registros están ordenados **por estudio y curso**, de modo que puede leer c
 - **Todos los RA aprobados y sin prácticas, o con las prácticas aprobadas:** **Superado**, con la nota final.
 - **Prácticas suspendidas:** **No superado** hasta que se repiten y se aprueban.
 
-Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** también queda vacía mientras las prácticas no están calificadas.
+Cuando no hay nota final, la columna queda vacía o muestra **PQ**: nunca un 0. La columna **EM** muestra **PQ** mientras las prácticas están pendientes, y queda vacía en los módulos que no tienen.
 - **Columnas de convocatoria:** cada RA muestra la nota vigente en cada convocatoria; la nota resuelta es la de la última convocatoria en que se evaluó.
 - **Ponderaciones congeladas:** las ponderaciones (interna/EM y por RA) son las vigentes ese curso, guardadas con el registro — el histórico sigue siendo válido aunque la programación cambie más adelante.
 
 > El histórico es **solo de lectura**: es una copia congelada de lo que el subsistema de notas calculó durante el curso. Si hay que corregir algo, contacte con secretaría o con el administrador.
-- **Curso actual:** un registro con esta marca es del curso en marcha. Solo contiene las asignaturas convalidadas durante el curso (con la nota, la marca **CV** y el número de expediente de convalidación); el resto de asignaturas y el resultado se añaden al cerrar el curso.
+- **Curso actual:** un registro con esta marca es del curso en marcha. Solo contiene las asignaturas convalidadas durante el curso (con la nota, la marca **CV** y el número de expediente de convalidación); el resto de asignaturas y el resultado se añaden al cerrar el curso. Un módulo convalidado con la estancia en la empresa pendiente aparece como **Pendiente de calificar (PQ)**, con la nota del centro y la de cada RA, hasta que se califica la estancia.
 
 ## Marcar a un alumno como graduado
 

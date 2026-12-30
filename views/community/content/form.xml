@@ -26,8 +26,8 @@
                                 <field name="content_ids" widget="one2many" context="{'default_content_id': id, 'default_code': code}">
                                     <list editable="bottom" default_order="code asc, level asc, acronym asc"
                                         decoration-bf="level==1" decoration-muted="level==2" decoration-it="level>=3" duplicate="0">
-                                        <field name="code"/>
-                                        <field name="acronym"/>
+                                        <field name="code" width="125px"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>                                               
                                         <button class="oe_stat_button" title="Edit Content" icon="fa-pencil-square-o" name="open_form" type="object" />                                 
 

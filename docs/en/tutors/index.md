@@ -20,6 +20,7 @@ This section contains the manuals for **group tutors**.
 | [Evaluation board: reviewing the grades per student](junta-avaluacio.md) | Review and adjust each group student's grades, subject by subject, for the evaluation board |
 | [Evaluation board minute](board-minute.md) | Complete the minute EMS creates when your group's sessions reach the board: difficulties, statistics, comments per student |
 | [Grade claims: the second instance](../teachers/grade-claims.md) | Review the claims your students take to you after the teacher denies them: ask the teacher to review them again, or deny them (shared manual) |
+| [Requesting a grade change](../teachers/grade-change-requests.md) | Ask the Head of Studies to correct a grade of any subject of your students once the evaluation is ready to publish or published (shared manual) |
 | [How to generate enrollment proposals](propostes-matricula.md) | Propose the enrollment for the next course for approved students, including special enrollments |
 | [Authorizations: sending them to your students and following up](authorizations.md) | Send authorizations from the catalogue to your students or your groups, and follow up their answers |
 | [Contact data requests: asking families to update their details](contact-data-requests.md) | Ask students and families to review their contact details from the portal, follow up the answers and approve the changes |

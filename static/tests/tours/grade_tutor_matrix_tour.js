@@ -101,6 +101,27 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_group_switch", {
 });
 
 // Issue #958: the orientative outcomes are ticked from the subject's row, for the whole group.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_requested", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child:not(:has(td.o_grade_cell_pending)) td.o_grade_matrix_cell.o_grade_cell_requested.o_grade_cell_locked:contains(/^VR$/)",
+            content: "Issue #1091: the outcomes read VR and are locked",
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_requested:contains(/^VR$/)",
+            content: "So does the work placement",
+            run: (helpers) => helpers.anchor.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })),
+        },
+        {
+            trigger: ".o_grade_tutor tbody tr:first-child:not(:has(input.o_grade_matrix_input)) td.o_grade_matrix_final.o_grade_cell_requested[title*='Convalidation requested']:contains(/^VR$/)",
+            content: "And the final grade; no cell opens to type",
+        },
+    ],
+});
+
 registry.category("web_tour.tours").add("ems_grade_tutor_matrix_orientative", {
     test: true,
     url: "/odoo/action-ems.action_grade_evaluation_list",

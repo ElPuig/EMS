@@ -92,17 +92,17 @@
                                         <field name="subject_name"/>
                                         <field name="group_name" optional="show"/>
                                         <field name="state" column_invisible="1"/>
-                                        <field name="result_state" widget="badge"
+                                        <field name="result_state" widget="badge" width="150px"
                                                decoration-success="result_state == 'passed'"
                                                decoration-warning="result_state == 'pending'"
                                                decoration-danger="result_state == 'failed'"/>
                                         <field name="has_internal_grade" column_invisible="1"/>
                                         <field name="internal_grade" invisible="not has_internal_grade"/>
-                                        <field name="external_display" string="EM" class="text-end" optional="show"/>
-                                        <field name="final_display" class="text-end"/>
+                                        <field name="external_display" width="60px" string="EM" class="text-end" optional="show"/>
+                                        <field name="final_display" width="60px" class="text-end"/>
                                         <field name="final_pending" optional="show"/>
-                                        <field name="is_convalidated" optional="show"/>
-                                        <field name="is_recognized" optional="show"/>
+                                        <field name="is_convalidated" width="95px" optional="show"/>
+                                        <field name="is_recognized" width="95px" optional="show"/>
                                         <field name="convalidation_number" optional="show"/>
                                         <field name="internal_weight" optional="hide"/>
                                         <field name="external_weight" optional="hide"/>
@@ -133,6 +133,7 @@
                                 <field name="result_state"/>
                                 <field name="final_pending" readonly="1"/>
                                 <field name="is_convalidated" readonly="1"/>
+                                <field name="convalidated_without_em" readonly="1" invisible="not convalidated_without_em"/>
                                 <field name="is_recognized" readonly="1" invisible="not is_recognized"/>
                                 <field name="convalidation_number" readonly="1" invisible="not convalidation_number"/>
                                 <field name="attendance_rate" readonly="1"/>

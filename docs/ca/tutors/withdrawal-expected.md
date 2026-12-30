@@ -51,6 +51,7 @@ Quan saps que un alumne no tornarà, demanes la baixa, però la tramitació trig
   ![L'horari de l'alumne amb les classes ratllades i la llegenda Baixa prevista](../../assets/tutors/baixa-prevista-04-horari.png)
 
 - **Els docents de l'alumne i tu** rebeu un avís al [resum diari](../teachers/daily-summary.md) perquè sapigueu per què surt en gris.
+- **L'acta de la junta d'avaluació** del grup llista l'alumne com a *baixa en tràmit*, amb la teva nota: la llegeix l'equip docent, així que no hi posis detalls delicats (vegeu [L'acta de la junta d'avaluació](board-minute.md)).
 
 ---
 

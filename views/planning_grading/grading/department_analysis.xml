@@ -26,7 +26,7 @@
                             <th class="text-end">Students not evaluated</th>
                             <th class="text-end">Students convalidated</th>
                             <th class="text-end">Total students</th>
-                            <th t-foreach="rounds" t-as="round" class="text-end"><t t-out="round[1]"/> (%)</th>
+                            <th t-foreach="rounds" t-as="earlier" class="text-end"><t t-out="earlier[1]"/> (%)</th>
                             <th class="text-end">Previous course (%)</th>
                         </tr>
                     </thead>
@@ -37,8 +37,8 @@
                                 <td><t t-out="row['group']"/></td>
                                 <td><t t-out="row['teachers']"/></td>
                                 <t t-call="ems.grade_department_analysis_cells"/>
-                                <td t-foreach="rounds" t-as="round" class="text-end">
-                                    <t t-if="row['rounds'].get(round[0]) is not None"><t t-out="row['rounds'][round[0]]"/>%</t><t t-else="">-</t>
+                                <td t-foreach="rounds" t-as="earlier" class="text-end">
+                                    <t t-if="row['rounds'].get(earlier[0]) is not None"><t t-out="row['rounds'][earlier[0]]"/>%</t><t t-else="">-</t>
                                 </td>
                                 <td class="text-end"><t t-if="row['previous'] is not None"><t t-out="row['previous']"/>%</t><t t-else="">-</t></td>
                             </tr>
@@ -46,7 +46,7 @@
                                 <td/>
                                 <td colspan="2">All groups</td>
                                 <t t-call="ems.grade_department_analysis_cells"><t t-set="row" t-value="subject['total']"/></t>
-                                <td t-foreach="rounds" t-as="round"/>
+                                <td t-foreach="rounds" t-as="earlier"/>
                                 <td class="text-end"><t t-if="subject['previous'] is not None"><t t-out="subject['previous']"/>%</t><t t-else="">-</t></td>
                             </tr>
                         </t>
@@ -55,7 +55,7 @@
                         <tr class="fw-bold">
                             <td colspan="3">All subjects</td>
                             <t t-call="ems.grade_department_analysis_cells"><t t-set="row" t-value="total"/></t>
-                            <td t-foreach="rounds" t-as="round"/>
+                            <td t-foreach="rounds" t-as="earlier"/>
                             <td/>
                         </tr>
                     </tfoot>

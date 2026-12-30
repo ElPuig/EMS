@@ -140,6 +140,8 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         analysis = self._analyses().filtered(lambda analysis: analysis.round == '2' and analysis.department_id == self.department)
         row = analysis._ems_figures()[analysis.id][0]
         self.assertEqual(row['rounds'], {'1': 50})
+        self.assertIn('50%', analysis.results_html, "The earlier rounds' columns are drawn")
+        self.assertIn('67%', analysis.results_html)
         self.assertEqual((row['previous'], row['previous_subject']), (67, 67))
 
     def test_who_writes_it(self):

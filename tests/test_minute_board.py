@@ -266,7 +266,7 @@ class TestMinuteBoard(TransactionCase):
         self.assertIn('Expected Student', minute.board_student_ids.student_id.mapped('name'))
 
     def _next_board(self, minute, grade_round):
-        following = minute.copy({'grade_round': grade_round, 'board_student_ids': False, 'board_period_from': False})
+        following = minute.copy({'grade_round': grade_round})
         following._ems_board_prefill()
         return following
 

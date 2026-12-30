@@ -51,6 +51,7 @@ When you know a student won't come back, you ask for their withdrawal, but proce
   ![The student's schedule with the classes dashed and the Expected withdrawal legend](../../assets/tutors/baixa-prevista-04-horari.png)
 
 - **The student's teachers and you** get a notice in your [daily summary](../teachers/daily-summary.md), so you know why they appear greyed out.
+- **The evaluation board minute** of the group lists the student as *withdrawal in process*, with your note: the teaching team reads it, so leave out delicate details (see [Evaluation Board Minute](board-minute.md)).
 
 ---
 

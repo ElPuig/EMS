@@ -17,8 +17,8 @@ ABSENCE_THRESHOLD = 0.25
 UNJUSTIFIED_THRESHOLD = 0.05
 FINAL_ROUND = SECOND_SITTING
 # The minute's own fields that hold what the board says (not what its call says).
-BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "section_value_ids", "agreement_ids", "agreement_review_ids",
-                        "pending_topic_ids", "previous_approved", "previous_approval_notes"}
+BOARD_CONTENT_FIELDS = {"board_difficulty_ids", "board_student_ids", "section_value_ids", "agreement_ids",
+                        "agreement_review_ids", "pending_topic_ids", "previous_approved", "previous_approval_notes"}
 # What EMS calculates in the minute: nobody writes it by hand (developer, issue #1026). What is wrong
 # is corrected where it comes from: the grades, the roll-calls, the student's exit.
 CALCULATED_FIELDS = {"board_withdrawals", "board_absence_count", "board_unjustified_count", "board_period_from",
@@ -652,7 +652,8 @@ class EmsMinute(models.Model):
     def _ems_board_refresh_statistics(self):
         """The withdrawals and the absences of the term as they are registered now: when the minute
         is filled, when its session starts and finishes, and on request while it is open. The term
-        stays the one it was filled with. sudo: nobody writes them by hand."""
+        stays the one it was filled with. Not stored computes: an approved minute keeps its figures
+        whatever changes later in the roll-calls or the exits. sudo: nobody writes them by hand."""
         for minute in self.sudo().filtered(lambda minute: minute.board_is_current and minute.board_period_from
                                            and minute.state != "approved"):
             withdrawn = minute._ems_board_withdrawn_students()

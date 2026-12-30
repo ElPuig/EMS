@@ -44,6 +44,9 @@ tramitada por error se puede deshacer: consulta [Deshacer una baja tramitada por
 - La **Baja** cubre que el alumno se vaya por su cuenta, tanto si es decisión propia como
   decisión administrativa del centro ("de oficio") — no hay una opción separada para esa
   distinción, simplemente anota las circunstancias concretas en el campo de motivo.
+- **El motivo no es privado:** el nombre del alumno y el motivo salen en el acta de la junta de
+  evaluación del grupo, que lee el equipo docente. Escríbelo breve y sin detalles delicados. Si no hay
+  motivo, el acta solo dice el tipo de baja.
 - La **Expulsión** es para un alumno expulsado permanentemente del centro. Pasa exactamente por
   los mismos pasos de abajo que una baja (mismas cancelaciones, misma congelación del histórico,
   misma revocación del portal), la única diferencia es el resultado final: **Expulsado/a** en

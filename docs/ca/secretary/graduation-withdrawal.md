@@ -44,6 +44,9 @@ tramitada per error es pot desfer: vegeu [Desfer una baixa tramitada per error](
 - La **Baixa** cobreix que l'alumne marxi pel seu compte, tant si és decisió pròpia com decisió
   administrativa del centre ("d'ofici") — no hi ha una opció separada per a aquesta distinció,
   simplement anoteu les circumstàncies concretes al camp de motiu.
+- **El motiu no és privat:** el nom de l'alumne i el motiu surten a l'acta de la junta d'avaluació del
+  grup, que llegeix l'equip docent. Escriviu-lo breu i sense detalls delicats. Si no hi ha motiu, l'acta
+  només diu el tipus de baixa.
 - L'**Expulsió** és per a un alumne expulsat permanentment del centre. Passa exactament pels
   mateixos passos de sota que una baixa (mateixes cancel·lacions, mateixa congelació de
   l'històric, mateixa revocació del portal), l'única diferència és el resultat final:

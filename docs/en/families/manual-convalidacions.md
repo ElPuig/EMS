@@ -99,6 +99,8 @@ Each request appears below the form, with its registration number (e.g. CONV-202
 
 While the request is being processed, the table only lists the modules requested: the state tells you how far it has got. The decision on each module can still change until the secretariat registers it, so it is not shown before. Once the request is **Completed** or **Rejected**, the table shows each module's resolution (**Convalidated** or **Rejected**) and, under **Remarks**, the reason for the rejected ones; on a **Completed** request the **Grade** column appears too: a module convalidated without a grade shows **Convalidated (CV)** there (it does not count towards the average), and one that counts as a 5 whatever grade the previous studies hold shows **Convalidated (5)**. If it reads **Convalidated, work placement (EM) pending**, only the centre part is convalidated: you see the centre grade and the grade of each learning outcome (RA), and you still have to do the placement. The final grade is worked out once the centre grades it.
 
+Until it is resolved, the module reads **VR** (*convalidation requested*) on the **Grades** page, instead of the grade.
+
 When the request becomes **Completed** or **Rejected**, you get an email with the official resolution as a PDF. You can also download it from the portal with the **Official resolution** button.
 
 ![A resolved request on the portal](../../assets/families/convalidations-portal-request.png)

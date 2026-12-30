@@ -138,6 +138,14 @@ class TestErasmusRecordAverage(ErasmusScoringCase):
         self.call.action_close()
         self.assertEqual(application.grade_line_ids.subject_id, self.subject_a)
 
+    def test_module_with_the_convalidation_requested_is_left_out(self):
+        """Issue #1091."""
+        self._current_grade(self.student, self.subject_a, 8)
+        self._current_grade(self.student, self.subject_b, 3).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        application = self._admitted()
+        self.call.action_close()
+        self.assertEqual(application.grade_line_ids.subject_id, self.subject_a)
+
     def test_frozen_at_closing(self):
         line = self._current_grade(self.student, self.subject_a, 8)
         application = self._admitted()

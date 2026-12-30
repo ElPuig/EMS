@@ -142,6 +142,14 @@ class TestGradeClaim(TransactionCase):
         self.assertEqual(self.env['mail.mail'].search_count([('email_to', '=', 'claim.student@example.com')]),
                          mails_before + 1)
 
+    def test_a_claim_under_way_is_answered_with_the_convalidation_requested(self):
+        """Issue #1091: the claim filed before keeps its circuit and writes the hidden grade."""
+        self._publish()
+        claim = self._file()
+        self.grade_subject.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        claim.with_user(self.teacher_user).ems_accept(6)
+        self.assertEqual((claim.state, self.line1.score), ('accepted', 6))
+
     def test_pdac_is_claimed_where_it_is_set_not_where_it_is_carried(self):
         # Issue #934: the teacher corrects it by accepting the claim; once carried over it is the
         # same grade as before, so it is not claimed again.

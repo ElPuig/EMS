@@ -424,6 +424,15 @@ class TestCourseTransition(TransactionCase):
         wizard.action_preview()
         self.assertEqual(wizard.incomplete_evaluation_count, 0)
 
+    def test_a_requested_convalidation_is_an_incomplete_evaluation(self):
+        """Issue #1091: graded or not, the subject is still to be resolved."""
+        student = self._student('CTW Requested')
+        self._scored(student, self.group1, self.subject_ext, self.outcome_ext)
+        self.env['ems.grade_subject_line'].search([('student_id', '=', student.id)]).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        wizard = self._wizard()
+        wizard.action_preview()
+        self.assertEqual(wizard.incomplete_evaluation_count, 1)
+
     def test_incomplete_evaluation_demands_the_em_in_the_last_course(self):
         """The mirror of the rule above: in the last course the external part is
         genuinely due, so the very same subject counts as incomplete without it."""

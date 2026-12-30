@@ -99,6 +99,8 @@ Cada sol·licitud apareix sota el formulari, amb el seu número de registre (per
 
 Mentre la sol·licitud es tramita, la taula només llista els mòduls sol·licitats: l'estat t'indica en quin punt es troba. La decisió sobre cada mòdul encara pot canviar fins que secretaria la registra, i per això no es mostra abans. Quan la sol·licitud queda **Completada** o **Rebutjada**, la taula mostra la resolució de cada mòdul (**Convalidat** o **Rebutjat**) i, a **Observacions**, el motiu dels mòduls rebutjats; en una sol·licitud **Completada** hi apareix també la columna **Nota**: un mòdul convalidat sense nota hi mostra **Convalidat (CV)** (no compta per a la mitjana), i un que compta com un 5 sigui quina sigui la nota dels estudis previs hi mostra **Convalidat (5)**. Si hi diu **Convalidat, pendent de l'estada a l'empresa (EM)**, només tens convalidada la part del centre: hi veus la nota del centre i la de cada resultat d'aprenentatge (RA), i encara has de fer l'estada. La nota final es calcula quan el centre la qualifica.
 
+Mentre no es resol, el mòdul mostra **CS** (*convalidació sol·licitada*) a la pàgina **Qualificacions**, en lloc de la nota.
+
 Quan la sol·licitud queda **Completada** o **Rebutjada**, rebràs un correu amb la resolució oficial en PDF. També la pots descarregar des del portal amb el botó **Resolució oficial**.
 
 ![Una sol·licitud resolta al portal](../../assets/families/convalidations-portal-request.png)

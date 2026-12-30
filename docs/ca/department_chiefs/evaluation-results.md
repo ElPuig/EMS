@@ -29,7 +29,7 @@ Quan una anàlisi ja es pot escriure, el teu resum diari en porta la tasca **Ana
 Cada fila és una assignatura en un grup:
 
 - **Aprovats**, **Suspesos** i **Aprovats (%)**: segons la nota de centre. El percentatge és sobre l'alumnat avaluat (aprovats i suspesos).
-- **Sense avaluar** i **Convalidats**: es compten a part i no entren al percentatge.
+- **Sense avaluar**, **Convalidats** i **Convalidació sol·licitada** (demanada i pendent de resoldre): es compten a part i no entren al percentatge. L'última columna només surt quan hi ha algun cas.
 - **1a (%)**, **2a (%)**…: el percentatge del mateix grup a les avaluacions anteriors del curs.
 - **Curs anterior (%)**: el del curs passat, amb les notes de final de curs.
 

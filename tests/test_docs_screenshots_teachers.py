@@ -1591,6 +1591,12 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for=grid, max_height=200)
         self._capture(form_url, '.o_grade_matrix', 'teachers-05-columnes-nota.png',
                       login='doc_shot_teacher', wait_for=grid)
+        # Issue #1091: Marc's convalidation is requested.
+        requested = second_round.grade_subject_line_ids.filtered(lambda line: line.student_id == fixture['students'][1])
+        requested.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        self._capture(form_url, '.o_grade_matrix', 'teachers-14-convalidacio-sollicitada.png',
+                      login='doc_shot_teacher', wait_for='.o_grade_cell_requested')
+        requested.with_context(ems_convalidation_sync=True).write({'convalidation_requested': False})
         # The evaluation's state, on the evaluation screen's bar (issue #973).
         open_row = ("[...document.querySelectorAll('.o_data_row')].find((row) => row.textContent.includes('Oberta'))"
                     ".querySelector('td[name=group_id]').click();")

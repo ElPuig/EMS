@@ -32,7 +32,7 @@ No se puede pedir la modificación de:
 - un RA aprobado en una evaluación anterior;
 - un RA que ya tiene otra solicitud o una reclamación pendiente de respuesta;
 - una pérdida del derecho a evaluación continua (PDAC) arrastrada de una evaluación anterior;
-- un módulo convalidado;
+- un módulo convalidado o con la convalidación solicitada;
 - la nota de la estancia en la empresa.
 
 ---

@@ -99,6 +99,12 @@ class TestGradeChangeRequest(TransactionCase):
         with self.assertRaises(UserError):
             self._file()
 
+    def test_no_change_is_asked_while_the_convalidation_is_requested(self):
+        """Issue #1091."""
+        self.grade_subject.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        with self.assertRaises(UserError):
+            self._file()
+
     def test_an_outcome_passed_in_an_earlier_evaluation_is_locked(self):
         self.grade_subject.state = 'open'
         self.line1.write({'score': 7})

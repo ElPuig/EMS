@@ -32,7 +32,7 @@ You cannot ask to change:
 - a learning outcome passed in an earlier evaluation;
 - a learning outcome that already has another request or a claim waiting for an answer;
 - a loss of the right to continuous assessment (PDAC) carried over from an earlier evaluation;
-- a convalidated subject;
+- a convalidated subject, or one whose convalidation is requested;
 - the company stay's grade.
 
 ---

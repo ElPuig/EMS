@@ -29,7 +29,7 @@ Cuando un análisis ya se puede escribir, tu resumen diario trae la tarea **Anal
 Cada fila es una asignatura en un grupo:
 
 - **Aprobados**, **Suspendidos** y **Aprobados (%)**: según la nota de centro. El porcentaje es sobre el alumnado evaluado (aprobados y suspendidos).
-- **Sin evaluar** y **Convalidados**: se cuentan aparte y no entran en el porcentaje.
+- **Sin evaluar**, **Convalidados** y **Convalidación solicitada** (pedida y pendiente de resolver): se cuentan aparte y no entran en el porcentaje. La última columna solo aparece cuando hay algún caso.
 - **1a (%)**, **2a (%)**…: el porcentaje del mismo grupo en las evaluaciones anteriores del curso.
 - **Curso anterior (%)**: el del curso pasado, con las notas de final de curso.
 

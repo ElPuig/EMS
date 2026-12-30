@@ -32,7 +32,7 @@ No es pot demanar la modificació de:
 - un RA aprovat en una avaluació anterior;
 - un RA que ja té una altra sol·licitud o una reclamació pendent de resposta;
 - una pèrdua del dret a l'avaluació contínua (PDAC) arrossegada d'una avaluació anterior;
-- un mòdul convalidat;
+- un mòdul convalidat o amb la convalidació sol·licitada;
 - la nota de l'estada a l'empresa.
 
 ---

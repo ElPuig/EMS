@@ -157,6 +157,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 | **Students not evaluated** | Students with no grade yet in that column. |
 | **Of which orientative** | Orientative grades (in **Internal**, those marked with an asterisk). Only shown when there is one. |
 | **Students convalidated** | Students with the module convalidated. The teachers have not evaluated them: they are counted apart and left out of the percentages. Only shown when there is one. |
+| **Convalidation requested** | Students who have asked to convalidate the module and wait for the resolution (**VR**). They are counted apart and left out of the percentages. Only shown when there is one. |
 | **Total students** | Every student in the grid. |
 
 - It counts everything the grid shows, orientative grades and outcomes passed in earlier evaluations included.
@@ -229,6 +230,7 @@ You can put the grades, the comments and the evaluation analysis in a spreadshee
 - One row per student with **IDALU**, **Last name**, **First name** and **Email**.
 - One column per learning outcome, in the grid's order; **External**, when the planning gives the work placement a weight; and **Comments**.
 - Grey cells are outcomes passed in an earlier evaluation: they cannot be changed and are ignored on upload.
+- Grey cells reading **VR** belong to a student whose convalidation is requested: on upload their grades are ignored and only the comment is read.
 - Under the students, the **Evaluation analysis (mandatory)**: one row per section, with the text on the right. When you cannot write it in the evaluation's current state, its cells are grey.
 
 ### Filling it in
@@ -295,6 +297,10 @@ The Head of Studies changes the state. If you do not have permission in the sess
 ---
 
 ## Students with a convalidated subject
+
+From the moment the student requests the convalidation until it is resolved, their row reads **VR** (*convalidation requested*) in every grade of the subject, in every evaluation of the course. Nobody can grade them meanwhile, but you can still write the comment. They do not count in the percentages, and their grade is not needed to take the subject to the board. If you had already entered grades, they are kept and shown again if the convalidation is refused.
+
+![A student with the convalidation requested, with VR (CS in the screenshot) in every grade, and their row in the counts](../../assets/teachers/teachers-14-convalidacio-sollicitada.png)
 
 When the secretariat completes the convalidation of a subject you teach, you get a notice (in Odoo's inbox or by email, as your preferences say) about the student, with the grade and the convalidation's registration number. It is only for your information: there is nothing to mark as done. From then on the student no longer takes the subject: they leave your attendance lists and the open grade session, even if you had already graded them. Rounds already closed keep them, with the grade followed by **CV**. If it was convalidated with the work placement pending, they show the outcomes' grades of the resolution, with a padlock because they cannot be changed, and **PQ CV** as the final grade.
 

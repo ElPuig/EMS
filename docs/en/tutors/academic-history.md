@@ -31,12 +31,12 @@ The records are ordered **by study and course**, so you can read each study from
 - **Every outcome passed with no placement, or with it passed:** **Passed**, with the final grade.
 - **Failed placement:** **Not passed** until it is done again and passed.
 
-With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column is also empty while the placement is not graded.
+With no final grade the column is empty or reads **PQ**: never a 0. The **EM** column reads **PQ** while the placement is pending, and is empty in modules without one.
 - **Round columns:** each RA shows the grade standing at each round; the resolved grade is the one of the last round in which it was evaluated.
 - **Frozen weights:** the grading weights (internal/EM and per-RA) are the ones in force that course, stored with the record — the history stays valid even if the teaching plan changes later.
 
 > The history is **read-only**: it is a frozen copy of what the grades subsystem computed during the course. If something needs correcting, contact the secretariat or the administrator.
-- **Current course:** a record with this mark belongs to the running course. It only holds the subjects convalidated during the course (with the grade, the **CV** mark and the convalidation file number); the rest of the subjects and the result are added when the course closes.
+- **Current course:** a record with this mark belongs to the running course. It only holds the subjects convalidated during the course (with the grade, the **CV** mark and the convalidation file number); the rest of the subjects and the result are added when the course closes. A module convalidated with the work placement pending shows as **Pending qualification (PQ)**, with the centre grade and the grade of each learning outcome, until the placement is graded.
 
 ## Marking a student as graduating
 

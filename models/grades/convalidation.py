@@ -1152,9 +1152,10 @@ class EmsConvalidationLine(models.Model):
         decided = [vals for vals in vals_list if vals.get('state', 'pending') != 'pending']
         if decided:
             self._ems_check_can_decide()
-            self.env['ems.convalidation'].browse(
-                [vals['convalidation_id'] for vals in decided if vals.get('convalidation_id')]
-            )._ems_check_state(REVIEW_STATES)
+        # Nobody adds a subject to a request that is already proposed or resolved.
+        self.env['ems.convalidation'].browse(
+            [vals['convalidation_id'] for vals in (decided if self.env.su else vals_list) if vals.get('convalidation_id')]
+        )._ems_check_state(REVIEW_STATES)
         lines = super().create(vals_list)
         lines._ems_check_enrolled()
         lines._ems_sync_grades()
@@ -1188,6 +1189,8 @@ class EmsConvalidationLine(models.Model):
     def unlink(self):
         if self.filtered(lambda line: line.state != 'pending'):
             self._ems_check_can_decide()
+        if not self.env.su:
+            self.convalidation_id._ems_check_state(REVIEW_STATES)
         self._ems_restore_attendance()
         pairs, courses = self._ems_grade_keys()
         res = super().unlink()

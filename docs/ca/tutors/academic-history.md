@@ -31,12 +31,12 @@ Els registres estan ordenats **per estudi i curs**, de manera que podeu llegir c
 - **Tots els RA aprovats i sense estada, o amb l'estada aprovada:** **Superat**, amb la nota final.
 - **Estada suspesa:** **No superat** fins que es repeteix i s'aprova.
 
-Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** també queda buida mentre l'estada no està qualificada.
+Quan no hi ha nota final, la columna queda buida o mostra **PQ**: mai un 0. La columna **EM** mostra **PQ** mentre l'estada està pendent, i queda buida als mòduls que no en tenen.
 - **Columnes de convocatòria:** cada RA mostra la nota vigent a cada convocatòria; la nota resolta és la de l'última convocatòria en què es va avaluar.
 - **Ponderacions congelades:** les ponderacions (interna/EM i per RA) són les vigents aquell curs, desades amb el registre — l'històric continua sent vàlid encara que la programació canviï més endavant.
 
 > L'històric és **només de lectura**: és una còpia congelada del que el subsistema de notes va calcular durant el curs. Si cal corregir alguna cosa, contacteu amb secretaria o amb l'administrador.
-- **Curs actual:** un registre amb aquesta marca és del curs en marxa. Només conté les assignatures convalidades durant el curs (amb la nota, la marca **CV** i el número d'expedient de convalidació); la resta d'assignatures i el resultat s'hi afegeixen en tancar el curs.
+- **Curs actual:** un registre amb aquesta marca és del curs en marxa. Només conté les assignatures convalidades durant el curs (amb la nota, la marca **CV** i el número d'expedient de convalidació); la resta d'assignatures i el resultat s'hi afegeixen en tancar el curs. Un mòdul convalidat amb l'estada a l'empresa pendent hi surt com a **Pendent de qualificar (PQ)**, amb la nota del centre i la de cada RA, fins que es qualifica l'estada.
 
 ## Marcar un alumne com a graduat
 

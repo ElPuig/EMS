@@ -23,7 +23,7 @@ Abre una solicitud: la pestaña **Estado de la solicitud** muestra exactamente l
 - Los módulos solicitados y, si se ha pedido más documentación al alumno, cada documento con su estado y si lo tiene que adjuntar en el portal o llevar a la secretaría.
 - Los documentos que el alumno ha adjuntado.
 
-Mientras la solicitud está en proceso, **no ves lo que se ha decidido** para cada módulo, igual que el alumno: hasta que la secretaría registra la resolución, cualquier decisión todavía puede cambiar. Cuando la solicitud está completada o rechazada, la pestaña muestra el resultado de cada módulo, la nota y las observaciones, igual que el portal del alumno.
+Mientras la solicitud está en proceso, **no ves lo que se ha decidido** para cada módulo, igual que el alumno: hasta que la secretaría registra la resolución, cualquier decisión todavía puede cambiar. Cuando la solicitud está completada o rechazada, la pestaña muestra el resultado de cada módulo, la nota y las observaciones, igual que el portal del alumno. Si un módulo queda **Convalidado, pendiente de la estancia en la empresa (EM)**, te toca a ti poner la [nota de la estancia](work-placement-grade.md) cuando el alumno la termine.
 
 > Las notas y la resolución de una solicitud no se muestran nunca antes de que sean oficiales, ni siquiera si la abres por otra vía.
 

@@ -138,7 +138,7 @@ A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del m
 |---------|------------|
 | **Empresa** | Nota de pràctiques en empresa (part externa). S'informa manualment, com un RA més. |
 | **Centre** | **Nota del centre**, calculada automàticament a partir dels RA segons els seus pesos. |
-| **Final** | **Nota final** del mòdul, que combina la nota del centre i la d'empresa segons els percentatges de la planificació. Si la nota va seguida de **CV**, el mòdul està convalidat per a aquest alumne: compta com a aprovat amb la nota de la convalidació. **CV** sol vol dir que s'ha convalidat sense nota: aprovat, però sense cap nota que compti per a la mitjana. |
+| **Final** | **Nota final** del mòdul, que combina la nota del centre i la d'empresa segons els percentatges de la planificació. Si la nota va seguida de **CV**, el mòdul està convalidat per a aquest alumne: compta com a aprovat amb la nota de la convalidació. **CV** sol vol dir que s'ha convalidat sense nota: aprovat, però sense cap nota que compti per a la mitjana. **PQ CV** vol dir que s'ha convalidat amb l'estada a l'empresa pendent: la nota final arriba quan es qualifica l'estada. |
 | **Comentaris** | Observació lliure per alumne (opcional). |
 
 ![Columnes de nota del mòdul: Empresa, Centre, Final i Comentaris](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -294,7 +294,7 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 
 ## Alumnes amb un mòdul convalidat
 
-Quan secretaria completa la convalidació d'un mòdul que imparteixes, reps un avís (a la bústia de l'Odoo o per correu, segons les teves preferències) sobre l'alumne, amb la nota i el número de registre de la convalidació. És només informatiu: no has de marcar res com a fet. Des d'aquell moment l'alumne ja no cursa el mòdul: surt de les teves llistes d'assistència i de la sessió de notes oberta, encara que ja li haguessis posat alguna nota. A les rondes ja tancades es manté, amb la nota seguida de **CV**.
+Quan secretaria completa la convalidació d'un mòdul que imparteixes, reps un avís (a la bústia de l'Odoo o per correu, segons les teves preferències) sobre l'alumne, amb la nota i el número de registre de la convalidació. És només informatiu: no has de marcar res com a fet. Des d'aquell moment l'alumne ja no cursa el mòdul: surt de les teves llistes d'assistència i de la sessió de notes oberta, encara que ja li haguessis posat alguna nota. A les rondes ja tancades es manté, amb la nota seguida de **CV**. Si s'ha convalidat amb l'estada a l'empresa pendent, s'hi veuen les notes dels RA de la resolució, amb un cadenat perquè no es poden canviar, i **PQ CV** com a nota final.
 
 ---
 

@@ -105,8 +105,9 @@ class TestConvalidationEmPending(TransactionCase):
         wizard = self.env['ems.convalidation.grant_wizard'].with_user(self.head_of_studies).create({
             'line_id': line.id, 'mode': 'em_pending'})
         wizard.outcome_line_ids[0].grade = '7'
-        with self.assertRaisesRegex(UserError, 'RA2'):
+        with self.assertRaises(ValidationError) as refused:
             wizard.action_grant()
+        self.assertIn('RA2', str(refused.exception))
         self.assertEqual(line.state, 'pending')
 
     def test_a_subject_without_placement_cannot_leave_it_pending(self):
@@ -158,6 +159,20 @@ class TestConvalidationEmPending(TransactionCase):
         self.planning.planning_outcome_ids = [(1, first.id, {'ponderation': 90.0}), (1, second.id, {'ponderation': 10.0})]
         self.assertEqual(line.centre_grade, 8)
 
+    def test_a_resolved_request_takes_no_more_subjects(self):
+        request = self._request()
+        extra = {'convalidation_id': request.id, 'subject_id': self.other_subject.id}
+        Line = self.env['ems.convalidation.line'].with_user(self.secretary)
+        Line.create(extra).unlink()  # still under review
+        self._grant(request.line_ids)
+        request.with_user(self.head_of_studies).action_propose()
+        request.with_user(self.director).action_resolve()
+        with self.assertRaises(UserError):
+            Line.create(extra)
+        pending = Line.sudo().create(extra)
+        with self.assertRaises(UserError):
+            pending.with_user(self.secretary).unlink()
+
     # --- what everybody reads ------------------------------------------------
 
     def test_the_resolution_and_the_email_state_it(self):
@@ -194,6 +209,15 @@ class TestConvalidationEmPending(TransactionCase):
         self.assertEqual(record.with_context(lang='en_US').external_display, 'PQ')
         # They stop taking the subject, as with any other convalidation.
         self.assertNotIn(self.subject, self.student.enrollment_ids.subject_id)
+
+    def test_only_a_convalidation_leaves_the_placement_out(self):
+        """The secretariat can write on the academic record, but not that by RPC."""
+        self._completed()
+        record = self._subject_record().with_user(self.secretary)
+        with self.assertRaises(UserError):
+            record.write({'convalidated_without_em': False})
+        with self.assertRaises(UserError):
+            record.create({'record_id': record.record_id.id, 'subject_name': 'Forged', 'convalidated_without_em': True})
 
     def test_the_tutor_grades_the_placement(self):
         self._completed()

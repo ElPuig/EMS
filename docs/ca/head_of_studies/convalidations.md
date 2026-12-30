@@ -90,14 +90,18 @@ A cada línia de la pestanya **Assignatures**, fes servir els botons de la dreta
 | Botó | Resultat |
 |------|----------|
 | ✔ (Convalida) | Demana la nota del mòdul i el convalida. |
+| ✏ (Edita la nota) | Torna a obrir el diàleg d'un mòdul ja convalidat per canviar-ne la nota o el tipus de nota. |
 | ✖ (Rebutjar) | Demana el motiu i denega el mòdul. |
 | ↺ (Torna a pendent) | Desfà la decisió de la línia. |
 
-- **Nota:** cada mòdul es revisa i es qualifica d'un en un. En clicar ✔, un diàleg la demana: amb el **Mode** a **Amb nota** (per defecte), escriu la nota, 5 per defecte o la que tenen els estudis previs (de 5 a 10). Tria **Sense nota** quan el mòdul es convalida sense nota: la resolució el mostra com a **Convalidat (CV)**, les notes com a **CV**, i no compta per a la mitjana. Tria **Amb un 5 fixat** quan el mòdul es convalida amb un 5 sigui quina sigui la nota dels estudis previs: compta com un 5 per a la mitjana, i la resolució mostra **Convalidat (5)** perquè secretaria el registri així a Esfera (per exemple, convalidacions per estàndards de competència acreditats). Fins que no enviïs la proposta, encara pots canviar les columnes **Nota** i **Tipus de nota** de la línia.
+- **Nota:** cada mòdul es revisa i es qualifica d'un en un. En clicar ✔, un diàleg la demana: amb el **Mode** a **Amb nota** (per defecte), escriu la nota, 5 per defecte o la que tenen els estudis previs (de 5 a 10). Tria **Sense nota** quan el mòdul es convalida sense nota: la resolució el mostra com a **Convalidat (CV)**, les notes com a **CV**, i no compta per a la mitjana. Tria **Amb un 5 fixat** quan el mòdul es convalida amb un 5 sigui quina sigui la nota dels estudis previs: compta com un 5 per a la mitjana, i la resolució mostra **Convalidat (5)** perquè secretaria el registri així a Esfera (per exemple, convalidacions per estàndards de competència acreditats). Fins que no enviïs la proposta, encara pots canviar la decisió amb el llapis ✏ de la línia; en un mòdul convalidat amb nota, la columna **Nota** també es pot canviar directament.
+- **Estada a l'empresa (EM) pendent:** tria **Amb l'estada a l'empresa pendent** quan els estudis previs cobreixen la part del centre del mòdul, però no l'estada. Apareix una taula amb els resultats d'aprenentatge (RA) de la programació: tria la nota de cadascun, de 5 a 10. Totes són obligatòries. La **Nota del centre** es calcula sola amb les ponderacions de la programació. A la línia, **Nota** mostra **PQ** (pendent de qualificar) i **Notes dels RA**, la nota de cada RA. Aquest mode només surt als mòduls que tenen estada a la programació.
 - **Motiu de la denegació:** en clicar ✖, un diàleg demana el **Motiu**, amb el més habitual ja seleccionat, i uns **Detalls** opcionals. Tots dos surten a la resolució. Fins que no enviïs la proposta, encara els pots canviar a la línia. La llista de motius la mantens tu mateix, juntament amb l'administrador de l'EMS, des de **Gestió acadèmica > Configuració > Convalidacions** (vegeu [Configuració de les convalidacions](../admin/convalidation-settings.md)).
 - **Què veu l'alumne:** res del que decideixis sobre cada mòdul, ni les observacions per a l'alumne, fins que secretaria registra la resolució. Fins aleshores, el portal només mostra els mòduls sol·licitats i l'estat de la sol·licitud.
 
 ![Convalidar un mòdul: la nota](../../assets/head_of_studies/convalidations-grant.png)
+
+![Convalidar un mòdul amb l'estada pendent: la nota de cada RA](../../assets/head_of_studies/convalidations-grant-em.png)
 
 ![Denegar un mòdul: el motiu](../../assets/head_of_studies/convalidations-reject.png)
 
@@ -163,7 +167,7 @@ La resolució s'emet en català i conté:
 
 - El número de registre, la data de la sol·licitud, l'alumne i, si és menor d'edat, el familiar que el representa, l'estudi i el curs.
 - Els fonaments de dret: el Reial decret 1085/2020, article 8, i el text corresponent al motiu de la sol·licitud.
-- Una línia per mòdul: codi, nom, resultat (favorable o desfavorable), nota (**Convalidat** o la nota) i motiu si és desfavorable.
+- Una línia per mòdul: codi, nom, resultat (favorable o desfavorable), nota (**Convalidat** o la nota) i motiu si és desfavorable. Un mòdul amb l'estada pendent hi mostra **Convalidat, pendent de l'estada a l'empresa (EM)**, la nota del centre i la de cada RA.
 - El lloc i la data, la signatura de Direcció amb el segell **Validat a l'EMS**, i el peu de recurs.
 
 ![Resolució de convalidació](../../assets/head_of_studies/convalidations-resolution.png)
@@ -193,6 +197,7 @@ Secretaria registra la resolució a l'Esfera (vegeu [Registrar una resolució](.
 - La sol·licitud queda **Completada** (si hi ha algun mòdul convalidat) o **Rebutjada**.
 - L'alumne rep la resolució per correu, amb el PDF adjunt. També la rep la família si és menor d'edat o si l'alumne ha autoritzat compartir la informació amb ella.
 - Les notes arriben a les qualificacions: l'alumne deixa de cursar cada mòdul convalidat, el professorat del mòdul i el tutor en reben l'avís al seu [resum diari](../teachers/daily-summary.md), i l'històric acadèmic el recull com a aprovat amb la nota, la marca **CV** i el número de registre.
+- Un mòdul convalidat amb l'estada pendent també es deixa de cursar, però queda **Pendent de qualificar (PQ)** a l'històric fins que el tutor/a hi posa la [nota de l'estada](../tutors/work-placement-grade.md). Llavors la nota final es calcula amb la nota del centre i la de l'estada.
 - Si l'alumne havia triat **no assistir** a un mòdul mentre es resolia (columna **Assistència mentrestant** de la pestanya **Assignatures**), fins ara no se l'esperava a les seves classes. Si el mòdul es denega, aquestes classes passen a ser faltes, sense avisar la família, i el professorat i el tutor en reben l'avís. Denegar-lo durant la revisió no hi canvia res fins que Secretaria registra la resolució: la decisió no és definitiva fins aleshores.
 
 ---

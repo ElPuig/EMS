@@ -22,6 +22,7 @@ The actual `_capture()`/`_trim()`/`_appear_code()` machinery lives in
 `test_docs_screenshots_head_of_studies.py`) once a second one needed the exact same methods.
 """
 import base64
+import json
 from datetime import date, datetime
 
 from dateutil.relativedelta import relativedelta
@@ -415,6 +416,21 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             ('DOCSUB3', 'DSI', 'Sistemes informàtics'),
             ('DOCSUB4', 'DFO', 'Formació i orientació laboral'),
         )])
+        # Issue #1079: one with a work placement, which its convalidation leaves pending.
+        em_subject = self.env['ems.subject'].create({
+            'code': 'DOCSUB6', 'acronym': 'DED', 'name': 'Entorns de desenvolupament',
+            'study_ids': [(6, 0, self.study.ids)]})
+        outcomes = self.env['ems.outcome'].create([{
+            'code': f'DOCSUB6_0{number}RA', 'acronym': f'RA{number}', 'name': name, 'subject_id': em_subject.id,
+        } for number, name in enumerate((
+            "Reconeix els elements que intervenen en el desenvolupament d'un programa",
+            "Avalua entorns integrats de desenvolupament",
+            "Verifica el funcionament de programes"), 1)])
+        self.env['ems.planning'].create({
+            'study_id': self.study.id, 'subject_id': em_subject.id, 'course_id': self.course.id,
+            'internal_ponderation': 90.0, 'external_ponderation': 10.0,
+            'planning_outcome_ids': [(0, 0, {'outcome_id': outcome.id, 'ponderation': weight})
+                                     for outcome, weight in zip(outcomes, (30.0, 30.0, 40.0))]})
         head_of_studies = create_role_user(self, 'head_of_studies', 'doc_shot_hos', lang='ca_ES',
                                            name="Cap d'estudis", email='capestudis@example.com')
         create_role_employee(self, head_of_studies, name="0000 Cap d'estudis")
@@ -452,23 +468,30 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             for line, grade_type in zip(request.line_ids[1:3], ('without_grade', 'fixed_five')):
                 line.sudo().write({'state': 'granted', 'grade_type': grade_type, 'rejection_reason_id': False})
 
+        def leave_em_pending(request):
+            line = request.line_ids.filtered(lambda line: line.subject_id == em_subject).sudo()
+            line.rejection_reason_id = False
+            line._ems_grant_em_pending(dict(zip(outcomes, (7, 6, 8))))
+
         # Issue #657: the identity document, copied like the IDALU above it.
         self.students[0].document_id = '00000000T'
         # The Head of Studies' review: subjects decided, one refused with its reason.
-        review = new_request(self.students[0], subjects, attachment_ids=[(0, 0, {
+        review = new_request(self.students[0], subjects | em_subject, attachment_ids=[(0, 0, {
             'name': 'Certificat_academic_SMX.pdf', 'datas': base64.b64encode(b'%PDF-1.4 x')})],
             student_notes="Vaig cursar el CFGM de Sistemes microinformàtics i xarxes.")
         decide(review)
         # Issues #580 and #738: every way of convalidating - a grade, without one (CV), a 5.
         set_grade_types(review)
-        at_ministry = new_request(self.students[1], subjects[1:2], basis='other')
+        leave_em_pending(review)
+        at_ministry = new_request(self.students[1], subjects[1:2] | em_subject, basis='other')
         at_ministry.sudo().action_send_to_ministry()
         proposed = new_request(self.students[2], subjects[1:])
         decide(proposed)
         proposed.with_user(head_of_studies).action_propose()
-        resolved = new_request(self.portal_student, subjects)
+        resolved = new_request(self.portal_student, subjects | em_subject)
         decide(resolved)
         set_grade_types(resolved)
+        leave_em_pending(resolved)
         resolved.with_user(head_of_studies).action_propose()
         resolved.with_user(director).action_resolve()
 
@@ -489,7 +512,7 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             '.o_form_view', 'convalidations-form.png',
             login='doc_shot_hos',
             wait_for=".o_form_sheet div[name='line_ids'] .o_data_row",
-            max_height=740,
+            max_height=790,
         )
         # Issue #580: refusing a module asks for its reason.
         self._capture(
@@ -508,6 +531,27 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             wait_for=".o_form_sheet div[name='line_ids'] .o_data_row button[name='action_open_grant']",
             click=".o_form_sheet div[name='line_ids'] .o_data_row button[name='action_open_grant']",
             wait_after=".modal .o_field_widget[name='grade'] input",
+        )
+        # Issue #1079: leaving the work placement pending asks for the grade of every outcome.
+        outcome_rows = ".modal .o_field_widget[name='outcome_line_ids'] tr.o_data_row"
+        first_grade = f"{outcome_rows}:nth-child(1) td[name='grade']"
+
+        def choose(selector, value):
+            return (f"(() => {{ const select = document.querySelector({json.dumps(selector)});"
+                    f" select.value = {json.dumps(json.dumps(value))};"
+                    " select.dispatchEvent(new Event('change', {bubbles: true})); })()")
+        self._capture(
+            '/odoo/action-ems.action_convalidation/%d' % at_ministry.id,
+            '.modal-content', 'convalidations-grant-em.png',
+            login='doc_shot_hos',
+            wait_for=".o_form_sheet div[name='line_ids'] .o_data_row button[name='action_open_grant']",
+            run=["[...document.querySelectorAll(\"div[name='line_ids'] button[name='action_open_grant']\")].at(-1).click()",
+                 choose(".modal .o_field_widget[name='mode'] select", 'em_pending'),
+                 f"document.querySelector({json.dumps(first_grade)}).click()",
+                 choose(f"{first_grade} select", '7'),
+                 "document.querySelector('.modal p').click()"],
+            wait_after=[".modal .o_field_widget[name='mode'] select", outcome_rows, f"{first_grade} select",
+                        f"{first_grade} select", ".modal .o_ems_select_cells:not(:has(.o_selected_row))"],
         )
         self._capture(
             '/odoo/action-ems.action_convalidation/%d' % at_ministry.id,
@@ -542,6 +586,13 @@ class TestDocsScreenshots(DocsScreenshotMixin, HttpCase):
             click=".o_notebook .nav-link[name='resolution']",
             wait_after=".o_field_widget[name='resolution_pdf_link'] a",
             max_height=560,
+        )
+        # Issue #1079: what it registers in Esfera for each module.
+        self._capture(
+            '/odoo/action-ems.action_convalidation/%d' % resolved.id,
+            ".o_notebook div[name='line_ids'] .o_list_renderer", 'convalidations-secretary-subjects.png',
+            login='doc_shot_secretary',
+            wait_for=".o_notebook div[name='line_ids'] .o_data_row",
         )
 
         self._capture_document_verification(

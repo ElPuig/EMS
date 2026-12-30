@@ -11,6 +11,11 @@
 ## Convalidations, editing a convalidated subject:
 - A pencil at the end of each convalidated subject opens the dialog again to change how it is convalidated. The grade type is no longer changed directly in the list.
 
+# Fixes:
+
+## Convalidations, subjects of a request already proposed or resolved:
+- The secretariat could still add or delete undecided subjects of a request that was already proposed, resolved or completed. The list is now read-only from the proposal on, and the server refuses it too.
+
 # Internal changes:
 
 ## Convalidated subjects use the teaching plan of the request's course:

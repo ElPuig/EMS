@@ -145,7 +145,7 @@
                             </page>
                             <page name="subjects" string="Subjects" groups="ems.group_head_of_studies,ems.group_secretary,ems.group_academic_admin">
                                 <field name="allowed_subject_ids" invisible="1"/>
-                                <field name="line_ids">
+                                <field name="line_ids" readonly="state not in ('pending', 'documentation', 'verification', 'ministry')">
                                     <list editable="bottom" class="o_ems_list_icon_buttons"
                                           decoration-success="state == 'granted'"
                                           decoration-danger="state == 'rejected'">

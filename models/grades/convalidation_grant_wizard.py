@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo import api, fields, models
 
 from .convalidation import CONVALIDATED_GRADE, GRADE_TYPE_HELP, GRADE_TYPES
 
@@ -50,13 +49,10 @@ class EmsConvalidationGrantWizard(models.TransientModel):
                 [(int(outcome.grade), outcome.weight) for outcome in wizard.outcome_line_ids if outcome.grade])
 
     def action_grant(self):
-        """A grade out of range is refused by the line itself, leaving the dialog open."""
+        """A grade out of range, or an outcome left blank, is refused by the line itself, leaving the
+        dialog open."""
         self.ensure_one()
         if self.mode == 'em_pending':
-            missing = self.outcome_line_ids.filtered(lambda outcome: not outcome.grade)
-            if missing:
-                raise UserError(_("Enter the grade of every learning outcome. Missing: %s")
-                                % ", ".join(missing.outcome_id.mapped('acronym')))
             self.line_id._ems_grant_em_pending(
                 {outcome.outcome_id: int(outcome.grade) for outcome in self.outcome_line_ids})
             return {'type': 'ir.actions.act_window_close'}

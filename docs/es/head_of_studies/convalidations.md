@@ -90,14 +90,18 @@ En cada línea de la pestaña **Asignaturas**, usa los botones de la derecha:
 | Botón | Resultado |
 |-------|-----------|
 | ✔ (Convalidar) | Pide la nota del módulo y lo convalida. |
+| ✏ (Editar la nota) | Vuelve a abrir el diálogo de un módulo ya convalidado para cambiar su nota o su tipo de nota. |
 | ✖ (Rechazar) | Pide el motivo y deniega el módulo. |
 | ↺ (Volver a pendiente) | Deshace la decisión de la línea. |
 
-- **Nota:** cada módulo se revisa y se califica de uno en uno. Al pulsar ✔, un diálogo la pide: con el **Modo** en **Con nota** (por defecto), escribe la nota, 5 por defecto o la que tienen los estudios previos (de 5 a 10). Elige **Sin nota** cuando el módulo se convalida sin nota: la resolución lo muestra como **Convalidat (CV)**, las notas como **CV**, y no cuenta para la media. Elige **Con un 5 fijado** cuando el módulo se convalida con un 5 sea cual sea la nota de los estudios previos: cuenta como un 5 para la media, y la resolución muestra **Convalidat (5)** para que secretaría lo registre así en Esfera (por ejemplo, convalidaciones por estándares de competencia acreditados). Hasta que no envíes la propuesta, aún puedes cambiar las columnas **Nota** y **Tipo de nota** de la línea.
+- **Nota:** cada módulo se revisa y se califica de uno en uno. Al pulsar ✔, un diálogo la pide: con el **Modo** en **Con nota** (por defecto), escribe la nota, 5 por defecto o la que tienen los estudios previos (de 5 a 10). Elige **Sin nota** cuando el módulo se convalida sin nota: la resolución lo muestra como **Convalidat (CV)**, las notas como **CV**, y no cuenta para la media. Elige **Con un 5 fijado** cuando el módulo se convalida con un 5 sea cual sea la nota de los estudios previos: cuenta como un 5 para la media, y la resolución muestra **Convalidat (5)** para que secretaría lo registre así en Esfera (por ejemplo, convalidaciones por estándares de competencia acreditados). Hasta que no envíes la propuesta, aún puedes cambiar la decisión con el lápiz ✏ de la línea; en un módulo convalidado con nota, la columna **Nota** también se puede cambiar directamente.
+- **Estancia en la empresa (EM) pendiente:** elige **Con la estancia en la empresa pendiente** cuando los estudios previos cubren la parte del centro del módulo, pero no la estancia. Aparece una tabla con los resultados de aprendizaje (RA) de la programación: elige la nota de cada uno, de 5 a 10. Todas son obligatorias. La **Nota del centro** se calcula sola con las ponderaciones de la programación. En la línea, **Nota** muestra **PQ** (pendiente de calificar) y **Notas de los RA**, la nota de cada RA. Este modo solo aparece en los módulos que tienen estancia en la programación.
 - **Motivo de la denegación:** al pulsar ✖, un diálogo pide el **Motivo**, con el más habitual ya seleccionado, y unos **Detalles** opcionales. Ambos salen en la resolución. Hasta que no envíes la propuesta, aún puedes cambiarlos en la línea. La lista de motivos la mantienes tú mismo, junto con el administrador del EMS, desde **Gestión académica > Configuración > Convalidaciones** (ver [Configuración de las convalidaciones](../admin/convalidation-settings.md)).
 - **Qué ve el alumno:** nada de lo que decidas sobre cada módulo, ni las observaciones para el alumno, hasta que secretaría registra la resolución. Hasta entonces, el portal solo muestra los módulos solicitados y el estado de la solicitud.
 
 ![Convalidar un módulo: la nota](../../assets/head_of_studies/convalidations-grant.png)
+
+![Convalidar un módulo con la estancia pendiente: la nota de cada RA](../../assets/head_of_studies/convalidations-grant-em.png)
 
 ![Denegar un módulo: el motivo](../../assets/head_of_studies/convalidations-reject.png)
 
@@ -163,7 +167,7 @@ La resolución se emite en catalán y contiene:
 
 - El número de registro, la fecha de la solicitud, el alumno y, si es menor de edad, el familiar que lo representa, el estudio y el curso.
 - Los fundamentos de derecho: el Real Decreto 1085/2020, artículo 8, y el texto correspondiente al motivo de la solicitud.
-- Una línea por módulo: código, nombre, resultado (favorable o desfavorable), nota (**Convalidat** o la nota) y motivo si es desfavorable.
+- Una línea por módulo: código, nombre, resultado (favorable o desfavorable), nota (**Convalidat** o la nota) y motivo si es desfavorable. Un módulo con la estancia pendiente muestra **Convalidat, pendent de l'estada a l'empresa (EM)**, la nota del centro y la de cada RA.
 - El lugar y la fecha, la firma de Dirección con el sello **Validat a l'EMS**, y el pie de recurso.
 
 ![Resolución de convalidación](../../assets/head_of_studies/convalidations-resolution.png)
@@ -193,6 +197,7 @@ Secretaría registra la resolución en Esfera (ver [Registrar una resolución](.
 - La solicitud queda **Completada** (si hay algún módulo convalidado) o **Rechazada**.
 - El alumno recibe la resolución por correo, con el PDF adjunto. También la recibe la familia si es menor de edad o si el alumno ha autorizado compartir la información con ella.
 - Las notas llegan a las calificaciones: el alumno deja de cursar cada módulo convalidado, el profesorado del módulo y el tutor reciben el aviso en su [resumen diario](../teachers/daily-summary.md), y el historial académico lo recoge como aprobado con la nota, la marca **CV** y el número de registro.
+- Un módulo convalidado con la estancia pendiente también se deja de cursar, pero queda **Pendiente de calificar (PQ)** en el historial hasta que el tutor o tutora pone la [nota de la estancia](../tutors/work-placement-grade.md). Entonces la nota final se calcula con la nota del centro y la de la estancia.
 - Si el alumno había elegido **no asistir** a un módulo mientras se resolvía (columna **Asistencia mientras tanto** de la pestaña **Asignaturas**), hasta ahora no se le esperaba en sus clases. Si el módulo se deniega, esas clases pasan a ser faltas, sin avisar a la familia, y el profesorado y el tutor reciben el aviso. Denegarlo durante la revisión no cambia nada hasta que Secretaría registra la resolución: la decisión no es definitiva hasta entonces.
 
 ---

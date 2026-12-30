@@ -138,7 +138,7 @@ A la derecha de las columnas de RA están las columnas que resumen la nota del m
 |---------|-------------|
 | **Empresa** | Nota de prácticas en empresa (parte externa). Se informa manualmente, como un RA más. |
 | **Centro** | **Nota del centro**, calculada automáticamente a partir de los RA según sus pesos. |
-| **Final** | **Nota final** del módulo, que combina la nota del centro y la de empresa según los porcentajes de la planificación. Si la nota va seguida de **CV**, el módulo está convalidado para ese alumno: cuenta como aprobado con la nota de la convalidación. **CV** solo significa que se ha convalidado sin nota: aprobado, pero sin ninguna nota que cuente para la media. |
+| **Final** | **Nota final** del módulo, que combina la nota del centro y la de empresa según los porcentajes de la planificación. Si la nota va seguida de **CV**, el módulo está convalidado para ese alumno: cuenta como aprobado con la nota de la convalidación. **CV** solo significa que se ha convalidado sin nota: aprobado, pero sin ninguna nota que cuente para la media. **PQ CV** significa que se ha convalidado con la estancia en la empresa pendiente: la nota final llega cuando se califica la estancia. |
 | **Comentarios** | Observación libre por alumno (opcional). |
 
 ![Columnas de nota del módulo: Empresa, Centro, Final y Comentarios](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -294,7 +294,7 @@ El estado lo cambia el jefe de estudios. Si no tienes permiso en el estado de la
 
 ## Alumnos con un módulo convalidado
 
-Cuando secretaría completa la convalidación de un módulo que impartes, recibes un aviso (en el buzón de Odoo o por correo, según tus preferencias) sobre el alumno, con la nota y el número de registro de la convalidación. Es solo informativo: no tienes que marcar nada como hecho. Desde ese momento el alumno ya no cursa el módulo: sale de tus listas de asistencia y de la sesión de notas abierta, aunque ya le hubieras puesto alguna nota. En las rondas ya cerradas se mantiene, con la nota seguida de **CV**.
+Cuando secretaría completa la convalidación de un módulo que impartes, recibes un aviso (en el buzón de Odoo o por correo, según tus preferencias) sobre el alumno, con la nota y el número de registro de la convalidación. Es solo informativo: no tienes que marcar nada como hecho. Desde ese momento el alumno ya no cursa el módulo: sale de tus listas de asistencia y de la sesión de notas abierta, aunque ya le hubieras puesto alguna nota. En las rondas ya cerradas se mantiene, con la nota seguida de **CV**. Si se ha convalidado con la estancia en la empresa pendiente, se ven las notas de los RA de la resolución, con un candado porque no se pueden cambiar, y **PQ CV** como nota final.
 
 ---
 

@@ -23,7 +23,7 @@ Obre una sol·licitud: la pestanya **Estat de la sol·licitud** mostra exactamen
 - Els mòduls sol·licitats i, si s'ha demanat més documentació a l'alumne, cada document amb el seu estat i si l'ha d'adjuntar al portal o portar a la secretaria.
 - Els documents que l'alumne ha adjuntat.
 
-Mentre la sol·licitud està en procés, **no veus què s'ha decidit** per a cada mòdul, igual que l'alumne: fins que la secretaria registra la resolució, qualsevol decisió encara pot canviar. Quan la sol·licitud està completada o rebutjada, la pestanya mostra el resultat de cada mòdul, la nota i les observacions, igual que el portal de l'alumne.
+Mentre la sol·licitud està en procés, **no veus què s'ha decidit** per a cada mòdul, igual que l'alumne: fins que la secretaria registra la resolució, qualsevol decisió encara pot canviar. Quan la sol·licitud està completada o rebutjada, la pestanya mostra el resultat de cada mòdul, la nota i les observacions, igual que el portal de l'alumne. Si un mòdul queda **Convalidat, pendent de l'estada a l'empresa (EM)**, et toca a tu posar-hi la [nota de l'estada](work-placement-grade.md) quan l'alumne l'acabi.
 
 > Les notes i la resolució d'una sol·licitud no es mostren fins que són oficials, ni tan sols si l'obres per una altra via.
 

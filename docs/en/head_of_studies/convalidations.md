@@ -90,14 +90,18 @@ On each line of the **Subjects** tab, use the buttons on the right:
 | Button | Result |
 |--------|--------|
 | ✔ (Convalidate) | Asks for the module's grade, then convalidates it. |
+| ✏ (Edit the grade) | Opens the dialog of an already convalidated module again, to change its grade or grade type. |
 | ✖ (Reject) | Asks for the reason, then refuses the module. |
 | ↺ (Back to pending) | Undoes the line's decision. |
 
-- **Grade:** each module is checked and graded one by one. When you click ✔, a dialog asks for it: with **Mode** set to **With grade** (the default), write the grade, 5 by default or the one the previous studies hold (from 5 to 10). Choose **Without grade** when the module is convalidated with no grade: the resolution shows it as **Convalidat (CV)**, the grades as **CV**, and it does not count towards the average. Choose **With a fixed 5** when the module is convalidated with a 5 whatever grade the previous studies hold: it counts as a 5 towards the average, and the resolution shows **Convalidat (5)** so the secretariat registers it that way in Esfera (e.g. convalidations from accredited competence standards). Until you send the proposal, you can still change the **Grade** and **Grade type** columns on the line.
+- **Grade:** each module is checked and graded one by one. When you click ✔, a dialog asks for it: with **Mode** set to **With grade** (the default), write the grade, 5 by default or the one the previous studies hold (from 5 to 10). Choose **Without grade** when the module is convalidated with no grade: the resolution shows it as **Convalidat (CV)**, the grades as **CV**, and it does not count towards the average. Choose **With a fixed 5** when the module is convalidated with a 5 whatever grade the previous studies hold: it counts as a 5 towards the average, and the resolution shows **Convalidat (5)** so the secretariat registers it that way in Esfera (e.g. convalidations from accredited competence standards). Until you send the proposal, you can still change the decision with the line's pencil ✏; in a module convalidated with a grade, the **Grade** column can also be changed directly.
+- **Work placement (EM) pending:** choose **With the work placement pending** when the previous studies cover the centre part of the module but not the placement. A table lists the learning outcomes (RA) of the teaching plan: choose the grade of each one, from 5 to 10. All of them are required. The **Centre grade** is worked out from the teaching plan's weights. On the line, **Grade** reads **PQ** (pending qualification) and **RA grades** lists the grade of each outcome. This mode is only offered for modules with a placement in their teaching plan.
 - **Reason for refusal:** when you click ✖, a dialog asks for the **Reason**, with the most usual one already selected, and optional **Details**. Both appear on the resolution. They can still be changed on the line until you send the proposal. You maintain the list of reasons yourself, together with the EMS administrator, from **Academic management > Configuration > Convalidations** (see [Convalidation settings](../admin/convalidation-settings.md)).
 - **What the student sees:** nothing of what you decide on each module, nor the comments for the student, until the secretariat registers the resolution. Until then the portal only shows the modules requested and the state of the request.
 
 ![Convalidating a module: its grade](../../assets/head_of_studies/convalidations-grant.png)
+
+![Convalidating a module with the placement pending: the grade of each learning outcome](../../assets/head_of_studies/convalidations-grant-em.png)
 
 ![Refusing a module: its reason](../../assets/head_of_studies/convalidations-reject.png)
 
@@ -163,7 +167,7 @@ The resolution is issued in Catalan and contains:
 
 - The registration number, the request date, the student and, for a minor, the family member who represents them, the study and the course.
 - The grounds of law: Royal Decree 1085/2020, article 8, and the text for the request's grounds.
-- One line per module: code, name, outcome (favourable or unfavourable), grade (**Convalidat** or the grade) and reason when unfavourable.
+- One line per module: code, name, outcome (favourable or unfavourable), grade (**Convalidat** or the grade) and reason when unfavourable. A module with the placement pending shows **Convalidat, pendent de l'estada a l'empresa (EM)**, the centre grade and the grade of each learning outcome.
 - Place and date, the Director's signature with the **Validat a l'EMS** stamp, and the appeal footer.
 
 ![Convalidation resolution](../../assets/head_of_studies/convalidations-resolution.png)
@@ -193,6 +197,7 @@ The secretariat registers the resolution in Esfera (see [Registering a resolutio
 - The request becomes **Completed** (if any module is convalidated) or **Rejected**.
 - The student receives the resolution by email, with the PDF attached. So does the family if the student is a minor or has authorized sharing information with it.
 - The grades reach the student's grades: the student stops taking each convalidated module, the module's teachers and the tutor are notified in their [daily summary](../teachers/daily-summary.md), and the academic history records it as passed with the grade, the **CV** mark and the registration number.
+- The student also stops taking a module convalidated with the placement pending, but it stays **Pending qualification (PQ)** in the history until the tutor enters the [placement grade](../tutors/work-placement-grade.md). The final grade is then worked out from the centre grade and the placement's.
 - If the student had chosen **not to attend** a module while it was resolved (**Attendance meanwhile** column of the **Subjects** tab), they weren't expected in its classes so far. If the module is refused, those classes become absences, without notifying the family, and the teachers and the tutor are told. Refusing it during the review changes nothing until the secretariat registers the resolution: the decision isn't final until then.
 
 ---

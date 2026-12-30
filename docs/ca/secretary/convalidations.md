@@ -68,7 +68,11 @@ També pots demanar documentació tu, des d'**Accions > Demanar documentació** 
 ## Registrar una resolució
 
 1. Obre la sol·licitud.
-2. A la pestanya **Resolució**, fes clic al nom del fitxer del camp **Resolució** per obrir el PDF en una pestanya nova, i comprova a la pestanya **Assignatures** quins mòduls estan convalidats i amb quina nota. La columna **Tipus de nota** indica com s'ha convalidat cadascun: **Amb nota**, **Sense nota** o **Amb un 5 fixat** (un 5 sigui quina sigui la nota dels estudis previs); registra'l a Esfera de la mateixa manera.
+2. A la pestanya **Resolució**, fes clic al nom del fitxer del camp **Resolució** per obrir el PDF en una pestanya nova, i comprova a la pestanya **Assignatures** quins mòduls estan convalidats i amb quina nota. La columna **Tipus de nota** indica com s'ha convalidat cadascun: **Amb nota**, **Sense nota** o **Amb un 5 fixat** (un 5 sigui quina sigui la nota dels estudis previs) o **Amb l'estada a l'empresa pendent**; registra'l a Esfera de la mateixa manera.
+
+   En un mòdul **amb l'estada a l'empresa pendent**, la columna **Nota** mostra **PQ**. Registra a Esfera la nota de cada RA (columna **Notes dels RA**) i, com a nota provisional del mòdul, la de la columna **Nota del centre**.
+
+   ![Els mòduls d'una sol·licitud resolta, amb la nota de cadascun](../../assets/secretary/convalidations-secretary-subjects.png)
 3. Registra la resolució a l'Esfera.
 4. Fes clic a **Registrada a Esfera**, a dalt del formulari, i confirma.
 
@@ -85,7 +89,7 @@ En registrar-la:
 - L'alumne deixa de cursar cada mòdul convalidat: se li esborra la matrícula del mòdul, de manera que surt de les llistes d'assistència i de la sessió de notes oberta, encara que el professor ja li hagués posat alguna nota.
 - El professorat del mòdul i el tutor del grup reben un avís al seu [resum diari](../teachers/daily-summary.md) amb els mòduls convalidats. No han de fer res: no és cap tasca.
 - Si l'alumne havia triat **no assistir** a un mòdul mentre es resolia i el mòdul s'ha denegat, les classes a què no havia d'anar passen a ser faltes (sense avisar la família), i el professorat del mòdul i el tutor en reben l'avís.
-- L'històric acadèmic recull el mòdul com a aprovat, amb la nota, la marca **CV** i el número de registre.
+- L'històric acadèmic recull el mòdul com a aprovat, amb la nota, la marca **CV** i el número de registre. Un mòdul amb l'estada a l'empresa pendent hi queda **Pendent de qualificar (PQ)** fins que el tutor/a, o tu mateix, hi poseu la [nota de l'estada](../tutors/work-placement-grade.md).
 
 ---
 

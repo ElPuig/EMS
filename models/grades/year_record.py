@@ -697,6 +697,22 @@ class EmsStudentYearRecordSubject(models.Model):
                                          comodel_name='ems.student.year_record.outcome',
                                          inverse_name='subject_record_id')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._ems_check_without_em(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._ems_check_without_em([vals])
+        return super().write(vals)
+
+    @api.model
+    def _ems_check_without_em(self, vals_list):
+        """Only a convalidation leaves the placement out (its sync runs in sudo): the secretariat can
+        write on the academic record, and a read-only field is only presentation."""
+        if not self.env.su and any('convalidated_without_em' in vals for vals in vals_list):
+            raise UserError(_("Only a convalidation can leave the work placement of a subject pending."))
+
     @api.depends('external_weight', 'external_grade', 'external_is_scored', 'is_convalidated',
                  'convalidated_without_em')
     def _compute_final_pending(self):

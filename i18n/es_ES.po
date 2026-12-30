@@ -73241,7 +73241,6 @@ msgstr "La programación de %s no tiene estancia en la empresa: convalídalo de 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/convalidation.py:0
-#: code:addons/ems/models/grades/convalidation_grant_wizard.py:0
 msgid "Enter the grade of every learning outcome. Missing: %s"
 msgstr "Introduce la nota de todos los resultados de aprendizaje. Faltan: %s"
 
@@ -73306,3 +73305,9 @@ msgstr "Resultados de aprendizaje convalidados"
 #: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
 msgid "Centre grade:"
 msgstr "Nota del centro:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Only a convalidation can leave the work placement of a subject pending."
+msgstr "Solo una convalidación puede dejar pendiente la estancia en la empresa de un módulo."

@@ -68,7 +68,11 @@ You can also ask for documentation yourself, from **Actions > Request documentat
 ## Registering a resolution
 
 1. Open the request.
-2. On the **Resolution** tab, click the file name in the **Resolution** field to open the PDF in a new tab, and check on the **Subjects** tab which modules are convalidated and with which grade. The **Grade type** column tells how each one is convalidated: **With grade**, **Without grade** or **With a fixed 5** (a 5 whatever the previous studies hold); register it in Esfera the same way.
+2. On the **Resolution** tab, click the file name in the **Resolution** field to open the PDF in a new tab, and check on the **Subjects** tab which modules are convalidated and with which grade. The **Grade type** column tells how each one is convalidated: **With grade**, **Without grade** or **With a fixed 5** (a 5 whatever the previous studies hold) or **With the work placement pending**; register it in Esfera the same way.
+
+   In a module **with the work placement pending**, the **Grade** column reads **PQ**. Register in Esfera the grade of each learning outcome (**RA grades** column) and, as the module's provisional grade, the one in the **Centre grade** column.
+
+   ![The modules of a resolved request, with the grade of each one](../../assets/secretary/convalidations-secretary-subjects.png)
 3. Register the resolution in Esfera.
 4. Click **Registered in Esfera**, at the top of the form, and confirm.
 
@@ -85,7 +89,7 @@ When you register it:
 - The student stops taking each convalidated module: their module enrollment is deleted, so they leave its attendance lists and its open grade session, even if the teacher had already graded them.
 - The module's teachers and the group's tutor get a notice in their [daily summary](../teachers/daily-summary.md) listing the convalidated modules. Nothing for them to do: it is not a task.
 - If the student had chosen **not to attend** a module while it was resolved and the module was refused, the classes they weren't required to attend become absences (without notifying the family), and the module's teachers and the tutor are told.
-- The academic history records the module as passed, with the grade, the **CV** mark and the registration number.
+- The academic history records the module as passed, with the grade, the **CV** mark and the registration number. A module with the work placement pending stays **Pending qualification (PQ)** until the tutor, or you, enter the [placement grade](../tutors/work-placement-grade.md).
 
 ---
 

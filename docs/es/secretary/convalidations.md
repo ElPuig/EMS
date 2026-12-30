@@ -68,7 +68,11 @@ También puedes pedir documentación tú, desde **Acciones > Pedir documentació
 ## Registrar una resolución
 
 1. Abre la solicitud.
-2. En la pestaña **Resolución**, haz clic en el nombre del fichero del campo **Resolución** para abrir el PDF en una pestaña nueva, y comprueba en la pestaña **Asignaturas** qué módulos están convalidados y con qué nota. La columna **Tipo de nota** indica cómo se ha convalidado cada uno: **Con nota**, **Sin nota** o **Con un 5 fijado** (un 5 sea cual sea la nota de los estudios previos); regístralo en Esfera de la misma manera.
+2. En la pestaña **Resolución**, haz clic en el nombre del fichero del campo **Resolución** para abrir el PDF en una pestaña nueva, y comprueba en la pestaña **Asignaturas** qué módulos están convalidados y con qué nota. La columna **Tipo de nota** indica cómo se ha convalidado cada uno: **Con nota**, **Sin nota** o **Con un 5 fijado** (un 5 sea cual sea la nota de los estudios previos) o **Con la estancia en la empresa pendiente**; regístralo en Esfera de la misma manera.
+
+   En un módulo **con la estancia en la empresa pendiente**, la columna **Nota** muestra **PQ**. Registra en Esfera la nota de cada RA (columna **Notas de los RA**) y, como nota provisional del módulo, la de la columna **Nota del centro**.
+
+   ![Los módulos de una solicitud resuelta, con la nota de cada uno](../../assets/secretary/convalidations-secretary-subjects.png)
 3. Registra la resolución en Esfera.
 4. Haz clic en **Registrada en Esfera**, arriba del formulario, y confirma.
 
@@ -85,7 +89,7 @@ Al registrarla:
 - El alumno deja de cursar cada módulo convalidado: se le borra la matrícula del módulo, de modo que sale de las listas de asistencia y de la sesión de notas abierta, aunque el profesor ya le hubiera puesto alguna nota.
 - El profesorado del módulo y el tutor del grupo reciben un aviso en su [resumen diario](../teachers/daily-summary.md) con los módulos convalidados. No tienen que hacer nada: no es una tarea.
 - Si el alumno había elegido **no asistir** a un módulo mientras se resolvía y el módulo se ha denegado, las clases a las que no tenía que ir pasan a ser faltas (sin avisar a la familia), y el profesorado del módulo y el tutor reciben el aviso.
-- El historial académico recoge el módulo como aprobado, con la nota, la marca **CV** y el número de registro.
+- El historial académico recoge el módulo como aprobado, con la nota, la marca **CV** y el número de registro. Un módulo con la estancia en la empresa pendiente queda **Pendiente de calificar (PQ)** hasta que el tutor o tutora, o tú mismo, ponéis la [nota de la estancia](../tutors/work-placement-grade.md).
 
 ---
 

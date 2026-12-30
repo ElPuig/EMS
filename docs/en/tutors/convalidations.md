@@ -23,7 +23,7 @@ Open a request: the **Request status** tab shows exactly what the student sees o
 - The subjects requested and, if the student was asked for more documentation, each document with its state and whether to attach it on the portal or take it to the secretariat.
 - The supporting documents the student attached.
 
-While the request is in process, **you do not see what has been decided** for each subject, just as the student does not: until the secretariat registers the resolution, any decision can still change. When the request is completed or rejected, the tab shows the outcome of each subject, the grade and the remarks, the same as the student's portal.
+While the request is in process, **you do not see what has been decided** for each subject, just as the student does not: until the secretariat registers the resolution, any decision can still change. When the request is completed or rejected, the tab shows the outcome of each subject, the grade and the remarks, the same as the student's portal. If a subject is **Convalidated, work placement (EM) pending**, it is up to you to enter the [placement grade](work-placement-grade.md) when the student finishes it.
 
 > The grades and the resolution of a request are never shown before it is official, not even if you open it by another route.
 

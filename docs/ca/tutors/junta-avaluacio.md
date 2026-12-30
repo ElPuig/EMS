@@ -172,7 +172,7 @@ La junta la pot portar qualsevol dels qui estan per sobre del tutor: el seu **ca
 - **Segona convocatòria:** un RA sense nota diu **No presentat**, i el mòdul queda suspès (la mitjana de les notes que hi ha, màxim 4). Si no es presenta a cap RA, **Final** diu **NP**.
 - **Nota de pràctiques en empresa:** s'informa a la columna **Empresa**.
 - **Nota final:** combina la nota del centre i la d'empresa segons els percentatges de la planificació. Per aprovar cal **aprovar totes dues parts**; si una està suspesa, la final queda limitada a 4.
-- **CV** (després de la nota): el mòdul està convalidat per a l'alumne. Compta com a aprovat amb la nota de la convalidació i no necessita notes. **CV** sol: convalidat sense nota, aprovat però sense comptar per a la mitjana. Quan es completa una convalidació, reps un avís (a la bústia de l'Odoo o per correu) amb els mòduls convalidats, només informatiu, i l'alumne deixa de cursar el mòdul.
+- **CV** (després de la nota): el mòdul està convalidat per a l'alumne. Compta com a aprovat amb la nota de la convalidació i no necessita notes. **CV** sol: convalidat sense nota, aprovat però sense comptar per a la mitjana. **PQ CV**: convalidat amb l'estada a l'empresa pendent; les notes dels RA són les de la resolució i no es poden canviar, i la nota final arriba quan qualifiques l'[estada](work-placement-grade.md). Quan es completa una convalidació, reps un avís (a la bústia de l'Odoo o per correu) amb els mòduls convalidats, només informatiu, i l'alumne deixa de cursar el mòdul.
 - **La nota del centre no es pot escriure a mà:** surt sempre dels RA. Només en un cas excepcional la sobreescriu el cap d'estudis o l'administració.
 
 ---

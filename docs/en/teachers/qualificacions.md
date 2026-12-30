@@ -138,7 +138,7 @@ To the right of the outcome columns are the columns that summarise the subject g
 |--------|---------|
 | **External** | Work-placement grade (external part). Informed manually, like another outcome. |
 | **Internal** | **Internal grade**, computed automatically from the outcomes according to their weights. |
-| **Final** | **Final grade** of the subject, combining the internal and external grades according to the planning percentages. A grade followed by **CV** means the subject is convalidated for that student: it counts as passed with the convalidation's grade. **CV** alone means it was convalidated without a grade: passed, but with no grade to count towards the average. |
+| **Final** | **Final grade** of the subject, combining the internal and external grades according to the planning percentages. A grade followed by **CV** means the subject is convalidated for that student: it counts as passed with the convalidation's grade. **CV** alone means it was convalidated without a grade: passed, but with no grade to count towards the average. **PQ CV** means it was convalidated with the work placement pending: the final grade comes once the placement is graded. |
 | **Comments** | Free per-student remark (optional). |
 
 ![Subject-grade columns: External, Internal, Final and Comments](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -294,7 +294,7 @@ The Head of Studies changes the state. If you do not have permission in the sess
 
 ## Students with a convalidated subject
 
-When the secretariat completes the convalidation of a subject you teach, you get a notice (in Odoo's inbox or by email, as your preferences say) about the student, with the grade and the convalidation's registration number. It is only for your information: there is nothing to mark as done. From then on the student no longer takes the subject: they leave your attendance lists and the open grade session, even if you had already graded them. Rounds already closed keep them, with the grade followed by **CV**.
+When the secretariat completes the convalidation of a subject you teach, you get a notice (in Odoo's inbox or by email, as your preferences say) about the student, with the grade and the convalidation's registration number. It is only for your information: there is nothing to mark as done. From then on the student no longer takes the subject: they leave your attendance lists and the open grade session, even if you had already graded them. Rounds already closed keep them, with the grade followed by **CV**. If it was convalidated with the work placement pending, they show the outcomes' grades of the resolution, with a padlock because they cannot be changed, and **PQ CV** as the final grade.
 
 ---
 

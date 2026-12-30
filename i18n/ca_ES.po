@@ -73202,7 +73202,6 @@ msgstr "La programació de %s no té estada a l'empresa: convalida'l d'una altra
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/convalidation.py:0
-#: code:addons/ems/models/grades/convalidation_grant_wizard.py:0
 msgid "Enter the grade of every learning outcome. Missing: %s"
 msgstr "Introdueix la nota de tots els resultats d'aprenentatge. Falten: %s"
 
@@ -73267,3 +73266,9 @@ msgstr "Resultats d'aprenentatge convalidats"
 #: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
 msgid "Centre grade:"
 msgstr "Nota del centre:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Only a convalidation can leave the work placement of a subject pending."
+msgstr "Només una convalidació pot deixar pendent l'estada a l'empresa d'un mòdul."

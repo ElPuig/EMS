@@ -10,7 +10,7 @@ Aquesta guia explica com l'alumnat i les seves famílies consulten les notes de 
 
 ## Consultar les notes
 
-La targeta **Qualificacions** mostra les notes de l'alumne un cop el centre **publica** una avaluació; quan ho fa, podeu rebre un correu que us ho diu, amb un botó per anar al portal. Abans no hi surt res: l'equip docent encara les està preparant.
+La targeta **Qualificacions** mostra les notes de l'alumne un cop el centre **publica** una avaluació; quan ho fa, podeu rebre un correu que us ho diu, amb un botó per anar al portal. Abans no hi surt res: l'equip docent encara les està preparant. Si després de publicar-les el centre corregeix una nota, rebeu un correu que us avisa; la nota corregida és al portal.
 
 La pàgina té dos blocs: **Avaluació actual**, l'última publicada, amb la seva taula i les seves reclamacions; i **Avaluacions anteriors**, cadascuna amb la seva taula i les reclamacions que s'hi van resoldre. Cada taula té una fila per mòdul:
 

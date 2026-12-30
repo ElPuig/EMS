@@ -277,7 +277,7 @@ Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui
 
 El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n), un cop l'avaluació del seu grup és a la junta.
 
-L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
+L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar. Si detectes un error quan ja està **A punt per publicar** o **Publicada**, [sol·licita la modificació de la nota](grade-change-requests.md).
 
 **Qui pot consultar la junta.** A partir de la junta, tot el professorat del grup veu la vista per alumnes amb el que s'escriu per a l'acta, i la pot obrir. Orientació i coordinació de convivència veuen les avaluacions de tots els grups. En tots dos casos, només de lectura. Qui no té cap relació amb un grup no en veu les avaluacions.
 

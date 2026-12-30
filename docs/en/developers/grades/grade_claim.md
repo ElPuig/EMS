@@ -103,6 +103,9 @@ subject lines' `write()` only honour **in sudo** (a flag any RPC can send is not
 grade (no longer provisional), or for a final-grade claim the internal grade overridden (the centre's
 part). Nothing else of the session opens.
 
+What it shares with the [grade change requests](grade_change_request.md) (who the Head of Studies is, writing the closed grade, emailing
+the student) is in `ems.grade_decision_mixin`.
+
 A session cannot be finalised while it has unanswered claims (`ems.grade_subject._ems_check_state_change`): those of its own and the
 ones reactivated into it. A deferred claim does not hold it up.
 

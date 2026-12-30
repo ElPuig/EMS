@@ -76,7 +76,7 @@ export class GradeTutorMatrix extends Component {
         });
         // The board's data, shown by the evaluation screen's bar, and what its steps ask of this view.
         this.board = useState(this.props.board);
-        this.props.setApi({ save: () => this.saveForStep(), reload: () => this._load() });
+        this.props.setApi({ save: () => this.saveForStep(), reload: () => this._load(), studentId: () => this.currentStudent?.id });
         useSetupAction({
             beforeLeave: () => this._beforeLeave(),
             beforeUnload: (ev) => this._beforeUnload(ev),

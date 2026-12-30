@@ -150,6 +150,7 @@ class EmsGradeEvaluation(models.Model):
         reinforcement = group.group_type == "reinforcement"
         lines_domain = ([("grade_subject_id.group_id", "=", group_id)] if reinforcement
                         else [("tutorship_group_id", "=", group_id)]) + [("round", "=", grade_round)]
+        evaluation = self.search([("group_id", "=", group_id), ("round", "=", grade_round)])
         Line = self.env["ems.grade_subject_line"]
         states = subjects.mapped("state") or Line.search(lines_domain).mapped("evaluation_state")
         if not states:
@@ -172,18 +173,29 @@ class EmsGradeEvaluation(models.Model):
             editable_states = list(UNPUBLISHED_STATES) if manages else ["open", "board"] if tutor_edits else []
         listed = subjects.filtered("can_edit") if is_tutor and not is_admin and state == "open" else subjects
         return {
-            "evaluation_id": self.search([("group_id", "=", group_id), ("round", "=", grade_round)]).id,
+            "evaluation_id": evaluation.id,
             "group_id": group_id, "group_name": group.display_name, "round": grade_round, "state": state,
             "round_label": dict(self._fields["round"]._description_selection(self.env))[grade_round],
             "progress": [{"state": step, "label": label} for step, label in self._fields["state"]._description_selection(self.env)],
             "mode": "subjects" if listed and (state == "open" or reinforcement) else "students",
             "tabs": bool(listed) and state == "open" and is_tutor,
+            # Issue #1051: whether they may ask for a grade they cannot change to be changed.
+            "can_request_change": bool(evaluation and Line.sudo().search_count(evaluation._ems_request_domain(), limit=1)),
             # "readonly" is about the whole screen: the subjects' forms and the students' view.
             "readonly": students_readonly and not any(subjects.mapped("can_edit")),
             "students_readonly": students_readonly, "lines_domain": lines_domain, "editable_states": editable_states,
             "sessions": [{"id": subject.id, "name": subject.subject_id.display_name, "can_edit": subject.can_edit}
                          for subject in listed.sorted(lambda subject: subject.subject_id.display_name)],
         }
+
+    def _ems_request_domain(self):
+        """The subject lines of this evaluation whose grades the user may ask the Head of Studies to
+        change (ems.grade_change_request): of the group's own students, in whichever group they take
+        the subject, and of the group's sessions."""
+        self.ensure_one()
+        group = self.sudo().group_id
+        return [("round", "=", self.sudo().round), "|", ("tutorship_group_id", "=", group.id), ("grade_subject_id.group_id", "=", group.id),
+                *self.env["ems.grade_change_request"]._ems_user_subject_lines_domain()]
 
     @api.model
     def _ems_sync(self, rounds):

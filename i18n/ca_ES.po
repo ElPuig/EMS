@@ -1188,6 +1188,7 @@ msgstr "Acció"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_needaction
 msgid "Action Needed"
 msgstr "Acció Necessària"
 
@@ -1381,6 +1382,7 @@ msgstr "Confirmar l'arxivat de grup(s) amb alumnes actius"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_ids
 msgid "Activities"
 msgstr "Activitats"
 
@@ -1431,6 +1433,7 @@ msgstr "Activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Decorador de l'excepció a una activitat"
 
@@ -1468,6 +1471,7 @@ msgstr "Decorador de l'excepció a una activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_state
 msgid "Activity State"
 msgstr "Estat de l'activitat"
 
@@ -1505,6 +1509,7 @@ msgstr "Estat de l'activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icona del tipus d'activitat"
 
@@ -2027,6 +2032,7 @@ msgstr "Adjunt"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_attachment_count
 msgid "Attachment Count"
 msgstr "Quantitat d'adjunts"
 
@@ -2615,6 +2621,8 @@ msgstr "Pot editar"
 #: code:addons/ems/models/meetings/presence.py:0
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_rules_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_deny_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3429,6 +3437,11 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3648,6 +3661,11 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -4215,6 +4233,11 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -5122,6 +5145,7 @@ msgstr "Seguiment"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_follower_ids
 msgid "Followers"
 msgstr "Seguidors"
 
@@ -5161,6 +5185,7 @@ msgstr "Seguidors"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidors (Companys)"
 
@@ -5198,6 +5223,7 @@ msgstr "Seguidors (Companys)"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_type_icon
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icona de font impressionant, p. ex. tasques-fa"
 
@@ -5427,6 +5453,7 @@ msgstr "Línia d'assignatura: la nota d'assignatura d'un estudiant dins d'una se
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 #: code:addons/ems/models/contacts/portal.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__line_ids
 msgid "Grades"
 msgstr "Qualificacions"
 
@@ -5490,6 +5517,8 @@ msgstr "Atorgar accés"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_board_line_mixin__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__ranking_group
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__group_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "Group"
 msgstr "Grup"
 
@@ -5519,6 +5548,7 @@ msgstr "Grup"
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_search
 #: model_terms:ir.ui.view,arch_db:ems.view_space_reservation_search
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "Group By"
 msgstr "Agrupar per"
 
@@ -5649,6 +5679,7 @@ msgstr "Té taxes"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__has_message
 msgid "Has Message"
 msgstr "Té missatge"
 
@@ -5980,6 +6011,11 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__id
 msgid "ID"
 msgstr "ID"
 
@@ -6025,6 +6061,7 @@ msgstr "IDALU"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_exception_icon
 msgid "Icon"
 msgstr "Icona"
 
@@ -6062,6 +6099,7 @@ msgstr "Icona"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_icon
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icona per indicar una activitat d'excepció."
 
@@ -6105,6 +6143,7 @@ msgstr "Si l'IBAN està mapejat i una fila té valor, tots els comptes bancaris 
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si està marcat, nous missatges que requereixen de la vostra atenció. "
 
@@ -6174,6 +6213,8 @@ msgstr "Si està marcat, nous missatges que requereixen de la vostra atenció. "
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Si està marcat, alguns missatges han fallat en intentar ser lliurats."
 
@@ -6477,6 +6518,7 @@ msgstr "És taxa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_is_follower
 msgid "Is Follower"
 msgstr "És seguidor"
 
@@ -6810,6 +6852,11 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -7029,6 +7076,11 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -7418,6 +7470,7 @@ msgstr "Missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de lliurament del missatge"
 
@@ -7458,6 +7511,7 @@ msgstr "Error de lliurament del missatge"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_ids
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_contacts
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_ids
 msgid "Messages"
 msgstr "Missatges"
 
@@ -7600,6 +7654,7 @@ msgstr "Mare"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Data límit de la meva activitat"
 
@@ -7715,6 +7770,7 @@ msgstr "Nou contacte d'alumne/a"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Data límit de la següent activitat"
 
@@ -7752,6 +7808,7 @@ msgstr "Data límit de la següent activitat"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_summary
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_summary
 msgid "Next Activity Summary"
 msgstr "Resum de l'activitat següent"
 
@@ -7789,6 +7846,7 @@ msgstr "Resum de l'activitat següent"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipus d'activitat següent"
 
@@ -8083,6 +8141,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Quantitat d'accions"
 
@@ -8122,6 +8181,7 @@ msgstr "Quantitat d'accions"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_error_counter
 msgid "Number of errors"
 msgstr "Quantitat d'errors"
 
@@ -8160,6 +8220,7 @@ msgstr "Quantitat d'errors"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Quantitat de missatges que requereixen d'una acció"
 
@@ -8198,6 +8259,7 @@ msgstr "Quantitat de missatges que requereixen d'una acció"
 #: model:ir.model.fields,help:ems.field_ems_certificate__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Quantitat de missatges amb error de lliurament"
 
@@ -8590,6 +8652,8 @@ msgstr "Pla de pagament"
 #: model:ir.model.fields.selection,name:ems.selection__ems_convalidation_document__state__pending
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__is_pending
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_change_request__state__pending
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "Pending"
 msgstr "Pendent"
 
@@ -8916,6 +8980,7 @@ msgstr "Plantilla de pressupost"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__rating_ids
 msgid "Ratings"
 msgstr "Qualificacions"
 
@@ -9271,6 +9336,7 @@ msgstr "Detalls de la resposta"
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_user_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_user_id
 msgid "Responsible User"
 msgstr "Usuari responsable"
 
@@ -9385,6 +9451,7 @@ msgstr "Rols: El càrrec de coordinació que ostenten els empleats."
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__round
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__round
 msgid "Round"
 msgstr "Avaluació"
 
@@ -9453,6 +9520,7 @@ msgstr "En execució"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de lliurament d'un SMS"
 
@@ -10116,6 +10184,8 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project__project_state
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_form
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__state
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "State"
 msgstr "Estat"
 
@@ -10180,6 +10250,7 @@ msgstr "Estat"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_state
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_state
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_state
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -10261,6 +10332,8 @@ msgstr "Carrer 2"
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_student__student_id
 #: model_terms:ir.ui.view,arch_db:ems.report_minute
 #: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__student_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__student_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__student_id
 msgid "Student"
 msgstr "Estudiant"
 
@@ -10485,6 +10558,9 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__line_id
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 #: code:addons/ems/models/grades/grade_department_analysis_spreadsheet.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__subject_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__subject_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "Subject"
 msgstr "Assignatura"
 
@@ -11374,6 +11450,7 @@ msgstr "Conflicte"
 #: model:ir.model.fields,help:ems.field_ems_certificate__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipus de l'activitat d'excepció registrada."
 
@@ -11713,6 +11790,7 @@ msgstr "Estem treballant en aquesta secció per oferir-te la millor experiència
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__website_message_ids
 msgid "Website Messages"
 msgstr "Missatges del lloc web"
 
@@ -11751,6 +11829,7 @@ msgstr "Missatges del lloc web"
 #: model:ir.model.fields,help:ems.field_ems_certificate__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_grade_claim__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__website_message_ids
 msgid "Website communication history"
 msgstr "Històric de comunicacions del lloc web"
 
@@ -11821,6 +11900,7 @@ msgstr "Indica si hi ha nota final (la nota calculada està disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard_meeting__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
 
@@ -12653,6 +12733,7 @@ msgstr "%(employee)s (%(date)s)"
 #: model_terms:ir.ui.view,arch_db:ems.view_attendance_correction_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim_answer_wizard__decision__accept
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
 msgid "Accept"
 msgstr "Acceptar"
 
@@ -12771,6 +12852,10 @@ msgstr "Sortida original"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_project_reason_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_call_rules_wizard__reason
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__reason
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__note
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__reason
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
 msgid "Reason"
 msgstr "Motiu"
 
@@ -13127,6 +13212,7 @@ msgstr "%(student)s: el tutor/a '%(tutor)s' no té número de document — s'ha 
 #: model:ir.model.fields,field_description:ems.field_ems_minute__grade_round
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__action
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__evaluation_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__evaluation_id
 msgid "Evaluation"
 msgstr "Avaluació"
 
@@ -18528,6 +18614,7 @@ msgstr "Marqueu els mòduls que ja heu superat en altres estudis."
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Esdeveniment de calendari de la següent activitat"
 
@@ -18577,6 +18664,8 @@ msgstr "Observacions"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_cancel_wizard__convalidation_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate_wizard__certificate_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__convalidation_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__request_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__request_id
 msgid "Request"
 msgstr "Sol·licitud"
 
@@ -18585,6 +18674,7 @@ msgstr "Sol·licitud"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__requester_id
 #: model:ir.model.fields,field_description:ems.field_ems_certificate__requester_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__requested_by_id
 msgid "Requested by"
 msgstr "Sol·licitada per"
 
@@ -18905,6 +18995,7 @@ msgstr "Aplica la revisió"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard__available_subject_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__available_subject_ids
 msgid "Available subjects"
 msgstr "Mòduls disponibles"
 
@@ -18936,6 +19027,8 @@ msgstr "Resultat actual del curs"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_review_wizard_line__previous_score
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__current_grade
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__current_grade
 msgid "Current grade"
 msgstr "Nota actual"
 
@@ -18985,6 +19078,8 @@ msgstr "Qualificat"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__kind__outcome
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_line_outcome__outcome_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__outcome_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__outcome_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__outcome_name
 msgid "Learning outcome"
 msgstr "Resultat d'aprenentatge"
 
@@ -20117,6 +20212,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__submitted_uid
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__ratified_by_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__answered_by_id
 msgid "Answered by"
 msgstr "Respost per"
 
@@ -20126,6 +20222,7 @@ msgstr "Respost per"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_mobility_form
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_satisfaction__answer_date
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_line__join_date
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__answer_date
 msgid "Answered on"
 msgstr "Respost el"
 
@@ -22639,6 +22736,7 @@ msgstr "No es pot posar un strike amb data futura."
 #: model_terms:ir.ui.view,arch_db:ems.view_year_record_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
 msgid "Actions"
 msgstr "Accions"
 
@@ -36623,6 +36721,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_payment__request_date
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_export__date
 #: model_terms:ir.ui.view,arch_db:ems.portal_certificates
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_list
 msgid "Requested on"
 msgstr "Sol·licitat el"
 
@@ -42304,6 +42404,7 @@ msgstr "Recurs d'alçada davant el cap d'estudis"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_claim__can_resolve
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__can_answer
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__can_answer
 msgid "Can answer"
 msgstr "Pot respondre"
 
@@ -57390,6 +57491,7 @@ msgstr "Nota corregida"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim__state__denied
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_change_request__state__denied
 msgid "Denied"
 msgstr "Denegada"
 
@@ -57400,6 +57502,8 @@ msgstr "Denegada pel professor"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_claim_answer_wizard__decision__deny model_terms:ir.ui.view,arch_db:ems.view_grade_claim_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_deny_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
 msgid "Deny"
 msgstr "Denegar"
 
@@ -57410,6 +57514,7 @@ msgstr "EMS: Reclamació de nota resposta"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__grade_subject_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__grade_subject_id
 msgid "Evaluation session"
 msgstr "Sessió d'avaluació"
 
@@ -57485,11 +57590,14 @@ msgstr "Si la nota continua sense quadrar, pots portar la reclamació al tutor f
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__outcome_line_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__outcome_line_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__outcome_line_id
 msgid "Learning outcome grade"
 msgstr "Nota del resultat d'aprenentatge"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_claim_search
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
 msgid "My tasks"
 msgstr "Les meves tasques"
 
@@ -73450,3 +73558,339 @@ msgstr "Descarrega el full de càlcul"
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Show all the teachers' comments</span><span class=\"o_fold_label\">Hide the teachers' comments</span>"
 msgstr "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Mostra tots els comentaris del professorat</span><span class=\"o_fold_label\">Amaga els comentaris del professorat</span>"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_grade_change_request
+#: model:ir.ui.menu,name:ems.menu_grade_change_requests
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_list
+msgid "Grade change requests"
+msgstr "Sol·licituds de modificació de notes"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_grade_change_request_deny_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_deny_wizard_form
+msgid "Deny the request"
+msgstr "Denega la sol·licitud"
+
+#. module: ems
+#. odoo-javascript
+#: model:ir.actions.act_window,name:ems.action_grade_change_request_wizard
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+#: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+msgid "Request a grade change"
+msgstr "Sol·licita la modificació d'una nota"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_change_request
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "Grade change request"
+msgstr "Sol·licitud de modificació de nota"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_change_request_deny_wizard
+msgid "Deny a grade change request, with the reason."
+msgstr "Denegar una sol·licitud de modificació de nota, amb el motiu."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_change_request_line
+msgid "Grade change request: one learning outcome."
+msgstr "Sol·licitud de modificació de nota: un resultat d'aprenentatge."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_change_request_wizard
+msgid "Ask the Head of Studies to change a grade."
+msgstr "Demanar al cap d'estudis que modifiqui una nota."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_change_request_wizard_line
+msgid "Ask the Head of Studies to change a grade: one learning outcome."
+msgstr "Demanar al cap d'estudis que modifiqui una nota: un resultat d'aprenentatge."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_decision_mixin
+msgid "Grade corrections decided by the Head of Studies"
+msgstr "Correccions de notes que decideix el cap d'estudis"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__answer_note
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "Why it was denied"
+msgstr "Per què s'ha denegat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__can_withdraw
+msgid "Can withdraw"
+msgstr "Pot retirar-la"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__has_changed
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__has_changed
+msgid "Changed since it was requested"
+msgstr "Ha canviat des que es va demanar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__is_overridden
+msgid "Centre grade typed by hand"
+msgstr "Nota de centre escrita a mà"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__line_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "Grades to change"
+msgstr "Notes que cal modificar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request__reason
+msgid "Why the grade has to change."
+msgstr "Per què cal modificar la nota."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__new_score
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__new_grade
+msgid "New grade"
+msgstr "Nota nova"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__old_grade_text
+msgid "Grade when requested"
+msgstr "Nota en demanar-ho"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_change_request_line__old_grade
+msgid "Empty when it was not graded."
+msgstr "Buida si no estava qualificat."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__available_student_ids
+msgid "Available students"
+msgstr "Alumnes disponibles"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_change_request__state__accepted
+msgid "Accepted"
+msgstr "Acceptada"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_change_request__state__withdrawn
+msgid "Withdrawn"
+msgstr "Retirada"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_change_request_wizard_line__new_grade__keep
+msgid "No change"
+msgstr "Sense canvis"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_deny_wizard_form
+msgid "Whoever asked will read it"
+msgstr "Ho llegirà qui ha fet la sol·licitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "The new grades will be saved. If the evaluation is published, the student will get an email. Accept the request?"
+msgstr "Es desaran les notes noves. Si l'avaluació està publicada, l'alumne rebrà un correu. Vols acceptar la sol·licitud?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "Withdraw the request"
+msgstr "Retira la sol·licitud"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "The Head of Studies will no longer see it as pending. Withdraw it?"
+msgstr "El cap d'estudis ja no la veurà com a pendent. La vols retirar?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "Some of these grades have changed since the request was made: compare the current grade with the one it was made for."
+msgstr "Alguna d'aquestes notes ha canviat des que es va fer la sol·licitud: compara la nota actual amb la que hi havia en demanar-ho."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+msgid "The centre grade of this subject was typed by hand: changing its learning outcomes will not change it."
+msgstr "La nota de centre d'aquesta assignatura es va escriure a mà: no canviarà encara que en canviïn els resultats d'aprenentatge."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+msgid "Answered"
+msgstr "Respostes"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+msgid "My requests"
+msgstr "Les meves sol·licituds"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+msgid "Choose the new grade of each learning outcome that has to change. The Head of Studies will decide, and nothing changes until they accept."
+msgstr "Tria la nota nova de cada resultat d'aprenentatge que calgui modificar. Ho decidirà el cap d'estudis i no canvia res fins que ho accepti."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+msgid "None of these grades can be changed now: they were passed in an earlier evaluation, or there is already a request or a claim about them waiting for an answer."
+msgstr "Ara no es pot modificar cap d'aquestes notes: es van aprovar en una avaluació anterior o ja tenen una sol·licitud o una reclamació pendent de resposta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+msgid "E.g. the second project was left out of the calculation"
+msgstr "P. ex., no s'ha comptat el segon projecte"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+msgid "Send the request"
+msgstr "Envia la sol·licitud"
+
+#. module: ems
+#: model:mail.activity.type,name:ems.mail_activity_grade_change_request_answer
+msgid "Answer the grade change request"
+msgstr "Respon a la sol·licitud de modificació de nota"
+
+#. module: ems
+#: model:mail.template,name:ems.email_template_grade_changed
+msgid "EMS: Published grade changed"
+msgstr "EMS: Nota publicada modificada"
+
+#. module: ems
+#: model:mail.template,subject:ems.email_template_grade_changed
+msgid "Grade corrected: {{ object.subject_id.name }} - {{ object.student_id.name }}"
+msgstr "Nota corregida: {{ object.subject_id.name }} - {{ object.student_id.name }}"
+
+#. module: ems
+#: model:mail.template,body_html:ems.email_template_grade_changed
+msgid ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">GRADE CORRECTED</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, the centre has corrected a published grade of <strong t-out=\"object.student_id.name\"/> in this subject.</p>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">You can see it in the portal.</p>\n"
+"</div>\n"
+"                \n"
+"            "
+msgstr ""
+"<div>\n"
+"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">NOTA CORREGIDA</td></tr></table>\n"
+"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
+"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, el centre ha corregit una nota publicada de <strong t-out=\"object.student_id.name\"/> en aquesta assignatura.</p>\n"
+"    <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">La podeu consultar al portal.</p>\n"
+"</div>\n"
+"                \n"
+"            "
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Explain why the grade has to change."
+msgstr "Explica per què cal modificar la nota."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "You cannot ask for this grade to be changed. Only the teachers of the subject and the student's tutor can, while the evaluation is ready to publish or published and they cannot change it themselves."
+msgstr "No pots demanar que es modifiqui aquesta nota. Només ho poden fer el professorat de l'assignatura i el tutor de l'alumne, mentre l'avaluació està a punt per publicar o publicada i no la poden canviar ells mateixos."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Some of these grades cannot be changed now: they were passed in an earlier evaluation, or there is already a request or a claim about them waiting for an answer."
+msgstr "Alguna d'aquestes notes no es pot modificar ara: es va aprovar en una avaluació anterior o ja té una sol·licitud o una reclamació pendent de resposta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Enter the new grade of at least one learning outcome."
+msgstr "Posa la nota nova d'un resultat d'aprenentatge com a mínim."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "%(user)s has asked the Head of Studies to change grades of %(student)s in %(subject)s: %(changes)s."
+msgstr "%(user)s ha demanat al cap d'estudis que modifiqui notes de %(student)s a %(subject)s: %(changes)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Only the Head of Studies above the student's tutor can answer this request."
+msgstr "Només pot respondre a aquesta sol·licitud el cap d'estudis responsable del tutor de l'alumne."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "This request has already been answered or withdrawn."
+msgstr "Aquesta sol·licitud ja s'ha respost o retirat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "A request can only be answered while the evaluation is ready to publish or published."
+msgstr "Una sol·licitud només es pot respondre mentre l'avaluació està a punt per publicar o publicada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "The student has claimed this grade and the claim is not answered yet: settle the claim first."
+msgstr "L'alumne ha reclamat aquesta nota i la reclamació encara no té resposta: resoleu primer la reclamació."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Explain why the request is denied."
+msgstr "Explica per què es denega la sol·licitud."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Only whoever made the request can withdraw it."
+msgstr "Només la pot retirar qui ha fet la sol·licitud."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "%(user)s has changed grades of %(student)s in %(subject)s: %(changes)s."
+msgstr "%(user)s ha modificat notes de %(student)s a %(subject)s: %(changes)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "%(user)s has denied the request to change grades of %(student)s in %(subject)s: %(note)s"
+msgstr "%(user)s ha denegat la sol·licitud de modificar notes de %(student)s a %(subject)s: %(note)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Grades of %(student)s in %(subject)s changed at the request of %(requester)s: %(changes)s."
+msgstr "S'han modificat notes de %(student)s a %(subject)s a petició de %(requester)s: %(changes)s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Reason: %(reason)s"
+msgstr "Motiu: %(reason)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Not graded"
+msgstr "Sense qualificar"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Choose the student and the subject."
+msgstr "Tria l'alumne i l'assignatura."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_change_request.py:0
+msgid "Request sent to the Head of Studies. You will find the answer in your daily summary."
+msgstr "Sol·licitud enviada al cap d'estudis. Trobaràs la resposta al teu resum diari."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_subject.py:0
+msgid "%(count)s grade change request(s) of these sessions are still unanswered: answer them before finalising."
+msgstr "%(count)s sol·licitud(s) de modificació de notes d'aquestes sessions encara no tenen resposta: responeu-les abans de finalitzar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__old_grade
+msgid "Stored grade when requested"
+msgstr "Nota desada en demanar-ho"

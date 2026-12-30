@@ -736,6 +736,11 @@ class EmsGradeSubject(models.Model):
             if pending:
                 raise UserError(_("%(count)s grade claim(s) of these sessions are still unanswered: answer them before finalising.",
                                   count=pending))
+            requests = self.env["ems.grade_change_request"].sudo().search_count([
+                ("state", "=", "pending"), ("grade_subject_id", "in", self.ids)])
+            if requests:
+                raise UserError(_("%(count)s grade change request(s) of these sessions are still unanswered: answer them before finalising.",
+                                  count=requests))
 
     def _ems_empty_grades_summary(self):
         """One line per session with no outcome grade at all, for the warning shown before

@@ -1840,6 +1840,37 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture('/odoo/action-ems.action_grade_claim/%d' % claim.id, '.o_form_view .o_form_sheet_bg',
                       'reclamacions-02-fitxa.png', login='doc_shot_teacher', wait_for='.o_form_view .o_form_sheet')
 
+    def test_capture_grade_change_request(self):
+        """Issue #1051: the teacher asks the Head of Studies to change a published grade."""
+        mock_outgoing_email(self)
+        fixture = self._grading_fixture()
+        session = fixture['second_round']
+        hos_user = create_role_user(self, 'head_of_studies', 'doc_shot_hos_change', lang='ca_ES', name="Cap d'Estudis Exemple")
+        hos = create_role_employee(self, hos_user, name="0000 Cap d'Estudis Exemple")
+        tutor = create_role_employee(self, create_role_user(self, 'tutor', 'doc_shot_tutor_change', name='Tutora Exemple'))
+        tutor.parent_id = hos
+        fixture['group'].tutor_id = tutor
+        session.state = 'published'
+        toggle, entry = '.o_grade_evaluation .o_ems_actions_toggle', "[name='request_grade_change']"
+        row = ".modal .o_data_row:nth-child(1)"
+        select, reason = f"{row} [name='new_grade'] select", ".modal [name='reason'] textarea"
+        why = "No s'ha comptat la segona pràctica"
+        url = f'/odoo/evaluations/{session.evaluation_id.id}/evaluation'
+        fill = ("(function(){var e=document.querySelector(%s);e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));"
+                "e.dispatchEvent(new Event('change',{bubbles:true}));})()")
+        self._capture(url, '.o_action_manager', 'modificacio-01-accio.png', login='doc_shot_teacher', wait_for=toggle,
+                      run=[f'document.querySelector("{toggle}").click()'], wait_after=[entry], beyond_viewport=False, max_height=420)
+        self._capture(url, '.modal-content', 'modificacio-02-quadre.png', login='doc_shot_teacher', wait_for=toggle,
+                      run=[f'document.querySelector("{toggle}").click()', f'document.querySelector("{entry}").click()',
+                           f'document.querySelector("{row} td[name=\'new_grade\']").click()',
+                           fill % (json.dumps(select), json.dumps('"8"')), fill % (json.dumps(reason), json.dumps(why))],
+                      wait_after=[entry, row, select, select, reason])
+        student = fixture['students'][0]
+        line = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == student and line.outcome_id.acronym == 'RA3')
+        request = self.env['ems.grade_change_request'].with_user(self.teacher_user)._ems_file(session, student, {line.id: 8}, why)
+        self._capture(f'/odoo/action-ems.action_grade_change_request/{request.id}', '.o_action_manager', 'modificacio-03-fitxa.png',
+                      login='doc_shot_hos_change', wait_for='.o_form_view .o_data_row', max_height=740)
+
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with
         # Employee Attendances - where absences live - marked and under the pointer.

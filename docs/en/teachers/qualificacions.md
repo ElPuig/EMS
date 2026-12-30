@@ -277,7 +277,7 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 
 The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student), once the evaluation of the student's group is at the board.
 
-The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them.
+The Head of Studies changes the state. If you do not have permission in the session's state, you will see the grades but will not be able to modify them. If you find a mistake once it is **Ready to publish** or **Published**, [request a grade change](grade-change-requests.md).
 
 **Who can look at the board.** From the board on, every teacher of the group sees the students' view with what is written for the minute, and can open it. Guidance and the coexistence coordination see the evaluations of every group. Both read only. Whoever has nothing to do with a group does not see its evaluations.
 

@@ -207,6 +207,11 @@ class EmsGradeOutcomeLine(models.Model):
             if changed:
                 super(EmsGradeOutcomeLine, changed).write({"is_provisional": provisional})
 
+    def _ems_grade_label(self):
+        """The grade as it is read: the number, PDAC, or False when it is not graded."""
+        self.ensure_one()
+        return "PDAC" if self.is_pdac else str(self.score) if self.is_scored else False
+
     def _ems_pdac_note(self):
         """What the student and family read when these outcomes (one student's, one module's) hold a
         PDAC: which ones, in full words."""

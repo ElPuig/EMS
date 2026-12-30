@@ -67,6 +67,8 @@ def post_init_hook(env):
     # Issue #622: each study starts out managed by the department that gives most of its
     # groups' classes (the centre's schedules, data/custom); from then on it is set on its form.
     env['ems.study']._backfill_managing_department()
+    # Issue #924: likewise the department that analyses each transversal subject's results.
+    env['ems.subject']._backfill_analysis_department()
     _translate_area_names(env)
     # Issue #723: the non-teaching types' schedule declaration codes, configured by the centre from then on
     # (the levels' codes are catalog data, data/cat/ems.level.csv, issue #751).

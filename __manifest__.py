@@ -18,7 +18,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Educational',
-    'version': '18.0.0.60.1',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
+    'version': '18.0.0.61.0',    #18.0 means the Odoo version; x.y.z means 'breaking.feature.fix'. The '0.y.z' is for alpha/beta pre-release.
 
     # any module necessary for this one to work correctly
     # only 'base_setup', 'hr', 'auth_oauth' are needed. The rest are installed sometimes (and sometimes nor) and I don't know why, so I decided to install all manyally in order to avoid errors.
@@ -271,6 +271,7 @@
             'views/planning_grading/grading/wizard.xml',
             'views/planning_grading/grading/claim.xml',
             'views/planning_grading/grading/analysis_record.xml',
+            'views/planning_grading/grading/department_analysis.xml',
             'views/planning_grading/grading/board_difficulty_default.xml',
             'views/planning_grading/grading/board_settings.xml',
             'views/planning_grading/grading/import_wizard.xml',
@@ -737,6 +738,7 @@
             # no longer loads: its console error would fail every EMS tour.
             ('remove', 'sign_oca/static/src/tests/sign_tour.esm.js'),
             'ems/static/tests/server_action_confirmation.js',
+            'ems/static/tests/tours/grade_department_analysis_tour.js',
             'ems/static/tests/tours/permission_forms_tour.js',
             'ems/static/tests/tours/student_phone_check_tour.js',
             'ems/static/tests/tours/db_backup_tour.js',

@@ -1,0 +1,23 @@
+// The department analyses' table, whose rows unfold (issue #924, unfoldable_html_field.js).
+.o_ems_department_analysis {
+    th:first-child { min-width: 220px; }
+    .o_ems_teacher_texts {
+        border-left: 3px solid #970a2c;
+        background-color: rgba(151, 10, 44, .03);
+        b { color: #970a2c; }
+    }
+}
+.o_field_ems_unfoldable_html {
+    display: block;
+    width: 100%;
+    [data-unfold] .fa, [data-unfold-all] .fa { width: 1em; }
+    [aria-expanded="true"] .fa { transform: rotate(90deg); }
+    [data-unfold-all][aria-expanded="true"] .o_unfold_label,
+    [data-unfold-all][aria-expanded="false"] .o_fold_label { display: none; }
+}
+.o_ems_department_texts textarea, .o_ems_department_texts .o_readonly_modifier {
+    min-height: 120px;
+    padding: 8px;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+}

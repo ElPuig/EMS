@@ -16,3 +16,4 @@ gestió del sistema de qualitat (ISO 9001) dins l'EMS.
 - [Accions i acords](actions.md) — Acords de reunió i accions de millora: responsables, terminis i seguiment.
 - [Registres](records.md) — Riscos, no conformitats, oportunitats de millora, observacions i planificació de canvis: tauler de control, valoració, accions, evolució i com importar-los des d'una plantilla.
 - [Anàlisis de l'avaluació](evaluation-analyses.md) — El que el professorat ha escrit de cada matèria a les avaluacions dels cursos anteriors.
+- [Anàlisis dels departaments](../department_chiefs/evaluation-results.md) — Els resultats de cada cicle i avaluació, amb l'anàlisi i les propostes de cada departament (manual compartit amb els caps de departament).

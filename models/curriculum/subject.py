@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
+
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
@@ -33,6 +35,13 @@ class EmsSubject(models.Model):
     content_ids = fields.One2many(string="Content", comodel_name="ems.content", inverse_name="subject_id")        
     study_ids = fields.Many2many(string="Studies", comodel_name="ems.study")       
 
+    # Issue #924: a transversal subject's results are analysed by the department that teaches it.
+    analysis_department_id = fields.Many2one(
+        string="Analysed by the department", comodel_name="hr.department", ondelete="set null",
+        help="The department whose Department Chief and Seminar Chief analyse this subject's results in every study. If left blank, the "
+             "department that manages each study does. Meant for the transversal subjects (languages, "
+             "training and labour guidance).")
+
     notes = fields.Text("Notes")
 
     @api.constrains('code', 'study_ids')
@@ -63,6 +72,25 @@ class EmsSubject(models.Model):
                 not other.study_ids or (other.study_ids & subject.study_ids) for other in others
             ):
                 raise ValidationError(_("duplicated code!"))
+
+    def _ems_analysis_department(self, study):
+        """The department that analyses this subject's results in `study` (issue #924)."""
+        self.ensure_one()
+        return self.analysis_department_id or study.managing_department_id
+
+    @api.model
+    def _backfill_analysis_department(self):
+        """One-off (post_init_hook and migration): a subject mostly taught by a department that
+        manages no study is a transversal one, analysed by that department."""
+        managing = self.env['ems.study'].search([]).managing_department_id
+        taught = defaultdict(lambda: defaultdict(int))
+        for subject, teacher, count in self.env['ems.teaching']._read_group(
+                [('subject_id.analysis_department_id', '=', False)], ['subject_id', 'teacher_id'], ['__count']):
+            taught[subject][teacher.department_id] += count
+        for subject, departments in taught.items():
+            department = max(departments, key=departments.get)
+            if department and department not in managing and departments[department] * 2 > sum(departments.values()):
+                subject.analysis_department_id = department
 
     def _ems_product_vals(self, name, code):
         """The service product a subject is enrolled through (sale orders)."""

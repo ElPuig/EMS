@@ -16,3 +16,4 @@ running the quality management system (ISO 9001) inside EMS.
 - [Actions and agreements](actions.md) — Meeting agreements and improvement actions: owners, deadlines and follow-up.
 - [Records](records.md) — Risks, nonconformities, improvement opportunities, observations and change plans: dashboard, rating, actions, evolution and importing them from a template.
 - [Evaluation analyses](evaluation-analyses.md) — What teachers wrote about each subject in the evaluations of past courses.
+- [Department analyses](../department_chiefs/evaluation-results.md) — The results of each study and evaluation, with each department's analysis and proposals (manual shared with the Department Chiefs).

@@ -47,7 +47,6 @@ class EmsGradeDepartmentAnalysis(models.Model):
     figures_archive = fields.Json(string="Archived figures", readonly=True)
     passed_rate = fields.Integer(string="Passed (%)", compute="_compute_passed_rate", aggregator=None)
     results_html = fields.Html(string="Results", compute="_compute_results_html", sanitize=False)
-    teacher_texts_html = fields.Html(string="Teachers' analyses", compute="_compute_results_html", sanitize=False)
     chief_user_ids = fields.Many2many(string="Department and Seminar Chiefs", comodel_name="res.users", compute="_compute_chief_user_ids",
                                       search="_search_chief_user_ids", compute_sudo=True)
     can_edit = fields.Boolean(string="Can edit", compute="_compute_can_edit")
@@ -213,14 +212,12 @@ class EmsGradeDepartmentAnalysis(models.Model):
                 if not subjects or subjects[-1]["id"] != row["subject_id"]:
                     subjects.append({"id": row["subject_id"], "name": row["subject"], "previous": row["previous_subject"], "rows": []})
                 subjects[-1]["rows"].append(row)
-            values = {
+            analysis.results_html = qweb._render("ems.grade_department_analysis_results", {
                 "subjects": [dict(subject, total=self._ems_add_up(subject["rows"])) for subject in subjects],
                 "total": self._ems_add_up(rows),
                 "rounds": [(key, round_labels[key]) for key in sorted({key for row in rows for key in row["rounds"]})],
                 "text_labels": text_labels,
-            }
-            analysis.results_html = qweb._render("ems.grade_department_analysis_results", values)
-            analysis.teacher_texts_html = qweb._render("ems.grade_department_analysis_texts", values)
+            })
 
     # --- when it is asked for ---------------------------------------------------------------------
 

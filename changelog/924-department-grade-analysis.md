@@ -5,6 +5,7 @@
 - The screen shows, per subject and group, the students passed, failed, not evaluated and convalidated, the percentage of passes, that of the earlier evaluations and that of the previous course, and what the teachers wrote in their own analysis.
 - Transversal subjects (languages, training and labour guidance) are analysed by their own department, set on the subject's form.
 - The figures are kept when the course closes.
+- Each group's row unfolds what its teachers wrote, next to the figures and above the two texts of the department.
 - "Download spreadsheet" gives the whole course in the layout of the departments' own report, to paste it there.
 
 # Changes:

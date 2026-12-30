@@ -118,7 +118,7 @@ class TestGradeDepartmentAnalysis(TransactionCase):
                          {'passed': 1, 'failed': 1, 'pending': 1, 'convalidated': 1})
         self.assertEqual(own._ems_add_up(figures)['total'], len(self.grade_subject.grade_subject_line_ids))
         self.assertEqual((own.passed_rate, transversal.passed_rate), (50, 100))
-        self.assertIn('Written for the test', own.teacher_texts_html)
+        self.assertIn('Written for the test', own.results_html)
 
     def test_not_sat_is_not_a_fail(self):
         self.env['ems.grade_subject'].create({

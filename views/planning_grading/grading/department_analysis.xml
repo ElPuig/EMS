@@ -32,16 +32,31 @@
                     </thead>
                     <tbody>
                         <t t-foreach="subjects" t-as="subject">
-                            <tr t-foreach="subject['rows']" t-as="row">
-                                <td><t t-if="row_first" t-out="subject['name']"/></td>
-                                <td><t t-out="row['group']"/></td>
-                                <td><t t-out="row['teachers']"/></td>
-                                <t t-call="ems.grade_department_analysis_cells"/>
-                                <td t-foreach="rounds" t-as="earlier" class="text-end">
-                                    <t t-if="row['rounds'].get(earlier[0]) is not None"><t t-out="row['rounds'][earlier[0]]"/>%</t><t t-else="">-</t>
-                                </td>
-                                <td class="text-end"><t t-if="row['previous'] is not None"><t t-out="row['previous']"/>%</t><t t-else="">-</t></td>
-                            </tr>
+                            <t t-foreach="subject['rows']" t-as="row">
+                                <tr>
+                                    <td><t t-if="row_first" t-out="subject['name']"/></td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-link p-0" data-unfold="1" aria-expanded="false"><i class="fa fa-caret-right"/> <t t-out="row['group']"/></button>
+                                    </td>
+                                    <td><t t-out="row['teachers']"/></td>
+                                    <t t-call="ems.grade_department_analysis_cells"/>
+                                    <td t-foreach="rounds" t-as="earlier" class="text-end">
+                                        <t t-if="row['rounds'].get(earlier[0]) is not None"><t t-out="row['rounds'][earlier[0]]"/>%</t><t t-else="">-</t>
+                                    </td>
+                                    <td class="text-end"><t t-if="row['previous'] is not None"><t t-out="row['previous']"/>%</t><t t-else="">-</t></td>
+                                </tr>
+                                <tr class="d-none">
+                                    <td/>
+                                    <td t-att-colspan="9 + len(rounds)">
+                                        <div class="o_ems_teacher_texts px-3 py-2">
+                                            <span t-if="not row['texts']" class="fst-italic text-muted">Nothing written.</span>
+                                            <t t-foreach="text_labels" t-as="name">
+                                                <div t-if="name in row['texts']" class="mb-1"><b><t t-out="text_labels[name]"/>:</b> <span style="white-space: pre-line" t-out="row['texts'][name]"/></div>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </t>
                             <tr t-if="len(subject['rows']) &gt; 1" class="table-light fw-bold">
                                 <td/>
                                 <td colspan="2">All groups</td>
@@ -60,24 +75,9 @@
                         </tr>
                     </tfoot>
                 </table>
+                <button type="button" class="btn btn-link p-0 mb-2" data-unfold-all="1" aria-expanded="false"><i class="fa fa-caret-right"/> <span class="o_unfold_label">Show all the teachers' comments</span><span class="o_fold_label">Hide the teachers' comments</span></button>
                 <p class="text-muted small">By the centre grade. The percentages are over the evaluated students (passed and failed); the convalidated ones are counted apart. The previous course is that of the academic history, at the end of the course.</p>
             </div>
-        </template>
-
-        <template id="grade_department_analysis_texts">
-            <t t-foreach="subjects" t-as="subject">
-                <t t-foreach="subject['rows']" t-as="row">
-                    <div class="mb-4">
-                        <h4><t t-out="subject['name']"/> - <t t-out="row['group']"/></h4>
-                        <div class="text-muted mb-1"><t t-out="row['teachers']"/></div>
-                        <p t-if="not row['texts']" class="fst-italic text-muted">Nothing written.</p>
-                        <t t-foreach="row['texts']" t-as="name">
-                            <div class="fw-bold"><t t-out="text_labels[name]"/></div>
-                            <p style="white-space: pre-line"><t t-out="row['texts'][name]"/></p>
-                        </t>
-                    </div>
-                </t>
-            </t>
         </template>
 
         <record id="view_grade_department_analysis_list" model="ir.ui.view">
@@ -117,18 +117,17 @@
                                 <field name="round"/>
                             </group>
                         </group>
-                        <notebook>
-                            <page string="Results and analysis" name="results">
-                                <field name="results_html" nolabel="1" colspan="2"/>
-                                <group>
-                                    <field name="results_analysis" readonly="not can_edit" placeholder="What the results of the department's subjects say..."/>
-                                    <field name="improvement_proposals" readonly="not can_edit" placeholder="What the department will do to improve them..."/>
-                                </group>
-                            </page>
-                            <page string="Teachers' analyses" name="teacher_texts">
-                                <field name="teacher_texts_html" nolabel="1" colspan="2"/>
-                            </page>
-                        </notebook>
+                        <field name="results_html" nolabel="1" widget="ems_unfoldable_html"/>
+                        <div class="row o_ems_department_texts">
+                            <div class="col-lg-6">
+                                <label for="results_analysis" class="fw-bold"/>
+                                <field name="results_analysis" readonly="not can_edit" placeholder="What the results of the department's subjects say..."/>
+                            </div>
+                            <div class="col-lg-6">
+                                <label for="improvement_proposals" class="fw-bold"/>
+                                <field name="improvement_proposals" readonly="not can_edit" placeholder="What the department will do to improve them..."/>
+                            </div>
+                        </div>
                     </sheet>
                     <chatter/>
                 </form>

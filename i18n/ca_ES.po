@@ -72968,7 +72968,7 @@ msgid "By the centre grade. The percentages are over the evaluated students (pas
 msgstr "Segons la nota de centre. Els percentatges són sobre l'alumnat avaluat (aprovats i suspesos); els convalidats es compten a part. El curs anterior surt de l'historial acadèmic, amb les notes de final de curs."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_texts
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 msgid "Nothing written."
 msgstr "No s'hi ha escrit res."
 
@@ -72976,12 +72976,6 @@ msgstr "No s'hi ha escrit res."
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__results_analysis
 msgid "Data analysis"
 msgstr "Anàlisi de les dades"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__teacher_texts_html
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
-msgid "Teachers' analyses"
-msgstr "Anàlisis del professorat"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__figures_archive
@@ -72992,11 +72986,6 @@ msgstr "Dades arxivades"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__chief_user_ids
 msgid "Department and Seminar Chiefs"
 msgstr "Cap de departament i cap de seminari"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
-msgid "Results and analysis"
-msgstr "Resultats i anàlisi"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_form
@@ -73082,3 +73071,8 @@ msgstr "%s (departament)"
 #: model:ir.actions.server,name:ems.action_grade_department_analysis_spreadsheet
 msgid "Download spreadsheet"
 msgstr "Descarrega el full de càlcul"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
+msgid "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Show all the teachers' comments</span><span class=\"o_fold_label\">Hide the teachers' comments</span>"
+msgstr "<i class=\"fa fa-caret-right\"/> <span class=\"o_unfold_label\">Mostra tots els comentaris del professorat</span><span class=\"o_fold_label\">Amaga els comentaris del professorat</span>"

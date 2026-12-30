@@ -37,7 +37,7 @@ It blocks nothing: no evaluation waits for it.
 - The percentage is passed / (passed + failed), rounded as the grade grid's foot. **Convalidated students are out of it, here and in the grid's Centre and Final columns** (`CONVALIDATED` in `grade_matrix_field.js`), so both screens give the same number.
 - Earlier rounds of the course come from the live sessions; the previous course from the academic history, by group name and for all groups. No older course is shown.
 
-They are not stored while the sessions live, so a grade claim accepted later is counted. A native pivot was ruled out: the counts, the earlier rounds, the previous course and the teachers' texts come from four models, and a pivot over the grade lines would open every student's grade to the chiefs. The tables are QWeb templates in two computed Html fields.
+They are not stored while the sessions live, so a grade claim accepted later is counted. A native pivot was ruled out: the counts, the earlier rounds, the previous course and the teachers' texts come from four models, and a pivot over the grade lines would open every student's grade to the chiefs. The table is a QWeb template in a computed Html field; each group's row unfolds what its teachers wrote (`ems_unfoldable_html`, `unfoldable_html_field.js`), with the department's two texts right below.
 
 ## Spreadsheet
 

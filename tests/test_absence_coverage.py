@@ -103,6 +103,55 @@ class AbsenceCoverageCase(GuardDutyBoardCase):
         create_role_employee(self, self.eso_deputy).department_id = self.eso_department
         (self.teacher_b | self.teacher_c | self.teacher_guard_2).department_id = self.eso_department
 
+    # Plans of internal arrangements, shared with test_arrangement_roll_call.py
+
+    def _plans(self, group=None):
+        return self.env['ems.course']._get_arrangement_plans(self.day, group or self.group_a)
+
+    @staticmethod
+    def _plan_summary(plan):
+        """Each step as `(kind, teacher, lesson start, gap start, groups)`, a notice (or a
+        correction) as `('notice', change, groups)`."""
+        return [(step['kind'], step['change'], step['groups']) if step['kind'] in ('notice', 'correction')
+                else (step['kind'], step['teacher'], step['lesson'][0], step['target'][0], step['groups'])
+                for step in plan['steps']]
+
+    def _apply(self, plan, keep=None, user=None):
+        """Applies `plan`, only the steps whose index is in `keep` when given."""
+        data = self.env['ems.course']._arrangement_plan_data(plan)
+        steps = [step['payload'] for index, step in enumerate(data['steps']) if keep is None or index in keep]
+        result = self.Cover.with_user(user or self.department_chief).board_apply_plan(str(self.day), steps)
+        return self.Cover.browse(result['cover_ids']), result['notice_action']
+
+    def _moved_lesson_plan(self):
+        """teacher_a away 10-12: teacher_b's 11:00 lesson moved to 10, the group leaving at 11."""
+        self._morning()
+        self._absence(self.teacher_a, self.day, hour_from=10, hour_to=12)
+        plan = self._plans()[0]
+        self.assertEqual(self._plan_summary(plan), [
+            ('move', self.teacher_b, 11, 10, self.group_a), ('notice', ('early_leave', 11), self.group_a)])
+        return plan
+
+    def _co_taught_last_lesson(self, *rows):
+        """_morning, with teacher_c co-teaching teacher_b's 11:00 lesson (same subject and room),
+        plus `rows` of teacher_c's own (see _calendar_rows)."""
+        self._morning()
+        self._calendar_rows(self.teacher_c, ((11, 12, self.group_a), *rows))
+
+    def _calendar_rows(self, teacher, rows):
+        """`rows`: (hour_from, hour_to, groups), or a guard duty ('guard', or 'wc' for one that is
+        not regular) instead of the groups. A class of group_a (alone or with others) is in its
+        room, any other in space_b, so that no two classes share a room at once."""
+        duties = {'guard': self.non_teaching_guard, 'wc': self.env.ref('ems.non_teaching_gwc'),
+                  'meeting': self.env.ref('ems.non_teaching_cm')}
+        calendar = self._new_calendar(teacher, f'TABC 645 {teacher.name}')
+        calendar.apply_schedule_changes([{
+            'dayofweek': '0', 'hour_from': hour_from, 'hour_to': hour_to, 'day_period': 'morning',
+            **({'non_teaching': duties[groups].id, 'name': 'Guard'} if isinstance(groups, str)
+               else {'subject_id': self.subject.id, 'group_ids': groups.ids, 'name': 'TGDB',
+                     'space_id': (self.space if self.group_a in groups else self.space_b).id}),
+        } for hour_from, hour_to, groups in rows])
+
 
 class TestAbsenceCoverage(AbsenceCoverageCase):
     """Managing absences from the guard duty board's absences table (issues #539, #571, #581):
@@ -1343,24 +1392,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
     def _messages(self, teacher, subject):
         return self._guard_messages(teacher).filtered(lambda message: subject in (message.subject or ''))
 
-    def _plans(self, group=None):
-        return self.env['ems.course']._get_arrangement_plans(self.day, group or self.group_a)
-
-    @staticmethod
-    def _plan_summary(plan):
-        """Each step as `(kind, teacher, lesson start, gap start, groups)`, a notice (or a
-        correction) as `('notice', change, groups)`."""
-        return [(step['kind'], step['change'], step['groups']) if step['kind'] in ('notice', 'correction')
-                else (step['kind'], step['teacher'], step['lesson'][0], step['target'][0], step['groups'])
-                for step in plan['steps']]
-
-    def _apply(self, plan, keep=None, user=None):
-        """Applies `plan`, only the steps whose index is in `keep` when given."""
-        data = self.env['ems.course']._arrangement_plan_data(plan)
-        steps = [step['payload'] for index, step in enumerate(data['steps']) if keep is None or index in keep]
-        result = self.Cover.with_user(user or self.department_chief).board_apply_plan(str(self.day), steps)
-        return self.Cover.browse(result['cover_ids']), result['notice_action']
-
     def test_a_swap_is_offered_and_moving_the_gap_to_the_other_edge_is_not(self):
         """Issue #711: taking teacher_b's 11:00 lesson to 8:00 only turns coming in later into
         leaving earlier - the same lesson lost, the same notice - so it is no proposal."""
@@ -1585,15 +1616,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
         self.assertIn(self.group_a.name, guard['busy'])
         self.assertFalse(self._teaching_line(self.day, 9, 10)['guard_busy'], "only in that period")
 
-    def _moved_lesson_plan(self):
-        """teacher_a away 10-12: teacher_b's 11:00 lesson moved to 10, the group leaving at 11."""
-        self._morning()
-        self._absence(self.teacher_a, self.day, hour_from=10, hour_to=12)
-        plan = self._plans()[0]
-        self.assertEqual(self._plan_summary(plan), [
-            ('move', self.teacher_b, 11, 10, self.group_a), ('notice', ('early_leave', 11), self.group_a)])
-        return plan
-
     def test_a_moved_lesson_counts_once_its_notice_is_sent(self):
         """The group has no students: its notice cannot be sent when the plan is accepted (issue
         #652), so it stays a draft and the move waits for it."""
@@ -1754,12 +1776,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
 
     # Co-teaching (issue #678): the teachers who give a lesson together are a pack. Moving or
     # swapping it takes all of them; one who cannot follow it stays on guard while it is gone.
-
-    def _co_taught_last_lesson(self, *rows):
-        """_morning, with teacher_c co-teaching teacher_b's 11:00 lesson (same subject and room),
-        plus `rows` of teacher_c's own (see _calendar_rows)."""
-        self._morning()
-        self._calendar_rows(self.teacher_c, ((11, 12, self.group_a), *rows))
 
     def _cell(self, hour_from, hour_to):
         return next(cell for cell in self._teaching_line(self.day, hour_from, hour_to)['cells'] if cell['group'] == self.group_a)
@@ -1981,20 +1997,6 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
     # two groups together at the start and near the end of their day; the best plan has the
     # teachers of each group bring their lessons forward and a shared lesson fill the gap they
     # leave, so the groups leave early instead of waiting for a guard in the middle of the day.
-
-    def _calendar_rows(self, teacher, rows):
-        """`rows`: (hour_from, hour_to, groups), or a guard duty ('guard', or 'wc' for one that is
-        not regular) instead of the groups. A class of group_a (alone or with others) is in its
-        room, any other in space_b, so that no two classes share a room at once."""
-        duties = {'guard': self.non_teaching_guard, 'wc': self.env.ref('ems.non_teaching_gwc'),
-                  'meeting': self.env.ref('ems.non_teaching_cm')}
-        calendar = self._new_calendar(teacher, f'TABC 645 {teacher.name}')
-        calendar.apply_schedule_changes([{
-            'dayofweek': '0', 'hour_from': hour_from, 'hour_to': hour_to, 'day_period': 'morning',
-            **({'non_teaching': duties[groups].id, 'name': 'Guard'} if isinstance(groups, str)
-               else {'subject_id': self.subject.id, 'group_ids': groups.ids, 'name': 'TGDB',
-                     'space_id': (self.space if self.group_a in groups else self.space_b).id}),
-        } for hour_from, hour_to, groups in rows])
 
     def test_a_lesson_taken_to_a_duty_swaps_with_it(self):
         """Issue #709: a lesson moved to a guard or any other non-teaching hour of the teacher swaps

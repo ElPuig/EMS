@@ -82,8 +82,10 @@ class EmsNoticeAbsenceChange(models.Model):
         before = {notice.id: notice.state in COMMUNICATED_NOTICE_STATES for notice in self}
         result = super().write(vals)
         changed = self.filtered(lambda notice: (notice.state in COMMUNICATED_NOTICE_STATES) != before[notice.id])
-        if changed and not self.env.context.get('ems_skip_arrangement_notify'):
-            covers = self.env['ems.absence_cover'].sudo().search([('notice_id', 'in', changed.ids), ('state', '=', 'assigned')])
+        covers = self.env['ems.absence_cover'].sudo().search([
+            ('notice_id', 'in', changed.ids), ('state', '=', 'assigned')]) if changed else self.env['ems.absence_cover']
+        covers._ems_update_roll_calls()
+        if covers and not self.env.context.get('ems_skip_arrangement_notify'):
             effective = covers.filtered('is_effective')
             effective._notify_arrangements()
             (covers - effective)._notify_arrangements(cancelled=True)

@@ -49,6 +49,22 @@ El selector de la dreta llista el que hi ha disponible per a la data triada, sep
 > triar-ne una manualment o canviar al mode **Manual** — pot passar si el teu horari té entrades
 > superposades.
 
+### Una classe que ha canviat d'hora
+
+Quan una reorganització de l'[horari de guàrdies](guard-duty-schedule.md#el-correu-sobre-una-reorganització)
+mou una classe teva a una altra hora (un intercanvi o una classe avançada, per exemple), aquell dia
+l'has de buscar a l'hora nova: **Sessió actual** te la mostra quan toca fer-la, i no a l'hora habitual.
+El nom de la classe porta l'hora nova i, entre parèntesis, la de sempre: «(moguda de 12:00 - 13:00)».
+
+![Una classe avançada, oferta a l'hora nova amb l'habitual entre parèntesis](../../assets/teachers/passlist-03-classe-moguda.png)
+
+- La sessió queda desada amb l'hora en què s'ha fet la classe, i és la que veuran el tutor i la família
+  si hi ha una falta.
+- La classe del docent absent que la teva ha substituït no es fa aquell dia, i per això no apareix.
+- Si la reorganització es desfà abans de la classe, torna a sortir a l'hora habitual. Una classe que ja
+  s'ha fet conserva l'hora en què es va fer.
+- L'horari setmanal no canvia: la setmana següent la classe torna a ser a la seva hora.
+
 ### Continuar un doble període
 
 Si una assignatura ocupa dos períodes seguits el mateix dia (per exemple, dues classes seguides),

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from collections import defaultdict
+
 from markupsafe import Markup
 
 from odoo import Command, _, api, fields, models
@@ -243,6 +245,102 @@ class EmsAbsenceCover(models.Model):
 
     def _guard_board_spans(self):
         return {(day, day) for day in self.mapped('date')}
+
+    # The roll-call follows the arrangements (issue #661).
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        covers = super().create(vals_list)
+        covers._ems_update_roll_calls()
+        return covers
+
+    def write(self, vals):
+        result = super().write(vals)
+        # The state, the notice an arrangement waits for or the hours, not what is only told.
+        if vals.keys() - {'message', 'assigned_by_id', 'student_notice_id'}:
+            self._ems_update_roll_calls()
+        return result
+
+    def unlink(self):
+        days = set(self.mapped('date'))
+        result = super().unlink()
+        self.env['ems.attendance_session_header']._ems_follow_arrangements(days)
+        return result
+
+    def _ems_update_roll_calls(self):
+        self.env['ems.attendance_session_header']._ems_follow_arrangements(set(self.mapped('date')))
+
+    @api.model
+    def _get_day_lessons(self, day):
+        """What the arrangements in effect change in the roll-calls of `day` (issue #661), by
+        ems.attendance_schedule line, never touching the timetable itself:
+        - 'hours': `{line id: (hour_from, hour_to)}`, the classes held at another time: a lesson
+          moved or swapped, and the absent teacher's in a swap. False for a class not held: the one a
+          moved lesson took the place of - unless a guard is sent to the hour the last move of the
+          chain left free: then the group has nobody else's class there, and that is where this one
+          is held - or a different class of a co-teacher left on guard. A class shared with a group
+          the arrangement does not touch is still held.
+        - 'stayed': `{line id: set(employee ids)}`, the co-teachers who could not follow it (#678).
+        One query on a day without arrangements."""
+        hours, stayed = {}, defaultdict(set)
+        covers = self.sudo().search([
+            ('date', '=', day), ('state', '=', 'assigned'), ('group_id', '!=', False),
+            ('cover_type', 'in', ('arrangement', 'guard'))])
+        moves = covers.filtered(lambda cover: cover.arrangement_type in ('swap', 'move') and cover.is_effective)
+        if not moves:
+            return {'hours': hours, 'stayed': stayed}
+        # Archived lines too: a session can hang from one a room change replaced.
+        lines = self.env['ems.attendance_schedule'].sudo().with_context(active_test=False).search([
+            ('weekday', '=', str(fields.Date.to_date(day).weekday())),
+            ('attendance_template_id.start_date', '<=', day), ('attendance_template_id.end_date', '>=', day),
+            ('attendance_template_id.group_ids', 'in', moves.group_id.ids),
+            ('attendance_template_id.teacher_ids', 'in',
+             (moves.guard_employee_id | moves.absent_employee_id | moves.stayed_employee_ids).ids)])
+        by_class = defaultdict(list)
+        for line in lines:
+            for teacher in line.attendance_template_id.teacher_ids:
+                for group in line.attendance_template_id.group_ids:
+                    by_class[(teacher, group)].append(line)
+
+        def lessons(teacher, cover, span):
+            return [line for line in by_class[(teacher, cover.group_id)] if overlaps(line.start_time, line.end_time, *span)]
+
+        def gap(cover):
+            return cover.hour_from, cover.hour_to
+
+        def vacated(cover):
+            return cover.vacated_hour_from, cover.vacated_hour_to
+
+        for cover in moves:
+            for line in lessons(cover.guard_employee_id, cover, vacated(cover)):
+                hours[line.id] = gap(cover)
+                stayed[line.id].update(cover.stayed_employee_ids.ids)
+        replaced = defaultdict(dict)
+        for cover in moves:
+            for line in lessons(cover.absent_employee_id, cover, gap(cover)):
+                if cover.arrangement_type == 'swap':
+                    hours.setdefault(line.id, vacated(cover))
+                else:
+                    replaced[line][cover.group_id] = cover
+            for teacher in cover.stayed_employee_ids:
+                for line in lessons(teacher, cover, vacated(cover)):
+                    hours.setdefault(line.id, False)
+
+        def guarded_gap(cover):
+            """The hour the chain of moves starting at `cover` leaves free, if a guard is sent there."""
+            chain = cover
+            while cover:
+                last = cover
+                cover = moves.filtered(lambda move: move not in chain and move.group_id == last.group_id
+                                       and overlaps(*gap(move), *vacated(last)))[:1]
+                chain |= cover
+            return covers.filtered(lambda guard: guard.cover_type == 'guard' and guard.group_id == last.group_id
+                                   and overlaps(guard.hour_from, guard.hour_to, *vacated(last))) and vacated(last)
+
+        for line, by_group in replaced.items():
+            if line.id not in hours and not line.attendance_template_id.group_ids - self.env['ems.group'].union(*by_group):
+                hours[line.id] = next(filter(None, map(guarded_gap, by_group.values())), False)
+        return {'hours': hours, 'stayed': stayed}
 
     def _time_label(self):
         course = self.env['ems.course']

@@ -441,11 +441,16 @@ class AttendanceSessionView extends Component {
     }
 
     sessionLabel(s) {
-        return s.attendance_schedule_id ? s.attendance_schedule_id[1] : s.time_range;
+        return this._withUsualTime(s.class_label || s.time_range, s);
     }
 
     scheduleLabel(s) {
-        return s.display_name || s.time_range;
+        return this._withUsualTime(s.display_name || s.time_range, s);
+    }
+
+    // A class an internal arrangement moved that day (issue #661) says so: its teacher looks for it at its usual time.
+    _withUsualTime(label, s) {
+        return s.moved_from ? sprintf(_t("%s (moved from %s)"), label, s.moved_from) : label;
     }
 
     avatarUrl(line) {

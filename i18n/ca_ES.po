@@ -74719,3 +74719,35 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__moved_from
+msgid "Usual time"
+msgstr "Hora habitual"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_attendance_session_header__moved_from
+msgid "The class's time in the timetable, when it was held at another one that day."
+msgstr "L'hora de la classe a l'horari, quan aquell dia s'ha fet a una altra."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__class_label
+msgid "Class"
+msgstr "Classe"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_attendance_session_form
+msgid "Held at"
+msgstr "Feta a les"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "%s (moved from %s)"
+msgstr "%s (moguda de %s)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/attendance_session.py:0
+msgid "This class is not held that day: an internal arrangement of the guard duty board put another one in its place. Reload the roll-call."
+msgstr "Aquesta classe no es fa aquest dia: una reorganització interna de l'horari de guàrdies n'ha posat una altra al seu lloc. Torna a carregar l'assistència."

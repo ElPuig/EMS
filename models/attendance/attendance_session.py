@@ -6,9 +6,11 @@ from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import models, fields, api, _
+from .absence_coverage import overlaps
 from .attendance_schedule import EmsAttendanceSchedule
 from datetime import datetime, timedelta, timezone
 from odoo.exceptions import ValidationError, UserError, AccessError
+from odoo.osv import expression
 from psycopg2 import IntegrityError
 
 _logger = logging.getLogger(__name__)
@@ -31,13 +33,18 @@ class EmsAttendanceSessionHeader(models.Model):
     ]
     # NOTE: This is an statistical data model, should be unaltered if master-data (template, etc.) changes, so the parent data will be copied.
     weekday = fields.Selection(string="Weekday", compute="_compute_weekday", selection=EmsAttendanceSchedule.weekdays_selection, store=True)
-    start_time = fields.Float("Start Time", compute="_compute_start_time", store=True)
-    end_time = fields.Float("End Time", compute="_compute_end_time", store=True)
-    time_range = fields.Char("Time range", compute="_compute_time_range", store=True)
+    # When the class was held: the schedule line's own hours, or the ones an internal arrangement of
+    # the guard duty board gave it that day (issue #661).
+    start_time = fields.Float("Start Time", compute="_compute_hours", store=True)
+    end_time = fields.Float("End Time", compute="_compute_hours", store=True)
+    time_range = fields.Char("Time range", compute="_compute_hours", store=True)
+    moved_from = fields.Char(string="Usual time", compute="_compute_class_label", compute_sudo=True,
+                             help="The class's time in the timetable, when it was held at another one that day.")
+    class_label = fields.Char(string="Class", compute="_compute_class_label", compute_sudo=True)
 
     date = fields.Date(string="Date", default=fields.Datetime.now, required=True)
-    start_date = fields.Datetime(compute="_compute_start_date", store=True)
-    end_date = fields.Datetime(compute="_compute_end_date", store=True)
+    start_date = fields.Datetime(compute="_compute_hours", store=True)
+    end_date = fields.Datetime(compute="_compute_hours", store=True)
 
     # TODO:
     #   1. Remove unnecessary data.
@@ -102,44 +109,51 @@ class EmsAttendanceSessionHeader(models.Model):
         for session in self:
             session.weekday = session.attendance_schedule_id.weekday
 
-    @api.depends("attendance_schedule_id")
-    def _compute_start_time(self):
-        for session in self:
-            session.start_time = session.attendance_schedule_id.start_time
+    @api.depends("attendance_schedule_id", "date")
+    def _compute_hours(self):
+        """A later change of the arrangements only reaches the sessions still to come (see
+        _ems_follow_arrangements): what was held keeps the time it was held at."""
+        for date, sessions in self.grouped("date").items():
+            moved = self.env["ems.absence_cover"]._get_day_lessons(date)["hours"] if date else {}
+            for session in sessions:
+                schedule = session.attendance_schedule_id
+                held = moved.get(schedule.id)
+                session.start_time, session.end_time = held or (schedule.start_time, schedule.end_time)
+                session.time_range = self._time_range_label(*held) if held else schedule.time_range
+                for name, hour in (("start_date", session.start_time), ("end_date", session.end_time)):
+                    session[name] = session.datetime_to_odoo(session.time_float_to_utc_datetime(date, hour))
 
-    @api.depends("attendance_schedule_id")
-    def _compute_end_time(self):
-        for session in self:
-            session.end_time = session.attendance_schedule_id.end_time
+    @api.model
+    def _time_range_label(self, start_time, end_time):
+        """As ems.attendance_schedule.time_range writes it."""
+        label = self.env["ems.course"]._format_report_time
+        return f"{label(start_time)} - {label(end_time)}"
 
-    @api.depends("attendance_schedule_id")
-    def _compute_time_range(self):
+    @api.depends("attendance_schedule_id", "time_range")
+    @api.depends_context("lang")
+    def _compute_class_label(self):
+        """The class as its schedule line names it, at the time it was held, and its usual one
+        when it is not the same."""
         for session in self:
-            session.time_range = session.attendance_schedule_id.time_range
+            schedule = session.attendance_schedule_id
+            session.moved_from = schedule.time_range if session.time_range != schedule.time_range else False
+            session.class_label = schedule._ems_label(schedule._weekday_label(schedule.weekday), session.time_range)
 
-    @api.depends("attendance_schedule_id")
-    def _compute_start_date(self):
-        for session in self:
-            local = session.time_float_to_local_datetime(session.date, session.start_time)
-            utc = session.local_datetime_to_utc(local)
-            session.start_date = session.datetime_to_odoo(utc)
-
-    @api.depends("attendance_schedule_id")
-    def _compute_end_date(self):
-        for session in self:
-            local = session.time_float_to_local_datetime(session.date, session.end_time)
-            utc = session.local_datetime_to_utc(local)
-            session.end_date = session.datetime_to_odoo(utc)
+    @api.model
+    def _ems_follow_arrangements(self, days):
+        """The internal arrangements of `days` changed (issue #661): the sessions already started of
+        classes still to come (a roll-call taken ahead) follow them. The rest keep their time."""
+        self.sudo().search([("date", "in", list(days)), ("start_date", ">", fields.Datetime.now())])._compute_hours()
 
     @api.depends("group_ids.level_id")
     def _compute_level_id(self):
         for session in self:
             session.level_id = session.group_ids[:1].level_id
 
-    @api.depends('attendance_schedule_id', 'date')
+    @api.depends('class_label', 'date')
     def _compute_display_name(self):
         for session in self:
-            session.display_name = "%s | %s | %s" % (session.attendance_schedule_id.display_name, session.date, session.space_id.name)
+            session.display_name = "%s | %s | %s" % (session.class_label, session.date, session.space_id.name)
 
     @api.constrains('date', 'attendance_schedule_id')
     def _check_class_taken_once(self):
@@ -192,12 +206,14 @@ class EmsAttendanceSessionHeader(models.Model):
     def _taken_time_slots(self, date):
         """{template id: [(session id, start_time, end_time)]} of every session of 'date', anyone's
         (sudo) and also those on archived lines (active_test=False): what '_is_slot_taken' checks
-        against. One search for the whole day, so a caller checking many lines pays it once."""
+        against. The hours are the line's own: what tells a class apart is its place in the
+        timetable, whatever time an arrangement gave it that day (issue #661). One search for the
+        whole day, so a caller checking many lines pays it once."""
         taken = defaultdict(list)
         sessions = self.sudo().with_context(active_test=False).search([('date', '=', date)])
         for session in sessions:
-            taken[session.attendance_schedule_id.attendance_template_id.id].append(
-                (session.id, session.start_time, session.end_time))
+            schedule = session.attendance_schedule_id
+            taken[schedule.attendance_template_id.id].append((session.id, schedule.start_time, schedule.end_time))
         return taken
 
     @api.model
@@ -313,7 +329,7 @@ class EmsAttendanceSessionHeader(models.Model):
             "notes": previous.notes,
         }
 
-    def _auto_checkin_teacher(self, teacher, date, schedule=None):
+    def _auto_checkin_teacher(self, teacher, date, start_time=None):
         """Auto check-in the teacher if they haven't checked in yet today and the roll-call is
         being taken during their own working hours.
 
@@ -367,10 +383,10 @@ class EmsAttendanceSessionHeader(models.Model):
             check_in = self.datetime_to_odoo(self.time_float_to_utc_datetime(date, calendar_attendances[0].hour_from))
 
         elif mode == 'start':
-            # Start time of the attendance schedule used in the current session
-            if not schedule or not schedule.start_time:
+            # Start time of the current session
+            if not start_time:
                 return
-            check_in = self.datetime_to_odoo(self.time_float_to_utc_datetime(date, schedule.start_time))
+            check_in = self.datetime_to_odoo(self.time_float_to_utc_datetime(date, start_time))
 
         elif mode == 'current':
             check_in = now
@@ -521,7 +537,7 @@ class EmsAttendanceSessionHeader(models.Model):
             # Only whoever is actually taking the roll-call gets checked in: an admin starting a
             # colleague's session on their behalf must not check that colleague in.
             if record.session_teacher_id.user_id == self.env.user:
-                record._auto_checkin_teacher(record.session_teacher_id, record.date, record.attendance_schedule_id)
+                record._auto_checkin_teacher(record.session_teacher_id, record.date, record.start_time)
 
             # NOTE: Collecting all status data first allow some optimizations. The lines off the
             # roll-call too: a minor off it for a student walkout their family has not ratified is
@@ -560,6 +576,11 @@ class EmsAttendanceSessionHeader(models.Model):
         _check_may_take_class()'s."""
         today = self.get_local_today()
         for session in self:
+            lessons = self.env['ems.absence_cover']._get_day_lessons(session.date)
+            if lessons['hours'].get(session.attendance_schedule_id.id) is False:
+                raise ValidationError(_(
+                    "This class is not held that day: an internal arrangement of the guard duty board put another one "
+                    "in its place. Reload the roll-call."))
             if session.date > today:
                 raise ValidationError(_("A roll-call can't be taken for a future date."))
             if session.session_teacher_id.user_id != self.env.user:
@@ -575,7 +596,8 @@ class EmsAttendanceSessionHeader(models.Model):
         if self.date == self.get_local_today():
             return True
         employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
-        domain = employee and self._covered_class_domain(fields.Date.to_string(self.date), employee)
+        domain = employee and self._covered_class_domain(
+            self.date, employee, self.env['ems.absence_cover']._get_day_lessons(self.date))
         return bool(domain) and bool(self.sudo().search_count([('id', '=', self.id)] + domain['session']))
 
     def unlink(self):
@@ -684,7 +706,7 @@ class EmsAttendanceSessionHeader(models.Model):
                 ['session_teacher_id', '=', own_emp.id]]
         return self.sudo().search_read(
             domain,
-            fields=['id', 'time_range', 'subject_id', 'study_ids',
+            fields=['id', 'time_range', 'class_label', 'moved_from', 'subject_id', 'study_ids',
                     'attendance_schedule_id', 'start_time', 'end_time',
                     'attendance_session_line_ids'],
             order='start_time asc',
@@ -702,14 +724,15 @@ class EmsAttendanceSessionHeader(models.Model):
         domain = []
         if own_emp:
             domain.append(['attendance_template_id.teacher_ids', 'not in', own_emp.id])
-        return self._read_planned(date, domain, sudo=True)
+        return self._read_planned(date, domain, self.env['ems.absence_cover']._get_day_lessons(date), sudo=True)
 
     @api.model
     def get_normal_sessions_and_planned(self, date):
         is_admin = self.env.user.has_group('ems.group_academic_admin')
         own_emp  = self.env['hr.employee'].search([['user_id', '=', self.env.uid]], limit=1)
         is_teacher_emp = own_emp.employee_type == 'teacher'
-        session_fields = ['id', 'time_range', 'subject_id', 'study_ids', 'attendance_schedule_id',
+        lessons = self.env['ems.absence_cover']._get_day_lessons(date)
+        session_fields = ['id', 'time_range', 'class_label', 'moved_from', 'subject_id', 'study_ids', 'attendance_schedule_id',
                           'attendance_session_line_ids', 'start_time', 'end_time']
 
         session_domain = [['date', '=', date]]
@@ -718,6 +741,10 @@ class EmsAttendanceSessionHeader(models.Model):
             session_domain += ['|',
                 ['template_teacher_ids', 'in', own_emp.id],
                 ['session_teacher_id',  '=', own_emp.id]]
+            # A class an arrangement took to an hour they could not follow (issue #678): on guard, not in it.
+            left = [schedule_id for schedule_id, stayed in lessons['stayed'].items() if own_emp.id in stayed]
+            if left:
+                session_domain += ['|', ('attendance_schedule_id', 'not in', left), ('session_teacher_id', '=', own_emp.id)]
         elif not is_admin:
             # Neither a teacher nor an admin (e.g. secretary/PAS): nothing of their own to show -
             # without this, they'd see every teacher's current session, unfiltered.
@@ -728,9 +755,11 @@ class EmsAttendanceSessionHeader(models.Model):
         sched_domain = []
         if is_teacher_emp:
             sched_domain.append(['attendance_template_id.teacher_ids', 'in', own_emp.id])
+            if left:
+                sched_domain.append(('id', 'not in', left))
         elif not is_admin:
             sched_domain.append(('id', '=', False))
-        planned = self._read_planned(date, sched_domain)
+        planned = self._read_planned(date, sched_domain, lessons)
         for entry in sessions + planned:
             entry['is_cover'] = False
 
@@ -738,7 +767,7 @@ class EmsAttendanceSessionHeader(models.Model):
         # switch to the guard mode. Read like the guard mode does (sudo, other teachers' sessions).
         # Same access as the guard mode: the Teacher group (or an administrator).
         if is_teacher_emp and (self.env.user.has_group('ems.group_teacher') or is_admin):
-            cover_domain = self._covered_class_domain(date, own_emp)
+            cover_domain = self._covered_class_domain(date, own_emp, lessons)
             if cover_domain:
                 covered = {entry['id']: entry for entry in self.sudo().search_read(
                     [['date', '=', date]] + cover_domain['session'], fields=session_fields, order='start_time asc')}
@@ -747,14 +776,16 @@ class EmsAttendanceSessionHeader(models.Model):
                     entry['is_cover'] = entry['id'] in covered
                 listed = {entry['id'] for entry in sessions}
                 sessions += [dict(entry, is_cover=True) for entry in covered.values() if entry['id'] not in listed]
-                planned += [dict(entry, is_cover=True) for entry in self._read_planned(date, cover_domain['schedule'], sudo=True)]
+                planned += [dict(entry, is_cover=True) for entry in self._read_planned(
+                    date, cover_domain['schedule'], lessons, sudo=True)]
         return {'sessions': sessions, 'planned': planned}
 
     @api.model
-    def _covered_class_domain(self, date, employee):
+    def _covered_class_domain(self, date, employee, lessons):
         """The session and schedule domains of the classes `employee` was sent to on `date` (the
         guard teacher, or the support, of an ems.absence_cover still assigned): the group's lessons
-        overlapping the cover's hours. False when they were sent nowhere."""
+        held during the cover's hours, `lessons` being those an arrangement moved that day
+        (ems.absence_cover._get_day_lessons). False when they were sent nowhere."""
         covers = self.env['ems.absence_cover'].sudo().search([
             ('date', '=', date), ('guard_employee_id', '=', employee.id), ('state', '=', 'assigned'),
             ('cover_type', 'in', ('guard', 'support')), ('group_id', '!=', False)])
@@ -762,33 +793,53 @@ class EmsAttendanceSessionHeader(models.Model):
             return False
 
         def domain(prefix):
-            # Their own lessons are theirs whatever a cover says.
-            teaching = [(f'{prefix}attendance_template_id.teacher_ids', 'not in', employee.ids)]
-            terms = [term for cover in covers for term in (
-                '&', '&', (f'{prefix}attendance_template_id.group_ids', 'in', cover.group_id.ids),
-                (f'{prefix}start_time', '<', cover.hour_to), (f'{prefix}end_time', '>', cover.hour_from))]
-            return teaching + ['|'] * (len(covers) - 1) + terms
+            """The classes of the covers' groups at their hours, from a session or (no prefix) a line:
+            both have their own 'start_time'/'end_time'."""
+            return expression.OR([[
+                (f'{prefix}attendance_template_id.group_ids', 'in', cover.group_id.ids),
+                ('start_time', '<', cover.hour_to), ('end_time', '>', cover.hour_from)] for cover in covers])
 
-        return {'schedule': domain(''), 'session': domain('attendance_schedule_id.')}
+        moved = self.env['ems.attendance_schedule'].sudo().browse(lessons['hours'])
+        here = moved.filtered(lambda line: lessons['hours'][line.id] and any(
+            cover.group_id in line.attendance_template_id.group_ids
+            and overlaps(*lessons['hours'][line.id], cover.hour_from, cover.hour_to) for cover in covers))
+        # Their own lessons are theirs whatever a cover says.
+        return {
+            'schedule': [('attendance_template_id.teacher_ids', 'not in', employee.ids)] + expression.OR([
+                [('id', 'in', here.ids)], [('id', 'not in', moved.ids)] + domain('')]),
+            'session': [('attendance_schedule_id.attendance_template_id.teacher_ids', 'not in', employee.ids)]
+                       + domain('attendance_schedule_id.'),
+        }
 
     @api.model
-    def _read_planned(self, date, domain, sudo=False):
+    def _read_planned(self, date, domain, lessons, sudo=False):
         """The schedule lines of 'date' matching 'domain' whose class has no session that day yet,
         for the pass-list selector. Checked by class ('_is_slot_taken'), not by line: a line replaced
         after a room change (archived, with a copy carrying the same template and hours) would
         otherwise offer the copy on the days already taken with the original (issue #699).
-        'display_name' labels them like the sessions, with the weekday translated."""
+        'display_name' labels them like the sessions, with the weekday translated. A class an
+        internal arrangement moved that day ('lessons', ems.absence_cover._get_day_lessons) comes at
+        its new time, with the usual one in 'moved_from', and one it replaced doesn't (issue #661)."""
         weekday = str(datetime.strptime(date, '%Y-%m-%d').weekday())
         Schedule = self.env['ems.attendance_schedule']
         if sudo:
             Schedule = Schedule.sudo()
+        replaced = [schedule_id for schedule_id, held in lessons['hours'].items() if not held]
         schedules = Schedule.search(
-            [['weekday', '=', weekday], ['start_date', '<=', date], ['end_date', '>=', date]] + domain,
+            [['weekday', '=', weekday], ['start_date', '<=', date], ['end_date', '>=', date], ['id', 'not in', replaced]] + domain,
             order='start_time asc',
         )
         taken = self._taken_time_slots(date)
-        return schedules.filtered(lambda schedule: not self._is_slot_taken(taken, schedule)).read(
-            ['id', 'display_name', 'time_range', 'attendance_template_id', 'start_time', 'end_time'])
+        schedules = schedules.filtered(lambda schedule: not self._is_slot_taken(taken, schedule))
+        planned = schedules.read(['id', 'display_name', 'time_range', 'attendance_template_id', 'start_time', 'end_time'])
+        for schedule, entry in zip(schedules, planned):
+            held = lessons['hours'].get(schedule.id)
+            entry['moved_from'] = bool(held) and entry['time_range']
+            if held:
+                time_range = self._time_range_label(*held)
+                entry.update(start_time=held[0], end_time=held[1], time_range=time_range,
+                             display_name=schedule._ems_label(schedule._weekday_label(weekday), time_range))
+        return sorted(planned, key=lambda entry: entry['start_time'])
 
     @api.model
     def create_scheduled_session(self, date, schedule_id):

@@ -49,6 +49,22 @@ The selector on the right lists what's available for the chosen date, split into
 > telling you to pick one manually or switch to **Manual** mode — this can happen if your
 > timetable has overlapping entries.
 
+### A class that changed time
+
+When an arrangement of the [guard duty board](guard-duty-schedule.md#the-email-about-an-arrangement) moves one of
+your classes to another time (a swap, or a class brought forward, for example), look for it at its new
+time that day: **Current session** shows it when it is due, and not at its usual time. The name of the
+class carries the new time and, in brackets, the usual one: "(moved from 12:00 - 13:00)".
+
+![A class brought forward, offered at its new time with the usual one in brackets](../../assets/teachers/passlist-03-classe-moguda.png)
+
+- The session is saved with the time the class was held, which is what the tutor and the family see if
+  there is an absence.
+- The absent teacher's class that yours took the place of is not held that day, so it is not listed.
+- If the arrangement is undone before the class, it is back at its usual time. A class already held
+  keeps the time it was held at.
+- The weekly timetable does not change: the following week the class is at its usual time again.
+
 ### Continuing a Double Period
 
 If a subject spans two consecutive periods on the same day (e.g. two back-to-back lessons), starting

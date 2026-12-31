@@ -1294,6 +1294,43 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             click='.ems-av-strike-btn', wait_after='.ems-av-strike-dialog[open]',
         )
 
+    def test_capture_moved_class(self):
+        """Issue #661: a class an internal arrangement brought forward, offered at its new time."""
+        today = shift_ems_clock(self).date()
+        level, study, group = create_level_study_group(self, 'DOCMOV', level={
+            'name': 'Formació professional',
+        }, study={
+            'code': 'DOCMOV01', 'acronym': 'DAM', 'name': "Desenvolupament d'aplicacions multiplataforma",
+        }, group={'acronym': 'A', 'course': 1})
+        subject = self.env['ems.subject'].create({
+            'code': 'DOCMOV', 'acronym': 'BD', 'name': 'Bases de dades', 'study_ids': [(6, 0, [study.id])],
+        })
+        space = self.env['ems.space'].create({
+            'code': 'DOCMOV-A', 'name': 'Aula 101', 'space_type_id': self.env.ref('ems.space_type_classroom').id,
+            'work_location_id': self.env.ref('ems.work_location_main').id,
+        })
+        template = self.env['ems.attendance_template'].create({
+            'teacher_ids': [(6, 0, self.teacher_employee.ids)], 'study_ids': [(6, 0, [study.id])],
+            'subject_id': subject.id, 'group_ids': [(6, 0, [group.id])],
+            'start_date': datetime(2020, 1, 1).date(), 'end_date': datetime(2030, 12, 31).date(),
+        })
+        self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': template.id, 'weekday': str(today.weekday()),
+            'start_time': 12.0, 'end_time': 13.0, 'space_id': space.id,
+            'student_ids': [(6, 0, self._student(group, 'Roc Exemple').ids)],
+        })
+        colleague = self.env['hr.employee'].create({'name': '0000 Companya Exemple', 'employee_type': 'teacher'})
+        self.env['ems.absence_cover'].create({
+            'date': today, 'hour_from': 10.0, 'hour_to': 11.0, 'absent_employee_id': colleague.id,
+            'group_id': group.id, 'cover_type': 'arrangement', 'arrangement_type': 'move',
+            'guard_employee_id': self.teacher_employee.id, 'vacated_hour_from': 12.0, 'vacated_hour_to': 13.0,
+        })
+        self._capture(
+            '/odoo/action-ems.action_attendance_passlist',
+            '.ems-av-root', 'passlist-03-classe-moguda.png',
+            login='doc_shot_teacher', wait_for='.ems-av-planned-card', max_height=139,
+        )
+
     def test_capture_strike_standalone(self):
         # Issue #402: the "New strike" dialog of Coexistence > Strikes. Same as above, it only
         # opens the dialog and never sends, so no ems.strike (nor email) is created.

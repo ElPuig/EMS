@@ -49,6 +49,22 @@ El selector de la derecha lista lo disponible para la fecha elegida, separado en
 > elegir una manualmente o cambiar al modo **Manual** — puede pasar si tu horario tiene entradas
 > solapadas.
 
+### Una clase que ha cambiado de hora
+
+Cuando una reorganización del [horario de guardias](guard-duty-schedule.md#el-correo-sobre-una-reorganización)
+mueve una clase tuya a otra hora (un intercambio o una clase adelantada, por ejemplo), ese día tienes
+que buscarla a la hora nueva: **Sesión actual** te la muestra cuando toca darla, y no a la hora habitual.
+El nombre de la clase lleva la hora nueva y, entre paréntesis, la de siempre: «(movida de 12:00 - 13:00)».
+
+![Una clase adelantada, ofrecida a la hora nueva con la habitual entre paréntesis](../../assets/teachers/passlist-03-classe-moguda.png)
+
+- La sesión queda guardada con la hora a la que se ha dado la clase, y es la que verán el tutor y la
+  familia si hay una falta.
+- La clase del docente ausente a la que la tuya ha sustituido no se da ese día, y por eso no aparece.
+- Si la reorganización se deshace antes de la clase, vuelve a salir a la hora habitual. Una clase que ya
+  se ha dado conserva la hora a la que se dio.
+- El horario semanal no cambia: la semana siguiente la clase vuelve a estar a su hora.
+
 ### Continuar un doble período
 
 Si una asignatura ocupa dos períodos seguidos el mismo día (por ejemplo, dos clases consecutivas),

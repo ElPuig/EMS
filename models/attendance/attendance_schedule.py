@@ -146,9 +146,10 @@ class EmsAttendanceSchedule(models.Model):
         for schedule in self:
             schedule.display_name = schedule._ems_label(schedule._weekday_label(schedule.weekday))
 
-    def _ems_label(self, weekday_label):
+    def _ems_label(self, weekday_label, time_range=None):
+        """`time_range`: another one than its own, for a class held at a different time one day."""
         self.ensure_one()
-        return "%s | %s | %s" % (self.attendance_template_id.display_name, weekday_label, self.time_range)
+        return "%s | %s | %s" % (self.attendance_template_id.display_name, weekday_label, time_range or self.time_range)
 
     @api.model
     def name_search(self, name='', args=None, operator='ilike', limit=100):

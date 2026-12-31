@@ -1351,6 +1351,12 @@ withdraws them all, and `_is_cover_still_needed()` finds the remaining ones no l
 the lesson's groups lost its cover (its draft notice was deleted, say). Each group's cover follows
 its own notice: the families of each group are told separately.
 
+#### The roll-call follows the arrangement (#661)
+
+A lesson swapped or moved is offered for its roll-call at its new time that day, and its session
+records it, once the arrangement is in effect. `ems.absence_cover._get_day_lessons(day)` works it out
+from the covers; see [Classes an arrangement moved](attendance_session.md#classes-an-arrangement-moved-issue-661).
+
 #### What the board shows once an arrangement is in effect
 
 - **The day as it really is**: in `_get_group_day_blocks()` B counts as away (`'moved'`) at their

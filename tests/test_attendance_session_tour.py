@@ -148,6 +148,26 @@ class TestAttendanceSessionTour(HttpCase):
         line = session.attendance_session_line_ids.filtered(lambda l: l.student_id == self.student1)
         self.assertEqual(line.status_id, self.env.ref('ems.attendance_status_delayed'))
 
+    def test_attendance_session_moved_tour(self):
+        """Issue #661: the teacher's 12:00 class was moved to the hour the colleague left (now)."""
+        schedule = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': self.template.id, 'weekday': str(self.today.weekday()),
+            'start_time': 12.0, 'end_time': 13.0, 'space_id': self.space.id,
+            'student_ids': [(6, 0, [self.student1.id])],
+        })
+        self.env['ems.absence_cover'].create({
+            'date': self.today, 'hour_from': 9.5, 'hour_to': 10.5, 'absent_employee_id': self.other_employee.id,
+            'group_id': self.group.id, 'cover_type': 'arrangement', 'arrangement_type': 'move',
+            'guard_employee_id': self.teacher_employee.id, 'vacated_hour_from': 12.0, 'vacated_hour_to': 13.0,
+        })
+        login = "test_teacher_attendance_session_guard_tour"
+        self.start_tour("/odoo", "ems_attendance_session_moved", login=login)
+
+        session = self.env['ems.attendance_session_header'].search([('attendance_schedule_id', '=', schedule.id)])
+        self.assertEqual((session.start_time, session.end_time), (9.5, 10.5))
+        self.start_tour(
+            f"/odoo/action-ems.action_attendance_session_tree/{session.id}", "ems_attendance_session_moved_form", login=login)
+
     def test_attendance_session_remove_line_tour(self):
         self.start_tour("/odoo", "ems_attendance_session_remove_line", login="test_teacher_attendance_session_guard_tour")
 

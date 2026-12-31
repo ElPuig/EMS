@@ -32,6 +32,11 @@
                             <group>
                                 <field name="space_id" readonly="True"/>
                             </group>
+
+                            <!-- Issue #661: "Session" above names the class by its usual time. -->
+                            <group invisible="not moved_from">
+                                <field name="time_range" string="Held at" readonly="True"/>
+                            </group>
                         </group>
 
                         <notebook>

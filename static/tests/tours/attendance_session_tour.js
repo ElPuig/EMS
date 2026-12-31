@@ -306,6 +306,34 @@ registry.category("web_tour.tours").add("ems_attendance_session_guard_cover", {
     ],
 });
 
+// Issue #661: a class an internal arrangement brought forward is offered now, in the default (current
+// session) mode, and says its usual time. The other classes of the day are not on at this hour.
+registry.category("web_tour.tours").add("ems_attendance_session_moved", {
+    test: true,
+    url: "/odoo/action-ems.action_attendance_passlist",
+    steps: () => [
+        { trigger: ".ems-av-root", content: "Roll-call view loaded, in the default mode" },
+        {
+            trigger: slotOption("09:30 - 10:30 (moved from 12:00 - 13:00)"),
+            content: "The moved class is offered at its new time",
+            run: () => selectSlot("moved from"),
+        },
+        { trigger: ".ems-av-start-btn", content: "Start its roll-call", run: "click" },
+        { trigger: ".ems-av-name:contains('Zoe Aguilar')", content: "Its students are loaded" },
+        {
+            trigger: slotOption("09:30 - 10:30 (moved from 12:00 - 13:00)"),
+            content: "The session keeps the new time, and the usual one",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("ems_attendance_session_moved_form", {
+    test: true,
+    steps: () => [
+        { trigger: ".o_form_view .o_field_widget[name='time_range']:contains('09:30 - 10:30')", content: "The session's form says when it was held" },
+    ],
+});
+
 // Issue #537: removing a student from the roll-call (e.g. not sitting an exam) and restoring it.
 // Structural selectors only (row/button classes), never the translated button titles.
 const anaRow = ".ems-av-line:has(.ems-av-name:contains('Ana Bosch'))";

@@ -18,8 +18,11 @@ Almost every field is derived from `attendance_schedule_id` → its `attendance_
 
 | Field | Source |
 |-------|--------|
-| `weekday`/`start_time`/`end_time`/`time_range` | `attendance_schedule_id`'s own fields |
-| `start_date`/`end_date` | `date` (this session's actual day) combined with the schedule's `start_time`/`end_time`, timezone-converted |
+| `weekday` | `attendance_schedule_id`'s own field |
+| `start_time`/`end_time`/`time_range` | When the class was held: the schedule line's own hours, or those an internal arrangement gave it that day (`_compute_hours()`, see [Classes an arrangement moved](#classes-an-arrangement-moved-issue-661)) |
+| `start_date`/`end_date` | `date` (this session's actual day) combined with the hours above, timezone-converted |
+| `moved_from` | The line's usual `time_range` when the class was held at another time, else `False` (non-stored) |
+| `class_label` | The schedule line's label at the time the class was held (non-stored); `display_name` starts with it |
 | `group_ids`/`subject_id`/`space_id`/`study_ids`/`template_teacher_ids` | plain `related=` fields (e.g. `related="attendance_schedule_id.attendance_template_id.study_ids"`), `store=True` — genuine ORM `related` fields, not hand-written compute methods, so they need no `sudo()` of their own (Odoo's `related` resolution already runs with the necessary access) |
 | `level_id` | **Not related to the template** — computed straight from `group_ids[:1].level_id` (`@api.depends("group_ids.level_id")`), since `ems.attendance_template` no longer has its own `level_id` (removed 2026-08-05, see [`attendance_template.md`](attendance_template.md)) |
 | `session_teacher_id` | **Not derived** — who actually ran *this* session, defaults to the acting user's own `hr.employee`, but stays independent of the template's teacher set (covers substitution/guard-duty sessions) |
@@ -46,6 +49,8 @@ date and template overlaps its hours (consecutive hours of the same template are
 classes, a continuation). It checks every session of the day, under `sudo()` and with
 `active_test=False` (the other session may be another teacher's, on an archived line), through
 `_taken_time_slots(date)` + `_is_slot_taken(taken, schedule)`, shared with the selector below.
+The hours compared are the schedule lines' own, never the session's: a class is told apart by its
+place in the timetable, whatever time an arrangement gave it that day.
 
 ---
 
@@ -269,6 +274,48 @@ whether to show a "continuing from period 1" hint before the roll-call even load
 The client then reloads its lists and selects the new session in one go (`_loadAll(startedSessionId)`),
 loading its lines once and before the list is shown: a second load with the list already on screen
 would undo on screen a status marked meanwhile.
+
+### Classes an arrangement moved (issue #661)
+
+An internal arrangement of the [guard duty board](guard_duty_board.md#internal-arrangements-605-645)
+(`ems.absence_cover`, `swap` or `move`) changes the time of some classes for one day. The roll-call
+resolves it when it reads that day; the teacher's calendar, the templates and the schedule lines are
+never touched. `ems.absence_cover._get_day_lessons(day)` is the single source: it returns, by schedule
+line, only what the arrangements **in effect** (`is_effective`) change.
+
+| Class | `hours[line.id]` |
+|-------|------------------|
+| The lesson of the teacher who comes to the gap | The gap's hours |
+| The absent teacher's lesson, in a swap | The other lesson's hours |
+| The lesson a move took the place of | `False`: not held. If a guard is sent to the hour that the chain of moves leaves free, it is held there, with the guard |
+| Another class of a co-teacher left on guard | `False` |
+| A class shared with a group the arrangement does not touch | Not listed: held as usual |
+
+`stayed[line.id]` has the co-teachers who could not follow a moved lesson (#678): it is not offered to
+them. Manual arrangements are free text and change nothing here.
+
+```mermaid
+flowchart TD
+    COV["ems.absence_cover of the day\n(swap/move in effect)"] --> L["_get_day_lessons(day)\n{hours, stayed}"]
+    L --> P["_read_planned(): new hours + moved_from,\nlines not held left out"]
+    L --> D["_covered_class_domain(): what a guard\nwas sent to, at the hours it is held"]
+    L --> H["_compute_hours(): the session's own hours"]
+    L --> C["_ems_check_roll_call_offered(): a class not\nheld that day cannot be started"]
+    COV -- "create/write/unlink, or its notice sent" --> F["_ems_follow_arrangements(days)"] --> H
+```
+
+- **The session keeps the time it was held at.** Everything that reads a session's hours follows:
+  justifications, the continuation of a double period, the automatic check-in's `start` mode, the
+  issues told to tutors and families, the reports.
+- **Arrangements changed later.** `_ems_follow_arrangements()` recomputes the sessions of those days
+  whose class is still to come (a roll-call started ahead of time). A class already begun keeps its
+  time, also when the arrangement is withdrawn afterwards, and is not offered again. The statuses
+  already in a session that moves this way are not recalculated.
+- **The room** (`space_id`) is still the schedule line's own.
+- **Client.** `sessionLabel()`/`scheduleLabel()` add "(moved from 11:00 - 12:00)" from `moved_from`; the
+  History form shows "Held at" when the class was moved.
+- **Cost**: one indexed query per load on a day without arrangements; on the busiest one measured (8
+  classes moved) 9 queries, under 10 ms.
 
 ### What the guard path may write (issues #884, #940)
 

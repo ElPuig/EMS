@@ -249,6 +249,20 @@ class TestAbsenceTour(HttpCase):
         leave.invalidate_recordset()
         self.assertEqual(leave.ems_atri_return_reason, "Tour it is not on the portal")
 
+    def test_absence_atri_skipped_tour(self):
+        """Direction finds the absences pending the ATRI confirmation on its own list and
+        approves them there, from the row and from the form (issue #935)."""
+        leaves = self.env['hr.leave']
+        for offset, name in ((98, 'Tour Atri Row Teacher'), (105, 'Tour Atri Form Teacher')):
+            leaves |= self._create_request(name, 'ems.leave_type_atri', self.day + timedelta(days=offset))
+        leaves.action_approve()
+        self.assertEqual(set(leaves.mapped('ems_status')), {'pending_atri'})
+        self.start_tour("/odoo", "ems_absence_atri_skipped", login="absence_tour_direction")
+        leaves.invalidate_recordset()
+        self.assertEqual(leaves.mapped('ems_status'), ['approved', 'approved'])
+        self.assertEqual(leaves.mapped('ems_atri_state'), ['skipped', 'skipped'])
+        self.assertEqual(leaves.ems_atri_skipped_by_id.login, 'absence_tour_direction')
+
     def test_absence_atri_document_insufficient_tour(self):
         """Direction finds the documentation of an ATRI absence insufficient: it goes back to
         the employee's ATRI step, not to the supporting document in EMS."""

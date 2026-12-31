@@ -189,7 +189,10 @@
                            decoration-info="ems_document_state == 'waived'"/>
                     <field name="ems_atri_state" invisible="not ems_atri_state or ems_atri_state == 'not_required' or not (is_absence_manager or is_absence_direction)" widget="badge"
                            decoration-warning="ems_atri_state == 'awaiting'"
-                           decoration-success="ems_atri_state == 'requested'"/>
+                           decoration-success="ems_atri_state == 'requested'"
+                           decoration-info="ems_atri_state == 'skipped'"/>
+                    <field name="ems_atri_skipped_by_id" options="{'no_open': True}"
+                           invisible="ems_atri_state != 'skipped' or not (is_absence_manager or is_absence_direction)"/>
                     <field name="ems_direction_state" invisible="not id or not (is_absence_manager or is_absence_direction)" readonly="1" widget="badge"
                            decoration-muted="ems_direction_state == 'not_done'"
                            decoration-success="ems_direction_state == 'done'"
@@ -227,7 +230,8 @@
                          say the absence is missing in ATRI, only that they have to confirm it
                          is there before the request goes on to Direction - and when Direction
                          sent it back, why (hr.leave._ems_return_atri). Issue #619. -->
-                    <div class="alert alert-warning mb-0" role="alert" invisible="ems_status != 'pending_atri'">
+                    <div class="alert alert-warning mb-0" role="alert"
+                         invisible="ems_status != 'pending_atri' or ems_can_direction_approve">
                         <!-- One block each, so every sentence is a plain term to translate. -->
                         <div class="fw-bold">Confirm that this absence is requested in ATRI.</div>
                         <div>Your Head has validated it. Before it goes on to Direction, confirm that you have requested it on the ATRI portal: use Actions &gt; I confirm it is requested in ATRI.</div>
@@ -236,6 +240,14 @@
                             <a href="https://atriportal.gencat.cat/ATRI-ng/#/meves-sollicituds/permisos-absencies"
                                class="ms-1" target="_blank" rel="noreferrer">My requests - leave and absences</a><span>.</span>
                         </div>
+                        <field name="ems_atri_return_reason" class="d-block fw-bold" invisible="not ems_atri_return_reason"/>
+                    </div>
+                    <!-- The same step as Direction reads it: it may do without the confirmation
+                         (hr.leave.action_ems_direction_done, issue #935). -->
+                    <div class="alert alert-warning mb-0" role="alert"
+                         invisible="ems_status != 'pending_atri' or not ems_can_direction_approve">
+                        <div class="fw-bold">The employee has not confirmed yet that this absence is requested in ATRI.</div>
+                        <div>Direction can approve it without that confirmation: use Actions &gt; Approve without the ATRI confirmation.</div>
                         <field name="ems_atri_return_reason" class="d-block fw-bold" invisible="not ems_atri_return_reason"/>
                     </div>
                     <!-- Why the Head or Direction refused it, for the employee to read on the request
@@ -264,6 +276,7 @@
                     <field name="is_absence_head" invisible="1"/>
                     <field name="ems_can_undo" invisible="1"/>
                     <field name="ems_can_mark_atri" invisible="1"/>
+                    <field name="ems_can_direction_approve" invisible="1"/>
                     <field name="ems_can_waive_document" invisible="1"/>
                     <field name="ems_status" widget="statusbar"
                            statusbar_visible="pending,pending_direction,approved"/>
@@ -304,7 +317,12 @@
                     <button string="Not in ATRI" name="action_ems_atri_missing" type="object"
                             invisible="ems_status != 'pending_direction' or not is_absence_direction or not ems_needs_atri"/>
                     <button string="Direction: done" name="action_ems_direction_done" type="object" context="{'ems_ask_change_message': 1}"
-                            invisible="not is_absence_direction or ems_status != 'pending_direction'"/>
+                            invisible="not ems_can_direction_approve or ems_status != 'pending_direction'"/>
+                    <!-- The same approval while the employee has not confirmed it is requested in
+                         ATRI yet: another label, and it says what is being skipped. -->
+                    <button string="Approve without the ATRI confirmation" name="action_ems_direction_done" type="object" context="{'ems_ask_change_message': 1}"
+                            invisible="not ems_can_direction_approve or ems_status != 'pending_atri'"
+                            confirm="The employee has not confirmed that this absence is requested in ATRI. The absence is approved without that confirmation and it is recorded that you skipped it. Approve it?"/>
                     <xpath expr="//header/button[@name='action_refuse']" position="move"/>
                     <button string="Refuse" name="action_ems_direction_refuse" type="object" context="{'ems_ask_change_message': 1}"
                             invisible="not id or not is_absence_direction or can_approve or state in ('refuse', 'cancel')"/>
@@ -418,7 +436,12 @@
                            decoration-danger="ems_direction_state == 'refused'"/>
                     <button title="Direction: done" name="action_ems_direction_done" type="object" context="{'ems_ask_change_message': 1}"
                             icon="fa-check-square-o" groups="ems.group_director"
-                            invisible="ems_status != 'pending_direction'"/>
+                            invisible="not ems_can_direction_approve or ems_status != 'pending_direction'"/>
+                    <field name="ems_can_direction_approve" column_invisible="1"/>
+                    <button title="Approve without the ATRI confirmation" name="action_ems_direction_done" type="object" context="{'ems_ask_change_message': 1}"
+                            icon="fa-check-circle-o" groups="ems.group_director"
+                            invisible="not ems_can_direction_approve or ems_status != 'pending_atri'"
+                            confirm="The employee has not confirmed that this absence is requested in ATRI. The absence is approved without that confirmation and it is recorded that you skipped it. Approve it?"/>
                     <button title="Documentation insufficient" name="action_ems_document_insufficient" type="object"
                             icon="fa-file-o" groups="ems.group_director"
                             invisible="ems_status != 'pending_direction'"/>
@@ -457,7 +480,10 @@
                 <xpath expr="//field[@name='ems_direction_state']" position="attributes">
                     <attribute name="column_invisible">1</attribute>
                 </xpath>
-                <xpath expr="//button[@name='action_ems_direction_done']" position="attributes">
+                <xpath expr="//button[@icon='fa-check-square-o']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@icon='fa-check-circle-o']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
                 <xpath expr="//button[@name='action_ems_document_insufficient']" position="attributes">
@@ -581,7 +607,10 @@
                      officers' filter keeps it too.
 
                      Direction's own: every request the Head has validated and Direction has not
-                     yet, plus any whose approver is the Director themselves. Odoo's officer
+                     yet, plus any whose approver is the Director themselves. ATRI absences the
+                     employee has not confirmed are among them, since Direction may approve them
+                     as they are (issue #935) - except their own and the ones it has just sent
+                     back, which are the employee's turn. Odoo's officer
                      filter, which Direction would otherwise get through Head of Studies, lists
                      the Head's pending work instead. -->
                 <xpath expr="//filter[@name='waiting_for_me']" position="attributes">
@@ -599,7 +628,10 @@
                 <xpath expr="//filter[@name='waiting_for_me_manager']" position="after">
                     <filter name="ems_waiting_for_direction" string="Waiting For Me"
                             groups="ems.group_director"
-                            domain="['|', ('ems_status', '=', 'pending_direction'),
+                            domain="['|', '|', ('ems_status', '=', 'pending_direction'),
+                                     '&amp;', '&amp;', ('ems_status', '=', 'pending_atri'),
+                                          ('ems_atri_return_reason', '=', False),
+                                          ('employee_id.user_id', '!=', uid),
                                      '&amp;', ('ems_status', 'in', ['pending', 'pending_validation']),
                                           ('employee_id.leave_manager_id', '=', uid)]"/>
                     <filter name="ems_my_pending_documents" string="My pending supporting documents"

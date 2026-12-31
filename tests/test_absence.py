@@ -2650,8 +2650,6 @@ class TestAbsenceRequest(TransactionCase):
         self.assertEqual(leave.ems_status, 'pending_atri')
         self.assertEqual(self._activity_users(leave, 'ems.mail_activity_absence_atri_request'), owner)
         self.assertFalse(self._activity_users(leave, 'ems.mail_activity_absence_direction_review'))
-        with self.assertRaises(UserError):
-            leave.action_ems_direction_done()
 
     def test_other_absence_types_never_wait_for_atri(self):
         leave = self._create_leave(self.type_health, self._monday())
@@ -2838,6 +2836,269 @@ class TestAbsenceRequest(TransactionCase):
         self.assertEqual(leave.ems_status, 'pending_direction')
         self.assertEqual(leave.ems_atri_state, 'requested')
         self.assertFalse(leave.ems_atri_return_reason)
+
+    # --- Direction approves an ATRI absence without the employee's confirmation (issue #935) ---
+
+    def _pending_atri(self, label):
+        """An ATRI absence its Head has validated, with everybody it can reach."""
+        owner, head, direction, chiefs = self._stage_fixture(label)
+        leave = self._atri_leave()
+        leave.with_user(head).action_approve()
+        self.assertEqual(leave.ems_status, 'pending_atri')
+        return leave, owner, head, direction, chiefs
+
+    def _queued_notices(self, leave):
+        return self.env['ems.info_notice'].search([
+            ('res_model', '=', 'hr.leave'), ('res_id', '=', leave.id), ('sent_date', '=', False)])
+
+    def test_direction_approves_an_atri_absence_nobody_confirmed(self):
+        """It ends where the usual path does, with nobody left with anything to do, and says who
+        skipped the confirmation. The employee hears of it in their daily summary."""
+        leave, owner, head, direction, chiefs = self._pending_atri('Atri Skip')
+        # Overdue and already reported to the Head: that activity goes too.
+        self._run_reminders_on(leave.request_date_to + timedelta(days=4))
+        self.assertEqual(self._activity_users(leave, ATRI_OVERDUE), head)
+        self.assertTrue(leave.with_user(direction).ems_can_direction_approve)
+        everybody = owner | head | direction | chiefs
+        emails = {user: self._emails_to(leave, user) for user in everybody}
+
+        leave.with_user(direction).action_ems_direction_done()
+
+        self.assertEqual(leave.ems_status, 'approved')
+        self.assertEqual(leave.state, 'validate')
+        self.assertEqual(leave.ems_direction_state, 'done')
+        self.assertEqual(leave.ems_atri_state, 'skipped', 'not taken for a confirmation of the employee')
+        self.assertEqual(leave.ems_atri_skipped_by_id, direction)
+        self.assertFalse(leave.activity_ids)
+        self.assertEqual(leave.message_partner_ids, (owner | direction).partner_id)
+        for user in everybody:
+            self.assertEqual(self._emails_to(leave, user), emails[user], 'nothing urgent to say')
+        notice = self._queued_notices(leave)
+        self.assertEqual(notice.user_id, owner)
+        self.assertIn('ATRI', str(notice.body))
+        self._run_reminders_on(leave.request_date_to + timedelta(days=5))
+        self.assertFalse(leave.activity_ids, 'no more reminders')
+
+    def test_the_confirmation_is_only_skipped_when_it_was_missing(self):
+        """The employee confirms first: Direction approves it the usual way."""
+        leave, owner, _head, direction, _chiefs = self._pending_atri('Atri First')
+        leave.with_user(owner).action_ems_atri_requested()
+
+        leave.with_user(direction).action_ems_direction_done()
+
+        self.assertEqual(leave.ems_atri_state, 'requested')
+        self.assertFalse(leave.ems_atri_skipped_by_id)
+        self.assertFalse(self._queued_notices(leave))
+
+    def test_confirming_after_direction_approved_changes_nothing(self):
+        """The employee had the request open while Direction approved it."""
+        leave, owner, _head, direction, _chiefs = self._pending_atri('Atri Late')
+        leave.with_user(direction).action_ems_direction_done()
+
+        self.assertFalse(leave.with_user(owner).ems_can_mark_atri)
+        with self.assertRaisesRegex(UserError, 'not waiting'):
+            leave.with_user(owner).action_ems_atri_requested()
+
+        self.assertEqual(leave.ems_atri_state, 'skipped')
+        self.assertEqual(leave.ems_status, 'approved')
+
+    def test_direction_approves_several_at_once(self):
+        """With and without the confirmation, in one call."""
+        leave, _owner, _head, direction, _chiefs = self._pending_atri('Atri Bulk')
+        reviewed = self._validated_by_head(
+            self._atri_leave(request_date_from=self._monday() + timedelta(days=7),
+                             request_date_to=self._monday() + timedelta(days=7)))
+
+        (leave | reviewed).with_user(direction).action_ems_direction_done()
+
+        self.assertEqual((leave | reviewed).mapped('ems_status'), ['approved', 'approved'])
+        self.assertEqual((leave | reviewed).mapped('ems_atri_state'), ['skipped', 'requested'])
+
+    def test_only_direction_skips_the_atri_confirmation(self):
+        """By RPC neither, whatever the context says: not the employee, their chiefs or the Head."""
+        leave, owner, head, _direction, chiefs = self._pending_atri('Atri Roles')
+        users = {
+            'employee': owner, 'head': head, 'department chief': chiefs[0], 'seminar chief': chiefs[1],
+            **{role: create_role_user(self, role, f'absence_skip_{role}@absence.test',
+                                      email=f'absence_skip_{role}@example.com')
+               for role in ('teacher', 'tutor', 'secretary', 'head_of_studies')},
+        }
+        forged = {'ems_change_message': 'Test forged', 'is_absence_direction': True, 'su': True,
+                  'ems_direction_before': {str(leave.id): 'done'}, 'leave_skip_state_check': True}
+        for role, user in users.items():
+            with self.subTest(role=role):
+                with self.assertRaises(AccessError):
+                    leave.with_user(user).with_context(**forged).action_ems_direction_done()
+                with self.assertRaises(AccessError):
+                    leave.with_user(user).with_context(**forged).write({'ems_atri_state': 'skipped'})
+                with self.assertRaises(AccessError):
+                    leave.with_user(user).with_context(**forged).write({'ems_atri_skipped_by_id': user.id})
+        self.assertFalse(leave.with_user(head).ems_can_direction_approve)
+        self.assertEqual(leave.ems_status, 'pending_atri')
+        self.assertFalse(leave.ems_atri_skipped_by_id)
+
+    def test_who_skipped_it_cannot_be_forged(self):
+        """Neither when filing the request nor afterwards by Direction itself."""
+        leave, owner, head, direction, _chiefs = self._pending_atri('Atri Forged')
+        sneaked = self.env['hr.leave'].with_user(owner).create({
+            'employee_id': self.employee.id, 'holiday_status_id': self.type_atri.id,
+            'request_date_from': self._monday() + timedelta(days=1),
+            'request_date_to': self._monday() + timedelta(days=1), 'ems_full_day': True,
+            'ems_submitted': True, 'ems_responsible_declaration': True,
+            'ems_atri_state': 'skipped', 'ems_atri_skipped_by_id': direction.id,
+        }).sudo()
+        self.assertFalse(sneaked.ems_atri_skipped_by_id)
+        self.assertFalse(sneaked.ems_atri_state)
+
+        with self.assertRaises(AccessError):
+            leave.with_user(direction).write({'ems_atri_skipped_by_id': head.id})
+
+    def test_the_administrator_skips_it_too(self):
+        """Above Direction; the Director, who never had it in hand, is not told it is theirs."""
+        leave, _owner, _head, direction, _chiefs = self._pending_atri('Atri Admin')
+        admin = create_role_user(self, 'academic_admin', 'absence_skip_admin@absence.test',
+                                 email='absence_skip_admin@example.com')
+        self.assertTrue(leave.with_user(admin).ems_can_direction_approve)
+
+        leave.with_user(admin).action_ems_direction_done()
+
+        self.assertEqual(leave.ems_status, 'approved')
+        self.assertEqual(leave.ems_atri_skipped_by_id, admin)
+        self.assertFalse(self._emails_to(leave, direction))
+
+    def test_direction_does_not_approve_its_own_absence(self):
+        """Neither step of Direction's, and it is not offered either."""
+        direction = self._direction()
+        self.employee.leave_manager_id = False
+        leave = self._atri_leave(employee_id=self.env.company.director_id.id)
+        leave.action_approve()
+        for status in ('pending_atri', 'pending_direction'):
+            with self.subTest(status=status):
+                self.assertEqual(leave.ems_status, status)
+                self.assertFalse(leave.with_user(direction).ems_can_direction_approve)
+                with self.assertRaises(AccessError):
+                    leave.with_user(direction).action_ems_direction_done()
+                self.assertEqual(leave.ems_status, status)
+            leave.sudo().ems_atri_state = 'requested'
+
+    def test_a_closed_atri_absence_is_not_approved(self):
+        refused, _owner, _head, direction, _chiefs = self._pending_atri('Atri Closed')
+        cancelled = self._atri_leave(request_date_from=self._monday() + timedelta(days=7),
+                                     request_date_to=self._monday() + timedelta(days=7))
+        cancelled.action_approve()
+        refused.action_refuse()
+        cancelled._force_cancel("Test not needed")
+        for leave, status in ((refused, 'refused'), (cancelled, 'cancel')):
+            with self.subTest(status=status):
+                self.assertFalse(leave.with_user(direction).ems_can_direction_approve)
+                with self.assertRaises(UserError):
+                    leave.with_user(direction).action_ems_direction_done()
+                self.assertEqual(leave.ems_status, status)
+
+    def test_writing_the_direction_check_directly_is_the_same_approval(self):
+        """By RPC, Direction can neither approve before the Head nor leave no trace of having
+        skipped the confirmation."""
+        leave, owner, _head, direction, _chiefs = self._pending_atri('Atri Rpc')
+        pending = self._atri_leave(request_date_from=self._monday() + timedelta(days=7),
+                                   request_date_to=self._monday() + timedelta(days=7))
+
+        with self.assertRaises(UserError):
+            pending.with_user(direction).write({'ems_direction_state': 'done'})
+        leave.with_user(direction).write({'ems_direction_state': 'done'})
+
+        self.assertEqual(leave.ems_atri_state, 'skipped')
+        self.assertEqual(leave.ems_atri_skipped_by_id, direction)
+        self.assertEqual(self._queued_notices(leave).user_id, owner)
+
+    def test_undoing_an_approval_without_confirmation_waits_for_it_again(self):
+        """Straight back to where Direction found it, not to a review the employee never sent it
+        to; the notice nobody has read yet goes away with it."""
+        leave, owner, head, direction, _chiefs = self._pending_atri('Atri Undo')
+        leave.with_user(direction).action_ems_direction_done()
+        self.assertTrue(self._queued_notices(leave))
+        self.assertFalse(leave.with_user(head).ems_can_undo)
+
+        leave.with_user(direction).action_ems_undo()
+
+        self.assertEqual(leave.ems_status, 'pending_atri')
+        self.assertEqual(leave.ems_atri_state, 'awaiting')
+        self.assertFalse(leave.ems_atri_skipped_by_id)
+        self.assertFalse(self._queued_notices(leave))
+        self.assertEqual(self._activity_users(leave, 'ems.mail_activity_absence_atri_request'), owner)
+        self.assertEqual(leave._ems_stage_users(), head)
+
+    def test_an_absence_sent_back_can_be_approved_and_undone(self):
+        """Direction had sent it back as not in ATRI and then settles it: undoing that leaves
+        it sent back, reason included, and still Direction's."""
+        leave, owner, _head, direction, _chiefs = self._pending_atri('Atri Settled')
+        leave.with_user(owner).action_ems_atri_requested()
+        self._not_in_atri(leave.with_user(direction), "Test wrong dates")
+
+        leave.with_user(direction).action_ems_direction_done()
+        self.assertEqual(leave.ems_status, 'approved')
+        leave.with_user(direction).action_ems_undo()
+
+        self.assertEqual(leave.ems_status, 'pending_atri')
+        self.assertEqual(leave.ems_atri_return_reason, "Test wrong dates")
+        self.assertEqual(leave._ems_stage_users(), direction)
+        leave.with_user(direction).action_ems_undo()
+        self.assertEqual(leave.ems_status, 'pending_direction', 'and the send-back can be undone too')
+
+    def test_refusing_it_afterwards_and_undoing_that_keeps_who_skipped_it(self):
+        leave, _owner, _head, direction, _chiefs = self._pending_atri('Atri Regret')
+        leave.with_user(direction).action_ems_direction_done()
+
+        leave.with_user(direction).action_ems_direction_refuse()
+        self.assertEqual(leave.ems_status, 'refused')
+        self.assertFalse(self._queued_notices(leave), 'the approval it announced is gone')
+
+        leave.with_user(direction).action_ems_undo()
+        self.assertEqual(leave.ems_status, 'approved')
+        self.assertEqual(leave.ems_atri_state, 'skipped')
+        self.assertEqual(leave.ems_atri_skipped_by_id, direction)
+
+    def test_direction_finds_the_absences_pending_atri(self):
+        """On its default list, except the ones it sent back itself (the employee's turn) and
+        its own."""
+        leave, owner, _head, direction, _chiefs = self._pending_atri('Atri Listed')
+        returned = self._atri_leave(request_date_from=self._monday() + timedelta(days=7),
+                                    request_date_to=self._monday() + timedelta(days=7))
+        returned.action_approve()
+        returned.with_user(owner).action_ems_atri_requested()
+        self._not_in_atri(returned.with_user(direction))
+        own = self._atri_leave(employee_id=self.env.company.director_id.id)
+        own.action_approve()
+        search = etree.fromstring(self.env['hr.leave'].with_user(direction).get_view(
+            self.env.ref('hr_holidays.hr_leave_view_search_manager').id, 'search')['arch'])
+        [waiting] = search.xpath("//filter[@name='ems_waiting_for_direction']")
+
+        found = self.env['hr.leave'].with_user(direction).search(
+            safe_eval(waiting.get('domain'), {'uid': direction.id}))
+
+        self.assertIn(leave, found)
+        self.assertNotIn(returned, found)
+        self.assertNotIn(own, found)
+
+    def test_the_approval_list_does_not_cost_a_query_per_request(self):
+        """What the list reads of each request, with a few of them and with ten times as many."""
+        _leave, _owner, _head, direction, _chiefs = self._pending_atri('Atri Volume')
+        employees = self.env['hr.employee'].create([
+            {'name': f'Test Atri Volume {number}', 'employee_type': 'teacher'} for number in range(30)])
+        leaves = self.env['hr.leave'].create([{
+            'employee_id': employee.id, 'holiday_status_id': self.type_atri.id,
+            'request_date_from': self._monday(), 'request_date_to': self._monday(), 'ems_full_day': True,
+            'ems_submitted': True, 'ems_responsible_declaration': True,
+        } for employee in employees])
+        leaves.sudo().action_approve()
+        self.env.flush_all()
+
+        def queries(records):
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            records.with_user(direction).read(['ems_status', 'ems_can_direction_approve', 'ems_atri_state'])
+            return self.env.cr.sql_log_count - before
+        queries(leaves)  # what is cached for good (groups, rules) is not the list's
+        self.assertEqual(queries(leaves[:3]), queries(leaves))
 
     # --- Warning the chiefs before an absence starts (issue #819) ---------------------------
 

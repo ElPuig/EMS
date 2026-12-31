@@ -170,6 +170,7 @@ stateDiagram-v2
     PendingValidation --> PendingDirection: Head - validate documentation
     Pending --> PendingAtriConfirmation: Head - validate (ATRI absence)
     PendingAtriConfirmation --> PendingDirection: employee confirms it is requested in ATRI
+    PendingAtriConfirmation --> Approved: Direction approves without that confirmation
     PendingDirection --> PendingAtriConfirmation: Direction - not in ATRI
     PendingValidation --> AwaitingDocumentation: Head - documentation insufficient
     PendingDirection --> AwaitingDocumentation: Direction - documentation insufficient (not ATRI)
@@ -198,7 +199,7 @@ the reader `is_absence_manager` or `is_absence_direction` - the status bar says 
 |---|---|---|
 | `ems_document_state` "Supporting document status" | Not required / Awaiting documentation / Pending validation / Validated / Waived | Set by `action_approve()` from the type and the attachments; moved by attaching the document and by the buttons |
 | `ems_head_state` "Head status" | Pending / Awaiting documentation / Pending validation / Approved / Refused | Stored compute over Odoo's `state` and `ems_document_state` |
-| `ems_atri_state` "ATRI confirmation" | Not required / Pending ATRI confirmation / Confirmed by the employee | Set by `action_approve()` from the type; moved by the employee's confirmation and by Direction's "Not in ATRI" (see *ATRI absences wait for the employee's confirmation*) |
+| `ems_atri_state` "ATRI confirmation" | Not required / Pending ATRI confirmation / Confirmed by the employee / Skipped by Direction | Set by `action_approve()` from the type; moved by the employee's confirmation, by Direction's "Not in ATRI" and by Direction approving without it (see *ATRI absences wait for the employee's confirmation*) |
 | `ems_direction_state` "Direction status" | Pending / Done / Refused | Direction's buttons |
 | `ems_status` "Overall status" | Pending / Awaiting documentation / Pending validation / Pending ATRI confirmation / Pending Direction / Approved / Refused / Cancelled | Stored compute over the other three and `state` |
 
@@ -260,8 +261,9 @@ attachment (`_ems_submit_document()`, sudo: the employee may cause the change bu
 chatter's own attachment box is not a write on the request and does not count - the form's
 "Supporting document" field is the place.
 
-**Direction's buttons** are `action_ems_direction_done` (only while Pending Direction:
-`UserError` otherwise), `_refuse`, and the same
+**Direction's buttons** are `action_ems_direction_done` (only while Pending Direction, or Pending
+ATRI confirmation with its own label: `UserError` otherwise; offered when
+`ems_can_direction_approve`, i.e. never on the reader's own absence), `_refuse`, and the same
 `action_ems_document_insufficient` as the Head, which sends a request Direction is reviewing back
 to the employee (an ATRI absence goes back to its ATRI step instead, see *ATRI absences wait for
 the employee's confirmation*). All through plain `write()`s: the existing guard in `hr.leave.write()` is what
@@ -335,7 +337,8 @@ form's already did. It is a screen rule only: server-side, Direction keeps its o
 so both are re-scoped to the Head's two steps (`ems_status` Pending or Pending validation): the
 approver's `waiting_for_me` and the officers' `waiting_for_me_manager`, which leaves out the
 reader's own requests except those they approve themselves (an Area Manager's). Direction's own
-(`ems_waiting_for_direction`, `groups="ems.group_director"`) lists what is Pending Direction, plus
+(`ems_waiting_for_direction`, `groups="ems.group_director"`) lists what is Pending Direction, the
+ATRI absences the employee has not confirmed (not the reader's own nor the ones Direction sent back), plus
 the Head's two steps on the requests Direction handles as the Head (`leave_manager_id = uid`).
 The officers' filter, which Direction would otherwise get and which lists the Head's pending work,
 is hidden from it (`groups="hr_holidays.group_hr_holidays_user,!ems.group_director"`). The
@@ -602,6 +605,7 @@ administrator account `res.users._ems_sync_time_off_groups()` leaves holding it.
 ```mermaid
 stateDiagram-v2
     Approved --> PendingDirection: undo (Direction)
+    Approved --> PendingAtriConfirmation: undo (approved without that confirmation)
     PendingDirection --> PendingValidation: undo (document had been validated)
     PendingDirection --> AwaitingDocumentation: undo (document had been waived)
     PendingDirection --> Pending: undo (type requires no document)
@@ -1460,7 +1464,7 @@ An ATRI absence is recorded in EMS but granted on the Generalitat's ATRI portal,
 which checks that last, kept finding requests the employee had never filed there. So once the
 Head has validated one it **always** stops at "Pending ATRI confirmation" (`ems_status =
 'pending_atri'`) until the employee confirms they have requested it on the portal (issue #619).
-There is nothing to tick when filing it: the step cannot be skipped. The status is worded as a
+There is nothing to tick when filing it: only Direction can do without the step (issue #935, below). The status is worded as a
 confirmation on purpose - it does not say the absence is missing in ATRI, only that the employee
 has to say it is there before the request is passed on to Direction.
 
@@ -1482,6 +1486,8 @@ sequenceDiagram
     L->>D: ems_atri_state = requested → Pending Direction, review activity
     D-->>L: action_ems_atri_missing() + reason (not really in ATRI)
     L->>E: back to Pending ATRI confirmation, note with the reason
+    D-->>L: action_ems_direction_done() while awaiting: approved, ems_atri_state = skipped
+    L->>E: notice in the daily summary
 ```
 
 - **`ems_atri_state`** is set by `action_approve()`: `not_required` for any other type,
@@ -1491,8 +1497,21 @@ sequenceDiagram
   `create()` drops it.
 - **`_compute_ems_status()`**: with the Head done (`ems_head_state == 'approved'`) and Direction
   not, the request is `pending_atri` while `ems_atri_state == 'awaiting'`, `pending_direction`
-  otherwise. Direction's `action_ems_direction_done()` only accepts `pending_direction`, so it
-  cannot validate around the step either.
+  otherwise.
+- **Direction can approve without the confirmation** (issue #935). `action_ems_direction_done()`
+  accepts `DIRECTION_STEPS`, both statuses, one request or several; on a `pending_atri` one the
+  screens label it "Approve without the ATRI confirmation" and ask first. The request ends exactly
+  as on the usual path, and `_ems_skip_atri_confirmation()` records `ems_atri_state = 'skipped'`,
+  never `requested`, and who did it in `ems_atri_skipped_by_id`. It is called by `write()`, so
+  writing `ems_direction_state` by RPC leaves the same record, and `write()` also refuses the
+  approval on any other status. Every open activity is closed by `_ems_update_activities()`; the
+  employee is told in their daily summary (`ems.info_notice`), as there is nothing left for them
+  to do. `ems_can_direction_approve` drives the buttons: the Director and the academic
+  administrator, whose group implies the Director's, never on their own absence
+  (`_ems_check_own_approved_write()` refuses it).
+- **If the employee and Direction act at once**, both write the same row: PostgreSQL makes the
+  second one retry, which then finds the new status. The employee is told the request is not
+  waiting for the confirmation; Direction's approval goes through as an ordinary one.
 - **The employee's step** is `action_ems_atri_requested()` ("I confirm it is requested in ATRI",
   an entry of the form's Actions dropdown), offered when `ems_can_mark_atri`: the employee
   themselves, or whoever manages the absence on their behalf (their Head, Direction, the
@@ -1527,6 +1546,9 @@ sequenceDiagram
   is kept in `ems_decision_before` like a document sent back, is Direction's to undo and returns
   it to Pending Direction. `ems_atri_state` is one of the `DECISION_FIELDS` kept there but is not
   in `NOT_DECIDED`: undoing the Head's validation leaves what the employee confirmed as it was.
+  An approval that skipped the confirmation goes back to Pending ATRI confirmation, not to Pending
+  Direction, keeping the reason and the `ems_decision_before` of an earlier send-back; the
+  employee's notice is withdrawn (`_ems_withdraw_atri_notice()`) if the summary has not gone out.
 - **No migration:** ATRI requests the Head had validated before this have no `ems_atri_state` and
   stay where they are (Pending Direction or Approved). Direction can still send one of those back
   as not in ATRI, since that only looks at `ems_needs_atri`.
@@ -1534,7 +1556,9 @@ sequenceDiagram
 Covered by `TestAbsenceRequest` (always waiting after the validation, other types untouched, a
 type corrected into ATRI, the employee confirming, who may confirm and the status never written
 by hand, Direction sending it back and who may, the reminders and the report to the Head, and
-undoing around the step) and by the tours `ems_absence_atri_requested` (the employee reading the
+undoing around the step, and Direction approving without the confirmation: who may, the record it
+leaves, the activities, the notice, undoing it and the queries of the list) and by the tours
+`ems_absence_atri_skipped` (Direction approving from its own list and from the form), `ems_absence_atri_requested` (the employee reading the
 notice and confirming from the form's Actions) and `ems_absence_atri_missing` (Direction sending
 it back from the list row with its reason).
 
@@ -1693,7 +1717,7 @@ a correction request kept, an attendance moved onto a red day).
 | Any employee | Own requests; colleagues' via the native calendar/dashboard | Own only — `private_name` renders as `*****` for everyone else | Create, edit and cancel their own while unapproved; file the supporting document at any time, approved included |
 | Area Manager (`hr_holidays.group_hr_holidays_responsible`) | Only employees whose `leave_manager_id` is them, via the native rule `[('employee_id.leave_manager_id', '=', user.id)]` | Yes, for those employees | Approve, refuse, waive a supporting document, undo their own decisions |
 | Head of Studies, academic admin (`hr_holidays.group_hr_holidays_user`) | All, centre-wide | Yes | Approve, refuse, waive a supporting document, undo the Head's decisions (the academic admin, as administrator, also Direction's), manage the catalogue |
-| Director (`ems.group_director`, implies the row above) | All, centre-wide | Yes | Direction's own approval (done / documentation insufficient / refuse) on any request the Head has validated; waive the supporting document of any request awaiting it; undo any decision, the Head's included; acknowledge/validate/refuse as the Head only where it is the employee's `leave_manager_id` (screens only, see *The approval, step by step*) |
+| Director (`ems.group_director`, implies the row above) | All, centre-wide | Yes | Direction's own approval (done / documentation insufficient / refuse) on any request the Head has validated, without waiting for the ATRI confirmation if need be, except on their own absence; waive the supporting document of any request awaiting it; undo any decision, the Head's included; acknowledge/validate/refuse as the Head only where it is the employee's `leave_manager_id` (screens only, see *The approval, step by step*) |
 
 Two native mechanisms carry most of this:
 

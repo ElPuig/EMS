@@ -69,6 +69,10 @@ EMPLOYEE_STEPS = {
     'pending_atri': ('ems_atri_reminder_date', 'ems_atri_escalated', ATRI_OVERDUE_ACTIVITY_XMLID),
 }
 
+# Where Direction may approve a request: once it is theirs to review, or without waiting for the
+# employee to confirm it is requested in ATRI (issue #935).
+DIRECTION_STEPS = ('pending_atri', 'pending_direction')
+
 # What the employee filed: a change to any of these by somebody else is reported back to them
 # with the next decision on the request - see _ems_notify_request_changes().
 REQUEST_FIELDS = (
@@ -280,11 +284,17 @@ class EmsAbsenceLeave(models.Model):
             ('not_required', 'Not required'),
             ('awaiting', 'Pending ATRI confirmation'),
             ('requested', 'Confirmed by the employee'),
+            ('skipped', 'Skipped by Direction'),
         ],
         copy=False, tracking=True, readonly=True,
         help="Once the Head has validated an ATRI absence, it always waits for the employee to "
              "confirm they have requested it on the Generalitat's ATRI portal before it goes on "
-             "to Direction, which can send it back there when it is not really in ATRI.")
+             "to Direction, which can send it back there when it is not really in ATRI. "
+             "Skipped: Direction approved the absence without that confirmation.")
+    ems_atri_skipped_by_id = fields.Many2one(
+        string="ATRI confirmation skipped by", comodel_name='res.users', copy=False, readonly=True,
+        help="Who approved the absence for Direction without waiting for the employee to confirm "
+             "it is requested in ATRI.")
     ems_atri_reminder_date = fields.Date(
         string="Last ATRI reminder", copy=False, readonly=True,
         help="The last day the employee was reminded to confirm the absence is requested in ATRI.")
@@ -298,6 +308,10 @@ class EmsAbsenceLeave(models.Model):
         string="Current user can confirm it is requested in ATRI", compute="_compute_ems_can_mark_atri",
         help="Whether the user reading this request may confirm it has been requested in ATRI: "
              "the employee themselves, or whoever manages the absence on their behalf.")
+    ems_can_direction_approve = fields.Boolean(
+        string="Current user can approve it for Direction", compute="_compute_ems_can_direction_approve",
+        help="Whether the user reading this request may give it Direction's approval now: once "
+             "the Head has validated it, never on their own absence.")
     ems_can_waive_document = fields.Boolean(
         string="Current user can waive the supporting document",
         compute="_compute_ems_can_waive_document",
@@ -521,6 +535,16 @@ class EmsAbsenceLeave(models.Model):
             leave.ems_can_mark_atri = leave.ems_status == 'pending_atri' and (
                 leave.employee_id.user_id == self.env.user or leave.is_absence_manager
                 or leave.is_absence_direction or leave._ems_is_absence_admin())
+
+    @api.depends_context('uid')
+    @api.depends('ems_status', 'employee_id')
+    def _compute_ems_can_direction_approve(self):
+        """What write() accepts from this user, for the screens: Direction, except on their own
+        absence or when the employee's management was transferred to another area."""
+        for leave in self:
+            leave.ems_can_direction_approve = leave.ems_status in DIRECTION_STEPS \
+                and leave.is_absence_direction and leave.is_absence_manager \
+                and leave.employee_id.user_id != self.env.user
 
     @api.depends_context('uid')
     @api.depends('ems_status')
@@ -752,6 +776,7 @@ class EmsAbsenceLeave(models.Model):
             for vals in vals_list:
                 vals.pop('ems_document_state', None)
                 vals.pop('ems_atri_state', None)
+                vals.pop('ems_atri_skipped_by_id', None)
         self._ems_mark_whole_days(vals_list)
         leaves = super().create(vals_list)
         leaves._ems_announce_request()
@@ -805,13 +830,16 @@ class EmsAbsenceLeave(models.Model):
             self._ems_raise_released()
         if 'ems_direction_state' in vals and not self._ems_can_set_direction_state():
             raise AccessError(_("Only Direction can change the Direction check on an absence."))
+        approving = vals.get('ems_direction_state') == 'done'
+        if approving and not self.env.su:
+            self._ems_check_direction_step()
         if 'ems_document_state' in vals and not self.env.su and not all(
                 leave.is_absence_head or leave.is_absence_direction for leave in self):
             raise AccessError(_("Only the Head or Direction can change the supporting document "
                                 "status of an absence."))
-        if 'ems_atri_state' in vals and not self.env.su:
+        if vals.keys() & {'ems_atri_state', 'ems_atri_skipped_by_id'} and not self.env.su:
             # Only ever moved by the Head's validation, the employee's own statement and
-            # Direction sending it back, each with its own check.
+            # Direction sending it back or doing without it, each with its own check.
             raise AccessError(_("The ATRI confirmation of an absence cannot be changed by hand."))
         if vals.keys() & set(REQUEST_FIELDS):
             # Moved or retyped: the warning of the old dates no longer counts.
@@ -822,6 +850,8 @@ class EmsAbsenceLeave(models.Model):
         cover_before = {leave.id: leave._ems_cover_values() for leave in self} \
             if vals.keys() & {'state', *REQUEST_FIELDS} else {}
         result = super().write(vals)
+        if approving:
+            self._ems_skip_atri_confirmation()
         self._ems_inform_department(cover_before)
         # No decision is left to report the correction with: the employee is told now.
         corrected.filtered(
@@ -830,6 +860,7 @@ class EmsAbsenceLeave(models.Model):
             self._ems_submit_document()
         if vals.keys() & set(DECISION_FIELDS):
             self._ems_update_activities()
+            self._ems_withdraw_atri_notice()
         return result
 
     def _ems_check_own_approved_write(self, vals):
@@ -926,7 +957,9 @@ class EmsAbsenceLeave(models.Model):
                 leave.message_subscribe(partner_ids=arriving.ids)
             arriving -= self.env.user.partner_id
             # Back to Pending, the approval activity's own email already says so (activity_update).
-            if announce and arriving and leave.ems_status != 'pending':
+            # Approved, there is nothing left to do: the Director gets here without having had it
+            # in hand when the administrator skips the ATRI confirmation.
+            if announce and arriving and leave.ems_status not in ('pending', 'approved'):
                 leave._ems_notify(arriving, Markup("%s<p>%s</p>") % (
                     leave._ems_summary(), _("It is now in your hands.")))
                 told |= arriving
@@ -1392,7 +1425,10 @@ class EmsAbsenceLeave(models.Model):
         """The employee's step on an ATRI absence their Head has validated: they confirm they
         have requested it on the portal, which hands it to Direction. sudo: the employee cannot
         write this status, nor their own approved request (see write() and
-        _ems_check_own_approved_write), only cause this."""
+        _ems_check_own_approved_write), only cause this. The status is checked first: Direction may
+        have approved it meanwhile without waiting for them."""
+        self._ems_check_status('pending_atri', _(
+            "This absence is not waiting for the confirmation that it is requested in ATRI."))
         for leave in self:
             if not leave.ems_can_mark_atri:
                 raise AccessError(_("Only the employee, or whoever manages their absence, can "
@@ -1584,18 +1620,55 @@ class EmsAbsenceLeave(models.Model):
         self.write({'ems_direction_state': value})
         return True
 
+    def _ems_check_direction_step(self):
+        if any(leave.ems_status not in DIRECTION_STEPS for leave in self):
+            raise UserError(_(
+                "Direction validates a request once the Head has validated it and its supporting "
+                "document."))
+
     def action_ems_direction_done(self):
-        """Direction validates last, once the Head has validated the request and its document."""
-        self._ems_check_status('pending_direction', _(
-            "Direction validates a request once the Head has validated it and its supporting "
-            "document."))
+        """Direction validates last, once the Head has validated the request and its document. An
+        ATRI absence the employee has not confirmed yet can be approved too, doing without that
+        confirmation (issue #935, see _ems_skip_atri_confirmation)."""
+        self._ems_check_direction_step()
         wizard = self._ems_ask_change_message('action_ems_direction_done')
         if wizard:
             return wizard
-        self._ems_forget_decision_before()
+        # What an unconfirmed one keeps (Direction had sent it back) is where undoing returns it.
+        self.filtered(lambda leave: leave.ems_status != 'pending_atri')._ems_forget_decision_before()
         self._ems_set_direction_state('done')
         self._ems_notify_request_changes()
         return True
+
+    def _ems_skip_atri_confirmation(self):
+        """Called by write() once Direction has approved, whichever way in: the ATRI absences the
+        employee had not confirmed are recorded as skipped, with who did it, never as confirmed.
+        sudo: write() has just checked who may approve them, and nobody writes this by hand."""
+        unconfirmed = self.filtered(lambda leave: leave.ems_atri_state == 'awaiting')
+        if unconfirmed:
+            unconfirmed.sudo().write({'ems_atri_state': 'skipped', 'ems_atri_skipped_by_id': self.env.uid})
+            unconfirmed._ems_queue_atri_notice()
+
+    def _ems_queue_atri_notice(self):
+        """Tells the employee, in their daily summary, that they no longer have to confirm it."""
+        for leave in self:
+            self.env['ems.info_notice']._ems_queue(
+                leave.employee_id.user_id, leave,
+                lambda user, leave=leave: leave.with_context(lang=user.lang)._ems_atri_notice())
+
+    def _ems_atri_notice(self):
+        self.ensure_one()
+        return _("Direction has approved your absence of %(when)s. You no longer have to confirm "
+                 "in EMS that it is requested in ATRI.", when=self._ems_when())
+
+    def _ems_withdraw_atri_notice(self):
+        """An approval taken back before the employee's daily summary went out is not announced."""
+        reopened = self.sudo().filtered(
+            lambda leave: leave.ems_atri_skipped_by_id and leave.ems_status != 'approved')
+        if reopened:
+            self.env['ems.info_notice'].sudo().search([
+                ('sent_date', '=', False), ('res_model', '=', self._name), ('res_id', 'in', reopened.ids),
+            ]).unlink()
 
     def action_ems_direction_refuse(self):
         """Refuses the whole request, as final as the Head's refusal. Direction's column is set
@@ -1689,7 +1762,8 @@ class EmsAbsenceLeave(models.Model):
 
     def action_ems_undo(self):
         """Takes back the last decision on the request, one step at a time: Approved goes back
-        to Pending Direction, that to Pending validation (back to Awaiting documentation when
+        to Pending Direction (or to Pending ATRI confirmation, when it was approved without it),
+        that to Pending validation (back to Awaiting documentation when
         the document was waived, or straight to Pending when its type requires no document), and the Head's acknowledgement back to Pending; a refused,
         cancelled or sent-back request returns to where it stood just before. Taking back the
         acknowledgement takes the absence out of the calendar, the hour balance and the guard
@@ -1723,6 +1797,13 @@ class EmsAbsenceLeave(models.Model):
             self._ems_restore_decisions(before or NOT_DECIDED)
         elif self.ems_status in EMPLOYEE_STEPS and before:
             self._ems_restore_decisions(before)
+        elif self.ems_status == 'approved' and self.ems_atri_state == 'skipped':
+            # Back to waiting for the employee, where Direction found it, with whatever was kept
+            # from Direction having sent it back before.
+            self.write({'ems_direction_state': 'not_done', 'ems_atri_state': 'awaiting'})
+            # Cleared after: write() reads it to withdraw the employee's notice.
+            self.ems_atri_skipped_by_id = False
+            return
         elif self.ems_status == 'approved':
             self.ems_direction_state = 'not_done'
         elif self.ems_status == 'pending_direction' and self.ems_document_state == 'validated':

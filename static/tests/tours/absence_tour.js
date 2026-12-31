@@ -755,8 +755,58 @@ registry.category("web_tour.tours").add("ems_absence_atri_missing", {
             content: "It waits for the employee again",
         },
         {
-            trigger: ".o_list_view .o_data_row:contains('Tour Atri Teacher'):not(:has(button[name='action_ems_atri_missing'])):not(:has(button[name='action_ems_direction_done']))",
-            content: "And there is nothing left for Direction to do on it meanwhile",
+            trigger: ".o_list_view .o_data_row:contains('Tour Atri Teacher'):not(:has(button[name='action_ems_atri_missing'])) button[name='action_ems_direction_done']:has(i.fa-check-circle-o)",
+            content: "It is not sent back twice; all Direction can do meanwhile is approve it without the confirmation",
+        },
+    ],
+});
+
+// Direction's own list includes the ATRI absences the employee has not confirmed yet, and it
+// approves them there without waiting for that, from the row and from the form (issue #935).
+registry.category("web_tour.tours").add("ems_absence_atri_skipped", {
+    test: true,
+    url: "/odoo/action-hr_holidays.hr_leave_action_action_approve_department",
+    steps: () => [
+        {
+            trigger: ".o_list_view .o_data_row:contains('Tour Atri Row Teacher') td[name='ems_status']:contains('Pending ATRI confirmation')",
+            content: "The request nobody has confirmed in ATRI is on Direction's list, marked as such",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('Tour Atri Row Teacher'):not(:has(button[name='action_ems_atri_missing'])) button[name='action_ems_direction_done']",
+            content: "Approve it from the row",
+            run: "click",
+        },
+        {
+            trigger: ".modal:contains('has not confirmed') .modal-footer .btn-primary",
+            content: "It says what is being skipped",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view:not(:has(.o_data_row:contains('Tour Atri Row Teacher')))",
+            content: "It is approved, so it leaves the list",
+        },
+        {
+            trigger: ".o_list_view .o_data_row:contains('Tour Atri Form Teacher') td[name='ems_status']",
+            content: "Open the other one",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_view .alert-warning:contains('Direction can approve it without that confirmation')",
+            content: "The form tells Direction where it stands and what it can do",
+        },
+        {
+            trigger: ".o_form_view:not(:has(.alert-warning a[href*='atriportal.gencat.cat']))",
+            content: "Not what the employee is asked to do",
+        },
+        ...clickAction("action_ems_direction_done", "Approve it from the form's Actions"),
+        {
+            trigger: ".modal:contains('has not confirmed') .modal-footer .btn-primary",
+            content: "Same confirmation",
+            run: "click",
+        },
+        {
+            trigger: ".o_list_view:not(:has(.o_data_row:contains('Tour Atri Form Teacher')))",
+            content: "Back on the list, without it",
         },
     ],
 });

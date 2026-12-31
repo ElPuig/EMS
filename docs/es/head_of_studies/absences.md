@@ -123,19 +123,29 @@ Si la ausencia es de día entero o de unas horas concretas lo controla la casill
 
 **Solo Dirección.** Dirección revisa cada ausencia en último lugar: le llega una vez el jefe la ha validado, con el justificante cuando el tipo lo exige. En las ausencias de **ATRI**, comprueba que la solicitud se ha tramitado de verdad en el portal de la Generalitat.
 
-**Asistencia del personal > Ausencias > Administración > Ausencias solicitadas** se abre con **Esperándome**: todas las ausencias **Pendiente Dirección**. Cada una te deja también una actividad ("Revisión de dirección de la ausencia").
+**Asistencia del personal > Ausencias > Administración > Ausencias solicitadas** se abre con **Esperándome**: todas las ausencias **Pendiente Dirección**, que te dejan también una actividad ("Revisión de dirección de la ausencia"), y las de ATRI que todavía están en **Pendiente de confirmar ATRI**, salvo las tuyas y las que tú has devuelto, que esperan a la persona.
 
 Revísalas desde el listado con los iconos junto a **Estado Dirección**, o abre una y usa las acciones de arriba del formulario, que te devuelve al listado al acabar:
 
 | Icono | Botón | Resultado |
 |---|---|---|
 | Casilla marcada | **Dirección: hecho** | Aprobado |
+| Círculo marcado | **Aprobar sin la confirmación de ATRI** | Aprobado. Solo ausencias Pendiente de confirmar ATRI, ver más abajo |
 | Hoja | **Documentación insuficiente** | Vuelve a la persona, En espera de documentación. Antes pide el motivo, que la persona recibe. En una ausencia ATRI la documentación está en el portal, no en EMS: vuelve a Pendiente de confirmar ATRI y, cuando la persona lo confirma, regresa directamente a Dirección sin pasar por el jefe |
 | Flecha de respuesta | **No consta en ATRI** | Solo ausencias ATRI, cuando no aparece en el portal. Vuelve a la persona, Pendiente de confirmar ATRI. Antes pide el motivo, que la persona recibe |
 | Flecha atrás | **Deshacer la última decisión** | Vuelve al estado anterior, ver [Deshacer una decisión](#deshacer-una-decisión) |
 | Cruz | **Rechazar** | Rechazado. Rechaza toda la solicitud, y pide confirmación antes |
 
 Cuando una ausencia llega a Dirección (Pendiente Dirección) recibes un correo con su resumen, y a partir de entonces la sigues en lugar del jefe de estudios: los mensajes que se escriban en ella os llegan a ti y a la persona, y a nadie más.
+
+**Aprobar sin la confirmación de ATRI.** Una ausencia **Pendiente de confirmar ATRI** espera a que la persona confirme que la ha solicitado en el portal. Si ya sabes que está allí, no hace falta que esperes: **Aprobar sin la confirmación de ATRI**, en el listado o en las acciones del formulario, la aprueba directamente. Antes pide confirmación.
+
+![Listado de Dirección con una ausencia pendiente de confirmar ATRI y otra pendiente de Dirección, cada una con sus iconos](../../assets/head_of_studies/direction-absences-pending-atri.png)
+
+- A la persona ya no se le pide nada: su tarea se cierra, deja de recibir recordatorios y se le explica en su resumen diario.
+- En la solicitud queda que la confirmación se ha omitido y quién lo ha hecho (**Confirmación de ATRI omitida por**).
+- Si la persona lo confirma antes de que la apruebes, la ausencia pasa a **Pendiente Dirección** y la apruebas como cualquier otra.
+- También puede hacerlo el administrador. Nadie aprueba su propia ausencia.
 
 **Estado**:
 
@@ -144,7 +154,7 @@ Cuando una ausencia llega a Dirección (Pendiente Dirección) recibes un correo 
 | Pendiente | El jefe todavía no la ha dado por recibida |
 | En espera de documentación | Recibida por el jefe, espera el justificante de la persona |
 | Pendiente de validación | El justificante está adjunto, el jefe tiene que validarlo |
-| Pendiente de confirmar ATRI | Solo ausencias ATRI: validada por el jefe, a la espera de que la persona confirme que está solicitada en ATRI |
+| Pendiente de confirmar ATRI | Solo ausencias ATRI: validada por el jefe, a la espera de que la persona confirme que está solicitada en ATRI, o de que Dirección la apruebe sin esa confirmación |
 | Pendiente Dirección | Validada por el jefe, espera a Dirección |
 | Aprobado | Ambos |
 | Rechazado | El jefe o Dirección la han rechazado |
@@ -160,7 +170,7 @@ Una decisión tomada por error se deshace con **Deshacer la última decisión**:
 
 | Estado | Al deshacer queda en |
 |---|---|
-| Aprobado | Pendiente de Dirección |
+| Aprobado | Pendiente de Dirección, o Pendiente de confirmar ATRI si Dirección la había aprobado sin la confirmación |
 | Pendiente de Dirección | Pendiente de validación, En espera de documentación si se había eximido del justificante, o Pendiente si el tipo no exige justificante |
 | Pendiente de validación, En espera de documentación | Pendiente |
 | Pendiente de confirmar ATRI | Pendiente, o Pendiente de Dirección si Dirección la había devuelto por no constar en ATRI |

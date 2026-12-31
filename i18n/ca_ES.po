@@ -6571,6 +6571,11 @@ msgid "Job Positions"
 msgstr "Categories professionals"
 
 #. module: ems
+#: model_terms:ir.ui.view,arch_db:hr.view_job_filter
+msgid "Jobs"
+msgstr "Categories professionals"
+
+#. module: ems
 #: model:ir.ui.menu,name:ems.menu_job
 msgid "Job positions"
 msgstr "Categories professionals"
@@ -26297,8 +26302,8 @@ msgstr "Confirmació d'ATRI"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_leave__ems_atri_state
-msgid "Once the Head has validated an ATRI absence, it always waits for the employee to confirm they have requested it on the Generalitat's ATRI portal before it goes on to Direction, which can send it back there when it is not really in ATRI."
-msgstr "Un cop el cap ha validat una absència ATRI, espera sempre que el treballador confirmi que l'ha sol·licitada al portal ATRI de la Generalitat abans de passar a Direcció, que la pot retornar si realment no consta a ATRI."
+msgid "Once the Head has validated an ATRI absence, it always waits for the employee to confirm they have requested it on the Generalitat's ATRI portal before it goes on to Direction, which can send it back there when it is not really in ATRI. Skipped: Direction approved the absence without that confirmation."
+msgstr "Un cop el cap ha validat una absència ATRI, espera sempre que el treballador confirmi que l'ha sol·licitada al portal ATRI de la Generalitat abans de passar a Direcció, que la pot retornar si realment no consta a ATRI. Omesa: Direcció ha aprovat l'absència sense aquesta confirmació."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_atri_state__awaiting
@@ -74719,3 +74724,62 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_atri_state__skipped
+msgid "Skipped by Direction"
+msgstr "Omesa per Direcció"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_atri_skipped_by_id
+msgid "ATRI confirmation skipped by"
+msgstr "Confirmació d'ATRI omesa per"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_leave__ems_atri_skipped_by_id
+msgid "Who approved the absence for Direction without waiting for the employee to confirm it is requested in ATRI."
+msgstr "Qui ha aprovat l'absència per part de Direcció sense esperar que la persona confirmi que està sol·licitada a ATRI."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_can_direction_approve
+msgid "Current user can approve it for Direction"
+msgstr "L'usuari actual la pot aprovar per part de Direcció"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_leave__ems_can_direction_approve
+msgid "Whether the user reading this request may give it Direction's approval now: once the Head has validated it, never on their own absence."
+msgstr "Si l'usuari que llegeix aquesta sol·licitud li pot donar ara l'aprovació de Direcció: un cop el cap l'ha validada, mai en la seva pròpia absència."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
+msgid "Approve without the ATRI confirmation"
+msgstr "Aprovar sense la confirmació d'ATRI"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
+msgid "The employee has not confirmed that this absence is requested in ATRI. The absence is approved without that confirmation and it is recorded that you skipped it. Approve it?"
+msgstr "La persona no ha confirmat que aquesta absència estigui sol·licitada a ATRI. L'absència s'aprova sense aquesta confirmació i queda registrat que l'has omesa. Vols aprovar-la?"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+msgid "The employee has not confirmed yet that this absence is requested in ATRI."
+msgstr "La persona encara no ha confirmat que aquesta absència estigui sol·licitada a ATRI."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+msgid "Direction can approve it without that confirmation: use Actions &gt; Approve without the ATRI confirmation."
+msgstr "Direcció la pot aprovar sense aquesta confirmació: fes servir Accions &gt; Aprovar sense la confirmació d'ATRI."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence.py:0
+msgid "This absence is not waiting for the confirmation that it is requested in ATRI."
+msgstr "Aquesta absència no espera la confirmació que està sol·licitada a ATRI."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence.py:0
+msgid "Direction has approved your absence of %(when)s. You no longer have to confirm in EMS that it is requested in ATRI."
+msgstr "Direcció ha aprovat la teva absència del %(when)s. Ja no has de confirmar a EMS que està sol·licitada a ATRI."

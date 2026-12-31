@@ -125,19 +125,29 @@ Whether an absence is a whole day or a few hours is controlled by the **Whole da
 
 Direction goes last: a request reaches you once its Head has validated it, together with its supporting document when the type requires one.
 
-**Employee Attendances > Absences > Management > Requested absences** opens on **Waiting For Me**: every absence **Pending Direction**. Each one also leaves you an activity ("Direction review of the absence").
+**Employee Attendances > Absences > Management > Requested absences** opens on **Waiting For Me**: every absence **Pending Direction**, which also leave you an activity ("Direction review of the absence"), and the ATRI ones still at **Pending ATRI confirmation**, except your own and the ones you sent back yourself, which wait for the employee.
 
 Review them from the list with the icons beside **Direction status**, or open one and use the actions at the top of the form, which takes you back to the list once done:
 
 | Icon | Button | Result |
 |---|---|---|
 | Ticked box | **Direction: done** | Approved |
+| Ticked circle | **Approve without the ATRI confirmation** | Approved. Only absences Pending ATRI confirmation, see below |
 | Sheet | **Documentation insufficient** | Back to the employee, Awaiting documentation. It asks for the reason first, which the employee receives. On an ATRI absence the documentation is on the portal, not in EMS: it goes back to Pending ATRI confirmation and, once the employee confirms, straight back to Direction without going through the Head |
 | Reply arrow | **Not in ATRI** | Only ATRI absences, when it does not appear on the portal. Back to the employee, Pending ATRI confirmation. It asks for the reason first, which the employee receives |
 | Arrow back | **Undo the last decision** | Back to the previous status, see [Undoing a decision](#undoing-a-decision) |
 | Cross | **Refuse** | Refused. It refuses the whole request, and it asks for confirmation first |
 
 When an absence reaches Direction (Pending Direction) you receive an email with its summary, and from then on you follow it instead of the Head: messages written on it reach you and the employee, and nobody else.
+
+**Approving without the ATRI confirmation.** An absence **Pending ATRI confirmation** waits for the employee to confirm they have requested it on the portal. If you already know it is there, you do not have to wait: **Approve without the ATRI confirmation**, in the list or in the form's actions, approves it straight away. It asks for confirmation first.
+
+![Direction's list with an absence pending the ATRI confirmation and another pending Direction, each with its own icons](../../assets/head_of_studies/direction-absences-pending-atri.png)
+
+- Nothing else is asked of the employee: their task is closed, the reminders stop and their daily summary tells them.
+- The request keeps that the confirmation was skipped and who did it (**ATRI confirmation skipped by**).
+- If the employee confirms before you approve it, the absence becomes **Pending Direction** and you approve it like any other.
+- The administrator can do it too. Nobody approves their own absence.
 
 **Status**:
 
@@ -146,7 +156,7 @@ When an absence reaches Direction (Pending Direction) you receive an email with 
 | Pending | The Head has not acknowledged it yet |
 | Awaiting documentation | Received by the Head, waiting for the employee's supporting document |
 | Pending validation | The document is attached, the Head has to validate it |
-| Pending ATRI confirmation | ATRI absences only: validated by the Head, waiting for the employee to confirm it is requested in ATRI |
+| Pending ATRI confirmation | ATRI absences only: validated by the Head, waiting for the employee to confirm it is requested in ATRI, or for Direction to approve it without that confirmation |
 | Pending Direction | Validated by the Head, waiting for Direction |
 | Approved | Both have |
 | Refused | The Head or Direction refused it |
@@ -162,7 +172,7 @@ A decision taken by mistake is taken back with **Undo the last decision**: the a
 
 | Status | Undoing it leaves it |
 |---|---|
-| Approved | Pending Direction |
+| Approved | Pending Direction, or Pending ATRI confirmation when Direction had approved it without the confirmation |
 | Pending Direction | Pending validation, Awaiting documentation when the document had been waived, or Pending when the type requires no supporting document |
 | Pending validation, Awaiting documentation | Pending |
 | Pending ATRI confirmation | Pending, or Pending Direction when Direction had sent it back as not in ATRI |

@@ -219,6 +219,29 @@ class TestDocsScreenshotsHeadOfStudies(HttpCase, DocsScreenshotMixin):
             'main_group_id': cls.group.id,
         })
 
+    def test_capture_direction_absences_pending_atri(self):
+        """Issue #935: Direction's list, with an ATRI absence the teacher has not confirmed yet and
+        another one waiting for its review. As the Director, who has buttons of their own there."""
+        create_role_user(self, 'director', 'doc_shot_director', lang='ca_ES', name='Direcció Exemple',
+                         email='direccio.exemple@example.com')
+        leaves = self.env['hr.leave'].create([{
+            'employee_id': self.env['hr.employee'].create({'name': name, 'employee_type': 'teacher'}).id,
+            'holiday_status_id': self.env.ref('ems.leave_type_atri').id,
+            'request_date_from': day, 'request_date_to': day,
+            'ems_full_day': True, 'ems_submitted': True, 'ems_responsible_declaration': True,
+        } for name, day in (('0000 Marta Prova', datetime(2027, 4, 12).date()),
+                            ('0000 Joan Exemple', datetime(2027, 4, 13).date()))])
+        leaves.sudo().action_approve()
+        leaves[1].sudo().action_ems_atri_requested()
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Absències', 'res_model': 'hr.leave', 'view_mode': 'list,form',
+            'domain': [('id', 'in', leaves.ids)], 'context': {'hide_employee_name': 0},
+        })
+        self._capture(
+            '/odoo/action-%d' % action.id, '.o_list_table', 'direction-absences-pending-atri.png',
+            login='doc_shot_director', wait_for='.o_list_renderer .o_data_row + .o_data_row', viewport_width=1800,
+        )
+
     def test_capture_detected_absences(self):
         # Four teachers below this Head of Studies (the model only lets them pick their own
         # branch), one per stage of the review (issue #707): one from a missing check-in still to

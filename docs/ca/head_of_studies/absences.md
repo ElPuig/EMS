@@ -123,19 +123,29 @@ Si l'absència és de dia sencer o d'unes hores concretes ho controla la casella
 
 **Només Direcció.** Direcció revisa cada absència en últim lloc: li arriba un cop el cap l'ha validada, amb el justificant quan el tipus n'exigeix. En les absències d'**ATRI**, comprova que la sol·licitud s'ha tramitat de debò al portal de la Generalitat.
 
-**Assistència del personal > Absències > Administració > Absències sol·licitades** s'obre amb **Pendent de mi**: totes les absències **Pendent Direcció**. Cadascuna et deixa també una activitat ("Revisió de direcció de l'absència").
+**Assistència del personal > Absències > Administració > Absències sol·licitades** s'obre amb **Pendent de mi**: totes les absències **Pendent Direcció**, que et deixen també una activitat ("Revisió de direcció de l'absència"), i les d'ATRI que encara són a **Pendent de confirmar ATRI**, tret de les teves i de les que tu mateix has retornat, que esperen la persona.
 
 Revisa-les des del llistat amb les icones del costat d'**Estat Direcció**, o obre'n una i fes servir les accions de dalt del formulari, que et torna al llistat en acabar:
 
 | Icona | Botó | Resultat |
 |---|---|---|
 | Casella marcada | **Direcció: fet** | Aprovat |
+| Cercle marcat | **Aprovar sense la confirmació d'ATRI** | Aprovat. Només absències Pendent de confirmar ATRI, vegeu més avall |
 | Full | **Documentació insuficient** | Torna a la persona, En espera de documentació. Abans demana el motiu, que la persona rep. En una absència ATRI la documentació és al portal, no a EMS: torna a Pendent de confirmar ATRI i, quan la persona ho confirma, torna directament a Direcció sense passar pel cap |
 | Fletxa de resposta | **No consta a ATRI** | Només absències ATRI, quan no apareix al portal. Torna a la persona, Pendent de confirmar ATRI. Abans demana el motiu, que la persona rep |
 | Fletxa enrere | **Desfés l'última decisió** | Torna a l'estat anterior, vegeu [Desfer una decisió](#desfer-una-decisió) |
 | Creu | **Rebutja** | Rebutjat. Rebutja tota la sol·licitud, i demana confirmació abans |
 
 Quan una absència arriba a Direcció (Pendent Direcció) reps un correu amb el resum, i a partir d'aleshores en ets seguidor en lloc del cap d'estudis: els missatges que s'hi escriguin us arriben a tu i a la persona, i a ningú més.
+
+**Aprovar sense la confirmació d'ATRI.** Una absència **Pendent de confirmar ATRI** espera que la persona confirmi que l'ha sol·licitada al portal. Si ja saps que hi és, no cal que esperis: **Aprovar sense la confirmació d'ATRI**, al llistat o a les accions del formulari, l'aprova directament. Abans demana confirmació.
+
+![Llistat de Direcció amb una absència pendent de confirmar ATRI i una altra pendent de Direcció, cadascuna amb les seves icones](../../assets/head_of_studies/direction-absences-pending-atri.png)
+
+- A la persona ja no se li demana res: la seva tasca es tanca, deixa de rebre recordatoris i se li explica al seu resum diari.
+- A la sol·licitud hi queda que la confirmació s'ha omès i qui ho ha fet (**Confirmació d'ATRI omesa per**).
+- Si la persona ho confirma abans que l'aprovis, l'absència passa a **Pendent Direcció** i l'aproves com qualsevol altra.
+- També ho pot fer l'administrador. Ningú aprova la seva pròpia absència.
 
 **Estat**:
 
@@ -144,7 +154,7 @@ Quan una absència arriba a Direcció (Pendent Direcció) reps un correu amb el 
 | Pendent | El cap encara no l'ha donada per rebuda |
 | En espera de documentació | Rebuda pel cap, espera el justificant de la persona |
 | Pendent de validació | El justificant és adjuntat, el cap l'ha de validar |
-| Pendent de confirmar ATRI | Només absències ATRI: validada pel cap, a l'espera que la persona confirmi que està sol·licitada a ATRI |
+| Pendent de confirmar ATRI | Només absències ATRI: validada pel cap, a l'espera que la persona confirmi que està sol·licitada a ATRI, o que Direcció l'aprovi sense aquesta confirmació |
 | Pendent Direcció | Validada pel cap, espera Direcció |
 | Aprovat | Tots dos |
 | Rebutjat | El cap o Direcció l'han rebutjada |
@@ -160,7 +170,7 @@ Una decisió presa per error es desfà amb **Desfés l'última decisió**: la ic
 
 | Estat | En desfer queda en |
 |---|---|
-| Aprovat | Pendent de Direcció |
+| Aprovat | Pendent de Direcció, o Pendent de confirmar ATRI si Direcció l'havia aprovat sense la confirmació |
 | Pendent de Direcció | Pendent de validació, En espera de documentació si s'havia eximit del justificant, o Pendent si el tipus no exigeix justificant |
 | Pendent de validació, En espera de documentació | Pendent |
 | Pendent de confirmar ATRI | Pendent, o Pendent de Direcció si Direcció l'havia retornat per no constar a ATRI |

@@ -470,8 +470,10 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
         # A warning, not a block (issue #878): not every outcome is evaluated in every round. The 3rd
         # evaluation has its own, grade by grade (closing_warning).
         for wizard in self:
-            lines = wizard._evaluations_to_move().filtered(
-                lambda evaluation: evaluation.round != CLOSING_ROUND).grade_subject_ids._ems_empty_grades_summary() if wizard.target_state == "published" else []
+            lines = []
+            if wizard.target_state == "published":
+                evaluations = wizard._evaluations_to_move().filtered(lambda evaluation: evaluation.round != CLOSING_ROUND)
+                lines = evaluations.grade_subject_ids._ems_empty_grades_summary()
             wizard.publish_warning = "\n".join(lines) or False
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")

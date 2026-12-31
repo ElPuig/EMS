@@ -22,8 +22,12 @@ class TestGradeClosing(TransactionCase):
         cls.admin_user = create_role_user(cls, 'academic_admin', 'test_closing_admin')
         cls.gaps = [('grade_subject_id', '=', cls.grade_subject.id), ('closing_gap', '!=', False)]
 
+    def _as(self, user, evaluations=None):
+        """The evaluations as this user changes them."""
+        return (evaluations or self.evaluation).with_user(user)
+
     def _close(self, user=None, **context):
-        self.evaluation.with_user(user or self.head_of_studies).with_context(**context).write({'state': 'final'})
+        self._as(user or self.head_of_studies).with_context(**context).write({'state': 'final'})
 
     def _grade_everything(self):
         self.line2.write({'score': 0, 'is_scored': True})
@@ -112,12 +116,12 @@ class TestGradeClosing(TransactionCase):
             self.env['ems.grade_subject'].with_user(self.admin_user).apply_grade_changes(
                 {str(line.id): {'score': 0, 'is_scored': False, 'is_pdac': False}}, {})
         for user in (self.head_of_studies, self.admin_user):
-            with self.assertRaises(UserError):
-                self.evaluation.with_user(user).write({'allow_provisional': True})
+            with self.assertRaisesRegex(UserError, 'definitive'):
+                self._as(user).write({'allow_provisional': True})
         # Correcting it is still possible, and so is reopening the evaluation.
         line.write({'score': 5, 'is_scored': True})
         self.assertEqual(line.score, 5)
-        self.evaluation.with_user(self.admin_user).write({'state': 'published'})
+        self._as(self.admin_user).write({'state': 'published'})
         line.write({'is_scored': False})
         self.assertEqual(line.closing_gap, 'ungraded')
 
@@ -161,5 +165,5 @@ class TestGradeClosing(TransactionCase):
             evaluations |= session.evaluation_id
         evaluations.write({'state': 'published'})
         with self.assertRaises(UserError) as error:
-            evaluations.with_user(self.head_of_studies).with_context(lang='en_US').write({'state': 'final'})
+            self._as(self.head_of_studies, evaluations).with_context(lang='en_US').write({'state': 'final'})
         self.assertIn('2 more group(s)', str(error.exception))

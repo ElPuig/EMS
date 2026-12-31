@@ -273,8 +273,9 @@ class EmsGradeClaim(models.Model):
         self.ensure_one()
         if unavailable is None:
             unavailable = self._ems_unavailable_session_ids()
-        return self.state in TEACHER_STATES and self._ems_session().id in unavailable \
-            and self._ems_session().round != CLOSING_ROUND and self.grade_subject_id.allow_provisional and self._ems_user_mediates() and bool(self._ems_markable_lines())
+        session = self._ems_session()
+        return self.state in TEACHER_STATES and session.id in unavailable and session.round != CLOSING_ROUND \
+            and self.grade_subject_id.allow_provisional and self._ems_user_mediates() and bool(self._ems_markable_lines())
 
     # --- who may do what -------------------------------------------------------------------------
 

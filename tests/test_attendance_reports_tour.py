@@ -145,6 +145,10 @@ class TestAttendanceReportsTour(HttpCase):
         _teacher_user, tutor_user = self._seed_student_scope()
         self.start_tour("/odoo", "ems_attendance_report_tutor_scope", login=tutor_user.login, step_delay=300)
 
+    def test_attendance_report_volume_tour(self):
+        _teacher_user, tutor_user = self._seed_student_scope()
+        self.start_tour("/odoo", "ems_attendance_report_volume", login=tutor_user.login)
+
     def test_attendance_report_from_student_form_tour(self):
         _teacher_user, tutor_user = self._seed_student_scope()
         student = self.env['res.partner'].search([('name', '=', 'Student Scope Tour Student')])

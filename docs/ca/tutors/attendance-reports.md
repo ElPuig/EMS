@@ -13,7 +13,7 @@
 ## Explorar els informes d'assistència
 
 1. Ves a **Assistència → Informes**. S'obre directament amb una **taula dinàmica** amb el filtre **Les meves assignatures** activat, que mostra només les assignatures que imparteixes. Treu aquest filtre (la **×** de la barra de cerca) per veure **tots els teus tutoritzats en totes les assignatures**, les imparteixi qui les imparteixi, juntament amb els teus alumnes.
-2. La taula agrupa per **assignatura i després per alumne**. Fes clic a la icona **Expandeix-ho tot** (a dalt a la dreta, al costat de Capgirar eixos) dues vegades: un cop per desplegar les assignatures i un altre per desplegar els alumnes de cada assignatura. El número principal és el **% de faltes per alumne** — el **Compte** (nombre de sessions comptabilitzades) i el **Recompte de strikes** es mostren al costat, així pots saber si un 33% surt de 3 sessions o de 30, i si ve acompanyat de strikes disciplinaris. Una assignatura que l'horari divideix en parts impartides per separat (el seu **tema**, per exemple l'Educació física d'un mòdul de CFGB) apareix com una assignatura pròpia, «Assignatura - Tema».
+2. La taula agrupa per **assignatura i després per alumne**. S'obre desplegada fins als alumnes; fes clic a una fila per plegar-la o desplegar-la. Quan hi ha massa files per mostrar-les totes alhora, un avís blau indica que algunes s'han plegat: desplega les que necessitis o acota la taula amb els filtres. El número principal és el **% de faltes per alumne** — el **Compte** (nombre de sessions comptabilitzades) i el **Recompte de strikes** es mostren al costat, així pots saber si un 33% surt de 3 sessions o de 30, i si ve acompanyat de strikes disciplinaris. Una assignatura que l'horari divideix en parts impartides per separat (el seu **tema**, per exemple l'Educació física d'un mòdul de CFGB) apareix com una assignatura pròpia, «Assignatura - Tema».
 
    ![Taula dinàmica dels informes d'assistència, desplegada per assignatura i alumne](../../assets/teachers/informes-01-taula-dinamica.png)
 3. Fes servir la barra de cerca per filtrar més (per alumne, grup, assignatura o estat), i **Agrupa per** per canviar com es plega la taula. El grup és el de l'alumne en la data de cada sessió: una sessió compartida per diversos grups compta cada alumne només al seu grup.
@@ -59,9 +59,11 @@ El cap de departament o de seminari, el cap d'estudis que tens per sobre i el di
 **Per a qualsevol tipus d'informe**, dos controls governen el detall per línia al PDF:
 - **Estats de detall** — quins estats apareixen a les taules "Detalls". Per defecte només inclou estats
   d'absència (**Falta**, **Falta justificada**, **Retard greu**) perquè l'informe es mantingui d'una mida
-  raonable; afegeix-ne més i apareix un avís que l'informe pot tornar-se lent de generar o fallar per a
+  raonable; afegeix-ne més i apareix un avís que l'informe pot tornar-se lent de generar per a
   seleccions grans.
 - **Inclou els strikes** (actiu per defecte) — afegeix taules dels strikes disciplinaris del període.
+- **Llargada** — un informe pot tenir fins a 1.000 pàgines. Si el teu en tindria més, un missatge t'indica
+  quantes; tria un període més curt, menys grups o menys estats de detall.
 
 El PDF descarregat porta el nom de l'informe i de l'alumne, grup o assignatura seleccionats (p. ex. `Informe d'assistència_ per estudiant_Nom_Cognom.pdf`), per poder distingir diverses descàrregues.
 

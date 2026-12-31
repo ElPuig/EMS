@@ -1,8 +1,18 @@
 # -*- coding: utf-8 -*-
 
+import io
+import re
+import subprocess
 from datetime import date, timedelta
+from unittest.mock import patch
 
+import lxml.html
+
+from odoo.addons.base.models.ir_actions_report import IrActionsReport as NativeReport, _get_wkhtmltopdf_bin
+from odoo.addons.ems.models.shared import ir_actions_report as long_reports
+from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
+from odoo.tools.pdf import OdooPdfFileReader, PdfFileWriter
 from odoo.tools.safe_eval import safe_eval, time
 
 from .common import create_level_study, create_role_employee, create_role_user, next_student_id
@@ -988,3 +998,140 @@ class TestAttendanceReportScopeLadder(AttendanceReportTutorScopeCommon):
     def test_guard_duty_roll_call_belongs_to_the_template_teacher(self):
         self.assertNotIn(self.line_guard, self._pivot_lines(self.guard_user))
         self.assertIn(self.line_guard, self._pivot_lines(self.owner_user))
+
+
+class TestAttendanceReportsVolume(AttendanceReportCommon):
+    """Issue #1077: neither the wizard nor the PDFs may depend on how many roll-calls there are."""
+
+    def _add_students(self, count):
+        """'count' more students of group1, each with a missed roll-call and a strike on it."""
+        students = self.env['res.partner'].create([{
+            'name': f'Volume Student {index}', 'contact_type': 'student', 'student_id': next_student_id(),
+            'main_group_id': self.group1.id,
+        } for index in range(count)])
+        lines = self.env['ems.attendance_session_line'].create([{
+            'student_id': student.id, 'status_id': self.env.ref('ems.attendance_status_miss').id,
+            'attendance_session_id': self.session_recent.id,
+        } for student in students])
+        self.env['ems.strike'].create([{
+            'student_id': line.student_id.id, 'teacher_id': self.owner_employee.id,
+            'attendance_session_line_id': line.id,
+        } for line in lines])
+        return students
+
+    def _subject_wizard(self):
+        return self._wizard(
+            report_type='subject', subject_label=self.line_recent.subject_label, group_ids=[(6, 0, self.group1.ids)],
+            from_date=self.old_date, to_date=self.today)
+
+    def _values_queries(self):
+        wizard = self._subject_wizard()
+        self.env.flush_all()
+        self.env.invalidate_all()
+        start = self.env.cr.sql_log_count
+        values = self._values(wizard)
+        return values, self.env.cr.sql_log_count - start
+
+    def test_dates_prefill_never_loads_the_roll_calls(self):
+        Line = type(self.env['ems.attendance_session_line'])
+        for vals in ({'report_type': 'student', 'student_id': self.student1.id},
+                     {'report_type': 'group', 'group_id': self.group1.id},
+                     {'report_type': 'subject', 'subject_label': self.line_recent.subject_label}):
+            with self.subTest(report_type=vals['report_type']), \
+                    patch.object(Line, 'search_fetch', side_effect=AssertionError('roll-calls loaded')):
+                wizard = self.env['ems.attendance_report_wizard'].new(vals)
+                wizard._onchange_student_id()
+                wizard._onchange_group_id()
+                wizard._onchange_subject_label()
+                self.assertEqual((wizard.from_date, wizard.to_date), (self.old_date, self.today))
+
+    def test_report_queries_do_not_grow_with_the_students(self):
+        self._add_students(2)
+        self._values_queries()  # Warms up what is cached for the whole registry.
+        _values, few = self._values_queries()
+        students = self._add_students(20)
+        values, many = self._values_queries()
+        self.assertEqual(many, few)
+        for student in students:
+            self.assertEqual(values['detail_strikes'][student].student_id, student)
+
+    def test_roll_calls_are_indexed_by_session_and_student(self):
+        self.env.cr.execute(
+            "SELECT indexdef FROM pg_indexes WHERE tablename = 'ems_attendance_session_line'")
+        definitions = ' '.join(definition for definition, in self.env.cr.fetchall())
+        for column in ('attendance_session_id', 'student_id'):
+            self.assertIn(f'({column})', definitions)
+
+    def _print(self, native, **limits):
+        """Prints the by-subject PDF under the given limits, with 'native' as Odoo's own
+        _run_wkhtmltopdf. Returns its pages and the ones of each run that carried a footer, which are
+        what takes wkhtmltopdf's memory."""
+        runs = []
+
+        def spy(report, bodies, *args, **kwargs):
+            pdf = native(report, bodies, *args, **kwargs)
+            if kwargs.get('footer'):
+                self.assertNotIn('&lt;script', kwargs['footer'])
+                runs.append(len(self._pages(pdf)))
+            return pdf
+
+        with patch.object(NativeReport, '_run_wkhtmltopdf', spy), \
+                patch.object(NativeReport, 'get_wkhtmltopdf_state', lambda _report: 'ok'), \
+                patch.multiple(long_reports, LONG_REPORT_TABLE_ROWS=500, **limits):
+            pdf, _type = self.env['ir.actions.report'].with_context(
+                force_report_rendering=True, landscape=True,
+            )._render_qweb_pdf('ems.action_attendance_report_subject', self._subject_wizard().ids)
+        return self._pages(pdf), runs
+
+    def _pages(self, pdf):
+        reader = OdooPdfFileReader(io.BytesIO(pdf), strict=False)
+        return [reader.getPage(page) for page in range(reader.getNumPages())]
+
+    @staticmethod
+    def _one_page_per_break(_report, bodies, *_args, **_kwargs):
+        """Instead of wkhtmltopdf: a blank page per page break."""
+        writer = PdfFileWriter()
+        for _page in range(sum(body.count('page-break-after:always') for body in bodies)):
+            writer.addBlankPage(width=100, height=100)
+        content = io.BytesIO()
+        writer.write(content)
+        return content.getvalue()
+
+    def test_long_pdf_is_printed_in_bounded_runs(self):
+        self._add_students(12)
+        whole, runs = self._print(self._one_page_per_break)
+        self.assertEqual(runs, [len(whole)], "A short report is still printed in one run")
+        # One byte per page: every section fills more than a run by itself.
+        pages, runs = self._print(
+            self._one_page_per_break, LONG_REPORT_BYTES=0, LONG_REPORT_PAGE_BYTES=1, LONG_REPORT_PAGES_PER_RUN=1)
+        self.assertEqual(len(pages), len(whole))
+        self.assertEqual((sum(runs), max(runs)), (len(whole), 1))
+
+    def test_pdf_beyond_the_limit_says_so(self):
+        self._add_students(3)
+        with self.assertRaises(UserError):
+            self._print(self._one_page_per_break, LONG_REPORT_BYTES=0, LONG_REPORT_MAX_PAGES=2)
+
+    def test_long_pdf_is_numbered_as_a_whole(self):
+        version = subprocess.run([_get_wkhtmltopdf_bin(), '--version'], capture_output=True, text=True, check=False).stdout
+        if 'patched qt' not in version:
+            self.skipTest("Only wkhtmltopdf's patched build prints headers and footers.")
+        self._add_students(6)
+        pages, runs = self._print(
+            NativeReport._run_wkhtmltopdf, LONG_REPORT_BYTES=0, LONG_REPORT_PAGE_BYTES=1000, LONG_REPORT_PAGES_PER_RUN=5)
+        self.assertGreater(len(runs), 1)
+        self.assertEqual(sum(runs), len(pages))
+        numbers = [re.findall(r'(\d+)\s*/\s*(\d+)', page.extract_text())[-1] for page in pages]
+        self.assertEqual(numbers, [(str(number), str(len(pages))) for number in range(1, len(pages) + 1)])
+
+    def test_long_table_is_cut_keeping_its_titles_and_rows(self):
+        rows = ''.join(f'<tr><td>row{index}</td></tr>' for index in range(25))
+        body = (f'<html><body><div class="page"><h1>Title</h1><table><thead><tr><th>Date</th></tr></thead>'
+                f'<tbody>{rows}</tbody></table><p style="page-break-after:always;"/></div></body></html>')
+        with patch.multiple(long_reports, LONG_REPORT_TABLE_ROWS=10, LONG_REPORT_PAGE_BYTES=1, LONG_REPORT_PAGES_PER_RUN=1):
+            parts = self.env['ir.actions.report']._ems_split_long_body(body)
+        tables = [table for part in parts for table in lxml.html.document_fromstring(part).iter('table')]
+        self.assertEqual([len(table.xpath('./tbody/tr')) for table in tables], [10, 10, 5])
+        self.assertTrue(all(table.xpath('./thead//th[text()="Date"]') for table in tables))
+        self.assertEqual([cell.text for table in tables for cell in table.iter('td')], [f'row{index}' for index in range(25)])
+        self.assertEqual(len(parts), 4, "One part per table, and the page break that closes the section")

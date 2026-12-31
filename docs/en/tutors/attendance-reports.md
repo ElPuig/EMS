@@ -16,8 +16,9 @@ yourself, plus 3 printable PDF reports (by group, by student, by subject) reacha
 1. Navigate to **Attendance → Reports**. It opens directly on a **pivot table** with the **My subjects**
    filter on, showing only the subjects you teach. Remove that filter (the **×** on it in the search bar)
    to see **all your tutees in every subject**, whoever teaches it, together with your own students.
-2. The table groups by **subject, then student**. Click the **Expand all** icon (top-right, next to Flip
-   axis) twice: once to unfold the subjects, once more to unfold each subject's students. The main number
+2. The table groups by **subject, then student**. It opens unfolded down to the students;
+   click a row to fold or unfold it. When there are too many rows to show at once, a blue notice says that
+   some are folded: unfold the ones you need, or narrow the table down with the filters. The main number
    is the **% of absences per student** — **Count** (number of sessions counted) and **Strike count** are
    shown alongside it, so you can tell whether a 33% comes from 3 sessions or from 30, and whether it comes
    with disciplinary strikes attached. A subject your schedule splits into parts taught apart (its
@@ -94,8 +95,10 @@ its area, see every student of that study as well.
 **For any report type**, two controls govern the per-line detail in the PDF:
 - **Detail statuses** — which statuses appear in the "Details" tables. It defaults to absence-related
   statuses only (**Miss**, **Justified Miss**, **Severe Delay**) so the report stays a manageable size;
-  add more and a warning appears that the report may become slow to generate or fail for large selections.
+  add more and a warning appears that the report may become slow to generate for large selections.
 - **Include strikes** (on by default) — adds tables of the disciplinary strikes recorded during the period.
+- **Length** — a report can have up to 1,000 pages. If yours would have more, a message says how many;
+  choose a shorter period, fewer groups or fewer detail statuses.
 
 The downloaded PDF is named after the report and the selected student, group or subject (e.g. `Attendance report_ by student_Name_Surname.pdf`), so several downloads can be told apart.
 

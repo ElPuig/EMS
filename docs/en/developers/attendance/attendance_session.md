@@ -321,7 +321,7 @@ flowchart TD
   however many arrangements it has: `_get_day_lessons()` only goes through the covers of the group it is
   working out, so its time grows in step with them. Measured in `odoo shell`, cold, with a teacher's own
   load / the guard mode / starting a roll-call: 17 / 37 / 61 ms with 8 classes moved, 34 / 49 / 75 ms with
-  80, 151 / 99 / 160 ms with 776, and the same with 10 more courses of history (155,000 sessions).
+  80, 151 / 99 / 160 ms with 776; with 10 more courses of history (155,000 sessions), at most 20 ms more.
 - **The record rules are left out of the day's reads.** The rule that lets a teacher read the schedule
   lines of the sessions they gave (`rule_attendance_schedule_teacher_session_read`) goes through every
   session ever taken, which PostgreSQL also compiles (JIT) once its estimated cost is high enough: more

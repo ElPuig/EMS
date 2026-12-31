@@ -126,6 +126,13 @@
                         <!-- Issue #951. -->
                         <p class="mt-2 mb-0" invisible="target_state != 'board'">With <strong>Force next step</strong> the groups move to the board anyway. From then on only the tutor writes what is missing: its teachers are asked in their daily summary to send it to the tutor.</p>
                     </div>
+                    <!-- Issue #936. -->
+                    <div class="alert alert-warning" role="alert" name="closing_warning" invisible="delete_evaluation or not closing_warning">
+                        <p class="fw-bold mb-1" invisible="target_state != 'final'">The 3rd evaluation cannot be finalised yet: every learning outcome needs a definitive grade, 0 if needed. Only the work placement may stay pending.</p>
+                        <p class="mb-1" invisible="target_state == 'final'">You can go on, but the 3rd evaluation cannot be finalised while a learning outcome has no definitive grade (0 if needed). Once the grades are published, only an administrator can type them.</p>
+                        <field name="closing_warning" readonly="1" nolabel="1"/>
+                        <button name="action_show_closing_gaps" type="object" string="Show the missing grades" class="btn-secondary mt-2"/>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not publish_warning">
                         <p class="mb-1">These sessions have no outcome graded at all. You can publish them anyway:</p>
                         <field name="publish_warning" readonly="1" nolabel="1"/>

@@ -155,6 +155,7 @@ At the **foot of the grid**, under each outcome column, **External**, **Internal
 | **Students failed** | Students with a grade below 5, as a number and a percentage. |
 | **Students evaluated** | Passed plus failed: the 100% of the percentages. |
 | **Students not evaluated** | Students with no grade yet in that column. |
+| **Students who did not sit** | Second sitting only: students who did not sit in that column. Those whose work placement is pending are in **Students not evaluated**. |
 | **Of which orientative** | Orientative grades (in **Internal**, those marked with an asterisk). Only shown when there is one. |
 | **Students convalidated** | Students with the module convalidated. The teachers have not evaluated them: they are counted apart and left out of the percentages. Only shown when there is one. |
 | **Convalidation requested** | Students who have asked to convalidate the module and wait for the resolution (**VR**). They are counted apart and left out of the percentages. Only shown when there is one. |
@@ -275,7 +276,7 @@ Each evaluation (a group and a round) has a **state** that determines who can ed
 | **Board** | The **tutor** edits from the moment they start the board's session, as can the Head of Studies and the administration; teachers see the students' view, read only. |
 | **Ready to publish** | Neither teachers nor the tutor can change anything (grades, comments or analysis); only the Head of Studies, the Director and the administrator correct grades. |
 | **Published** | The grades are visible to students and families in the portal, and the claims period is open. Only the **administration** can edit them. |
-| **Finalised** | Only the **administration**. |
+| **Finalised** | Only the **administration**. The 3rd evaluation is finalised with every grade entered and definitive (a 0 if needed); only the work placement may stay pending. |
 
 The tutor who follows a student can also edit that student's grades in a session of another group (for example, a 1st-year subject of a 2nd-year student), once the evaluation of the student's group is at the board.
 

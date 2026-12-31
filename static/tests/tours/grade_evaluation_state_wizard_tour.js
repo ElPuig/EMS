@@ -209,6 +209,28 @@ registry.category("web_tour.tours").add("ems_grade_subject_forbid_provisional", 
     ],
 });
 
+// Issue #936: what stops the 3rd evaluation from being finalised, and the way to each grade.
+registry.category("web_tour.tours").add("ems_grade_evaluation_closing_gaps", {
+    test: true,
+    steps: () => [
+        ...openForGroup(),
+        {
+            trigger: ".modal .o_field_widget[name='target_state'] select",
+            content: "To finalised",
+            run: "selectByLabel Finalised",
+        },
+        { trigger: ".modal div[name='closing_warning'] [name='closing_warning']:contains('TGSSW')", content: "The group and its count" },
+        { trigger: ".modal button[name='action_show_closing_gaps']", content: "One by one", run: "click" },
+        { trigger: "body:not(:has(.modal)) .o_list_view .o_group_header:contains('TGSSW')", content: "By group", run: "click" },
+        {
+            trigger: ".o_data_row:contains('TGSSW Student'):contains('RA1') td[name='closing_gap']:contains('Not graded')",
+            content: "Student, outcome and reason: opens the session",
+            run: "click",
+        },
+        { trigger: ".o_ems_grade_subject_form .o_grade_matrix td.o_grade_cell_pending", content: "The grade is missing here" },
+    ],
+});
+
 // Issue #976: a board not started yet is moved to another day.
 registry.category("web_tour.tours").add("ems_grade_subject_reschedule_board", {
     test: true,

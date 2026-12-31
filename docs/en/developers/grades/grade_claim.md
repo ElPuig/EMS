@@ -128,7 +128,8 @@ left to block the evaluation.
 - **Defer to the next evaluation** (`action_defer`, `can_defer`): only the Head of Studies above the tutor or an administrator, only for a
   `teacher`/`teacher_return` claim with `teacher_unavailable` in a session with `allow_provisional`. It marks the grade for the student, sets
   `deferred`, closes the task and emails the student (`ems.email_template_grade_claim_answered`, instance `deferred`). It is never done on its
-  own: the form shows a warning and the entry. Without `allow_provisional` (the second sitting) the Head of Studies answers instead.
+  own: the form shows a warning and the entry. Without `allow_provisional` (the second sitting), and always in the 3rd evaluation, which
+  [closes with definitive grades](grade_evaluation.md#closing-the-3rd-evaluation), the Head of Studies answers instead.
 - **Reactivation**: `fill_students()` calls `ems.grade_claim._ems_reactivate_deferred(session)`: the deferred claims of the same group and
   subject from an earlier round go back to `teacher` with `target_session_id` set. They are answered in that session while it is not
   final, and the correction is written in **its** line (the one the earlier grade was carried to); answering clears the student's mark.

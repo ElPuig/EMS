@@ -433,6 +433,18 @@ class TestCourseTransition(TransactionCase):
         wizard.action_preview()
         self.assertEqual(wizard.incomplete_evaluation_count, 1)
 
+    def test_a_second_sitting_not_sat_is_a_finished_evaluation(self):
+        """Issue #936: its final grade is NP, with nothing left to evaluate."""
+        student = self._student('CTW Not Sat', group=self.group2)
+        self.env['ems.enrollment'].create({
+            'student_id': student.id, 'group_id': self.group2.id, 'subject_id': self.subject_ext.id})
+        session = self._session(self.group2, self.subject_ext, grade_round='4', state='open')
+        session.fill_students()
+        self.assertTrue(session.grade_subject_line_ids.is_not_sat)
+        wizard = self._wizard()
+        wizard.action_preview()
+        self.assertEqual(wizard.incomplete_evaluation_count, 0)
+
     def test_incomplete_evaluation_demands_the_em_in_the_last_course(self):
         """The mirror of the rule above: in the last course the external part is
         genuinely due, so the very same subject counts as incomplete without it."""

@@ -5487,6 +5487,8 @@ msgstr "Otorgar acceso"
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__group_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__group_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_search
 msgid "Group"
 msgstr "Grupo"
 
@@ -10343,6 +10345,7 @@ msgstr "Calle 2"
 #: model:ir.model.fields,field_description:ems.field_ems_student_phone_check__student_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__student_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__student_id
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_search
 msgid "Student"
 msgstr "Alumno"
 
@@ -10570,6 +10573,7 @@ msgstr "Estudio: El tipo concreto de estudio (tipo de licenciatura, titulación 
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_search
 msgid "Subject"
 msgstr "Asignatura"
 
@@ -57307,6 +57311,8 @@ msgstr "Solo el jefe de estudios o un administrador pueden crear sesiones de eva
 #: code:addons/ems/static/src/js/backend/grade_tutor_matrix.js:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__grade_is_provisional
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome_line__closing_gap__orientative
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_search
 msgid "Orientative grade"
 msgstr "Nota orientativa"
 
@@ -62874,6 +62880,7 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__teacher_names
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__teacher_names
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__teacher_names
 msgid "Teachers' names"
 msgstr "Nombres del profesorado"
 
@@ -74639,6 +74646,8 @@ msgstr "Motivo: %(reason)s"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_change_request.py:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_outcome_line__closing_gap__ungraded
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_search
 msgid "Not graded"
 msgstr "Sin calificar"
 
@@ -74753,3 +74762,86 @@ msgstr "su alumnado se evalúa en otros grupos"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__closing_gap
+msgid "What is missing"
+msgstr "Qué falta"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_outcome_line__closing_gap
+msgid "What stops the 3rd evaluation from being finalised."
+msgstr "Lo que impide finalizar la 3ª evaluación."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_closing_gap_list
+#: model:ir.actions.act_window,name:ems.action_grade_closing_gap
+msgid "Missing grades"
+msgstr "Notas que faltan"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_state_wizard__closing_warning
+msgid "Grades missing to finalise"
+msgstr "Notas que faltan para finalizar"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_state_wizard__closing_warning
+msgid "Grades missing or orientative in the 3rd evaluation, which cannot be finalised with them."
+msgstr "Notas que faltan o son orientativas en la 3ª evaluación, que así no se puede finalizar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "The 3rd evaluation cannot be finalised yet: every learning outcome needs a definitive grade, 0 if needed. Only the work placement may stay pending."
+msgstr "La 3ª evaluación todavía no se puede finalizar: todos los resultados de aprendizaje necesitan una nota definitiva, un 0 si hace falta. Solo puede quedar pendiente la estancia en la empresa."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "You can go on, but the 3rd evaluation cannot be finalised while a learning outcome has no definitive grade (0 if needed). Once the grades are published, only an administrator can type them."
+msgstr "Puedes continuar, pero la 3ª evaluación no se podrá finalizar mientras algún resultado de aprendizaje no tenga una nota definitiva (un 0, si hace falta). Una vez publicadas las notas, solo las puede poner la administración."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_state_wizard_form
+msgid "Show the missing grades"
+msgstr "Mostrar las notas que faltan"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_closing.py:0
+msgid "The 3rd evaluation is finalised: its grades can be corrected, but not left empty."
+msgstr "La 3ª evaluación está finalizada: las notas se pueden corregir, pero no dejar vacías."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_closing.py:0
+msgid "The grades of a finalised 3rd evaluation are definitive: orientative grades cannot be allowed in it."
+msgstr "Las notas de una 3ª evaluación finalizada son definitivas: no se pueden permitir notas orientativas en ella."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_closing.py:0
+msgid "The 3rd evaluation is finalised with a definitive grade in every learning outcome (0 if needed). These groups have grades missing or orientative:\n%(groups)s\n\n\"Modify evaluation\" shows them one by one."
+msgstr "La 3ª evaluación se finaliza con una nota definitiva en cada resultado de aprendizaje (un 0, si hace falta). Estos grupos tienen notas que faltan o que son orientativas:\n%(groups)s\n\n«Modificar la evaluación» las muestra una por una."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_closing.py:0
+msgid "%(count)s without a grade"
+msgstr "%(count)s sin nota"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_closing.py:0
+msgid "%(count)s orientative"
+msgstr "%(count)s orientativas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_import_wizard.py:0
+msgid "The 3rd evaluation is finalised: the grade of outcome '%s' cannot be left empty."
+msgstr "La 3ª evaluación está finalizada: la nota del resultado de aprendizaje '%s' no se puede dejar vacía."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
+msgid "Students who did not sit"
+msgstr "No presentados"

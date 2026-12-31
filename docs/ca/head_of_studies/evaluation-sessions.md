@@ -116,7 +116,7 @@ Quan ja s'ha fet servir, la casella no surt i el requadre diu per què, grup per
 | **Junta d'avaluació** | Les notes les modifiquen el tutor, els seus caps ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el cap d'estudis i l'administració. En passar-hi les sessions d'un grup, l'[acta de la junta d'avaluació](../tutors/board-minute.md) s'omple i queda a càrrec del seu tutor. |
 | **A punt per publicar** | El professorat i el tutor ja no poden canviar res: ni notes, ni comentaris, ni l'anàlisi, ni el comentari del tutor per a les famílies. El cap d'estudis, la direcció i l'administració poden corregir les notes abans de publicar. L'alumnat encara no les veu. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot modificar l'administració. |
-| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta, alguna [sol·licitud de modificació de nota](../teachers/grade-change-requests.md) pendent o alguna anàlisi pendent. |
+| **Finalitzada** | L'avaluació està tancada. Només l'administració pot modificar les notes. No es pot finalitzar mentre hi hagi alguna reclamació sense resposta, alguna [sol·licitud de modificació de nota](../teachers/grade-change-requests.md) pendent o alguna anàlisi pendent. La 3a avaluació, a més, demana [totes les notes posades i definitives](#finalitzar-la-3a-avaluació). |
 
 El cap d'estudis, el cap d'estudis adjunt i la direcció poden corregir qualsevol nota que encara no s'hagi publicat: **Oberta**, **Junta d'avaluació** o **A punt per publicar**, també la d'un mòdul que l'alumne cursa amb un altre grup.
 
@@ -159,12 +159,30 @@ Abans de publicar, l'avaluació passa de **Junta d'avaluació** a **A punt per p
 Quan l'estat destí és **Publicada**:
 
 - Omple **Reclamacions des de** i **Reclamacions fins a**: el moment en què s'obren les reclamacions i el moment en què es tanquen (data i hora, p. ex. diumenge a les 12:00). Totes dues són obligatòries i el termini no pot haver acabat. Si només escriviu un dia, l'hora és les 00:00; per tant, a «fins a» poseu-hi també l'hora (23:59 manté aquell dia obert fins al final). Si les sessions ja en tenen un de comú, surt omplert; el que hi posis substitueix el que tinguessin.
-- Si alguna **no té cap resultat d'aprenentatge amb nota**, un avís les llista (potser s'ha oblidat un mòdul sencer). Les pots publicar igualment.
+- Si alguna **no té cap resultat d'aprenentatge amb nota**, un avís les llista (potser s'ha oblidat un mòdul sencer). Les pots publicar igualment. A la 3a avaluació, l'avís és el de les [notes que falten per finalitzar-la](#finalitzar-la-3a-avaluació).
 - Marca **Anuncia la publicació** per enviar un correu a cada alumne, i a la família dels menors d'edat, per avisar que les notes ja són al portal. Reben un correu per avaluació, amb el termini de reclamacions i un botó per anar al portal; el correu mai no porta les notes.
 
 ![Publicar l'avaluació de dos grups i anunciar-ho](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 A partir d'aquest moment, l'alumnat i les famílies veuen les notes a la targeta **Qualificacions** del portal i les poden descarregar en un PDF no oficial (vegeu la [guia del portal de l'alumne](../families/manual-notes.md)).
+
+---
+
+## Finalitzar la 3a avaluació
+
+La 3a avaluació tanca la primera convocatòria. Per passar-la a **Finalitzada**, tots els resultats d'aprenentatge de tots els alumnes han de tenir una nota **definitiva** (un 0, si cal). Només pot quedar pendent l'**estada a l'empresa**.
+
+- **T'avisa abans:** des del pas a la junta, **Modificar l'avaluació** diu quantes notes falten i quantes són orientatives, grup per grup. Pots continuar, però val la pena resoldre-ho abans de publicar: un cop publicades, les notes només les pot posar l'administració. Per posar-les tu, torna l'avaluació a **A punt per publicar**.
+- **Quines són:** prem **Mostra les notes que falten**. S'obre una llista agrupada per grup, amb la matèria, l'alumne, el resultat d'aprenentatge, el professorat i què hi passa (**Sense qualificar** o **Nota orientativa**). Fes clic a una línia per obrir la graella d'aquella matèria.
+- **Si només queden notes orientatives:** tria **Finalitzada**, posa **Notes orientatives** a **No les permetis** i marca **Passa-les a definitives**: es fa tot alhora.
+- **No compten** els alumnes amb el mòdul convalidat ni els que n'han demanat la convalidació. Si després es denega, l'administració els posa les notes.
+- **Un alumne sense cap activitat avaluada** també necessita la nota: un 0.
+
+![Avís de les notes que falten per finalitzar la 3a avaluació](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)
+
+![Llista de les notes que falten, agrupada per grup](../../assets/head_of_studies/evaluation-sessions-08-llista-notes.png)
+
+Un cop finalitzada, l'administració hi pot corregir una nota, però no deixar-la buida ni tornar a permetre notes orientatives. A la segona convocatòria és diferent: un resultat d'aprenentatge en blanc vol dir **No presentat** i no impedeix finalitzar-la.
 
 ---
 

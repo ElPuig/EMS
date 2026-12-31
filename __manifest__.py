@@ -270,6 +270,7 @@
             'views/planning_grading/grading/evaluation.xml',
             'views/planning_grading/grading/menu.xml',
             'views/planning_grading/grading/wizard.xml',
+            'views/planning_grading/grading/closing_gap.xml',
             'views/planning_grading/grading/claim.xml',
             'views/planning_grading/grading/change_request.xml',
             'views/planning_grading/grading/analysis_record.xml',

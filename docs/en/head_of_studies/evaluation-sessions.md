@@ -116,7 +116,7 @@ Once it has been used the tick box is not there and the box says why, group by g
 | **Evaluation board** | Grades are changed by the tutor, their chiefs ([if the tutor is away](../tutors/junta-avaluacio.md#if-the-tutor-is-away)), the Head of Studies and the administrator. Moving a group's sessions there fills in the [evaluation board minute](../tutors/board-minute.md), which is then the tutor's to write. |
 | **Ready to publish** | Teachers and the tutor can no longer change anything: grades, comments, the analysis or the tutor's comment for the family. The Head of Studies, the Director and the administrator can correct grades before publishing. Students do not see them yet. |
 | **Published** | Students and families see the grades in the portal and the claims period is open. Only the administrator can change them. |
-| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered, a [grade change request](../teachers/grade-change-requests.md) is pending or an analysis is pending. |
+| **Finalised** | The evaluation is closed. Only the administrator can change grades. It cannot be finalised while a claim is unanswered, a [grade change request](../teachers/grade-change-requests.md) is pending or an analysis is pending. The 3rd evaluation also needs [every grade entered and definitive](#finalising-the-3rd-evaluation). |
 
 The Head of Studies, the Deputy Head of Studies and the Director can correct any grade not published yet: **Open**, **Evaluation board** or **Ready to publish**, also in a module the student takes with another group.
 
@@ -159,12 +159,30 @@ Before publishing, the evaluation moves from **Evaluation board** to **Ready to 
 When the target state is **Published**:
 
 - Fill in **Claims from** and **Claims until**: the moment the claims open and the moment they close (date and time, e.g. Sunday 12:00). Both are required and the period must not have ended. If you type only a day, the time is 00:00, so for "until" write the time too (23:59 keeps that day open until its end). If the sessions already share one, it is filled in; what you enter replaces whatever they had.
-- If any of them has **no learning outcome graded at all**, a warning lists them (a whole module may have been forgotten). You can publish them anyway.
+- If any of them has **no learning outcome graded at all**, a warning lists them (a whole module may have been forgotten). You can publish them anyway. In the 3rd evaluation, the warning is the one about the [grades missing to finalise it](#finalising-the-3rd-evaluation).
 - Tick **Announce the publication** to email every student, and the family of the minors, that the grades are in the portal. They get one email per evaluation, with the claims period and a button to the portal; the email never carries the grades.
 
 ![Publishing the evaluation of two groups and announcing it](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 From then on, students and families see the grades in the portal's **Grades** card and can download them as a non-official PDF (see the [student portal guide](../families/manual-notes.md)).
+
+---
+
+## Finalising the 3rd evaluation
+
+The 3rd evaluation closes the first sitting. To move it to **Finalised**, every learning outcome of every student must have a **definitive** grade (a 0 if needed). Only the **work placement** may stay pending.
+
+- **It warns you earlier:** from the move to the board on, **Modify evaluation** says how many grades are missing and how many are orientative, group by group. You can go on, but it is worth solving it before publishing: once published, only the administrator can enter grades. To enter them yourself, take the evaluation back to **Ready to publish**.
+- **Which ones:** press **Show the missing grades**. It opens a list by group, with the subject, the student, the learning outcome, the teachers and what is wrong (**Not graded** or **Orientative grade**). Click a line to open that subject's grid.
+- **If only orientative grades are left:** choose **Finalised**, set **Orientative grades** to **Don't allow** and tick **Make them definitive**: it is all done at once.
+- **Not counted:** students with the module convalidated and those who have asked for it. If it is refused afterwards, the administrator enters their grades.
+- **A student with nothing evaluated** needs a grade too: a 0.
+
+![Warning about the grades missing to finalise the 3rd evaluation](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)
+
+![List of the missing grades, by group](../../assets/head_of_studies/evaluation-sessions-08-llista-notes.png)
+
+Once it is finalised, the administrator can correct a grade, but not leave it empty nor allow orientative grades again. The second sitting is different: a blank learning outcome means **Did not sit** and does not stop it from being finalised.
 
 ---
 

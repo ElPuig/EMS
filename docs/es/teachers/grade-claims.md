@@ -89,7 +89,7 @@ Cuando se cierra una evaluación, las notas pasan a los registros oficiales y de
 
 Cuando se crea la siguiente evaluación del mismo grupo y módulo, las reclamaciones aplazadas vuelven al profesor (o a su sustituto), que las responde allí; la nota corregida se escribe en aquella evaluación, y la nota deja de ser orientativa cuando se responde.
 
-Solo se puede aplazar si la evaluación permite notas orientativas. En una evaluación que no lo permite (por ejemplo, la segunda convocatoria), el jefe de estudios responde la reclamación por el profesor ausente. Los jefes de departamento y de seminario no gestionan estas reclamaciones.
+Solo se puede aplazar si la evaluación permite notas orientativas y no es la 3ª, que se cierra con notas definitivas. En la 3ª y en una que no las permite (por ejemplo, la segunda convocatoria), el jefe de estudios responde la reclamación por el profesor ausente. Los jefes de departamento y de seminario no gestionan estas reclamaciones.
 
 Lo mismo ocurre cuando el **tutor** del alumno está de baja laboral sin sustituto y la reclamación espera al tutor: la ficha muestra un aviso y el jefe de estudios responde en su lugar (pide al profesor que la revise de nuevo, o la deniega).
 

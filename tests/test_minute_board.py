@@ -719,6 +719,21 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertEqual((line.passed_count, line.evaluated_count), (0, 0))
         self.assertEqual(line.decision, 'repeat')
 
+    def test_the_second_sitting_counts_only_the_outcomes_sat_in_it(self):
+        # Issue #936: one outcome comes passed from the 3rd evaluation, the other is sat and failed.
+        third = self._session('3')
+        passed, failed = third.grade_outcome_line_ids.filtered(lambda grade: grade.student_id == self.student).sorted('outcome_id')
+        passed.write({'score': 8, 'is_scored': True})
+        failed.write({'score': 3, 'is_scored': True})
+        self.final_session.fill_students()
+        line = self._board_line(self.final_session)
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.passed_count, line.evaluated_count), (0, 0))
+        self.final_session.grade_outcome_line_ids.filtered(
+            lambda grade: grade.outcome_id == failed.outcome_id).write({'score': 4, 'is_scored': True})
+        line.minute_id.action_board_refresh_grades()
+        self.assertEqual((line.passed_count, line.evaluated_count), (0, 1))
+
     def test_last_course_decision_proposed_from_the_grades(self):
         line = self._board_line(self.final_session)
         self.assertEqual(line.decision, 'repeat')

@@ -410,6 +410,10 @@ class EmsGradeImportWizard(models.TransientModel):
                 _("No grade line for student in outcome '%s' (not enrolled or session not filled).") % code)
             return
         score, scored = self._coerce_score(nota)
+        if not scored and line._ems_must_stay_graded():
+            self._log_error(stats, student.student_id, subject.code, "RA",
+                _("The 3rd evaluation is finalised: the grade of outcome '%s' cannot be left empty.") % code)
+            return
         vals = {"is_scored": scored}
         if scored:
             vals["score"] = score

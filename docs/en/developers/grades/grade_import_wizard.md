@@ -99,6 +99,9 @@ enrolled in — one per study.
 `(score, is_scored)`, and a non-numeric grade sets `is_scored = False` and stores no score. A
 textual MP is not stored at all: the module's state emerges from its outcomes on its own.
 
+A [finalised 3rd evaluation](grade_evaluation.md#closing-the-3rd-evaluation) keeps a grade in every outcome: a
+non-numeric or empty one is reported as an error there and the grade it has stays.
+
 ### Locked outcomes
 
 An outcome passed (≥ 5) in an earlier round is locked and cannot be re-evaluated

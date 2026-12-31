@@ -55,7 +55,8 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
         self.assertEqual(self.grade_subject.claim_date_to,
                          utils.datetime_to_odoo(utils.time_float_to_utc_datetime(date(2099, 1, 15), 12.0)))
 
-    def test_grade_subject_forbid_provisional_tour(self):
+    def _graded_student(self):
+        """The evaluation with one student and one outcome; returns the outcome."""
         student = self.env['res.partner'].create({
             'name': 'TGSSW Student', 'contact_type': 'student', 'student_id': next_student_id()})
         outcome = self.env['ems.outcome'].create({
@@ -63,6 +64,19 @@ class TestGradeEvaluationStateWizardTour(HttpCase):
         self.env['ems.enrollment'].create({
             'student_id': student.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.grade_subject.fill_students()
+        return outcome
+
+    def test_grade_evaluation_closing_gaps_tour(self):
+        self._graded_student()
+        self.grade_subject.write({'round': '3'})
+        self.grade_subject.evaluation_id.write({
+            'state': 'published', 'claim_date_from': datetime(2030, 1, 1), 'claim_date_to': datetime(2030, 1, 5)})
+        self.start_tour("/odoo/action-ems.action_grade_evaluation_list",
+                        "ems_grade_evaluation_closing_gaps", login="tour_hos_state_wizard")
+        self.assertEqual(self.grade_subject.state, 'published')
+
+    def test_grade_subject_forbid_provisional_tour(self):
+        outcome = self._graded_student()
         line = self.grade_subject.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == outcome)
         line.write({'score': 6, 'is_scored': True})
         self.grade_subject.provisional_outcome_ids = outcome

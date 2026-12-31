@@ -18,6 +18,8 @@ EVALUATED_DOMAIN = [("is_convalidated", "=", False), ("convalidation_requested",
 # sitting, the last round (issue #878): only the modules a student has not passed by then, with the
 # outcomes passed kept (issue #881).
 SECOND_SITTING = "4"
+# The last evaluation of the first sitting: it closes with every grade in and definitive (grade_closing.py).
+CLOSING_ROUND = "3"
 grade_round_selection = [("1", "1a"), ("2", "2a"), ("3", "3a"), (SECOND_SITTING, "Second sitting")]
 # "ready" (issue #921): after the board and before publishing, when only the Head of Studies (and the
 # administrator) may still correct anything.
@@ -528,13 +530,10 @@ class EmsGradeSubject(models.Model):
             carried = second._ems_carried_grades(second.grade_outcome_line_ids.student_id)
             placements = second._ems_carried_placements(second.grade_subject_line_ids.student_id)
             ready |= second.filtered(lambda subject: subject._ems_has_new_scores(carried[subject.id], placements[subject.id]))
-        third = by_round.get("3", self.browse())
+        third = by_round.get(CLOSING_ROUND, self.browse())
         if third:
-            not_evaluated = {(line.grade_subject_id.id, line.student_id.id) for line in SubjectLine.search(
-                [("grade_subject_id", "in", third.ids), *NOT_EVALUATED_DOMAIN])}
-            missing = {line.grade_subject_id.id for line in OutcomeLine.search(
-                [("grade_subject_id", "in", third.ids), ("is_scored", "=", False)])
-                if (line.grade_subject_id.id, line.student_id.id) not in not_evaluated}
+            missing = {subject.id for [subject] in OutcomeLine._read_group(
+                [("grade_subject_id", "in", third.ids), ("closing_gap", "=", "ungraded")], ["grade_subject_id"])}
             ready |= third.filtered(lambda subject: subject.id not in missing)
         return ready
 

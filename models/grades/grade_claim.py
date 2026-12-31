@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..shared import base
-from .grade_subject import EVALUATED_DOMAIN
+from .grade_subject import CLOSING_ROUND, EVALUATED_DOMAIN
 
 ANSWER_TASK = "ems.mail_activity_grade_claim_answer"
 # The school days a student has, after the teacher's denial, to take the claim to the tutor when
@@ -267,13 +267,14 @@ class EmsGradeClaim(models.Model):
     def _ems_may_defer(self, unavailable=None):
         """Whether the user may defer this claim now: it waits for a teacher who is on sick leave without a
         substitute, the session allows orientative grades (a grade that cannot be left orientative cannot
-        wait for the next evaluation: the Head of Studies resolves it), and the user is the Head of Studies
-        above the tutor, or an administrator."""
+        wait for the next evaluation: the Head of Studies resolves it), it is not the 3rd evaluation, which
+        closes with definitive grades (issue #936), and the user is the Head of Studies above the tutor, or
+        an administrator."""
         self.ensure_one()
         if unavailable is None:
             unavailable = self._ems_unavailable_session_ids()
         return self.state in TEACHER_STATES and self._ems_session().id in unavailable \
-            and self.grade_subject_id.allow_provisional and self._ems_user_mediates() and bool(self._ems_markable_lines())
+            and self._ems_session().round != CLOSING_ROUND and self.grade_subject_id.allow_provisional and self._ems_user_mediates() and bool(self._ems_markable_lines())
 
     # --- who may do what -------------------------------------------------------------------------
 

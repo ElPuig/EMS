@@ -155,6 +155,7 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Suspesos** | Alumnes amb una nota inferior a 5, en nombre i en percentatge. |
 | **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
 | **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
+| **No presentats** | Només a la segona convocatòria: alumnes que no s'han presentat en aquella columna. Els que tenen pendent l'estada a l'empresa surten a **Sense avaluar**. |
 | **Dels quals, orientatives** | Notes orientatives (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
 | **Convalidats** | Alumnes amb el mòdul convalidat. No els ha avaluat el professorat: es compten a part i no entren als percentatges. Només surt quan n'hi ha alguna. |
 | **Convalidació sol·licitada** | Alumnes que han demanat convalidar el mòdul i esperen la resolució (**CS**). Es compten a part i no entren als percentatges. Només surt quan n'hi ha algun. |
@@ -275,7 +276,7 @@ Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui
 | **Junta d'avaluació** | Editen el **tutor**, a partir que inicia la sessió de la junta, el cap d'estudis i l'administració; el professorat veu la vista per alumnes, només de lectura. |
 | **A punt per publicar** | Ni el professorat ni el tutor poden canviar res (notes, comentaris o anàlisi); només el cap d'estudis, la direcció i l'administració corregeixen notes. |
 | **Publicada** | L'alumnat i les famílies veuen les notes al portal i el termini de reclamacions és obert. Només les pot editar l'**administració**. |
-| **Finalitzada** | Només l'**administració**. |
+| **Finalitzada** | Només l'**administració**. La 3a avaluació es finalitza amb totes les notes posades i definitives (un 0, si cal); només pot quedar pendent l'estada a l'empresa. |
 
 El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n), un cop l'avaluació del seu grup és a la junta.
 

@@ -89,7 +89,7 @@ When the closing of an evaluation hands the grades over to the official records,
 
 When the next evaluation of the same group and subject is created, the deferred claims go back to the teacher (or their substitute), who answers them there; the corrected grade is written in that evaluation, and the grade stops being orientative once it is answered.
 
-Deferring is only possible if the evaluation allows orientative grades. In an evaluation that does not (for example, the second sitting), the Head of Studies answers the claim for the absent teacher. The Department Chiefs and Seminar Chiefs do not deal with these claims.
+Deferring is only possible if the evaluation allows orientative grades and is not the 3rd, which closes with definitive grades. In the 3rd and in one that does not allow them (for example, the second sitting), the Head of Studies answers the claim for the absent teacher. The Department Chiefs and Seminar Chiefs do not deal with these claims.
 
 The same applies when the **tutor** of the student is on sick leave without a substitute and the claim waits for the tutor: the claim form shows a notice and the Head of Studies answers in their place (asks the teacher to review it again, or denies it).
 

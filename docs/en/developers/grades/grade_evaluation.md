@@ -37,6 +37,45 @@ It is moved like any other (issue #964): "Modify evaluation" dates its board and
 
 While its group is enrolled in subjects that "Create grade sessions" has not opened yet it is not in progress, so "Modify evaluation" leaves it out (`_ems_without_waiting`, except in the second sitting, where there may be nothing to open).
 
+## Closing the 3rd evaluation
+
+The 3rd evaluation (`CLOSING_ROUND`) is the last one of the first sitting. It is finalised with a definitive grade in every learning outcome of every student (0 if needed), so that each module's grade can be computed; only the work placement may stay pending (issue #936, `models/grades/grade_closing.py`).
+
+```mermaid
+flowchart TD
+    A["Outcome line of a session of the 3rd evaluation"] --> B{"Student convalidated,<br/>or convalidation requested?"}
+    B -- yes --> OK["No gap"]
+    B -- no --> C{"Graded?"}
+    C -- no --> U["closing_gap = ungraded"]
+    C -- yes --> D{"Orientative?"}
+    D -- yes --> O["closing_gap = orientative"]
+    D -- no --> OK
+    U --> X["The evaluation cannot be finalised"]
+    O --> X
+```
+
+- **The rule** is `ems.grade_outcome_line.closing_gap` (`ungraded`, `orientative` or empty), not stored: its search is one SQL query, since a student's subject line, which holds the convalidation, has no relation with their outcome lines. The readiness for the board reads it too. A centre grade set by hand (`is_overridden`) does not replace the outcomes.
+- **The check** is in `_ems_check_state_change("final")`, for everybody but EMS's own code, so an RPC call meets it too and no context lifts it. Each evaluation checks its own sessions: a module a student takes with another group is closed with that group's evaluation.
+- **A convalidation requested** does not stop it: its grades cannot be typed until it is resolved (issue #1091). If it is refused after the evaluation is finalised, an administrator types the grades; the [course transition](../settings/course_transition_wizard.md) lists what is left.
+- **"Modify evaluation"** warns about it from the move to the board on (`closing_warning`), with the count per group (`_ems_closing_gap_lines()`, ten groups at most) and "Show the missing grades" (`action_show_closing_gaps()`): the native list of the lines (`action_grade_closing_gap`), grouped by group, whose rows open the session. Forbidding the orientative grades in the same step makes them definitive first, so only the missing ones are left to deal with.
+- **Once finalised** it stays so: `allow_provisional` is turned off and cannot be turned on, and a grade can be corrected by an administrator but not left empty. The official import reports an empty grade instead of writing it. Going back to published lifts both.
+- **Deferring a claim** to the next evaluation is not possible in the 3rd ([grade_claim.md](grade_claim.md)), since it would leave the grade orientative: the Head of Studies answers it.
+
+Measured in `odoo shell` on a synthetic 3rd evaluation of a whole centre (34 groups, 270 sessions, 23,698
+outcome lines, 20,159 of them ungraded or orientative), rolled back, cold / warm:
+
+| What | Time | Queries |
+|---|---|---|
+| Wizard warning, every group | 29 / 19 ms | 11 / 2 |
+| Refused closing, every group | 36 / 28 ms | 14 / 5 |
+| Missing grades list, by group | 20 / 18 ms | 2 / 1 |
+| Missing grades list, a page of 80 | 24 / 5 ms | 19 / 1 |
+| Closing the biggest group (1,818 lines) | 0.23 s | 149 |
+| Closing the other 33 groups at once | 1.12 s | 1,429 |
+
+The gaps are searched with one SQL query over the evaluation's lines and grouped by the database, so
+memory grows with the sessions that have a gap, not with the grades.
+
 ## Screens
 
 - **List** (`views/planning_grading/grading/evaluation.xml`, menu "Planning and Grading > Evaluations > Evaluation list"): the one entry to the grades, grouped by round, with filters by state, own tutored groups and readiness for the board. The "Ready for the board" column (`board_readiness`, only while open) says whether every subject has its analysis and its grades (`_ems_with_board_grades`): one grade entered or changed in the 1st and 2nd rounds, every outcome of every non-convalidated student in the 3rd, none in the second sitting. The badge (`ems_readiness_badge`, green or red) shows on hover the subjects to check and why (`board_missing`).

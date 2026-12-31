@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
 from .grade_evaluation import DEFER_SYNC, capped_lines
-from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
+from .grade_subject import CLOSING_ROUND, STATE_ORDER, grade_round_selection, grade_state_selection
 
 
 class EmsGradeScopeMixin(models.AbstractModel):
@@ -467,9 +467,11 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")
     def _compute_publish_warning(self):
-        # A warning, not a block (issue #878): not every outcome is evaluated in every round.
+        # A warning, not a block (issue #878): not every outcome is evaluated in every round. The 3rd
+        # evaluation has its own, grade by grade (closing_warning).
         for wizard in self:
-            lines = wizard._evaluations_to_move().grade_subject_ids._ems_empty_grades_summary() if wizard.target_state == "published" else []
+            lines = wizard._evaluations_to_move().filtered(
+                lambda evaluation: evaluation.round != CLOSING_ROUND).grade_subject_ids._ems_empty_grades_summary() if wizard.target_state == "published" else []
             wizard.publish_warning = "\n".join(lines) or False
 
     @api.depends("target_state", "mode", "level_ids", "study_ids", "group_ids")

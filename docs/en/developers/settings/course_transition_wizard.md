@@ -68,6 +68,7 @@ The criterion depends on whether the group is in the **last course of its study*
 
 - **Not the last course** (e.g. 1st of a CFGM/CFGS): `internal_is_complete` on `ems.grade_subject_line`. Promotion to the next course is decided by the *internal* grade — the 90% awarded by the centre.
 - **Last course**: `has_final`, which also demands the external (work placement) part.
+- **Second sitting not sat** (`is_not_sat`): complete in any course, since its final grade is NP and nothing is left to evaluate.
 
 The reason is that the **work placement (EM) only exists in the final course**, when students actually go to a company. Since the centre's `ems.planning` gives a 10% `external_ponderation` to first-course subjects as well, `_final_from_parts()` returns `(0, False)` for them — no final grade at all, not even a failing one. Using `has_final` everywhere would therefore report *every* first-course student as incompletely evaluated.
 

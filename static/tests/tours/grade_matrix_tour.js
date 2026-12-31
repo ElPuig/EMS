@@ -142,6 +142,13 @@ registry.category("web_tour.tours").add("ems_grade_matrix_second_sitting", {
             trigger: ".o_grade_matrix tbody tr:first-child td.o_grade_matrix_sep.o_grade_cell_pending:contains('Pending')",
             content: "The work placement still is",
         },
+        // Issue #936: the foot tells them apart too.
+        stat("not_sat", "RA1", "2"),
+        stat("pending", "RA1", "0"),
+        stat("not_sat", "internal", "2"),
+        stat("not_sat", "final", "2"),
+        stat("not_sat", "external", "0"),
+        stat("pending", "external", "2"),
         // There is no loss of continuous assessment in the second sitting: "p" writes nothing.
         editGradeMatrixCell(".o_grade_matrix tbody tr:first-child td.o_grade_matrix_cell", "p"),
         {

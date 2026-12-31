@@ -1685,6 +1685,44 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(url % second_sitting.id, '.o_grade_matrix', 'teachers-11-segona-convocatoria.png',
                       login='doc_shot_teacher', wait_for=grid)
 
+    def test_capture_closing_third_evaluation(self):
+        """Issue #936: the grades that stop the 3rd evaluation from being finalised, in "Modify
+        evaluation" and one by one."""
+        mock_outgoing_email(self)
+        fixture = self._grading_fixture()
+        fixture['second_round'].evaluation_id.write({'state': 'final'})
+        third_round = self.env['ems.grade_subject'].create({
+            'group_id': fixture['group'].id, 'subject_id': fixture['second_round'].subject_id.id, 'round': '3',
+            'teacher_id': self.teacher_employee.id})
+        third_round.fill_students()
+        lines = third_round.grade_outcome_line_ids
+        # RA4 is missing for two students, and RA3 is still orientative.
+        pending = lines.filtered(lambda line: not line.is_scored)
+        final_outcome = pending.filtered(lambda line: line.outcome_id.acronym == 'RA4')
+        (pending - final_outcome[:2]).write({'score': 6, 'is_scored': True})
+        third_round.provisional_outcome_ids = lines.outcome_id.filtered(lambda outcome: outcome.acronym == 'RA3')
+        write_grade_analysis(third_round)
+        third_round.evaluation_id.write({'state': 'board'})
+        hos_user = create_role_user(self, 'head_of_studies', 'doc_shot_hos_closing', lang='ca_ES',
+                                    name="Cap d'Estudis Exemple")
+        create_role_employee(self, hos_user, name="0000 Cap d'Estudis Exemple")
+        action = self.env['ir.actions.act_window'].create({
+            'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
+            'view_mode': 'form', 'target': 'new',
+            'view_id': self.env.ref('ems.view_grade_evaluation_state_wizard_form').id,
+            'context': str({'default_mode': 'group', 'default_group_ids': fixture['group'].ids,
+                            'default_target_state': 'final'}),
+        })
+        url = '/odoo/action-%d' % action.id
+        button = ".modal button[name='action_show_closing_gaps']"
+        self._capture(url, '.modal-content', 'evaluation-sessions-07-notes-que-falten.png',
+                      login='doc_shot_hos_closing', wait_for=button)
+        self._capture(url, '.o_content', 'evaluation-sessions-08-llista-notes.png',
+                      login='doc_shot_hos_closing', wait_for=button, max_height=360,
+                      run=['document.querySelector("%s").click()' % button,
+                           "document.querySelector('.o_list_view .o_group_header').click()"],
+                      wait_after=['.o_list_view .o_group_header', '.o_list_view .o_data_row'])
+
     def test_capture_evaluation_lifecycle(self):
         """Issue #878: provisional grades, the session's states, the Head of Studies' wizards and
         the student's grades on the portal."""

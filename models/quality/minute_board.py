@@ -245,7 +245,8 @@ class EmsMinuteBoardStudent(models.Model):
     def _ems_count_outcomes(self):
         """The outcomes passed and evaluated by each of these lines' students in their minute's round,
         from the round's grades of every session, but for the subjects whose convalidation is requested
-        (issue #1091). Two searches per round."""
+        (issue #1091). In the second sitting, only what was sat in it: not the outcomes already passed
+        before (issue #936). Two searches per round, and one more in the second sitting."""
         for grade_round, lines in self.grouped(lambda line: line.minute_id.grade_round).items():
             if not grade_round:
                 continue
@@ -257,6 +258,8 @@ class EmsMinuteBoardStudent(models.Model):
                     ("grade_subject_id.round", "=", grade_round),
                     ("is_scored", "=", True)]):
                 if (outcome_line.student_id, outcome_line.grade_subject_id) in requested:
+                    continue
+                if grade_round == SECOND_SITTING and outcome_line.is_locked:
                     continue
                 count = counts[outcome_line.student_id.id]
                 count[1] += 1

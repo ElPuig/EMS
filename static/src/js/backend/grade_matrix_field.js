@@ -20,6 +20,8 @@ import { openStudentForm, studentAvatarUrl, studentFormUrl } from "./student_lin
 const CONVALIDATED = { state: "convalidated", isPass: true };
 // Neither evaluated nor a pass: also out of the percentages (issue #1091).
 const REQUESTED = { state: "requested" };
+// Second sitting: nothing left to evaluate, unlike a pending grade (issue #936).
+const NOT_SAT = { state: "not_sat" };
 
 // Spreadsheet-like matrix widget for grade_outcome_line_ids: one row per student, one column per
 // learning outcome, plus the external grade and the subject-level columns (internal / computed / final /
@@ -432,11 +434,11 @@ export class GradeMatrixField extends Component {
         return this.props.record.data.round === SECOND_SITTING;
     }
 
-    // A grade still to be entered (issue #934): an outcome's, or the work placement's when it has a
-    // weight; not a convalidated subject's.
+    // A cell with no grade (issue #934), still to be entered or not sat: an outcome's, or the work
+    // placement's when it has a weight; not a convalidated subject's.
     _isPendingCell(row, col) {
         const buffer = col.isExternal ? col.ponderation && this._subjectBuf(row) : this._outcomeBuf(row, col);
-        return !!buffer && this._columnStatus(row, col).state === "pending";
+        return !!buffer && ["pending", NOT_SAT.state].includes(this._columnStatus(row, col).state);
     }
 
     // RA / external cells (from the buffer).
@@ -622,7 +624,7 @@ export class GradeMatrixField extends Component {
         return isPass ? "o_grade_cell_pass" : { passed: "o_grade_cell_pass", failed: "o_grade_cell_fail" }[state] || "";
     }
 
-    // How a student stands in a column: passed, failed, pending, convalidated or with the convalidation
+    // How a student stands in a column: passed, failed, pending, not sat, convalidated or with the convalidation
     // requested, plus whether that grade is provisional. It reads what the cell shows: outcomes and external from the buffer, the
     // computed grades from the records.
     _gradeStatus(score, isScored, provisional = false) {
@@ -640,6 +642,9 @@ export class GradeMatrixField extends Component {
         if (!is_scored && row.subject && isCellConvalidated(row.subject.data, col.isExternal)) {
             return { state: "convalidated" };
         }
+        if (!is_scored && !col.isExternal && this.isSecondSitting) {
+            return NOT_SAT;
+        }
         return this._gradeStatus(score, is_scored, is_provisional);
     }
 
@@ -653,6 +658,9 @@ export class GradeMatrixField extends Component {
         if (this.isOverridden(row)) {
             return this._gradeStatus(this._subjectBuf(row).internal_score, true);
         }
+        if (this.isSecondSitting && this._isPendingCentre(row)) {
+            return NOT_SAT;
+        }
         return this._gradeStatus(
             row.subject?.data.internal_score, row.subject?.data.internal_is_scored, this.isProvisional(row));
     }
@@ -664,11 +672,14 @@ export class GradeMatrixField extends Component {
         if (row.subject && isFullyConvalidated(row.subject.data)) {
             return CONVALIDATED;
         }
+        if (row.subject?.data.is_not_sat) {
+            return NOT_SAT;
+        }
         return this._gradeStatus(row.subject?.data.final_score, this.hasFinal(row), this.isProvisional(row));
     }
 
     _countColumn(rows, statusOf) {
-        const count = { passed: 0, failed: 0, pending: 0, convalidated: 0, requested: 0, provisional: 0, total: rows.length };
+        const count = { passed: 0, failed: 0, pending: 0, not_sat: 0, convalidated: 0, requested: 0, provisional: 0, total: rows.length };
         for (const row of rows) {
             const { state, provisional } = statusOf(row);
             count[state]++;
@@ -723,6 +734,7 @@ export class GradeMatrixField extends Component {
             { key: "failed", label: _t("Students failed") },
             { key: "evaluated", label: _t("Students evaluated") },
             { key: "pending", label: _t("Students not evaluated") },
+            { key: "not_sat", label: _t("Students who did not sit"), onlyIfAny: true },
             { key: "provisional", label: _t("Of which orientative"), onlyIfAny: true },
             { key: "convalidated", label: _t("Students convalidated"), onlyIfAny: true },
             { key: "requested", label: _t("Convalidation requested"), title: requestedTitle(), onlyIfAny: true },

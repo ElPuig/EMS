@@ -155,6 +155,7 @@ Al **pie de la cuadrícula**, bajo cada columna de RA, **Empresa**, **Centro** y
 | **Suspendidos** | Alumnos con una nota inferior a 5, en número y en porcentaje. |
 | **Evaluados** | Aprobados más suspendidos: es el 100% de los porcentajes. |
 | **Sin evaluar** | Alumnos que todavía no tienen nota en esa columna. |
+| **No presentados** | Solo en la segunda convocatoria: alumnos que no se han presentado en esa columna. Los que tienen pendiente la estancia en la empresa salen en **Sin evaluar**. |
 | **De ellos, orientativas** | Notas orientativas (en **Centro**, las marcadas con un asterisco). Solo aparece cuando hay alguna. |
 | **Convalidados** | Alumnos con el módulo convalidado. No los ha evaluado el profesorado: se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
 | **Convalidación solicitada** | Alumnos que han pedido convalidar el módulo y esperan la resolución (**CS**). Se cuentan aparte y no entran en los porcentajes. Solo aparece cuando hay alguno. |
@@ -275,7 +276,7 @@ Cada evaluación (un grupo y una convocatoria) tiene un **estado** que determina
 | **Junta de evaluación** | Editan el **tutor**, a partir de que inicia la sesión de la junta, el jefe de estudios y la administración; el profesorado ve la vista por alumnos, solo lectura. |
 | **Lista para publicar** | Ni el profesorado ni el tutor pueden cambiar nada (notas, comentarios o análisis); solo el jefe de estudios, la dirección y la administración corrigen notas. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo las puede editar la **administración**. |
-| **Finalizada** | Solo la **administración**. |
+| **Finalizada** | Solo la **administración**. La 3ª evaluación se finaliza con todas las notas puestas y definitivas (un 0, si hace falta); solo puede quedar pendiente la estancia en la empresa. |
 
 El tutor que sigue a un alumno también puede editar las notas de ese alumno en una sesión de otro grupo (por ejemplo, un módulo de 1.º de un alumno de 2.º), una vez la evaluación de su grupo está en la junta.
 

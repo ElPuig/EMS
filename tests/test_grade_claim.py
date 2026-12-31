@@ -540,6 +540,19 @@ class TestGradeClaimCircuit(TransactionCase):
         self.assertFalse(claim.answerer_unavailable)
         self.assertEqual(self._open_tasks(claim).user_id, self.tutor_user | substitute.user_id)
 
+    def test_nothing_is_deferred_in_the_third_evaluation(self):
+        # Issue #936: it closes with definitive grades, so the Head of Studies answers.
+        self.grade_subject.write({'round': '3'})
+        self.grade_subject.evaluation_id.write({
+            'claim_date_from': fields.Datetime.now() - timedelta(days=1), 'claim_date_to': fields.Datetime.now() + timedelta(days=3)})
+        claim = self._claim()
+        self._sick_leave(self.teacher)
+        claim.invalidate_recordset()
+        self.assertFalse(claim.with_user(self.head_of_studies).can_defer)
+        with self.assertRaises(UserError):
+            claim.with_user(self.head_of_studies).action_defer()
+        self.assertTrue(claim.with_user(self.head_of_studies).can_answer)
+
     def test_a_deferred_claim_is_answered_in_the_next_evaluation(self):
         claim = self._claim()
         self._sick_leave(self.teacher)

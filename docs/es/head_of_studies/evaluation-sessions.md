@@ -116,7 +116,7 @@ Cuando ya se ha usado, la casilla no sale y el recuadro dice por qué, grupo por
 | **Junta de evaluación** | Las notas las modifican el tutor, sus jefes ([si el tutor falta](../tutors/junta-avaluacio.md#si-el-tutor-falta)), el jefe de estudios y la administración. Al pasar las sesiones de un grupo, el [acta de la junta de evaluación](../tutors/board-minute.md) se rellena y queda a cargo de su tutor. |
 | **Lista para publicar** | El profesorado y el tutor ya no pueden cambiar nada: ni notas, ni comentarios, ni el análisis, ni el comentario del tutor para las familias. El jefe de estudios, la dirección y la administración pueden corregir las notas antes de publicar. El alumnado todavía no las ve. |
 | **Publicada** | El alumnado y las familias ven las notas en el portal y el plazo de reclamaciones está abierto. Solo la administración puede modificarlas. |
-| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta, alguna [solicitud de modificación de nota](../teachers/grade-change-requests.md) pendiente o algún análisis pendiente. |
+| **Finalizada** | La evaluación está cerrada. Solo la administración puede modificar las notas. No se puede finalizar mientras haya alguna reclamación sin respuesta, alguna [solicitud de modificación de nota](../teachers/grade-change-requests.md) pendiente o algún análisis pendiente. La 3ª evaluación, además, pide [todas las notas puestas y definitivas](#finalizar-la-tercera-evaluación). |
 
 El jefe de estudios, el jefe de estudios adjunto y la dirección pueden corregir cualquier nota que todavía no se haya publicado: **Abierta**, **Junta de evaluación** o **Lista para publicar**, también la de un módulo que el alumno cursa con otro grupo.
 
@@ -159,12 +159,30 @@ Antes de publicar, la evaluación pasa de **Junta de evaluación** a **Lista par
 Cuando el estado destino es **Publicada**:
 
 - Rellena **Reclamaciones desde** y **Reclamaciones hasta**: el momento en que se abren las reclamaciones y el momento en que se cierran (fecha y hora, p. ej. domingo a las 12:00). Las dos son obligatorias y el plazo no puede haber terminado. Si solo escribes un día, la hora es las 00:00; por tanto, en «hasta» escribe también la hora (23:59 mantiene ese día abierto hasta el final). Si las sesiones ya tienen uno común, aparece rellenado; lo que pongas sustituye al que tuvieran.
-- Si alguna **no tiene ningún resultado de aprendizaje con nota**, un aviso las lista (quizá se ha olvidado un módulo entero). Puedes publicarlas igualmente.
+- Si alguna **no tiene ningún resultado de aprendizaje con nota**, un aviso las lista (quizá se ha olvidado un módulo entero). Puedes publicarlas igualmente. En la 3ª evaluación, el aviso es el de las [notas que faltan para finalizarla](#finalizar-la-tercera-evaluación).
 - Marca **Anunciar la publicación** para enviar un correo a cada alumno, y a la familia de los menores de edad, avisando de que las notas ya están en el portal. Reciben un correo por evaluación, con el plazo de reclamaciones y un botón para ir al portal; el correo nunca lleva las notas.
 
 ![Publicar la evaluación de dos grupos y anunciarlo](../../assets/head_of_studies/evaluation-sessions-02-publicar.png)
 
 A partir de ese momento, el alumnado y las familias ven las notas en la tarjeta **Calificaciones** del portal y las pueden descargar en un PDF no oficial (véase la [guía del portal del alumno](../families/manual-notes.md)).
+
+---
+
+## Finalizar la tercera evaluación
+
+La 3ª evaluación cierra la primera convocatoria. Para pasarla a **Finalizada**, todos los resultados de aprendizaje de todos los alumnos deben tener una nota **definitiva** (un 0, si hace falta). Solo puede quedar pendiente la **estancia en la empresa**.
+
+- **Te avisa antes:** desde el paso a la junta, **Modificar la evaluación** dice cuántas notas faltan y cuántas son orientativas, grupo por grupo. Puedes continuar, pero conviene resolverlo antes de publicar: una vez publicadas, las notas solo las puede poner la administración. Para ponerlas tú, devuelve la evaluación a **Lista para publicar**.
+- **Cuáles son:** pulsa **Mostrar las notas que faltan**. Se abre una lista agrupada por grupo, con la materia, el alumno, el resultado de aprendizaje, el profesorado y qué ocurre (**Sin calificar** o **Nota orientativa**). Haz clic en una línea para abrir la cuadrícula de esa materia.
+- **Si solo quedan notas orientativas:** elige **Finalizada**, pon **Notas orientativas** en **No permitirlas** y marca **Pasarlas a definitivas**: se hace todo a la vez.
+- **No cuentan** los alumnos con el módulo convalidado ni los que han pedido la convalidación. Si después se deniega, la administración les pone las notas.
+- **Un alumno sin ninguna actividad evaluada** también necesita la nota: un 0.
+
+![Aviso de las notas que faltan para finalizar la 3ª evaluación](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)
+
+![Lista de las notas que faltan, agrupada por grupo](../../assets/head_of_studies/evaluation-sessions-08-llista-notes.png)
+
+Una vez finalizada, la administración puede corregir una nota, pero no dejarla vacía ni volver a permitir notas orientativas. En la segunda convocatoria es distinto: un resultado de aprendizaje en blanco significa **No presentado** y no impide finalizarla.
 
 ---
 

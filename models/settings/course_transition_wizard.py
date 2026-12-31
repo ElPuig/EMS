@@ -291,6 +291,7 @@ class ems_course_transition_wizard(models.TransientModel):
         courses, 'has_final' is False for all of them and would report every first-course
         student as incomplete. Promotion there is decided by the internal grade alone.
         A subject whose convalidation is still to be resolved is not closed either (issue #1091).
+        One not sat in the second sitting is: its final grade is NP (issue #936).
         """
         self.ensure_one()
         lines = self.env['ems.grade_subject_line']
@@ -298,7 +299,7 @@ class ems_course_transition_wizard(models.TransientModel):
             group = session.group_id
             if group.course >= group.study_id._ems_last_course():
                 lines |= session.grade_subject_line_ids.filtered(
-                    lambda line: line.convalidation_requested or not line.has_final)
+                    lambda line: line.convalidation_requested or not (line.has_final or line.is_not_sat))
             else:
                 lines |= session.grade_subject_line_ids.filtered(
                     lambda line: line.convalidation_requested or not line.internal_is_complete)

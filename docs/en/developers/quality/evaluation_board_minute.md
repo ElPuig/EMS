@@ -154,8 +154,8 @@ the administrators' alone.
   stays unscored (an Esfera "NP" does the same). The creation wizard drops a round `4` session left with
   no student.
 - **Minute:** `_ems_board_students()` lists, in round `4`, only the tutored students with a subject line in
-  a round `4` session. Its outcome counts (`action_board_refresh_grades`) are the round's scored lines, so
-  only what the student sat (developer).
+  a round `4` session. Its outcome counts (`action_board_refresh_grades`) are the round's scored lines
+  except the ones already passed before (`is_locked`), so only what the student sat (developer).
 
 ### Where the decision goes
 

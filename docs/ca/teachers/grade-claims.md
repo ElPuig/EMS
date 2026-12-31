@@ -89,7 +89,7 @@ Quan es tanca una avaluació, les notes passen als registres oficials i després
 
 Quan es crea l'avaluació següent del mateix grup i mòdul, les reclamacions ajornades tornen al professor (o al seu substitut), que les respon allà; la nota corregida s'escriu en aquella avaluació, i la nota deixa de ser orientativa quan es respon.
 
-Només es pot ajornar si l'avaluació permet notes orientatives. En una avaluació que no ho permet (per exemple, la segona convocatòria), el cap d'estudis respon la reclamació pel professor absent. Els caps de departament i de seminari no gestionen aquestes reclamacions.
+Només es pot ajornar si l'avaluació permet notes orientatives i no és la 3a, que es tanca amb notes definitives. En la 3a i en una que no les permet (per exemple, la segona convocatòria), el cap d'estudis respon la reclamació pel professor absent. Els caps de departament i de seminari no gestionen aquestes reclamacions.
 
 El mateix passa quan el **tutor** de l'alumne és de baixa laboral sense substitut i la reclamació espera el tutor: la fitxa mostra un avís i el cap d'estudis respon en el seu lloc (demana al professor que la revisi de nou, o la denega).
 

@@ -267,6 +267,17 @@ class TestGradeImportWizard(TransactionCase):
         self._run(file)
         self.assertFalse(line.is_scored)
 
+    def test_a_finalised_third_evaluation_is_not_left_without_grades(self):
+        # Issue #936: the file corrects it, but an empty grade is reported instead of written.
+        session = self._session(self.subj_no_em, grade_round="3")
+        session.grade_outcome_line_ids.write({'score': 3, 'is_scored': True})
+        session.evaluation_id.state = 'final'
+        wizard = self._run(self._flat_xlsx([
+            ('9990001', 'GI01', 'GI01_01RA', 'RA', '01', 'NP'), ('9990001', 'GI01', 'GI01_02RA', 'RA', '02', 6)]), grade_round="3")
+        self.assertEqual(session.grade_outcome_line_ids.sorted(lambda line: line.outcome_id.code).mapped(
+            lambda line: (line.is_scored, line.score)), [(True, 3), (True, 6)])
+        self.assertIn('GI01_01RA', wizard.result_html)
+
     def test_optional_module_mapped_by_enrollment(self):
         # Esfera exports the optional as "OPT2", but this study's optional is EMS code "OPT9".
         s_opt = self._session(self.subj_opt)

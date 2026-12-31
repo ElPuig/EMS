@@ -111,6 +111,7 @@ from . import test_grade_subject
 from . import test_grade_reinforcement
 from . import test_grade_spreadsheet
 from . import test_grade_claim
+from . import test_grade_closing
 from . import test_grade_change_request
 from . import test_grade_co_teaching
 from . import test_grade_analysis

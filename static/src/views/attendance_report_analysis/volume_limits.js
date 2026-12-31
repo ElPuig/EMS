@@ -27,9 +27,14 @@ function countLeaves(tree) {
     return count || 1;
 }
 
+function fold(tree) {
+    tree.directSubTrees.clear();
+    delete tree.sortedKeys; // set when the table is sorted, and read to draw the rows
+}
+
 function foldLevel(tree, level) {
     if (level === 0) {
-        tree.directSubTrees.clear();
+        fold(tree);
         return;
     }
     for (const subTree of tree.directSubTrees.values()) {
@@ -40,9 +45,9 @@ function foldLevel(tree, level) {
 // A level that doesn't fit stays folded, and 'folded' tells the user why (see the renderer's alert).
 // Each folded row can still be unfolded on its own.
 export class LimitedPivotModel extends PivotModel {
-    setup() {
-        super.setup(...arguments);
-        this.folded = false;
+    // In the metaData, which is what the pivot keeps while the user is on the graph.
+    get folded() {
+        return Boolean(this.metaData.folded);
     }
 
     async _getSubGroups(groupBy, params) {
@@ -58,16 +63,17 @@ export class LimitedPivotModel extends PivotModel {
             ({ subGroups }) => subGroups.length <= VOLUME_LIMITS.groups
         );
         if (fitting.length < groupSubdivisions.length) {
-            config.folded = true;
+            config.metaData.folded = true;
         }
         super._prepareData(group, fitting, config);
     }
 
     async _loadData(config, prune = true) {
         // Native 'prune' keeps folded what was folded before: not what only the limit had folded.
-        await super._loadData(config, prune && !this.folded);
+        prune = prune && !this.folded;
+        config.metaData.folded = false;
+        await super._loadData(config, prune);
         this._foldToFit(config, ["row", "col"]);
-        this.folded = Boolean(config.folded);
     }
 
     async _expandGroup(groupId, type, config) {
@@ -79,10 +85,9 @@ export class LimitedPivotModel extends PivotModel {
         if (!this._fits(config)) {
             const tree = type === "row" ? config.data.rowGroupTree : config.data.colGroupTree;
             const values = type === "row" ? groupId[0] : groupId[1];
-            this._findGroup(tree, values).directSubTrees.clear();
-            config.folded = true;
+            fold(this._findGroup(tree, values));
+            config.metaData.folded = true;
         }
-        this.folded = this.folded || Boolean(config.folded);
     }
 
     _fits({ data, metaData }) {
@@ -104,7 +109,7 @@ export class LimitedPivotModel extends PivotModel {
             const [tree, depth] = sides[type];
             for (let level = depth - 1; level >= 0 && !this._fits(config); level--) {
                 foldLevel(tree, level);
-                config.folded = true;
+                config.metaData.folded = true;
             }
         }
     }

@@ -262,6 +262,8 @@ registry.category("web_tour.tours").add("ems_attendance_report_volume", {
         },
         { trigger: `.o_pivot:has(${studentRow})`, content: "Everything fits: unfolded down to the student" },
         { trigger: "body:not(:has(.o_attendance_report_folded))", content: "No alert" },
+        { trigger: ".o_pivot thead .o_pivot_measure_row:contains('Count')", content: "Sort by a measure", run: "click" },
+        { trigger: ".o_pivot thead .o_pivot_sort_order_asc, .o_pivot thead .o_pivot_sort_order_desc", content: "Sorted" },
         {
             trigger: ".o_pivot_expand_button",
             content: "Room for 4 rows only: reload",
@@ -292,6 +294,10 @@ registry.category("web_tour.tours").add("ems_attendance_report_volume", {
             content: "The graph says that it only shows a sample, and doesn't offer to load everything",
         },
         { trigger: ".o_graph_renderer canvas", content: "And draws it" },
+        { trigger: ".o_switch_view.o_pivot", content: "Back to the pivot", run: "click" },
+        { trigger: ".o_attendance_report_folded", content: "It still says that rows are folded" },
+        { trigger: ".o_switch_view.o_graph", content: "To the graph again", run: "click" },
+        { trigger: ".o_graph_renderer canvas", content: "Drawn" },
         {
             trigger: ".o_switch_view.o_pivot",
             content: "Room for everything again: back to the pivot",

@@ -83,7 +83,9 @@ identity, so a first period co-taught by A and B and a second one taught by A al
 templates, yet the same class for the students. Requiring a shared student rather than a shared
 group keeps a split into a reinforcement group continuous, while two different groups of the same
 subject and teacher never continue each other. Only sessions ending by this one's start count, so a
-later period taken first is skipped. `create_scheduled_session()` uses the same method for the
+later period taken first is skipped. Only sessions the user may read count; whether they teach the
+class does not, so a guard who takes both hours of a double period continues it too.
+`create_scheduled_session()` uses the same method for the
 `is_continuation` banner. One indexed query per session created (~5 ms measured on this box's
 5,893 sessions).
 
@@ -301,21 +303,31 @@ flowchart TD
     L --> D["_covered_class_domain(): what a guard\nwas sent to, at the hours it is held"]
     L --> H["_compute_hours(): the session's own hours"]
     L --> C["_ems_check_roll_call_offered(): a class not\nheld that day cannot be started"]
-    COV -- "create/write/unlink, or its notice sent" --> F["_ems_follow_arrangements(days)"] --> H
+    COV -- "create/write/unlink, or its notice sent" --> F["_ems_follow_arrangements(days, groups)"] --> H
 ```
 
 - **The session keeps the time it was held at.** Everything that reads a session's hours follows:
   justifications, the continuation of a double period, the automatic check-in's `start` mode, the
   issues told to tutors and families, the reports.
 - **Arrangements changed later.** `_ems_follow_arrangements()` recomputes the sessions of those days
-  whose class is still to come (a roll-call started ahead of time). A class already begun keeps its
+  and groups whose class is still to come (a roll-call started ahead of time); the other groups'
+  sessions are not read, since an arrangement never changes their classes. A class already begun keeps its
   time, also when the arrangement is withdrawn afterwards, and is not offered again. The statuses
   already in a session that moves this way are not recalculated.
 - **The room** (`space_id`) is still the schedule line's own.
 - **Client.** `sessionLabel()`/`scheduleLabel()` add "(moved from 11:00 - 12:00)" from `moved_from`; the
   History form shows "Held at" when the class was moved.
-- **Cost**: one indexed query per load on a day without arrangements; on the busiest one measured (8
-  classes moved) 9 queries, under 10 ms.
+- **Cost**: one indexed query per load on a day without arrangements, and about 7 on any other,
+  however many arrangements it has: `_get_day_lessons()` only goes through the covers of the group it is
+  working out, so its time grows in step with them. Measured in `odoo shell`, cold, with a teacher's own
+  load / the guard mode / starting a roll-call: 17 / 37 / 61 ms with 8 classes moved, 34 / 49 / 75 ms with
+  80, 151 / 99 / 160 ms with 776, and the same with 10 more courses of history (155,000 sessions).
+- **The record rules are left out of the day's reads.** The rule that lets a teacher read the schedule
+  lines of the sessions they gave (`rule_attendance_schedule_teacher_session_read`) goes through every
+  session ever taken, which PostgreSQL also compiles (JIT) once its estimated cost is high enough: more
+  than half a second per query with 10 courses. `_read_planned()` therefore reads as superuser, its domain
+  being what decides the classes offered, and `_previous_period()` applies the user's rules to the
+  sessions of the day only.
 
 ### What the guard path may write (issues #884, #940)
 

@@ -140,10 +140,15 @@ class EmsAttendanceSessionHeader(models.Model):
             session.class_label = schedule._ems_label(schedule._weekday_label(schedule.weekday), session.time_range)
 
     @api.model
-    def _ems_follow_arrangements(self, days):
-        """The internal arrangements of `days` changed (issue #661): the sessions already started of
-        classes still to come (a roll-call taken ahead) follow them. The rest keep their time."""
-        self.sudo().search([("date", "in", list(days)), ("start_date", ">", fields.Datetime.now())])._compute_hours()
+    def _ems_follow_arrangements(self, days, groups):
+        """The internal arrangements of `groups` on `days` changed (issue #661): their sessions
+        already started of classes still to come (a roll-call taken ahead) follow them. The rest
+        keep their time. An arrangement never changes another group's class (_get_day_lessons), so
+        the roll-calls started for the rest of the centre are not even read."""
+        if groups:
+            self.sudo().search([
+                ("date", "in", list(days)), ("start_date", ">", fields.Datetime.now()),
+                ("attendance_schedule_id.attendance_template_id.group_ids", "in", groups.ids)])._compute_hours()
 
     @api.depends("group_ids.level_id")
     def _compute_level_id(self):
@@ -307,7 +312,8 @@ class EmsAttendanceSessionHeader(models.Model):
     def _setup_new_line_data(self, student_id, status_id=None, notes=None):
         return  {
             "student_id": student_id,
-            "status_id": status_id or self.env.ref("ems.attendance_status_attended").id,
+            # Not env.ref(): it checks that the record exists, one query per student of the class.
+            "status_id": status_id or self.env["ir.model.data"]._xmlid_to_res_id("ems.attendance_status_attended", raise_if_not_found=True),
             "notes": notes,
         }
 
@@ -449,15 +455,21 @@ class EmsAttendanceSessionHeader(models.Model):
         students count (active_test=False), since a removal carries over too."""
         self.ensure_one()
         template = self.attendance_schedule_id.sudo().attendance_template_id
-        return self.with_context(active_test=False).search([
+        # The user's own rules on the sessions, but not on their schedule lines too: reading a
+        # session is enough to read its line, and that rule goes through every past session.
+        Session = self.with_context(active_test=False)
+        readable = Session._search([
             ('date', '=', self.date),
             ('end_time', '<=', self.start_time),
             ('id', '!=', self.id),
             ('subject_id', '=', template.subject_id.id),
+        ])
+        return Session.sudo().search([
+            ('id', 'in', readable),
             ('attendance_schedule_id.attendance_template_id.topic', '=', template.topic),
             ('attendance_schedule_id.attendance_template_id.teacher_ids', 'in', template.teacher_ids.ids),
             ('attendance_session_line_ids.student_id', 'in', self.attendance_schedule_id.sudo().student_ids.ids),
-        ], order='end_time DESC', limit=1)
+        ], order='end_time DESC', limit=1).sudo(self.env.su)
 
     def _auto_populate_lines(self):
         """Populate session lines when created via ORM (onchange doesn't fire outside form view)."""
@@ -575,9 +587,9 @@ class EmsAttendanceSessionHeader(models.Model):
         #940): in their own name and not in the future. Whose class it is, and on which day, is
         _check_may_take_class()'s."""
         today = self.get_local_today()
+        lessons = {date: self.env['ems.absence_cover']._get_day_lessons(date) for date in set(self.mapped('date'))}
         for session in self:
-            lessons = self.env['ems.absence_cover']._get_day_lessons(session.date)
-            if lessons['hours'].get(session.attendance_schedule_id.id) is False:
+            if lessons[session.date]['hours'].get(session.attendance_schedule_id.id) is False:
                 raise ValidationError(_(
                     "This class is not held that day: an internal arrangement of the guard duty board put another one "
                     "in its place. Reload the roll-call."))
@@ -724,7 +736,7 @@ class EmsAttendanceSessionHeader(models.Model):
         domain = []
         if own_emp:
             domain.append(['attendance_template_id.teacher_ids', 'not in', own_emp.id])
-        return self._read_planned(date, domain, self.env['ems.absence_cover']._get_day_lessons(date), sudo=True)
+        return self._read_planned(date, domain, self.env['ems.absence_cover']._get_day_lessons(date))
 
     @api.model
     def get_normal_sessions_and_planned(self, date):
@@ -777,7 +789,7 @@ class EmsAttendanceSessionHeader(models.Model):
                 listed = {entry['id'] for entry in sessions}
                 sessions += [dict(entry, is_cover=True) for entry in covered.values() if entry['id'] not in listed]
                 planned += [dict(entry, is_cover=True) for entry in self._read_planned(
-                    date, cover_domain['schedule'], lessons, sudo=True)]
+                    date, cover_domain['schedule'], lessons)]
         return {'sessions': sessions, 'planned': planned}
 
     @api.model
@@ -812,18 +824,19 @@ class EmsAttendanceSessionHeader(models.Model):
         }
 
     @api.model
-    def _read_planned(self, date, domain, lessons, sudo=False):
+    def _read_planned(self, date, domain, lessons):
         """The schedule lines of 'date' matching 'domain' whose class has no session that day yet,
         for the pass-list selector. Checked by class ('_is_slot_taken'), not by line: a line replaced
         after a room change (archived, with a copy carrying the same template and hours) would
         otherwise offer the copy on the days already taken with the original (issue #699).
         'display_name' labels them like the sessions, with the weekday translated. A class an
         internal arrangement moved that day ('lessons', ems.absence_cover._get_day_lessons) comes at
-        its new time, with the usual one in 'moved_from', and one it replaced doesn't (issue #661)."""
+        its new time, with the usual one in 'moved_from', and one it replaced doesn't (issue #661).
+        sudo(): 'domain' alone decides what the user is offered (their own classes, everyone's for an
+        administrator, the guard's), all of which they may read; the record rules would only add a
+        pass through every past session, on every load."""
         weekday = str(datetime.strptime(date, '%Y-%m-%d').weekday())
-        Schedule = self.env['ems.attendance_schedule']
-        if sudo:
-            Schedule = Schedule.sudo()
+        Schedule = self.env['ems.attendance_schedule'].sudo()
         replaced = [schedule_id for schedule_id, held in lessons['hours'].items() if not held]
         schedules = Schedule.search(
             [['weekday', '=', weekday], ['start_date', '<=', date], ['end_date', '>=', date], ['id', 'not in', replaced]] + domain,

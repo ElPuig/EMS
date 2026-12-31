@@ -1,8 +1,12 @@
+import sys
+from contextlib import contextmanager
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 
 from odoo.addons.ems.models.shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY
+from odoo.sql_db import Cursor
 
 from .common import create_role_user, next_student_id, shift_ems_clock
 from .test_absence_coverage import AbsenceCoverageCase
@@ -234,6 +238,20 @@ class TestArrangementRollCall(AbsenceCoverageCase):
         self.Notice.browse(notice_action['res_id']).state = 'scheduled'
         self.assertEqual(session.start_time, 10)
 
+    def test_a_guard_who_takes_a_double_period_continues_it(self):
+        """The second hour carries on the first one for whoever took it, its teacher or not."""
+        self._morning()
+        student = self.env['res.partner'].create({
+            'name': 'TARC Student', 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': self.group_a.id})
+        lines = self._line(self.teacher_a, 8), self._line(self.teacher_a, 9)
+        for line in lines:
+            line.sudo().student_ids = student
+
+        first, second = (self._take(self.guard_user, line) for line in lines)
+
+        self.assertEqual(second.with_user(self.guard_user)._previous_period(), first)
+        self.assertFalse(first.with_user(self.guard_user)._previous_period())
+
     def test_a_class_already_held_keeps_its_time(self):
         covers = self._swap()
         session = self._take(self.teacher_b_user, self._line(self.teacher_b, 11))
@@ -243,3 +261,160 @@ class TestArrangementRollCall(AbsenceCoverageCase):
 
         self.assertEqual(session.start_time, 8, "it was held at 8")
         self.assertEqual(self._hours(self.teacher_b_user), [], "and is not offered again at 11")
+
+    # Volume: nothing may cost more because the centre has more arrangements, classes or courses behind.
+
+    def _busy_day(self, start, count):
+        """`count` more groups, each with its first lesson's teacher away, the 11:00 one moved there
+        and a guard at 11:00: the most that _get_day_lessons has to work out for a group. Returns
+        the lines of the moved lessons."""
+        numbers = range(start, start + count)
+        groups = self.env['ems.group'].create([{
+            'course': 1, 'acronym': f'TARC{number}', 'level_id': self.level.id, 'study_id': self.study.id,
+            'space_id': self.space.id, 'shift': 'morning'} for number in numbers])
+        teachers = self.env['hr.employee'].create([
+            {'name': f'TARC Teacher {number}-{hour}', 'employee_type': 'teacher'} for number in numbers for hour in (8, 11)])
+        away, movers = teachers[::2], teachers[1::2]
+        lines = self.Schedule
+        for hour, line_teachers in ((8, away), (11, movers)):
+            templates = self.env['ems.attendance_template'].create([{
+                'teacher_ids': [(6, 0, teacher.ids)], 'study_ids': [(6, 0, self.study.ids)], 'subject_id': self.subject.id,
+                'group_ids': [(6, 0, group.ids)], 'start_date': self.day - timedelta(days=60),
+                'end_date': self.day + timedelta(days=60)} for teacher, group in zip(line_teachers, groups)])
+            spaces = self.env['ems.space'].create([{
+                'code': f'TARC-{number}-{hour}', 'name': f'TARC Room {number}-{hour}',
+                'space_type_id': self.space.space_type_id.id, 'work_location_id': self.space.work_location_id.id}
+                for number in numbers])
+            lines |= self.Schedule.create([{
+                'attendance_template_id': template.id, 'weekday': '0', 'start_time': hour, 'end_time': hour + 1,
+                'space_id': space.id} for template, space in zip(templates, spaces)])
+        for group, absent, mover in zip(groups, away, movers):
+            self._cover(group_id=group.id, hour_from=8, hour_to=9, absent_employee_id=absent.id,
+                        guard_employee_id=mover.id, vacated_hour_from=11, vacated_hour_to=12)
+            self._cover(group_id=group.id, cover_type='guard', arrangement_type=False, hour_from=11, hour_to=12,
+                        absent_employee_id=mover.id, guard_employee_id=self.teacher_guard_2.id)
+        return lines.filtered(lambda line: line.start_time == 11)
+
+    def _queries(self, function, *args):
+        """How many queries `function` makes with no record in memory (but the registry's own caches
+        warm: creating records empties them)."""
+        function(*args)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        before = self.cr.sql_log_count
+        function(*args)
+        self.env.flush_all()
+        return self.cr.sql_log_count - before
+
+    @contextmanager
+    def _sql(self):
+        """The text of every query made meanwhile."""
+        queries, execute = [], Cursor.execute
+
+        def spy(cursor, query, params=None, log_exceptions=True):
+            queries.append(getattr(query, 'code', query))
+            return execute(cursor, query, params, log_exceptions)
+
+        with patch.object(Cursor, 'execute', spy):
+            yield queries
+
+    def _python_calls(self, function, *args):
+        """How many calls to absence_coverage.py's own functions `function` makes: its work in
+        memory, whatever the machine."""
+        calls = 0
+
+        def count(frame, event, _arg):
+            nonlocal calls
+            calls += event == 'call' and frame.f_code.co_filename.endswith('absence_coverage.py')
+
+        previous = sys.getprofile()
+        sys.setprofile(count)
+        try:
+            function(*args)
+        finally:
+            sys.setprofile(previous)
+        return calls
+
+    def test_queries_do_not_grow_with_the_arrangements_of_the_day(self):
+        self._sent_move()
+        loads = {
+            'teacher': lambda: self._entries(self.teacher_b_user),
+            'guard': lambda: self.Session.with_user(self.guard_user).get_guard_planned(str(self.day)),
+            'day lessons': lambda: self.Cover._get_day_lessons(self.day),
+        }
+        self._busy_day(0, 2)
+        few = {name: self._queries(load) for name, load in loads.items()}
+
+        self._busy_day(2, 18)
+
+        self.assertEqual(len(self.Cover._get_day_lessons(self.day)['hours']), 42)
+        # 2 more at most: the groups of the arrangements and the other ones may be read apart or not.
+        for name, load in loads.items():
+            self.assertLessEqual(self._queries(load), few[name] + 2, name)
+
+    def test_the_work_grows_in_step_with_the_arrangements(self):
+        """10 times the arrangements, about 10 times the work, not 100."""
+        self._busy_day(0, 3)
+        few = self._python_calls(self.Cover._get_day_lessons, self.day)
+        self._busy_day(3, 27)
+        self.assertLess(self._python_calls(self.Cover._get_day_lessons, self.day), 12 * few)
+
+    def test_a_change_only_reaches_the_roll_calls_of_its_groups(self):
+        """However many roll-calls were started ahead, an arrangement neither recomputes nor writes
+        on those of other groups."""
+        def start(lines):
+            return self.Session.create([{
+                'date': self.day, 'attendance_schedule_id': line.id, 'mode': 'scheduled',
+                'session_teacher_id': line.attendance_template_id.teacher_ids.id} for line in lines])
+
+        covers = self._swap()
+        session = self._take(self.teacher_b_user, self._line(self.teacher_b, 11))
+        others = start(self._busy_day(0, 1))
+        few = self._queries(covers._ems_update_roll_calls)
+        others |= start(self._busy_day(1, 10))
+        others.flush_recordset()
+        self.cr.execute("UPDATE ems_attendance_session_header SET start_time = 5 WHERE id IN %s", [tuple(others.ids)])
+
+        self.assertEqual(self._queries(covers._ems_update_roll_calls), few)
+        self.Cover.with_user(self.department_chief).board_release(covers.id)
+
+        self.assertEqual(session.start_time, 11)
+        others.invalidate_recordset()
+        self.assertEqual(set(others.mapped('start_time')), {5})
+
+    def test_a_roll_call_whose_time_does_not_change_is_not_written(self):
+        covers = self._swap()
+        session = self._take(self.teacher_b_user, self._line(self.teacher_b, 11))
+        self.env.flush_all()
+        with self._sql() as queries:
+            covers._ems_update_roll_calls()
+            self.env.flush_all()
+        self.assertFalse([query for query in queries if query.startswith('UPDATE')])
+        self.assertEqual(session.start_time, 8)
+
+    def test_many_roll_calls_created_at_once_read_the_arrangements_once(self):
+        self._sent_move()
+        lines = self._busy_day(0, 6)
+        values = [{'date': self.day, 'attendance_schedule_id': line.id, 'mode': 'scheduled',
+                   'session_teacher_id': self.teacher_b.id} for line in lines]
+        sessions = self.Session.create(values)
+        Cover = type(self.Cover)
+        with patch.object(Cover, '_get_day_lessons', autospec=True, side_effect=Cover._get_day_lessons) as read:
+            sessions.with_user(self.teacher_b_user)._ems_check_roll_call_offered()
+        self.assertEqual(read.call_count, 1)
+
+    def test_the_screen_never_goes_through_every_past_roll_call(self):
+        """The record rule that lets a teacher read the schedule lines of the sessions they gave
+        reads the whole history of sessions, whatever the day: neither loading the screen nor looking
+        for the previous period may pay for it, since both only want one day's classes."""
+        self._sent_move()
+        session = self._take(self.teacher_b_user, self._line(self.teacher_b, 11))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        with self._sql() as queries:
+            self._entries(self.teacher_b_user)
+            session.with_user(self.teacher_b_user)._previous_period()
+        undated = [query for query in queries if 'FROM "ems_attendance_session_header"' in query
+                   and '"ems_attendance_session_header"."date"' not in query
+                   and '"ems_attendance_session_header"."id" IN' not in query]
+        self.assertFalse(undated)

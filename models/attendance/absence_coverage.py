@@ -262,13 +262,14 @@ class EmsAbsenceCover(models.Model):
         return result
 
     def unlink(self):
-        days = set(self.mapped('date'))
+        days, groups = set(self.mapped('date')), self.group_id
         result = super().unlink()
-        self.env['ems.attendance_session_header']._ems_follow_arrangements(days)
+        self.env['ems.attendance_session_header']._ems_follow_arrangements(days, groups)
         return result
 
     def _ems_update_roll_calls(self):
-        self.env['ems.attendance_session_header']._ems_follow_arrangements(set(self.mapped('date')))
+        self.env['ems.attendance_session_header']._ems_follow_arrangements(
+            set(self.mapped('date')), self.group_id)
 
     @api.model
     def _get_day_lessons(self, day):
@@ -281,7 +282,8 @@ class EmsAbsenceCover(models.Model):
           is held - or a different class of a co-teacher left on guard. A class shared with a group
           the arrangement does not touch is still held.
         - 'stayed': `{line id: set(employee ids)}`, the co-teachers who could not follow it (#678).
-        One query on a day without arrangements."""
+        One query on a day without arrangements, the same few however many there are, and what is
+        worked out for a group only looks at that group's covers."""
         hours, stayed = {}, defaultdict(set)
         covers = self.sudo().search([
             ('date', '=', day), ('state', '=', 'assigned'), ('group_id', '!=', False),
@@ -326,16 +328,19 @@ class EmsAbsenceCover(models.Model):
                 for line in lessons(teacher, cover, vacated(cover)):
                     hours.setdefault(line.id, False)
 
+        group_moves = moves.grouped('group_id')
+        group_guards = covers.filtered(lambda cover: cover.cover_type == 'guard').grouped('group_id')
+
         def guarded_gap(cover):
             """The hour the chain of moves starting at `cover` leaves free, if a guard is sent there."""
-            chain = cover
-            while cover:
-                last = cover
-                cover = moves.filtered(lambda move: move not in chain and move.group_id == last.group_id
-                                       and overlaps(*gap(move), *vacated(last)))[:1]
-                chain |= cover
-            return covers.filtered(lambda guard: guard.cover_type == 'guard' and guard.group_id == last.group_id
-                                   and overlaps(guard.hour_from, guard.hour_to, *vacated(last))) and vacated(last)
+            pending = [move for move in group_moves[cover.group_id] if move != cover]
+            following = cover
+            while following:
+                last = following
+                following = next((move for move in pending if overlaps(*gap(move), *vacated(last))), None)
+                if following:
+                    pending.remove(following)
+            return any(overlaps(*gap(guard), *vacated(last)) for guard in group_guards.get(cover.group_id, ())) and vacated(last)
 
         for line, by_group in replaced.items():
             if line.id not in hours and not line.attendance_template_id.group_ids - self.env['ems.group'].union(*by_group):

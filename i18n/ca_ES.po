@@ -74852,3 +74852,8 @@ msgstr "Avís d'una classe o guàrdia que ningú no cobreix"
 #: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__line_ids
 msgid "Areas"
 msgstr "Àrees"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_uncovered_duties_ir_actions_server
+msgid "EMS: Classes and guard duties nobody covers"
+msgstr "EMS: classes i guàrdies que ningú no cobreix"

@@ -1,7 +1,7 @@
 # Fixes:
 
 ## Setting up the next course took minutes and grew with the attendance history:
-- Closing the course deleted each student's roll-call lines, and for every deleted line PostgreSQL read the whole table of attendance issues, because the column pointing at the line had no index. With all the studies at once on a development database (1,243 students, 128,000 roll-call lines, 23,000 attendance issues) that was two thirds of the 382 seconds it took. Indexes added on every column pointing at what the transition deletes (attendance issues, roll-call lines, evaluation sessions and grade lines).
+- Closing the course deleted each student's roll-call lines, and for every deleted line PostgreSQL read the whole table of attendance issues, because the column pointing at the line had no index. With all the studies at once on a development database (1,243 students, 128,000 roll-call lines, 23,000 attendance issues) that was half of the 382 seconds it took. Indexes added on every column pointing at what the transition deletes (attendance issues, roll-call lines, evaluation sessions and grade lines).
 - `_ems_clear_operational_records()` clears the students by batches of 100: one at a time, each one synchronised the evaluations of the whole centre again.
 - `_apply_attendance_records_archival()` looks at every past justification in one go, instead of one search over all the roll-call lines for each.
 - Past sessions already archived are no longer written again at every transition.

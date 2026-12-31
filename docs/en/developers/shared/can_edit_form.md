@@ -30,3 +30,25 @@ flowchart LR
 A page that shows records the role has no read access to raises an access error when the form is
 opened, so it carries `groups=`: the student pages of the contact form (Studies, Schedule,
 Secretary, the warnings button), the enrolled students of a group and the subjects of a study.
+
+## Native lists that force their buttons
+
+Odoo hides New, Edit and Delete by itself from whoever lacks the model access (`ir.model.access`),
+unless the view states `create`, `edit` or `delete`. Two native lists of `account.account` state
+`create="1" delete="1"`, so the Secretary, who only reads the chart of accounts
+(`account.group_account_readonly`), would be offered buttons the save then refuses.
+`views/accounting/account_account_views.xml` removes those attributes, and Odoo decides again from
+each user's access rights:
+
+| Native view | Opened from |
+|---|---|
+| `account.view_account_list` | Invoicing > Configuration > Accounting > Chart of Accounts |
+| `account.init_accounts_tree` | "Review Chart of Accounts", in the first steps of the Invoicing dashboard |
+
+| Who | List, kanban, form |
+|---|---|
+| Secretary, Secretary administrator | read only: no New, Duplicate, Delete or inline editing; the server refuses them too |
+| `account.group_account_manager` | New, Edit and Delete, as in Odoo |
+
+For any other native view with the same problem, remove the attribute the same way: `create="0"` in an
+inherited view would take the button away from those who may use it.

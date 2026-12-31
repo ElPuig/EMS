@@ -468,6 +468,7 @@
         'views/erasmus/menu.xml',
 
         'views/sales/product_view.xml',
+        'views/accounting/account_account_views.xml',
         'views/accounting/payment_term_views.xml',
         'views/accounting/enrollment_collections.xml',
 

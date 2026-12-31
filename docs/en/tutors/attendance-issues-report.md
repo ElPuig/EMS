@@ -46,6 +46,8 @@ Absences that appear when an [expected withdrawal](withdrawal-expected.md) is re
 
 The moment is your daily summary's: **My Profile** > **Preferences** tab > **Daily summary** group. See [Choosing when and how you receive it](../teachers/daily-summary.md#choosing-when-and-how-you-receive-it).
 
+![The Daily summary group of My Profile, Preferences tab, of a tutor who chose to receive it when their students' classes end](../../assets/tutors/incidencies-resum-02-moment.png)
+
 | Option | Suits you if... |
 |--------|-----------------|
 | **When my working day starts** (default) | You prefer to check it on arrival, with the previous day complete. |

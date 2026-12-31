@@ -839,8 +839,8 @@ class EmsAttendanceSessionLine(models.Model):
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
     image_1920 = fields.Binary(string="Image", related='student_id.image_1920')
     attendance_session_id = fields.Many2one(string="Session", comodel_name="ems.attendance_session_header", ondelete="cascade")
-    attendance_justification_id = fields.Many2one(string="Justification", comodel_name="ems.attendance_justification")
-    attendance_prevision_id = fields.Many2one(string="Prevision", comodel_name="ems.attendance_justification")
+    attendance_justification_id = fields.Many2one(string="Justification", comodel_name="ems.attendance_justification", index='btree_not_null')
+    attendance_prevision_id = fields.Many2one(string="Prevision", comodel_name="ems.attendance_justification", index='btree_not_null')
     # Issue #811: a justified absence the student ended up attending anyway. The line keeps its
     # justification (and its notes), so undoing it is just putting the justified status back.
     came_despite_justification = fields.Boolean(string="Came despite the justification", copy=False)

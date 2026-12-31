@@ -290,6 +290,8 @@ clean up immediately rather than leaving a dead tracking row). Cascades bottom-u
 any `attendance_issue_student` with no remaining `attendance_issue_status_ids`, then drops
 the `attendance_issue_tutor` itself if it has no remaining students — cancelling each status's
 family `notification_id` job via `unlink()`'s own override.
+It takes several `attendance_issue_tutor` records at once, as `res.partner._ems_clear_operational_records()`
+calls it for a batch of students.
 
 ### Statuses removed by the database cascade
 

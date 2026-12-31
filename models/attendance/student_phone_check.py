@@ -26,7 +26,7 @@ class EmsStudentPhoneCheck(models.Model):
     marked_at = fields.Datetime(string="Marked at", default=fields.Datetime.now)
     # Where the issue of a phone not stored is anchored; kept through corrections so they find it.
     attendance_session_line_id = fields.Many2one(
-        string="Roll-call line", comodel_name='ems.attendance_session_line', ondelete='set null')
+        string="Roll-call line", comodel_name='ems.attendance_session_line', ondelete='set null', index='btree_not_null')
 
     _sql_constraints = [
         ('student_date_unique', 'unique(student_id, date)', 'A student has one phone mark per day.'),

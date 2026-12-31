@@ -2,7 +2,7 @@
 
 from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import SQL, email_normalize, format_date
+from odoo.tools import SQL, email_normalize, format_date, split_every
 from odoo.osv import expression
 from ..shared import base
 from .coming_of_age import ADULT_AGE
@@ -1719,8 +1719,12 @@ class ResPartner(models.Model):
         attendance, but detaching a student who has left is a legitimate system cleanup.
         Used by the withdrawal wizard (immediate) and, later, by the transition wizard.
         """
-        for partner in self:
-            group = partner.main_group_id
+        # A batch at a time (issue #1099): one by one, every student's grades synchronised the
+        # evaluations of the whole centre again, and all at once would hold a whole course's
+        # roll-call lines in memory.
+        for ids in split_every(100, self.ids):
+            partners = self.browse(ids)
+            of_students = [('student_id', 'in', partners.ids)]
             # Subject enrollments: without this the student stays in group.enrolled_student_ids
             # and grade_subject.fill_students() would put them back in every new round.
             # ems_bypass_grade_guard: this withdrawal flow runs AFTER the academic history has
@@ -1728,32 +1732,29 @@ class ResPartner(models.Model):
             # lines itself right below, so ems.enrollment.unlink()'s usual "has scored grades"
             # guard must not block it here.
             self.env['ems.enrollment'].sudo().with_context(ems_bypass_grade_guard=True).search(
-                [('student_id', '=', partner.id)]).unlink()
+                of_students).unlink()
             # Grade lines of the live sessions (the grades are copied in the year record).
-            self.env['ems.grade_outcome_line'].sudo().search(
-                [('student_id', '=', partner.id)]).unlink()
-            self.env['ems.grade_subject_line'].sudo().search(
-                [('student_id', '=', partner.id)]).unlink()
+            self.env['ems.grade_outcome_line'].sudo().search(of_students).unlink()
+            self.env['ems.grade_subject_line'].sudo().search(of_students).unlink()
             # Attendance lines (the attendance rate is copied in the year record).
-            self.env['ems.attendance_session_line'].sudo().search(
-                [('student_id', '=', partner.id)]).unlink()
+            self.env['ems.attendance_session_line'].sudo().search(of_students).unlink()
             # Attendance schedule lines: student_ids is a materialised M2m, never recomputed.
             # Moved from ems.attendance_template.student_ids (removed) 2026-08-11 - see
             # plans/calendar_driven_attendance_templates.md, point 1.
             schedules = self.env['ems.attendance_schedule'].sudo().search(
-                [('student_ids', 'in', partner.id)])
-            schedules.student_ids = [(3, partner.id)]
+                [('student_ids', 'in', partners.ids)])
+            schedules.student_ids = [(3, partner.id) for partner in partners]
             # Attendance issues: the year record already froze attendance_issue_count, so
             # the live notifications have nothing left to say about a student who has gone.
             # Dropping its rows can leave a tutor notification with no student at all;
             # remove_if_empty() disposes of it and cancels its pending queue job.
-            issue_students = self.env['ems.attendance_issue_student'].sudo().search(
-                [('student_id', '=', partner.id)])
+            issue_students = self.env['ems.attendance_issue_student'].sudo().search(of_students)
             tutor_issues = issue_students.attendance_issue_tutor_id
             issue_students.unlink()
-            for tutor_issue in tutor_issues.exists():
-                tutor_issue.remove_if_empty()
-            partner._ems_clear_stale_delegate(group)
+            # exists(): read together, not one by one with the students just deleted.
+            tutor_issues.exists().remove_if_empty()
+            for partner in partners:
+                partner._ems_clear_stale_delegate(partner.main_group_id)
         # A tutorship transfer (issue #807) belongs to the year that ends: leaving the centre or
         # moving on to the next course (the transition wizard runs this for every student) ends it.
         self.filtered('transferred_group_id').sudo().write({'transferred_group_id': False})

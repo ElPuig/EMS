@@ -803,9 +803,9 @@ class ems_course_transition_wizard(models.TransientModel):
         affected_teachers = blocks.mapped('employee_id')
         blocks.action_archive()
 
-        self.env['ems.attendance_schedule'].with_context(active_test=False).search([
-            ('active', '=', False), ('attendance_session_ids.active', '=', True),
-        ]).mapped('attendance_session_ids').action_archive()
+        # Only the sessions still active: the archived ones of past courses only grow (issue #1099).
+        self.env['ems.attendance_session_header'].search([
+            ('active', '=', True), ('attendance_schedule_id.active', '=', False)]).action_archive()
         return affected_teachers
 
     def _apply_calendar_rollover(self, teachers):
@@ -959,13 +959,16 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
         active-filtered relation directly instead."""
         self.ensure_one()
         today = fields.Datetime.now()
-        for justification in self.env['ems.attendance_justification'].sudo().search([('end_date', '<', today)]):
-            lines = justification.attendance_session_line_ids | self.env['ems.attendance_session_line'].sudo().search([
-                '|', ('attendance_justification_id', '=', justification.id),
-                ('attendance_prevision_id', '=', justification.id),
-            ])
-            if not any(lines.mapped('attendance_session_id.active')):
-                justification.action_archive()
+        # All of them at once: one search per justification took (justifications x lines) (issue #1099).
+        Justification = self.env['ems.attendance_justification'].sudo()
+        justifications = Justification.search([('end_date', '<', today)])
+        still_used = Justification.search([
+            ('id', 'in', justifications.ids), ('attendance_session_line_ids.attendance_session_id.active', '=', True)])
+        for field in ('attendance_justification_id', 'attendance_prevision_id'):
+            for justification, in self.env['ems.attendance_session_line'].sudo()._read_group([
+                    (field, 'in', justifications.ids), ('attendance_session_id.active', '=', True)], [field]):
+                still_used |= justification
+        (justifications - still_used).action_archive()
 
         issue_statuses = self.env['ems.attendance_issue_status'].sudo().search([
             ('attendance_session_line_id.attendance_session_id.active', '=', False),

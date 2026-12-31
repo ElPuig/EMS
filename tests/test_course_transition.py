@@ -5,7 +5,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
-from odoo.addons.ems.models.shared.attendance_mixin import EMS_SKIP_AUTO_SCHEDULE_SYNC
+from odoo.addons.ems.models.shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY, EMS_SKIP_AUTO_SCHEDULE_SYNC
 from .common import next_student_id
 
 
@@ -80,6 +80,14 @@ class TestCourseTransition(TransactionCase):
         cls.space = cls.env['ems.space'].create({
             'code': 'CTW-SPACE', 'name': 'CTW Space',
             'space_type_id': space_type.id, 'work_location_id': work_location.id})
+
+        # What this database already had to archive (nothing on a clean one), once for the class
+        # and not in every test (issue #1099).
+        leftovers = cls.env['ems.course_transition_wizard'].create({
+            'source_course_id': cls.source_course.id, 'target_course_id': cls.target_course.id,
+            'study_ids': [(5,)]})
+        leftovers._apply_calendar_archival()
+        leftovers._apply_attendance_records_archival()
 
     # --- helpers -------------------------------------------------------------
 
@@ -1238,6 +1246,27 @@ class TestCourseTransition(TransactionCase):
         session.invalidate_recordset()
         self.assertFalse(session.active)
 
+    def test_only_the_active_sessions_of_an_archived_line_are_archived(self):
+        """Issue #1099: every past session of the line was written again at each transition."""
+        past = self._roll_call_lines(1).attendance_session_id
+        current = self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': past.attendance_schedule_id.id, 'date': date(2020, 9, 23),
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id})
+        past.action_archive()
+        past.attendance_schedule_id.with_context(**{EMS_BYPASS_TEMPLATE_LOCK_KEY: True}).active = False
+        written = []
+        header_class = self.env.registry['ems.attendance_session_header']
+        original = header_class.write
+
+        def write(sessions, vals):
+            written.extend(sessions.ids)
+            return original(sessions, vals)
+
+        with patch.object(header_class, 'write', write):
+            self._wizard()._apply_calendar_archival()
+        self.assertEqual(written, current.ids)
+        self.assertFalse(current.active)
+
     def test_apply_with_no_migrating_calendar_blocks_is_a_no_op(self):
         self._applied()  # must not raise
 
@@ -1604,6 +1633,130 @@ class TestCourseTransition(TransactionCase):
         tutor_issue.invalidate_recordset()
         self.assertFalse(student_issue.active)
         self.assertFalse(tutor_issue.active)
+
+    def _roll_call_lines(self, count):
+        """'count' lines, one student each, of one session that no run of this class archives."""
+        template = self._template([self.group_other])
+        schedule = self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': template.id,
+            'weekday': '2', 'start_time': 9.0, 'end_time': 10.0, 'space_id': self.space.id,
+        })
+        students = self.env['res.partner']
+        for number in range(count):
+            students |= self._student(f'CTW Roll-call {number}', group=self.group_other)
+        schedule.student_ids = [(6, 0, students.ids)]
+        session = self.env['ems.attendance_session_header'].create({
+            'attendance_schedule_id': schedule.id, 'date': date(2020, 9, 16),
+            'mode': 'scheduled', 'session_teacher_id': self.teacher.id,
+        })
+        return session.attendance_session_line_ids.filtered(lambda line: line.student_id in students)
+
+    def _past_justification(self, student):
+        return self.env['ems.attendance_justification'].create({
+            'teacher_id': self.teacher.id, 'student_ids': [(6, 0, student.ids)],
+            'start_date': datetime(2020, 9, 15, 8, 0), 'end_date': datetime(2020, 9, 15, 11, 0),
+        })
+
+    def test_a_justification_is_kept_while_a_line_of_an_active_session_points_at_it(self):
+        """The real link is the line's own (as a justification or as a prevision): the
+        justification's own list is empty here, and it still has to be found."""
+        lines = self._roll_call_lines(2)
+        by_line = self._past_justification(lines[0].student_id)
+        by_prevision = self._past_justification(lines[1].student_id)
+        lines[0].attendance_justification_id = by_line
+        lines[1].attendance_prevision_id = by_prevision
+        justifications = by_line | by_prevision
+        self.assertFalse(justifications.attendance_session_line_ids)
+        wizard = self._wizard()
+        wizard._apply_attendance_records_archival()
+        self.assertEqual(justifications.filtered('active'), justifications)
+        lines.attendance_session_id.action_archive()
+        wizard._apply_attendance_records_archival()
+        self.assertFalse(justifications.filtered('active'))
+
+    def test_a_justification_is_kept_while_its_own_list_has_an_active_session(self):
+        line = self._roll_call_lines(1)
+        justification = self._past_justification(line.student_id)
+        justification.sudo().write({'attendance_session_line_ids': [(6, 0, line.ids)]})
+        line.write({'attendance_justification_id': False, 'attendance_prevision_id': False})
+        self._wizard()._apply_attendance_records_archival()
+        self.assertTrue(justification.active)
+
+    def test_the_records_archival_costs_the_same_with_ten_times_the_records(self):
+        """Issue #1099: one search per justification, each reading every roll-call line of the
+        centre, made the time grow with (justifications x lines)."""
+        wizard = self._wizard()
+
+        def queries(lines):
+            justifications = self.env['ems.attendance_justification']
+            student_issues = self.env['ems.attendance_issue_student']
+            for number, line in enumerate(lines):
+                justification = self._past_justification(line.student_id)
+                justifications |= justification
+                if number % 2:
+                    line.attendance_justification_id = justification
+                student_issues |= self._attendance_issue(line.student_id)
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            wizard._apply_attendance_records_archival()
+            self.env.flush_all()
+            spent = self.env.cr.sql_log_count - before
+            self.assertEqual(len(justifications.filtered('active')), len(lines) // 2)
+            self.assertFalse(student_issues.filtered('active'))
+            self.assertFalse(student_issues.attendance_issue_tutor_id.filtered('active'))
+            return spent
+
+        lines = self._roll_call_lines(44)
+        self.assertEqual(queries(lines[:4]), queries(lines[4:]))
+
+    def test_the_operational_cleanup_costs_the_same_with_ten_times_the_students(self):
+        """Issue #1099: clearing the students one by one synchronised the evaluations of the whole
+        centre after each of them, so the time grew with (students x grades)."""
+        lines = self._roll_call_lines(22)
+        session = self._session(self.group_other, self.subject_int, state='open')
+        for student in lines.student_id:
+            session._ems_add_students_lines(student)
+            self._attendance_issue(student)
+
+        def queries(students):
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            students._ems_clear_operational_records()
+            self.env.flush_all()
+            return self.env.cr.sql_log_count - before
+
+        few, many = lines.student_id[:2], lines.student_id[2:]
+        spent = queries(few)
+        self.assertFalse(session.grade_outcome_line_ids.filtered(lambda line: line.student_id in few))
+        self.assertEqual(len(session.grade_outcome_line_ids), 20)
+        self.assertLessEqual(queries(many), spent)
+        for model in ('ems.attendance_session_line', 'ems.attendance_issue_student',
+                      'ems.grade_outcome_line', 'ems.grade_subject_line'):
+            self.assertFalse(self.env[model].search([('student_id', 'in', (few | many).ids)]))
+        self.assertFalse(self.env['ems.attendance_schedule'].search([('student_ids', 'in', (few | many).ids)]))
+
+    def test_what_the_transition_deletes_is_looked_up_by_an_index(self):
+        """Issue #1099: PostgreSQL looks for the rows pointing at each deleted one. Without an index
+        it reads that whole table once per deleted row, so the time of the cleanup grew with
+        (roll-call lines x attendance issues). Wizards are left out: their tables are emptied."""
+        self.env.cr.execute("""
+            SELECT source.relname, col.attname
+              FROM pg_constraint fk
+              JOIN pg_class source ON source.oid = fk.conrelid
+              JOIN pg_class target ON target.oid = fk.confrelid
+              JOIN pg_attribute col ON col.attrelid = fk.conrelid AND col.attnum = fk.conkey[1]
+             WHERE fk.contype = 'f' AND target.relname = ANY(%s)
+               AND NOT EXISTS (SELECT 1 FROM pg_index idx
+                                WHERE idx.indrelid = fk.conrelid AND idx.indkey[0] = fk.conkey[1])
+        """, [[self.env[name]._table for name in (
+            'ems.enrollment', 'ems.enrollment.slot', 'ems.teaching',
+            'ems.grade_subject', 'ems.grade_evaluation', 'ems.grade_outcome_line', 'ems.grade_subject_line',
+            'ems.attendance_session_line', 'ems.attendance_issue_tutor', 'ems.attendance_issue_student',
+            'ems.attendance_issue_status')]])
+        stored = {model._table for model in self.env.values() if not model._transient and not model._abstract}
+        self.assertEqual([row for row in self.env.cr.fetchall() if row[0] in stored], [])
 
     def test_apply_keeps_the_new_enrollments_after_the_cleanup(self):
         """The cleanup deletes EVERY ems.enrollment of the student with no group

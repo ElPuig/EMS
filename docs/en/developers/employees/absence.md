@@ -868,7 +868,7 @@ sums up the four decisions while the entry waits for the user's review (`can_rev
    (`counts_as_worked`, ticked by default): the dialog only shows it, read only, and
    `_ems_discard()` reads it from the reason, whatever the client sends. When it is ticked,
    `_ems_count_as_worked()` records the teacher's attendance with the same method as Correct
-   check-in (`_ems_fill_attendances()`), so the day stops weighing on their balance, and leaves a
+   check-in (`_ems_attendance_values()`), all in one creation, so the day stops weighing on their balance, and leaves a
    note. It only fills the hours of their current schedule, since filling its gaps would create
    extra hours, that no attendance and no absence request (approved or waiting) covers. Nothing is
    recorded on a public holiday, for an entry that is not over yet, or for a teacher without an

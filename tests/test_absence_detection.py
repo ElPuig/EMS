@@ -940,6 +940,46 @@ class TestAbsenceDetection(TransactionCase):
         self.assertEqual(absence.state, 'discarded')
         self.assertFalse(self._attended())
 
+    def test_discarding_overlapping_entries_together_records_the_hours_once(self):
+        first = self.Pending.create({
+            'employee_id': self.teacher.id, 'date_from': self._utc(self.yesterday, 9.0),
+            'date_to': self._utc(self.yesterday, 13.0)})
+        second = first.copy({'date_from': self._utc(self.yesterday, 10.0)})
+
+        (first | second).with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(self._attended(), [(9.0, 11.0), (12.0, 13.0)])
+
+    def test_discarding_several_days_skips_public_holidays(self):
+        day_before = self.yesterday - timedelta(days=1)
+        if day_before.weekday() > 4:
+            day_before -= timedelta(days=2)
+        self.env['resource.calendar.leaves'].search([
+            ('resource_id', '=', False), ('date_to', '>', self._utc(day_before, 0.0)),
+            ('date_from', '<', self._utc(self.today, 0.0))]).unlink()
+        absence = self.Pending.create({
+            'employee_id': self.teacher.id, 'date_from': self._utc(day_before, 9.0),
+            'date_to': self._utc(self.yesterday, 11.0)})
+        self.env['resource.calendar.leaves'].create({
+            'name': 'TAD Holiday', 'date_from': self._utc(day_before, 0.0), 'date_to': self._utc(day_before, 23.9)})
+
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        attendances = self.env['hr.attendance'].search([('employee_id', '=', self.teacher.id)])
+        self.assertEqual([(attendance.check_in, attendance.check_out) for attendance in attendances],
+                         [(self._utc(self.yesterday, 9.0), self._utc(self.yesterday, 11.0))])
+
+    def test_discarding_for_a_teacher_without_schedule_records_nothing(self):
+        """A substitute who has left: their schedule is archived."""
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        absence = self._detected()
+        self.teacher.resource_calendar_id.action_archive()
+
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(absence.state, 'discarded')
+        self.assertFalse(self._attended())
+
     def test_the_reason_decides_whether_the_hours_count(self):
         """The dialog only shows it: a value sent by RPC changes nothing."""
         self.Pending._ems_detect_missing_check_ins(self.yesterday)

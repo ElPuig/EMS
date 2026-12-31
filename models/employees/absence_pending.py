@@ -377,11 +377,17 @@ class EmsAbsencePending(models.Model):
     def _ems_fill_attendances(self, spans, start, stop):
         """Completes the teacher's attendance in the part of `spans` (_ems_uncovered_spans, read
         beforehand) between `start` and `stop`, leaving their own attendances as they are."""
+        self.env['hr.attendance'].sudo().create(self._ems_attendance_values(
+            [(max(span_start, start), min(span_stop, stop)) for span_start, span_stop in spans
+             if span_start < stop and span_stop > start]))
+
+    def _ems_attendance_values(self, spans):
+        """The teacher's attendances for `spans`, registered by whoever reviews the entry."""
         self.ensure_one()
-        return self.env['hr.attendance'].sudo().create([{
-            'employee_id': self.employee_id.id, 'check_in': max(span_start, start), 'check_out': min(span_stop, stop),
+        return [{
+            'employee_id': self.employee_id.id, 'check_in': start, 'check_out': stop,
             'in_mode': 'manual', 'out_mode': 'manual', 'ems_checked_in_by_id': self.env.uid,
-        } for span_start, span_stop in spans if span_start < stop and span_stop > start])
+        } for start, stop in spans]
 
     def action_correct_check_in(self):
         """The teacher was at the centre: their attendance is completed for the hours detected,
@@ -480,30 +486,41 @@ class EmsAbsencePending(models.Model):
         now = fields.Datetime.now()
         days = {}
         for absence in self.filtered(lambda absence: absence.date_to <= now):
-            first, last = (self._to_local(value).date() for value in (absence.date_from, absence.date_to))
+            first, last = absence._ems_local_dates()
             days[absence] = [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
         if not days:
             return self.browse()
         school_days = set().union(*days.values())
         school_days -= self.env['resource.calendar.leaves']._ems_holiday_dates(min(school_days), max(school_days))
         periods = {day: self._ems_scheduled_periods(day, self.employee_id) for day in school_days}
-        counted, nothing = self.browse(), self.browse()
+        counted, nothing, values = self.browse(), self.browse(), []
+        # What another entry of the same teacher, discarded with this one, already records.
+        recorded = defaultdict(list)
         for absence, absence_days in days.items():
             scheduled = Intervals([
                 (*self._utc_bounds(day, *hours), nothing)
                 for day in absence_days for hours in periods.get(day, {}).get(absence.employee_id.id, [])])
             uncovered = Intervals([
-                (*span, nothing) for span in absence._ems_uncovered_spans(absence._ems_requested_spans())])
+                (*span, nothing) for span in absence._ems_uncovered_spans(
+                    absence._ems_requested_spans() + recorded[absence.employee_id])])
             spans = [(start, stop) for start, stop, _records in uncovered & scheduled]
-            if absence._ems_fill_attendances(spans, absence.date_from, absence.date_to):
+            if spans:
+                recorded[absence.employee_id] += spans
+                values += absence._ems_attendance_values(spans)
                 counted |= absence
+        # All at once: Odoo recomputes the overtime once per creation.
+        self.env['hr.attendance'].sudo().create(values)
         counted._ems_post_review_note(_("The discarded hours count as worked."))
         return counted
 
+    def _ems_local_dates(self):
+        """The first and last day of this entry, in the company's timezone."""
+        self.ensure_one()
+        return self._to_local(self.date_from).date(), self._to_local(self.date_to).date()
+
     def _ems_requested_spans(self):
         """[(start, stop)] of the teacher's absence requests, approved or not yet, over this entry."""
-        self.ensure_one()
-        first, last = (self._to_local(value).date() for value in (self.date_from, self.date_to))
+        first, last = self._ems_local_dates()
         return [leave._ems_utc_range() for leave in self.env['hr.leave'].sudo().search([
             ('employee_id', '=', self.employee_id.id), ('state', 'in', ACTIVE_LEAVE_STATES),
             ('request_date_from', '<=', last), ('request_date_to', '>=', first)])]
@@ -1023,13 +1040,16 @@ class EmsAbsencePending(models.Model):
             ('state', '=', 'discarded'), ('active', '=', False), ('discard_reason_id.counts_as_worked', '=', True)])
         if not absences:
             return absences
-        owed = {(employee.id, day) for employee, day in self.env['hr.attendance.overtime'].sudo()._read_group([
-            ('employee_id', 'in', absences.employee_id.ids), ('adjustment', '=', False), ('duration', '<', 0)],
-            ['employee_id', 'date:day'])}
-        return absences.filtered(lambda absence: any(
-            employee_id == absence.employee_id.id
-            and self._to_local(absence.date_from).date() <= day <= self._to_local(absence.date_to).date()
-            for employee_id, day in owed))._ems_count_as_worked()
+        owed = defaultdict(list)
+        for employee, day in self.env['hr.attendance.overtime'].sudo()._read_group([
+                ('employee_id', 'in', absences.employee_id.ids), ('adjustment', '=', False), ('duration', '<', 0)],
+                ['employee_id', 'date:day']):
+            owed[employee].append(day)
+
+        def is_owed(absence):
+            first, last = absence._ems_local_dates()
+            return any(first <= day <= last for day in owed.get(absence.employee_id, ()))
+        return absences.filtered(is_owed)._ems_count_as_worked()
 
     @api.model
     def _ems_reopen_wrongly_discarded(self):

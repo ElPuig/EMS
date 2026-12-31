@@ -81,7 +81,7 @@ Introdúcelos **antes** de que lleguen. Cada noche, el EMS registra una ausencia
 
 ## Motivos de descarte de ausencias detectadas
 
-**Ausencias > Configuración > Motivos de descarte de ausencias detectadas**. Cuando el jefe de estudios o el jefe de estudios adjunto descarta una ausencia detectada, elige por qué de esta lista (mira [Ausencias detectadas](../head_of_studies/absences.md#revisar-una-ausencia-detectada)). El EMS trae tres: **Huelga**, **Error** y **Otros**. El administrador y los jefes de estudios pueden añadir más, cambiarles el nombre o reordenarlos arrastrándolos (el primero es el que se ofrece por defecto). Un motivo que ya se ha usado no se puede borrar: archívalo, para que deje de ofrecerse y las ausencias descartadas con él lo conserven.
+**Ausencias > Configuración > Motivos de descarte de ausencias detectadas**. Cuando el jefe de estudios o el jefe de estudios adjunto descarta una ausencia detectada, elige por qué de esta lista (mira [Ausencias detectadas](../head_of_studies/absences.md#revisar-una-ausencia-detectada)). El EMS trae tres: **Huelga**, **Error** y **Otros**. El administrador y los jefes de estudios pueden añadir más, cambiarles el nombre o reordenarlos arrastrándolos (el primero es el que se ofrece por defecto). **Las horas cuentan como trabajadas** indica, para cada motivo, si al descartar una ausencia se registra el fichaje del docente en esas horas: marcado en todos los motivos excepto **Huelga**. Cambiarlo solo afecta a las ausencias que se descarten a partir de entonces. Un motivo que ya se ha usado no se puede borrar: archívalo, para que deje de ofrecerse y las ausencias descartadas con él lo conserven.
 
 ## Quién aprueba
 

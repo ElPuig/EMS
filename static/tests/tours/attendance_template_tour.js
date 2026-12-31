@@ -61,7 +61,7 @@ registry.category("web_tour.tours").add("ems_attendance_template_view_tour", {
         {
             trigger: ".o_field_widget[name='attendance_schedule_ids'] .o_data_row button[name='action_open_form']",
             content: "Open the schedule line's own form (student_ids lives here, not the "
-                + "template - see plans/calendar_driven_attendance_templates.md, point 1)",
+                + "template - see issue #372)",
             run: "click",
         },
         {

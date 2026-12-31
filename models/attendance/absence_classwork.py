@@ -101,7 +101,8 @@ class EmsCourseAbsenceClasswork(models.Model):
     def _can_read_classwork(self, day, hour_from, hour_to, employee, group):
         """Whether the current user may read what `employee` left for their class of `group`: the
         teacher themselves, whoever organises that absence (_is_absence_manager), the guard sent to
-        the class, and the guards on duty at that time, who take it when nobody was sent."""
+        the group then (whichever of its teachers they replace), and the guards on duty at that time,
+        who take the class when nobody was sent."""
         user = self.env.user
         if employee.sudo().user_id == user or self._is_absence_manager(employee, group):
             return True
@@ -109,7 +110,7 @@ class EmsCourseAbsenceClasswork(models.Model):
         return bool(me) and (self._is_on_guard(day, me, hour_from, hour_to) or bool(
             self.env['ems.absence_cover'].sudo().search_count([
                 ('date', '=', day), ('state', '=', 'assigned'), ('guard_employee_id', '=', me.id),
-                ('absent_employee_id', '=', employee.id), ('group_id', '=', group.id),
+                ('group_id', '=', group.id),
                 ('hour_from', '<', hour_to), ('hour_to', '>', hour_from)], limit=1)))
 
     @api.model

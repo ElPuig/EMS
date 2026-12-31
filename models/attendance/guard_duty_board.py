@@ -1776,7 +1776,7 @@ class EmsCourseGuardDutyBoard(models.Model):
             return None
         return area_ids or None
 
-    def get_guard_duty_board_lines(self, weekday, shift, area_ids=None, day=None):
+    def get_guard_duty_board_lines(self, weekday, shift, area_ids=None, day=None, known_only=False):
         """Board rows for one weekday + shift: the group columns actually taught in that slot
         (grouped by area, then by name), one line per distinct time period (chronological), each
         with one cell per group (teacher(s) + room, or empty) plus the guard-duty teacher(s) for
@@ -1817,7 +1817,11 @@ class EmsCourseGuardDutyBoard(models.Model):
         absences table is built from. Without a date none of that can be resolved at all, so
         every one of those comes back empty and the board is the plain timetable. The same on a
         public holiday (issue #740): nobody is expected then, so nobody is missing either, and
-        'holiday' carries its name for the board to say so (False on any other day)."""
+        'holiday' carries its name for the board to say so (False on any other day).
+
+        `known_only` (issue #1030): only the absences somebody registered or EMS detected, not a
+        teacher who has just not checked in, and no pending 'actions' nor arrangement plans, which
+        nobody is there to read (see _get_uncovered_duties)."""
         self.ensure_one()
         area_ids = self._narrowing_area_ids(area_ids)
         day = fields.Date.to_date(day)
@@ -1829,7 +1833,7 @@ class EmsCourseGuardDutyBoard(models.Model):
             ('dayofweek', '=', weekday), ('hour_from', '>=', shift_start), ('hour_to', '<=', shift_end)])
         teaching_entries = entries.filtered(lambda attendance: attendance.subject_id or attendance.group_ids)
         guard_entries = entries.filtered(lambda attendance: attendance.non_teaching_is_guard)
-        intervals = self._get_guard_duty_absence_intervals(day, entries.employee_id, unchecked=True)
+        intervals = self._get_guard_duty_absence_intervals(day, entries.employee_id, unchecked=not known_only)
 
         areas = self._guard_duty_group_areas(teaching_entries.group_ids)
         level_ids = None
@@ -1910,7 +1914,8 @@ class EmsCourseGuardDutyBoard(models.Model):
                     **self._board_absence_row_management(management, teacher, group, hour_from, hour_to),
                 } for teacher in cell_teachers if teacher.id in row_absences]
             for row in covering:
-                row['arrangement_plans'] = self._board_row_arrangement_plans(management, day, row, hour_from, hour_to)
+                row['arrangement_plans'] = [] if known_only else self._board_row_arrangement_plans(
+                    management, day, row, hour_from, hour_to)
             if area_ids:
                 # A guard's own period is no longer necessarily one of 'periods' above (those now
                 # only come from teaching_entries) - fold it into whichever row's range genuinely
@@ -1939,6 +1944,8 @@ class EmsCourseGuardDutyBoard(models.Model):
             guard_absences = self._guard_duty_absence_state(
                 intervals, guards.mapped('employee_id'), hour_from, hour_to)
             covering += self._board_duty_rows(guards, guard_absences, management, hour_from, hour_to)
+            for row in covering:
+                row['resolved'] = self._is_board_row_resolved(row)
             dated_lines.append((hour_from, hour_to, {
                 'time_label': "%s-%s" % (self._format_report_time(hour_from), self._format_report_time(hour_to)),
                 'hour_from': hour_from,
@@ -1995,11 +2002,46 @@ class EmsCourseGuardDutyBoard(models.Model):
             'schedule_grid': grid.schedule(),
             'absence_grid': grid.absences(),
             'actions': self._board_action_sections(
-                management, day, management['actions'] + self._arrangement_plan_actions(dated_lines)) if management else [],
+                management, day, management['actions'] + self._arrangement_plan_actions(dated_lines)) if management and not known_only else [],
             # _is_absence_manager's answers for this load, to reuse (issue #725).
             'managers': management['managers'] if management else {},
             'holiday': holiday.name if holiday else False,
         }
+
+    @staticmethod
+    def _is_board_row_resolved(row):
+        """Whether nobody else is needed for an absences-table row, which strikes it out: a co-teacher
+        is in the class, guards cover all of it, the families were told the students can stay at
+        home, or an internal arrangement in effect takes care of it."""
+        return bool(row['covered'] or row['authorized'] or (row['covers'] and not row['missing'])
+                    or (row['arrangement'] and row['arrangement'].is_effective))
+
+    @staticmethod
+    def _board_shift_of(hour):
+        return next((shift for shift, (start, stop) in SHIFT_HOURS.items() if start <= hour < stop), 'morning')
+
+    def _get_uncovered_duties(self, day):
+        """The rows of the absences table of `day` that still need somebody (issue #1030), in both
+        shifts, in time order: each with its period ('hour_from', 'hour_to'), the 'periods' nobody
+        covers (part of it when a guard covers the rest) and 'original_absent', whose absence it
+        comes from. A teacher who has just not checked in is not one: most of them are in class and
+        forgot, and whoever is on guard sees it on the board. Empty on a weekend or a holiday."""
+        self.ensure_one()
+        if str(day.weekday()) not in WEEKDAYS:
+            return []
+        duties = []
+        covers = self._get_day_covers(day)
+        for shift in SHIFT_HOURS:
+            for line in self.get_guard_duty_board_lines(str(day.weekday()), shift, day=day, known_only=True)['lines']:
+                period = (line['hour_from'], line['hour_to'])
+                duties += [{
+                    **row,
+                    'hour_from': period[0],
+                    'hour_to': period[1],
+                    'periods': row['missing'] or [period],
+                    'original_absent': self._original_absent(covers, row['teacher'], row['group'], *period),
+                } for row in line['absences'] if not row['resolved']]
+        return duties
 
     def _board_cell_arrangements(self, management, group, teachers, hour_from, hour_to):
         """How the internal arrangements in effect (issue #605) change one timetable cell, so the
@@ -2350,6 +2392,8 @@ class EmsCourseGuardDutyBoard(models.Model):
             unmatched_guards -= guards
             guard_absences = self._guard_duty_absence_state(intervals, guards.mapped('employee_id'), hour_from, hour_to)
             covering = self._board_duty_rows(guards, guard_absences, management, hour_from, hour_to)
+            for row in covering:
+                row['resolved'] = self._is_board_row_resolved(row)
             dated_lines.append((hour_from, hour_to, {
                 'time_label': "%s-%s" % (self._format_report_time(hour_from), self._format_report_time(hour_to)),
                 'hour_from': hour_from,
@@ -2489,6 +2533,7 @@ class EmsCourseGuardDutyBoard(models.Model):
                     'subject': row['subject'].acronym if row['subject'] else False,
                     'room': row['room'].display_name if row['room'] else False,
                     'covered': row['covered'],
+                    'resolved': row['resolved'],
                     'covers': [{
                         'id': cover.id,
                         'guard_id': cover.guard_employee_id.id,

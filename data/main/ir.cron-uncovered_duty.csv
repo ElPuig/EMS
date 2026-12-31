@@ -1,0 +1,2 @@
+"id","name","model_id/id","user_id/id","state","code","interval_number","interval_type"
+"ems.ir_cron_uncovered_duties","EMS: Classes and guard duties nobody covers","ems.model_ems_uncovered_duty_warning","base.user_root","code","model._cron_ems_uncovered_duties()","15","minutes"

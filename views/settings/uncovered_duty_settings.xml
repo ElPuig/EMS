@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Issue #1030: who is warned, in each area, about a class or guard duty nobody covers.
+             Opened from Settings > Guard Duty Board Settings (models/settings/uncovered_duty_settings.py). -->
+        <record id="view_uncovered_duty_settings_form" model="ir.ui.view">
+            <field name="name">ems.uncovered_duty_settings.form</field>
+            <field name="model">ems.uncovered_duty_settings</field>
+            <field name="arch" type="xml">
+                <form string="Who is warned in each area">
+                    <p class="text-muted">When a teacher is away and nobody covers one of their classes or guard duties, these people of the teacher's own area are told. With both boxes unticked, nobody is told in that area.</p>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="area_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="manager_id" options="{'no_open': True}"/>
+                            <field name="ems_uncovered_warn_manager" widget="boolean_toggle"/>
+                            <field name="ems_uncovered_warn_chiefs" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                    <footer>
+                        <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_uncovered_duty_settings" model="ir.actions.act_window">
+            <field name="name">Who is warned in each area</field>
+            <field name="res_model">ems.uncovered_duty_settings</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

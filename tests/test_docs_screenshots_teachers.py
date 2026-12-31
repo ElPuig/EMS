@@ -1202,25 +1202,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             "als teus passis de llista (surt en gris, «no ha d'assistir»)."))
         message = self.teacher_user.with_context(mail_notify_force_send=False)._ems_send_daily_summary()
         mail = self.env['mail.mail'].search([('mail_message_id', '=', message.id)], limit=1)
-        page = (
-            '<div id="ems-digest" style="background:#fff;padding:16px;width:680px;">'
-            '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;'
-            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>'
-            '<iframe id="ems-digest-mail" style="border:0;width:100%%;"></iframe></div>'
-        ) % message.subject
-        load = (
-            'document.body.innerHTML = %s;'
-            'var frame = document.getElementById("ems-digest-mail");'
-            'frame.onload = function () {'
-            '  frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px";'
-            '  frame.classList.add("ems-ready"); };'
-            'frame.srcdoc = %s;'
-        ) % (json.dumps(page), json.dumps(mail.body_html))
-        self._capture(
-            '/odoo', '#ems-digest', 'resum-diari-02-correu.png',
-            login='doc_shot_teacher', wait_for='.o_main_navbar',
-            run=load, wait_after='#ems-digest-mail.ems-ready',
-        )
+        self._capture_email(message.subject, mail.body_html, 'resum-diari-02-correu.png', login='doc_shot_teacher')
 
     def test_capture_daily_summary_snooze(self):
         # 3. Postponing a task (issue #727): My Activities, which opens on the teacher's own tasks

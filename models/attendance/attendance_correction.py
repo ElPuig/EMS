@@ -394,6 +394,7 @@ class ems_attendance(models.Model):
     # The guard duty board reloads when a check-in changes (issue #692).
     _inherit = ["hr.attendance", "ems.guard_board_notifier"]
     _guard_board_fields = ("employee_id", "check_in")
+    _guard_board_affects_cover = False
 
     correction_ids = fields.One2many(string="Correction requests", comodel_name="ems.attendance_correction", inverse_name="attendance_id")
     correction_count = fields.Integer(string="Correction requests count", compute="_compute_correction_count")

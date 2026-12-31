@@ -191,6 +191,21 @@ Shortly before an absence of a teacher of your department starts, you receive an
 
 ---
 
+### The warning when nobody covers a class or a guard duty
+
+If a teacher is away and nobody covers one of their classes, or one of their WC or break guard duties, EMS tells you by itself:
+
+- **If it is today**, you get a message straight away (by email or in your EMS inbox, as you prefer), with everything left uncovered: the time, the group, the room and the absent teacher.
+- **If it is on the next school day**, it is in your [daily summary](../teachers/daily-summary.md).
+
+![EMS email saying that nobody covers two classes of an absent teacher today](../../assets/department_chiefs/uncovered-duty-email.png)
+
+The **Open the guard schedule** link takes you to that day's Absences table, to send somebody. EMS waits a few minutes after each change, so you have time to organise the absence before it tells anybody.
+
+You are told about each class or guard duty **once**. If you send a guard and then remove them, you are told again. There is no warning if another teacher is in the class, if the families already know that the group is not coming, for hours already past or on public holidays. Nor for a teacher who has simply not checked in: that only shows on the guard duty schedule.
+
+Who is told depends on the area: in some, the Department Chief and Seminar Chief of the absent teacher and the Deputy Head of Studies; in others, only the Head of Studies. The administrator decides (see [Who is told about an uncovered class](../admin/absences.md#who-is-told-about-an-uncovered-class)).
+
 ### When the absence changes afterwards
 
 If an absence is refused, cancelled or shortened, or a co-teacher turns out to be in, what was organised may no longer be needed. Nothing is undone automatically: the boxes above the table tell you, and you decide.

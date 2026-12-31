@@ -135,6 +135,10 @@ ACCESS_MATRIX = {
         'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu', 'settings_admin': 'rwcu'},
     # Read from a database dump or the shell (issue #1027): the system administrator only reads it, the board writes it with sudo().
     'ems.guard_board_log': {'teacher': '', 'head_of_studies': '', 'secretary': ''},
+    # Issue #1030: the scheduled action writes the warnings with sudo(); who gets them is chosen in Settings.
+    'ems.uncovered_duty_warning': {'teacher': '', 'department_chief': '', 'head_of_studies': '', 'secretary': '', 'settings_admin': 'r'},
+    'ems.uncovered_duty_settings': {
+        'teacher': '', 'head_of_studies': '', 'director': '', 'secretary': '', 'academic_admin': '', 'settings_admin': 'rwcu'},
     'ems.info_notice': {'teacher': '', 'secretary': '', 'head_of_studies': '', 'settings_admin': 'r'},
     'ems.criteria': {'teacher': 'r', 'secretary': 'r'},
     # Issue #683: the applications have record rules and a write() guard, tested in test_erasmus.py.

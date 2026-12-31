@@ -4,6 +4,7 @@
 identically across dozens of test files)."""
 
 import base64
+import html
 import io
 import itertools
 import json
@@ -869,6 +870,28 @@ class DocsScreenshotMixin:
             browser._websocket_request('Input.dispatchMouseEvent', params={
                 'type': event, 'x': box['x'], 'y': box['y'], 'button': 'left', 'clickCount': 1,
             })
+
+    def _capture_email(self, subject, body_html, filename, login):
+        """An email as it reaches the inbox: its HTML in an iframe under its subject line, so the
+        backend's own styles don't touch it."""
+        page = (
+            '<div id="ems-email" style="background:#fff;padding:16px;width:680px;">'
+            '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;'
+            'padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #dadce0;">%s</div>'
+            '<iframe id="ems-email-body" style="border:0;width:100%%;"></iframe></div>'
+        ) % html.escape(subject)
+        load = (
+            'document.body.innerHTML = %s;'
+            'var frame = document.getElementById("ems-email-body");'
+            'frame.onload = function () {'
+            '  frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px";'
+            '  frame.classList.add("ems-ready"); };'
+            'frame.srcdoc = %s;'
+        ) % (json.dumps(page), json.dumps(str(body_html)))
+        self._capture(
+            '/odoo', '#ems-email', filename, login=login, wait_for='.o_main_navbar',
+            run=load, wait_after='#ems-email-body.ems-ready',
+        )
 
     MARK_RADIUS = 13
 

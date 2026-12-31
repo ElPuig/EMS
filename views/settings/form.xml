@@ -151,6 +151,10 @@
                             <setting string="Longer break" help="When the lessons right before or after a break have no teacher, the guard duty board offers to make the break longer. Only the students are told, and students under 18 still cannot leave the centre, so those lessons keep needing a guard teacher." id="ems_absence_change_long_break">
                                 <field name="ems_absence_change_long_break"/>
                             </setting>
+                            <setting string="Uncovered classes and guard duties" help="Who is told when a teacher is away and nobody covers one of their classes or guard duties, chosen for each area: the area's manager (Head of Studies or Deputy), the Department and Seminar Chiefs of the absent teacher, both or nobody. Today's are told at once; those of the next school day, in the daily summary." id="ems_uncovered_duties">
+                                <button name="%(ems.action_uncovered_duty_settings)d" type="action"
+                                        string="Who is warned in each area" icon="oi-arrow-right" class="btn-link"/>
+                            </setting>
                         </block>
 
                          <block title="Student's Attendance Settings" name="ems_attendance_settings">

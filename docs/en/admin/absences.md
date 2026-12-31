@@ -43,6 +43,21 @@ Coming in later and leaving earlier are only offered to the groups of the levels
 
 Switching one off does not undo what was already communicated: if the absence changes afterwards, the schedule still offers the correction.
 
+### Who is told about an uncovered class
+
+When a teacher is away and nobody covers one of their classes or guard duties, EMS tells the people you choose for each area. In **Settings > EMS > Guard Duty Board Settings > Uncovered classes and guard duties**, click **Who is warned in each area**:
+
+![Dialog to choose who is warned in each area, with a box for the Head of Studies or Deputy and another for the Department and Seminar Chiefs](../../assets/admin/admin-uncovered-duty-areas.png)
+
+| Box | Who is told |
+|---|---|
+| Warn the Head of Studies or Deputy | The area's manager (the **Area Manager** column) |
+| Warn the Department and Seminar Chiefs | Those of the absent teacher's department, not every one in the area |
+
+At first, an area run by a Deputy Head of Studies has both boxes ticked, and one run by a Head of Studies only their own. If you later change the manager's position on the department, the boxes go back to those values. **With both boxes unticked, nobody is told in that area**: the right choice for one that does not organise its guards with EMS.
+
+If the absent teacher is the one who would be told and nobody else is left, the Director is. When the warning arrives is explained in [Organising absences](../department_chiefs/absences.md#the-warning-when-nobody-covers-a-class-or-a-guard-duty).
+
 ---
 
 ## The absence type catalogue

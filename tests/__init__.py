@@ -508,3 +508,6 @@ from . import test_docs_screenshots_department_analysis
 from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour
+from . import test_uncovered_duty
+from . import test_uncovered_duty_tour
+from . import test_docs_screenshots_uncovered_duty

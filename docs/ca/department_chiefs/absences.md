@@ -191,6 +191,21 @@ Poc abans que comenci l'absència d'un docent del teu departament, reps un corre
 
 ---
 
+### L'avís quan ningú no cobreix una classe o una guàrdia
+
+Si un docent és absent i ningú no cobreix una de les seves classes o una de les seves guàrdies de WC o de pati, EMS t'avisa tot sol:
+
+- **Si és d'avui**, reps un missatge de seguida (per correu o a la teva safata d'EMS, segons les teves preferències), amb tot el que està sense cobrir: l'hora, el grup, l'aula i el docent absent.
+- **Si és del dia lectiu següent**, surt al teu [resum diari](../teachers/daily-summary.md).
+
+![Correu d'EMS que avisa que avui ningú no cobreix dues classes d'un docent absent](../../assets/department_chiefs/uncovered-duty-email.png)
+
+L'enllaç **Obre l'horari de guàrdies** et porta a la Taula d'absències d'aquell dia, per enviar-hi algú. EMS espera uns minuts després de cada canvi, per donar-te temps d'organitzar l'absència abans d'avisar.
+
+De cada classe o guàrdia s'avisa **una sola vegada**. Si envies un docent de guàrdia i després el retires, torna a avisar. No avisa si hi ha un altre docent a l'aula, si les famílies ja saben que el grup no ve, de les hores que ja han passat ni en festius. Tampoc d'un docent que simplement no ha fitxat: això només es veu a l'horari de guàrdies.
+
+Qui rep l'avís depèn de l'àrea: en algunes, els caps de departament i de seminari del docent absent i el cap d'estudis adjunt; en d'altres, només el cap d'estudis. Ho decideix l'administrador (consulta [Qui rep l'avís d'una classe sense cobrir](../admin/absences.md#qui-rep-lavís-duna-classe-sense-cobrir)).
+
 ### Quan l'absència canvia després
 
 Si una absència es rebutja, s'anul·la o s'escurça, o resulta que un altre docent sí que hi és, el que s'havia organitzat pot deixar de caldre. Res no es desfà automàticament: els quadres de damunt la taula t'ho indiquen, i tu decideixes.

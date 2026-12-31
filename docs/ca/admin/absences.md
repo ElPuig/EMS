@@ -43,6 +43,21 @@ Entrar més tard i sortir abans només s'ofereixen als grups dels nivells de la 
 
 Desactivar-ne un no desfà el que ja s'ha comunicat: si l'absència canvia després, el quadre continua oferint la correcció.
 
+### Qui rep l'avís d'una classe sense cobrir
+
+Quan un docent és absent i ningú no cobreix una de les seves classes o guàrdies, EMS avisa qui triïs a cada àrea. A **Ajustos > EMS > Configuració del quadre de guàrdies > Classes i guàrdies sense cobrir**, fes clic a **Qui rep l'avís a cada àrea**:
+
+![Finestra per triar qui rep l'avís a cada àrea, amb una casella per al cap d'estudis o adjunt i una altra per als caps de departament i de seminari](../../assets/admin/admin-uncovered-duty-areas.png)
+
+| Casella | Qui rep l'avís |
+|---|---|
+| Avisa el cap d'estudis o adjunt | El responsable de l'àrea (la columna **Responsable d'àrea**) |
+| Avisa els caps de departament i de seminari | Els del departament del docent absent, no tots els de l'àrea |
+
+Al principi, una àrea dirigida per un cap d'estudis adjunt té les dues caselles marcades, i una de dirigida per un cap d'estudis, només la seva. Si després canvies el càrrec del responsable al departament, les caselles tornen a aquests valors. **Amb les dues caselles desmarcades, en aquella àrea no s'avisa ningú**: és el que convé en una àrea que no organitza les guàrdies amb EMS.
+
+Si l'absent és qui hauria de rebre l'avís i no queda ningú més, el rep el director o la directora. Quan arriba l'avís s'explica a [Organitzar les absències](../department_chiefs/absences.md#lavís-quan-ningú-no-cobreix-una-classe-o-una-guàrdia).
+
 ---
 
 ## El catàleg de tipus d'absència

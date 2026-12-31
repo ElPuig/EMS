@@ -1865,6 +1865,7 @@ msgstr "Esteu segur que voleu eliminar aquest element?"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_department_form
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__manager_id
 msgid "Area Manager"
 msgstr "Responsable d'àrea"
 
@@ -2566,6 +2567,7 @@ msgstr "Pot editar"
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_deny_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_uncovered_duty_settings_form
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -3331,6 +3333,9 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__create_uid
@@ -3558,6 +3563,9 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__create_date
@@ -3769,6 +3777,7 @@ msgstr "Dades descarregades"
 #: code:addons/ems/models/erasmus/project_money.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__date
 #: code:addons/ems/models/quality/issue_import.py:0
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__date
 msgid "Date"
 msgstr "Data"
 
@@ -4138,6 +4147,9 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__display_name
@@ -5221,6 +5233,7 @@ msgstr "Divendres"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_from
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_start
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__hour_from
 msgid "From"
 msgstr "De"
 
@@ -5487,6 +5500,7 @@ msgstr "Atorgar accés"
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__group_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__group_id
 msgid "Group"
 msgstr "Grup"
 
@@ -5926,6 +5940,9 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__id
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__id
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__id
@@ -6778,6 +6795,9 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__write_uid
@@ -7005,6 +7025,9 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_reject_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_student_walkout_rejection_reason__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_walkout_levels_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__write_date
@@ -8039,6 +8062,7 @@ msgstr "Notificar família/tutor"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_notice_line__notice_id model_terms:ir.ui.view,arch_db:ems.view_notice_form
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__notice_id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__notice_id
 msgid "Notice"
 msgstr "Comunicat"
 
@@ -9026,6 +9050,7 @@ msgstr "Motiu:"
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__limesurvey_recipient_id model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard_line__recipient_id model_terms:ir.ui.view,arch_db:ems.view_portal_access_wizard_form
 #: model:ir.model.fields,field_description:ems.field_ems_info_notice__user_id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__user_id
 msgid "Recipient"
 msgstr "Destinatari"
 
@@ -9558,6 +9583,7 @@ msgstr "Dissabte"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_expense_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_partner_payment_quick_form
 #: model_terms:ir.ui.view,arch_db:ems.view_convalidation_verification_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_uncovered_duty_settings_form
 msgid "Save"
 msgstr "Desar"
 
@@ -11269,6 +11295,7 @@ msgstr "Avuí"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_self_assessment__date_to
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_staff_proposal_wizard__proposal_date_end
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__hour_to
 msgid "To"
 msgstr "A"
 
@@ -11924,6 +11951,7 @@ msgstr "Indica si hi ha nota final (la nota calculada està disponible)."
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard_line__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_grant_wizard_outcome__wizard_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__wizard_id
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
 
@@ -16379,6 +16407,7 @@ msgstr "El rol de secretari/ària no es pot assignar ni treure manualment, es ge
 #: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report__area_id
 #: model:ir.model.fields,field_description:ems.field_ems_staff_walkout_report_line__area_id
 #: model_terms:ir.ui.view,arch_db:ems.view_staff_walkout_report_line_search
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__area_id
 msgid "Area"
 msgstr "Àrea"
 
@@ -16857,6 +16886,7 @@ msgstr "Taula d'absències -"
 #: code:addons/ems/static/src/xml/backend/guard_duty_board_field.xml:0
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__duty_id
 #: model_terms:ir.ui.view,arch_db:ems.report_guard_duty_board
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__duty_id
 msgid "Guard duty"
 msgstr "Guàrdia"
 
@@ -24510,6 +24540,7 @@ msgstr "Cobertura d'absència: un docent de guàrdia enviat a una classe sense e
 #. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__absent_employee_id
 #: code:addons/ems/static/src/js/backend/guard_cover_dialog.js:0
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_warning__absent_employee_id
 msgid "Absent teacher"
 msgstr "Docent absent"
 
@@ -74719,3 +74750,99 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "%(date)s, %(duty)s. Nobody covers it yet."
+msgstr "%(date)s, %(duty)s. Encara no ho cobreix ningú."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "Open the guard schedule"
+msgstr "Obre l'horari de guàrdies"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "%(duty)s. Absent teacher: %(teacher)s"
+msgstr "%(duty)s. Docent absent: %(teacher)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "Nobody covers this today: %(duty)s"
+msgstr "Avui ningú no cobreix: %(duty)s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "%(count)s classes or guard duties have nobody to cover them today"
+msgstr "Avui hi ha %(count)s classes o guàrdies que ningú no cobreix"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "The teacher is away and nobody has been sent to cover for them:"
+msgstr "El docent és absent i no s'hi ha enviat ningú:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_department__ems_uncovered_warn_manager
+msgid "Uncovered guards: warn the area's manager"
+msgstr "Guàrdies sense cobrir: avisa el responsable de l'àrea"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_department__ems_uncovered_warn_chiefs
+msgid "Uncovered guards: warn the Department and Seminar Chiefs"
+msgstr "Guàrdies sense cobrir: avisa els caps de departament i de seminari"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__ems_uncovered_warn_manager
+msgid "Warn the Head of Studies or Deputy"
+msgstr "Avisa el cap d'estudis o adjunt"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings_line__ems_uncovered_warn_chiefs
+msgid "Warn the Department and Seminar Chiefs"
+msgstr "Avisa els caps de departament i de seminari"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_uncovered_duty_settings model_terms:ir.ui.view,arch_db:ems.view_uncovered_duty_settings_form model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Who is warned in each area"
+msgstr "Qui rep l'avís a cada àrea"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_uncovered_duty_settings_form
+msgid "When a teacher is away and nobody covers one of their classes or guard duties, these people of the teacher's own area are told. With both boxes unticked, nobody is told in that area."
+msgstr "Quan un docent és absent i ningú no cobreix una de les seves classes o guàrdies, s'avisa aquestes persones de la seva àrea. Amb les dues caselles desmarcades, en aquella àrea no s'avisa ningú."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Uncovered classes and guard duties"
+msgstr "Classes i guàrdies sense cobrir"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Who is told when a teacher is away and nobody covers one of their classes or guard duties, chosen for each area: the area's manager (Head of Studies or Deputy), the Department and Seminar Chiefs of the absent teacher, both or nobody. Today's are told at once; those of the next school day, in the daily summary."
+msgstr "Qui rep l'avís quan un docent és absent i ningú no cobreix una de les seves classes o guàrdies. Es tria per a cada àrea: el responsable de l'àrea (cap d'estudis o adjunt), els caps de departament i de seminari del docent absent, tots o ningú. De les d'avui s'avisa de seguida; de les del dia lectiu següent, al resum diari."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_uncovered_duty_settings
+msgid "Who is warned about uncovered classes and guard duties in each area"
+msgstr "Qui rep l'avís de classes i guàrdies sense cobrir a cada àrea"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_uncovered_duty_settings_line
+msgid "Who is warned about uncovered classes and guard duties in an area"
+msgstr "Qui rep l'avís de classes i guàrdies sense cobrir en una àrea"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_uncovered_duty_warning
+msgid "Warning about a class or guard duty nobody covers"
+msgstr "Avís d'una classe o guàrdia que ningú no cobreix"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_uncovered_duty_settings__line_ids
+msgid "Areas"
+msgstr "Àrees"

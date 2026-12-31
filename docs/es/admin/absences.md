@@ -43,6 +43,21 @@ Entrar más tarde y salir antes solo se ofrecen a los grupos de los niveles de l
 
 Desactivar uno no deshace lo que ya se ha comunicado: si la ausencia cambia después, el cuadro sigue ofreciendo la corrección.
 
+### Quién recibe el aviso de una clase sin cubrir
+
+Cuando un docente está ausente y nadie cubre una de sus clases o guardias, EMS avisa a quien elijas en cada área. En **Ajustes > EMS > Configuración del cuadro de guardias > Clases y guardias sin cubrir**, haz clic en **A quién se avisa en cada área**:
+
+![Ventana para elegir a quién se avisa en cada área, con una casilla para el jefe de estudios o adjunto y otra para los jefes de departamento y de seminario](../../assets/admin/admin-uncovered-duty-areas.png)
+
+| Casilla | A quién se avisa |
+|---|---|
+| Avisar al jefe de estudios o adjunto | Al responsable del área (la columna **Responsable de área**) |
+| Avisar a los jefes de departamento y de seminario | A los del departamento del docente ausente, no a todos los del área |
+
+Al principio, un área dirigida por un jefe de estudios adjunto tiene las dos casillas marcadas, y una dirigida por un jefe de estudios, solo la suya. Si después cambias el cargo del responsable en el departamento, las casillas vuelven a esos valores. **Con las dos casillas desmarcadas, en esa área no se avisa a nadie**: es lo que conviene en un área que no organiza sus guardias con EMS.
+
+Si el ausente es quien debería recibir el aviso y no queda nadie más, lo recibe el director o la directora. Cuándo llega el aviso se explica en [Organizar las ausencias](../department_chiefs/absences.md#el-aviso-cuando-nadie-cubre-una-clase-o-una-guardia).
+
 ---
 
 ## El catálogo de tipos de ausencia

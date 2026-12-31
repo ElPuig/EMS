@@ -643,7 +643,7 @@ export class GuardDutyBoard extends Component {
     absenceRowClass(absence) {
         const classes = {
             o_guard_board_absence_covered: absence.covered,
-            o_guard_board_absence_struck: !absence.covered && Boolean(this.isFullyCovered(absence) || absence.authorized || this.isArranged(absence)),
+            o_guard_board_absence_struck: !absence.covered && absence.resolved,
             o_guard_board_absence_manageable: this.isAssignable(absence) || absence.can_self_assign || Boolean(absence.self_cover_id)
                 || absence.can_mark_present,
             o_guard_board_absence_not_on_guard: Boolean(this.notOnGuardReason(absence)),

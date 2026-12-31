@@ -191,6 +191,21 @@ Poco antes de que empiece la ausencia de un docente de tu departamento, recibes 
 
 ---
 
+### El aviso cuando nadie cubre una clase o una guardia
+
+Si un docente está ausente y nadie cubre una de sus clases o una de sus guardias de WC o de patio, EMS te avisa solo:
+
+- **Si es de hoy**, recibes un mensaje enseguida (por correo o en tu bandeja de EMS, según tus preferencias), con todo lo que está sin cubrir: la hora, el grupo, el aula y el docente ausente.
+- **Si es del siguiente día lectivo**, sale en tu [resumen diario](../teachers/daily-summary.md).
+
+![Correo de EMS que avisa de que hoy nadie cubre dos clases de un docente ausente](../../assets/department_chiefs/uncovered-duty-email.png)
+
+El enlace **Abrir el horario de guardias** te lleva a la Tabla de ausencias de ese día, para enviar a alguien. EMS espera unos minutos después de cada cambio, para darte tiempo a organizar la ausencia antes de avisar.
+
+De cada clase o guardia se avisa **una sola vez**. Si envías a un docente de guardia y después lo retiras, vuelve a avisar. No avisa si hay otro docente en el aula, si las familias ya saben que el grupo no viene, de las horas que ya han pasado ni en festivos. Tampoco de un docente que simplemente no ha fichado: eso solo se ve en el horario de guardias.
+
+Quién recibe el aviso depende del área: en algunas, los jefes de departamento y de seminario del docente ausente y el jefe de estudios adjunto; en otras, solo el jefe de estudios. Lo decide el administrador (ver [Quién recibe el aviso de una clase sin cubrir](../admin/absences.md#quién-recibe-el-aviso-de-una-clase-sin-cubrir)).
+
 ### Cuando la ausencia cambia después
 
 Si una ausencia se rechaza, se anula o se acorta, o resulta que otro docente sí está, lo que se había organizado puede dejar de hacer falta. Nada se deshace automáticamente: los recuadros de encima de la tabla te lo indican, y tú decides.

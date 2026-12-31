@@ -1040,3 +1040,6 @@ ems.access_ems_study_erasmus,ems.access_ems_study_erasmus,ems.model_ems_study,em
 ems.access_ems_level_quality,ems.access_ems_level_quality,ems.model_ems_level,ems.group_quality,1,0,0,0
 ems.access_ems_outcome_quality,ems.access_ems_outcome_quality,ems.model_ems_outcome,ems.group_quality,1,0,0,0
 ems.access_ems_content_quality,ems.access_ems_content_quality,ems.model_ems_content,ems.group_quality,1,0,0,0
+ems.access_ems_uncovered_duty_settings_system,ems.access_ems_uncovered_duty_settings_system,ems.model_ems_uncovered_duty_settings,base.group_system,1,1,1,1
+ems.access_ems_uncovered_duty_settings_line_system,ems.access_ems_uncovered_duty_settings_line_system,ems.model_ems_uncovered_duty_settings_line,base.group_system,1,1,1,1
+ems.access_ems_uncovered_duty_warning_system,ems.access_ems_uncovered_duty_warning_system,ems.model_ems_uncovered_duty_warning,base.group_system,1,0,0,0

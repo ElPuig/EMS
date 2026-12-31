@@ -1747,6 +1747,8 @@ click on a free line still asks for (there the click is the only step).
   commit (`bus.bus._sendone`), so a rolled-back change says nothing. The channel is a plain string
   any client can subscribe to, the guard room kiosk (#591/#642) included, and the message only
   carries dates, never who or what.
+  The same mixin asks for a check of the [uncovered duties](uncovered_duty.md) (issue #1030), except from
+  `hr.attendance` (`_guard_board_affects_cover = False`).
 - **A lesson starts or ends today.** The client sets one timer for the next `hour_from`/`hour_to`
   of the lines on screen (plus a second): that is when a class whose teacher has not checked in
   appears, and when a row stops offering "They are in the classroom".
@@ -1797,6 +1799,7 @@ flowchart TD
 
 ## Related docs
 
+- [Uncovered classes and guard duties](uncovered_duty.md) — who is told when a row of the absences table still needs somebody
 - [Non-teaching types](../employees/non_teaching_type.md)
 - [Teacher working schedules & schedule frameworks](../employees/working_schedule.md)
 - [Group Schedule](../contacts/group_schedule.md) — the aggregation precedent this board generalizes

@@ -23,6 +23,9 @@ class EmsGuardBoardNotifier(models.AbstractModel):
     _description = 'Guard duty board change notifier'
 
     _guard_board_fields = ()
+    # Whether a change may leave a class or a guard duty without anybody, or cover one: the board's
+    # uncovered duties are then checked soon (issue #1030). Not a check-in.
+    _guard_board_affects_cover = True
 
     def _guard_board_spans(self):
         """`{(date_from, date_to)}`: the days of the board these records appear on."""
@@ -36,7 +39,10 @@ class EmsGuardBoardNotifier(models.AbstractModel):
 
     def _notify_guard_board(self):
         bus = self.env['bus.bus'].sudo()
-        for date_from, date_to in {span for span in self._guard_board_spans() if all(span)}:
+        spans = {span for span in self._guard_board_spans() if all(span)}
+        if self._guard_board_affects_cover:
+            self.env['ems.uncovered_duty_warning']._ems_schedule_check(spans)
+        for date_from, date_to in spans:
             bus._sendone(GUARD_BOARD_CHANNEL, GUARD_BOARD_CHANGED,
                          {'date_from': str(date_from), 'date_to': str(date_to)})
 

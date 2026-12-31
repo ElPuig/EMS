@@ -5,7 +5,7 @@
 - `_ems_clear_operational_records()` clears the students by batches of 100: one at a time, each one synchronised the evaluations of the whole centre again.
 - `_apply_attendance_records_archival()` looks at every past justification in one go, instead of one search over all the roll-call lines for each.
 - Past sessions already archived are no longer written again at every transition.
-- The same run takes 115 seconds now, and the resulting data is the same in every table (compared row by row, with all the studies and with two of them).
+- The same run takes 115 seconds now, also with five courses of attendance history, and the resulting data is the same in every table (compared row by row, with all the studies and with two of them).
 - The indexes are created by the module upgrade, no migration needed.
 
 # Internal changes:

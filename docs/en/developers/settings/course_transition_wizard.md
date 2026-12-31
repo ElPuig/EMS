@@ -597,7 +597,8 @@ places used to break that and are pinned by tests in `tests/test_course_transiti
 Measured on a development database (1,243 students, 128,000 roll-call lines, 23,000 attendance issues,
 387 enrollments for the incoming course), all the studies in one run and in a rolled-back
 transaction: 115 s and 137,000 queries (382 s and 233,000 before), with the same result in every
-table. The preview takes under 1 s. What is left grows with the number of students, enrollments and
+table. With four more courses of attendance history added (638,000 roll-call lines) it takes the same.
+The preview takes under 1 s. What is left grows with the number of students, enrollments and
 teaching blocks in scope.
 
 ### Conditional flip (step 5)

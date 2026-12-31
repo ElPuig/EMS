@@ -8,7 +8,7 @@
                 <list default_order="sequence, name">
                     <field name="sequence" widget="handle"/>
                     <field name="name"/>
-                    <field name="counts_as_worked"/>
+                    <field name="counts_as_worked" width="280px"/>
                 </list>
             </field>
         </record>

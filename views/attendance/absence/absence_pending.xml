@@ -232,10 +232,19 @@
                         These absences are archived with this reason and nobody is told. The teacher
                         does not see the reason, which decides whether the hours count as worked.
                     </p>
+                    <field name="absence_ids" invisible="1"/>
                     <group>
-                        <field name="absence_ids" invisible="1"/>
-                        <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
-                        <field name="counts_as_worked"/>
+                        <group>
+                            <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <div colspan="2" class="d-flex align-items-center">
+                                <field name="counts_as_worked" class="w-auto me-2"/>
+                                <label for="counts_as_worked"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
                         <field name="details" placeholder="Optional, for the reviewers' own reference"/>
                     </group>
                     <footer>

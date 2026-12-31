@@ -83,6 +83,8 @@ El procedimiento es el siguiente:
 
 Las matrículas se crearán en estado **borrador** y pasarán a secretaría. Será secretaría quien las revisará y las enviará a las familias para que las confirmen a través del portal del alumnado.
 
+> Una matrícula muestra sus conceptos y el precio, pero no las facturas ni los pagos: desde la versión 18.0.0.61.1 solo los ven secretaría, el jefe de estudios, el jefe de estudios adjunto, la dirección y la familia.
+
 ---
 
 [← Volver al índice de tutores](index.md)

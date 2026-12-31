@@ -11,6 +11,12 @@ from .common import create_role_user
 # each model's own test file. Replaces the per-model test_<role>_can/cannot_<op> methods that
 # used to repeat this check file by file (issue #567).
 ACCESS_MATRIX = {
+    # Issue #544: the enrollment invoices. The secretary's office has Odoo's own accounting rights.
+    **{model: {
+        'teacher': '', 'tutor': '', 'department_chief': '', 'orientation': '', 'orientation_admin': '',
+        'coexistence': '', 'coexistence_admin': '', 'tac': '', 'tac_admin': '', 'head_of_studies': 'r',
+        'director': 'r', 'secretary': 'rwcu', 'secretary_admin': 'rwcu', 'academic_admin': 'r',
+    } for model in ('account.move', 'account.move.line')},
     # Every write goes through the guard duty board's own methods, which check the hierarchy and
     # write with sudo() (see models/attendance/absence_coverage.py).
     'ems.absence_cover': {'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r'},

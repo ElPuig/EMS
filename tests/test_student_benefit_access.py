@@ -228,22 +228,6 @@ class TestStudentBenefitAccess(StudentDetailFixtures, TransactionCase):
             student.write({'special_needs': 'nee_b'})
         self.assertEqual(self.student.stored_special_needs, 'nee_a')
 
-    def test_only_enrollment_readers_read_the_invoices(self):
-        """An invoice line spells out the student's bonification or exemption."""
-        invoice = self.env['account.move'].create({
-            'move_type': 'out_invoice', 'partner_id': self.student.id,
-            'invoice_line_ids': [Command.create({'name': 'Fee - Bonification 50%', 'price_unit': 10})],
-        })
-        for user in self.benefit_readers:
-            self.assertTrue(self.env['account.move'].with_user(user).search([('id', '=', invoice.id)]), user.login)
-            self.assertTrue(invoice.with_user(user).invoice_line_ids.name, user.login)
-        for user in self.others:
-            for model in ('account.move', 'account.move.line'):
-                self.assertFalse(self.env[model].with_user(user).search(
-                    [('partner_id', '=', self.student.id)]), (user.login, model))
-            with self.assertRaises(AccessError, msg=user.login):
-                invoice.with_user(user).read(['amount_total'])
-
     def test_a_tutor_can_recompute_the_prices_of_an_enrollment(self):
         """The fee lines read the stored status, which a tutor has no access to."""
         order = self.env['sale.order'].create({'partner_id': self.student.id})

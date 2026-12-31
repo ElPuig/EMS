@@ -91,6 +91,9 @@ confirming, since later benefits are not applied automatically.
 | Approve/reject document | — | yes | yes |
 | Re-apply benefits on confirmed enrollment | — | yes | yes |
 
+The action itself refuses any other role, not only its button. Who reads the invoice: "Who reads the
+invoices" in [`enrollment.md`](enrollment.md#who-reads-the-invoices).
+
 ## Tests
 
 `tests/test_enrollment_benefit.py` (`TestEnrollmentBenefit`): draft

@@ -247,6 +247,8 @@ Así es como la familia ve el calendario de pagos en su portal:
 
 El aviso no se envía por correo electrónico: solo se publica en el portal. Un cobro parcial de un plazo no lo marca como pagado ni genera ningún aviso; el plazo debe quedar cubierto por completo.
 
+> **Quién ve las facturas.** Secretaría, el jefe de estudios, el jefe de estudios adjunto, la dirección y el administrador; la familia ve las suyas en el portal. El profesorado, los tutores, los jefes de departamento y de seminario, orientación y convivencia no ven ni la factura ni los avisos de pago de una matrícula, desde la versión 18.0.0.61.1.
+
 ---
 
 ## Preguntas frecuentes

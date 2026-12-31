@@ -74771,3 +74771,9 @@ msgstr "Aquest camp només es pot cercar pels seus valors exactes."
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "<span class=\"badge text-bg-warning o_ems_special_needs\" invisible=\"can_see_special_needs or not has_special_needs\">Yes</span>\n                                <span class=\"badge text-bg-secondary o_ems_special_needs\" invisible=\"can_see_special_needs or has_special_needs\">No</span>"
 msgstr "<span class=\"badge text-bg-warning o_ems_special_needs\" invisible=\"can_see_special_needs or not has_special_needs\">Sí</span>\n                                <span class=\"badge text-bg-secondary o_ems_special_needs\" invisible=\"can_see_special_needs or has_special_needs\">No</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/enrollment/enrollment.py:0
+msgid "Only the secretary's office can re-apply the benefits of an enrollment."
+msgstr "Només secretaria pot reaplicar els beneficis d'una matrícula."

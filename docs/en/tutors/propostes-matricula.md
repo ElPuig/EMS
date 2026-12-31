@@ -83,6 +83,8 @@ The procedure is as follows:
 
 Enrollments will be created in **draft** status and will be forwarded to the secretariat. The secretariat will review them and send them to families for confirmation through the student portal.
 
+> An enrollment shows its items and their price, but not its invoices or payments: since version 18.0.0.61.1 only the secretary's office, the head of studies, the deputy, the director and the family see them.
+
 ---
 
 [← Back to tutors index](index.md)

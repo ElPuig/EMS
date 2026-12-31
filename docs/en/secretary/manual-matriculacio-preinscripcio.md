@@ -247,6 +247,8 @@ This is how the family sees the payment schedule in their portal:
 
 The notice is not emailed: it is only published in the portal. A partial payment of an installment neither marks it as paid nor produces a notice; the installment has to be covered in full.
 
+> **Who sees the invoices.** The secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator; the family sees theirs in the portal. Teachers, tutors, department and seminar chiefs, guidance and coexistence see neither the invoice nor the payment notices of an enrollment, since version 18.0.0.61.1.
+
 ---
 
 ## FAQ

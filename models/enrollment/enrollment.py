@@ -4,7 +4,7 @@ from datetime import date
 from psycopg2 import IntegrityError
 
 from odoo import Command, api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date
 from odoo.addons.mail.tools.discuss import Store
 
@@ -1000,6 +1000,9 @@ class SaleOrder(models.Model):
         current benefit status and regenerate the invoice, so that order,
         invoice and portal match again.
         """
+        # Same roles as its button: the invoices below are cancelled as superuser.
+        if not self.env.su and not self.env.user.has_groups('ems.group_academic_admin,ems.group_secretary'):
+            raise AccessError(_("Only the secretary's office can re-apply the benefits of an enrollment."))
         for order in self:
             if order.state != 'sale':
                 raise ValidationError(_(
@@ -1042,7 +1045,7 @@ class SaleOrder(models.Model):
           + payment_reference, keeping the legal invoice numbering untouched.
         """
         self.ensure_one()
-        existing = self.invoice_ids.filtered(
+        existing = self.sudo().invoice_ids.filtered(
             lambda m: m.move_type == 'out_invoice' and m.state != 'cancel')
         if existing:
             return existing

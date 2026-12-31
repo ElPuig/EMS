@@ -419,8 +419,8 @@ ems.access_ems_student_document_secretary,ems.access_ems_student_document_secret
 ems.access_ems_student_document_tutor,ems.access_ems_student_document_tutor,ems.model_ems_student_document,ems.group_tutor,1,0,0,0
 ems.access_ems_student_document_tac,ems.access_ems_student_document_tac,ems.model_ems_student_document,ems.group_tac,1,0,0,0
 ems.access_ems_student_document_portal,ems.access_ems_student_document_portal,ems.model_ems_student_document,base.group_portal,1,0,0,0
-ems.access_account_move_teacher,ems.access_account_move_teacher,account.model_account_move,ems.group_teacher,1,0,0,0
-ems.access_account_move_line_teacher,ems.access_account_move_line_teacher,account.model_account_move_line,ems.group_teacher,1,0,0,0
+ems.access_account_move_head_of_studies,ems.access_account_move_head_of_studies,account.model_account_move,ems.group_head_of_studies,1,0,0,0
+ems.access_account_move_line_head_of_studies,ems.access_account_move_line_head_of_studies,account.model_account_move_line,ems.group_head_of_studies,1,0,0,0
 
 ems.access_ems_strike_reason_admin,ems.access_ems_strike_reason_admin,ems.model_ems_strike_reason,ems.group_academic_admin,1,1,1,1
 ems.access_ems_strike_reason_teacher,ems.access_ems_strike_reason_teacher,ems.model_ems_strike_reason,ems.group_teacher,1,0,0,0

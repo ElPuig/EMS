@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
-from odoo import models
+from odoo import fields, models
 from odoo.tools import format_amount, format_date
+
+
+# Who reads the enrollment invoices (issue #544): the secretary's office (Odoo's accounting groups) and
+# the Head of Studies, Deputy and Director included. The administrator implies them. Odoo's
+# salespeople read invoices natively.
+INVOICE_READER_GROUPS = ('ems.group_head_of_studies,account.group_account_invoice,'
+                         'account.group_account_readonly,sales_team.group_sale_salesman')
 
 
 class AccountMove(models.Model):
@@ -84,3 +91,20 @@ class AccountMoveLine(models.Model):
             'ems_open_installments', self.env['account.move.line']
         ).filtered(lambda line: line.reconciled)
         settled.move_id._ems_notify_enrollment_payment(settled)
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    # What was billed, readable from the enrollment without reading the invoice itself.
+    amount_to_invoice = fields.Monetary(groups=INVOICE_READER_GROUPS)
+    amount_invoiced = fields.Monetary(groups=INVOICE_READER_GROUPS)
+
+
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    untaxed_amount_invoiced = fields.Monetary(groups=INVOICE_READER_GROUPS)
+    amount_invoiced = fields.Monetary(groups=INVOICE_READER_GROUPS)
+    untaxed_amount_to_invoice = fields.Monetary(groups=INVOICE_READER_GROUPS)
+    amount_to_invoice = fields.Monetary(groups=INVOICE_READER_GROUPS)

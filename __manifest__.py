@@ -68,6 +68,8 @@
         'security/rules/convalidation.xml',
         'security/rules/erasmus.xml',
         'security/rules/communications.xml',
+        # Before the rules: one of them names the payment subtype.
+        'data/main/mail.message.subtype.csv',
         'security/rules/contacts.xml',
         'security/rules/employees.xml',
         'security/rules/grading.xml',
@@ -544,7 +546,6 @@
         'data/main/hr.departure.reason.csv',
         'data/main/res.partner.relation.type.csv',
         'data/main/mail.activity.type.csv',
-        'data/main/mail.message.subtype.csv',
         'data/main/mail.template-google_welcome.csv',
         'data/main/mail.template-google_lifecycle.csv',
         'data/main/ir.cron-google_workspace.csv',

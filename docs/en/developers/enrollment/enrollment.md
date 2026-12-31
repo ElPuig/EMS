@@ -143,6 +143,34 @@ Assignment), centre-wide and read only:
   `_postprocess_access_rights()` and offered New and Edit to the Heads of Studies.
 - `TestEnrollmentHeadOfStudiesAccess` and `TestEnrollmentHeadOfStudiesTour` cover it.
 
+## Who reads the invoices
+
+| Role | Invoices (`account.move`, `account.move.line`) | From |
+|---|---|---|
+| Secretary, Secretary technician, Secretary Administrator | Odoo's own accounting rights | `account.group_account_invoice`, implied by `group_secretary` |
+| Head of Studies, Deputy Head of Studies, Director, administrator | read, every one | `access_account_move_head_of_studies`, `rule_account_move_head_of_studies` (and `_line`) |
+| Student, family | their own, on the portal | Odoo's portal rules, `_ems_portal_installments()` |
+| Everybody else: teachers, tutors, Department and Seminar Chiefs, guidance, coexistence, TAC | none, not even their own students' | no access rights |
+
+Two roles add up. Tutors, guidance and coexistence do read the enrollment itself, so what leads from it to the invoice is
+closed too, always for the same groups (`INVOICE_READER_GROUPS`, `models/enrollment/invoice.py`, plus Odoo's salespeople):
+
+- **The *Invoices* button of the form** has `groups`: its `invoice_count` is computed as the user and needs access to
+  the invoices, so without it the whole form would fail to open. It is the only thing on a screen that does.
+- **`invoice_ids` and `invoice_count`** refuse to be read, searched or exported, as they are computed with the user's rights.
+- **`amount_invoiced`, `amount_to_invoice`** and the untaxed ones of the lines, which Odoo computes as superuser, have a
+  field-level `groups`.
+- **The payment notice on the chatter** (`ems.mt_enrollment_payment`), with the amount, is hidden by
+  `rule_mail_message_enrollment_payment`, a global rule that leaves the portal out.
+- **`action_ems_reapply_benefits()`** checks the role itself: it cancels the invoice as superuser.
+
+What they do keep is the enrollment's own price, its `invoice_status` and `qty_invoiced` (billed or not, no invoice) and
+whether the AMPA fee is paid (`ems_ampa_paid`).
+
+Any code running as a teacher must read the invoices through `sudo()`, as `_ems_enrollment_invoice()` does.
+
+Tests: `tests/test_enrollment_invoice_access.py` and the two models' rows in `tests/test_access_matrix.py`.
+
 ## Tutor-blocking guards
 
 `_is_blocked_tutor()` returns `True` for a *plain* teacher (member of
@@ -399,7 +427,8 @@ The messages carry their own subtype, `ems.mt_enrollment_payment`, with
 `default=False` on purpose: no follower is ever subscribed to it, so the message
 is stored and visible in the portal **without sending any email**. Switching it
 to `mail.mt_comment` would email every follower of the enrollment on each
-payment, which is a different decision from making the status visible.
+payment, which is a different decision from making the status visible. In the
+backend only whoever reads the invoices sees it (see "Who reads the invoices").
 
 | Where | What it reads | Filter |
 |---|---|---|

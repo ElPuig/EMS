@@ -83,6 +83,8 @@ El procediment és el següent:
 
 Les matrícules es crearan en estat **esborrany** i passaran a secretaria. Serà secretaria qui les revisarà i les enviarà a les famílies perquè les confirmin a través del portal de l'alumnat.
 
+> Una matrícula mostra els seus conceptes i el preu, però no les factures ni els pagaments: des de la versió 18.0.0.61.1 només els veuen secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i la família.
+
 ---
 
 [← Tornar a l'índex de tutors](index.md)

@@ -586,25 +586,14 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <!-- Enrollment invoices (issue #544): the same readers as the enrollments they come from. Every
-         teacher has read access rights (ems.access_account_move_teacher) and an invoice line spells
-         out the student's bonification or exemption. The secretary's office keeps Odoo's own
-         accounting rules. -->
-    <record id="rule_account_move_teacher" model="ir.rule">
-        <field name="name">Invoice: teachers read their own tutor scope's students</field>
+    <!-- Enrollment invoices (issue #544): only the secretary's office (Odoo's own accounting
+         groups), the Head of Studies (Deputy and Director included), the administrator and, on the
+         portal, whoever they are billed to. The rest of the staff has no access rights at all.
+         models/enrollment/invoice.py closes the other ways to the same data. -->
+    <record id="rule_account_move_head_of_studies" model="ir.rule">
+        <field name="name">Invoice: Head of Studies reads every one</field>
         <field name="model_id" ref="account.model_account_move"/>
-        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">[('partner_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
-    </record>
-
-    <record id="rule_account_move_student_data_reader" model="ir.rule">
-        <field name="name">Invoice: Head of Studies, guidance and coexistence read every student's</field>
-        <field name="model_id" ref="account.model_account_move"/>
-        <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_student_data_reader'))]"/>
+        <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
         <field name="domain_force">[]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
@@ -612,26 +601,24 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <record id="rule_account_move_line_teacher" model="ir.rule">
-        <field name="name">Invoice line: teachers read their own tutor scope's students</field>
+    <record id="rule_account_move_line_head_of_studies" model="ir.rule">
+        <field name="name">Invoice line: Head of Studies reads every one</field>
         <field name="model_id" ref="account.model_account_move_line"/>
-        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">[('move_id.partner_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('ems.group_head_of_studies'))]"/>
+        <field name="domain_force">[]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <record id="rule_account_move_line_student_data_reader" model="ir.rule">
-        <field name="name">Invoice line: Head of Studies, guidance and coexistence read every student's</field>
-        <field name="model_id" ref="account.model_account_move_line"/>
-        <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_student_data_reader'))]"/>
-        <field name="domain_force">[]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
+    <!-- The payment notice on an enrollment's chatter spells out the amount of the invoice. The
+         portal shows it to the family (sale.order._ems_portal_message_domain()). Global, so that no
+         other rule widens it. -->
+    <record id="rule_mail_message_enrollment_payment" model="ir.rule">
+        <field name="name">Message: payments of an enrollment, invoice readers and portal only</field>
+        <field name="model_id" ref="mail.model_mail_message"/>
+        <field name="domain_force" eval="&quot;[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else [('subtype_id', '!=', %d)]&quot; % ref('ems.mt_enrollment_payment')"/>
     </record>
 
 </odoo>

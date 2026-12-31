@@ -186,9 +186,8 @@ that catalog in the first place, so a rule would add noise without changing what
 
 Invoices and payments (`account.move`, `account.payment`) are deliberately **out of scope**:
 neither post has a reason to see what a family paid, so the technical group gets no access rights to
-them. Its two record rules on `account.move` and `account.move.line` only keep the invoice of an
-enrollment readable to whoever already reads the enrollment, now that teachers are narrowed to their
-tutor scope (issue #544).
+them, and teachers have none either (issue #544). Who does: "Who reads the invoices" in
+[`enrollment.md`](../enrollment/enrollment.md#who-reads-the-invoices).
 
 `sale.order` is **not** in that exclusion, despite being the model the money lives on, and the
 distinction matters: in EMS an enrolment *is* a `sale.order`, and the student form's **Secretary

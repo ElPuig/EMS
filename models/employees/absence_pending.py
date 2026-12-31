@@ -51,7 +51,7 @@ class EmsAbsencePending(models.Model):
     # The guard duty board reloads when an expected absence changes (issue #692).
     # Activities: a detected absence still not requested goes on its Head of Studies' list (issue #696).
     _inherit = ["mail.thread", "mail.activity.mixin", "ems.datetime_utils", "ems.guard_board_notifier"]
-    _guard_board_fields = ("employee_id", "date_from", "date_to", "state")
+    _guard_board_fields = ("employee_id", "date_from", "date_to", "state", "classwork")
     # Issue #698: the teacher only reads their own entries, and answers on them.
     _mail_post_access = 'read'
     _order = "date_from desc, id desc"
@@ -69,6 +69,13 @@ class EmsAbsencePending(models.Model):
     # Whoever entered it by hand keeps it for their own reference: the teacher reads their
     # detected absences (issue #696), never this note.
     note = fields.Text(string="Notes", groups="ems.group_department_chief,base.group_system")
+    # Issue #598: unlike the note, for the guard teachers, and handed on to the teacher's own request.
+    classwork = fields.Text(
+        string="Classwork", prefetch=False,
+        help="What the students have to do meanwhile. The guard teachers who cover the classes read it, and so does the teacher.")
+    classwork_classes = fields.Text(
+        string="Classes without a teacher", compute="_compute_classwork_classes",
+        help="The classes of this absence that are still to come.")
     origin = fields.Selection(
         string="Origin", selection=[('informed', 'Informed'), ('check_in', 'No check-in')],
         default='informed', required=True, readonly=True, copy=False,
@@ -216,6 +223,16 @@ class EmsAbsencePending(models.Model):
             absence.can_review = absence.state == 'pending' and absence._ems_can_review()
             absence.can_correct_check_in = absence.can_review and absence.date_to <= now
 
+    @api.depends('employee_id', 'date_from', 'date_to')
+    def _compute_classwork_classes(self):
+        course = self.env['ems.course'].sudo()
+        for absence in self:
+            absence.classwork_classes = course._get_classes_left(absence.employee_id, absence.date_from, absence.date_to)
+
+    @api.model
+    def _ems_unresolved_states(self):
+        return list(UNRESOLVED_STATES)
+
     @api.constrains('date_from', 'date_to')
     def _check_dates(self):
         for absence in self:
@@ -230,7 +247,7 @@ class EmsAbsencePending(models.Model):
         return absences
 
     def write(self, vals):
-        if vals.keys() & {'employee_id', 'date_from', 'date_to'}:
+        if vals.keys() & {'employee_id', 'date_from', 'date_to', 'classwork'}:
             states = set(self.mapped('state'))
             if states & set(REQUESTED_STATES):
                 raise ValidationError(_("This absence has already been requested: only the request "
@@ -634,6 +651,8 @@ class EmsAbsencePending(models.Model):
             raise UserError(_("Only the teacher can request this absence, once asked to regularize it and while no "
                               "check-in correction of theirs is waiting for a decision."))
         context = {f'default_{field}': value for field, value in self._ems_leave_values().items()}
+        if self.classwork:
+            context['default_ems_classwork'] = self.classwork
         if self.state == 'absence_prepared':
             context['default_holiday_status_id'] = self.leave_type_id.id
         return {
@@ -677,6 +696,10 @@ class EmsAbsencePending(models.Model):
             entries.correction_ids.filtered(lambda correction: correction.state == 'pending')._withdraw()
             # Only the part it covers: the rest is still to regularize.
             state = 'justified' if leave.state == APPROVED_LEAVE_STATE else 'linked'
+            # Issue #598: the classwork already entered goes on with the request, unless it has its own.
+            classwork = '\n\n'.join(dict.fromkeys(filter(None, entries.mapped('classwork'))))
+            if classwork and not leave.sudo().ems_private_classwork:
+                leave._ems_store_classwork(classwork)
             for entry in entries:
                 entry._ems_carve([(start, stop)], {'state': state, 'leave_id': leave.id},
                                  _("the absence request %(leave)s covers part of it.", leave=leave.display_name))
@@ -790,7 +813,7 @@ class EmsAbsencePending(models.Model):
         source = self.display_name
         base = {
             'employee_id': self.employee_id.id, 'origin': self.origin, 'state': self._ems_stage(),
-            'leave_type_id': self.leave_type_id.id, 'note': self.sudo().note,
+            'leave_type_id': self.leave_type_id.id, 'note': self.sudo().note, 'classwork': self.classwork,
             'justification_date': self.justification_date, 'reminder_date': self.reminder_date,
             'escalated': self.escalated,
         }
@@ -1016,7 +1039,7 @@ class EmsAbsencePendingLeave(models.Model):
     # The guard duty board reloads when an absence changes (issue #692).
     _inherit = ["hr.leave", "ems.guard_board_notifier"]
     _guard_board_fields = ("employee_id", "state", "request_date_from", "request_date_to", "request_hour_from",
-                           "request_hour_to", "request_unit_hours", "ems_full_day")
+                           "request_hour_to", "request_unit_hours", "ems_full_day", "ems_private_classwork")
 
     ems_pending_absence_ids = fields.One2many(
         string="Detected absences", comodel_name="ems.absence_pending", inverse_name="leave_id",

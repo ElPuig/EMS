@@ -15,11 +15,12 @@
 3. [Dates and times](#dates-and-times)
 4. [Responsible declaration](#responsible-declaration)
 5. [Supporting document](#supporting-document)
-6. [Sending the request](#sending-the-request)
-7. [Checking its status](#checking-its-status)
-8. [Reminders of a missing document](#reminders-of-a-missing-document)
-9. [Detected absences](#detected-absences)
-10. [Health absence allowance](#health-absence-allowance)
+6. [Classwork for your students](#classwork-for-your-students)
+7. [Sending the request](#sending-the-request)
+8. [Checking its status](#checking-its-status)
+9. [Reminders of a missing document](#reminders-of-a-missing-document)
+10. [Detected absences](#detected-absences)
+11. [Health absence allowance](#health-absence-allowance)
 
 ---
 
@@ -99,6 +100,24 @@ To remove one, click the cross on the file and confirm.
 
 ---
 
+## Classwork for your students
+
+If the absence leaves any of your classes without a teacher, the **Classwork for your students** block appears at the end of the form, with the list of those classes (day, time, group and subject). Write what each group has to do and where the material is: it is a single text for the whole absence, so if you have more than one group, put each one's name before its work. It only takes text; if the material is in a file, say where to find it.
+
+![The classwork block, with the classes left without a teacher and what each group has to do](../../assets/teachers/teachers-absences-classwork.png)
+
+**It is optional, but highly recommended.** If you leave it empty, when you send the request EMS warns you that the guard teachers will not know what to do with the students. You can go back with **Fill in the classwork** or go on with **Send without classwork**: an urgent absence is never held up by it.
+
+![The warning shown when an absence is sent without classwork](../../assets/teachers/teachers-absences-classwork-empty.png)
+
+**You can add or correct it afterwards**, until the absence ends, even if it has already been approved: open the request, change the text and save. Nothing has to be requested again and the absence is not reviewed again.
+
+Who reads it: the teachers on guard duty at those times, the teacher sent to the class, and whoever organises or approves your absences. **The guard teachers never see the type of absence or its reason**: don't write them in this field.
+
+If the absence affects no class (non-teaching staff, or hours when you do not teach), the block does not appear and nothing is asked.
+
+---
+
 ## Sending the request
 
 The **Send request** button at the bottom of the form. Until you press it and confirm, the request is not filed.
@@ -108,6 +127,8 @@ The button stays disabled while something is missing. Hover over it and it will 
 - Choose the absence type.
 - Give the times, with the end later than the start (unless it is a whole day).
 - Accept the responsible declaration.
+
+If you have not written any [classwork for your students](#classwork-for-your-students), EMS asks you about it before sending the request.
 
 If you leave the form without sending it, EMS tells you and lets you discard it.
 

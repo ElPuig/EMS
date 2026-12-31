@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, onWillStart, useRef, useExternalListener } from "@odoo/owl";
+import { Component, useState, onWillStart, useEffect, useRef, useExternalListener } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -101,10 +101,15 @@ class AttendanceSessionView extends Component {
             viewMode: 'current',    // 'current' | 'manual' | 'guard'
             showContinuationBanner: false,
             multipleCurrentSessions: false,
+            classwork: false,    // what the absent teacher left for the class on screen (issue #598)
         });
 
         // Any click outside the phone buttons closes the floating ones (the buttons stop their own).
         useExternalListener(window, "click", () => { this.state.phoneOpenLineId = null; });
+
+        // The class on screen changes in several ways (the selector, the mode, the date, a session just
+        // started): its classwork follows the selection, whichever it was, without delaying the list.
+        useEffect(() => { this._loadClasswork(); }, () => [this.state.selected, this.state.date, this.isGuardSelection, Boolean(this.selectedSchedule?.is_cover)]);
 
         onWillStart(async () => {
             await Promise.all([this._loadStatuses(), this._loadStrikeReasons(), syncServerClock(this.orm)]);
@@ -295,6 +300,24 @@ class AttendanceSessionView extends Component {
         return this.state.viewMode === 'guard' || Boolean(this.selectedSession?.is_cover);
     }
 
+    async _loadClasswork() {
+        const { selected, date } = this.state;
+        this.state.classwork = false;
+        // Only for a class the user does not teach. A class still to start is a colleague's in the
+        // guard mode, or when they were sent to it.
+        if (!selected || !(this.isGuardSelection || this.selectedSchedule?.is_cover)) {
+            return;
+        }
+        const id = this._parseSelectedId();
+        const classwork = await this.orm.call("ems.attendance_session_header", "get_class_classwork", [date], {
+            [selected.startsWith("session_") ? "session_id" : "schedule_id"]: id,
+        });
+        // Another class was chosen meanwhile: its own answer is the one that counts.
+        if (selected === this.state.selected && date === this.state.date) {
+            this.state.classwork = classwork;
+        }
+    }
+
     async _writeSessionLine(lineId, values) {
         if (this.isGuardSelection) {
             await this.orm.call(
@@ -366,6 +389,7 @@ class AttendanceSessionView extends Component {
             noSessionsDay:     _t("No sessions or scheduled timetables for this day."),
             sessionNotStarted: _t("This session has not been started for the selected day."),
             startSession:      _t("Start session"),
+            classwork:         _t("Classwork left by the teacher"),
             noStudents:        _t("This session has no students."),
             notesPlaceholder:  _t("Notes for this student..."),
             addNotes:          _t("Add notes"),

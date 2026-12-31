@@ -167,6 +167,11 @@ sustitución). Muestra, solo para el día de hoy:
 
 ![Modo Guardia, mostrando una franja de una compañera aún no iniciada](../../assets/teachers/passlist-02-mode-guarida.png)
 
+**Si el docente ha dejado tarea para el alumnado**, la ves en un recuadro azul en la parte superior de la clase que
+cubres, antes de iniciar la sesión y mientras pasas lista. Si no aparece nada, es que no ha dejado ninguna.
+
+![La tarea que ha dejado el docente, encima de la clase que cubre el docente de guardia](../../assets/teachers/passlist-03-feina-alumnat.png)
+
 **Si el horario de guardias te envía a una clase** (eres su docente de guardia, o su apoyo, esa
 hora), no necesitas cambiar de modo: la clase aparece en **Actual** a su hora, como las tuyas, y
 desde ahí la inicias y pasas lista. Solo se ofrecen las horas a las que te han enviado, no el resto

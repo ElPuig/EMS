@@ -91,6 +91,12 @@ Tota línia ratllada té aquesta icona, sigui quin sigui el motiu: un altre doce
 
 ![Taula d'absències del mateix dia: una columna per àrea amb les classes que cal cobrir, una ja coberta per un docent de guàrdia, i la guàrdia de pati d'una docent absent a la columna Guàrdia](../../assets/teachers/guard-duty-02-absencies.png)
 
+### La feina que ha deixat el docent
+
+Quan el docent absent ha deixat feina per al seu alumnat, la línia de la classe mostra **Feina per a l'alumnat**, amb la icona d'un llibre. Fes-hi clic per llegir-la. La veus si estàs de guàrdia a aquella hora, si t'han enviat a cobrir la classe o si organitzes l'absència; a la resta de docents no se'ls mostra. També la trobes en passar llista de la classe que cobreixes, i en el missatge que reps quan t'hi envien.
+
+![La taula d'absències vista pel docent de guàrdia, amb la feina que ha deixat el docent absent](../../assets/teachers/guard-duty-20-feina-alumnat.png)
+
 ---
 
 ## Absències
@@ -106,7 +112,7 @@ Una absència que el seu cap o Prefectura d'Estudis ja coneix, però que el doce
 
 Un docent de guàrdia ordinària que falta queda marcat a la columna de guàrdia i no genera cap línia a la columna d'absències: no té cap classe pròpia que ningú hagi de cobrir. Una guàrdia que és un lloc fix, com la de WC o la de pati, és diferent: algú hi ha de ser, així que quan en falta el docent té la seva pròpia línia a la columna **Guàrdia** de la taula d'absències, sota els docents de guàrdia del seu bloc, amb el nom de la guàrdia (per exemple **Guàrdia (WC)**) on una classe mostra el grup, i es cobreix com una classe (consulta [Cobrir una guàrdia de WC o de pati](#cobrir-una-guardia-de-wc-o-de-pati)).
 
-Aquí només es mostra que la persona falta. El tipus d'absència, el motiu i el justificant, no.
+Aquí només es mostra que la persona falta i, a qui cobreix la classe, la feina que ha deixat per a l'alumnat. El tipus d'absència, el motiu i el justificant, no.
 
 ---
 

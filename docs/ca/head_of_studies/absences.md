@@ -58,6 +58,8 @@ El cap d'estudis de la seva àrea ja no el gestiona: pot llegir les seves sol·l
 
 Quan algú de la teva àrea envia una sol·licitud reps un correu amb la persona, el tipus d'absència, les dates i les hores, per poder organitzar-ne la cobertura, i la sol·licitud queda a les teves activitats.
 
+**Feina per a l'alumnat.** Si l'absència deixa classes sense docent, al final de la sol·licitud es veu la feina que el docent ha deixat per al seu alumnat. La pots afegir o corregir tu mateix (per exemple, si et truca) fins que s'acabi l'absència, sense tocar-ne l'aprovació.
+
 **Missatges a la sol·licitud.** Mentre una sol·licitud és a les teves mans, tu i la persona en sou els únics seguidors: el que qualsevol dels dos escrigui a l'historial de missatges (**Envia un missatge**) arriba a l'altre i a ningú més. El cap de departament i el cap de seminari no en són seguidors: reben l'avís de la sol·licitud i, després, només el que canvia la cobertura (rebutjada, cancel·lada, altres dates o un altre tipus). Un cop la valides i arriba a Direcció, la directora o el director en passa a ser seguidor en lloc teu. Si Direcció retorna el justificant, o desfà fins a un dels teus passos, la sol·licitud torna a ser a les teves mans i reps un correu que t'ho diu. Una absència ATRI que Direcció retorna perquè no consta a ATRI (o perquè la documentació d'ATRI no és suficient) es queda amb Direcció, ja que la persona ho resol al portal.
 
 **Assistència del personal > Absències > Administració > Absències sol·licitades**.
@@ -270,8 +272,9 @@ Aquesta llista recull les absències dels docents que encara no ha sol·licitat 
 1. Fes clic a **Nou**.
 2. Tria el **Professor/a**. Només surten els docents de la teva àrea: el cap d'estudis o el cap d'estudis adjunt veu els seus docents, i Direcció els veu tots. Els caps de departament i de seminari també en poden introduir, per als docents del seu propi departament. Els membres de l'equip directiu (com el secretari) compten com a docents de l'àrea a què pertany el seu departament: el secretari, que fa classe en un departament d'FP, surt al cap d'estudis o cap d'estudis adjunt responsable d'FP. També hi surten els docents d'altres departaments que fan classe a un grup que gestiona el departament (camp **Gestionat pel departament** dels estudis del grup), i els que tenen la gestió traspassada a la teva àrea (**Gestió traspassada a**).
 3. Indica **De** i **A**, amb data i hora. Per defecte, avui de 08:00 a 15:00. Una absència pot ocupar diversos dies.
-4. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
-5. Desa.
+4. Si saps què ha de fer l'alumnat, escriu-ho a **Feina per a l'alumnat**: el bloc surt quan l'absència deixa alguna classe sense docent, amb la llista d'aquestes classes. La llegeixen el professorat de guàrdia i el docent mateix, i passa a la seva sol·licitud quan la fa. Si la deixes buida, l'EMS t'ho pregunta en desar; pots continuar igualment.
+5. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
+6. Desa.
 
 A partir d'aquest moment, el docent surt a l'horari de guàrdies com a absent amb una sol·licitud pendent d'aprovar (vermell més clar i en cursiva), durant les hores que has indicat.
 

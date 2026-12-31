@@ -35,6 +35,12 @@ class GuardBoardReasonPopover extends Component {
     }
 }
 
+// The classwork an absent teacher left for one class (issue #598).
+class GuardBoardClassworkPopover extends Component {
+    static template = "ems.GuardBoardClassworkPopover";
+    static props = { title: String, text: String, close: Function };
+}
+
 const SHIFTS = [
     { key: "morning", label: _t("Morning") },
     { key: "afternoon", label: _t("Afternoon") },
@@ -616,6 +622,7 @@ export class GuardDutyBoard extends Component {
             release: _t("Release guard"),
             removeArrangement: _t("Remove arrangement"),
             changeProposal: _t("Change proposal"),
+            classwork: _t("Classwork"),
             arrangementsTitle: _t("Proposals for the absences"),
             // What each kind of step means (issue #709): a short intro and one line per kind, with the
             // icon the steps themselves carry.
@@ -775,6 +782,18 @@ export class GuardDutyBoard extends Component {
         }
         const icon = ev.currentTarget.querySelector(".o_guard_board_absence_info") || ev.currentTarget;
         this.addPopover(icon, GuardBoardReasonPopover, props);
+    }
+
+    // Asked for on the click, never with the board: only whether there is some comes with it.
+    async openClasswork(ev, line, absence) {
+        const target = ev.currentTarget;
+        const text = await this.orm.call("ems.course", "get_board_classwork", [
+            this.activeDate, line.hour_from, line.hour_to, absence.teacher_id, absence.group_id,
+        ]);
+        // Deleted meanwhile: the board reloads on its own and the tag goes.
+        if (text && target.isConnected) {
+            this.addPopover(target, GuardBoardClassworkPopover, { title: `${absence.group} · ${line.time_label}`, text });
+        }
     }
 
     // A co-taught class or one the families were told about needs nobody, so it offers nothing.

@@ -674,3 +674,23 @@
 .o_guard_memory_card.o_guard_memory_manual { background: #fff8d6; border: 2px dotted #d4a017; }
 .o_guard_memory_card.o_guard_memory_moved { border-width: 3px; }
 .o_guard_memory_arrows { left: calc(50% - 40px); pointer-events: none; position: absolute; top: 0; }
+
+/* Issue #598: the classwork the absent teacher left. Its own scroll: a long text never grows past
+   the screen. */
+.o_guard_board_classwork {
+    margin-left: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.o_guard_board_classwork_popover {
+    max-width: 420px;
+}
+
+.o_guard_board_classwork_text {
+    max-height: 40vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}

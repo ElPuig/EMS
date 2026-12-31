@@ -167,6 +167,11 @@ substitució). Mostra, només per al dia d'avui:
 
 ![Mode Guàrdia, mostrant una franja d'una companya encara no iniciada](../../assets/teachers/passlist-02-mode-guarida.png)
 
+**Si el docent ha deixat feina per a l'alumnat**, la veus en un requadre blau a dalt de la classe que cobreixes,
+abans d'iniciar la sessió i mentre passes llista. Si no hi surt res, és que no n'ha deixat.
+
+![La feina que ha deixat el docent, a dalt de la classe que cobreix el docent de guàrdia](../../assets/teachers/passlist-03-feina-alumnat.png)
+
 **Si l'horari de guàrdies t'envia a una classe** (n'ets el docent de guàrdia, o el suport, aquella
 hora), no cal que canviïs de mode: la classe apareix a **Actual** a la seva hora, com les teves, i
 d'allà l'inicies i passes llista. Només s'ofereixen les hores a les quals t'han enviat, no la resta

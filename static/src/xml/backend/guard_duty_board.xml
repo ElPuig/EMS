@@ -20,6 +20,11 @@
                     <t t-esc="absence.group"/><t t-if="absence.subject"> · <t t-esc="absence.subject"/></t><t t-if="absence.room"> · <t t-esc="absence.room"/></t>
                 </span>
             </span>
+            <!-- Issue #598: what the teacher left for the students, for whoever covers the class. -->
+            <button t-if="absence.has_classwork" type="button" class="btn btn-sm btn-link p-0 o_guard_board_classwork"
+                    t-on-click.stop="(ev) => this.openClasswork(ev, line, absence)">
+                <i class="fa fa-book me-1"/><t t-esc="actionLabels.classwork"/>
+            </button>
             <!-- One tag per guard, with the part they cover when it is not the whole class, and one
                  per part still missing (issue #637). -->
             <t t-foreach="absence.covers" t-as="cover" t-key="cover.id">
@@ -536,6 +541,14 @@
                 <i class="fa fa-user-o me-1"/><t t-esc="props.plan.gaps"/>
             </div>
             <t t-slot="default"/>
+        </div>
+    </t>
+
+    <!-- The classwork an absent teacher left for one class (its tag, on click). -->
+    <t t-name="ems.GuardBoardClassworkPopover">
+        <div class="o_guard_board_classwork_popover p-2">
+            <strong t-esc="props.title"/>
+            <div class="o_guard_board_classwork_text" t-esc="props.text"/>
         </div>
     </t>
 

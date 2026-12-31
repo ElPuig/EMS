@@ -93,6 +93,12 @@
 
             </div>
 
+            <!-- Issue #598: what the absent teacher left for the students of this class. -->
+            <div t-if="state.classwork and !state.loading" class="ems-av-classwork">
+                <strong><i class="fa fa-book"/> <t t-esc="strings.classwork"/></strong>
+                <div class="ems-av-classwork-text" t-esc="state.classwork"/>
+            </div>
+
             <!-- ── Body ────────────────────────────────────────────── -->
             <div class="ems-av-body" t-if="!state.loading">
 

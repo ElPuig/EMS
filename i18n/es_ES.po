@@ -74753,3 +74753,146 @@ msgstr "su alumnado se evalúa en otros grupos"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."
+
+#. module: ems
+#. odoo-javascript
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork
+#: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
+msgid "Classwork"
+msgstr "Tarea para el alumnado"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_private_classwork
+msgid "Stored classwork"
+msgstr "Tarea para el alumnado guardada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_classes
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_classes
+msgid "Classes without a teacher"
+msgstr "Clases sin docente"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_editable
+msgid "Can edit the classwork"
+msgstr "Puede editar la tarea para el alumnado"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_leave__ems_classwork
+msgid "What the students have to do meanwhile. The guard teachers who cover the classes read it; they never see the reason for the absence."
+msgstr "Qué tiene que hacer el alumnado mientras tanto. La lee el profesorado de guardia que cubre las clases, que nunca ve el motivo de la ausencia."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_absence_pending__classwork
+msgid "What the students have to do meanwhile. The guard teachers who cover the classes read it, and so does the teacher."
+msgstr "Qué tiene que hacer el alumnado mientras tanto. La leen el profesorado de guardia que cubre las clases y el propio docente."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_leave__ems_classwork_classes
+#: model:ir.model.fields,help:ems.field_ems_absence_pending__classwork_classes
+msgid "The classes of this absence that are still to come."
+msgstr "Las clases de esta ausencia que todavía están por dar."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+msgid "Classwork for your students"
+msgstr "Tarea para tu alumnado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "Classwork for the students"
+msgstr "Tarea para el alumnado"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+msgid "The guard teachers who cover your classes will read it. They never see the reason for the absence."
+msgstr "La leerá el profesorado de guardia que cubra tus clases. Nunca ve el motivo de la ausencia."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "The guard teachers who cover the classes will read it, and so will the teacher."
+msgstr "La leerán el profesorado de guardia que cubra las clases y el propio docente."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "<span class=\"o_form_label\">Classes without a teacher:</span>"
+msgstr "<span class=\"o_form_label\">Clases sin docente:</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+msgid "The classwork is empty: the guard teachers will not know what to do with the students. You can still add it."
+msgstr "La tarea para el alumnado está vacía: el profesorado de guardia no sabrá qué hacer con el alumnado. Todavía puedes añadirla."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "What each group has to do, and where the material is"
+msgstr "Qué tiene que hacer cada grupo y dónde está el material"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "The classwork is empty"
+msgstr "La tarea para el alumnado está vacía"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "The guard teachers will not know what to do with the students. Please consider filling in the classwork field. Do you want to keep it empty and go on anyway?"
+msgstr "El profesorado de guardia no sabrá qué hacer con el alumnado. Te recomendamos que rellenes este campo. ¿Quieres dejarlo vacío y continuar igualmente?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "Fill in the classwork"
+msgstr "Rellenar la tarea"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "Save without classwork"
+msgstr "Guardar sin tarea"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_submit_widget.js:0
+msgid "Send without classwork"
+msgstr "Enviar sin tarea"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+msgid "Classwork left by the teacher"
+msgstr "Tarea que ha dejado el docente"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_classwork.py:0
+msgid "... and %s more"
+msgstr "... y %s más"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_classwork.py:0
+msgid "Only the guard teachers of this class and whoever organises the absence can read its classwork."
+msgstr "Solo el profesorado de guardia de esta clase y quien organiza la ausencia pueden leer la tarea para el alumnado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_coverage.py:0
+msgid "Classwork:"
+msgstr "Tarea para el alumnado:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_classwork.py:0
+msgid "Only the teacher and whoever approves their absences can change the classwork."
+msgstr "Solo el docente y quien aprueba sus ausencias pueden cambiar la tarea para el alumnado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_classwork.py:0
+msgid "The absence is over: its classwork can no longer be changed."
+msgstr "La ausencia ya ha terminado: la tarea para el alumnado ya no se puede cambiar."

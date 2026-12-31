@@ -6,6 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { Component } from "@odoo/owl";
+import { classworkMissing, emptyClassworkProps } from "./absence_classwork";
 
 // Filing an absence has to be a deliberate act. Odoo saves a form on its own after a while,
 // even one nobody typed into, so a teacher who merely opened the request screen to look at it
@@ -41,37 +42,51 @@ export class EmsAbsenceSubmitButton extends Component {
         return !this.blockingReason;
     }
 
-    onClick() {
+    async onClick() {
+        const { record } = this.props;
+        // Whatever is still being typed reaches the record before deciding what to ask.
+        await record.isDirty();
+        // One question, never two in a row: with the classwork empty (issue #598), its warning takes
+        // the place of the ordinary confirmation.
+        const question = classworkMissing(record.data, "ems_classwork", "ems_classwork_classes")
+            ? emptyClassworkProps(_t("Send without classwork"))
+            : {
+                title: _t("Send the absence request"),
+                body: _t("Your absence request is about to be filed. Do you confirm that every detail is correct?"),
+                confirmLabel: _t("Send request"),
+            };
         this.dialog.add(ConfirmationDialog, {
-            title: _t("Send the absence request"),
-            body: _t(
-                "Your absence request is about to be filed. Do you confirm that every detail is correct?"
-            ),
-            confirmLabel: _t("Send request"),
-            confirm: async () => {
-                await this.props.record.update({ ems_submitted: true });
-                let saved = false;
-                try {
-                    saved = await this.props.record.save();
-                } finally {
-                    // Put the flag back if the record did not make it to the database, whether
-                    // because a field was invalid or the server refused it. Leaving it set
-                    // would hide this button - the only way to send - on a request that was
-                    // never actually filed.
-                    if (!saved) {
-                        await this.props.record.update({ ems_submitted: false });
-                    }
-                }
-            },
+            ...question,
+            confirm: () => this.submit(),
             cancel: () => {},
         });
+    }
+
+    async submit() {
+        await this.props.record.update({ ems_submitted: true });
+        let saved = false;
+        try {
+            saved = await this.props.record.save();
+        } finally {
+            // Put the flag back if the record did not make it to the database, whether
+            // because a field was invalid or the server refused it. Leaving it set
+            // would hide this button - the only way to send - on a request that was
+            // never actually filed.
+            if (!saved) {
+                await this.props.record.update({ ems_submitted: false });
+            }
+        }
     }
 }
 
 export const emsAbsenceSubmitButton = {
     component: EmsAbsenceSubmitButton,
-    // The other fields the button reasons about are all on the form already; this one is not.
-    fieldDependencies: [{ name: "ems_submitted", type: "boolean" }],
+    // The other fields the button reasons about are all on the form already; these may not be.
+    fieldDependencies: [
+        { name: "ems_submitted", type: "boolean" },
+        { name: "ems_classwork", type: "text" },
+        { name: "ems_classwork_classes", type: "text" },
+    ],
 };
 
 registry.category("view_widgets").add("ems_absence_submit", emsAbsenceSubmitButton);

@@ -460,6 +460,36 @@ day without lessons, an explicit answer being kept, the onchange and its warning
 own request) and the
 `ems_absence_whole_timetable` tour (the form ticking the box and showing the warning).
 
+## Classwork for the guard teachers (issue #598)
+
+`models/employees/absence_classwork.py` adds the work an absent teacher leaves for their students. It
+is **one text per absence**, not one per class: a request has no record per class (an
+`ems.absence_cover` only exists once a guard is sent), so the form lists the classes next to the text
+instead.
+
+| Field | What it is |
+|---|---|
+| `ems_private_classwork` | The stored text. `groups='hr_holidays.group_hr_holidays_user'`, `prefetch=False` |
+| `ems_classwork` | What everybody reads and writes: computed from the stored one, empty for whoever is neither the employee, their `leave_manager_id` nor a Time Off officer - the split Odoo makes with `name`/`private_name` |
+| `ems_classwork_classes` | The classes still to come that the absence leaves without a teacher, as text (`ems.course._get_classes_left()`) |
+| `ems_classwork_editable` | Whether the reader may change it now |
+
+- **Writing it never touches the approval.** `write()` takes the text out of the values, checks who
+  and when, and stores it with `sudo()`; everything else goes on through the usual checks. The file is
+  imported after `absence` and `absence_pending` so that this `write()` is the outermost. It is open to
+  the same people who read it, in any state, until the absence ends (`_ems_is_over()`).
+- **The question when it is empty** (`static/src/js/backend/absence_classwork.js`) is asked by the
+  "Send request" button in place of its ordinary confirmation, and by the form when a request already
+  sent changes its dates or hours. It never stops anybody. Nothing is asked when
+  `ems_classwork_classes` is empty: non-teaching staff, hours without lessons, a public holiday, an
+  absence filed once it is over. It is a client-side question only: the server accepts an empty text.
+- **A detected absence** (`ems.absence_pending`) has its own `classwork` for whoever announces it, with
+  the same question on saving. `_link_to_leaves()` hands it on to the teacher's request unless that one
+  has its own, and `_ems_split()` copies it.
+
+The guard teachers read it from the guard duty board and the roll-call: see
+[Classwork](../attendance/guard_duty_board.md#classwork-issue-598).
+
 ## Menu
 
 Absences hang from **Employee Attendances**, not a root app menu of their own: staff attendance

@@ -2380,6 +2380,9 @@ class EmsCourseGuardDutyBoard(models.Model):
         course = self.env.company.get_current_course_or_raise()
         data = course.get_guard_duty_board_lines(weekday, shift, area_ids=area_ids, day=day)
         groups = [{'id': group.id, 'name': group.name, 'area_id': data['areas'][group.id].id} for group in data['groups']]
+        managed = data['managers']
+        # On a public holiday there are no absences at all (issue #740), so no rows to mark.
+        course._mark_classwork(fields.Date.to_date(day), data['lines'], managed)
         cover_counts = course._guard_cover_counts(self.env['hr.employee'].union(
             *(line['guards'].employee_id for line in data['lines']),
             *(self.env['hr.employee'].union(*line['guard_spans']) for line in data['lines'])))
@@ -2393,7 +2396,6 @@ class EmsCourseGuardDutyBoard(models.Model):
         # Issue #725: who may send a guard to support a teacher, worked out only for a user who may
         # organise some absences at all (one query for everybody else).
         may_support = editable and course._may_manage_absences()
-        managed = data['managers']
         # "The teacher is in the classroom" (issue #692): only on today's classes in progress.
         today = bool(day) and not data['holiday'] \
             and fields.Date.to_date(day) == self.env['ems.datetime_utils'].get_local_today()
@@ -2489,6 +2491,8 @@ class EmsCourseGuardDutyBoard(models.Model):
                     'subject': row['subject'].acronym if row['subject'] else False,
                     'room': row['room'].display_name if row['room'] else False,
                     'covered': row['covered'],
+                    # Issue #598: some classwork the user may read (get_board_classwork).
+                    'has_classwork': row.get('has_classwork', False),
                     'covers': [{
                         'id': cover.id,
                         'guard_id': cover.guard_employee_id.id,

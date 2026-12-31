@@ -91,6 +91,12 @@ Every struck-through line has that icon, whatever the reason: a co-teacher is in
 
 ![Absences table of the same day: one column per area with the classes to cover, one already covered by a guard, and an absent teacher's break guard in the Guard duty column](../../assets/teachers/guard-duty-02-absencies.png)
 
+### The classwork the teacher left
+
+When the absent teacher has left classwork for their students, the line of the class shows **Classwork**, with a book icon. Click it to read it. You see it if you are on guard duty at that time, if you have been sent to cover the class, or if you organise the absence; other teachers are not shown it. You also find it when taking the roll-call of the class you cover, and in the message you get when you are sent to it.
+
+![The absences table as the guard teacher sees it, with the classwork the absent teacher left](../../assets/teachers/guard-duty-20-feina-alumnat.png)
+
 ---
 
 ## Absences
@@ -106,7 +112,7 @@ An absence their chief or the Head of Studies already knows about, but the teach
 
 A teacher on an ordinary guard duty who is away is marked in the Guard duty column, and produces no line in the Absences column: they have no class of their own for anyone to cover. A guard duty that is a fixed post, like the WC or the break guard, is different: somebody has to be there, so when its teacher is away it gets its own line in the **Guard duty** column of the Absences table, under the guards of its own block, with the guard duty's name (for example **Guard (WC)**) where a class shows its group, to be covered like a class (see [Covering a WC or break guard](#covering-a-wc-or-break-guard)).
 
-Only the fact that somebody is away is shown here. The type of absence, its reason and any supporting document are not.
+Only the fact that somebody is away is shown here and, to whoever covers the class, the classwork left for the students. The type of absence, its reason and any supporting document are not.
 
 ---
 

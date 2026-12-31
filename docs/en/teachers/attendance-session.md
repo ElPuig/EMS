@@ -166,6 +166,11 @@ substitution). It shows, for today only:
 
 ![Guard mode, showing a colleague's slot not started yet](../../assets/teachers/passlist-02-mode-guarida.png)
 
+**If the teacher has left classwork for the students**, you see it in a blue box at the top of the class you cover,
+before starting the session and while you take the roll-call. If nothing shows, they left none.
+
+![The classwork the teacher left, at the top of the class the guard teacher covers](../../assets/teachers/passlist-03-feina-alumnat.png)
+
 **If the guard schedule sends you to a class** (you are its guard teacher, or the support, for that
 hour), you don't need to switch modes: the class appears in **Current** at its hour, like your own,
 and you start it and take the roll-call from there. Only the hours you were sent to are offered, not

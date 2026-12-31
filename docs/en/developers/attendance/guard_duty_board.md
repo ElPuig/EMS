@@ -1764,6 +1764,39 @@ Cost: nothing while nothing changes. Each reload costs the same as opening the b
 dev database (2026-10-22, `odoo shell`, cold) at 0.15-0.24 s, the extra check-in query included (0.06
 s for every employee of the centre).
 
+## Classwork (issue #598)
+
+What the absent teacher left for their students
+([the text and its fields](../employees/absence.md#classwork-for-the-guard-teachers-issue-598)) is read
+where the guard teacher works. `models/attendance/absence_classwork.py` holds the queries and the one
+rule on who reads it.
+
+```mermaid
+flowchart LR
+    L[hr.leave<br/>ems_private_classwork] --> G[ems.course._get_classwork]
+    P[ems.absence_pending<br/>classwork] --> G
+    G --> B[get_board_classwork<br/>click on the board's tag]
+    G --> R[get_class_classwork<br/>roll-call]
+    G --> N[_notify_guard<br/>message to the guard sent]
+```
+
+| Who | Reads it | Writes it |
+|---|---|---|
+| The absent teacher | Request, board | Yes, until the absence ends |
+| Their `leave_manager_id`, Time Off officers | Request, board if they manage the absence | Yes, until the absence ends |
+| Whoever organises the absence (`_is_absence_manager`) | Board | Only on a detected absence they may edit |
+| The guard sent to the class | Board, roll-call, message | No |
+| The teachers on guard duty at that time | Board, roll-call | No |
+| Any other teacher | No, nor that there is some | No |
+
+- `_can_read_classwork()` is the rule. `get_board_classwork()` also checks that the teacher really has a
+  class with that group then, since the group and the hours come from the client.
+- Only the text is returned: never the type of the absence nor its reason.
+- **Cost.** The board only carries `has_classwork` per row; the text is asked for on the click.
+  `_mark_classwork()` makes the same queries whatever the number of absences, and the text columns are
+  `prefetch=False`. Measured on this development database's timetable with 108 absent teachers (260
+  rows) and 19,000 past absences: 5-12 ms of a 0.5 s (guard) to 1.2 s (administrator) load.
+
 ## Public holidays (issue #740)
 
 On a public holiday (a `resource.calendar.leaves` with no `resource_id`, entered under Absences >

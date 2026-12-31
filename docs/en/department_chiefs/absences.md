@@ -21,8 +21,9 @@ The normal way is always that the teacher requests the absence themselves. Use t
 1. Go to **Employee Attendances > Absences > Management > Detected absences** and click **New**.
 2. Choose the **Teacher**. Only the teachers of your own department are offered.
 3. Set **From** and **To**, date and time. They start out as today, 08:00 to 15:00. An absence can span several days.
-4. Optionally, add **Notes** for your own reference. The teacher can open the entry, but never sees the notes.
-5. Save.
+4. If you know what the students have to do, write it in **Classwork**: the block appears when the absence leaves any class without a teacher, with the list of those classes. The guard teachers and the teacher themselves read it, and it goes on to their request when they file it. If you leave it empty, EMS asks you when you save; you can go on anyway.
+5. Optionally, add **Notes** for your own reference. The teacher can open the entry, but never sees the notes.
+6. Save.
 
 The absence then appears on the schedule as awaiting approval (lighter italic red), and you can organise it as described below. The teacher's Head of Studies then reviews it (see [Detected absences](../head_of_studies/absences.md#detected-absences)): the teacher is only asked to request it if the Head of Studies decides so. When the teacher requests the absence, the detected absence is linked to it automatically and whatever you organised stays as it is. If the teacher turns out not to be absent after all, the Head of Studies discards it when reviewing it; only the administrators can delete it altogether.
 
@@ -44,12 +45,12 @@ Everything is done from the **Absences table**, and nothing happens on its own: 
 
 1. Click the line of the class to cover (lines you can organise show a hand pointer).
 2. If the dialog offers possible arrangements (see [Rearranging the lessons instead of sending a guard](#rearranging-the-lessons-instead-of-sending-a-guard)), choose **Send a guard teacher**. Then choose the **Guard teacher**. Only the teachers on an ordinary guard duty during the class are offered (never those on a WC or break guard, who are needed at their post), except those who are away themselves. Those who can cover the whole class come first, then those who can only cover part of it, with the part they would cover (see [Covering a class between several guards](#covering-a-class-between-several-guards)). Next to each name you see how many classes they have covered this course, so you can choose whoever has covered the fewest.
-3. Optionally, write a **message**: what the students have to work on, where the materials are...
+3. If the line shows **Classwork**, the teacher has already left some (click it to read it) and it is sent to the guard teacher on its own. Optionally, write a **message**: what the students have to work on, where the materials are...
 4. Click **Assign and notify**.
 
 ![Sending a guard teacher to a class: the guards on duty and a message for them](../../assets/teachers/guard-duty-04-enviar-guardia.png)
 
-The guard teacher receives an Odoo message (in their inbox, or by email, depending on their own notification preference) with the date, time, group, subject, classroom, the absent teacher and your message. If they reply to that email, the answer reaches you.
+The guard teacher receives an Odoo message (in their inbox, or by email, depending on their own notification preference) with the date, time, group, subject, classroom, the absent teacher, your message and, if the teacher left any, the classwork. If they reply to that email, the answer reaches you.
 
 The class is then struck through, the guard's name appears next to it, and the line and the guard's box in the Guard duty column share the same colour. The colour belongs to the class covered: when several guards cover different classes at the same time, each class has its own colour, so you can see at a glance who is covering what. A guard can cover more than one class: all of them take the same colour. Their box only takes it in the hours they are covering a class: on guard from 10 to 12 and covering a class from 10 to 11, their 11-12 box stays uncoloured.
 

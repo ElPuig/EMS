@@ -17,9 +17,10 @@ from markupsafe import Markup
 
 from odoo import fields
 from odoo.tests.common import HttpCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import (
-    DocsScreenshotMixin, allow_every_absence_change, create_level_study_group, create_role_employee, create_role_user,
+    DocsScreenshotMixin, allow_every_absence_change, create_absence, create_level_study_group, create_role_employee, create_role_user,
     make_working_day, mock_outgoing_email, next_student_id, shift_ems_clock, write_grade_analysis)
 
 
@@ -1877,6 +1878,79 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         request = self.env['ems.grade_change_request'].with_user(self.teacher_user)._ems_file(session, student, {line.id: 8}, why)
         self._capture(f'/odoo/action-ems.action_grade_change_request/{request.id}', '.o_action_manager', 'modificacio-03-fitxa.png',
                       login='doc_shot_hos_change', wait_for='.o_form_view .o_data_row', max_height=740)
+
+    def test_capture_absence_classwork(self):
+        """The classwork an absent teacher leaves (issue #598): writing it on the request, the warning
+        when it is empty, and the guard reading it from the board and in the roll-call. On a day at
+        10:00, with the absence and the guard duty going on. Every name is invented."""
+        mock_outgoing_email(self)
+        today = shift_ems_clock(self, weekdays=(0,)).date()
+        if not self.env.company.current_course_id:
+            self.env.company.current_course_id = self.env['ems.course'].create({'start': 1998, 'end': 1999})
+        level, study, group = create_level_study_group(self, 'DOCWORK', level={
+            'name': 'Formació professional (exemple)'}, study={
+            'code': 'DOCWORK01', 'acronym': 'DAM', 'name': "Desenvolupament d'aplicacions multiplataforma",
+        }, group={'acronym': 'A', 'course': 1})
+        subject = self.env['ems.subject'].create({
+            'code': 'DOCWORKSUB', 'acronym': 'BD', 'name': 'Bases de dades', 'study_ids': [(6, 0, [study.id])]})
+        guard_user = create_role_user(self, 'teacher', 'doc_shot_guard', lang='ca_ES', name='Guàrdia Exemple')
+        guard = create_role_employee(self, guard_user, name='0000 Guàrdia Exemple')
+        for employee, values in (
+                (self.teacher_employee, {'subject_id': subject.id, 'group_ids': [group.id], 'name': 'BD'}),
+                (guard, {'non_teaching': self.env.ref('ems.non_teaching_g').id, 'name': 'Guàrdia'})):
+            calendar = self.env['resource.calendar'].create({
+                'name': f'{employee.name} Calendar', 'employee_id': employee.id, 'attendance_ids': [(5, 0, 0)]})
+            employee.resource_calendar_id = calendar
+            calendar.apply_schedule_changes([{
+                'dayofweek': '0', 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning', **values}
+                for hour in (10, 11)])
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Absències', 'res_model': 'hr.leave', 'view_mode': 'form',
+            'context': {'default_request_date_from': str(today), 'default_request_date_to': str(today),
+                        'default_ems_full_day': True, 'default_ems_responsible_declaration': True,
+                        'default_holiday_status_id': self.env.ref('ems.leave_type_health').id}})
+        url = f'/odoo/action-{action.id}'
+        self._capture(url, ".modal-content", 'teachers-absences-classwork-empty.png', login='doc_shot_teacher',
+                      wait_for=".o_field_widget[name='ems_classwork_classes'] span:not(:empty)",
+                      click='.o_ems_absence_submit', wait_after='.modal-content .modal-footer')
+        text = "DAM1A: exercicis 3 a 6 de la pàgina 40, a la llibreta.\nQui acabi, que repassi el tema 2. El material és al Moodle."
+        action.context = str({**safe_eval(action.context), 'default_ems_classwork': text})
+        self._capture(url, "div[name='ems_classwork']", 'teachers-absences-classwork.png', login='doc_shot_teacher',
+                      wait_for=".o_field_widget[name='ems_classwork_classes'] span:not(:empty)")
+        create_absence(self.env, self.teacher_employee, today).ems_classwork = text
+        # The guard is at the centre: not greyed out as somebody who has not checked in.
+        self.env['hr.attendance'].create({
+            'employee_id': guard.id, 'check_in': fields.Datetime.now() - timedelta(hours=1)})
+
+        # Only this fixture's rows, never the dev DB's real timetable (see test_capture_guard_duty_schedule).
+        fixture_ids = (self.teacher_employee | guard).ids
+        course_model = type(self.env['ems.course'])
+        original = course_model._get_guard_duty_board_attendance_ids
+        patcher = patch.object(course_model, '_get_guard_duty_board_attendance_ids', lambda course, domain=(): original(course, domain).filtered(
+            lambda attendance: attendance.calendar_id.employee_id.id in fixture_ids))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self._capture(
+            f'/odoo/action-ems.action_guard_duty_board?date={today}&shift=morning&view=table', '.o_guard_board',
+            'guard-duty-20-feina-alumnat.png', login='doc_shot_guard', padding=0, wait_for='.o_guard_board_classwork',
+            click='.o_guard_board_classwork', wait_after='.o_guard_board_classwork_popover', max_height=560)
+
+        template = self.env['ems.attendance_template'].search([('teacher_ids', 'in', self.teacher_employee.ids)], limit=1) \
+            or self.env['ems.attendance_template'].create({
+                'teacher_ids': [(6, 0, self.teacher_employee.ids)], 'study_ids': [(6, 0, [study.id])],
+                'subject_id': subject.id, 'group_ids': [(6, 0, [group.id])],
+                'start_date': today - timedelta(days=30), 'end_date': today + timedelta(days=30)})
+        space = self.env['ems.space'].create({
+            'code': 'DOCWORK1', 'name': 'Aula Exemple', 'space_type_id': self.env.ref('ems.space_type_classroom').id})
+        schedule = template.attendance_schedule_ids.filtered(lambda line: line.start_time == 10.0) or self.env['ems.attendance_schedule'].create({
+            'attendance_template_id': template.id, 'weekday': '0', 'start_time': 10.0, 'end_time': 11.0,
+            'space_id': space.id})
+        schedule.student_ids = [(6, 0, [self._student(group, name).id for name in ('Marina Exemple', 'Pau Mostra', 'Nerea Prova')])]
+        self.env['ems.absence_cover'].create({
+            'date': today, 'hour_from': 10.0, 'hour_to': 11.0, 'absent_employee_id': self.teacher_employee.id,
+            'group_id': group.id, 'cover_type': 'guard', 'guard_employee_id': guard.id})
+        self._capture('/odoo/action-ems.action_attendance_passlist', '.ems-av-root', 'passlist-03-feina-alumnat.png',
+                      login='doc_shot_guard', wait_for='.ems-av-classwork', max_height=420)
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with

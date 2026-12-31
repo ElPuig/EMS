@@ -21,8 +21,9 @@ La vía normal siempre es que el docente solicite la ausencia él mismo. Usa est
 1. Ve a **Asistencia del personal > Ausencias > Administración > Ausencias detectadas** y haz clic en **Nuevo**.
 2. Elige el **Profesor**. Solo aparecen los docentes de tu departamento.
 3. Indica **De** y **A**, con fecha y hora. Por defecto, hoy de 08:00 a 15:00. Una ausencia puede abarcar varios días.
-4. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
-5. Guarda.
+4. Si sabes qué tiene que hacer el alumnado, escríbelo en **Tarea para el alumnado**: el bloque aparece cuando la ausencia deja alguna clase sin docente, con la lista de esas clases. La leen el profesorado de guardia y el propio docente, y pasa a su solicitud cuando la hace. Si la dejas vacía, EMS te lo pregunta al guardar; puedes continuar igualmente.
+5. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
+6. Guarda.
 
 La ausencia sale entonces en el cuadro como pendiente de aprobar (rojo claro en cursiva), y puedes organizarla como se explica a continuación. Después la revisa el jefe de estudios del docente (ver [Ausencias detectadas](../head_of_studies/absences.md#ausencias-detectadas)): solo se pide al docente que la solicite si el jefe de estudios lo decide. Cuando el docente solicita la ausencia, la ausencia detectada se vincula sola y lo que hayas organizado se mantiene tal cual. Si al final el docente no falta, el jefe de estudios la descarta al revisarla; solo los administradores pueden borrarla del todo.
 
@@ -44,12 +45,12 @@ Todo se hace desde la **Tabla de ausencias**, y nada ocurre solo: cada paso espe
 
 1. Haz clic en la línea de la clase que hay que cubrir (las líneas que puedes organizar muestran el cursor de mano).
 2. Si el diálogo ofrece reorganizaciones posibles (véase [Reorganizar las clases en lugar de enviar una guardia](#reorganizar-las-clases-en-lugar-de-enviar-una-guardia)), elige **Enviar un docente de guardia**. Después elige el **Docente de guardia**. Solo se ofrecen los docentes de guardia ordinaria durante la clase (nunca los de guardia de WC o de patio, que son necesarios en su puesto), salvo los que también están ausentes. Primero aparecen los que pueden cubrir toda la clase y después los que solo pueden cubrir una parte, con el tramo que cubrirían (consulta [Cubrir una clase entre varios docentes de guardia](#cubrir-una-clase-entre-varios-docentes-de-guardia)). Junto a cada nombre se ve cuántas clases ha cubierto este curso, para poder elegir a quien menos haya cubierto.
-3. Opcionalmente, escribe un **mensaje**: qué tiene que trabajar el alumnado, dónde están los materiales...
+3. Si la línea muestra **Tarea para el alumnado**, el docente ya la ha dejado (haz clic para leerla) y se envía sola al docente de guardia. Opcionalmente, escribe un **mensaje**: qué tiene que trabajar el alumnado, dónde están los materiales...
 4. Haz clic en **Asignar y avisar**.
 
 ![Enviar un docente de guardia a una clase: los docentes de guardia y un mensaje para ellos](../../assets/teachers/guard-duty-04-enviar-guardia.png)
 
-El docente de guardia recibe un mensaje de Odoo (en su bandeja de entrada o por correo, según su preferencia de notificaciones) con la fecha, la hora, el grupo, la asignatura, el aula, el docente ausente y tu mensaje. Si responde a ese correo, la respuesta te llega a ti.
+El docente de guardia recibe un mensaje de Odoo (en su bandeja de entrada o por correo, según su preferencia de notificaciones) con la fecha, la hora, el grupo, la asignatura, el aula, el docente ausente, tu mensaje y, si el docente la ha dejado, la tarea para el alumnado. Si responde a ese correo, la respuesta te llega a ti.
 
 Entonces la clase queda tachada, aparece el nombre del docente de guardia, y la línea y la casilla del docente en la columna Guardia comparten el mismo color. El color es de la clase cubierta: cuando varios docentes de guardia cubren clases distintas a la misma hora, cada clase tiene su color, de modo que se ve de un vistazo quién cubre qué. Un docente de guardia puede cubrir más de una clase: todas toman el mismo color. Su casilla solo lo toma en las horas en que cubre una clase: si está de guardia de 10 a 12 y cubre una clase de 10 a 11, la casilla de 11 a 12 queda sin color.
 

@@ -856,3 +856,18 @@ a.ems-av-name:hover {
         height: 40px;
     }
 }
+
+/* --- Classwork the absent teacher left (issue #598) -------- */
+.ems-av-classwork {
+    padding: 10px 20px;
+    background: #cff4fc;
+    border-bottom: 1px solid #9eeaf9;
+    color: #055160;
+    font-size: 0.88rem;
+}
+.ems-av-classwork-text {
+    max-height: 30vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}

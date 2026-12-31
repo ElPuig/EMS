@@ -91,6 +91,12 @@ Toda línea tachada tiene ese icono, sea cual sea el motivo: otro docente está 
 
 ![Tabla de ausencias del mismo día: una columna por área con las clases que hay que cubrir, una ya cubierta por un docente de guardia, y la guardia de patio de una docente ausente en la columna Guardia](../../assets/teachers/guard-duty-02-absencies.png)
 
+### La tarea que ha dejado el docente
+
+Cuando el docente ausente ha dejado tarea para su alumnado, la línea de la clase muestra **Tarea para el alumnado**, con el icono de un libro. Haz clic para leerla. La ves si estás de guardia a esa hora, si te han enviado a cubrir la clase o si organizas la ausencia; al resto de docentes no se les muestra. También la encuentras al pasar lista de la clase que cubres, y en el mensaje que recibes cuando te envían.
+
+![La tabla de ausencias vista por el docente de guardia, con la tarea que ha dejado el docente ausente](../../assets/teachers/guard-duty-20-feina-alumnat.png)
+
 ---
 
 ## Ausencias
@@ -106,7 +112,7 @@ Una ausencia que su jefe o Jefatura de Estudios ya conoce, pero que el docente t
 
 Un docente de guardia ordinaria que falta queda marcado en la columna de guardia y no genera ninguna línea en la columna de ausencias: no tiene ninguna clase propia que nadie deba cubrir. Una guardia que es un puesto fijo, como la de WC o la de patio, es distinta: alguien tiene que estar allí, así que cuando falta su docente tiene su propia línea en la columna **Guardia** de la tabla de ausencias, debajo de los docentes de guardia de su bloque, con el nombre de la guardia (por ejemplo **Guardia (WC)**) donde una clase muestra el grupo, y se cubre como una clase (consulta [Cubrir una guardia de WC o de patio](#cubrir-una-guardia-de-wc-o-de-patio)).
 
-Aquí solo se muestra que la persona falta. El tipo de ausencia, el motivo y el justificante, no.
+Aquí solo se muestra que la persona falta y, a quien cubre la clase, la tarea que ha dejado para el alumnado. El tipo de ausencia, el motivo y el justificante, no.
 
 ---
 

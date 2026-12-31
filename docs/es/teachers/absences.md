@@ -15,12 +15,13 @@
 3. [Fechas y horas](#fechas-y-horas)
 4. [Declaración responsable](#declaración-responsable)
 5. [Justificante](#justificante)
-6. [Enviar la solicitud](#enviar-la-solicitud)
-7. [Consultar el estado](#consultar-el-estado)
-8. [Recordatorios de un justificante pendiente](#recordatorios-de-un-justificante-pendiente)
-9. [Ausencias detectadas](#ausencias-detectadas)
-10. [Crédito de horas por motivos de salud](#crédito-de-horas-por-motivos-de-salud)
-11. [Vídeos](#vídeos)
+6. [Tarea para el alumnado](#tarea-para-el-alumnado)
+7. [Enviar la solicitud](#enviar-la-solicitud)
+8. [Consultar el estado](#consultar-el-estado)
+9. [Recordatorios de un justificante pendiente](#recordatorios-de-un-justificante-pendiente)
+10. [Ausencias detectadas](#ausencias-detectadas)
+11. [Crédito de horas por motivos de salud](#crédito-de-horas-por-motivos-de-salud)
+12. [Vídeos](#vídeos)
 
 ---
 
@@ -100,6 +101,24 @@ Para borrar uno, haz clic en la cruz del archivo y confirma.
 
 ---
 
+## Tarea para el alumnado
+
+Si la ausencia te deja alguna clase sin dar, al final del formulario aparece el bloque **Tarea para tu alumnado**, con la lista de las clases afectadas (día, hora, grupo y materia). Escribe qué tiene que hacer cada grupo y dónde está el material: es un solo texto para toda la ausencia, así que, si tienes más de un grupo, pon el nombre de cada uno delante de su tarea. Solo se puede escribir texto; si el material está en un fichero, di dónde encontrarlo.
+
+![El bloque de la tarea para el alumnado, con las clases que se quedan sin docente y lo que tiene que hacer cada grupo](../../assets/teachers/teachers-absences-classwork.png)
+
+**Es opcional, pero muy recomendable.** Si lo dejas vacío, al enviar la solicitud EMS te avisa de que el profesorado de guardia no sabrá qué hacer con el alumnado. Puedes volver atrás con **Rellenar la tarea** o continuar con **Enviar sin tarea**: una ausencia urgente nunca se queda parada por esto.
+
+![El aviso que aparece al enviar una ausencia sin tarea para el alumnado](../../assets/teachers/teachers-absences-classwork-empty.png)
+
+**Puedes añadirla o corregirla después**, hasta que termine la ausencia, aunque ya esté aprobada: abre la solicitud, cambia el texto y guarda. No hay que volver a pedir nada ni se vuelve a revisar la ausencia.
+
+Quién la lee: el profesorado de guardia de esas horas, el docente al que envían, y quien organiza o aprueba tus ausencias. **El profesorado de guardia nunca ve el tipo ni el motivo de la ausencia**: no los escribas en este campo.
+
+Si la ausencia no afecta a ninguna clase (el PAS, o unas horas en las que no das clase), el bloque no aparece y no se pregunta nada.
+
+---
+
 ## Enviar la solicitud
 
 El botón **Enviar solicitud**, al final del formulario. Hasta que no lo pulses y confirmes, la solicitud no queda registrada.
@@ -109,6 +128,8 @@ El botón está desactivado mientras falte algo. Pasa el ratón por encima y te 
 - Elegir el tipo de ausencia.
 - Indicar horas, con la de fin posterior a la de inicio (si no es de día entero).
 - Aceptar la declaración responsable.
+
+Si no has escrito ninguna [tarea para el alumnado](#tarea-para-el-alumnado), EMS te lo pregunta antes de enviarla.
 
 Si sales del formulario sin enviarlo, EMS te avisa y te deja descartarlo.
 

@@ -2,7 +2,7 @@ from datetime import date
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import create_level_study, create_role_employee, create_role_user, shift_ems_clock, next_student_id
+from .common import create_absence, create_level_study, create_role_employee, create_role_user, shift_ems_clock, next_student_id
 
 
 @tagged('post_install', '-at_install')
@@ -139,6 +139,7 @@ class TestAttendanceSessionTour(HttpCase):
             'date': self.today, 'hour_from': 9.5, 'hour_to': 10.5, 'absent_employee_id': self.other_employee.id,
             'group_id': self.group.id, 'cover_type': 'guard', 'guard_employee_id': self.teacher_employee.id,
         })
+        create_absence(self.env, self.other_employee, self.today, approve=False).ems_classwork = 'Exercises 1 to 5'
         self.start_tour("/odoo", "ems_attendance_session_guard_cover", login="test_teacher_attendance_session_guard_tour")
 
         session = self.env['ems.attendance_session_header'].search([

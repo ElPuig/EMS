@@ -270,6 +270,13 @@ The client then reloads its lists and selects the new session in one go (`_loadA
 loading its lines once and before the list is shown: a second load with the list already on screen
 would undo on screen a status marked meanwhile.
 
+### The classwork of the class covered (issue #598)
+
+`get_class_classwork(date, session_id, schedule_id)` returns what the absent teacher left for the class
+on screen, or `False`. The view asks for it apart from the lists, whenever the selected class changes
+and is not the user's own, so it never delays the roll-call. Who may read it is decided by
+`ems.course._can_read_classwork()`: see [Classwork](guard_duty_board.md#classwork-issue-598).
+
 ### What the guard path may write (issues #884, #940)
 
 Both writes from the screen on a class the user does not teach go through

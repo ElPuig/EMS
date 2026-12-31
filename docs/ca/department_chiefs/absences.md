@@ -21,8 +21,9 @@ La via normal sempre és que el docent sol·liciti l'absència ell mateix. Fes s
 1. Ves a **Assistència del personal > Absències > Administració > Absències detectades** i fes clic a **Nou**.
 2. Tria el **Professor/a**. Només surten els docents del teu departament.
 3. Indica **De** i **A**, amb data i hora. Per defecte, avui de 08:00 a 15:00. Una absència pot abastar diversos dies.
-4. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
-5. Desa.
+4. Si saps què ha de fer l'alumnat, escriu-ho a **Feina per a l'alumnat**: el bloc surt quan l'absència deixa alguna classe sense docent, amb la llista d'aquestes classes. La llegeixen el professorat de guàrdia i el docent mateix, i passa a la seva sol·licitud quan la fa. Si la deixes buida, l'EMS t'ho pregunta en desar; pots continuar igualment.
+5. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
+6. Desa.
 
 L'absència surt llavors al quadre com a pendent d'aprovar (vermell clar en cursiva), i la pots organitzar tal com s'explica a continuació. Després la revisa el cap d'estudis del docent (vegeu [Absències detectades](../head_of_studies/absences.md#absències-detectades)): només es demana al docent que la sol·liciti si el cap d'estudis ho decideix. Quan el docent sol·licita l'absència, l'absència detectada s'hi vincula sola i el que hagis organitzat es manté tal com estava. Si finalment el docent no falta, el cap d'estudis la descarta en revisar-la; només els administradors la poden esborrar del tot.
 
@@ -44,12 +45,12 @@ Tot es fa des de la **Taula d'absències**, i res no passa sol: cada pas espera 
 
 1. Fes clic a la línia de la classe que cal cobrir (les línies que pots organitzar mostren el cursor de mà).
 2. Si el diàleg ofereix reorganitzacions possibles (vegeu [Reorganitzar les classes en lloc d'enviar una guàrdia](#reorganitzar-les-classes-en-lloc-denviar-una-guàrdia)), tria **Enviar un docent de guàrdia**. Després tria el **Docent de guàrdia**. Només s'ofereixen els docents de guàrdia ordinària durant la classe (mai els de guàrdia de WC o de pati, que són necessaris al seu lloc), excepte els que també estan absents. Primer surten els que poden cobrir tota la classe i després els que només en poden cobrir una part, amb el tram que cobririen (consulta [Cobrir una classe entre diversos docents de guàrdia](#cobrir-una-classe-entre-diversos-docents-de-guardia)). Al costat de cada nom es veu quantes classes ha cobert aquest curs, per poder triar qui n'ha cobert menys.
-3. Opcionalment, escriu un **missatge**: què ha de treballar l'alumnat, on són els materials...
+3. Si la línia mostra **Feina per a l'alumnat**, el docent ja n'ha deixat (fes-hi clic per llegir-la) i s'envia sola al docent de guàrdia. Opcionalment, escriu un **missatge**: què ha de treballar l'alumnat, on són els materials...
 4. Fes clic a **Assignar i avisar**.
 
 ![Enviar un docent de guàrdia a una classe: els docents de guàrdia i un missatge per a ells](../../assets/teachers/guard-duty-04-enviar-guardia.png)
 
-El docent de guàrdia rep un missatge d'Odoo (a la safata d'entrada o per correu, segons la seva preferència de notificacions) amb la data, l'hora, el grup, l'assignatura, l'aula, el docent absent i el teu missatge. Si respon a aquest correu, la resposta t'arriba a tu.
+El docent de guàrdia rep un missatge d'Odoo (a la safata d'entrada o per correu, segons la seva preferència de notificacions) amb la data, l'hora, el grup, l'assignatura, l'aula, el docent absent, el teu missatge i, si el docent n'ha deixat, la feina per a l'alumnat. Si respon a aquest correu, la resposta t'arriba a tu.
 
 Aleshores la classe queda ratllada, hi apareix el nom del docent de guàrdia, i la línia i la casella del docent a la columna Guàrdia comparteixen el mateix color. El color és de la classe coberta: quan diversos docents de guàrdia cobreixen classes diferents a la mateixa hora, cada classe té el seu color, de manera que es veu d'un cop d'ull qui cobreix què. Un docent de guàrdia pot cobrir més d'una classe: totes prenen el mateix color. La seva casella només el pren a les hores en què cobreix una classe: si està de guàrdia de 10 a 12 i cobreix una classe de 10 a 11, la casella d'11 a 12 queda sense color.
 

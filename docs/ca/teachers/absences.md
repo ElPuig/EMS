@@ -15,12 +15,13 @@
 3. [Dates i hores](#dates-i-hores)
 4. [Declaració responsable](#declaració-responsable)
 5. [Justificant](#justificant)
-6. [Enviar la sol·licitud](#enviar-la-sollicitud)
-7. [Consultar l'estat](#consultar-lestat)
-8. [Recordatoris d'un justificant pendent](#recordatoris-dun-justificant-pendent)
-9. [Absències detectades](#absències-detectades)
-10. [Crèdit d'hores per motius de salut](#crèdit-dhores-per-motius-de-salut)
-11. [Vídeos](#vídeos)
+6. [Feina per a l'alumnat](#feina-per-a-lalumnat)
+7. [Enviar la sol·licitud](#enviar-la-sollicitud)
+8. [Consultar l'estat](#consultar-lestat)
+9. [Recordatoris d'un justificant pendent](#recordatoris-dun-justificant-pendent)
+10. [Absències detectades](#absències-detectades)
+11. [Crèdit d'hores per motius de salut](#crèdit-dhores-per-motius-de-salut)
+12. [Vídeos](#vídeos)
 
 ---
 
@@ -100,6 +101,24 @@ Per esborrar-ne un, fes clic a la creu del fitxer i confirma.
 
 ---
 
+## Feina per a l'alumnat
+
+Si l'absència et deixa alguna classe sense fer, al final del formulari surt el bloc **Feina per al teu alumnat**, amb la llista de les classes afectades (dia, hora, grup i matèria). Escriu-hi què ha de fer cada grup i on és el material: és un sol text per a tota l'absència, així que, si tens més d'un grup, posa el nom de cada un davant de la seva feina. Només s'hi pot escriure text; si el material és en un fitxer, digues on trobar-lo.
+
+![El bloc de la feina per a l'alumnat, amb les classes que es queden sense docent i el que ha de fer cada grup](../../assets/teachers/teachers-absences-classwork.png)
+
+**És opcional, però molt recomanable.** Si el deixes buit, en enviar la sol·licitud l'EMS t'avisa que el professorat de guàrdia no sabrà què fer amb l'alumnat. Pots tornar enrere amb **Omplir la feina** o continuar amb **Enviar sense feina**: una absència urgent no queda mai aturada per això.
+
+![L'avís que surt en enviar una absència sense feina per a l'alumnat](../../assets/teachers/teachers-absences-classwork-empty.png)
+
+**La pots afegir o corregir després**, fins que s'acabi l'absència, encara que ja estigui aprovada: obre la sol·licitud, canvia el text i desa. No cal tornar a demanar res ni es torna a revisar l'absència.
+
+Qui la llegeix: el professorat de guàrdia d'aquelles hores, el docent que hi envien, i qui organitza o aprova les teves absències. **El professorat de guàrdia no veu mai el tipus ni el motiu de l'absència**: no els escriguis en aquest camp.
+
+Si l'absència no afecta cap classe (el PAS, o unes hores en què no fas classe), el bloc no surt i no es pregunta res.
+
+---
+
 ## Enviar la sol·licitud
 
 El botó **Envia la sol·licitud**, al final del formulari. Fins que no el prems i confirmes, la sol·licitud no queda registrada.
@@ -109,6 +128,8 @@ El botó està desactivat mentre falti alguna cosa. Passa-hi el ratolí per sobr
 - Triar el tipus d'absència.
 - Indicar hores, amb la de fi posterior a la d'inici (si no és de dia sencer).
 - Acceptar la declaració responsable.
+
+Si no has escrit cap [feina per a l'alumnat](#feina-per-a-lalumnat), l'EMS t'ho pregunta abans d'enviar-la.
 
 Si surts del formulari sense enviar-lo, l'EMS t'avisa i et deixa descartar-lo.
 

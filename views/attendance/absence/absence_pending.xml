@@ -27,7 +27,7 @@
             <field name="name">ems.absence_pending.form</field>
             <field name="model">ems.absence_pending</field>
             <field name="arch" type="xml">
-                <form string="Detected absences">
+                <form string="Detected absences" js_class="ems_absence_pending_form">
                     <header>
                         <!-- Issue #707: the reviewer's four decisions, each re-checked on the server
                              (_ems_review). The same ones are bound to the list for several entries.
@@ -102,6 +102,17 @@
                                 <field name="discard_details" invisible="not discard_details"/>
                             </group>
                         </group>
+                        <!-- Issue #598: for the guard teachers, and handed on to the teacher's own request. -->
+                        <div name="classwork" invisible="not classwork and not classwork_classes">
+                            <separator string="Classwork for the students"/>
+                            <div class="text-muted small">The guard teachers who cover the classes will read it, and so will the teacher.</div>
+                            <div class="my-2" invisible="not classwork_classes">
+                                <span class="o_form_label">Classes without a teacher:</span>
+                                <field name="classwork_classes" class="ps-3"/>
+                            </div>
+                            <field name="classwork" readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"
+                                   placeholder="What each group has to do, and where the material is"/>
+                        </div>
                         <field name="note" placeholder="Why the teacher will be absent, for your own reference"/>
                     </sheet>
                     <chatter/>

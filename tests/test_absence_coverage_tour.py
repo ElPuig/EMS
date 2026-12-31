@@ -153,6 +153,44 @@ class TestAbsenceCoverageTour(HttpCase):
         self.assertEqual([(cover.hour_from, cover.state) for cover in covers], [(8, 'released'), (9, 'assigned')])
         self.assertEqual(covers.guard_employee_id, guard)
 
+    def test_absence_classwork_tour(self):
+        """Issue #598: the teacher is asked about the empty classwork once, sends the request all the
+        same and adds it afterwards; the guard on duty reads it from the board."""
+        teacher_user = create_role_user(self, 'teacher', 'test_tour_classwork_teacher', name='Tour Absent Teacher')
+        guard_user = create_role_user(self, 'teacher', 'test_tour_classwork_guard', name='Tour Classwork Guard')
+        guard = create_role_employee(self, guard_user, name='Tour Classwork Guard')
+        (teacher_user | guard_user).lang = 'en_US'
+        teacher, _guard, _group = self._board_fixture(guard)
+        teacher.user_id = teacher_user
+        self.env['hr.leave'].search([('employee_id', '=', teacher.id)]).action_refuse()
+        day = next_open_monday(self.env)
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Tour new absence', 'res_model': 'hr.leave', 'view_mode': 'form',
+            'context': {'default_request_date_from': str(day), 'default_request_date_to': str(day)}})
+
+        self.start_tour(f"/odoo/action-{action.id}", "ems_absence_classwork_request", login=teacher_user.login)
+
+        leave = self.env['hr.leave'].search([('employee_id', '=', teacher.id), ('state', '=', 'confirm')])
+        self.assertEqual(leave.ems_private_classwork, 'Exercises 3 to 6 <b>page 40</b>')
+        leave.action_approve()
+        self.start_tour("/odoo", "ems_absence_classwork_board", login=guard_user.login)
+
+    def test_absence_classwork_announced_tour(self):
+        """Issue #598: the Department Chief announcing the absence is asked too, once."""
+        teacher, _guard, _group = self._board_fixture()
+        teacher.parent_id = self.department_chief.employee_ids
+        self.env['hr.leave'].search([('employee_id', '=', teacher.id)]).action_refuse()
+        Pending = self.env['ems.absence_pending']
+        start, stop = Pending._utc_bounds(next_open_monday(self.env), 8.0, 10.0)
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Tour announce', 'res_model': 'ems.absence_pending', 'view_mode': 'form',
+            'context': {'default_employee_id': teacher.id, 'default_date_from': str(start), 'default_date_to': str(stop)}})
+
+        self.start_tour(f"/odoo/action-{action.id}", "ems_absence_classwork_announced", login=self.department_chief.login)
+
+        absence = Pending.search([('employee_id', '=', teacher.id)])
+        self.assertEqual(absence.classwork, 'Exercises on page 12')
+
     def test_wc_guard_cover_tour(self):
         """Issue #606, as the Department Chief: the WC guard is away, so their duty is a row of the
         absences table, and the regular guard on duty is sent to it."""

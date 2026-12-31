@@ -283,8 +283,10 @@ registry.category("web_tour.tours").add("ems_attendance_session_guard_cover", {
             content: "The class the guard was sent to is offered without switching to Guard mode",
             run: () => selectSlot(),
         },
+        { trigger: ".ems-av-classwork:contains('Exercises 1 to 5')", content: "What the teacher left for them (issue #598)" },
         { trigger: ".ems-av-start-btn", content: "Start the covered session", run: "click" },
         { trigger: ".ems-av-name:contains('Zoe Aguilar')", content: "The colleague's student is loaded" },
+        { trigger: ".ems-av-classwork:contains('Exercises 1 to 5')", content: "And still there with the list" },
         {
             trigger: ".ems-av-line:has(.ems-av-name:contains('Zoe Aguilar')) .ems-av-td-status:nth-child(3) .ems-av-status-btn",
             content: "Mark the student's 2nd status option while covering",

@@ -58,6 +58,8 @@ El JE de su área deja de gestionarlo: puede leer sus solicitudes, pero no decid
 
 Cuando alguien de tu área envía una solicitud recibes un correo con la persona, el tipo de ausencia, las fechas y las horas, para poder organizar su cobertura, y la solicitud queda en tus actividades.
 
+**Tarea para el alumnado.** Si la ausencia deja clases sin docente, al final de la solicitud se ve la tarea que el docente ha dejado para su alumnado. Puedes añadirla o corregirla tú mismo (por ejemplo, si te llama) hasta que termine la ausencia, sin tocar su aprobación.
+
 **Mensajes en la solicitud.** Mientras una solicitud está en tus manos, tú y la persona sois sus únicos seguidores: lo que cualquiera de los dos escriba en su historial de mensajes (**Enviar mensaje**) llega al otro y a nadie más. El jefe de departamento y el jefe de seminario no la siguen: reciben el aviso de la solicitud y, después, solo lo que cambia la cobertura (rechazada, cancelada, otras fechas u otro tipo). Una vez la validas y llega a Dirección, la directora o el director pasa a seguirla en tu lugar. Si Dirección devuelve el justificante, o deshace hasta uno de tus pasos, la solicitud vuelve a estar en tus manos y recibes un correo que te lo dice. Una ausencia ATRI que Dirección devuelve porque no consta en ATRI (o porque la documentación de ATRI no es suficiente) se queda con Dirección, ya que la persona lo resuelve en el portal.
 
 **Asistencia del personal > Ausencias > Administración > Ausencias solicitadas**.
@@ -270,8 +272,9 @@ Esta lista recoge las ausencias de los docentes que todavía no ha solicitado na
 1. Haz clic en **Nuevo**.
 2. Elige el **Profesor**. Solo aparecen los docentes de tu área: el jefe de estudios o el jefe de estudios adjunto ve a sus docentes, y Dirección los ve a todos. Los jefes de departamento y de seminario también pueden introducirlas, para los docentes de su propio departamento. Los miembros del equipo directivo (como el secretario) cuentan como docentes del área a la que pertenece su departamento: el secretario, que da clase en un departamento de FP, aparece al jefe de estudios o jefe de estudios adjunto responsable de FP. También aparecen los docentes de otros departamentos que dan clase a un grupo que gestiona el departamento (campo **Gestionado por el departamento** de los estudios del grupo), y los que tienen la gestión traspasada a tu área (**Gestión traspasada a**).
 3. Indica **Desde** y **Hasta**, con fecha y hora. Por defecto, hoy de 08:00 a 15:00. Una ausencia puede ocupar varios días.
-4. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
-5. Guarda.
+4. Si sabes qué tiene que hacer el alumnado, escríbelo en **Tarea para el alumnado**: el bloque aparece cuando la ausencia deja alguna clase sin docente, con la lista de esas clases. La leen el profesorado de guardia y el propio docente, y pasa a su solicitud cuando la hace. Si la dejas vacía, EMS te lo pregunta al guardar; puedes continuar igualmente.
+5. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
+6. Guarda.
 
 A partir de ese momento, el docente aparece en el horario de guardias como ausente con una solicitud pendiente de aprobar (rojo más claro y en cursiva), durante las horas que has indicado.
 

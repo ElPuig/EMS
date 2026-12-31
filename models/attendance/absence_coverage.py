@@ -275,7 +275,10 @@ class EmsAbsenceCover(models.Model):
             intro = (cover.env._("You have been assigned to cover this guard duty:") if cover.duty_id
                      else cover.env._("You have been assigned to cover this class:"))
         details = cover._class_details() + [cover.env._("Absent teacher: %s", cover.absent_employee_id.name)]
-        cover._send_notification(partner, subject, intro, details, message)
+        # Issue #598: what the students have to do, at hand for whoever covers the class.
+        classwork = not released and cover.group_id and cover.env['ems.course']._get_classwork(
+            cover.date, cover.hour_from, cover.hour_to, cover.absent_employee_id)
+        cover._send_notification(partner, subject, intro, details, message, classwork)
 
     def _class_details(self):
         """The date, time, group (or guard duty), subject and room lines of a message about this
@@ -291,10 +294,12 @@ class EmsAbsenceCover(models.Model):
             details.append(self.env._("Room: %s", self.space_id.display_name))
         return details
 
-    def _send_notification(self, partner, subject, intro, details, message=False):
+    def _send_notification(self, partner, subject, intro, details, message=False, classwork=False):
         body = Markup("<p>{}</p>{}").format(intro, self.env['ems.base'].build_html_list(details))
         if message:
             body += plaintext2html(message)
+        if classwork:
+            body += Markup("<p><strong>{}</strong></p>{}").format(self.env._("Classwork:"), plaintext2html(classwork))
         self.sudo().message_notify(partner_ids=partner.ids, subject=subject, body=body,
                                    email_layout_xmlid=STAFF_MAIL_LAYOUT)
 

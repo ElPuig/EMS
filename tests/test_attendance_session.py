@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 from .common import (
-    create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
+    create_absence, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, make_working_day, mock_outgoing_email, next_student_id,
 )
 
 
@@ -832,6 +832,25 @@ class TestAttendanceSessionHeader(TransactionCase):
         miss = self.env.ref('ems.attendance_status_miss')
         Header.with_user(guard_user).write_guard_session_line(line.id, {'status_id': miss.id})
         self.assertEqual(line.status_id, miss)
+
+    def test_the_guard_reads_the_classwork_in_the_roll_call(self):
+        """Issue #598: before starting the session and once started; a teacher with nothing to do
+        with the class gets nothing, whatever ids they send."""
+        create_absence(self.env, self.teacher, self.today).ems_classwork = 'Exercises 1 to 5'
+        guard_user, _cover = self._guard_with_cover()
+        Header = self.env['ems.attendance_session_header']
+        today = self.today.isoformat()
+        self.assertEqual(Header.with_user(guard_user).get_class_classwork(today, schedule_id=self.schedule.id), 'Exercises 1 to 5')
+        session = Header.with_user(guard_user).create_scheduled_session(today, self.schedule.id)['id']
+        self.assertEqual(Header.with_user(guard_user).get_class_classwork(today, session_id=session), 'Exercises 1 to 5')
+        # Not the group's next lesson, which they were not sent to, nor another day.
+        self.assertFalse(Header.with_user(guard_user).get_class_classwork(today, schedule_id=self.schedule2.id))
+        past = (self.today - timedelta(days=7)).isoformat()
+        self.assertFalse(Header.with_user(guard_user).get_class_classwork(past, schedule_id=self.schedule.id))
+        outsider = create_role_user(self, 'teacher', 'test_classwork_outsider_tas')
+        create_role_employee(self, outsider)
+        self.assertFalse(Header.with_user(outsider).get_class_classwork(today, session_id=session))
+        self.assertFalse(Header.with_user(guard_user).get_class_classwork(today))
 
     def test_cover_needs_the_teacher_group(self):
         guard_user, _cover = self._guard_with_cover()

@@ -8,7 +8,7 @@ from odoo.tests.common import TransactionCase
 
 from odoo.addons.ems.models.employees.working_schedule import subject_block_name
 
-from .common import create_level_study
+from .common import create_level_study, create_role_employee, create_role_user
 
 
 class TestWorkingSchedulesImportWizard(TransactionCase):
@@ -114,7 +114,7 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
             'space_id': cls.space.id,
         })
 
-    def _import(self, vals):
+    def _import(self, vals, user=None):
         """Creates the wizard and clicks 'Continue' through every step to the final one, then runs
         the real write - mirrors what a real user does clicking through the wizard. Since
         2026-08-05's multi-step redesign, a ValidationError for an unresolved subject/e-mail or a
@@ -123,7 +123,7 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
         while still leaving the 'groups' step, since this helper never fills in
         'group_line_ids.group_id' - a test that needs to actually resolve one should drive the
         wizard by hand instead of using this helper."""
-        wizard = self.env['ems.working_schedules_import_wizard'].create(vals)
+        wizard = self.env['ems.working_schedules_import_wizard'].with_user(user or self.env.user).create(vals)
         while wizard.state != 'summary':
             wizard.action_continue()
         wizard.import_planner_data()
@@ -199,6 +199,23 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
         })
 
         self.assertTrue(self.teacher.resource_calendar_id.attendance_ids)
+
+    def test_import_as_every_role_that_may_run_it(self):
+        # Issue #891: importing rebuilds ems.teaching, which none of these roles may edit by hand.
+        content = self._xml_file_with_hour_node(
+            'test.wizard.teacher.import.wizard@example.com Someone',
+            f'<Subject name="{self.subject.code} {self.subject.name}"/><Students name="{self.group.name} Group"/>')
+        for role in ('department_chief', 'head_of_studies', 'director'):
+            with self.subTest(role=role):
+                user = create_role_user(self, role, f'test_import_wizard_{role}')
+                create_role_employee(self, user)
+                self.teacher.resource_calendar_id.apply_schedule_changes([])
+                self.assertFalse(self.teacher.teaching_ids)
+
+                attachment = self.env['ir.attachment'].with_user(user).create({'name': 'planner.xml', 'datas': content})
+                self._import({'import_mode': 'replace', 'attachment_ids': [(6, 0, attachment.ids)]}, user=user)
+
+                self.assertEqual(self.teacher.teaching_ids.group_id, self.group)
 
     def test_import_unknown_email_defaults_to_create_new_pending_teacher(self):
         # Deferred to the 'teachers' step (2026-08-05). 'teacher_line.create_new' defaults to True

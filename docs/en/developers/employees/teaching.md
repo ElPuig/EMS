@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ems.teaching` is the ternary relation teacher–group–subject: "this teacher teaches this subject to this group." It is derived from, and kept in sync with, the teacher's weekly schedule (`_sync_from_schedule()`) — not normally hand-maintained, though its own CRUD screen exists for direct edits.
+`ems.teaching` is the ternary relation teacher–group–subject: "this teacher teaches this subject to this group." It is derived from, and kept in sync with, the teacher's weekly schedule (`_sync_from_schedule()`) — not hand-maintained: its own screen is for consultation, and only the administrator can edit it there, for emergencies (the next save of that teacher's schedule overwrites the change).
 
 **Module file:** `models/employees/teaching.py` — `_inherit = ['ems.base']`, EMS's shared mixin (`models/shared/base.py`, itself built on `mail.thread`/`mail.activity.mixin`) used by several models across the app. It contributes `active` (archive flag), `action_archive()`, `get_user_is_admin()`/`get_user_is_tutor()`/`get_user_is_tutor_of_self()`, `notify()` (bus toast) and `chatter()`/`chatter_exception()` (mail-thread logging helpers) — none of which `ems.teaching` overrides or uses directly beyond inheriting `active`. `ems.base` doesn't have its own dedicated technical doc yet (per the DTON roadmap, shared mixins are documented at their first consumer rather than getting a dedicated phase); this is that first mention.
 
@@ -38,9 +38,7 @@ Shared by the working-schedule XML importer and the employee "Schedule" tab's gr
 Also called from the course transition wizard now (`_apply_teaching_resync`, see
 `course_transition_wizard.md`) and from `ems.attendance_template._regenerate_all_from_calendars()`
 — both read `hr.employee._teaching_entries_from_calendar()` (a teacher's current calendar,
-translated into this same entries shape) as their source of truth, added 2026-09-01 after
-`ems.teaching` was found to never get resynced by either (see
-`plans/course_transition_stale_teacher_assignments.md`).
+translated into this same entries shape) as their source of truth.
 
 **Runs as superuser, and is private for that reason (issue #531).** Who may change a teacher's
 teaching assignments is decided by who may write that teacher's calendar
@@ -50,10 +48,11 @@ data: it creates and deletes `ems.teaching` rows, writes `hr.employee.teaching_i
 `unlink()` below, can clear an `ems.group.tutor_id`, none of which a schedule editor holds direct
 rights on. So the method runs on `teacher.sudo()`, and has a leading underscore so it can't be
 called over RPC with an arbitrary teacher. Don't fix a schedule editor's `AccessError` here by
-adding rights to this model's ACL: Head of Studies broke twice that way, each fix granting only
-the one right that happened to fail (the save deletes rows whenever a subject or group is dropped
-from the grid). `tests/test_schedule_edit_roles.py` saves real schedules as every editor role, and
-`tests/test_working_schedule_role_edit_tour.py` does it through the browser as Department Chief.
+adding rights to this model's ACL: no editor role holds any beyond reading (issue #891).
+`tests/test_schedule_edit_roles.py` saves real schedules as every editor role,
+`tests/test_working_schedules_import_wizard.py` imports one as Department Chief, Head of Studies
+and Director, and
+`tests/test_working_schedule_role_edit_tour.py` saves through the browser as Department Chief.
 
 ### `unlink()` — clearing a stale group tutor (2026-09-01)
 
@@ -75,12 +74,20 @@ any "group has 0 students" heuristic anywhere in the codebase.
 ## Access Control
 
 Defined in `security/ir.model.access.csv`. These rights only govern direct edits (the "Subject
-assignation" screen); the schedule-driven sync above doesn't depend on them.
+assignation" screen, or `hr.employee.teaching_ids`, which the employee form shows read only); the
+schedule-driven sync above doesn't depend on them.
+
+Only the administrator edits by hand (issue #891): a manual row is lost on that teacher's next
+schedule save. The Head of Studies group has no row of its own, it reads through the Teacher group
+it implies. The views carry no `create`/`edit`/`delete` attributes: Odoo takes New, Edit and Delete
+off a screen whose user lacks the right on the model. It doesn't do so with Archive, so
+`fields_get()` reports `active` as readonly for them (see
+[`ems.base`](../shared/base.md#archiveunarchive-only-for-users-who-can-archive)).
 
 | Role | Create | Read | Write | Delete | Group XML ID |
 |------|:------:|:----:|:-----:|:------:|--------------|
 | Administrator | ✓ | ✓ | ✓ | ✓ | `ems.group_academic_admin` |
-| Head of Studies / Deputy / Director | ✓ | ✓ | ✓ | — | `ems.group_head_of_studies` |
+| Head of Studies / Deputy / Director | — | ✓ | — | — | `ems.group_teacher` (implied) |
 | Teacher | — | ✓ | — | — | `ems.group_teacher` |
 | Secretary | — | ✓ | — | — | `ems.group_secretary` |
 

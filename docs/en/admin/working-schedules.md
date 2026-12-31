@@ -126,6 +126,16 @@ Two blocks sharing the exact same time (see "Mid-Course Subject Handoff" below) 
 
 ---
 
+## See the Subject Assignation
+
+**Educational Community → Configuration → Teachers → Subject assignation** shows, in a single list, which subject each teacher teaches to each group. EMS works it out from the schedules: saving or importing a schedule adds the new assignments and removes the ones no longer there.
+
+![Subject assignation list, with no button to create or edit](../../assets/admin/working-schedules-subject-assignation.png)
+
+That is why the list is read only, also for the Head of Studies, the Deputy Head of Studies and the Director. To change an assignment, edit the teacher's schedule (see the next section). Only the administrator can change it by hand, for an emergency: the change is lost the next time that teacher's schedule is saved.
+
+---
+
 ## Edit a Teacher's Schedule
 
 The weekly grid splits into 5 day columns (Monday–Friday); within each day, independent **cards** — one per real or still-unassigned period — hold everything about that block: an optional date range, its own start/end time, a subject/group or a non-teaching reason, and a classroom.

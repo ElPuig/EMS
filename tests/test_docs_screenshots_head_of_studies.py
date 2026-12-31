@@ -487,3 +487,18 @@ class TestDocsScreenshotsHeadOfStudies(HttpCase, DocsScreenshotMixin):
                    '.o_cp_action_menus button'],
             wait_after=['.o_list_selection_box', '.o_list_selection_box', '.o-dropdown--menu .o_menu_item'],
             padding=0, max_height=330, beyond_viewport=False)
+
+    def test_capture_subject_assignation(self):
+        # Issue #891: the list as the Head of Studies sees it, with no New button. Shared manual:
+        # goes into docs/assets/admin/.
+        groups = self.env['ems.group'].create([
+            {'course': 1, 'acronym': acronym, 'level_id': self.level.id, 'study_id': self.study.id}
+            for acronym in ('A', 'B')])
+        teachings = self.env['ems.teaching'].create([
+            {'teacher_id': teacher.id, 'group_id': group.id, 'subject_id': self.subject.id}
+            for teacher, group in zip(self.other_employee | self.hos_employee, groups)])
+        action = self.env.ref('ems.action_teaching_tree').with_context(lang='ca_ES').copy({
+            'domain': [('id', 'in', teachings.ids)]})
+        self._capture(
+            f'/odoo/action-{action.id}', '.o_action_manager', 'working-schedules-subject-assignation.png',
+            login='doc_shot_hos', wait_for='.o_list_renderer .o_data_row')

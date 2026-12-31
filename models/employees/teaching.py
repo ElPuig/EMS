@@ -47,6 +47,12 @@ class EmsTeaching(models.Model):
 			if self.search_count(domain) > 0:
 				raise ValidationError(_("There's another active entry for the same 'teacher / group / subject' ternary. Archive it first."))
 
+	@api.model
+	def fields_get(self, allfields=None, attributes=None):
+		"""Archive is only offered to who may edit the model (the administrator, issue #891): see
+		EmsBase.fields_get_active_readonly_for_teachers."""
+		return self.fields_get_active_readonly_for_teachers(super().fields_get(allfields, attributes))
+
 	@api.model_create_multi
 	def create(self, vals_list):
 		teachings = super().create(vals_list)

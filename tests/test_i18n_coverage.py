@@ -39,7 +39,7 @@ SAME_IN_EVERY_LANGUAGE = {
 
 def _has_words(term):
     """Whether a term holds any text: not only markup, symbols and expressions."""
-    return bool(re.search(r'[^\W\d_]', re.sub(r'<[^>]*>|#?\{\{?.*?\}|\$\d', '', term)))
+    return bool(re.search(r'[^\W\d_]', re.sub(r'<[^>]*>|#\{.*?\}|\{\{.*?\}\}|\$\d', '', term)))
 
 
 def _expression_has_words(expression):
@@ -247,3 +247,13 @@ class TestI18nCoverage(TransactionCase):
                     problems += sorted(not_loaded)
                 if problems:
                     self.fail('\n'.join(problems))
+
+    def test_translated_report_file_names_are_expressions(self):
+        # The name is Python code that Odoo runs on every download: a slip in its translation (an
+        # apostrophe inside single quotes) would break the download in that language only.
+        for lang in LANGUAGES:
+            for entry in self.po[lang]:
+                if entry.msgstr and any('ir.actions.report,print_report_name:' in reference
+                                        for reference, _line in entry.occurrences):
+                    with self.subTest(lang=lang, expression=entry.msgstr):
+                        ast.parse(entry.msgstr, mode='eval')

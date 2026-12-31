@@ -153,6 +153,7 @@ Technical reference for developers working on the EMS module.
 | [Form "Actions" dropdown](shared/actions_dropdown.md) | One header button listing a form's actions on its record, each entry keeping its own `invisible=`/`groups=`/`confirm=` - used instead of loose header buttons or the cog menu on the contact form |
 | [Archive instead of delete](shared/in_use_guard.md) | `ems.in_use_guard.mixin`: a record can only be deleted while nothing points at it; the academic catalog is archived instead (issue #52) |
 | [Own records first in dropdowns](shared/mine_first_mixin.md) | `ems.mine_first_mixin`: departments, workgroups and groups offer the user's own first; departments shown in the reader's language |
+| [Translations](shared/translations.md) | How Odoo matches each kind of text with its `.po` entry, and what `TestI18nCoverage` requires (issues #557, #1098) |
 | [Upgrades reload every module](shared/upgrades.md) | `-u all` on every upgrade and deploy, and what EMS sets again after native data reloads (issue #902) |
 | [Backups in Drive](shared/backup_drive.md) | The Drive side of the backups: upload, list, stream, bin and the connection test (issues #962, #1050) |
 | [Database backups](settings/db_backup.md) | Administrator-only encrypted backups (zip or pg_dump) kept on the server or in Drive, with an outbox for a Drive that does not answer, rotation, the deploy's own backup through the same system, `scripts/restore_backup.sh`, and the anonymisation of a restored database by `devel.sh` |

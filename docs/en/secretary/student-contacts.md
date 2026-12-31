@@ -99,7 +99,7 @@ A student's fee **benefits** (bonifications, which discount part of the enrollme
 - The **renewal/review date** is pre-filled automatically (9 months for a scholarship, 2 years for the rest) but can be adjusted.
 - A student's overall **Benefits** badge (shown on the form) reflects the highest-priority benefit registered: an exemption always outranks a bonification.
 
-Bonifications and exemptions are the family's economic data: only the administrators, the secretary's office, the Head of Studies, guidance, coexistence and the student's tutor (with the chiefs above them) see them. Other teachers don't see this section, only the **Benefits** badge at the top of the form.
+Bonifications and exemptions are the family's economic data: only the administrators, the secretary's office, the Head of Studies, guidance, coexistence and the student's tutor (with the chiefs above them) see them. Other teachers see neither this section nor the **Benefits** badge at the top of the form.
 
 ![Secretary tab with two registered benefits, their category, document and renewal date](../../assets/secretary/contactes-01-bonificacions.png)
 
@@ -117,7 +117,7 @@ Switching the Students screen from Kanban to List view shows, by default, most o
 
 ## Fields only admin/secretary/Head of Studies/tutors can see
 
-Personal data (the student's address and phones, documents, birth date, medical information, specific educational support needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, the record number, whether the student is an adult, the benefits badge and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the specific educational support needs of any student.
+Personal data (the student's address and phones, documents, birth date, medical information, benefits, type of specific educational support needs) is hidden from anyone who is neither admin, secretary, Head of Studies/Deputy Head of Studies/Director, nor the student's own tutor. Other teachers see, read-only, both emails, the Student ID, the record number, whether the student is an adult, whether they have specific educational support needs (Yes or No, without the type) and the authorizations summary; to call home they have the family members' phones in the **Contacts & Addresses** tab. Head of Studies/Deputy Head of Studies/Director have the same full access as secretary here, for **any** student centre-wide, not just their own tutees. A tutor can also edit the record of a student they tutor and that student's family contacts, but sees a narrower set of editable fields than secretary/admin/Head of Studies. They can also add and remove the family contacts of the students they tutor. Guidance sees and edits the specific educational support needs of any student.
 
 ---
 

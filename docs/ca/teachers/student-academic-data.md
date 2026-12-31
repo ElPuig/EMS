@@ -4,7 +4,7 @@
 
 # Consultar les dades acadèmiques d'un alumne
 
-**Rol necessari:** professor (historial acadèmic) · Orientació o coordinador/a de convivència (la resta de dades)
+**Rol necessari:** professor (historial acadèmic i fitxa) · Orientació o coordinador/a de convivència (la resta de dades)
 
 ---
 
@@ -23,6 +23,21 @@ L'historial acadèmic és el registre congelat, curs a curs, de la trajectòria 
 Si un alumne té alguna assignatura convalidada durant el curs actual, l'historial ja mostra un registre marcat com a **Curs actual** amb la nota de la convalidació i la marca **CV**. La resta del curs s'hi afegeix quan es tanca. Un mòdul convalidat amb l'estada a l'empresa pendent hi surt com a **Pendent de qualificar (PQ)**, amb la nota del centre i la de cada RA, fins que es qualifica l'estada.
 
 Si l'alumne participa, o ha participat, en una mobilitat Erasmus+ gestionada amb l'EMS (individual o de grup), sota l'historial acadèmic apareix la llista **Erasmus+**: la convocatòria o la mobilitat de grup, el país i la ciutat, les dates i si està *Prevista* o *Completada*. És només de lectura i no cal tenir accés a l'aplicació Erasmus+.
+
+---
+
+## Què veus de la fitxa d'un alumne que no tutoritzes
+
+Obre'l des de Comunitat Educativa → Estudiants → Llistat d'estudiants. A la columna **Dades personals** hi ha:
+
+- Si és **major d'edat**.
+- Si té **necessitats específiques de suport educatiu**: només **Sí** o **No**. El tipus (NEE-A o NEE-B) no hi surt.
+
+![Columna Dades personals de la fitxa d'un alumne que no tutoritzes, amb un Sí a les necessitats específiques de suport educatiu](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
+
+Els **beneficis** (bonificacions i exempcions de la matrícula) no hi surten, perquè són dades econòmiques de la família. Si necessites saber més coses d'un alumne per atendre'l bé a classe, parla amb el seu tutor o amb Orientació.
+
+Dels **teus alumnes tutoritzats** sí que veus els beneficis i el tipus de necessitats, i pots canviar-ne el tipus. També ho veuen els càrrecs per sobre teu.
 
 ---
 

@@ -406,8 +406,12 @@
                             </div>
                             <field name="birth_country_id" invisible="read_only_user"/>
                             <field name="citizenship_id" invisible="read_only_user"/>
-                            <span class="o_form_label">Benefits</span>
-                            <div class="o_row">
+                            <!-- Family economic data: only for whoever sees the Secretary tab's
+                                 benefits (issue #544). -->
+                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary,ems.group_student_data_reader"
+                                  invisible="not can_see_benefits">Benefits</span>
+                            <div class="o_row o_ems_benefit_status" groups="ems.group_tutor,ems.group_secretary,ems.group_student_data_reader"
+                                 invisible="not can_see_benefits">
                                 <field name="benefit_status" invisible="1"/>
                                 <span class="badge text-bg-success" invisible="benefit_status != 'exemption'">Exemption</span>
                                 <span class="badge text-bg-info" invisible="benefit_status != 'bonification'">Bonification</span>
@@ -423,18 +427,17 @@
                                 <span class="badge text-bg-success o_ems_ampa" invisible="ems_ampa_member != 'yes'">Yes</span>
                                 <span class="badge text-bg-secondary o_ems_ampa" invisible="ems_ampa_member != 'no'">No</span>
                             </div>
-                            <!-- Specific educational support needs: benefits-like display.
-                                 Editable dropdown for tutor/secretary/admin (of this
-                                 student) and guidance (any student, issue #465); read-only badge
-                                 otherwise. Restricted to those four, off the portal. -->
-                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation">Specific educational support needs</span>
-                            <div class="o_row" groups="ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation">
-                                <field name="special_needs_readonly" invisible="1"/>
+                            <!-- Specific educational support needs: the type, editable, for whoever sees
+                                 it on this student (tutor scope, secretary, Head of Studies, admin and
+                                 guidance, issue #465); Yes/No for any other teacher (issue #544). -->
+                            <span class="o_form_label" groups="ems.group_teacher,ems.group_secretary">Specific educational support needs</span>
+                            <div class="o_row" groups="ems.group_teacher,ems.group_secretary">
+                                <field name="can_see_special_needs" invisible="1"/>
+                                <field name="has_special_needs" invisible="1"/>
                                 <field name="special_needs" nolabel="1" placeholder="None"
-                                       invisible="special_needs_readonly"/>
-                                <span class="badge text-bg-danger" invisible="special_needs != 'nee_a' or not special_needs_readonly">NEE-A</span>
-                                <span class="badge text-bg-warning" invisible="special_needs != 'nee_b' or not special_needs_readonly">NEE-B</span>
-                                <span class="badge text-bg-secondary" invisible="special_needs or not special_needs_readonly">None</span>
+                                       invisible="not can_see_special_needs"/>
+                                <span class="badge text-bg-warning o_ems_special_needs" invisible="can_see_special_needs or not has_special_needs">Yes</span>
+                                <span class="badge text-bg-secondary o_ems_special_needs" invisible="can_see_special_needs or has_special_needs">No</span>
                             </div>
                         </group>
                     </group>
@@ -748,9 +751,10 @@
                                 <field name="preinscription_shift" required="contact_type == 'applicant'"/>
                                 <field name="preinscription_course"/>
                                 <field name="student_id" required="contact_type == 'applicant'"/>
-                                <!-- Plain field so it matches its neighbours; ORM groups keep
-                                     it staff-only and off the portal. -->
-                                <field name="special_needs" readonly="special_needs_readonly or is_tutor_readonly"/>
+                                <!-- Plain fields so they match their neighbours; ORM groups keep
+                                     them staff-only and off the portal. -->
+                                <field name="special_needs" readonly="is_tutor_readonly" invisible="not can_see_special_needs"/>
+                                <field name="has_special_needs" invisible="can_see_special_needs"/>
                             </group>
                             <group string="Personal data">
                                 <field name="email" widget="email" required="contact_type == 'applicant'"

@@ -51,7 +51,7 @@ class EmsApplicantImportWizard(models.TransientModel):
         'mati i tarda': 'morning',
     }
 
-    # GEDAC "Tipus alumne" -> special_needs selection (only the NEE typologies;
+    # GEDAC "Tipus alumne" -> stored_special_needs selection (only the NEE typologies;
     # "Ordinari" and anything else leave the field empty).
     _SEN_MAP = {
         'nee-a': 'nee_a',
@@ -251,7 +251,7 @@ class EmsApplicantImportWizard(models.TransientModel):
         # Only set when GEDAC reports a NEE typology: never clear an existing mark
         # (a re-import of an "Ordinari" row must not wipe a manually-set value).
         if special_needs:
-            applicant_data['special_needs'] = special_needs
+            applicant_data['stored_special_needs'] = special_needs
 
         self._get_or_create_applicant(ralc, existing, applicant_data, stats)
 
@@ -268,7 +268,7 @@ class EmsApplicantImportWizard(models.TransientModel):
         for label, key in [
             (_("Application number"), 'Núm. sol·licitud'),
             # NOTE: "Tipus alumne" (NEE-A/NEE-B) and "Curs" (entry course) are
-            # captured in the special_needs / preinscription_course fields, not here.
+            # captured in the stored_special_needs / preinscription_course fields, not here.
             (_("Preference granted"), 'Petició atesa'),
             # Study requested as 1st choice — reveals who did not get their preferred
             # study (retention/tutoring signal) even when placed at this center.

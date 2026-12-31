@@ -13,7 +13,8 @@
                     <filter name="morning" string="Morning" domain="[('preinscription_shift', '=', 'morning')]"/>
                     <filter name="afternoon" string="Afternoon" domain="[('preinscription_shift', '=', 'afternoon')]"/>
                     <separator/>
-                    <filter name="nee" string="NEE" domain="[('special_needs', '!=', False)]"/>
+                    <filter name="nee" string="NEE" domain="[('stored_special_needs', '!=', False)]"
+                            groups="ems.group_secretary,ems.group_head_of_studies,ems.group_orientation"/>
                     <separator/>
                     <filter name="without_enrollment" string="Without enrollment"
                             domain="[('ems_has_enrollment', '=', False)]"/>
@@ -21,7 +22,8 @@
                         <filter name="groupby_study" string="Study" context="{'group_by': 'study_id'}"/>
                         <filter name="groupby_shift" string="Shift" context="{'group_by': 'preinscription_shift'}"/>
                         <filter name="groupby_course" string="Course" context="{'group_by': 'preinscription_course'}"/>
-                        <filter name="groupby_nee" string="NEE" context="{'group_by': 'special_needs'}"/>
+                        <filter name="groupby_nee" string="NEE" context="{'group_by': 'stored_special_needs'}"
+                                groups="ems.group_secretary,ems.group_head_of_studies,ems.group_orientation"/>
                     </group>
                     <searchpanel>
                         <field name="study_id" string="Study" icon="fa-graduation-cap" enable_counters="1"/>
@@ -51,9 +53,9 @@
                     <field name="study_id"/>
                     <field name="preinscription_shift"/>
                     <field name="preinscription_course"/>
-                    <field name="special_needs" optional="show"
-                           decoration-danger="special_needs == 'nee_a'"
-                           decoration-warning="special_needs == 'nee_b'"/>
+                    <field name="stored_special_needs" string="Specific educational support needs" optional="show"
+                           decoration-danger="stored_special_needs == 'nee_a'"
+                           decoration-warning="stored_special_needs == 'nee_b'"/>
                     <field name="student_email" optional="hide"/>
                     <field name="phone" optional="hide"/>
                     <field name="mobile" optional="hide"/>

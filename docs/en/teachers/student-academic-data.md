@@ -4,7 +4,7 @@
 
 # Consulting a Student's Academic Data
 
-**Required role:** Teacher (academic history) · Guidance or Coexistence coordinator (all other data)
+**Required role:** Teacher (academic history and student file) · Guidance or Coexistence coordinator (all other data)
 
 ---
 
@@ -23,6 +23,21 @@ It is read-only. To correct a record, contact the Secretary or the Administrator
 If a student has a subject convalidated during the current course, the history already shows a record marked **Current course** with the convalidation's grade and the **CV** mark. The rest of the course is added when it closes. A module convalidated with the work placement pending shows as **Pending qualification (PQ)**, with the centre grade and the grade of each learning outcome, until the placement is graded.
 
 If the student takes part, or took part, in an Erasmus+ mobility managed with EMS (individual or group), an **Erasmus+** list appears under the academic history: the call or group mobility, the country and city, the dates and whether it is *Planned* or *Completed*. It is read-only and needs no access to the Erasmus+ app.
+
+---
+
+## What You See on the File of a Student You Don't Tutor
+
+Open it from Educational Community → Students → Student list. The **Personal data** column shows:
+
+- Whether the student is an **adult**.
+- Whether they have **specific educational support needs**: just **Yes** or **No**. The type (NEE-A or NEE-B) is not shown.
+
+![Personal data column of a student you don't tutor, with a Yes in the specific educational support needs](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
+
+The **benefits** (enrollment bonifications and exemptions) are not shown, because they are the family's economic data. If you need to know more about a student to help them in class, talk to their tutor or to the Guidance team.
+
+For the **students you tutor** you do see the benefits and the type of needs, and you can change the type. So do the chiefs above you.
 
 ---
 

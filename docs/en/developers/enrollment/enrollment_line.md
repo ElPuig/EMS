@@ -31,7 +31,7 @@ feature. This section only covers the base calculation those build on top of.
 
 ```mermaid
 flowchart TD
-    A["_compute_price_unit()\ndepends: product_id, order_line, benefit_status"] --> B["skip lines in\n_ems_benefit_frozen_lines()\n(confirmed/locked, unless\nems_reapply_benefits context)"]
+    A["_compute_price_unit()\ndepends: product_id, order_line, stored_benefit_status"] --> B["skip lines in\n_ems_benefit_frozen_lines()\n(confirmed/locked, unless\nems_reapply_benefits context)"]
     B --> C["super()._compute_price_unit()\n— native pricelist logic"]
     C --> D{"product_template_id\n.ems_is_enrollment_fee?"}
     D -- no --> Z["done — price stands as\nnative pricing computed it"]

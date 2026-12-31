@@ -14,7 +14,18 @@ from markupsafe import Markup
 
 # The only fields guidance (Orientació) may write on a student or applicant it could not edit
 # otherwise - see rule_contact_orientation_special_needs and _ems_check_orientation_write() (issue #465).
-ORIENTATION_WRITABLE_FIELDS = {'special_needs'}
+ORIENTATION_WRITABLE_FIELDS = {'special_needs', 'stored_special_needs'}
+# Who sees a student's sensitive details whoever their tutor is (issue #544); everybody else, only
+# those of the students in their own tutor scope - see _ems_sees_student_detail().
+SPECIAL_NEEDS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_head_of_studies',
+                        'ems.group_orientation')
+BENEFITS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_head_of_studies',
+                   'ems.group_student_data_reader')
+DOCUMENTS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_tac')
+SPECIAL_NEEDS_TYPES = [('nee_a', 'NEE-A'), ('nee_b', 'NEE-B')]
+BENEFIT_STATUSES = [('none', 'None'), ('bonification', 'Bonification'), ('exemption', 'Exemption')]
+# Stored, but always calculated by EMS: a value sent by the client is ignored.
+STORED_CALCULATED_FIELDS = ('tutor_id', 'stored_benefit_status')
 # Read and write every student's private notes (issue #511); the student's tutor and the chiefs
 # above them do too, through hr.employee.tutor_scope_user_ids - see _ems_can_access_private_notes().
 PRIVATE_NOTES_GROUPS = ('ems.group_academic_admin', 'ems.group_orientation', 'ems.group_coexistence')
@@ -77,6 +88,22 @@ class EmsStudentBenefit(models.Model):
             # Other cases: 2 years
             else:
                 self.renewal_date = today + relativedelta(years=2)
+
+    # Searching students by whether they have benefits, or by given ones (benefit_ids '=', '!=' or
+    # 'in'), makes Odoo query this table past its record rules, whatever the model the search starts
+    # from, which would tell any teacher who has them (issue #544). These two are what it calls.
+    def _where_calc(self, domain, active_test=True):
+        query = super()._where_calc(domain, active_test)
+        if self.env.su or self.has_access('read'):
+            self._apply_ir_rules(query, 'read')
+        else:
+            query.add_where(SQL('FALSE'))
+        return query
+
+    def _as_query(self, ordered=True):
+        records = self if self.env.su else self._filtered_access('read')
+        return super(EmsStudentBenefit, records)._as_query(ordered)
+
 
 # Every contact_type of a student's lifecycle. A contact of any of them is identified by its
 # Student ID (IDALU), which must be unique (issue #460).
@@ -164,18 +191,30 @@ class ResPartner(models.Model):
         selection=[('1', '1r'), ('2', '2n'), ('3', '3r'), ('4', '4t')],
         string='Preinscription course',
         help="Course granted to the applicant at pre-enrollment (1st to 4th).")
-    # Specific educational support needs typology, as reported by the preinscription
-    # ("Tipus alumne"). Sensitive data: the ORM `groups` restrict it to tutors,
-    # secretary, admin and guidance (which also edits it on any student, issue #465),
-    # and it is never rendered on the portal. Empty = ordinary.
+    # Specific educational support needs typology, as reported by the preinscription ("Tipus
+    # alumne"). Sensitive data, never rendered on the portal. Empty = ordinary. An ORM `groups`
+    # can't tell a tutor's own students from the rest, so the value is stored in a field only the
+    # centre-wide readers have (the one to sort and group by, and the one the server's own code
+    # uses), and `special_needs` gives each user what they may see of it: the type for the
+    # student's tutor scope and those readers, nothing for anybody else (issue #544).
+    stored_special_needs = fields.Selection(
+        selection=SPECIAL_NEEDS_TYPES, string='Specific educational support needs (all students)',
+        groups=','.join(SPECIAL_NEEDS_GROUPS))
     special_needs = fields.Selection(
-        selection=[('nee_a', 'NEE-A'), ('nee_b', 'NEE-B')],
+        selection=SPECIAL_NEEDS_TYPES,
         string='Specific educational support needs',
-        groups='ems.group_tutor,ems.group_secretary,ems.group_academic_admin,ems.group_orientation',
+        compute='_compute_special_needs', inverse='_inverse_special_needs', search='_search_special_needs',
+        compute_sudo=True, groups=','.join(('ems.group_tutor',) + SPECIAL_NEEDS_GROUPS),
         help="Specific educational support needs typology from the preinscription: type A "
              "(disability, ASD, serious behavioural/developmental/mental disorders); "
              "type B (specially disadvantaged socio-economic or socio-cultural "
              "situation). Leave empty for ordinary students.")
+    # All a teacher gets of a student outside their tutor scope: whether there are any, not which.
+    has_special_needs = fields.Boolean(
+        string='Has specific educational support needs', compute='_compute_has_special_needs', compute_sudo=True,
+        groups='ems.group_teacher,ems.group_secretary')
+    can_see_special_needs = fields.Boolean(
+        string='Can see the type of support needs', compute='_compute_can_see_special_needs')
     # Contact lifecycle: applicant -> student -> alumni (graduated at least once)
     #                                         \-> withdrawal (never graduated)
     #                                         \-> expelled (permanently expelled).
@@ -405,11 +444,15 @@ class ResPartner(models.Model):
 
     # Fields to store student Benefits:
     benefit_ids = fields.One2many(string='Benefits & Exemptions', comodel_name='ems.student.benefit', inverse_name='student_id')
-    benefit_status = fields.Selection([
-        ('none', 'None'),
-        ('bonification', 'Bonification'),
-        ('exemption', 'Exemption')
-    ], string="Benefits", compute="_compute_benefit_status", store=True)
+    # Family economic data: stored for the centre-wide readers and the server's own code (enrollment
+    # prices), while `benefit_status` is empty for whoever can't see this student's benefits (same
+    # split as the specific educational support needs above, issue #544).
+    stored_benefit_status = fields.Selection(
+        BENEFIT_STATUSES, string="Benefits (all students)", compute="_compute_stored_benefit_status", store=True,
+        groups=','.join(BENEFITS_GROUPS))
+    benefit_status = fields.Selection(
+        BENEFIT_STATUSES, string="Benefits", compute='_compute_benefit_status', search='_search_benefit_status',
+        compute_sudo=True, groups=','.join(('ems.group_tutor',) + BENEFITS_GROUPS))
 
     # The real relation, now that ems.authorization is anchored on the student rather than
     # on the enrollment (issue #443) - it is what the two computes below hang their
@@ -439,10 +482,6 @@ class ResPartner(models.Model):
     # NOTE: this field is computed when loaded within a form or list
     read_only_user = fields.Boolean(default=lambda self:self._get_read_only_user(), store=False)
     is_tutor_readonly = fields.Boolean(default=lambda self:self._get_is_tutor_readonly(), store=False)
-    # read_only_user minus guidance, which edits the specific educational support needs of any student
-    # (issue #465) - same default()-only idiom as the two booleans above.
-    special_needs_readonly = fields.Boolean(
-        string='Special needs read-only', default=lambda self: self._get_special_needs_readonly(), store=False)
     # Drives the Studies tab's "saving will move this student's enrollments" warning
     # (issue #395) - unlike the two booleans above, this one must react live to an
     # on-screen, not-yet-saved edit of main_group_id, so it needs a real compute/depends,
@@ -999,21 +1038,21 @@ class ResPartner(models.Model):
             partner.archived_reason_color = color
 
     @api.depends('benefit_ids', 'benefit_ids.category')
-    def _compute_benefit_status(self):
+    def _compute_stored_benefit_status(self):
         for partner in self:
             if not partner.benefit_ids:
-                partner.benefit_status = 'none'
+                partner.stored_benefit_status = 'none'
             else:
                 categories = partner.benefit_ids.mapped('category')
                 # Priority 1: If there is an exemption, the status will be Exemption.
                 if 'exemption' in categories:
-                    partner.benefit_status = 'exemption'
+                    partner.stored_benefit_status = 'exemption'
                 # Priority 2: If there is a bonus, the status will be Exemption.
                 elif 'bonification' in categories:
-                    partner.benefit_status = 'bonification'
+                    partner.stored_benefit_status = 'bonification'
                 # If there are lines but no defined category
                 else:
-                    partner.benefit_status = 'none'
+                    partner.stored_benefit_status = 'none'
 
     def _compute_convalidation_count(self):
         # Issue #864: counted with the user's own rights (a tutor only reads their tutees'), so the
@@ -1277,6 +1316,8 @@ class ResPartner(models.Model):
             if is_candidate and not entry.get('main_group_id'):
                 entry['main_group_id'] = self._ems_auto_group_for_study(entry.get('study_id')).id
 
+            for field in STORED_CALCULATED_FIELDS:  # ignored, as in write()
+                entry.pop(field, None)
             self._compute_group_data(entry)
 
             # NOTE: I don't know why, but the 'contact_type' value does not arrive for contact data (contact within student
@@ -1354,9 +1395,10 @@ class ResPartner(models.Model):
         previous_documents = self._ems_previous_documents_to_keep(values)
         # tutor_id is the tutorship group's tutor, stored (issue #807): a write to it would overwrite
         # the stored value instead of being ignored, as it was while it wasn't stored. A tutor is
-        # changed on the group.
-        if 'tutor_id' in values:
-            values = {key: value for key, value in values.items() if key != 'tutor_id'}
+        # changed on the group. The same goes for the benefit status, which comes from the benefit
+        # lines and sets the price of the enrollment (issue #544).
+        if not values.keys().isdisjoint(STORED_CALCULATED_FIELDS):
+            values = {key: value for key, value in values.items() if key not in STORED_CALCULATED_FIELDS}
         if 'transferred_group_id' in values and not self.env.su and not self._ems_user_can_transfer_tutorship():
             raise AccessError(_("Only the secretary's office, academic administration and the Head of Studies "
                                 "can transfer a student's tutorship."))
@@ -2001,12 +2043,71 @@ class ResPartner(models.Model):
     @api.depends('tutor_id')
     @api.depends_context('uid')
     def _compute_can_see_benefits(self):
-        user = self.env.user
-        sees_all = any(user.has_group(group) for group in (
-            'ems.group_academic_admin', 'ems.group_secretary', 'ems.group_head_of_studies',
-            'ems.group_student_data_reader'))
         for partner in self:
-            partner.can_see_benefits = sees_all or base.EmsBase.user_acts_as_tutor(partner, partner.tutor_id)
+            partner.can_see_benefits = partner._ems_sees_student_detail(BENEFITS_GROUPS)
+
+    @api.depends('tutor_id')
+    @api.depends_context('uid')
+    def _compute_can_see_special_needs(self):
+        for partner in self:
+            partner.can_see_special_needs = partner._ems_sees_student_detail(SPECIAL_NEEDS_GROUPS)
+
+    def _ems_sees_student_detail(self, groups):
+        """Whether the current user sees a detail of this student kept to `groups` and to the
+        student's tutor scope. The tutor is the saved one: a form's unsaved values reach the server
+        in onchange(), where a changed tutor would open any student's data."""
+        self.ensure_one()
+        user = self.env.user
+        return (any(user.has_group(group) for group in groups)
+                or base.EmsBase.user_acts_as_tutor(self, self._origin.tutor_id))
+
+    @api.depends('stored_special_needs', 'can_see_special_needs')
+    @api.depends_context('uid')
+    def _compute_special_needs(self):
+        for partner in self:
+            partner.special_needs = partner.can_see_special_needs and partner.stored_special_needs
+
+    def _inverse_special_needs(self):
+        if not all(partner._ems_sees_student_detail(SPECIAL_NEEDS_GROUPS) for partner in self):
+            raise AccessError(_("You can only change the specific educational support needs of your own students."))
+        for special_needs, partners in self.grouped('special_needs').items():
+            partners.sudo().stored_special_needs = special_needs
+
+    def _search_special_needs(self, operator, value):
+        return self._ems_search_student_detail('stored_special_needs', SPECIAL_NEEDS_GROUPS, operator, value)
+
+    @api.depends('stored_special_needs')
+    def _compute_has_special_needs(self):
+        for partner in self:
+            partner.has_special_needs = bool(partner.stored_special_needs)
+
+    @api.depends('stored_benefit_status', 'can_see_benefits')
+    @api.depends_context('uid')
+    def _compute_benefit_status(self):
+        for partner in self:
+            partner.benefit_status = partner.can_see_benefits and partner.stored_benefit_status
+
+    def _search_benefit_status(self, operator, value):
+        return self._ems_search_student_detail('stored_benefit_status', BENEFITS_GROUPS, operator, value)
+
+    @api.model
+    def _ems_search_student_detail(self, stored_field, groups, operator, value):
+        """Search on what _ems_sees_student_detail() lets the user see of `stored_field`: a student
+        whose detail is hidden from them matches as one without a value, so a search never tells it."""
+        if operator not in ('=', '!=', 'in', 'not in'):
+            raise UserError(_("This field can only be searched by its exact values."))
+        values = value if isinstance(value, (list, tuple, set)) else [value]
+        keys = [key for key, __ in self._fields[stored_field].selection]
+        negative = operator in ('!=', 'not in')
+        matched = [key for key in keys if (key in values) != negative]
+        empty_matches = any(not key for key in values) != negative
+        user = self.env.user
+        scope = ([] if any(user.has_group(group) for group in groups)
+                 else [('tutor_id.tutor_scope_user_ids', '=', user.id)])
+        visible_keys = [key for key in keys if key not in matched] if empty_matches else matched
+        # As the superuser: the user may hold no access to the stored field.
+        visible = self.sudo().with_context(active_test=False)._search(scope + [(stored_field, 'in', visible_keys)])
+        return [('id', 'not in' if empty_matches else 'in', visible)]
 
     @api.depends('contact_type', 'tutor_id')
     @api.depends_context('uid')
@@ -2028,12 +2129,9 @@ class ResPartner(models.Model):
     @api.depends('tutor_id')
     @api.depends_context('uid')
     def _compute_can_see_documents(self):
-        user = self.env.user
-        sees_all = any(user.has_group(group) for group in (
-            'ems.group_academic_admin', 'ems.group_secretary', 'ems.group_tac'))
         can_add = self.env['ems.student.document'].has_access('create')
         for partner in self:
-            partner.can_see_documents = sees_all or base.EmsBase.user_acts_as_tutor(partner, partner.tutor_id)
+            partner.can_see_documents = partner._ems_sees_student_detail(DOCUMENTS_GROUPS)
             partner.can_add_documents = can_add
 
     @api.depends('tutor_id')
@@ -2047,9 +2145,7 @@ class ResPartner(models.Model):
 
     def _ems_can_access_private_notes(self):
         self.ensure_one()
-        user = self.env.user
-        return (self.env.su or any(user.has_group(group) for group in PRIVATE_NOTES_GROUPS)
-                or base.EmsBase.user_acts_as_tutor(self, self.tutor_id))
+        return self.env.su or self._ems_sees_student_detail(PRIVATE_NOTES_GROUPS)
 
     def _ems_store_private_notes(self, notes):
         PrivateNote = self.env['ems.student.private_note'].sudo()
@@ -2074,9 +2170,6 @@ class ResPartner(models.Model):
         super()._compute_can_edit()
         for partner in self.filtered(lambda p: not p.can_edit and p.id and p.contact_type == 'student'):
             partner.can_edit = partner._ems_can_access_private_notes()
-
-    def _get_special_needs_readonly(self):
-        return self._get_read_only_user() and not self.env.user.has_group('ems.group_orientation')
 
     def _ems_check_orientation_write(self, values):
         """The field-level half of 'rule_contact_orientation_special_needs' (issue #465).

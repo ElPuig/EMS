@@ -29,7 +29,7 @@ Esta sección contiene los manuales para los **profesores**.
 | [Informes de asistencia](attendance-reports.md) | Imprimir los 3 informes PDF de asistencia (por grupo/alumno/asignatura) y explorar los datos tú mismo con la pantalla de Análisis de asistencia |
 | [El horario semanal de un grupo](../admin/group-schedule.md) | Consultar el horario agregado de un grupo (asignaturas, docentes, aulas, patios) y exportarlo a PDF |
 | [El horario semanal de un alumno](../admin/student-schedule.md) | Consultar el horario propio de un alumno (asignaturas, docentes, aulas, patios), incluyendo clases solapadas, y exportarlo a PDF |
-| [Consultar los datos académicos de un alumno](student-academic-data.md) | Dónde consultar el historial académico de cualquier alumno, y qué datos pueden leer los roles de Orientación y Convivencia |
+| [Consultar los datos académicos de un alumno](student-academic-data.md) | Dónde consultar el historial académico de cualquier alumno, qué ves de la ficha de uno que no tutorizas y qué datos pueden leer los roles de Orientación y Convivencia |
 | [Comprobar un carné de estudiante](student-card-check.md) | Escanear el QR del reverso de un carné para comprobar que es auténtico y si el alumno puede salir del centro |
 | [Solicitar una ausencia](absences.md) | Pedir una ausencia: elegir el tipo, día entero o unas horas, la declaración responsable, el justificante y enviarla |
 | [Programaciones: consultar las ponderaciones de tus módulos](planning.md) | Consultar de dónde sale el reparto entre nota del centro y estancia, y la ponderación por resultado de aprendizaje, de los módulos que impartes |

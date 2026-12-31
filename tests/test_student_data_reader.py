@@ -480,10 +480,8 @@ class TestStudentDataReader(TransactionCase):
             company.with_user(self.orientation_user).write({'special_needs': 'nee_a'})
 
     def test_orientation_sees_special_needs_editable_on_the_form(self):
-        # special_needs_readonly is a default()-only field, evaluated when the form loads - so,
-        # like the read_only_user tests above, check the method that computes it.
-        self.assertFalse(self.student.with_user(self.orientation_user)._get_special_needs_readonly())
-        self.assertTrue(self.student.with_user(self.plain_teacher_user)._get_special_needs_readonly())
+        self.assertTrue(self.student.with_user(self.orientation_user).can_see_special_needs)
+        self.assertFalse(self.student.with_user(self.plain_teacher_user).can_see_special_needs)
 
     def test_coexistence_still_cannot_read_special_needs(self):
         with self.assertRaises(AccessError):

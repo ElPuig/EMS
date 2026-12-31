@@ -154,17 +154,17 @@ with write/create/unlink left to the groups that already own them.
 
 ### Guidance edits a student's specific educational support needs (issue #465)
 
-The one exception to "read only" above, and only for `group_orientation` (coexistence still
-cannot even read it): the specific educational support needs typology (`res.partner.special_needs`,
-NEE-A/NEE-B) is the guidance team's own subject, so they read **and edit** it on every student
+The one exception to "read only" above, and only for `group_orientation` (coexistence only
+gets whether there are any, like every teacher): the specific educational support needs typology
+(`res.partner.special_needs`, NEE-A/NEE-B) is the guidance team's own subject, so they read **and edit** it on every student
 and applicant, not only their tutees'.
 
 | Piece | What it does |
 |-------|--------------|
-| `special_needs`'s ORM `groups` | Gains `ems.group_orientation` next to tutor, secretary and admin. Without it the field is stripped from every view and any read raises `AccessError`. |
+| `SPECIAL_NEEDS_GROUPS` (`models/contacts/contact.py`) | The centre-wide readers, `ems.group_orientation` among them: `stored_special_needs` is theirs, and `special_needs` adds the tutors, for their own scope only (see "Details only some users see" in [contact.md](../contacts/contact.md)). |
 | `rule_contact_orientation_special_needs` (`security/rules/contacts.xml`) | `perm_write` on contacts whose `contact_type` is `student` or `applicant`. An `ir.rule` cannot name fields, so on its own this would open the whole file. |
-| `res.partner._ems_check_orientation_write()` | The field-level half of that rule, same pattern as `hr.leave._ems_check_own_approved_write()`: a write touching anything other than `special_needs` raises `AccessError` on every student/applicant the user reaches **only** through the rule above - neither admin, secretary, Head of Studies nor tutor of the record. A guidance member who is also someone's tutor keeps full edit of their own tutees. |
-| `special_needs_readonly` (non-stored, form only) | `read_only_user` minus guidance: the student data block (top of the form) shows the editable dropdown instead of the read-only badge, and the Applicant data tab's field is editable. |
+| `res.partner._ems_check_orientation_write()` | The field-level half of that rule, same pattern as `hr.leave._ems_check_own_approved_write()`: a write touching anything other than `special_needs` / `stored_special_needs` raises `AccessError` on every student/applicant the user reaches **only** through the rule above - neither admin, secretary, Head of Studies nor tutor of the record. A guidance member who is also someone's tutor keeps full edit of their own tutees. |
+| `can_see_special_needs` | Whoever sees the type may change it: the student data block (top of the form) shows the editable dropdown instead of the Yes/No badge, and so does the Applicant data tab. |
 
 
 ### Models covered
@@ -185,7 +185,10 @@ Read-only (`domain_force` `[]`, `perm_read` only), in `security/rules/student_da
 that catalog in the first place, so a rule would add noise without changing what anyone sees.
 
 Invoices and payments (`account.move`, `account.payment`) are deliberately **out of scope**:
-neither post has a reason to see what a family paid, and they stay with secretary and admin.
+neither post has a reason to see what a family paid, so the technical group gets no access rights to
+them. Its two record rules on `account.move` and `account.move.line` only keep the invoice of an
+enrollment readable to whoever already reads the enrollment, now that teachers are narrowed to their
+tutor scope (issue #544).
 
 `sale.order` is **not** in that exclusion, despite being the model the money lives on, and the
 distinction matters: in EMS an enrolment *is* a `sale.order`, and the student form's **Secretary

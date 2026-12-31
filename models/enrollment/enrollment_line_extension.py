@@ -41,7 +41,7 @@ class SaleOrderLine(models.Model):
             return self.browse()
         return self.filtered(lambda l: l.order_id.state not in ('draft', 'sent'))
 
-    @api.depends('product_id', 'order_id.order_line', 'order_id.partner_id.benefit_status')
+    @api.depends('product_id', 'order_id.order_line', 'order_id.partner_id.stored_benefit_status')
     def _compute_price_unit(self):
         lines = self - self._ems_benefit_frozen_lines()
         # Run Odoo's own pricing logic first (price lists, etc.).
@@ -64,14 +64,14 @@ class SaleOrderLine(models.Model):
                 # builds the enrollment.
                 name = _("%(product)s (%(count)s Subjects)",
                          product=line.product_template_id.name, count=count)
-                partner = line.order_id.partner_id
-                if partner and partner.benefit_status == 'bonification':
+                partner = line.order_id.partner_id.sudo()  # not every tutor reads the stored status
+                if partner and partner.stored_benefit_status == 'bonification':
                     name = f"{name} - {_('Bonification 50%')}"
-                elif partner and partner.benefit_status == 'exemption':
+                elif partner and partner.stored_benefit_status == 'exemption':
                     name = f"{name} - {_('Exemption 100%')}"
                 line.name = name
 
-    @api.depends('product_id', 'order_id.partner_id.benefit_status')
+    @api.depends('product_id', 'order_id.partner_id.stored_benefit_status')
     def _compute_discount(self):
         lines = self - self._ems_benefit_frozen_lines()
         super(SaleOrderLine, lines)._compute_discount()
@@ -79,12 +79,12 @@ class SaleOrderLine(models.Model):
             if line.product_template_id.ems_is_enrollment_fee:
                 discount = 0.0
                 benefit_text = ""
-                partner = line.order_id.partner_id
-                if partner and partner.benefit_status:
-                    if partner.benefit_status == 'bonification':
+                partner = line.order_id.partner_id.sudo()  # not every tutor reads the stored status
+                if partner and partner.stored_benefit_status:
+                    if partner.stored_benefit_status == 'bonification':
                         discount = 50.0
                         benefit_text = " - Bonification 50%"
-                    elif partner.benefit_status == 'exemption':
+                    elif partner.stored_benefit_status == 'exemption':
                         discount = 100.0
                         benefit_text = " - Exemption 100%"
                 line.discount = discount

@@ -75,7 +75,10 @@
                     <field name="auth_healt" optional="hide" widget="boolean_toggle" readonly="1"/>
                     <field name="auth_share" optional="hide" widget="boolean_toggle" readonly="1"/>
                     <field name="auth_leave" optional="hide" widget="boolean_toggle" readonly="1"/>
-                    <field name="benefit_status" optional="hide"/>
+                    <!-- The stored one can be sorted by, for whoever sees every student's (issue #544). -->
+                    <field name="stored_benefit_status" string="Benefits" optional="hide"/>
+                    <field name="benefit_status" optional="hide"
+                           groups="ems.group_tutor,!ems.group_secretary,!ems.group_student_data_reader"/>
 
                     <field name="ems_enrollment_state" column_invisible="1"/>
                     <field name="ems_current_enrollment_id" optional="show" string="Enrollment"

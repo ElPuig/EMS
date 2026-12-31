@@ -4,7 +4,7 @@
 
 # Consultar los datos académicos de un alumno
 
-**Rol necesario:** Profesor (historial académico) · Orientación o Coordinador/a de convivencia (el resto de datos)
+**Rol necesario:** Profesor (historial académico y ficha) · Orientación o Coordinador/a de convivencia (el resto de datos)
 
 ---
 
@@ -23,6 +23,21 @@ Es solo de lectura. Para corregir un registro, contacta con la Secretaría o con
 Si un alumno tiene alguna asignatura convalidada durante el curso actual, el historial ya muestra un registro marcado como **Curso actual** con la nota de la convalidación y la marca **CV**. El resto del curso se añade cuando se cierra. Un módulo convalidado con la estancia en la empresa pendiente aparece como **Pendiente de calificar (PQ)**, con la nota del centro y la de cada RA, hasta que se califica la estancia.
 
 Si el alumno participa, o ha participado, en una movilidad Erasmus+ gestionada con EMS (individual o de grupo), bajo el historial académico aparece la lista **Erasmus+**: la convocatoria o la movilidad de grupo, el país y la ciudad, las fechas y si está *Prevista* o *Completada*. Es solo de lectura y no hace falta tener acceso a la aplicación Erasmus+.
+
+---
+
+## Qué ves de la ficha de un alumno que no tutorizas
+
+Ábrelo desde Comunidad Educativa → Estudiantes → Listado de estudiantes. En la columna **Datos personales** aparece:
+
+- Si es **mayor de edad**.
+- Si tiene **necesidades específicas de apoyo educativo**: solo **Sí** o **No**. El tipo (NEE-A o NEE-B) no aparece.
+
+![Columna Datos personales de la ficha de un alumno que no tutorizas, con un Sí en las necesidades específicas de apoyo educativo](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
+
+Los **beneficios** (bonificaciones y exenciones de la matrícula) no aparecen, porque son datos económicos de la familia. Si necesitas saber más cosas de un alumno para atenderlo bien en clase, habla con su tutor o con Orientación.
+
+De **tus alumnos tutorizados** sí ves los beneficios y el tipo de necesidades, y puedes cambiar el tipo. También lo ven los cargos por encima de ti.
 
 ---
 

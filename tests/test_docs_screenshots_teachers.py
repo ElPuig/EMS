@@ -1484,6 +1484,18 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             wait_after=".o_field_widget[name='private_notes'] .odoo-editor-editable p",
         )
 
+    def test_capture_student_of_another_tutor(self):
+        # What a teacher sees of a student they don't tutor (issue #544): Yes/No, and no benefits.
+        __, __, group = create_level_study_group(self, 'DOCDETAIL')
+        student = self._student(group, 'Ona Exemple')
+        student.write({'birth_date': '2000-05-10', 'stored_special_needs': 'nee_b'})
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Alumnes', 'res_model': 'res.partner', 'view_mode': 'form', 'domain': [('id', '=', student.id)],
+        })
+        column = '.o_inner_group:has(.o_ems_special_needs)'
+        self._capture('/odoo/action-%d/%d' % (action.id, student.id), column, 'fitxa-alumne-01-dades-personals.png',
+                      login='doc_shot_teacher', wait_for=column)
+
     def _student(self, group, name):
         return self.env['res.partner'].create({
             'name': name, 'contact_type': 'student', 'student_id': next_student_id(),

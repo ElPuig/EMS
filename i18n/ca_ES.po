@@ -2345,6 +2345,8 @@ msgstr "Tipus de bonificació <span class=\"text-danger\">*</span>"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__benefit_status model:ir.model.fields,field_description:ems.field_res_users__benefit_status
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor
 msgid "Benefits"
 msgstr "Beneficis"
 
@@ -2395,6 +2397,7 @@ msgstr "Junta d'avaluació"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__bonification
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__bonification
 msgid "Bonification"
 msgstr "Bonificació"
 
@@ -4836,6 +4839,7 @@ msgstr "Excepció"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__exemption
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__exemption
 msgid "Exemption"
 msgstr "Exempció"
 
@@ -7926,6 +7930,7 @@ msgstr "No lectiva"
 #. odoo-python
 #: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__none
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__none
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__declared_language_level__none
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__language_level__none
@@ -14000,11 +14005,13 @@ msgstr "NEE"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__special_needs__nee_a
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_special_needs__nee_a
 msgid "NEE-A"
 msgstr "NEE-A"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__special_needs__nee_b
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_special_needs__nee_b
 msgid "NEE-B"
 msgstr "NEE-B"
 
@@ -14080,6 +14087,8 @@ msgstr "Files omeses (no assignades a aquest centre):"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_partner__special_needs model:ir.model.fields,field_description:ems.field_res_users__special_needs model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_list
+#: model_terms:ir.ui.view,arch_db:ems.view_applicant_list
 msgid "Specific educational support needs"
 msgstr "Necessitats específiques de suport educatiu"
 
@@ -18851,11 +18860,6 @@ msgid "As a member of the guidance team you can only change a student's specific
 msgstr "Com a membre de l'equip d'orientació, només pots canviar les necessitats específiques de suport educatiu d'un alumne."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_partner__special_needs_readonly model:ir.model.fields,field_description:ems.field_res_users__special_needs_readonly
-msgid "Special needs read-only"
-msgstr "Necessitats específiques de suport educatiu només de lectura"
-
-#. module: ems
 #: model:ir.actions.server,name:ems.action_google_credentials_download_bulk
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "Download Google credentials"
@@ -20968,17 +20972,6 @@ msgstr "Visibles només per al tutor/a de l'alumne/a, els càrrecs per sobre seu
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 msgid "Bank Accounts"
 msgstr "Comptes bancaris"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
-msgid ""
-"<span class=\"badge text-bg-danger\" invisible=\"special_needs != 'nee_a' or not special_needs_readonly\">NEE-A</span>\n"
-"                                <span class=\"badge text-bg-warning\" invisible=\"special_needs != 'nee_b' or not special_needs_readonly\">NEE-B</span>\n"
-"                                <span class=\"badge text-bg-secondary\" invisible=\"special_needs or not special_needs_readonly\">None</span>"
-msgstr ""
-"<span class=\"badge text-bg-danger\" invisible=\"special_needs != 'nee_a' or not special_needs_readonly\">NEE-A</span>\n"
-"                                    <span class=\"badge text-bg-warning\" invisible=\"special_needs != 'nee_b' or not special_needs_readonly\">NEE-B</span>\n"
-"                                    <span class=\"badge text-bg-secondary\" invisible=\"special_needs or not special_needs_readonly\">Cap</span>"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
@@ -74737,3 +74730,44 @@ msgstr "En descartar una absència per aquest motiu es registra el fitxatge del 
 #: code:addons/ems/models/employees/absence_pending.py:0
 msgid "The discarded hours count as worked."
 msgstr "Les hores descartades compten com a treballades."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__stored_special_needs
+#: model:ir.model.fields,field_description:ems.field_res_users__stored_special_needs
+msgid "Specific educational support needs (all students)"
+msgstr "Necessitats específiques de suport educatiu (tot l'alumnat)"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__has_special_needs
+#: model:ir.model.fields,field_description:ems.field_res_users__has_special_needs
+msgid "Has specific educational support needs"
+msgstr "Té necessitats específiques de suport educatiu"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__can_see_special_needs
+#: model:ir.model.fields,field_description:ems.field_res_users__can_see_special_needs
+msgid "Can see the type of support needs"
+msgstr "Pot veure el tipus de necessitats de suport"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__stored_benefit_status
+#: model:ir.model.fields,field_description:ems.field_res_users__stored_benefit_status
+msgid "Benefits (all students)"
+msgstr "Beneficis (tot l'alumnat)"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "You can only change the specific educational support needs of your own students."
+msgstr "Només pots canviar les necessitats específiques de suport educatiu dels teus alumnes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "This field can only be searched by its exact values."
+msgstr "Aquest camp només es pot cercar pels seus valors exactes."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid "<span class=\"badge text-bg-warning o_ems_special_needs\" invisible=\"can_see_special_needs or not has_special_needs\">Yes</span>\n                                <span class=\"badge text-bg-secondary o_ems_special_needs\" invisible=\"can_see_special_needs or has_special_needs\">No</span>"
+msgstr "<span class=\"badge text-bg-warning o_ems_special_needs\" invisible=\"can_see_special_needs or not has_special_needs\">Sí</span>\n                                <span class=\"badge text-bg-secondary o_ems_special_needs\" invisible=\"can_see_special_needs or has_special_needs\">No</span>"

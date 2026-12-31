@@ -8,7 +8,7 @@ PNGs land in /tmp/ems_doc_screenshots (EMS_SCREENSHOT_DIR); copy them into docs/
 
 from odoo.tests.common import HttpCase, tagged
 
-from .common import (DocsScreenshotMixin, create_head_of_studies_branch, create_level_study, create_role_employee,
+from .common import (as_modify_evaluation, DocsScreenshotMixin, create_head_of_studies_branch, create_level_study, create_role_employee,
                      create_role_user, mock_outgoing_email, next_student_id,
                      write_grade_analysis)
 
@@ -63,7 +63,7 @@ class TestDocsScreenshotsBoardMinute(DocsScreenshotMixin, HttpCase):
                 if not line.is_locked:
                     line.write({'score': scores[index][position], 'is_scored': True})
         write_grade_analysis(sessions)
-        sessions.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(sessions.evaluation_id, self.head_of_studies).write({'state': 'board'})
         return self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', grade_round)])
 
     # The form scrolls inside its own container: a block below the first screen comes out blank

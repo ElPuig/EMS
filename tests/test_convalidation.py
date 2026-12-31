@@ -1725,7 +1725,7 @@ class TestConvalidation(TransactionCase):
         found = self.env['ems.convalidation'].with_user(tutor).search([('id', 'in', (mine | theirs).ids)])
 
         self.assertEqual(found, mine)
-        with self.assertRaises(AccessError):
+        with self.assertRaises(UserError):
             mine.with_user(tutor).write({'cancel_reason': 'x'})
         with self.assertRaises(AccessError):
             mine.with_user(tutor).unlink()

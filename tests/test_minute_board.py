@@ -6,7 +6,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, next_student_id, write_grade_analysis, start_board
+from .common import as_modify_evaluation, create_role_employee, create_role_user, next_student_id, write_grade_analysis, start_board
 from .test_grade_claim import build_claim_fixture
 
 
@@ -22,7 +22,7 @@ class TestMinuteBoard(TransactionCase):
         cls.board_type = cls.env.ref('__import__.minute_type_board')
 
     def _to_board(self):
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         start_board(self.grade_subject)
         return self.Minute.search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                    ('grade_round', '=', '1')])
@@ -36,7 +36,7 @@ class TestMinuteBoard(TransactionCase):
         # RA1 graded 4 (failed), RA2 not graded.
         self.assertEqual((line.passed_count, line.evaluated_count), (0, 1))
         self.assertEqual(minute.activity_ids.user_id, self.tutor_user)
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'open'})
         self.assertEqual(self._to_board(), minute)
 
     def test_pdf_prints_everything_recorded_at_the_board(self):
@@ -209,7 +209,7 @@ class TestMinuteBoard(TransactionCase):
         self._set_current_course()
         students = [self._classmate(f'Up To Date {letter}') for letter in 'ABC']
         self._leave(students[0], reason='First reason')
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         minute = self.grade_subject.evaluation_id._ems_board_minutes()
         self.assertEqual(minute.board_withdrawals, 'Up To Date A: First reason')
         # The session starts, maybe days later.
@@ -340,7 +340,7 @@ class TestMinuteBoard(TransactionCase):
         minute.board_student_ids.filtered(lambda line: line.student_id == self.student).family_comment = 'Keep working on RA2.'
         self.assertEqual(self.student._ems_portal_grade_rounds(), [])
         for state in ('ready', 'published'):
-            self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
+            as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': state})
         self.assertEqual(self.student._ems_portal_grade_rounds()[0]['tutor_comment'], 'Keep working on RA2.')
 
     def test_family_comment_frozen_while_ready_to_publish(self):
@@ -349,14 +349,14 @@ class TestMinuteBoard(TransactionCase):
         minute = self._to_board()
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
         line.with_user(self.tutor_user).family_comment = 'Before'
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()  # a later request: the compute is not stored
         self.assertTrue(minute.with_user(self.tutor_user).board_family_comment_frozen)
         with self.assertRaises(UserError):
             line.with_user(self.tutor_user).write({'family_comment': 'Late'})
         # The rest of the minute is still the tutor's to finish.
         line.with_user(self.tutor_user).write({'comments': 'Team comment'})
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         self.env.invalidate_all()
         line.with_user(self.tutor_user).family_comment = 'After going back'
         self.assertEqual(line.family_comment, 'After going back')
@@ -364,14 +364,14 @@ class TestMinuteBoard(TransactionCase):
     def test_nothing_changed_after_the_draft(self):
         minute = self._to_board()
         for state in ('ready', 'published'):
-            self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
+            as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': state})
         self.assertTrue(minute.board_draft_snapshot)
         self.assertEqual(minute._ems_changes_since_draft(), [])
 
     def test_changes_after_the_draft_are_told_in_the_approved_minute_email(self):
         """Issue #958: what is changed once the draft is out is listed in the approved minute's email."""
         minute = self._to_board()
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'ready'})
         self.line2.with_user(self.head_of_studies).write({'score': 6, 'is_scored': True})
         self._student_line(minute).sudo().write({'works': True, 'family_comment': 'Added later'})
         minute.board_difficulty_ids[0].sudo().tests = 'Added later'
@@ -400,7 +400,7 @@ class TestMinuteBoard(TransactionCase):
         """Issue #958: it is approved by publishing the grades. Approving it before would send it
         early and freeze it while the grades can still be corrected."""
         minute = self._to_board()
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'ready'})
         self.assertEqual(minute.state, 'to_approve')
         self.env.invalidate_all()
         for user in (self.tutor_user, self.head_of_studies):
@@ -410,13 +410,13 @@ class TestMinuteBoard(TransactionCase):
         admin = create_role_user(self, 'academic_admin', 'board_approve_admin', name='Board Approve Admin')
         self.assertTrue(minute.with_user(admin).can_approve)
         # Published but not approved (the job could not): by hand again.
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'published'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'published'})
         self.env.invalidate_all()
         self.assertTrue(minute.with_user(self.tutor_user).can_approve)
 
     def test_board_minute_is_moved_by_its_evaluation_only(self):
         """Issue #958: what the evaluation does for it, only the administrator does by hand."""
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         minute = self.grade_subject.evaluation_id._ems_board_minutes()
         self.env.invalidate_all()
         for user in (self.tutor_user, self.head_of_studies):
@@ -550,7 +550,7 @@ class TestMinuteBoard(TransactionCase):
         with self.assertRaises(AccessError):
             self._apply(self.other_teacher_user, {str(line.id): {'comments': 'Not mine to write'}})
 
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'ready'})
         self.env.invalidate_all()
         tutor = line.with_user(self.tutor_user)
         self.assertEqual((tutor.can_edit_line, tutor.can_edit_family_comment), (True, False))
@@ -591,7 +591,7 @@ class TestMinuteBoardDecisions(TransactionCase):
             'course': 2, 'acronym': 'A', 'level_id': self.level.id, 'study_id': self.study.id})
 
     def _minute(self, session):
-        session.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(session.evaluation_id, self.head_of_studies).write({'state': 'board'})
         start_board(session)
         return self.env['ems.minute'].search([('type_id', '=', self.board_type.id), ('group_id', '=', self.group.id),
                                               ('grade_round', '=', session.round)])
@@ -646,7 +646,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         self.assertFalse(self._board_line(third).decision)
         self.env['ems.grade_outcome_line'].sudo().search([('grade_subject_id', '=', third.id)]).write(
             {'score': 7, 'is_scored': True})
-        third.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
+        as_modify_evaluation(third.evaluation_id, self.head_of_studies).write({'state': 'open'})
         line = self._board_line(third)
         line.minute_id.action_board_refresh_grades()
         self.assertEqual(line.decision, 'graduate')
@@ -667,7 +667,7 @@ class TestMinuteBoardDecisions(TransactionCase):
         session.fill_students()
         self.assertFalse(session.grade_subject_line_ids)
         # Nobody left to sit it: the second sitting's board does not list the student.
-        session.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(session.evaluation_id, self.head_of_studies).write({'state': 'board'})
         start_board(session)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.assertFalse(minute.board_student_ids)

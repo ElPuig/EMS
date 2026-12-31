@@ -6,7 +6,7 @@ from odoo.addons.ems.models.grades.grade_evaluation_wizard import _usage_lines
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import Form, TransactionCase
 
-from .common import write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, mock_outgoing_email, next_student_id, start_board
+from .common import as_modify_evaluation, write_grade_analysis, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user, mock_outgoing_email, next_student_id, start_board
 
 # A claims period still ahead: publishing refuses an ended one (issue #916).
 NOW = datetime.now().replace(microsecond=0)
@@ -1172,7 +1172,7 @@ class TestGradeSubject(TransactionCase):
 
     def test_head_of_studies_changes_state(self):
         session = self._new_session()
-        session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'board'})
+        as_modify_evaluation(session.evaluation_id, self._head_of_studies()).write({'state': 'board'})
         self.assertEqual(session.state, 'board')
 
     def test_claim_dates_must_be_ordered(self):
@@ -1631,7 +1631,7 @@ class TestGradeSubject(TransactionCase):
             for env_session in (session.with_user(hos), session.sudo()):
                 with self.assertRaisesRegex(UserError, "whole evaluation"):
                     env_session.write(vals)
-            session.evaluation_id.with_user(hos).write(vals)
+            as_modify_evaluation(session.evaluation_id, hos).write(vals)
         self.assertFalse(sibling.allow_provisional)
         self.assertEqual(sibling.claim_date_to, CLAIMS['claim_date_to'])
         with self.assertRaisesRegex(UserError, "whole evaluation"):
@@ -1792,7 +1792,7 @@ class TestGradeSubject(TransactionCase):
         hos = self._head_of_studies()
         with self.assertRaisesRegex(UserError, "whole evaluation"):
             session.with_user(hos).write({'state': 'board'})
-        session.evaluation_id.with_user(hos).write({'state': 'board'})
+        as_modify_evaluation(session.evaluation_id, hos).write({'state': 'board'})
         self.assertEqual((session.state, sibling.state, next_round.state), ('board', 'board', 'open'))
         self._dated(self._state_wizard(target_state='open')).action_apply_state()
         self.assertEqual((session.state, sibling.state), ('open', 'open'))
@@ -1965,7 +1965,7 @@ class TestGradeSubject(TransactionCase):
     def test_state_moves_one_step_both_ways(self):
         session = self._new_session()
         session.evaluation_id.write(CLAIMS)
-        hos_session = session.evaluation_id.with_user(self._head_of_studies())
+        hos_session = as_modify_evaluation(session.evaluation_id, self._head_of_studies())
         with self.assertRaises(UserError):
             hos_session.write({'state': 'published'})
         hos_session.write({'state': 'board'})
@@ -1979,7 +1979,7 @@ class TestGradeSubject(TransactionCase):
         session = self._new_session()
         session.evaluation_id.state = 'ready'
         with self.assertRaises(UserError):
-            session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'published'})
+            as_modify_evaluation(session.evaluation_id, self._head_of_studies()).write({'state': 'published'})
 
     def _publish_wizard(self, **vals):
         return self._state_wizard(target_state='published', **vals)
@@ -2015,7 +2015,7 @@ class TestGradeSubject(TransactionCase):
         session.evaluation_id.write({'state': 'ready', 'claim_date_from': now - timedelta(days=5),
                        'claim_date_to': now - timedelta(hours=1)})
         with self.assertRaises(UserError):
-            session.evaluation_id.with_user(self._head_of_studies()).write({'state': 'published'})
+            as_modify_evaluation(session.evaluation_id, self._head_of_studies()).write({'state': 'published'})
         with self.assertRaises(UserError):
             self._dated(self._publish_wizard()).action_apply_state()
         # Ending later today (issue #1031: the time counts) is not ended.
@@ -2187,7 +2187,7 @@ class TestGradeSubject(TransactionCase):
         session = self._new_session()
         with self.assertRaises(UserError):
             session.evaluation_id.with_user(self.teacher_user).write({'allow_provisional': False})
-        session.evaluation_id.with_user(self._head_of_studies()).write({'allow_provisional': False})
+        as_modify_evaluation(session.evaluation_id, self._head_of_studies()).write({'allow_provisional': False})
         self.assertFalse(session.allow_provisional)
 
     def test_student_tutor_edits_their_student_in_another_groups_session(self):
@@ -2251,7 +2251,7 @@ class TestGradeSubject(TransactionCase):
     def test_ready_to_publish_is_between_board_and_published(self):
         session = self._new_session()
         session.evaluation_id.write(dict(CLAIMS, state='board'))
-        hos_session = session.evaluation_id.with_user(self._head_of_studies())
+        hos_session = as_modify_evaluation(session.evaluation_id, self._head_of_studies())
         with self.assertRaises(UserError):
             hos_session.write({'state': 'published'})
         for state in ('ready', 'board', 'ready', 'published', 'ready'):

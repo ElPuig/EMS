@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from .previous_curriculum_pdf import grade_passes
 
@@ -10,6 +11,11 @@ from .previous_curriculum_pdf import grade_passes
 # history (ems.student.year_record) and as printed on its academic history: only to be looked up,
 # typically to decide a convalidation request. It is created by the import wizard
 # (ems.previous_curriculum_wizard) and never generated.
+
+
+# What identifies the document: read-only on the screen, so for its users too.
+PRINTED_FIELDS = {'student_id', 'curriculum_code', 'curriculum_name', 'study_id', 'source_application',
+                  'certificate_file', 'certificate_filename'}
 
 
 class EmsStudentPreviousCurriculumRecord(models.Model):
@@ -58,6 +64,12 @@ class EmsStudentPreviousCurriculumRecord(models.Model):
             years = f" ({record.start_year}-{record.end_year})" if record.start_year else ''
             record.display_name = f"{record.curriculum_name or ''}{years}"
 
+    def write(self, vals):
+        if not self.env.su and PRINTED_FIELDS & set(vals):
+            raise UserError(_("The student, the curriculum and the document of the record cannot be changed: "
+                              "delete it and import it again."))
+        return super().write(vals)
+
     def action_open_delete_wizard(self):
         """The confirmation to delete this record, imported by mistake (issue #984)."""
         self.ensure_one()
@@ -89,3 +101,8 @@ class EmsStudentPreviousCurriculumRecordLine(models.Model):
     def _compute_is_passed(self):
         for line in self:
             line.is_passed = grade_passes(line.grade)
+
+    def write(self, vals):
+        if not self.env.su and set(vals) - {'grade', 'sitting'}:
+            raise UserError(_("Only the grade and the sitting of a module or unit can be corrected."))
+        return super().write(vals)

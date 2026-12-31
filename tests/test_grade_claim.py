@@ -4,7 +4,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import (create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user,
+from .common import (as_modify_evaluation, create_head_of_studies_branch, create_level_study, create_role_employee, create_role_user,
                      mock_outgoing_email, next_student_id, write_grade_analysis)
 
 
@@ -277,10 +277,10 @@ class TestGradeClaim(TransactionCase):
         claim = self._file()
         head = self.head_of_studies
         with self.assertRaises(UserError):
-            self.grade_subject.evaluation_id.with_user(head).write({'state': 'final'})
+            as_modify_evaluation(self.grade_subject.evaluation_id, head).write({'state': 'final'})
         claim.with_user(self.teacher_user).ems_accept(5)
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.evaluation_id.with_user(head).write({'state': 'final'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, head).write({'state': 'final'})
         self.assertEqual(self.grade_subject.state, 'final')
 
     def test_the_apply_flag_alone_does_not_open_a_published_grade(self):
@@ -451,7 +451,7 @@ class TestGradeClaimCircuit(TransactionCase):
         self.assertFalse(claim.activity_ids.filtered(lambda activity: not activity.date_done and activity.user_id == self.teacher_user))
         # A deferred claim does not hold up the end of the evaluation.
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'final'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'final'})
         self.assertEqual(self.grade_subject.state, 'final')
 
     def test_a_substitute_means_the_teacher_is_not_unavailable(self):
@@ -558,4 +558,4 @@ class TestGradeClaimCircuit(TransactionCase):
         self.assertEqual((claim.state, second_line.score, self.line1.score), ('accepted', 7, 4))
         self.assertFalse(second_line.is_provisional)
         with self.assertRaises(UserError):
-            second.evaluation_id.with_user(self.head_of_studies).write({'state': 'final'})
+            as_modify_evaluation(second.evaluation_id, self.head_of_studies).write({'state': 'final'})

@@ -683,9 +683,10 @@ class EmsGradeClaimAnswerWizard(models.TransientModel):
     _description = "Answer a grade claim: accept it with the corrected grade, deny it with a reason, or (the tutor) ask the teacher to review it again."
 
     claim_id = fields.Many2one(string="Claim", comodel_name="ems.grade_claim", required=True, ondelete="cascade")
-    kind = fields.Selection(related="claim_id.kind")
-    claim_state = fields.Selection(related="claim_id.state")
-    claimed_score = fields.Integer(related="claim_id.claimed_score")
+    # Not in sudo, as a related field is by default: only of a claim the user may read.
+    kind = fields.Selection(related="claim_id.kind", related_sudo=False)
+    claim_state = fields.Selection(related="claim_id.state", related_sudo=False)
+    claimed_score = fields.Integer(related="claim_id.claimed_score", related_sudo=False)
     decision = fields.Selection(string="Decision", selection=[
         ("accept", "Accept"), ("deny", "Deny"), ("review", "Ask the teacher to review it again")], required=True, default="accept")
     new_score = fields.Integer(string="Corrected grade")

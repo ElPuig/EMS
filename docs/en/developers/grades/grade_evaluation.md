@@ -46,7 +46,10 @@ Whoever can no longer change a grade asks for it from the Actions dropdown: see 
 
 ## Access
 
-Read only for everybody but the academic administrator and the Head of Studies, who only change what it holds. The record rules mirror the subjects' ones:
+Read only for everybody but the academic administrator and the Head of Studies, who only change what it holds. The state,
+the claims period and the orientative grades (`MANAGED_FIELDS`) change only through "Modify evaluation"
+(`MODIFY_EVALUATION`, a `server_flag()`), whose checks a direct write would skip; evaluations are created
+and deleted by the server (the subjects' wizards and the course change). The record rules mirror the subjects' ones:
 
 | Role | Evaluations seen |
 |------|------------------|

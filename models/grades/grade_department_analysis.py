@@ -88,7 +88,7 @@ class EmsGradeDepartmentAnalysis(models.Model):
 
     def write(self, vals):
         if not self.env.su:
-            if {"course_id", "study_id", "round", "department_id", "figures_archive"} & set(vals):
+            if {"course_id", "study_id", "round", "department_id", "figures_archive", "is_pending"} & set(vals):
                 raise UserError(_("Only the two texts of the analysis can be changed."))
             if set(TEXT_FIELDS) & set(vals) and not all(analysis.can_edit for analysis in self):
                 raise UserError(_("The analysis is written by the Department Chief, the Seminar Chief and whoever is above them, during its course."))

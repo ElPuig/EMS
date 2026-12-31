@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 from odoo.tools import file_path
 
-from .common import next_student_id, previous_course, write_grade_analysis
+from .common import as_modify_evaluation, next_student_id, previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -26,14 +26,14 @@ class TestMinuteBoardSession(TransactionCase):
         cls.head_of_studies = cls.head_of_studies.with_env(cls.env)
 
     def _to_board(self):
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         return self.grade_subject.evaluation_id._ems_board_minutes()
 
     def _see_everybody(self, minute):
         minute.board_student_ids.with_user(self.tutor_user).ems_mark_seen()
 
     def _move(self, state):
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': state})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': state})
 
     def _mails(self, minute):
         return self.env['mail.message'].search([('model', '=', 'ems.minute'), ('res_id', '=', minute.id)]).mapped('body')
@@ -156,7 +156,7 @@ class TestMinuteBoardSession(TransactionCase):
             session.fill_students()
             sessions |= session
         write_grade_analysis(sessions)
-        (sessions | self.grade_subject).evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation((sessions | self.grade_subject).evaluation_id, self.head_of_studies).write({'state': 'board'})
         return sessions[1], sessions[0]
 
     def _hold(self, session):
@@ -172,9 +172,9 @@ class TestMinuteBoardSession(TransactionCase):
         self._hold(second)
         self.assertEqual(reinforcement.state, 'ready')
         # One of them reopened: back to the board, and forwards again with it.
-        second.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(second.evaluation_id, self.head_of_studies).write({'state': 'board'})
         self.assertEqual(reinforcement.state, 'board')
-        second.evaluation_id.with_user(self.head_of_studies).write({'state': 'ready'})
+        as_modify_evaluation(second.evaluation_id, self.head_of_studies).write({'state': 'ready'})
         self.assertEqual(reinforcement.state, 'ready')
 
     def test_the_migration_moves_a_reinforcement_left_in_the_board(self):

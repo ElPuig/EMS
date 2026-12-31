@@ -305,7 +305,7 @@ sequenceDiagram
 - **Who:** `ems.base.get_user_can_edit_history()`, the roles that add these records (secretariat, academic administration, Head of Studies and Director), re-checked in `action_delete()`; the button's `groups=` and the wizard's ACL say the same. The deletion runs as `sudo`, since only the administrator may unlink history records otherwise.
 - **What it shows and logs:** `_summary_lines()`, one list used both for the confirmation and for the student's chatter (an automatic log entry, with the author and the date).
 - **Where the user is left:** a record opened from the student's or the convalidation's history (`ems.student.history_line.action_open_record()`, context `ems_history_dialog`) is in a dialog over that form, so the wizard answers `soft_reload`: it closes the dialogs and reloads the form underneath, without the deleted line. Opened from its own menu, it goes back to that list (`LIST_ACTIONS`, `target: main`), like a native deletion.
-- **Imported from a file (`is_imported`, issue #998):** set in `create()` only when Odoo's importer creates the record (`base_import` puts `import_file` in the context), whatever the values say; `write()` refuses to change it except as superuser. The `__import__` external id alone is not used as the mark: Odoo's importer only creates one when the file has an `id` column, so a file imported without it would leave a record nobody could delete. A forged `import_file` only flags a record the caller creates itself, which its role could already create as a deletable previous record, never one EMS generated. The records imported before the field existed (the 2024-2025 history, August 2026) were flagged by `migrations/18.0.0.56.0/post-migrate.py` from their `__import__` external id; a clean install has none to flag.
+- **Imported from a file (`is_imported`, issue #998):** set in `create()` only when Odoo's importer creates the record (`base_import` puts `import_file` in the context), whatever the values say; `write()` refuses to change it except as superuser. The `__import__` external id alone is not used as the mark: Odoo's importer only creates one when the file has an `id` column, so a file imported without it would leave a record nobody could delete. The records imported before the field existed (the 2024-2025 history, August 2026) were flagged by `migrations/18.0.0.56.0/post-migrate.py` from their `__import__` external id; a clean install has none to flag.
 - **The record form's Actions dropdown** also holds the grade review and, until the title is registered, Register title (see [`actions_dropdown.md`](../shared/actions_dropdown.md)).
 
 ## CRUD flow
@@ -314,16 +314,24 @@ sequenceDiagram
 |-----------|-----|-----|
 | Create | Generator (withdrawal wizard, transition wizard); a course taken at another centre, or a record without modules, through `ems.external_record_wizard` | `generate_for_students()`; `action_create()` |
 | Read | Tab "Academic history" on the contact form (student/alumni/withdrawal); standalone list under Planning and Grading | — |
-| Update | Admin (and the secretariat, pre-existing) directly on the record, and the title through the title wizards only (see above); Head of Studies / Director and teachers are read-only. Grade corrections of every role go through the grade review wizard | Idempotent replace of copied children on re-generation |
+| Update | Admin and the secretariat, only what the record's form lets type (see below), and the title through the title wizards only (see above); Head of Studies / Director and teachers are read-only. Grade corrections of every role go through the grade review wizard | Idempotent replace of copied children on re-generation |
 | Delete | A record added by hand (`is_external`) or imported from a file (`is_imported`) by mistake: secretariat, admin, Head of Studies / Director through the record form's **Actions → Delete** (`ems.history_record_delete_wizard`, see below). Any record: admin, natively (a wrongly generated record). Subject line: through the grade review wizard | `action_open_delete_wizard()` → `action_delete()` |
 
 ### The grade review wizard is the only door to a closed history
 
-Head of Studies / Director have no write access on `ems.student.year_record` and its subject/outcome children (neither the ACL nor the record rules grant it), and the secretariat cannot delete subject or outcome lines. Nobody can therefore correct a closed history over RPC or any other way around the wizard. `ems.grade_review_wizard` performs every write through `_history()`, which applies `.sudo()` to the records it touches, and only after `_check_can_review()` has confirmed the caller is secretariat, admin, Head of Studies or Director. Only the records are elevated, never the wizard itself, so `self.env.user` keeps naming the person who signs the review (stamp and chatter note).
+Nobody has write or delete access on the subject and outcome lines, and Head of Studies / Director have none on `ems.student.year_record` either. The secretariat and the administrator write on the record only what its form lets type, checked by `_ems_check_typed_fields()`:
+
+| Record | Writable by hand |
+|---|---|
+| With modules | `academic_result`; `title_obtained` only to untick it (ticking it is **Register title**'s) |
+| Without modules (`is_document_only`) | `title_obtained` and `DOCUMENT_FIELDS` |
+| Any previous record (`is_external`) | also the certificate (`CERTIFICATE_FIELDS`) |
+
+A record is created by the generator and the wizards (`sudo`) or by Odoo's importer, and modules and outcomes are only created by a user as part of an imported record (`_ems_check_receives_modules()`). `ems.grade_review_wizard` performs every write through `_history()`, which applies `.sudo()` to the records it touches, and only after `_check_can_review()` has confirmed the caller is secretariat, admin, Head of Studies or Director. Before writing, `_check_own_lines()` confirms that the subject and the outcomes sent belong to the reviewed record; the title import does the same with the records of its preview. Only the records are elevated, never the wizard itself, so `self.env.user` keeps naming the person who signs the review (stamp and chatter note).
 
 ### Only a convalidation leaves the work placement out
 
-The secretariat can write on the subject lines, so `convalidated_without_em` being read-only in the form is not enough: `create()`/`write()` of `ems.student.year_record.subject` refuse it except in sudo, which is how the convalidation sync and the generator run.
+`create()` of `ems.student.year_record.subject` refuses `convalidated_without_em` except in sudo, which is how the convalidation sync and the generator run: an imported file cannot bring it.
 
 ### The generator elevates its arguments, not only the model
 
@@ -333,10 +341,10 @@ Every caller reaches the generator as `self.env['ems.student.year_record'].sudo(
 
 | Group | Read | Write | Create | Unlink | Record rule |
 |-------|------|-------|--------|--------|-------------|
-| `group_academic_admin` | ✔ | ✔ | ✔ | ✔ | all data |
-| `group_secretary` | ✔ | ✔ | ✔ | subject/outcome lines only | all data — needs its own rule: a secretary who is also a teacher would otherwise be restricted by the teacher rule |
-| `group_head_of_studies` (and Director, which implies it) | ✔ | ✔ | ✔ | subject/outcome lines only | all data |
+| `group_academic_admin` | ✔ | record only | ✔ | record only | all data |
+| `group_secretary` | ✔ | record only | ✔ | ✘ | all data — needs its own rule: a secretary who is also a teacher would otherwise be restricted by the teacher rule |
+| `group_head_of_studies` (and Director, which implies it) | ✔ | ✘ | ✘ | ✘ | all data |
 | `group_teacher` (every teacher, not only tutors) | ✔ | ✘ | ✘ | ✘ | all students centre-wide (issue #393) |
 | Portal / families | ✘ | ✘ | ✘ | ✘ | — |
 
-The three models share the same matrix (children are always reached through the header), except for `unlink`: only the admin may delete a whole year record natively (the other roles that keep the history delete a record added by hand through `ems.history_record_delete_wizard`, as `sudo`), while the subject and outcome lines are deletable by every role that signs a grade review. `ems.grade_review_wizard` and `ems.external_record_wizard` are reachable by those same four roles, and both re-check it in Python behind the view's own `groups=` through `ems.base.get_user_can_edit_history()`.
+"Record only" means the year record itself, not its subject and outcome lines, which only change through the grade review. Create is there for Odoo's importer, and is limited as described above. The other roles that keep the history delete a record added by hand through `ems.history_record_delete_wizard`, as `sudo`. `ems.grade_review_wizard` and `ems.external_record_wizard` are reachable by those same four roles, and both re-check it in Python behind the view's own `groups=` through `ems.base.get_user_can_edit_history()`.

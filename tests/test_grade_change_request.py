@@ -2,7 +2,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_user, next_student_id
+from .common import as_modify_evaluation, create_role_user, next_student_id
 from .test_grade_claim import build_claim_fixture
 
 
@@ -197,7 +197,7 @@ class TestGradeChangeRequest(TransactionCase):
             request.with_user(self.head_of_studies).action_accept()
 
     def test_a_pending_request_holds_up_finalising(self):
-        write_state = self.grade_subject.evaluation_id.with_user(self.head_of_studies)
+        write_state = as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies)
         for text in ('analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization'):
             self.grade_subject[text] = 'Done'
         request = self._file()

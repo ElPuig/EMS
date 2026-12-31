@@ -123,7 +123,7 @@ class TestConvalidationEmPending(TransactionCase):
             line.write({'state': 'granted', 'grade_type': 'em_pending'})
         line.invalidate_recordset()
         for values in ({'outcome_id': self.outcome.id, 'grade': 9}, {'outcome_id': self.outcome.id, 'grade': 3}):
-            with self.assertRaises(AccessError):
+            with self.assertRaises(UserError):
                 line.write({'outcome_ids': [(0, 0, values)]})
 
     def test_out_of_range_grades_are_refused(self):

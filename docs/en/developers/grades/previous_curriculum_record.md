@@ -165,9 +165,13 @@ sequenceDiagram
 |---|---|---|
 | Teacher (every teacher) | read | - |
 | Head of Studies / Deputy / Director | read | yes (writes through `sudo()`) |
-| Secretariat | read, write, create | yes |
-| Academic administration | read, write, create, delete | yes |
+| Secretariat | read, write | yes |
+| Academic administration | read, write; delete the record | yes |
 | Student data reader | read | - |
+
+Records are created only by the import wizard (`sudo`). Writing is limited to what the form edits: the
+student, the curriculum and the document (`PRINTED_FIELDS`) never change, and of a line only its grade
+and sitting do.
 
 Access is ACL-only (no `ir.rule`), the same reach as the academic history: the whole teaching staff
 reads it.

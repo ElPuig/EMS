@@ -49,6 +49,18 @@ DECISION_GROUPS = 'ems.group_head_of_studies,ems.group_secretary,ems.group_acade
 # What the applicant filed, fixed once the request exists.
 FILED_FIELDS = {'student_id', 'course_id', 'study_id', 'basis', 'prior_studies_origin', 'student_notes'}
 
+# What the circuit's own actions stamp, in sudo.
+CIRCUIT_FIELDS = {
+    'state', 'name', 'submission_date', 'requester_id', 'attendance_notice_accepted', 'attendance_notice_date',
+    'resolved_by_ministry', 'ministry_date', 'info_request_date', 'cancel_reason', 'return_reason',
+    'validation_date', 'validated_by_id', 'signature_date', 'signed_by_id', 'resolution_pdf_id',
+    'resolution_date', 'resolved_by_id',
+}
+
+# What the staff write on a requested subject: the rest comes from its request.
+LINE_FIELDS = {'subject_id', 'attendance_choice', 'state', 'grade', 'grade_type', 'rejection_reason_id',
+               'rejection_reason', 'resolution_notes'}
+
 # States in which the Head of Studies still decides the subjects, and in which the applicant can
 # be asked for (and send) more documentation: before the resolution exists.
 REVIEW_STATES = ('pending', 'documentation', 'verification', 'ministry')
@@ -344,6 +356,10 @@ class EmsConvalidation(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            # Dropped, not refused: a duplicated request carries some of them.
+            vals_list = [{name: value for name, value in vals.items() if name not in CIRCUIT_FIELDS}
+                         for vals in vals_list]
         for vals in vals_list:
             if not vals.get('name'):
                 course = self.env['ems.course'].browse(vals.get('course_id')) or self._default_course_id()
@@ -374,6 +390,11 @@ class EmsConvalidation(models.Model):
             # The state only moves through the circuit's own actions, which write it with sudo.
             if 'state' in vals:
                 raise UserError(_("The state of a request only changes through its buttons."))
+            if CIRCUIT_FIELDS & set(vals):
+                raise UserError(_("The dates, the people and the reasons of each step are recorded by its buttons."))
+            if {'ministry_resolution', 'ministry_resolution_filename'} & set(vals) \
+                    and set(self.mapped('state')) - {'ministry'}:
+                raise UserError(_("The Ministry's resolution is attached while the request is in process at the Ministry."))
             # The scans go on the document they verify, never among the applicant's own files.
             if 'attachment_ids' in vals and 'verification' in self.mapped('state'):
                 raise UserError(_("The applicant's files cannot be changed while the secretariat verifies the "
@@ -1149,6 +1170,9 @@ class EmsConvalidationLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            vals_list = [{name: value for name, value in vals.items() if name in LINE_FIELDS | {'convalidation_id'}}
+                         for vals in vals_list]
         decided = [vals for vals in vals_list if vals.get('state', 'pending') != 'pending']
         if decided:
             self._ems_check_can_decide()
@@ -1162,6 +1186,8 @@ class EmsConvalidationLine(models.Model):
         return lines
 
     def write(self, vals):
+        if not self.env.su:
+            self._ems_check_line_write(vals)
         # The attendance choice is the applicant's, made when filing the request (issue #644).
         if 'attendance_choice' in vals and not self.env.su \
                 and self.filtered(lambda line: line.attendance_choice != vals['attendance_choice']):
@@ -1196,6 +1222,17 @@ class EmsConvalidationLine(models.Model):
         res = super().unlink()
         self.browse()._ems_sync_grades(pairs, courses)
         return res
+
+    def _ems_check_line_write(self, vals):
+        moved = 'convalidation_id' in vals and self.filtered(
+            lambda line: line.convalidation_id.id != vals['convalidation_id'])
+        if moved or set(vals) - LINE_FIELDS - {'convalidation_id'}:
+            raise UserError(_("A subject cannot be moved to another request."))
+        if 'subject_id' in vals and self.filtered(
+                lambda line: line.state != 'pending' and line.subject_id.id != vals['subject_id']):
+            raise UserError(_("A subject already decided cannot be replaced by another one: put it back to pending first."))
+        if 'resolution_notes' in vals:
+            self.convalidation_id._ems_check_state(REVIEW_STATES)
 
     def _ems_check_can_decide(self):
         """Convalidating or rejecting a subject is the Head of Studies' call, and only while the

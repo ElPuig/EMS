@@ -303,6 +303,7 @@ class EmsGradeReviewWizard(models.TransientModel):
         if self.record_id.is_provisional:
             raise UserError(_("This course is still running: correct its grades in the grade "
                               "sessions. A grade review only applies to closed courses."))
+        self._check_own_lines()
         # Read while the record is still whole: 'remove' deletes what the preview is computed
         # from, and reading it afterwards would only raise on a record that no longer exists.
         previous_result = self.record_id.academic_result
@@ -334,6 +335,17 @@ class EmsGradeReviewWizard(models.TransientModel):
         if not self.env['ems.base'].get_user_can_edit_history():
             raise UserError(_("Only the secretariat, the academic administration, the Head of "
                               "Studies and the Director may apply a grade review."))
+
+    def _check_own_lines(self):
+        """The review writes with sudo what the client sends: only on its own record."""
+        self.ensure_one()
+        outcomes = self.line_ids.outcome_record_id
+        added = self.subject_id if self.operation == 'add' else self.env['ems.subject']
+        if self.record_id.is_document_only \
+                or self.subject_record_id - self.record_id.subject_record_ids \
+                or outcomes - self.subject_record_id.outcome_record_ids \
+                or added - self.available_subject_ids:
+            raise UserError(_("The review only changes the subjects of its own record."))
 
     def _history(self, records):
         """`records` (year record, subject or outcome) with elevated rights.

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- The wizards of the grades, the academic history and the convalidations hold students' data:
+         each user only reaches their own. A line belongs to whoever opened its wizard, since the
+         superuser may create the ones a stored compute adds. Any new wizard needs its rule here
+         (tests/test_grades_server_guards.py). -->
+    <record id="rule_convalidation_cancel_wizard_own" model="ir.rule">
+        <field name="name">Convalidation cancel wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_cancel_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_grant_wizard_own" model="ir.rule">
+        <field name="name">Convalidation grant wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_grant_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_grant_wizard_outcome_own" model="ir.rule">
+        <field name="name">Convalidation grant wizard outcome: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_grant_wizard_outcome"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_info_wizard_own" model="ir.rule">
+        <field name="name">Convalidation info wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_info_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_info_wizard_line_own" model="ir.rule">
+        <field name="name">Convalidation info wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_info_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_reject_wizard_own" model="ir.rule">
+        <field name="name">Convalidation reject wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_reject_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_return_wizard_own" model="ir.rule">
+        <field name="name">Convalidation return wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_return_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_convalidation_verification_wizard_own" model="ir.rule">
+        <field name="name">Convalidation verification wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_convalidation_verification_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_em_grading_wizard_own" model="ir.rule">
+        <field name="name">Em grading wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_em_grading_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_em_grading_wizard_student_own" model="ir.rule">
+        <field name="name">Em grading wizard student: own records</field>
+        <field name="model_id" ref="ems.model_ems_em_grading_wizard_student"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_em_grading_wizard_line_own" model="ir.rule">
+        <field name="name">Em grading wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_em_grading_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_external_record_wizard_own" model="ir.rule">
+        <field name="name">External record wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_external_record_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_external_record_wizard_line_own" model="ir.rule">
+        <field name="name">External record wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_external_record_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_claim_answer_wizard_own" model="ir.rule">
+        <field name="name">Grade claim answer wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_claim_answer_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_wizard_own" model="ir.rule">
+        <field name="name">Grade evaluation wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_wizard_line_own" model="ir.rule">
+        <field name="name">Grade evaluation wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_state_wizard_own" model="ir.rule">
+        <field name="name">Grade evaluation state wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation_state_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_evaluation_state_wizard_meeting_own" model="ir.rule">
+        <field name="name">Grade evaluation state wizard meeting: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_evaluation_state_wizard_meeting"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_import_wizard_own" model="ir.rule">
+        <field name="name">Grade import wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_import_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_review_wizard_own" model="ir.rule">
+        <field name="name">Grade review wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_review_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_grade_review_wizard_line_own" model="ir.rule">
+        <field name="name">Grade review wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_grade_review_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_history_record_delete_wizard_own" model="ir.rule">
+        <field name="name">History record delete wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_history_record_delete_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_previous_curriculum_wizard_own" model="ir.rule">
+        <field name="name">Previous curriculum wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_previous_curriculum_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_previous_curriculum_wizard_line_own" model="ir.rule">
+        <field name="name">Previous curriculum wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_previous_curriculum_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_title_import_wizard_own" model="ir.rule">
+        <field name="name">Title import wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_title_import_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_title_import_wizard_line_own" model="ir.rule">
+        <field name="name">Title import wizard line: own records</field>
+        <field name="model_id" ref="ems.model_ems_title_import_wizard_line"/>
+        <field name="domain_force">[('wizard_id.create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_title_register_wizard_own" model="ir.rule">
+        <field name="name">Title register wizard: own records</field>
+        <field name="model_id" ref="ems.model_ems_title_register_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

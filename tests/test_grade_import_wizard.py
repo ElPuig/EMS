@@ -228,7 +228,8 @@ class TestGradeImportWizard(TransactionCase):
         admin = create_role_user(self, 'academic_admin', 'gi_requested_admin')
         with self.assertRaises(UserError):
             line.with_user(admin).write({'score': 6, 'is_scored': True})
-        line.with_user(admin).with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write({'score': 6, 'is_scored': True})
+        line.with_user(admin).with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(
+            {'score': 6, 'is_scored': True, 'is_lock_released': True})
         session.grade_subject_line_ids.with_user(admin).with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(
             {'is_overridden': True, 'internal_score': 7})
         self.assertEqual((line.score, session.grade_subject_line_ids.internal_score), (6, 7))

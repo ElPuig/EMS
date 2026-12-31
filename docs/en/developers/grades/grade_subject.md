@@ -141,13 +141,19 @@ finalised.
 ### What no client can write
 
 `readonly` fields and stored computes are presentation only, so the server refuses the rest (only
-sudo code and the academic administrator pass):
+sudo code passes):
 
 | Model | Writable by a user | Refused |
 |---|---|---|
 | `ems.grade_outcome_line` | `score`, `is_scored`, `is_pdac` | everything else (student, outcome, session, ponderation, lock release) |
 | `ems.grade_subject_line` | `external_score`, `external_is_scored`, `internal_score`, `is_overridden`, `notes` | everything else (final and computed grade, convalidation, student, session) |
-| `ems.grade_subject` | see the state rules above | `group_id`, `subject_id`, `round`, `teacher_id`, `planning_id`, `has_planning` |
+| `ems.grade_subject` | see the state rules above | `planning_id`, `has_planning`, `evaluation_id`; `group_id`, `subject_id`, `round` and `teacher_id` to anybody but the academic administrator |
+
+Nobody creates or deletes sessions, students' lines or outcome lines by hand, the administrator included
+(ACL): the wizards, the enrolment and the course change do it in `sudo`.
+
+A wizard of the grades is its user's own (`security/rules/grading_wizards.xml`, one own-records rule each). A new wizard of `models/grades/`
+needs its rule there; `tests/test_grades_server_guards.py` fails without it.
 
 Every context flag that lifts one of these rules (`ems_em_grading`, `ems_convalidation_sync`,
 `ems_grade_import_bypass_lock`) is read with `server_flag()` (`models/shared/server_flag.py`):

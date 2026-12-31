@@ -30,7 +30,9 @@ STATE_ORDER = [state for state, _label in grade_state_selection]
 MANAGED_FIELDS = {"state", "claim_date_from", "claim_date_to", "allow_provisional"}
 # What makes a session the one it is (issue #1069): set when it is created, the screens never change
 # it afterwards (the administrator may).
-SESSION_FIXED_FIELDS = {"group_id", "subject_id", "round", "teacher_id", "planning_id", "has_planning", "evaluation_id"}
+SESSION_FIXED_FIELDS = {"group_id", "subject_id", "round", "teacher_id"}
+# What EMS works out from them, for the administrator too.
+SESSION_COMPUTED_FIELDS = {"planning_id", "has_planning", "evaluation_id"}
 # What the students and families have already seen: its weights no longer follow the planning.
 FROZEN_WEIGHT_STATES = ("published", "final")
 # The Head of Studies and the Deputy change any grade until it is published.
@@ -575,9 +577,6 @@ class EmsGradeSubject(models.Model):
             return True
         return bool(self.env["ems.grade_subject_line"].sudo().search_count(domain + [("external_is_scored", "=", True)]))
 
-    def reload_students(self):
-        self.fill_students()
-
     def action_download_grade_template(self):
         """The session's grades and comments as an .xlsx to fill in (issue #961)."""
         self.ensure_one()
@@ -715,7 +714,8 @@ class EmsGradeSubject(models.Model):
 
     def write(self, vals):
         self._ems_check_not_of_the_evaluation(vals)
-        if SESSION_FIXED_FIELDS & set(vals) and not (self.env.su or self.env.user.has_group("ems.group_academic_admin")):
+        is_admin = self.env.su or self.env.user.has_group("ems.group_academic_admin")
+        if (SESSION_COMPUTED_FIELDS & set(vals) and not self.env.su) or (SESSION_FIXED_FIELDS & set(vals) and not is_admin):
             raise UserError(_("Only an administrator can change the group, subject, evaluation or teacher of an evaluation session."))
         if "provisional_outcome_ids" in vals:
             # A grading tick, not a management one: whoever may grade the session sets it.

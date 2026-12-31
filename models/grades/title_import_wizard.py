@@ -209,6 +209,10 @@ class EmsTitleImportWizard(models.TransientModel):
         self.ensure_one()
         totals = {'titles': 0, 'graduated': 0, 'alumni': 0, 'revoked': 0, 'issues': []}
         log = []
+        # The lines come back from the client: only what the preview offers.
+        if self.line_ids.filtered(lambda line: line.to_apply and (
+                line.record_id.course_id != self.course_id or line.record_id.is_document_only)):
+            raise UserError(_("Only the titles of the records of the chosen course can be registered."))
         for line in self.line_ids:
             registered, summary = _register_titles(line.record_id) if line.to_apply \
                 else (line.record_id.browse(), {'issues': []})

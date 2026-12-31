@@ -97,7 +97,7 @@ class EmsEmGradingWizard(models.TransientModel):
     def _module_vals(self):
         """One dict per student of the group and module with an external weight."""
         self.ensure_one()
-        if not self.group_id:
+        if not self.group_id or not self._user_can_manage_group(self.group_id):
             return []
         vals_list = []
         students = self._group_students()

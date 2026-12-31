@@ -71,6 +71,7 @@
         'security/rules/contacts.xml',
         'security/rules/employees.xml',
         'security/rules/grading.xml',
+        'security/rules/grading_wizards.xml',
         'security/rules/planning.xml',
         'security/rules/portal.xml',
         'security/rules/student_data_reader.xml',

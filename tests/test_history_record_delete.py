@@ -142,8 +142,10 @@ class TestHistoryRecordDelete(TransactionCase):
 
     def test_only_the_import_flags_a_record_as_imported(self):
         self.external.unlink()
-        record = self.env['ems.student.year_record'].with_user(self.secretary).create({
-            'student_id': self.student.id, 'course_id': self.past_course.id, 'is_imported': True})
+        vals = {'student_id': self.student.id, 'course_id': self.past_course.id}
+        with self.assertRaises(UserError):
+            self.env['ems.student.year_record'].with_user(self.secretary).create({**vals, 'is_imported': True})
+        record = self.env['ems.student.year_record'].create(vals)
         self.assertFalse(record.is_imported)
         with self.assertRaises(UserError):
             record.with_user(self.secretary).action_open_delete_wizard()

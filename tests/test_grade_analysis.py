@@ -2,7 +2,7 @@ from odoo.addons.ems.models.shared.server_flag import SERVER_FLAG
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, start_board
+from .common import as_modify_evaluation, create_role_employee, create_role_user, start_board
 from .test_grade_claim import build_claim_fixture
 
 TEXTS = {'analysis_results': 'Half passed', 'analysis_improvements': 'More practice', 'analysis_planning': 'Complete'}
@@ -106,11 +106,11 @@ class TestGradeAnalysis(TransactionCase):
 
     def test_board_needs_it_unless_told_otherwise(self):
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).evaluation_id.write({'state': 'board'})
+            as_modify_evaluation(self.session.evaluation_id, self.hos_user).write({'state': 'board'})
         # A caller sending the flag itself lifts nothing (issue #976).
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=True).write({'state': 'board'})
-        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+            as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'board'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self.assertEqual(self.session.state, 'board')
 
     def test_task_asks_to_send_it_to_the_tutor_in_the_board(self):
@@ -118,20 +118,20 @@ class TestGradeAnalysis(TransactionCase):
         tutor_teaches = {'teacher_id': self.tutor.id, 'group_id': self.group.id, 'subject_id': self.subject.id}
         self.env['ems.teaching'].create(tutor_teaches)
         self.session.invalidate_recordset()
-        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         start_board(self.session)
         self.assertEqual(self._send_tasks().user_id, self.teacher_user)
         self.assertEqual(self._tasks().user_id, self.tutor_user, "A tutor who teaches it writes it")
-        self._as(self.hos_user).evaluation_id.write({'state': 'open'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).write({'state': 'open'})
         self.assertFalse(self._send_tasks())
         self.assertEqual(self._tasks().user_id, self.teacher_user | self.tutor_user)
-        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self._as(self.tutor_user).write(TEXTS)
         self.assertFalse(self._send_tasks() | self._tasks())
 
     def test_no_task_while_ready_to_publish(self):
         """Nobody asked can write it then; the task comes back with the publication."""
-        self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=SERVER_FLAG).write({'state': 'board'})
         self.session.evaluation_id.state = 'ready'
         self.assertFalse(self._send_tasks() | self._tasks())
         self.session.evaluation_id.state = 'published'
@@ -140,9 +140,9 @@ class TestGradeAnalysis(TransactionCase):
     def test_finalising_always_needs_it(self):
         self.session.evaluation_id.state = 'published'
         with self.assertRaisesRegex(UserError, 'evaluation analysis is missing'):
-            self._as(self.hos_user).evaluation_id.with_context(ems_skip_analysis_check=True).write({'state': 'final'})
+            as_modify_evaluation(self.session.evaluation_id, self.hos_user).with_context(ems_skip_analysis_check=True).write({'state': 'final'})
         self.session.write(TEXTS)
-        self._as(self.hos_user).evaluation_id.write({'state': 'final'})
+        as_modify_evaluation(self.session.evaluation_id, self.hos_user).write({'state': 'final'})
 
     def test_state_wizard_warns_and_lets_force(self):
         wizard = self.env['ems.grade_evaluation_state_wizard'].with_user(self.hos_user).create({

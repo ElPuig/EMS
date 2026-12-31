@@ -18,7 +18,7 @@ OUTCOME_TYPED_FIELDS = {"score", "is_scored", "is_pdac", "is_provisional", *STUD
 def check_typed_grade_fields(env, vals, typed_fields):
     """Refuse a write of anything else than `typed_fields` on a grade line: a `readonly` field or a
     stored compute is only presentation, any RPC can write it. EMS's own code writes them in sudo."""
-    if set(vals) - typed_fields and not (env.su or env.user.has_group("ems.group_academic_admin")):
+    if set(vals) - typed_fields and not env.su:
         raise UserError(_("Only the grades and comments of a grade line can be changed."))
 
 
@@ -122,12 +122,12 @@ class EmsGradeOutcomeLine(models.Model):
     def write(self, vals):
         # open: scoped teachers/tutors; board: only the group's tutor; published and final: only admin.
         # The Head of Studies: any grade not published.
-        check_typed_grade_fields(self.env, vals, OUTCOME_TYPED_FIELDS)
-        scoring = bool({"score", "is_scored", "is_pdac"} & set(vals))
-        marking = vals.get("is_pdac")
         # The official grade importer may overwrite a locked outcome: the file is the source of
         # truth. This bypass is set only by ems.grade_import_wizard, never on manual editing.
         bypass_lock = server_flag(self.env, "ems_grade_import_bypass_lock")
+        check_typed_grade_fields(self.env, vals, OUTCOME_TYPED_FIELDS | ({"is_lock_released"} if bypass_lock else set()))
+        scoring = bool({"score", "is_scored", "is_pdac"} & set(vals))
+        marking = vals.get("is_pdac")
         for line in self:
             # An accepted grade claim writes its one grade in a published session (issue #879), in
             # sudo after checking who answers it: a context flag alone, which any RPC can send, is not enough.

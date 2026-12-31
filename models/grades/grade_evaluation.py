@@ -6,11 +6,14 @@ from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared import base
+from ..shared.server_flag import server_flag
 from .grade_subject import (FROZEN_WEIGHT_STATES, MANAGED_FIELDS, SECOND_SITTING, STATE_ORDER, UNPUBLISHED_STATES,
                             grade_round_selection, grade_state_selection)
 
 # Context key for a sudo bulk operation that calls _ems_sync() itself once it is done.
 DEFER_SYNC = "ems_defer_evaluation_sync"
+# Raised by "Modify evaluation" (server_flag), whose checks a direct write would skip.
+MODIFY_EVALUATION = "ems_modify_evaluation"
 # Groups listed in a message before the rest are only counted: a whole level has dozens.
 LISTED_GROUPS = 10
 
@@ -108,10 +111,12 @@ class EmsGradeEvaluation(models.Model):
         # The superuser (the board's tutor finishing the session, the migrations, the tests' fixtures)
         # may set any state directly.
         if not self.env.su:
-            if {"group_id", "round", "active", "grade_subject_ids", "minute_ids"} & set(vals):
+            if {"group_id", "study_id", "round", "active", "grade_subject_ids", "minute_ids"} & set(vals):
                 raise UserError(_("An evaluation's group, round, subjects and minutes cannot be changed."))
             if MANAGED_FIELDS & set(vals) and not self.env["ems.grade_subject"]._ems_user_manages_sessions():
                 raise UserError(_("Only the Head of Studies or an administrator can change the evaluation state, claims period or orientative grades."))
+            if MANAGED_FIELDS & set(vals) and not server_flag(self.env, MODIFY_EVALUATION):
+                raise UserError(_("The state, the claims period and the orientative grades are those of the group's whole evaluation: change them with \"Modify evaluation\"."))
             if "state" in vals:
                 self._ems_check_state_change(vals["state"])
         before = {evaluation.id: evaluation.state for evaluation in self} if "state" in vals else {}

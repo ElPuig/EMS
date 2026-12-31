@@ -71,7 +71,7 @@ modified.
 |---|---|---|
 | Teacher | Their subjects' and their tutoring chain's | Only through the methods |
 | Head of Studies, Deputy | Their chain's | Only through the methods |
-| Administrator | All | All |
+| Administrator | All | Only through the methods |
 
 ## Cost
 

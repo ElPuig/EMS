@@ -472,7 +472,7 @@ class TestGradeReview(TransactionCase):
         subject_record = self._failed_subject(record)
         outcome_record = subject_record.outcome_record_ids[:1]
         as_hos = self.head_of_studies
-        with self.assertRaises(AccessError):
+        with self.assertRaises(UserError):
             record.with_user(as_hos).write({'study_name': 'nope'})
         with self.assertRaises(AccessError):
             subject_record.with_user(as_hos).write({'internal_grade': 10})

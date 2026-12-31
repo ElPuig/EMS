@@ -6,7 +6,7 @@ from odoo import Command, api, fields, models, _
 from odoo.exceptions import UserError
 from ..shared.server_flag import SERVER_FLAG
 from .grade_analysis import SKIP_ANALYSIS
-from .grade_evaluation import DEFER_SYNC, capped_lines
+from .grade_evaluation import DEFER_SYNC, MODIFY_EVALUATION, capped_lines
 from .grade_subject import STATE_ORDER, grade_round_selection, grade_state_selection
 
 
@@ -514,9 +514,9 @@ class EmsGradeEvaluationStateWizard(models.TransientModel):
                 settings.update(claim_date_from=self.claim_date_from, claim_date_to=self.claim_date_to)
         # Before the state: publishing checks the period.
         if settings:
-            evaluations.write(settings)
+            evaluations.with_context(**{MODIFY_EVALUATION: SERVER_FLAG}).write(settings)
         if moving:
-            moving.write({"state": self.target_state})
+            moving.with_context(**{MODIFY_EVALUATION: SERVER_FLAG}).write({"state": self.target_state})
         booked = self.env["ems.minute"]._ems_book_boards(evaluations, self.meeting_ids._ems_board_schedule())
         if not settings and not booked and self.target_state == KEEP:
             raise UserError(_("Choose what to change."))

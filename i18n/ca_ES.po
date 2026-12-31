@@ -74698,6 +74698,7 @@ msgstr "Aquestes dades de l'acta les calcula EMS i no es poden escriure a mà: c
 
 #. module: ems
 #. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid "The state, the claims period and the orientative grades are those of the group's whole evaluation: change them with \"Modify evaluation\"."
 msgstr "L'estat, el termini de reclamacions i les notes orientatives són els de tota l'avaluació del grup: canvieu-los amb «Modificar l'avaluació»."
@@ -74719,3 +74720,75 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The dates, the people and the reasons of each step are recorded by its buttons."
+msgstr "Les dates, les persones i els motius de cada pas els registren els seus botons."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The Ministry's resolution is attached while the request is in process at the Ministry."
+msgstr "La resolució del Ministeri s'adjunta mentre la sol·licitud es tramita al Ministeri."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "A subject cannot be moved to another request."
+msgstr "Una assignatura no es pot passar a una altra sol·licitud."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "A subject already decided cannot be replaced by another one: put it back to pending first."
+msgstr "Una assignatura ja resolta no es pot substituir per una altra: primer torneu-la a deixar pendent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_review_wizard.py:0
+msgid "The review only changes the subjects of its own record."
+msgstr "La revisió només canvia les assignatures del seu propi registre."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/title_import_wizard.py:0
+msgid "Only the titles of the records of the chosen course can be registered."
+msgstr "Només es poden registrar els títols dels registres del curs triat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/previous_curriculum_record.py:0
+msgid "The student, the curriculum and the document of the record cannot be changed: delete it and import it again."
+msgstr "L'alumne/a, el currículum i el document del registre no es poden canviar: elimineu-lo i torneu-lo a importar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/previous_curriculum_record.py:0
+msgid "Only the grade and the sitting of a module or unit can be corrected."
+msgstr "Només es poden corregir la nota i la convocatòria d'un mòdul o d'una unitat."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "A record of the academic history is added with its own wizard or by importing a file."
+msgstr "Un registre de l'històric acadèmic s'afegeix amb el seu assistent o important un fitxer."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "This data of the academic history cannot be edited by hand: correct it with the grade review."
+msgstr "Aquestes dades de l'històric acadèmic no es poden editar a mà: corregiu-les amb la revisió de qualificacions."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Register the title with \"Register title\", which says what it does to the student."
+msgstr "Registreu el títol amb «Registrar títol», que indica quin efecte té sobre l'alumne/a."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "The modules of the academic history are added with the grade review."
+msgstr "Els mòduls de l'històric acadèmic s'afegeixen amb la revisió de qualificacions."

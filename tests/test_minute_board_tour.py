@@ -1,6 +1,6 @@
 from odoo.tests.common import HttpCase, tagged
 
-from .common import write_grade_analysis, start_board
+from .common import as_modify_evaluation, write_grade_analysis, start_board
 from .test_grade_claim import build_claim_fixture
 
 
@@ -16,7 +16,7 @@ class TestMinuteBoardTour(HttpCase):
 
     def test_minute_board_tour(self):
         write_grade_analysis(self.grade_subject)
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         start_board(self.grade_subject)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '1')])
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_board", login="test_claim_tutor")
@@ -27,7 +27,7 @@ class TestMinuteBoardTour(HttpCase):
             'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '4', 'teacher_id': self.teacher.id})
         final_session.fill_students()
         write_grade_analysis(final_session)
-        final_session.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(final_session.evaluation_id, self.head_of_studies).write({'state': 'board'})
         start_board(final_session)
         minute = self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '4')])
         self.start_tour(f"/odoo/action-ems.action_minute/{minute.id}", "ems_minute_board_decision", login="test_claim_tutor")

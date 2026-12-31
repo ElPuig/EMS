@@ -157,11 +157,13 @@ left to block the evaluation.
 | Role | Model access | Records |
 |---|---|---|
 | Teacher (and every role implying it) | read | Claims of their sessions (or the next evaluation's session a deferred claim waits for), and of the students of their tutorship chain (`tutor_scope_user_ids`). |
-| Academic administrator | full | All. |
+| Academic administrator | read | All. A claim is only filed, answered and resolved through its own actions. |
 | Portal | none | Through the controller, in sudo, scoped to `get_portal_student()`. |
 
 Denial reasons: teachers read them, the Head of Studies creates and edits them (archiving, not
-deleting), the administrator has full access.
+deleting), the administrator has full access to them.
+
+The answer wizard shows the claim with the user's own rights, not in `sudo`.
 
 ## Cost
 

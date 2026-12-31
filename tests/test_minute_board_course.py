@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 
-from .common import previous_course, write_grade_analysis
+from .common import as_modify_evaluation, previous_course, write_grade_analysis
 from .test_grade_claim import build_claim_fixture
 
 
@@ -17,14 +17,14 @@ class TestMinuteBoardCourse(TransactionCase):
         cls.past_course = previous_course(cls.env, cls.course)
 
     def _to_board(self):
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'board'})
         return self.grade_subject.evaluation_id._ems_board_minutes()
 
     def _past_minute(self):
         """A minute left from the previous course for the same group and evaluation."""
         old = self._to_board()
         old.sudo().course_id = self.past_course
-        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
+        as_modify_evaluation(self.grade_subject.evaluation_id, self.head_of_studies).write({'state': 'open'})
         return old
 
     def _line(self, minute):

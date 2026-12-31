@@ -1,7 +1,7 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
-from .common import create_role_employee, create_role_user, write_grade_analysis, start_board
+from .common import as_modify_evaluation, create_role_employee, create_role_user, write_grade_analysis, start_board
 from .test_grade_claim import build_claim_fixture
 
 
@@ -16,7 +16,7 @@ class TestGradeEvaluationAccess(TransactionCase):
         cls.orientation = create_role_user(cls, 'orientation', 'test_eval_access_orientation', name='Access Orientation')
         cls.coexistence = create_role_user(cls, 'coexistence', 'test_eval_access_coexistence', name='Access Coexistence')
         write_grade_analysis(cls.grade_subject)
-        cls.grade_subject.evaluation_id.with_user(cls.head_of_studies).write({'state': 'board'})
+        as_modify_evaluation(cls.grade_subject.evaluation_id, cls.head_of_studies).write({'state': 'board'})
         cls.minute = cls.grade_subject.evaluation_id._ems_board_minutes()
         start_board(cls.grade_subject)
         cls.evaluation = cls.grade_subject.evaluation_id

@@ -16,6 +16,8 @@ import werkzeug.urls
 from lxml import etree
 
 from odoo import fields
+from odoo.addons.ems.models.grades.grade_evaluation import MODIFY_EVALUATION
+from odoo.addons.ems.models.shared.server_flag import SERVER_FLAG
 from odoo.tests.common import ChromeBrowser
 
 
@@ -1143,6 +1145,12 @@ def write_grade_analysis(sessions):
     (unless told otherwise) nor the finalisation, and its board minute cannot be sent."""
     sessions.sudo().write({name: 'Written for the test' for name in (
         'analysis_results', 'analysis_improvements', 'analysis_planning', 'analysis_harmonization')})
+
+
+def as_modify_evaluation(evaluations, user):
+    """The evaluations as "Modify evaluation" writes them for `user` (issue #980): written directly by
+    anybody but the superuser, they are refused."""
+    return evaluations.with_user(user).with_context(**{MODIFY_EVALUATION: SERVER_FLAG})
 
 
 def start_board(sessions):

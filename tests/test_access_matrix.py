@@ -60,7 +60,7 @@ ACCESS_MATRIX = {
     'ems.history_record_delete_wizard': {
         'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Issue #964: the Head of Studies changes only what is common to the group (write() checks it).
-    'ems.grade_evaluation': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
+    'ems.grade_evaluation': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rw'},
     'ems.grade_evaluation_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
@@ -72,11 +72,11 @@ ACCESS_MATRIX = {
     'ems.minute.board.analysis': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'ru', 'academic_admin': 'ru'},
     # Issue #879: grade claims are read through record rules and answered by methods that check who
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
-    'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'r'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     # Issue #1051: the same for the grade change requests; the boxes that file and deny them are the teachers'.
-    'ems.grade_change_request': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
-    'ems.grade_change_request.line': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'r'},
+    'ems.grade_change_request.line': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'r'},
     'ems.grade_change_request.wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_change_request.wizard_line': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_change_request.deny_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
@@ -259,8 +259,15 @@ ACCESS_MATRIX = {
     'ems.student.history_line': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'academic_admin': 'r'},
     # Issue #672: read by the whole teaching staff, like the academic history; written only
     # through the import wizard (sudo) or corrected by the secretariat and the administration.
-    'ems.student.previous_curriculum_record': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
-    'ems.student.previous_curriculum_record.line': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.student.previous_curriculum_record': {'teacher': 'r', 'secretary': 'rw', 'head_of_studies': 'r', 'academic_admin': 'rwu'},
+    'ems.student.previous_curriculum_record.line': {'teacher': 'r', 'secretary': 'rw', 'head_of_studies': 'r', 'academic_admin': 'rw'},
+    # Issue #980: created only with an imported file, corrected only by the grade review.
+    'ems.student.year_record.subject': {'teacher': 'r', 'secretary': 'rc', 'head_of_studies': 'r', 'academic_admin': 'rc'},
+    'ems.student.year_record.outcome': {'teacher': 'r', 'secretary': 'rc', 'head_of_studies': 'r', 'academic_admin': 'rc'},
+    # Created and deleted by "Create grade sessions" and "Modify evaluation".
+    'ems.grade_subject': {'teacher': 'rw', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rw'},
+    'ems.grade_subject_line': {'teacher': 'rw', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rw'},
+    'ems.grade_outcome_line': {'teacher': 'rw', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rw'},
     'ems.study': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'erasmus': 'r'},
     'ems.subject': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     'ems.teaching': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc'},

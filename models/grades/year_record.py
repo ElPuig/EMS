@@ -28,6 +28,12 @@ DOCUMENT_TYPES = [
 # the transition wizard deletes the operational records of the outgoing year.
 
 
+# What the screen lets type by hand (see _ems_check_typed_fields): on any previous record, and on one
+# without modules.
+CERTIFICATE_FIELDS = {'certificate_file', 'certificate_filename'}
+DOCUMENT_FIELDS = {'title_date', 'average_grade', 'origin_country_id', 'document_type', 'document_studies_name'}
+
+
 class EmsStudentYearRecord(models.Model):
     _name = 'ems.student.year_record'
     _description = 'Student academic year record: per-course summary of a student.'
@@ -147,11 +153,11 @@ class EmsStudentYearRecord(models.Model):
         # its role could already create as a deletable previous record: it never reaches a record
         # EMS generated, which write() below keeps from being flagged afterwards.
         imported = bool(self.env.context.get('import_file'))
+        if not (imported or self.env.su):
+            raise UserError(_("A record of the academic history is added with its own wizard or by importing a file."))
         for vals in vals_list:
             if imported:
                 vals['is_imported'] = True
-            elif not self.env.su:
-                vals.pop('is_imported', None)
         records = super().create(vals_list)
         records.filtered('title_obtained')._ems_register_title()
         return records
@@ -160,13 +166,32 @@ class EmsStudentYearRecord(models.Model):
         if 'is_imported' in vals and not self.env.su:
             raise UserError(_("Whether a record of the academic history was imported from a file "
                               "cannot be changed."))
+        if not self.env.su:
+            self._ems_check_typed_fields(vals)
         newly_titled = self.filtered(lambda record: not record.title_obtained) \
             if vals.get('title_obtained') else self.browse()
         result = super().write(vals)
         newly_titled._ems_register_title()
         return result
 
+    def _ems_check_typed_fields(self, vals):
+        """Only what the record's own screen lets edit; the rest changes through the wizards."""
+        for record in self:
+            allowed = {'title_obtained'} | (DOCUMENT_FIELDS if record.is_document_only else {'academic_result'})
+            if record.is_external:
+                allowed |= CERTIFICATE_FIELDS
+            if set(vals) - allowed:
+                raise UserError(_("This data of the academic history cannot be edited by hand: correct it with the grade review."))
+            if vals.get('title_obtained') and not (record.title_obtained or record.is_document_only
+                                                   or server_flag(self.env, 'ems_skip_title_effects')):
+                raise UserError(_("Register the title with \"Register title\", which says what it does to the student."))
+
     # --- titles (issue #635) ---
+
+    def _ems_check_receives_modules(self):
+        """The modules of a record are the wizards' (sudo) or come with the file it is imported from."""
+        if not self.env.su and any(not record.is_imported for record in self):
+            raise UserError(_("The modules of the academic history are added with the grade review."))
 
     def action_title_register_wizard(self):
         """Register the title obtained this course, once the wizard has told what it does to the
@@ -229,7 +254,8 @@ class EmsStudentYearRecord(models.Model):
                 summary['skipped'] += leave['skipped']
                 summary['issues'] += leave['issues']
             if record_vals:
-                record.write(record_vals)
+                # sudo: what the title brings with it, not something typed by whoever registers it.
+                record.sudo().write(record_vals)
         return summary
 
     # --- generation (called by the withdrawal wizard and the transition wizard) ---
@@ -700,16 +726,13 @@ class EmsStudentYearRecordSubject(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self._ems_check_without_em(vals_list)
-        return super().create(vals_list)
-
-    def write(self, vals):
-        self._ems_check_without_em([vals])
-        return super().write(vals)
+        subject_records = super().create(vals_list)
+        subject_records.record_id._ems_check_receives_modules()
+        return subject_records
 
     @api.model
     def _ems_check_without_em(self, vals_list):
-        """Only a convalidation leaves the placement out (its sync runs in sudo): the secretariat can
-        write on the academic record, and a read-only field is only presentation."""
+        """Only a convalidation leaves the placement out (its sync runs in sudo), not an imported file."""
         if not self.env.su and any('convalidated_without_em' in vals for vals in vals_list):
             raise UserError(_("Only a convalidation can leave the work placement of a subject pending."))
 
@@ -1034,6 +1057,12 @@ class EmsStudentYearRecordOutcome(models.Model):
     final_is_scored = fields.Boolean(string="Resolved scored", default=False)
     # Frozen internal weight of the RA (the subject's RAs sum 100).
     weight = fields.Float(string="Weight (%)")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        outcome_records = super().create(vals_list)
+        outcome_records.subject_record_id.record_id._ems_check_receives_modules()
+        return outcome_records
 
     @api.depends('outcome_name')
     def _compute_display_name(self):

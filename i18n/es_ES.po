@@ -74732,6 +74732,7 @@ msgstr "Estos datos del acta los calcula EMS y no se pueden escribir a mano: hay
 
 #. module: ems
 #. odoo-python
+#: code:addons/ems/models/grades/grade_evaluation.py:0
 #: code:addons/ems/models/grades/grade_subject.py:0
 msgid "The state, the claims period and the orientative grades are those of the group's whole evaluation: change them with \"Modify evaluation\"."
 msgstr "El estado, el plazo de reclamaciones y las notas orientativas son los de toda la evaluación del grupo: cámbielos con «Modificar la evaluación»."
@@ -74753,3 +74754,75 @@ msgstr "su alumnado se evalúa en otros grupos"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The dates, the people and the reasons of each step are recorded by its buttons."
+msgstr "Las fechas, las personas y los motivos de cada paso los registran sus botones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "The Ministry's resolution is attached while the request is in process at the Ministry."
+msgstr "La resolución del Ministerio se adjunta mientras la solicitud se tramita en el Ministerio."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "A subject cannot be moved to another request."
+msgstr "Una asignatura no se puede pasar a otra solicitud."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/convalidation.py:0
+msgid "A subject already decided cannot be replaced by another one: put it back to pending first."
+msgstr "Una asignatura ya resuelta no se puede sustituir por otra: primero vuelva a dejarla pendiente."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/grade_review_wizard.py:0
+msgid "The review only changes the subjects of its own record."
+msgstr "La revisión solo cambia las asignaturas de su propio registro."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/title_import_wizard.py:0
+msgid "Only the titles of the records of the chosen course can be registered."
+msgstr "Solo se pueden registrar los títulos de los registros del curso elegido."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/previous_curriculum_record.py:0
+msgid "The student, the curriculum and the document of the record cannot be changed: delete it and import it again."
+msgstr "El alumno/a, el currículo y el documento del registro no se pueden cambiar: elimínelo y vuelva a importarlo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/previous_curriculum_record.py:0
+msgid "Only the grade and the sitting of a module or unit can be corrected."
+msgstr "Solo se pueden corregir la nota y la convocatoria de un módulo o de una unidad."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "A record of the academic history is added with its own wizard or by importing a file."
+msgstr "Un registro del histórico académico se añade con su asistente o importando un archivo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "This data of the academic history cannot be edited by hand: correct it with the grade review."
+msgstr "Estos datos del histórico académico no se pueden editar a mano: corríjalos con la revisión de calificaciones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "Register the title with \"Register title\", which says what it does to the student."
+msgstr "Registre el título con «Registrar título», que indica qué efecto tiene sobre el alumno/a."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record.py:0
+msgid "The modules of the academic history are added with the grade review."
+msgstr "Los módulos del histórico académico se añaden con la revisión de calificaciones."

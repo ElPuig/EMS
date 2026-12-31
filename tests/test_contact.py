@@ -3,6 +3,7 @@ from datetime import date
 
 import psycopg2
 from dateutil.relativedelta import relativedelta
+from lxml import etree
 
 from odoo.addons.ems.models.contacts.contact import STUDENT_LIFECYCLE_TYPES
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -1346,3 +1347,33 @@ class TestStudentListColumns(TransactionCase):
         arch = self._list_arch('ems.action_family_list')
         self.assertNotIn('name="lastname"', arch)
         self.assertNotRegex(arch, r'name="complete_name"[^>]*optional="hide"')
+
+
+class TestFamilyOnlyLastNameFilter(TransactionCase):
+    """Educational Community > Families, "Only last name" filter (issue #892)."""
+
+    def _filter(self, role):
+        user = create_role_user(self, role, f'test_family_filter_{role}')
+        view_id = self.env.ref('ems.view_family_search').id
+        arch = self.env['res.partner'].with_user(user).get_view(view_id, 'search')['arch']
+        return etree.fromstring(arch).find(".//filter[@name='only_last_name']")
+
+    def test_lists_only_people_without_first_name(self):
+        Partner = self.env['res.partner']
+        one_word, both_names, company, archived, several_words = Partner.create([
+            {'name': 'Filterword', 'contact_type': 'family'},
+            {'firstname': 'Filter', 'lastname': 'Complete', 'contact_type': 'family'},
+            {'name': 'Filter Company', 'contact_type': 'family', 'is_company': True},
+            {'name': 'Filterarchived', 'contact_type': 'family', 'active': False},
+            {'lastname': 'Filter Two Surnames', 'contact_type': 'family'},
+        ])
+        domain = safe_eval(self._filter('secretary').get('domain'))
+        found = Partner.search(domain + [
+            ('id', 'in', (one_word | both_names | company | archived | several_words).ids)])
+        self.assertEqual(found, one_word | several_words)
+
+    def test_offered_only_to_whoever_can_correct_them(self):
+        for role in ('secretary', 'head_of_studies', 'director', 'academic_admin'):
+            self.assertIsNotNone(self._filter(role), role)
+        for role in ('teacher', 'tutor', 'tac'):
+            self.assertIsNone(self._filter(role), role)

@@ -74753,3 +74753,8 @@ msgstr "su alumnado se evalúa en otros grupos"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_family_search
+msgid "Only last name"
+msgstr "Solo apellidos"

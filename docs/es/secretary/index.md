@@ -17,7 +17,7 @@ Esta sección contiene los manuales para el **personal de secretaría**.
 - [El horario semanal de un grupo](../admin/group-schedule.md) — Consultar el horario agregado de un grupo (asignaturas, docentes, aulas, patios) y exportarlo a PDF.
 - [El horario semanal de un alumno](../admin/student-schedule.md) — Consultar el horario propio de un alumno (asignaturas, docentes, aulas, patios), incluyendo clases solapadas, y exportarlo a PDF.
 - [Informes de asistencia](attendance-reports.md) — Imprimir los 3 informes PDF de asistencia (por grupo/alumno/asignatura) y explorar los datos con la pantalla de Análisis de asistencia.
-- [Gestión de contactos de alumnado y familia](student-contacts.md) — Tipos de contacto y cómo cambian, añadir un contacto familiar a un alumno, y registrar bonificaciones y exenciones.
+- [Gestión de contactos de alumnado y familia](student-contacts.md) — Tipos de contacto y cómo cambian, añadir un contacto familiar a un alumno, completar los que no tienen nombre, y registrar bonificaciones y exenciones.
 - [Socios del AMPA](../tutors/ampa.md) — Ver qué alumnos del centro son socios del AMPA y sacar la lista (manual compartido con los tutores).
 - [Imprimir los carnés de estudiante](student-card.md) — Imprimir en PDF los carnés de un grupo, de unos cuantos alumnos o de uno solo, qué sale en ellos y cómo imprimirlos a doble cara.
 - [Autorizaciones: crearlas, enviarlas y hacer el seguimiento](authorizations.md) — Crear formularios de autorización, enviarlos al alumnado durante el curso y hacer el seguimiento de las respuestas.

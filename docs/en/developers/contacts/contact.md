@@ -527,6 +527,22 @@ the importers, an approved contact data request). Providers and staff are left a
   names stored before: through the ORM, so the complete name follows and a student's Google account
   is renamed too (`_gw_enqueue_rename()`, #542). A clean install has no such names.
 
+## Family contacts without a first name (issue #892)
+
+`partner_firstname` stores a `name` of a single word as `lastname`, so a family contact known only by
+the first name has it in the wrong field. A single word can also be a real surname, so EMS neither
+guesses nor migrates: the **Only last name** filter of `view_family_search` lists them and they are
+corrected on the form.
+
+- The domain is `firstname = False` (empty strings included) on people, not companies, whatever the
+  number of words in `lastname`: a contact with two surnames and no first name is incomplete too.
+- Offered to `group_secretary` and `group_head_of_studies` (which the Director and the administrator
+  imply), the roles that can write any family contact. A tutor only writes their own students'
+  families, so they would be offered contacts they can't correct.
+- The form writes `firstname` and `lastname`, never `name` (read only for a person), so saving does
+  not split the name again: a first name alone, or one of two words, stays where it was typed.
+- The search uses `partner_firstname`'s own index on `firstname`, so it needs none of its own.
+
 ## Portal email change
 
 Saving a new `email` on a student, applicant or family contact form asks what to do with the portal access (`get_portal_email_question`, answered through the form controller's `onWillSaveRecord`; see [Portal access wizard](portal_access_wizard.md#changing-a-main-email)). `write()` captures, **before** calling `super()`, the partners whose `email` really changes, takes the answer from the non-stored `portal_email_decision` field and, **after** the write, either calls `_apply_portal_email_change()` for those holding active portal access (revokes it at the old email and re-grants it at the new one via `ems.portal.access.wizard`, sudo, since tutors lack `res.users` rights, and posts a portal-visible message on the related student(s)) or gives access to those without it (`_ems_grant_portal_after_email_change`). Without an answer (imports, other code) an active access still moves by itself. A student's email can never equal a linked family contact's (`_check_email_not_shared_with_family`, checked only for emails that really change).
@@ -634,7 +650,7 @@ The **field-level** editing surface for tutors is narrower than the record rule 
 | Students list | `views/community/contact/list.xml` (`view_student_list`) | Primary child of `base.view_partner_tree` bound to `action_student_kanban`'s list mode only (`ir.actions.act_window.view`, after the kanban): `firstname` and `lastname` columns, `complete_name` `optional="hide"`, `default_order="lastname, firstname"`, the same order as the roll-call (issue #655). Families and Providers keep the shared list |
 | Kanban | `views/community/contact/kanban.xml` | Default view for the Students menu |
 | Form | `views/community/contact/form.xml` | Inherits `base.view_partner_form`; `js_class="studentpopup_expand_button"`; conditional pages per `contact_type` - see "Student form pages" below |
-| Search | `views/community/contact/search.xml` | `view_student_search` carries the `students_only` default facet and the `my_students` one (issue #421, see above). `view_company_search` is shared by Providers and Collaborating companies: name, email or VAT number, a **Companies** / **Contact people** filter pair (`is_company`) and a side panel by company. Providers open on **Companies** (`search_default_companies` in `action_provider_kanban`'s context, issue #988), so the list shows the companies without their contact people |
+| Search | `views/community/contact/search.xml` | `view_student_search` carries the `students_only` default facet and the `my_students` one (issue #421, see above). `view_company_search` is shared by Providers and Collaborating companies: name, email or VAT number, a **Companies** / **Contact people** filter pair (`is_company`) and a side panel by company. Providers open on **Companies** (`search_default_companies` in `action_provider_kanban`'s context, issue #988), so the list shows the companies without their contact people. `view_family_search` (Families) carries the **Only last name** filter (issue #892, see above) |
 | Relation wizard | `views/community/contact/relation_wizard.xml` | `action_contact_relation_wizard` |
 | Menu | `views/community/contact/menu.xml` + `views/community/menu.xml` + `views/community/contact/company.xml` | `action_student_kanban` (top-level "Educational Community" entry), `action_family_list`, `action_provider_kanban`, `action_company_kanban` (Collaborating companies) |
 

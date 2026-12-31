@@ -156,3 +156,22 @@ class TestContactTour(HttpCase):
 
         self.start_tour(f"/odoo/res.partner/{student.id}", "ems_contact_previous_document_read_only",
                         login=tutor_user.login)
+
+    def test_family_only_last_name_tour(self):
+        # Issue #892: from the Families list, the "Only last name" filter leads to the contacts
+        # whose only word went to the last name, and saving them on the form keeps each part where
+        # it was typed. As secretary, the least-privileged role that edits any family contact.
+        Partner = self.env['res.partner']
+        first, second = Partner.create([
+            {'name': '0000tourfirst', 'contact_type': 'family'},
+            {'name': '0000toursecond', 'contact_type': 'family'},
+        ])
+        Partner.create({'firstname': '0000 Tour', 'lastname': 'Complete', 'contact_type': 'family'})
+        self.assertEqual((first.firstname, first.lastname), (False, '0000tourfirst'))
+        secretary = create_role_user(self, 'secretary', 'test_secretary_family_name_tour',
+                                     name='Secretary Family Name Tour')
+        self.start_tour("/odoo/action-ems.action_family_list", "ems_contact_family_only_last_name",
+                        login=secretary.login)
+        self.assertEqual((first.firstname, first.lastname), ('Maria Mar', 'Tour Real Surname'))
+        self.assertEqual(first.name, 'Maria Mar Tour Real Surname')
+        self.assertEqual((second.firstname, second.lastname), ('Tourword', False))

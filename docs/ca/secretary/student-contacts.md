@@ -13,11 +13,12 @@ Aquesta guia explica com gestionar els contactes de tipus **alumne, família, as
 1. [Tipus de contacte](#tipus-de-contacte)
 2. [La fitxa de l'alumne](#la-fitxa-de-lalumne)
 3. [Afegir un contacte familiar a un alumne](#afegir-un-contacte-familiar-a-un-alumne)
-4. [Matricular un alumne en assignatures](#matricular-un-alumne-en-assignatures)
-5. [Bonificacions i exempcions](#bonificacions-i-exempcions)
-6. [Filtres aplicats en obrir la llista d'alumnat](#filtres-aplicats-en-obrir-la-llista-dalumnat)
-7. [Columnes que es mostren a la vista de llista d'alumnat](#columnes-que-es-mostren-a-la-vista-de-llista-dalumnat)
-8. [Camps que només veuen admin/secretaria/cap d'estudis/tutors](#camps-que-només-veuen-adminsecretariacap-destudistutors)
+4. [Contactes familiars sense nom](#contactes-familiars-sense-nom)
+5. [Matricular un alumne en assignatures](#matricular-un-alumne-en-assignatures)
+6. [Bonificacions i exempcions](#bonificacions-i-exempcions)
+7. [Filtres aplicats en obrir la llista d'alumnat](#filtres-aplicats-en-obrir-la-llista-dalumnat)
+8. [Columnes que es mostren a la vista de llista d'alumnat](#columnes-que-es-mostren-a-la-vista-de-llista-dalumnat)
+9. [Camps que només veuen admin/secretaria/cap d'estudis/tutors](#camps-que-només-veuen-adminsecretariacap-destudistutors)
 
 ---
 
@@ -72,6 +73,20 @@ El **correu personal** d'un alumne, aspirant o familiar no pot ser una adreça d
 Si el correu principal d'un alumne és el mateix que el d'un familiar (freqüent quan el centre rep una sola adreça per a tota la família), la fitxa de l'alumne mostra un avís groc a la part superior. No bloqueja res: l'usuari del portal amb aquest correu és de la família, i l'alumne hi entra amb el compte del centre. Vegeu [Quan l'alumne i la família comparteixen el correu](../tutors/acces-portal.md#quan-lalumne-i-la-família-comparteixen-el-correu).
 
 **Per treure un familiar**, clica la icona de la paperera de la seva fila i confirma amb **Ok**. El familiar deixa d'estar vinculat a l'alumne. Si no queda relacionat amb cap altre alumne i no té usuari (accés al portal), també s'esborra el seu contacte; si no, es conserva.
+
+## Contactes familiars sense nom
+
+Quan d'un familiar només s'ha escrit una paraula, EMS la desa com a **Cognoms** i deixa el **Nom** buit. Sovint aquesta paraula és el nom, però EMS no ho pot saber: cal revisar-ho a mà.
+
+1. Aneu a **Comunitat Educativa > Famílies**, obriu el desplegable de la barra de cerca i trieu el filtre **Només cognoms**. La llista mostra tots els familiars actius amb el camp **Nom** buit. La columna **Nom** de la llista mostra el nom complet, que en aquests contactes són només els cognoms.
+2. Obriu un contacte. **Nom** i **Cognoms** són a la part superior de la fitxa.
+3. Escriviu cada part al seu camp i deseu. Si la paraula era el nom, passeu-la a **Nom** i escriviu els cognoms a **Cognoms** (o deixeu-lo buit si encara no els sabeu). EMS desa cada part al camp on l'heu escrita.
+
+Quan un contacte ja té nom, deixa de sortir en aquesta llista.
+
+![Llista de famílies amb el filtre Només cognoms aplicat: tres contactes amb una sola paraula com a nom complet](../../assets/secretary/families-01-nomes-cognoms.png)
+
+El filtre només el veuen la secretaria, la prefectura d'estudis, la direcció i l'administració, que són qui pot corregir qualsevol contacte familiar.
 
 ## Matricular un alumne en assignatures
 

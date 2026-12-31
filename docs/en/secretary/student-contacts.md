@@ -13,11 +13,12 @@ This guide explains how to manage **student, family, applicant and provider cont
 1. [Contact types](#contact-types)
 2. [The student's form](#the-students-form)
 3. [Adding a family contact to a student](#adding-a-family-contact-to-a-student)
-4. [Enrolling a student in subjects](#enrolling-a-student-in-subjects)
-5. [Bonifications and exemptions](#bonifications-and-exemptions)
-6. [Filters applied when you open the student list](#filters-applied-when-you-open-the-student-list)
-7. [Columns shown in the student list view](#columns-shown-in-the-student-list-view)
-8. [Fields only admin/secretary/Head of Studies/tutors can see](#fields-only-adminsecretaryhead-of-studiestutors-can-see)
+4. [Family contacts without a first name](#family-contacts-without-a-first-name)
+5. [Enrolling a student in subjects](#enrolling-a-student-in-subjects)
+6. [Bonifications and exemptions](#bonifications-and-exemptions)
+7. [Filters applied when you open the student list](#filters-applied-when-you-open-the-student-list)
+8. [Columns shown in the student list view](#columns-shown-in-the-student-list-view)
+9. [Fields only admin/secretary/Head of Studies/tutors can see](#fields-only-adminsecretaryhead-of-studiestutors-can-see)
 
 ---
 
@@ -72,6 +73,20 @@ The **personal email** of a student, applicant or family member can't be an addr
 If a student's main email is the same as a family member's (frequent when the centre gets a single address for the whole family), the student's form shows a yellow warning at the top. It doesn't block anything: the portal login with that email is the family's, and the student signs in with their school account. See [When the student and the family share an email](../tutors/acces-portal.md#when-the-student-and-the-family-share-an-email).
 
 **To remove a family member**, click the trash icon on their row and confirm with **Ok**. The family member is no longer linked to the student. If they are left related to no other student and have no user (portal access), their contact is deleted too; otherwise it is kept.
+
+## Family contacts without a first name
+
+When only one word was entered for a family member, EMS stores it as the **Last name** and leaves the **First name** empty. That word is often the first name, but EMS can't tell: it has to be reviewed by hand.
+
+1. Go to **Educational Community > Families**, open the search bar's dropdown and choose the **Only last name** filter. The list shows every active family member whose **First name** is empty. The list's **Name** column shows the complete name, which for these contacts is only the last name.
+2. Open a contact. **First name** and **Last name** are at the top of the form.
+3. Type each part in its own field and save. If the word was the first name, move it to **First name** and type the surnames in **Last name** (or leave it empty if you don't know them yet). EMS keeps each part in the field where you typed it.
+
+Once a contact has a first name, it no longer appears in this list.
+
+![Families list with the Only last name filter on: three contacts with a single word as their complete name](../../assets/secretary/families-01-nomes-cognoms.png)
+
+Only the secretary's office, the Heads of Studies, the Director and administration see the filter, as they are the ones who can correct any family contact.
 
 ## Enrolling a student in subjects
 

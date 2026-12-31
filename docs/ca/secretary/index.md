@@ -17,7 +17,7 @@ Aquesta secció conté els manuals per al **personal de secretaria**.
 - [L'horari setmanal d'un grup](../admin/group-schedule.md) — Consultar l'horari agregat d'un grup (assignatures, docents, aules, patis) i exportar-lo a PDF.
 - [L'horari setmanal d'un alumne](../admin/student-schedule.md) — Consultar l'horari propi d'un alumne (assignatures, docents, aules, patis), incloent-hi classes encavalcades, i exportar-lo a PDF.
 - [Informes d'assistència](attendance-reports.md) — Imprimir els 3 informes PDF d'assistència (per grup/alumne/assignatura) i explorar les dades amb la pantalla d'Anàlisi d'assistència.
-- [Gestió de contactes d'alumnat i família](student-contacts.md) — Tipus de contacte i com canvien, afegir un contacte familiar a un alumne, i registrar bonificacions i exempcions.
+- [Gestió de contactes d'alumnat i família](student-contacts.md) — Tipus de contacte i com canvien, afegir un contacte familiar a un alumne, completar els que no tenen nom, i registrar bonificacions i exempcions.
 - [Socis de l'AMPA](../tutors/ampa.md) — Veure quins alumnes del centre són socis de l'AMPA i fer-ne la llista (manual compartit amb els tutors).
 - [Imprimir els carnets d'estudiant](student-card.md) — Imprimir en PDF els carnets d'un grup, d'uns quants alumnes o d'un de sol, què hi surt i com imprimir-los a doble cara.
 - [Autoritzacions: crear-les, enviar-les i fer-ne el seguiment](authorizations.md) — Crear formularis d'autorització, enviar-los a l'alumnat durant el curs i fer el seguiment de les respostes.

@@ -13,11 +13,12 @@ Esta guía explica cómo gestionar los contactos de tipo **alumno, familia, aspi
 1. [Tipos de contacto](#tipos-de-contacto)
 2. [La ficha del alumno](#la-ficha-del-alumno)
 3. [Añadir un contacto familiar a un alumno](#añadir-un-contacto-familiar-a-un-alumno)
-4. [Matricular a un alumno en asignaturas](#matricular-a-un-alumno-en-asignaturas)
-5. [Bonificaciones y exenciones](#bonificaciones-y-exenciones)
-6. [Filtros aplicados al abrir la lista de alumnado](#filtros-aplicados-al-abrir-la-lista-de-alumnado)
-7. [Columnas que se muestran en la vista de lista de alumnado](#columnas-que-se-muestran-en-la-vista-de-lista-de-alumnado)
-8. [Campos que solo ven admin/secretaría/Jefatura de Estudios/tutores](#campos-que-solo-ven-adminsecretaríajefatura-de-estudiostutores)
+4. [Contactos familiares sin nombre](#contactos-familiares-sin-nombre)
+5. [Matricular a un alumno en asignaturas](#matricular-a-un-alumno-en-asignaturas)
+6. [Bonificaciones y exenciones](#bonificaciones-y-exenciones)
+7. [Filtros aplicados al abrir la lista de alumnado](#filtros-aplicados-al-abrir-la-lista-de-alumnado)
+8. [Columnas que se muestran en la vista de lista de alumnado](#columnas-que-se-muestran-en-la-vista-de-lista-de-alumnado)
+9. [Campos que solo ven admin/secretaría/Jefatura de Estudios/tutores](#campos-que-solo-ven-adminsecretaríajefatura-de-estudiostutores)
 
 ---
 
@@ -72,6 +73,20 @@ El **correo personal** de un alumno, aspirante o familiar no puede ser una direc
 Si el correo principal de un alumno es el mismo que el de un familiar (frecuente cuando el centro recibe una sola dirección para toda la familia), la ficha del alumno muestra un aviso amarillo en la parte superior. No bloquea nada: el usuario del portal con ese correo es de la familia, y el alumno entra con la cuenta del centro. Ved [Cuando el alumno y la familia comparten el correo](../tutors/acces-portal.md#cuando-el-alumno-y-la-familia-comparten-el-correo).
 
 **Para quitar un familiar**, pulsa el icono de la papelera de su fila y confirma con **Aceptar**. El familiar deja de estar vinculado al alumno. Si no queda relacionado con ningún otro alumno y no tiene usuario (acceso al portal), también se borra su contacto; si no, se conserva.
+
+## Contactos familiares sin nombre
+
+Cuando de un familiar solo se ha escrito una palabra, EMS la guarda como **Apellidos** y deja el **Nombre** vacío. A menudo esa palabra es el nombre, pero EMS no puede saberlo: hay que revisarlo a mano.
+
+1. Ve a **Comunidad educativa > Familias**, abre el desplegable de la barra de búsqueda y elige el filtro **Solo apellidos**. La lista muestra todos los familiares activos con el campo **Nombre** vacío. La columna **Nombre** de la lista muestra el nombre completo, que en estos contactos son solo los apellidos.
+2. Abre un contacto. **Nombre** y **Apellidos** están en la parte superior de la ficha.
+3. Escribe cada parte en su campo y guarda. Si la palabra era el nombre, pásala a **Nombre** y escribe los apellidos en **Apellidos** (o déjalo vacío si todavía no los sabes). EMS guarda cada parte en el campo donde la has escrito.
+
+Cuando un contacto ya tiene nombre, deja de aparecer en esta lista.
+
+![Lista de familias con el filtro Solo apellidos aplicado: tres contactos con una sola palabra como nombre completo](../../assets/secretary/families-01-nomes-cognoms.png)
+
+El filtro solo lo ven la secretaría, la jefatura de estudios, la dirección y la administración, que son quienes pueden corregir cualquier contacto familiar.
 
 ## Matricular a un alumno en asignaturas
 

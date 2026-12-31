@@ -127,6 +127,24 @@ class TestDocsScreenshotsSecretary(DocsScreenshotMixin, HttpCase):
             wait_for='.o_notebook', max_height=690,
         )
 
+    def test_capture_family_only_last_name(self):
+        """Issue #892: the Families list with the "Only last name" filter on."""
+        families = self.env['res.partner'].create([{
+            'name': name, 'contact_type': 'family', 'phone': phone, 'email': email,
+        } for name, phone, email in (
+            ('Exempla', '600 000 001', 'exempla@example.com'),
+            ('Mostra', '600 000 002', 'mostra@example.com'),
+            ('Fictici', '600 000 003', 'fictici@example.com'),
+        )])
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Famílies', 'res_model': 'res.partner', 'view_mode': 'list,form',
+            'search_view_id': self.env.ref('ems.view_family_search').id,
+            'domain': [('id', 'in', families.ids)],
+            'context': {'default_contact_type': 'family', 'search_default_only_last_name': 1},
+        })
+        self._capture('/odoo/action-%d' % action.id, '.o_action', 'families-01-nomes-cognoms.png',
+                      login='doc_shot_secretary', wait_for='.o_list_view .o_data_row')
+
     def test_capture_student_documents(self):
         first = self._student('Laia Exemple Soler')
         second = self._student('Aina Mostra Puig')

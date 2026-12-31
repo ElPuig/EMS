@@ -76,6 +76,13 @@
                 <search>
                     <field name="display_name" string="Provider"  filter_domain="['|', ('display_name', 'ilike', self), ('email', 'ilike', self), ('document_id', 'ilike', self)]" />
                     <field name="document_id" string="Document ID"/>
+                    <!-- Issue #892: a name typed as a single word is stored as the last name
+                         (partner_firstname), so a contact known only by the first name has it in the
+                         wrong field. Which is which can't be told, so each one is corrected by hand.
+                         Only for the roles that edit any family contact (security/rules/contacts.xml). -->
+                    <filter name="only_last_name" string="Only last name"
+                            domain="[('is_company', '=', False), ('firstname', '=', False)]"
+                            groups="ems.group_secretary,ems.group_head_of_studies"/>
                 </search>
             </field>
         </record>

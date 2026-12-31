@@ -30,7 +30,7 @@ erDiagram
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `start_date` / `end_date` | `Date`, required | The template's active date range |
+| `start_date` / `end_date` | `Date`, required | The template's active date range: the roll-call only offers its classes between both days, included. Set by `_entry_dates()` when the sync creates the template: the schedule block's own `date_from`/`date_to` where set, otherwise the course the timetable is for ([`ems.course._ems_timetable_dates()`](../settings/course.md#the-course-a-timetable-is-for)). A later timetable change keeps them; a class whose subject, topic, groups or teachers change gets a new template, dated again |
 | `color` | `Char` (hex) | Free-pick display color, auto-assigned on creation — see [Free-pick color widget](../shared/color_widget.md) |
 | `teacher_ids` | `Many2many → hr.employee` | Required. Domain restricted to `employee_type = 'teacher'`. More than one teacher means co-teaching. Unconditionally locked (write() guard, not just view `readonly`) — see "Identity fields and locking" |
 | `subject_id` | `Many2one → ems.subject` | Required. Domain restricted to `allowed_subject_ids`. Unconditionally locked |
@@ -396,7 +396,8 @@ involved, since `ems.attendance_schedule` create/unlink are ACL-revoked too as o
 
 ## Known limitations
 
-- **No default start/end date configuration** (`_plan_schedule_sync`'s `# TODO`): a new template's start date defaults to September 1st of the current year and end date to July 1st of the next, hardcoded — not read from any settings/course record.
+- **No setting for the first and last day of classes**: 1 September and 1 July are fixed in `ems.course._ems_timetable_dates()`.
+- **A template's dates are only set when it is created**: changing the dates of a schedule block whose class already has a template (same subject, groups and teachers) leaves the template with the dates it had.
 - **Auto-assigned color is cosmetic only** — it exists to visually tell templates apart in the list view, nothing else reads it (no calendar/kanban `highlight_color` currently wired to it). See [Free-pick color widget](../shared/color_widget.md) for the rotation logic and the "all red" issue it replaced.
 - **`study_ids` desync risk: resolved (2026-08-11), left here for history.** `group_ids`/`study_ids` used to be directly editable by hand before `has_sessions` became true, risking a stale-but-consistent `study_ids` if only `group_ids` was edited. Both fields are now unconditionally locked (see "Lock extended..." above) - a template's `group_ids`/`study_ids` can no longer be edited directly at all, only ever recomputed by the sync pipeline itself, so this specific desync path no longer exists.
 

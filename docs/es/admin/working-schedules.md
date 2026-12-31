@@ -168,6 +168,8 @@ La misma franja de día/hora/aula puede contener dos asignaturas distintas a lo 
 
 Ambas tarjetas aparecen entonces una al lado de la otra en la cuadrícula semanal (solo lectura), en lugar de que una oculte a la otra. Dejar en blanco los campos de fecha de una tarjeta significa "válida todo el curso" — el comportamiento por defecto normal, sin cambios, para una tarjeta que nunca necesita ceder el paso a otra.
 
+**A qué curso pertenece una clase.** Una clase sin fechas propias se imparte del 1 de septiembre al 1 de julio del curso actual, también cuando la añades a mitad de curso: el docente puede pasar lista desde ese mismo día. En julio y agosto, cuando ya han terminado las clases, los horarios que introduces son para el curso que empieza en septiembre y, por tanto, no se puede pasar lista de sus clases hasta entonces.
+
 ---
 
 ## Importar horarios de trabajo desde un archivo

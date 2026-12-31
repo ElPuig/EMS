@@ -380,7 +380,9 @@ relational field fetches for rendering, and a centre-wide aggregation easily exc
 (in practice, Monday) ever showed real data — every other tab rendered empty, even though the
 server-side PDF (which reads the same recordset directly over the ORM, no such cap) always
 showed the full week. `setActiveDay()`/`onShiftChange()` both call the same `loadBoard()`,
-which re-fetches exactly the currently active day+shift pair.
+which re-fetches exactly the currently active day+shift pair. Each load is numbered
+(`loadCount`): the answer of a load that is no longer the latest is dropped, so a slow afternoon
+never lands on top of the morning the planner went back to.
 
 **No cell colouring.** An earlier version painted each occupied cell's background with the
 same per-subject colour the teacher/group schedule PDFs use

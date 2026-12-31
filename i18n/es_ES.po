@@ -74788,8 +74788,14 @@ msgstr "La sesión solo se puede finalizar mientras la evaluación está en la j
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/uncovered_duty.py:0
-msgid "%(date)s, %(duty)s. Nobody covers it yet."
-msgstr "%(date)s, %(duty)s. Todavía no lo cubre nadie."
+msgid "%(date)s, not covered yet:"
+msgstr "%(date)s, todavía sin cubrir:"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/uncovered_duty.py:0
+msgid "... and %(count)s more, on the guard schedule"
+msgstr "... y %(count)s más, en el horario de guardias"
 
 #. module: ems
 #. odoo-python

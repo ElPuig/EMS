@@ -184,6 +184,8 @@ class TestGuardDutyBoardTour(HttpCase):
         }).action_approve()
 
         self.start_tour("/odoo", "ems_guard_duty_board", login="guard_duty_board_tour_teacher")
+        # In a morning/afternoon switch the slower answer of the first one never replaces the second.
+        self.start_tour("/odoo", "ems_guard_duty_board_late_answer", login="guard_duty_board_tour_teacher")
 
     def test_week_arrows_across_clock_changes(self):
         """Issue #678: the week arrows never skip or repeat a day where the clocks change. The test

@@ -195,8 +195,8 @@ Shortly before an absence of a teacher of your department starts, you receive an
 
 If a teacher is away and nobody covers one of their classes, or one of their WC or break guard duties, EMS tells you by itself:
 
-- **If it is today**, you get a message straight away (by email or in your EMS inbox, as you prefer), with everything left uncovered: the time, the group, the room and the absent teacher.
-- **If it is on the next school day**, it is in your [daily summary](../teachers/daily-summary.md).
+- **If it is today**, you get a message straight away (by email or in your EMS inbox, as you prefer), with everything left uncovered: the time, the group, the room and the absent teacher. If there are more than 30, it lists the first 30 of the day and says how many more there are: you see them all on the guard duty schedule.
+- **If it is on the next school day**, it is in your [daily summary](../teachers/daily-summary.md), under the name of each absent teacher.
 
 ![EMS email saying that nobody covers two classes of an absent teacher today](../../assets/department_chiefs/uncovered-duty-email.png)
 

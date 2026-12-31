@@ -195,8 +195,8 @@ Poc abans que comenci l'absència d'un docent del teu departament, reps un corre
 
 Si un docent és absent i ningú no cobreix una de les seves classes o una de les seves guàrdies de WC o de pati, EMS t'avisa tot sol:
 
-- **Si és d'avui**, reps un missatge de seguida (per correu o a la teva safata d'EMS, segons les teves preferències), amb tot el que està sense cobrir: l'hora, el grup, l'aula i el docent absent.
-- **Si és del dia lectiu següent**, surt al teu [resum diari](../teachers/daily-summary.md).
+- **Si és d'avui**, reps un missatge de seguida (per correu o a la teva safata d'EMS, segons les teves preferències), amb tot el que està sense cobrir: l'hora, el grup, l'aula i el docent absent. Si n'hi ha més de 30, hi surten les 30 primeres del dia i s'hi diu quantes més n'hi ha: les veus totes a l'horari de guàrdies.
+- **Si és del dia lectiu següent**, surt al teu [resum diari](../teachers/daily-summary.md), sota el nom de cada docent absent.
 
 ![Correu d'EMS que avisa que avui ningú no cobreix dues classes d'un docent absent](../../assets/department_chiefs/uncovered-duty-email.png)
 

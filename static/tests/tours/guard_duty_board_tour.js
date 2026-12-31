@@ -466,3 +466,63 @@ registry.category("web_tour.tours").add("ems_guard_duty_board_clock_change", {
         },
     ],
 });
+
+// A slow answer never replaces a newer one (issue #1030): the afternoon's request leaves 1.5 s late,
+// after the morning's has been answered, and the board stays on the morning it says it shows. Same
+// fixture as the tour above.
+registry.category("web_tour.tours").add("ems_guard_duty_board_late_answer", {
+    test: true,
+    url: "/odoo/action-ems.action_guard_duty_board",
+    steps: () => [
+        {
+            trigger: ".o_guard_board_tabs .nav-link:contains('Monday')",
+            content: "Open Monday",
+            run: "click",
+        },
+        {
+            trigger: ".o_guard_board_view_tabs .nav-link:contains('Guard duty schedule')",
+            content: "Switch to the timetable",
+            run: "click",
+        },
+        {
+            trigger: ".o_guard_board_table td:contains('Tour Guard Board Teacher')",
+            content: "Monday morning is shown: from here, the afternoon's request is held back",
+            run: () => {
+                const send = XMLHttpRequest.prototype.send;
+                XMLHttpRequest.prototype.send = function (body) {
+                    if (typeof body === "string" && body.includes("get_guard_duty_board_data") && body.includes('"afternoon"')) {
+                        XMLHttpRequest.prototype.send = send;
+                        this.addEventListener("loadend", () =>
+                            setTimeout(() => document.body.classList.add("ems_late_answer_arrived"), 200));
+                        setTimeout(() => send.call(this, body), 1500);
+                        return;
+                    }
+                    send.call(this, body);
+                };
+            },
+        },
+        {
+            trigger: ".o_guard_board_shift_select",
+            content: "Afternoon...",
+            run: "selectByLabel Afternoon",
+        },
+        {
+            trigger: ".o_guard_board_shift_select",
+            content: "...and back to the morning before it answers",
+            run: "selectByLabel Morning",
+        },
+        {
+            trigger: "body.ems_late_answer_arrived",
+            content: "The afternoon's answer has arrived",
+        },
+        {
+            trigger: ".o_guard_board_table td:contains('Tour Guard Board Teacher')",
+            content: "The morning is still what the board shows",
+            run: () => {
+                if (document.body.textContent.includes("Tour Guard Board Afternoon Teacher")) {
+                    throw new Error("The afternoon's late answer replaced the morning");
+                }
+            },
+        },
+    ],
+});

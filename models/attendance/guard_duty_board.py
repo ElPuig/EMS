@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from collections import defaultdict
+from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -412,9 +413,15 @@ class EmsCourseGuardDutyBoard(models.Model):
         # (issue #509) reads as a pending one, under review or waiting for the teacher's
         # justification (issue #707). Once resolved, it is left out: a filed request above is all
         # that counts, whatever became of it.
+        utils = self.env['ems.datetime_utils']
+        day_start, day_end = (utils.datetime_to_odoo(utils.time_float_to_utc_datetime(when, 0.0))
+                              for when in (day, day + timedelta(days=1)))
+        # Only the day's: whatever nobody resolved piles up from one course to the next.
         pending = self.env['ems.absence_pending'].sudo().search([
             ('employee_id', 'in', employees.ids),
             ('state', 'in', UNRESOLVED_STATES),
+            ('date_from', '<', day_end),
+            ('date_to', '>', day_start),
         ])
         for absence in pending:
             hours = absence._get_local_hours(day)
@@ -774,13 +781,15 @@ class EmsCourseGuardDutyBoard(models.Model):
         # An arrangement still waiting for its notice changes nothing yet (issue #605).
         covers = self.env['ems.absence_cover'].sudo().search([
             ('date', '=', day), ('state', '=', 'assigned'), ('group_id', 'in', groups.ids)]).filtered('is_effective')
-        moves = covers.filtered(lambda cover: cover.cover_type == 'arrangement' and cover.vacated_hour_to)
+        covers_by_group = covers.grouped('group_id')
         blocks_by_group = {}
         by_group = _entries_by_group(entries)
         empty = entries.browse()
         for group in groups:
             group_periods = by_group.get(group.id, {})
             members = _merge_absorbed_periods(sorted(group_periods))
+            group_covers = covers_by_group.get(group, covers.browse())
+            moves = group_covers.filtered(lambda cover: cover.cover_type == 'arrangement' and cover.vacated_hour_to)
             blocks = []
             for hour_from, hour_to in sorted(members):
                 block_entries = empty.union(*(group_periods[period] for period in members[(hour_from, hour_to)]))
@@ -788,17 +797,16 @@ class EmsCourseGuardDutyBoard(models.Model):
                 # The lesson an arrangement leaves free has nobody either: its teachers are with the
                 # group at another time instead, or on guard if they could not follow it (issue #678).
                 moved = {teacher.id: 'moved' for cover in moves
-                         if cover.group_id == group and overlaps(cover.vacated_hour_from, cover.vacated_hour_to, hour_from, hour_to)
+                         if overlaps(cover.vacated_hour_from, cover.vacated_hour_to, hour_from, hour_to)
                          for teacher in (cover.guard_employee_id | cover.stayed_employee_ids) & teachers}
                 absences = {**moved, **self._guard_duty_absence_state(intervals, teachers, hour_from, hour_to)}
                 # In a swap the absent teacher takes over the other teacher's lesson: that block
                 # has somebody too.
-                block_covers = covers.filtered(
-                    lambda cover, group=group, hour_from=hour_from, hour_to=hour_to:
-                        cover.group_id == group and (
-                            overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to)
-                            or (cover.arrangement_type == 'swap'
-                                and overlaps(cover.vacated_hour_from, cover.vacated_hour_to, hour_from, hour_to))))
+                block_covers = group_covers.filtered(
+                    lambda cover, hour_from=hour_from, hour_to=hour_to:
+                        overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to)
+                        or (cover.arrangement_type == 'swap'
+                            and overlaps(cover.vacated_hour_from, cover.vacated_hour_to, hour_from, hour_to)))
                 blocks.append({
                     'hour_from': hour_from,
                     'hour_to': hour_to,
@@ -1077,18 +1085,19 @@ class EmsCourseGuardDutyBoard(models.Model):
                 }
         return states
 
-    def _get_needed_absence_block(self, day, group, absent, hour_from, hour_to):
+    def _get_needed_absence_block(self, day, group, absent, hour_from, hour_to, loaded=None):
         """The block of `group`'s day where `absent`'s lesson in the period still needs a guard:
         the teacher is away then, no co-teacher is in the class, and the families have not been
         told the students can stay at home for it. None when it no longer does - which is how a
-        guard assignment made earlier is found to be unnecessary, and what stops a new one."""
-        blocks = self._get_group_day_blocks(day, group)[group.id]
+        guard assignment made earlier is found to be unnecessary, and what stops a new one.
+        `loaded`: the day's data, when the caller asks for many (see _load_covers_needed)."""
+        blocks = (loaded['blocks'] if loaded else self._get_group_day_blocks(day, group))[group.id]
         block = next((block for block in blocks
                       if overlaps(block['hour_from'], block['hour_to'], hour_from, hour_to)
                       and absent in block['teachers'] and absent.id in block['absences']), None)
         if not block or self._guard_duty_is_co_taught(block['entries'], absent, block['absences']):
             return None
-        sides = self._get_absence_change_states(day, group)[group.id]
+        sides = (loaded['states'] if loaded else self._get_absence_change_states(day, group))[group.id]
         # A side being changed (issue #659) frees nothing: its lessons are planned again.
         if any(self._change_frees_guard(sides[side]['communicated'], block['hour_from'], block['hour_to'])
                for side in sides if self._reopened_side() != (group.id, side)):
@@ -1119,16 +1128,18 @@ class EmsCourseGuardDutyBoard(models.Model):
             counts[guard.id] += 1 if space else count
         return dict(counts)
 
-    def _get_needed_duty_entry(self, day, duty, absent, hour_from, hour_to):
+    def _get_needed_duty_entry(self, day, duty, absent, hour_from, hour_to, loaded=None):
         """`absent`'s own guard duty `duty` in the period, while it still needs covering (issue
         #606): a duty that is not regular (WC, break...), on their timetable that day, and they are
         away then. An empty recordset when it no longer does, which is what finds a cover made
-        earlier unnecessary and stops a new one."""
-        weekday = str(day.weekday())
-        entries = self._get_guard_duty_board_attendance_ids([('dayofweek', '=', weekday), ('non_teaching', '=', duty.id)]).filtered(
-            lambda attendance: attendance.employee_id == absent and not duty.is_regular_guard
+        earlier unnecessary and stops a new one. `loaded`: see _load_covers_needed."""
+        entries = loaded['entries'].get(absent.id, self.env['resource.calendar.attendance']) if loaded \
+            else self._get_guard_duty_board_attendance_ids([
+                ('dayofweek', '=', str(day.weekday())), ('non_teaching', '=', duty.id), ('calendar_id.employee_id', '=', absent.id)])
+        entries = entries.filtered(
+            lambda attendance: attendance.non_teaching == duty and not duty.is_regular_guard
                 and overlaps(attendance.hour_from, attendance.hour_to, hour_from, hour_to))
-        intervals = self._get_guard_duty_absence_intervals(day, absent, unchecked=True)
+        intervals = loaded['unchecked_intervals'] if loaded else self._get_guard_duty_absence_intervals(day, absent, unchecked=True)
         if not entries or absent.id not in self._guard_duty_absence_state(intervals, absent, hour_from, hour_to):
             return entries.browse()
         return entries[:1]
@@ -1862,7 +1873,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         groups = groups.sorted(key=lambda group: (not areas[group.id], areas[group.id].name or '', group.name))
         period_members = _merge_absorbed_periods(periods, fixed=framework_periods)
         break_periods = self._get_guard_duty_board_break_periods(level_ids, weekday, shift_start, shift_end)
-        management = self._get_board_absence_management(day, groups, shift_start, shift_end)
+        management = self._get_board_absence_management(day, groups, shift_start, shift_end, with_actions=not known_only)
         regular_guards = entries.filtered(lambda attendance: attendance.non_teaching.is_regular_guard)
 
         dated_lines = []
@@ -2030,7 +2041,7 @@ class EmsCourseGuardDutyBoard(models.Model):
         if str(day.weekday()) not in WEEKDAYS:
             return []
         duties = []
-        covers = self._get_day_covers(day)
+        moves = self._get_day_covers(day).filtered(lambda cover: cover.arrangement_type == 'move')
         for shift in SHIFT_HOURS:
             for line in self.get_guard_duty_board_lines(str(day.weekday()), shift, day=day, known_only=True)['lines']:
                 period = (line['hour_from'], line['hour_to'])
@@ -2039,7 +2050,7 @@ class EmsCourseGuardDutyBoard(models.Model):
                     'hour_from': period[0],
                     'hour_to': period[1],
                     'periods': row['missing'] or [period],
-                    'original_absent': self._original_absent(covers, row['teacher'], row['group'], *period),
+                    'original_absent': self._original_absent(moves, row['teacher'], row['group'], *period),
                 } for row in line['absences'] if not row['resolved']]
         return duties
 
@@ -2056,17 +2067,16 @@ class EmsCourseGuardDutyBoard(models.Model):
         joined = self.env['ems.group']
         supports = self.env['hr.employee']
         if management:
-            supports = management['covers'].filtered(
-                lambda cover: cover.cover_type == 'support' and cover.group_id == group
+            group_covers = management['by_group'].get(group, management['covers'].browse())
+            supports = group_covers.filtered(
+                lambda cover: cover.cover_type == 'support'
                 and overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to)).guard_employee_id
-            for cover in management['covers'].filtered(lambda cover: cover.cover_type == 'arrangement' and cover.is_effective
-                                                       and cover.joined_group_ids and overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to)):
+            for cover in management['joined'].filtered(lambda cover: overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to)):
                 if cover.group_id == group:
                     joined |= cover.joined_group_ids
                 elif group in cover.joined_group_ids:
                     joined |= cover.group_id
-            for cover in management['covers'].filtered(
-                    lambda cover: cover.cover_type == 'arrangement' and cover.group_id == group and cover.is_effective):
+            for cover in group_covers.filtered(lambda cover: cover.cover_type == 'arrangement' and cover.is_effective):
                 if overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to):
                     substitutes |= cover.guard_employee_id
                 if cover.vacated_hour_to and overlaps(cover.vacated_hour_from, cover.vacated_hour_to, hour_from, hour_to):
@@ -2117,12 +2127,13 @@ class EmsCourseGuardDutyBoard(models.Model):
                         'type': 'arrangement_plan', 'plan': plan, 'group': plan['groups'][:1], 'can_manage': True})
         return sorted(actions.values(), key=lambda action: (action['plan']['groups'].mapped('name'), action['plan']['number']))
 
-    def _get_board_absence_management(self, day, groups, shift_start, shift_end):
+    def _get_board_absence_management(self, day, groups, shift_start, shift_end, with_actions=True):
         """Everything the absences table needs to manage the day's absences, resolved once per
         board load: the guard covers assigned on `day`, each group's timetable-change states (see
         _get_absence_change_states), and the day's pending 'actions' - a timetable change to
         propose or rectify for one of `groups`, or a guard assignment in this shift that is no
-        longer needed. None without a day, like every other absence structure of the board."""
+        longer needed. None without a day, like every other absence structure of the board. Without
+        `with_actions` there are none of those, for whoever would not read them."""
         if not day:
             return None
         covers = self._get_day_covers(day)
@@ -2130,7 +2141,9 @@ class EmsCourseGuardDutyBoard(models.Model):
         shift_covers = covers.filtered(
             lambda cover: cover.cover_type != 'support'
             and cover.hour_from >= shift_start - HOUR_EPSILON and cover.hour_to <= shift_end + HOUR_EPSILON)
-        states = self._get_absence_change_states(day, groups | shift_covers.group_id)
+        state_groups = groups | shift_covers.group_id
+        blocks = self._get_group_day_blocks(day, state_groups)
+        states = self._get_absence_change_states(day, state_groups, blocks)
         editable = day >= self.env['ems.datetime_utils'].get_local_today()
         managers = {}
 
@@ -2139,6 +2152,15 @@ class EmsCourseGuardDutyBoard(models.Model):
             return editable and any(self._is_absence_manager(teacher, group, managers) for teacher in teachers)
 
         actions = []
+        # The day's covers by what each cell and row looks them up with: there can be hundreds.
+        moves = covers.filtered(lambda cover: cover.arrangement_type == 'move')
+        management = {
+            'covers': covers, 'states': states, 'actions': actions, 'can_manage': can_manage, 'managers': managers,
+            'by_group': covers.grouped('group_id'), 'by_absent': covers.grouped('absent_employee_id'), 'moves': moves,
+            'joined': covers.filtered(lambda cover: cover.cover_type == 'arrangement' and cover.is_effective and cover.joined_group_ids),
+        }
+        if not with_actions:
+            return management
         for group in groups:
             for side, state in states[group.id].items():
                 if state['status'] in ('proposal', 'rectification'):
@@ -2154,13 +2176,14 @@ class EmsCourseGuardDutyBoard(models.Model):
                         'draft_change': state['draft_change'],
                         'can_manage': can_manage(state['teachers'], group),
                     })
+        loaded = self._load_covers_needed(day, shift_covers, blocks, states)
         for cover in shift_covers:
-            if not self._is_cover_still_needed(day, cover):
+            if not self._is_cover_still_needed(day, cover, loaded):
                 actions.append({
                     'type': 'obsolete_cover',
                     'cover': cover,
                     'group': cover.group_id,
-                    'can_manage': can_manage(self._cover_original_absent(cover, covers), cover.group_id),
+                    'can_manage': can_manage(self._cover_original_absent(cover, moves), cover.group_id),
                 })
             elif not cover.is_effective:
                 # An arrangement waiting for its notice (issue #605): nothing changes until it is sent.
@@ -2168,9 +2191,9 @@ class EmsCourseGuardDutyBoard(models.Model):
                     'type': 'pending_arrangement',
                     'cover': cover,
                     'group': cover.group_id,
-                    'can_manage': can_manage(self._cover_original_absent(cover, covers), cover.group_id),
+                    'can_manage': can_manage(self._cover_original_absent(cover, moves), cover.group_id),
                 })
-        return {'covers': covers, 'states': states, 'actions': actions, 'can_manage': can_manage, 'managers': managers}
+        return management
 
     def _board_duty_rows(self, guards, guard_absences, management, hour_from, hour_to):
         """Absences-table rows for the guard duties that are not regular (WC, break...) left
@@ -2199,28 +2222,42 @@ class EmsCourseGuardDutyBoard(models.Model):
             })
         return rows
 
-    def _is_cover_still_needed(self, day, cover):
+    def _load_covers_needed(self, day, covers, blocks, states):
+        """What _is_cover_still_needed reads, for all of `covers` at once: a day with many teachers
+        away has hundreds of covers, and asking the database about each one made the board slower with
+        every guard sent. `blocks` and `states`: their groups' days and timetable changes, already read."""
+        teachers = covers.absent_employee_id | covers.guard_employee_id
+        entries = self._get_guard_duty_board_attendance_ids([
+            ('dayofweek', '=', str(day.weekday())), ('calendar_id.employee_id', 'in', teachers.ids)])
+        return {
+            'blocks': blocks,
+            'states': states,
+            'entries': entries.grouped(lambda attendance: attendance.employee_id.id),
+            'intervals': self._get_guard_duty_absence_intervals(day, teachers),
+            'unchecked_intervals': self._get_guard_duty_absence_intervals(day, teachers, unchecked=True),
+        }
+
+    def _is_cover_still_needed(self, day, cover, loaded):
         """Whether the class - or the guard duty (issue #606) - `cover` resolves still needs it
         and, for an internal arrangement, whether the teacher it relies on is still free to be
-        with the group (issue #605)."""
+        with the group (issue #605). `loaded`: see _load_covers_needed."""
         if cover.duty_id:
             return bool(self._get_needed_duty_entry(
-                day, cover.duty_id, cover.absent_employee_id, cover.hour_from, cover.hour_to))
-        if not self._get_needed_absence_block(day, cover.group_id, cover.absent_employee_id, cover.hour_from, cover.hour_to):
+                day, cover.duty_id, cover.absent_employee_id, cover.hour_from, cover.hour_to, loaded))
+        if not self._get_needed_absence_block(
+                day, cover.group_id, cover.absent_employee_id, cover.hour_from, cover.hour_to, loaded):
             return False
         if cover.cover_type != 'arrangement':
             return True
-        teachers = cover.guard_employee_id | cover.absent_employee_id
-        intervals = self._get_guard_duty_absence_intervals(day, teachers)
+        intervals = loaded['intervals']
         if cover.guard_employee_id and self._guard_duty_absence_state(
                 intervals, cover.guard_employee_id, cover.hour_from, cover.hour_to):
             return False
         # A shared lesson moves for all its groups or for none (issue #645): one of them taken back
         # leaves the others wrong.
         if cover.arrangement_type == 'move':
-            lesson = self._get_guard_duty_board_attendance_ids([
-                ('dayofweek', '=', str(day.weekday())), ('calendar_id.employee_id', '=', cover.guard_employee_id.id),
-                ('hour_from', '<', cover.vacated_hour_to), ('hour_to', '>', cover.vacated_hour_from)])
+            lesson = loaded['entries'].get(cover.guard_employee_id.id, self.env['resource.calendar.attendance']).filtered(
+                lambda attendance: attendance.hour_from < cover.vacated_hour_to and attendance.hour_to > cover.vacated_hour_from)
             if lesson.group_ids - cover._with_siblings().group_id:
                 return False
         # In a swap, the absent teacher must still be in for the lesson they take over.
@@ -2248,9 +2285,9 @@ class EmsCourseGuardDutyBoard(models.Model):
         if not management:
             return {'covers': no_cover, 'missing': [], 'arrangement': no_cover, 'arrangement_change': None,
                     'authorized': None, 'break_change': None, 'change_side': False, 'proposed': None, 'can_manage': False}
-        resolved = management['covers'].filtered(
+        resolved = management['by_absent'].get(teacher, no_cover).filtered(
             lambda cover: cover.cover_type != 'support'
-                and cover.absent_employee_id == teacher and cover.group_id == group and cover.duty_id == duty
+                and cover.group_id == group and cover.duty_id == duty
                 and overlaps(cover.hour_from, cover.hour_to, hour_from, hour_to))
         # Several guards can each cover part of the class (issue #637); it is only resolved once
         # their parts add up to all of it - 'missing' is what is still left.
@@ -2281,7 +2318,7 @@ class EmsCourseGuardDutyBoard(models.Model):
             'change_side': change_side,
             'proposed': proposed,
             'can_manage': management['can_manage'](
-                self._original_absent(management['covers'], teacher, group, hour_from, hour_to), group),
+                self._original_absent(management['moves'], teacher, group, hour_from, hour_to), group),
         }
 
     @staticmethod

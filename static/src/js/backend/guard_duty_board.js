@@ -134,6 +134,7 @@ export class GuardDutyBoard extends Component {
         this.dialog = useService("dialog");
         this.popover = useService("popover");
         this.notification = useService("notification");
+        this.loadCount = 0; // see loadBoard()
         this.state = useState({
             // Both set in onWillStart, once the server clock is known.
             activeDay: 0,
@@ -500,7 +501,12 @@ export class GuardDutyBoard extends Component {
         this.state.loading = true;
         this.state.planSelections = {};
         this.state.noticeSelections = {};
-        this.state.board = await this.orm.call("ems.course", "get_guard_duty_board_data", this.boardArgs);
+        const load = ++this.loadCount;
+        const board = await this.orm.call("ems.course", "get_guard_duty_board_data", this.boardArgs);
+        if (load !== this.loadCount) {
+            return; // the planner moved on meanwhile: a slow answer never replaces a newer one
+        }
+        this.state.board = board;
         this.state.loading = false;
         this.refreshPending = false;
         this.syncNavigation();
@@ -540,11 +546,12 @@ export class GuardDutyBoard extends Component {
         }
         this.refreshPending = false;
         const args = this.boardArgs;
+        const load = this.loadCount;
         this.refreshing = true;
         try {
             const board = await this.orm.silent.call("ems.course", "get_guard_duty_board_data", args);
             // The planner moved to another day, shift or area meanwhile: that load wins.
-            if (JSON.stringify(args) === JSON.stringify(this.boardArgs) && !this.state.loading
+            if (load === this.loadCount
                     && JSON.stringify(board) !== JSON.stringify(this.state.board)) {
                 this.state.board = board;
                 this.scheduleLessonRefresh();

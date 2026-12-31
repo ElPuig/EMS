@@ -4,6 +4,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
+from odoo.addons.ems.models.attendance.uncovered_duty import MAX_LISTED
 from .common import create_role_employee, create_role_user, make_working_day, shift_ems_clock
 from .test_guard_duty_board import GuardDutyBoardCase
 
@@ -224,7 +225,7 @@ class TestUncoveredDuty(UncoveredDutyCase):
         self.assertIn('11:00-12:00: %s' % self.group_a.name, notices[0].body)
         self._run()
         self.assertEqual(self._notices(), notices, 'never twice')
-        self.assertIn('Nobody covers it yet', self.chief.user_id._ems_daily_summary_content()['body'])
+        self.assertIn('not covered yet:', self.chief.user_id._ems_daily_summary_content()['body'])
 
     def test_the_next_day_covered_before_the_summary(self):
         self._class_tomorrow()
@@ -236,9 +237,10 @@ class TestUncoveredDuty(UncoveredDutyCase):
     def test_the_day_comes_before_the_summary_took_it(self):
         """The chief already read it in their summary and is not told again; the others are, at once."""
         self._class_today()
-        for user in self._users(self.deputy, self.chief, self.seminar):
-            duty = self.course._get_uncovered_duties(self.today)[0]
-            self.Warning._ems_queue_warning(user, self.Warning._ems_warning_vals(user, self.today, duty), duty)
+        duty = self.course._get_uncovered_duties(self.today)[0]
+        self.Warning._ems_queue_warnings({
+            (user, duty['teacher'], self.today): [(self.Warning._ems_warning_vals(user, self.today, duty), duty, self.Warning)]
+            for user in self._users(self.deputy, self.chief, self.seminar)}, self.Warning)
         self._notices().filtered(lambda notice: notice.user_id == self.chief.user_id).sent_date = self.today
         self.assertEqual(set(self._run()), set(self._users(self.deputy, self.seminar)))
         self.assertFalse(self._notices())
@@ -254,6 +256,107 @@ class TestUncoveredDuty(UncoveredDutyCase):
             'name': 'TUD Holiday', 'date_from': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(monday, 0.0)),
             'date_to': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(monday, 23.0))})
         self.assertEqual(self.Warning._ems_next_school_day(friday), monday + timedelta(days=1))
+
+    def _chief_notice(self):
+        return self._notices().filtered(lambda notice: notice.user_id == self.chief.user_id)
+
+    def test_one_notice_per_absent_teacher_kept_up_to_date(self):
+        self._schedule_class(self.teacher_a, self.group_a, 'TUD Calendar A', periods=((9, 10), (11, 12)), dayofweek='1')
+        leave = self._absence(self.teacher_a, self.tomorrow, hour_from=8, hour_to=10)
+        self._run()
+        notice = self._chief_notice()
+        self.assertIn('09:00-10:00', notice.body)
+        self.assertNotIn('11:00-12:00', notice.body)
+        self._absence(self.teacher_a, self.tomorrow, hour_from=10.5, hour_to=13)
+        self._run()
+        self.assertEqual(self._chief_notice(), notice, 'one more class, the same notice')
+        self.assertIn('09:00-10:00', notice.body)
+        self.assertIn('11:00-12:00', notice.body)
+        self._cover(day=self.tomorrow, hour_from=9, hour_to=10)
+        self._run()
+        self.assertEqual(self._chief_notice(), notice)
+        self.assertNotIn('09:00-10:00', notice.body, 'covered')
+        self.assertIn('11:00-12:00', notice.body)
+        notice.sent_date = self.today
+        leave.sudo().action_refuse()
+        self.env['ems.absence_cover'].search([('date', '=', self.tomorrow)]).state = 'released'
+        self._absence(self.teacher_a, self.tomorrow, hour_from=8, hour_to=10)
+        self._run()
+        told_later = self._chief_notice()
+        self.assertIn('09:00-10:00', told_later.body)
+        self.assertNotIn('11:00-12:00', told_later.body, 'they read that one already')
+
+    # Many teachers away
+
+    def _teachers_with_classes(self, count, hours=(11,), days=('0',)):
+        """`count` teachers of the Deputy's area, each with a class of a group of their own at each hour."""
+        teachers = self.env['hr.employee'].create([
+            {'name': f'TUD Many {i}', 'employee_type': 'teacher', 'department_id': self.department.id} for i in range(count)])
+        for i, teacher in enumerate(teachers):
+            room = self.space.copy({'code': f'TUDM{i}', 'name': f'TUD Room {i}'})
+            group = self.env['ems.group'].create({
+                'course': 1, 'acronym': f'TUDM{i}', 'level_id': self.level.id, 'study_id': self.study.id,
+                'space_id': room.id, 'shift': 'morning'})
+            self._new_calendar(teacher, f'TUD Many {i}').apply_schedule_changes([{
+                'dayofweek': day, 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning',
+                'subject_id': self.subject.id, 'group_ids': [group.id], 'name': 'TUD'} for day in days for hour in hours], [])
+        return teachers
+
+    def _queries(self, call):
+        self.env.flush_all()
+        self.env.invalidate_all()
+        before = self.env.cr.sql_log_count
+        call()
+        self.env.flush_all()
+        return self.env.cr.sql_log_count - before
+
+    def test_queries_do_not_grow_with_the_absences(self):
+        """The worst day, dozens of teachers away, asks the database as much as one with a few."""
+        teachers = self._teachers_with_classes(16, days=('0', '1'))
+        Cover = self.env['ems.absence_cover']
+
+        def measure(absent):
+            queries = {'first run': self._queries(self.Warning._cron_ems_uncovered_duties)}
+            self.assertEqual(len(self.Warning.search([('absent_employee_id', 'in', absent.ids)])), len(absent) * 2 * 3)
+            queries['nothing new'] = self._queries(self.Warning._cron_ems_uncovered_duties)
+            self._triggers().unlink()
+            for teacher in absent:
+                for day in (self.today, self.tomorrow):
+                    Cover.create({'date': day, 'hour_from': 11, 'hour_to': 12, 'absent_employee_id': teacher.id,
+                                  'group_id': teacher.resource_calendar_id.attendance_ids.group_ids.id,
+                                  'guard_employee_id': self.teacher_guard.id})
+            self.assertEqual(len(self._triggers()), 1, 'one check for all the changes')
+            queries['all covered'] = self._queries(self.Warning._cron_ems_uncovered_duties)
+            self.assertFalse(self.Warning.search([('absent_employee_id', 'in', absent.ids)]))
+            queries['the board, all covered'] = self._queries(
+                lambda: self.course.get_guard_duty_board_data('0', 'morning', day=str(self.today)))
+            Cover.search([('date', '>=', self.today)]).unlink()
+            return queries
+
+        for teacher in teachers[:2]:
+            self._absence(teacher, self.today)
+            self._absence(teacher, self.tomorrow)
+        measure(teachers[:2])  # whatever is only read the first time
+        few = measure(teachers[:2])
+        for teacher in teachers[2:]:
+            self._absence(teacher, self.today)
+            self._absence(teacher, self.tomorrow)
+        many = measure(teachers)
+        for step, queries in few.items():
+            with self.subTest(step=step):
+                self.assertLess(many[step], queries + len(teachers) - 2, f'{few} with 2 teachers away, {many} with {len(teachers)}')
+
+    def test_dozens_of_gaps_are_one_readable_message(self):
+        teachers = self._teachers_with_classes(MAX_LISTED // 2 + 2, hours=(12, 11))
+        for teacher in teachers:
+            self._absence(teacher, self.today)
+        message = self._run()[self.chief.user_id]
+        self.assertEqual(len(message), 1)
+        self.assertIn(f'{MAX_LISTED + 4} classes or guard duties', message.subject)
+        self.assertEqual(message.body.count('<li>'), MAX_LISTED + 1)
+        self.assertEqual(message.body.count('11:00-12:00'), len(teachers), 'the soonest first')
+        self.assertIn('... and 4 more, on the guard schedule', message.body)
+        self.assertFalse(self._run(), 'those left out of the list are not told later either')
 
     # When it is checked
 

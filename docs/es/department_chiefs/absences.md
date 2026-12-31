@@ -195,8 +195,8 @@ Poco antes de que empiece la ausencia de un docente de tu departamento, recibes 
 
 Si un docente está ausente y nadie cubre una de sus clases o una de sus guardias de WC o de patio, EMS te avisa solo:
 
-- **Si es de hoy**, recibes un mensaje enseguida (por correo o en tu bandeja de EMS, según tus preferencias), con todo lo que está sin cubrir: la hora, el grupo, el aula y el docente ausente.
-- **Si es del siguiente día lectivo**, sale en tu [resumen diario](../teachers/daily-summary.md).
+- **Si es de hoy**, recibes un mensaje enseguida (por correo o en tu bandeja de EMS, según tus preferencias), con todo lo que está sin cubrir: la hora, el grupo, el aula y el docente ausente. Si hay más de 30, salen las 30 primeras del día y se dice cuántas más hay: las ves todas en el horario de guardias.
+- **Si es del siguiente día lectivo**, sale en tu [resumen diario](../teachers/daily-summary.md), bajo el nombre de cada docente ausente.
 
 ![Correo de EMS que avisa de que hoy nadie cubre dos clases de un docente ausente](../../assets/department_chiefs/uncovered-duty-email.png)
 

@@ -1072,6 +1072,10 @@ class EmsAbsencePendingLeave(models.Model):
 class EmsAbsencePendingAttendance(models.Model):
     _inherit = "hr.attendance"
 
+    # A day's check-ins are read by every load of the guard duty board, its scheduled check and the
+    # absence detection, out of all the courses' ones (some 45,000 more each year).
+    check_in = fields.Datetime(index=True)
+
     @api.model_create_multi
     def create(self, vals_list):
         attendances = super().create(vals_list)

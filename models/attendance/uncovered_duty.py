@@ -23,6 +23,9 @@ CHECK_DELAY = timedelta(minutes=5)
 FIRST_WARNING_HOUR = 7.0
 # How far ahead the next school day is looked for: longer than any school break but the summer.
 MAX_DAYS_AHEAD = 31
+# How many of today's duties one message lists, the soonest first; the rest are counted, and all of
+# them are a click away on the board. A day with dozens of teachers away has hundreds.
+MAX_LISTED = 30
 
 
 class EmsDepartmentUncoveredDuty(models.Model):
@@ -88,16 +91,20 @@ class EmsUncoveredDutyWarning(models.Model):
     absent_employee_id = fields.Many2one(string="Absent teacher", comodel_name='hr.employee', required=True, ondelete='cascade')
     group_id = fields.Many2one(string="Group", comodel_name='ems.group', ondelete='cascade')
     duty_id = fields.Many2one(string="Guard duty", comodel_name='ems.non_teaching_type', ondelete='cascade')
-    # Its notice in the daily summary, for another day's duty; none when they were told at once.
-    notice_id = fields.Many2one(string="Notice", comodel_name='ems.info_notice', ondelete='set null')
+    # Its notice in the daily summary, for another day's duty, shared by all of that teacher's that
+    # day; none when they were told at once.
+    notice_id = fields.Many2one(string="Notice", comodel_name='ems.info_notice', ondelete='set null', index='btree_not_null')
 
     def unlink(self):
         self._ems_drop_waiting_notice()
         return super().unlink()
 
     def _ems_drop_waiting_notice(self):
-        """Takes back what the daily summary has not told yet."""
-        self.notice_id.filtered(lambda notice: not notice.sent_date).unlink()
+        """Takes back what the daily summary has not told yet, unless the notice is also about
+        another duty still uncovered."""
+        waiting = self.notice_id.filtered(lambda notice: not notice.sent_date)
+        shared = self.search([('notice_id', 'in', waiting.ids), ('id', 'not in', self.ids)]).notice_id if waiting else waiting
+        (waiting - shared).unlink()
 
     # --- when -------------------------------------------------------------------------------
 
@@ -133,31 +140,34 @@ class EmsUncoveredDutyWarning(models.Model):
             return
         today = self.env['ems.datetime_utils'].get_local_today()
         now = course._board_day_hour(today)
+        existing = self.search([])
         known = defaultdict(self.browse)
-        for warning in self.search([]):
+        for warning in existing:
             known[warning._ems_key()] |= warning
-        still_open = self.browse()
-        urgent = defaultdict(list)
-        recipients = {}
-        for day in filter(None, (today, self._ems_next_school_day(today))):
-            for duty in course._get_uncovered_duties(day):
-                if day == today and duty['periods'][-1][1] <= now:
-                    continue
-                absent = duty['original_absent']
-                if absent not in recipients:
-                    recipients[absent] = absent._ems_uncovered_duty_users()
-                for user in recipients[absent]:
-                    vals = self._ems_warning_vals(user, day, duty)
-                    warning = known[self._ems_key_of(vals)].filtered(
-                        lambda warning, duty=duty: overlaps(warning.hour_from, warning.hour_to, duty['hour_from'], duty['hour_to']))[:1]
-                    still_open |= warning
-                    if day != today:
-                        if not warning:
-                            still_open |= self._ems_queue_warning(user, vals, duty)
-                    elif now >= FIRST_WARNING_HOUR and (
-                            not warning or (warning.notice_id and not warning.notice_id.sent_date)):
-                        urgent[user].append((vals, duty, warning))
-        (self.search([]) - still_open).unlink()
+        waiting = set(existing.filtered(lambda warning: warning.notice_id and not warning.notice_id.sent_date).ids)
+        days = filter(None, (today, self._ems_next_school_day(today)))
+        uncovered = [(day, duty) for day in days for duty in course._get_uncovered_duties(day)
+                     if day != today or duty['periods'][-1][1] > now]
+        # All the teachers together, so that their departments are read once and not one by one.
+        absents = self.env['hr.employee'].union(*(duty['original_absent'] for _day, duty in uncovered))
+        recipients = {absent: absent._ems_uncovered_duty_users() for absent in absents}
+        still_open = set()
+        urgent, later = defaultdict(list), defaultdict(list)
+        for day, duty in uncovered:
+            for user in recipients[duty['original_absent']]:
+                vals = self._ems_warning_vals(user, day, duty)
+                warning = known[self._ems_key_of(vals)].filtered(
+                    lambda warning, duty=duty: overlaps(warning.hour_from, warning.hour_to, duty['hour_from'], duty['hour_to']))[:1]
+                still_open.update(warning.ids)
+                if warning and warning.id not in waiting:
+                    continue  # already told
+                if day == today and now >= FIRST_WARNING_HOUR:
+                    urgent[user].append((vals, duty, warning))
+                elif day != today or warning:
+                    later[user, duty['teacher'], day].append((vals, duty, warning))
+        over = existing.filtered(lambda warning: warning.id not in still_open)
+        self._ems_queue_warnings(later, over)
+        over.unlink()
         for user, duties in urgent.items():
             try:
                 with self.env.cr.savepoint():
@@ -184,20 +194,48 @@ class EmsUncoveredDutyWarning(models.Model):
         return (self.user_id.id, self.date, self.absent_employee_id.id, self.group_id.id, self.duty_id.id)
 
     @api.model
-    def _ems_queue_warning(self, user, vals, duty):
-        """Another day's duty: a line of `user`'s next daily summary, under the absent teacher."""
-        def compose(user):
-            env = self.with_context(lang=user.lang).env
-            return Markup("<p>{} <a href=\"{}\">{}</a></p>").format(
-                env._("%(date)s, %(duty)s. Nobody covers it yet.",
-                      date=format_date(env, vals['date'], date_format='EEEE d/M'), duty=self._ems_duty_label(env, duty)),
-                self._ems_board_url(vals['date'], duty), env._("Open the guard schedule"))
+    def _ems_queue_warnings(self, later, over):
+        """Another day's duties, for each person's next daily summary: one notice per absent teacher,
+        listing everything of theirs nobody covers yet. `later`: {(user, teacher, day): [(vals, duty,
+        the warning already waiting, if any)]}. A notice whose duties have not changed is left alone;
+        `over` are the warnings about to go, which their notice must stop listing. All created
+        together: a day with dozens of teachers away needs hundreds."""
+        changed = set(over.notice_id.ids)
+        by_language = defaultdict(list)
+        for (user, teacher, day), duties in later.items():
+            if any(not warning or warning.notice_id.id in changed for _vals, _duty, warning in duties):
+                by_language[user.lang].append((user, teacher, day, duties))
+        new_notices, new_warnings = [], []
+        for lang, items in by_language.items():
+            env = self.with_context(lang=lang).env
+            self._ems_read_labels(env, [duty for *_key, duties in items for _vals, duty, _warning in duties])
+            for user, teacher, day, duties in items:
+                body = Markup("<p>{} <a href=\"{}\">{}</a></p>{}").format(
+                    env._("%(date)s, not covered yet:", date=format_date(env, day, date_format='EEEE d/M')),
+                    self._ems_board_url(day, duties[0][1]), env._("Open the guard schedule"),
+                    env['ems.base'].build_html_list([self._ems_duty_label(env, duty) for _vals, duty, _warning in duties]))
+                notice = self.browse().union(*(warning for _vals, _duty, warning in duties)).notice_id[:1]
+                new = [vals for vals, _duty, warning in duties if not warning]
+                if notice:
+                    notice.body = body
+                    new_warnings += [{**vals, 'notice_id': notice.id} for vals in new]
+                else:
+                    # The public employee, since the summary links the record: a chief is no HR user, and
+                    # the web client fails to open hr.employee itself for them.
+                    new_notices.append(({'user_id': user.id, 'res_model': 'hr.employee.public', 'res_id': teacher.id, 'body': body}, new))
+        # Not _ems_queue(), which queues about one record at a time; the recipients it would leave
+        # out already are (_ems_uncovered_duty_users).
+        notices = self.env['ems.info_notice'].sudo().create([vals for vals, _new in new_notices])
+        for notice, (_vals, new) in zip(notices, new_notices):
+            new_warnings += [{**vals, 'notice_id': notice.id} for vals in new]
+        self.create(new_warnings)
 
-        # The public employee, since the summary links the record: a chief is no HR user, and the web
-        # client fails to open hr.employee itself for them.
-        teacher = self.env['hr.employee.public'].browse(duty['teacher'].id)
-        notice = self.env['ems.info_notice']._ems_queue(user, teacher, compose)
-        return self.create({**vals, 'notice_id': notice.id})
+    @api.model
+    def _ems_read_labels(self, env, duties):
+        """Reads together the names that _ems_duty_label() needs, instead of one by one."""
+        self.env['ems.subject'].union(*(duty['subject'] for duty in duties)).mapped('acronym')
+        for key, model in (('group', 'ems.group'), ('duty', 'ems.non_teaching_type'), ('room', 'ems.space')):
+            env[model].union(*(duty[key].with_env(env) for duty in duties)).mapped('display_name')
 
     @api.model
     def _ems_warn_now(self, user, today, duties):
@@ -205,9 +243,13 @@ class EmsUncoveredDutyWarning(models.Model):
         on purpose: somebody has to be sent there today. `duties`: (vals, duty, the warning already
         waiting for the summary, if any) for each."""
         env = self.with_context(lang=user.lang).env
+        listed = [duty for _vals, duty, _warning in duties[:MAX_LISTED]]
+        self._ems_read_labels(env, listed)
         labels = [
             env._("%(duty)s. Absent teacher: %(teacher)s", duty=self._ems_duty_label(env, duty), teacher=duty['teacher'].name)
-            for _vals, duty, _warning in duties]
+            for duty in listed]
+        if len(duties) > MAX_LISTED:
+            labels.append(env._("... and %(count)s more, on the guard schedule", count=len(duties) - MAX_LISTED))
         first = duties[0][1]
         if len(duties) == 1:
             subject = env._("Nobody covers this today: %(duty)s", duty=self._ems_duty_label(env, first))
@@ -219,11 +261,8 @@ class EmsUncoveredDutyWarning(models.Model):
         self.env['mail.thread'].sudo().message_notify(
             partner_ids=user.partner_id.ids, author_id=self.env.ref('base.partner_root').id,
             subject=subject, body=body, email_layout_xmlid=STAFF_MAIL_LAYOUT)
-        for vals, _duty, warning in duties:
-            if warning:
-                warning._ems_drop_waiting_notice()
-            else:
-                self.create(vals)
+        self.browse().union(*(warning for _vals, _duty, warning in duties))._ems_drop_waiting_notice()
+        self.create([vals for vals, _duty, warning in duties if not warning])
 
     @api.model
     def _ems_duty_label(self, env, duty):

@@ -9,6 +9,7 @@
 - Comments, docstrings, developer docs, views, tours and tests cited 17 files of the former `plans/` folder (160 lines in 56 files), plus indirect mentions of them ("the plan", "phase 6 of the same plan", "point 3"). The explanation stays where it was; the path is replaced by the issue that holds the design when there is one, and removed otherwise, with the missing reason added when the comment needed it.
 - Only comments, docstrings and documentation change: the Python AST without docstrings, and the XML and JavaScript without comments, are identical before and after.
 - Two paragraphs of `working_schedule.md` and one of `attendance_template.md` said the import's room reassignment was still to be built; they describe it as it works now.
+- `working_schedule.md` no longer describes `ems.attendance_template.space_id`, a field removed long ago: the room lives on each schedule line. A test comment that still gave the course transition wizard's switch to the calendar hook as deferred is corrected too.
 - What each file became:
 
 | Former plan | Now cited as | Why |

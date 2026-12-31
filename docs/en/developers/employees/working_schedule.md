@@ -122,8 +122,7 @@ Three fields, three different roles:
 flowchart LR
     G["ems.group.space_id\n(the group's own 'home' room)"] -->|default at creation only| RC["resource.calendar.attendance.space_id\n(the weekly block - plain stored field)"]
     RC -->|entry['space_id'], via _sync_from_schedule*| AS["ems.attendance_schedule.space_id\n(the recurring line - AUTHORITATIVE)"]
-    AT["ems.attendance_template.space_id\n('Session's default space' - seed only)"] -.->|default for a manually-created line| AS
-    AS -->|_compute_space_id| ASH["ems.attendance_session_header.space_id\n(read here for attendance-taking/reporting)"]
+    AS -->|related, stored| ASH["ems.attendance_session_header.space_id\n(read here for attendance-taking/reporting)"]
 ```
 
 - **`ems.attendance_schedule.space_id`** (the recurring weekly line) is the one field everything
@@ -136,18 +135,12 @@ flowchart LR
   level upstream of `ems.attendance_schedule`) stopped being a compute — `ems_working_schedule_
   assignation.create()` defaults it from `group_ids[:1].space_id` only when the incoming vals
   don't already specify one, so it can independently diverge afterwards too.
-- **`ems.attendance_template.space_id`** ("Session's default space", not the plain "Space" label
-  it used to have) is no longer authoritative for anything — conflict detection and
-  attendance-taking both read the *line's* room. It only serves as the seed value Odoo's own
-  `default_<field>` context convention pre-fills for a schedule line created **by hand** through
-  the template's own form (`context="{'default_space_id': space_id, ...}"` on
-  `attendance_schedule_ids` in `views/attendance/attendance_template/form.xml`) - confirmed this
-  existing context mechanism already covers that case on its own, no dedicated onchange needed.
-- **`ems.attendance_session_header.space_id`** (`_compute_space_id`, `attendance_session.py`)
-  reads `attendance_schedule_id.space_id` directly (the line) — it used to skip straight past the
-  line to the template's own `space_id`, harmless only because both were always forced identical
-  under the old design; once a line's room can genuinely diverge, that stale read would have shown
-  the wrong room to a teacher taking attendance.
+- **`ems.attendance_template`** has no room of its own: every schedule line carries it, and a line
+  only comes from the teacher's calendar (it can't be added by hand in the template's form, where
+  the room is read-only).
+- **`ems.attendance_session_header.space_id`** (`attendance_session.py`) is a stored `related` of
+  the line's own room (`attendance_schedule_id.space_id`), so the teacher taking attendance sees
+  the room of that weekly slot, not the group's.
 
 A per-line room override is set by the import wizard's "Reassign rooms" resolution (see "Screen 5"
 and "Screen 6" below) or from the teacher's Schedule tab. A line with attendance already taken is
@@ -1728,11 +1721,8 @@ session's space no longer has to match its
 group's own `space_id` — `ems.attendance_schedule.space_id` (the weekly recurring line, not the
 template) is the actual authoritative room, defaulted from the group at creation but free to
 diverge afterwards, and `_schedule_lines` already prefers an entry's own `space_id` over the
-group-derived default when syncing. `attendance_template.space_id` is no longer authoritative
-either — it's just the "Session's default space" seed value for a manually-created line. See
-"Room granularity" below for the full mechanism. `_write_schedule_sync` still re-derives a
-persisting template's own `space_id` from the group's current one on every sync (unchanged, since
-that field is just a default/seed, not read by anything downstream any more).
+group-derived default when syncing. The template itself has no room. See "Room granularity" above
+for the full mechanism.
 
 `ems.attendance_template.find_self_conflicts` catches a different, complementary case:
 **the same teacher**, submitted in this batch, double-booked against **their own** already-active

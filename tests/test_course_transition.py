@@ -106,9 +106,8 @@ class TestCourseTransition(TransactionCase):
         # a teacher's ENTIRE current calendar on every touch - exactly the same "submit my whole
         # schedule" semantics every other caller of _sync_from_schedule_batch already has - so
         # firing it here would "correct" these deliberately-inconsistent fixtures out from under
-        # the test. course_transition_wizard.py itself is not yet migrated to rely on this hook
-        # (Phase 7, deferred) - it still manages these models directly - so its own fixtures
-        # suppress the hook the same way that wizard's own eventual Phase 7 integration will.
+        # the test. The wizard itself does rely on the hook when it archives calendar blocks; only
+        # these fixtures skip it.
         return self.env['resource.calendar.attendance'].with_context(**{EMS_SKIP_AUTO_SCHEDULE_SYNC: True}).create({
             'calendar_id': calendar.id, 'name': 'Test Block (Course Transition)',
             'dayofweek': weekday, 'hour_from': hour_from, 'hour_to': hour_to, 'day_period': 'morning',

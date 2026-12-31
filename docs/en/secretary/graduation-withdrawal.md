@@ -12,8 +12,8 @@ This guide explains the two ways a student leaves the school — **graduation** 
 
 1. [Two different actions, two different timings](#two-different-actions-two-different-timings)
 2. [Marking a graduation](#marking-a-graduation)
-3. [Registering a withdrawal](#registering-a-withdrawal)
-4. [What a withdrawal does, step by step](#what-a-withdrawal-does-step-by-step)
+3. [Registering a withdrawal](#registering-a-withdrawal-or-an-expulsion)
+4. [What a withdrawal does, step by step](#what-a-withdrawal-or-expulsion-does-step-by-step)
 5. [Undoing a withdrawal registered by mistake](#undoing-a-withdrawal-registered-by-mistake)
 
 ---

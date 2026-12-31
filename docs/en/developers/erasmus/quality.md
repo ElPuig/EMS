@@ -132,7 +132,7 @@ the action's field is a link; otherwise its name and state show without one.
   and the PDF all read it, so they cannot disagree. No query per course, call or group mobility
   (`test_no_query_per_call_nor_per_group_mobility`).
 - **No data** is `None`, never 0: "No data yet", no badge, no point on the chart.
-- **Nothing to do here:** the screen is for reading figures; what is pending is in [Pending](erasmus.md#pendent-issue-1001).
+- **Nothing to do here:** the screen is for reading figures; what is pending is in [Inici](erasmus.md#inici-issues-1001-1056-and-1065).
 - **The breakdown** lists each staff call's interest, and the students' only for the call or the project chosen
   (the course's is the card). Calls are never added up there: whoever applied to two would count twice. A
   project's interest is that of the calls of its mobilities, shared with any other project of the same calls.

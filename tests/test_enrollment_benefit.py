@@ -173,8 +173,7 @@ class TestEnrollmentBenefit(TransactionCase):
         # Self-granting trust at invoicing time used to be attempted silently, but it
         # doesn't reliably work (confirmed against production data, 2026-07-30: 332
         # already-posted invoices ended up with no bank reference at all) - an
-        # unapproved bank must now raise a clear error instead. See
-        # plans/student_document_iban_renewal_allow_out_payment.md.
+        # unapproved bank must now raise a clear error instead.
         bank = self.env['res.partner.bank'].create({
             'acc_number': 'ES9121000418450200051332',
             'partner_id': self.student.id,

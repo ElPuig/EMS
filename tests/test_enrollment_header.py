@@ -173,8 +173,8 @@ class TestEnrollmentHeader(TransactionCase):
 
     # --- unique enrollment per course: DB-level backstop (race condition) -------------
     # The @api.constrains above is a search()-then-raise check, not a DB constraint - two
-    # concurrent transactions could each pass it before either commits (see
-    # plans/enrollment_header_unique_race_condition.md, now resolved). A partial unique
+    # concurrent transactions could each pass it before either commits.
+    # A partial unique
     # index (created in SaleOrder.init(), since a plain _sql_constraints unique can't
     # express "unique except when cancelled") backstops it at the DB level.
 
@@ -236,7 +236,7 @@ class TestEnrollmentHeader(TransactionCase):
         # enforces this client-side (test_onchange_study_clears_mismatched_group
         # above), so a direct write (e.g. a tutor editing the form directly
         # instead of going through ems.enrollment_proposal_wizard) must be
-        # blocked server-side too. See plans/enrollment_header_tutor_guard_gap.md.
+        # blocked server-side too.
         other_group = self.env['ems.group'].create({
             'course': 1, 'acronym': 'OG', 'level_id': self.level.id,
             'study_id': self.other_study.id,
@@ -333,8 +333,8 @@ class TestEnrollmentHeader(TransactionCase):
         self.assertEqual(order.state, 'sale')
 
     def test_tutor_of_a_different_student_gets_friendly_error(self):
-        # self.student (setUpClass) is not tutored by self.tutor_user - see
-        # plans/enrollment_header_tutor_guard_gap.md. Without the has_access()
+        # self.student (setUpClass) is not tutored by self.tutor_user.
+        # Without the has_access()
         # check, this used to fall through to a bare AccessError from
         # rule_sale_order_tutor instead of the same friendly ValidationError a
         # plain teacher gets.

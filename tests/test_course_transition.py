@@ -101,8 +101,8 @@ class TestCourseTransition(TransactionCase):
         # NOTE: EMS_SKIP_AUTO_SCHEDULE_SYNC - this whole test class builds its own
         # ems.attendance_template/ems.attendance_schedule fixtures directly via the ORM,
         # deliberately decoupled from calendar reality (e.g. adding a co-teacher to a template's
-        # own teacher_ids without ever giving them a matching calendar block - see decision 3/4 of
-        # the plan this class tests). The bottom-up sync redesign's automatic hook (Phase 4) reads
+        # own teacher_ids without ever giving them a matching calendar
+        # block). The bottom-up sync redesign's automatic hook (Phase 4) reads
         # a teacher's ENTIRE current calendar on every touch - exactly the same "submit my whole
         # schedule" semantics every other caller of _sync_from_schedule_batch already has - so
         # firing it here would "correct" these deliberately-inconsistent fixtures out from under
@@ -1103,7 +1103,7 @@ class TestCourseTransition(TransactionCase):
         schedule.invalidate_recordset()
         self.assertFalse(schedule.active)
 
-    # --- _migrating_calendar_blocks (phase 5b of the teacher-schedule archival plan) ------
+    # --- _migrating_calendar_blocks -----------------------------------------------------
 
     def test_migrating_calendar_blocks_finds_a_block_for_a_group_in_scope(self):
         block = self._calendar_block(self.teacher.resource_calendar_id, [self.group1])
@@ -1136,7 +1136,7 @@ class TestCourseTransition(TransactionCase):
 
         self.assertEqual(wizard.calendar_block_count, 1)
 
-    # --- _apply_calendar_archival (phase 5c of the teacher-schedule archival plan) --------
+    # --- _apply_calendar_archival -------------------------------------------------------
 
     def test_apply_archives_the_migrating_calendar_block(self):
         block = self._calendar_block(self.teacher.resource_calendar_id, [self.group1])
@@ -1230,7 +1230,7 @@ class TestCourseTransition(TransactionCase):
         # leftover from an earlier run. No calendar block at all for self.teacher here - they are
         # not "migrating" in this run by any measure the wizard normally checks.
         # ems_bypass_template_lock: this test is about the transition wizard's own catch-up
-        # logic, not point 3's archival lock - bypass it as test setup.
+        # logic, not the archival lock - bypass it as test setup.
         template.with_context(ems_bypass_template_lock=True).action_archive()
 
         self._applied()
@@ -1264,7 +1264,7 @@ class TestCourseTransition(TransactionCase):
         schedule.invalidate_recordset()
         self.assertFalse(schedule.active)
 
-    # --- _apply_calendar_rollover (phases 6-7 of the teacher-schedule archival plan) ------
+    # --- _apply_calendar_rollover -------------------------------------------------------
 
     def test_apply_rolls_a_teacher_over_to_a_fresh_calendar_once_teaching_empties_out(self):
         old_calendar = self.teacher.resource_calendar_id
@@ -1345,7 +1345,7 @@ class TestCourseTransition(TransactionCase):
         (see 'test_apply_rolls_over_even_if_only_non_teaching_entries_remain' above) - but that
         must not leave it dangling active forever on the now-retired old calendar (found
         2026-09-01: the Guard Duty Board kept showing a departed/reassigned teacher because of
-        exactly this leftover row - see plans/course_transition_stale_teacher_assignments.md)."""
+        exactly this leftover row - see issue #384)."""
         old_calendar = self.teacher.resource_calendar_id
         self._calendar_block(old_calendar, [self.group1])
         non_teaching = self.env.ref('ems.non_teaching_g')
@@ -1368,7 +1368,7 @@ class TestCourseTransition(TransactionCase):
         resynced - otherwise a stale (subject, group) combo from before the transition survives
         forever, since neither the calendar archival above nor a later working-schedule import
         (additive-only by design) ever remove it on their own (see
-        plans/course_transition_stale_teacher_assignments.md)."""
+        issue #384)."""
         stale_teaching = self.env['ems.teaching'].create({
             'teacher_id': self.teacher.id, 'group_id': self.group1.id, 'subject_id': self.subject_int.id,
         })

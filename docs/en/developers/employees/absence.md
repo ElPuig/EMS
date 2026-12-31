@@ -109,7 +109,7 @@ context - that decides whether an existing record is written.
 | ATRI | no | yes | Filed by the employee on the Generalitat portal, where it is justified; Direction confirms it |
 
 All nine share `request_unit = 'hour'`, `requires_allocation = 'no'` (the 15 h cap warns, it
-never blocks — see the plan) and `leave_validation_type = 'manager'`, which routes approval to
+never blocks) and `leave_validation_type = 'manager'`, which routes approval to
 `leave_manager_id` above.
 
 Since issue #440, `hr.employee.attendance_manager_id` (`hr_attendance`'s own approver field,

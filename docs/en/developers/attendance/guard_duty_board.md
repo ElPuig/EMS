@@ -62,7 +62,7 @@ addressable by a real, stable URL.
   legacy calendar whose `course_id` was never backfilled. `self` (the course the method is
   called on) is purely informational here — the query itself never filters by it.
   Also filters `calendar_id.active = True` explicitly (added 2026-09-01, see
-  `plans/course_transition_stale_teacher_assignments.md`) — a real-world case surfaced a
+  issue #384) — a real-world case surfaced a
   departed/reassigned teacher's non-teaching rows (guard duty, a coordination meeting) still
   `active=True` on an already-archived, prior-year calendar, since `_apply_calendar_rollover()`
   never counted them as "teaching left" and (at the time) nothing archived them once the

@@ -47,7 +47,7 @@ class EmsAttendanceSchedule(models.Model):
     attendance_template_id = fields.Many2one(
         string="Template", comodel_name="ems.attendance_template", ondelete='cascade', required=True)
     # NOTE: moved here from ems.attendance_template 2026-08-11 (see
-    # plans/calendar_driven_attendance_templates.md, point 1) - the roster is a per-session-slot
+    # issue #372) - the roster is a per-session-slot
     # concern (a specific day/time can genuinely have a different attendee list, e.g. someone
     # absent that day or an extra student sitting in), not a template-wide one. Domain/semantics
     # unchanged from the template's own former field - see 'fill_students'/'reload_students' below.
@@ -70,14 +70,14 @@ class EmsAttendanceSchedule(models.Model):
     # attendance has been taken for this specific line, those fields must never change in place.
     # The manual "Edit" button (action_new_version) that used to let an admin/teacher correct a
     # locked line by hand was removed 2026-08-11 (see
-    # plans/calendar_driven_attendance_templates.md, point 3) - obsolete now that the calendar is
+    # issue #372) - obsolete now that the calendar is
     # the only legitimate source of change; a correction happens by editing the teacher's working
     # schedule, and 'ems.attendance_mixin._write_or_new_version()' (still used internally by the
     # import wizard's own room-reassignment resolution, see working_schedule.py) applies it.
     has_sessions = fields.Boolean(string="Has sessions", compute="_compute_has_sessions")
 
     # NOTE: moved here from ems.attendance_template alongside 'student_ids' (2026-08-11, see
-    # plans/calendar_driven_attendance_templates.md, point 1) - the "Students" tab now lives on
+    # issue #372) - the "Students" tab now lives on
     # this model's own form, so it needs the same permission check the template's version had
     # (only an admin, one of the template's own teachers, or the record's creator can edit it).
     # Computed when loaded within a form or list, same as the template's own field.
@@ -97,7 +97,7 @@ class EmsAttendanceSchedule(models.Model):
         from this button instead of a cramped inline row on the parent template's embedded list
         (views/attendance/attendance_template/form.xml, itself read-only for logistics fields since
         the 2026-08-11 calendar-lock refinement). Added 2026-08-11 alongside 'student_ids' moving
-        here - see plans/calendar_driven_attendance_templates.md, point 1."""
+        here - issue #372."""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
@@ -305,8 +305,8 @@ class EmsAttendanceSchedule(models.Model):
 
     def fill_students(self):
         """Reset 'student_ids' from the enrollments that make their student attend this line - moved
-        here from 'ems.attendance_template' 2026-08-11 (see plans/calendar_driven_attendance_templates.md,
-        point 1). Every calendar resync fills its new lines through here, so a custom enrollment's
+        here from 'ems.attendance_template' 2026-08-11 (issue #372).
+        Every calendar resync fills its new lines through here, so a custom enrollment's
         slots (issue #534) are honoured with no hook of their own in the sync pipeline."""
         for schedule in self:
             schedule.with_context(**{EMS_ROSTER_SYNC_KEY: True}).student_ids = [(6, 0, schedule._ems_expected_students().ids)]
@@ -330,8 +330,7 @@ class EmsAttendanceSchedule(models.Model):
         self.fill_students()
 
     # NOTE: every field here is an identity/logistics concern that only ever comes from the teacher's
-    # calendar (see plans/calendar_driven_attendance_templates.md, point 3 and its 2026-08-11
-    # refinement) - a line's own weekday/time/room/template must never change by hand, admin included.
+    # calendar (issue #372) - a line's own weekday/time/room/template must never change by hand, admin included.
     # The roster ('student_ids') isn't hand-editable either, but for a different reason: it comes from
     # the enrollments, not the calendar (see 'write'). 'name' is a compute+store field with no
     # inverse (already not writable via a plain vals dict), so it isn't listed here.

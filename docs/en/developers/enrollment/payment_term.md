@@ -47,7 +47,7 @@ payment term form — no standalone EMS view.
 and the confirm-time re-validation above) has no automated test coverage —
 same "flag, don't test controller code in a models-scoped DTON pass" call
 made for `ems.authorization*`'s portal routes (see
-[`authorization.md`](authorization.md#not-covered-by-this-pass)).
+[`authorization.md`](authorization.md)).
 
 ## Fixed in this pass (2026-07-28)
 

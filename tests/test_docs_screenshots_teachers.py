@@ -335,8 +335,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             login='doc_shot_teacher', wait_for='.ems-av-removed-reason',
             # .ems-av-root stretches to fill the remaining viewport height (an empty-state
             # placeholder needs the room), so _trim's background-diff crop can't tell the real
-            # content apart from that empty tail (same class of issue as the flex-stretch gotcha
-            # documented in the plan file) - max_height caps the capture well above the real
+            # content apart from that empty tail (it stretches
+            # with the window) - max_height caps the capture well above the real
             # content (header + a handful of rows) instead.
             max_height=480,
         )
@@ -1404,7 +1404,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # about) as a SIBLING before '.o_content', not inside it (confirmed by reading
         # web/static/src/search/layout.xml) - '.o_content' alone would silently crop the filter
         # chips out of the shot entirely. The view root flex-stretches to fill the remaining
-        # viewport height same as every other flex-stretch case in this plan, hence max_height.
+        # viewport height same as every other flex-stretch case in this file, hence max_height.
         self._capture(
             '/odoo/action-%d' % action.id,
             '.o_list_view', 'alumnat-01-els-meus-grups.png',
@@ -1452,7 +1452,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
 
         # Both blocks sit right at the top of the grid (08:00-09:25) so a modest max_height keeps
         # the shot tight without needing to fight the grid's own full-day (08:00-19:00) height -
-        # same flex-stretch-style situation as every other big-widget capture in this plan.
+        # same flex-stretch-style situation as every other big-widget capture in this file.
         self._capture(
             '/odoo', ".o_field_widget[name='schedule_attendance_ids']", 'horari-01-setmanal.png',
             login='doc_shot_teacher', tour='ems_doc_shot_working_schedule', max_height=420,

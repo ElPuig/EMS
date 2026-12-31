@@ -62,13 +62,13 @@ class ems_working_schedule(models.Model):
 	# the 'Schedule' tab's grid widget keep showing the framework's blank slots (and its own patio/
 	# meeting periods) as editable/inherited on every future "Edit", without persisting them.
 	source_framework_id = fields.Many2one(string="Source framework", comodel_name="resource.calendar", domain="[('is_framework', '=', True)]")
-	# NOTE: added 2026-08-06 (see plans/course_transition_teacher_schedule_archival.md) - a personal
+	# NOTE: added 2026-08-06 - a personal
 	# calendar's own 'employee_id'/'course_id' make it queryable as a historical "who taught what,
 	# which course" record on its own terms, without going through 'ems.attendance_template' (which
 	# a teacher can create directly, bypassing the calendar entirely, so it can't be trusted as a
 	# complete record). 'employee_id' is set once at creation and never reassigned - unlike
-	# 'hr.employee.resource_calendar_id' (which moves on to a new calendar every course, once a later
-	# phase of that same plan wires it up), this is the calendar's own permanent back-reference, so
+	# 'hr.employee.resource_calendar_id' (which moves on to a new calendar every course, see
+	# '_apply_calendar_rollover'), this is the calendar's own permanent back-reference, so
 	# 'get_employee()' below keeps working even for a calendar no longer any employee's *current* one.
 	# Both stay empty for a framework calendar (reusable template, never tied to one teacher/course).
 	employee_id = fields.Many2one(string="Teacher", comodel_name="hr.employee")
@@ -79,7 +79,7 @@ class ems_working_schedule(models.Model):
 		"""Auto-derives 'name' ("<teacher> (<course>)", matching the long-standing convention) from
 		'employee_id'/'course_id' when the caller sets those but not an explicit 'name' - a single
 		source of truth for the naming convention, instead of every caller having to remember to
-		build the string by hand (see plans/course_transition_teacher_schedule_archival.md)."""
+		build the string by hand."""
 		for vals in vals_list:
 			if not vals.get('name') and vals.get('employee_id'):
 				employee = self.env['hr.employee'].browse(vals['employee_id'])
@@ -201,8 +201,8 @@ class ems_working_schedule(models.Model):
 		"""The teacher this calendar belongs to (a documented 1:1 assumption: one personal calendar
 		per teacher). Also matches a 'framework'/other non-personal calendar with an empty recordset.
 		Prefers the stored 'employee_id' (added 2026-08-06) - unlike the reverse search below, it
-		keeps working once this calendar is no longer any employee's *current* one (see
-		plans/course_transition_teacher_schedule_archival.md), which is exactly the point of storing
+		keeps working once this calendar is no longer any employee's *current*
+		one, which is exactly the point of storing
 		it. Falls back to the reverse search for a calendar predating that field (not yet backfilled
 		by a migration) - never breaks a calendar that simply hasn't been touched yet.
 
@@ -280,8 +280,8 @@ class ems_working_schedule(models.Model):
 	FIXED_HOURS_WEDNESDAY = '2'
 
 	def _dedupe_date_split_blocks(self, attendances):
-		"""A weekday/time slot legitimately split across the year into several date-scoped rows (see
-		plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement) must
+		"""A weekday/time slot legitimately split across the year into several date-scoped rows (a
+		mid-course subject handoff, issue #372) must
 		only ever count ONCE toward the weekly hours total - not once per date-scoped row sharing it,
 		which would silently inflate the reported hours for that slot even though only one of them is
 		ever actually happening at a given point in the year (developer's own call, 2026-08-11: "si
@@ -476,10 +476,10 @@ class ems_working_schedule_assignation(models.Model):
 
 	# NOTE: core 'resource.calendar.attendance' has no 'active' field at all - added 2026-08-06 so a
 	# course transition can archive a teacher's migrating blocks instead of unlink()-ing them (which
-	# would destroy the exact history a later "who taught what, which course" query needs - see
-	# plans/course_transition_teacher_schedule_archival.md). Odoo's own generic action_archive()/
+	# would destroy the exact history a later "who taught what, which course" query needs).
+	# Odoo's own generic action_archive()/
 	# action_unarchive() (models.py) already work for any model with this field - no override needed
-	# here yet; nothing writes 'active=False' on this model until a later phase of that same plan.
+	# here.
 	active = fields.Boolean(default=True)
 	# Issue #722: set only when the block was archived together with its calendar (see
 	# 'resource.calendar.action_archive()'); any other change of 'active' clears it (write() below).
@@ -509,7 +509,7 @@ class ems_working_schedule_assignation(models.Model):
 	# common case where no explicit room is given - same "first selected group wins when several
 	# are assigned" convention already used by 'ems.attendance_template'.
 	space_id = fields.Many2one(string="Classroom", comodel_name="ems.space", store=True)
-	# NOTE: added 2026-08-11 (see plans/calendar_driven_attendance_templates.md, point 4) - a real
+	# NOTE: added 2026-08-11 (issue #372) - a real
 	# FK to the ems.attendance_schedule line this weekly block represents, replacing the inferred
 	# (teacher+subject+group-overlap+weekday/time) matching find_schedule_lines_for_teaching still
 	# has to fall back on for any row written before this field existed - see that method's own
@@ -541,8 +541,8 @@ class ems_working_schedule_assignation(models.Model):
 	pending_new_space_id = fields.Many2one(string="Pending new classroom", comodel_name="ems.space")
 	# NOTE: 'date_from'/'date_to' are NOT new fields - they already exist on core
 	# 'resource.calendar.attendance' (odoo/addons/resource/models/resource_calendar_attendance.py),
-	# reused here as-is rather than adding EMS-specific duplicates (2026-08-11, see plans/
-	# calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement - confirmed
+	# reused here as-is rather than adding EMS-specific duplicates (2026-08-11, issue
+	# #372, for a mid-course subject handoff - confirmed
 	# the hard way: a first draft added new 'start_date'/'end_date' fields instead, which core's own
 	# '_check_overlap' (resource_calendar.py) silently ignored, since that check's own "no overlap"
 	# scan explicitly EXCLUDES any attendance row that already has 'date_from'/'date_to' set - it's
@@ -769,8 +769,8 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 	# below) - until steps 2-6 exist to resolve them interactively, a real problem simply surfaces
 	# later, at Import time, rather than here.
 	ready_to_import = fields.Boolean(compute="_compute_ready_to_import", store=False)
-	# NOTE: chosen once on the 'intro' screen, alongside the files themselves (2026-09-02, see
-	# plans/calendar_pipeline_simplification.md) - applies uniformly to every teacher this
+	# NOTE: chosen once on the 'intro' screen, alongside the files themselves (2026-09-02)
+	# - applies uniformly to every teacher this
 	# import touches, read by '_write_teacher_schedule'. 'combine' (default) never loses data by
 	# surprise: a weekday slot from an EARLIER, unrelated import (or a manual edit) that this
 	# batch doesn't mention at all survives untouched. 'replace' is the deliberate "this file is
@@ -788,8 +788,7 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 		for wizard in self:
 			wizard.ready_to_import = bool(wizard.attachment_ids)
 
-	# NOTE: the 6-screen guided flow (see plans/working_schedule_import_redesign.md's "Multi-step
-	# wizard" section) - a statusbar Selection, non-clickable (no jumping steps by clicking the
+	# NOTE: the 6-screen guided flow - a statusbar Selection, non-clickable (no jumping steps by clicking the
 	# bar itself; Cancel is the only way back, discarding the whole in-progress wizard). A former
 	# 7th screen, "Pending teachers", was folded into "Resolve teachers" (2026-08-10, developer
 	# feedback) - see 'teacher_line's own docs for why a single screen now covers both e-mails and
@@ -1099,7 +1098,7 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 	def _continue_from_groups(self):
 		"""The 'groups' step's own 'Continue' handler: every 'group_line_ids' row must have a group
 		picked (raised, same convention as every other validation in this wizard - the developer's
-		own choice, see 'plans/working_schedule_import_redesign.md's step 2) and every 'space_line_
+		own choice) and every 'space_line_
 		ids' row must have a classroom picked (added 2026-08-12, same convention - see '_continue_
 		from_intro' for why this screen is where a missing classroom gets caught) - each picked
 		classroom is written straight onto the real 'ems.group.space_id' (not wizard-scoped: the room
@@ -1423,8 +1422,7 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 
 	@staticmethod
 	def _classify_conflict_kind(entry_a, entry_b, same_teacher):
-		"""Shared classification (see plans/working_schedule_import_redesign.md's "Conflict kind
-		classification"), used by both screen 4 (file-internal) and screen 5 (against an existing
+		"""Shared classification, used by both screen 4 (file-internal) and screen 5 (against an existing
 		DB session).
 
 		'desdoble_eligible' (same subject, no shared group) used to be its own kind, shown as
@@ -1514,8 +1512,8 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 
 	def _find_internal_conflicts(self, node_cache):
 		"""Every pair of TEACHING entries from DIFFERENT node_cache items that collide on the same
-		classroom + weekday + time - a genuinely new check (see plans/
-		working_schedule_import_redesign.md's step 4). Non-teaching entries carry no classroom, so
+		classroom + weekday + time - a genuinely new check.
+		Non-teaching entries carry no classroom, so
 		are excluded; a slot with 3+ colliding entries produces multiple pairwise pairs rather than
 		one n-way one (documented simplification, not expected to matter in practice). Returns a list
 		of (item_index_a, entry_index_a, item_index_b, entry_index_b) tuples."""
@@ -1945,7 +1943,7 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 		"""Writes 'attendance_ids' (already-parsed (0, 0, {...}) commands, an optional leading
 		'[5]' marker ignored - see '_parse_schedule_entries') onto 'teacher's CURRENT
 		resource.calendar, as a per-weekday-slot diff. Never searches by name or creates a calendar
-		itself (2026-08-06, see plans/course_transition_teacher_schedule_archival.md decision 5) -
+		itself (2026-08-06) -
 		every teacher already has one, auto-created at 'employee.create()' time (see
 		'ems_employee'), and rolling it onto a fresh one for a new course is the transition
 		wizard's own job now ('_apply_calendar_rollover'), not the importer's.
@@ -1955,7 +1953,7 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 		prevalece" (developer's own words, 2026-09-02). 'self.import_mode' only controls what
 		happens to slots this batch does NOT mention at all: 'combine' (default) leaves them
 		untouched; 'replace' removes them too, so the teacher ends up with exactly what this batch
-		describes and nothing else. See plans/calendar_pipeline_simplification.md.
+		describes and nothing else.
 
 		Before this (2026-09-02), every call unconditionally unlinked the teacher's ENTIRE weekday
 		schedule first (a leading '(5,)' command) - correct for a fresh import, but silently wiped
@@ -2012,8 +2010,8 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 		teacher_entries = []
 		# NOTE: keyed by teacher.id, not written per node below - two XML nodes can resolve to the
 		# SAME real teacher within this same batch (e.g. informática's own file and administración's
-		# own file, uploaded together, both mentioning a teacher who teaches in both departments -
-		# see plans/calendar_pipeline_simplification.md for the real scenario this was confirmed
+		# own file, uploaded together, both mentioning a teacher who teaches in both departments,
+		# the real scenario this was confirmed
 		# against), and '_write_teacher_schedule' needs every one of a teacher's contributing nodes
 		# merged into a SINGLE call: calling it once per node instead would make 'import_mode=
 		# replace' wipe an EARLIER node's own just-written rows the moment a LATER node for the same
@@ -2122,8 +2120,8 @@ class ems_working_schedules_import_wizard(models.TransientModel):
 		# above), not 'teacher_entries' (built from the raw per-node parse) - '_write_teacher_
 		# schedule' above already writes the correct final per-teacher state (respecting
 		# 'import_mode'), so the calendar is trustworthy as the single source of truth here, the
-		# same way a live Schedule-tab edit already treats it (2026-09-02, see
-		# plans/calendar_pipeline_simplification.md - this used to be a separate, importer-only
+		# same way a live Schedule-tab edit already treats it (2026-09-02;
+		# this used to be a separate, importer-only
 		# method pair, 'sync_from_schedule_batch_fresh_import'/'_reconcile_fresh_import', built
 		# specifically because the calendar couldn't be trusted yet; no longer needed now that it
 		# can be).
@@ -2423,7 +2421,7 @@ class ems_working_schedules_import_wizard_group_line(models.TransientModel):
 	raw_name = fields.Char(string="Name found in file", required=True, readonly=True)
 	# NOTE: create-on-the-fly deliberately allowed (no 'no_create'/'no_create_edit' context) - a
 	# plain Many2one already gives "pick an existing group, or create one on the spot" for free, no
-	# bespoke code needed (see plans/working_schedule_import_redesign.md's step 2).
+	# bespoke code needed.
 	group_id = fields.Many2one(string="Group", comodel_name="ems.group")
 
 class ems_working_schedules_import_wizard_space_line(models.TransientModel):
@@ -2490,8 +2488,8 @@ class ems_working_schedules_import_wizard_teacher_line(models.TransientModel):
 	# generic rather than assuming "e-mail" the way it did before that merge.
 	raw_identifier = fields.Char(string="Identifier found in file", required=True, readonly=True)
 	# NOTE: create explicitly disabled in the view (context="{'no_create': True, 'no_create_edit':
-	# True}") - the developer's own original call, see plans/working_schedule_import_redesign.md's
-	# step 3: a brand-new teacher record is created via 'create_new' below (get-or-create by
+	# True}") - the developer's own original
+	# call: a brand-new teacher record is created via 'create_new' below (get-or-create by
 	# 'schedule_import_code', see '_get_or_create_pending_teacher'), never through this Many2one -
 	# this field only ever attaches the schedule to an already-existing employee.
 	employee_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", domain="[('employee_type', '=', 'teacher')]")
@@ -2540,7 +2538,7 @@ class ems_working_schedules_import_wizard_conflict_mixin(models.AbstractModel):
 	# NOTE: a flat Selection with every option always visible/selectable, validated server-side on
 	# Continue (see '_resolution_is_valid') rather than a widget hiding the options invalid for this
 	# row's own 'kind' - confirmed with the developer 2026-08-05 as the simpler, equally-valid
-	# option the plan itself offered (plans/working_schedule_import_redesign.md's "Complexity flag").
+	# option of the two considered.
 	resolution = fields.Selection([
 		('co_teaching', "Confirm"),
 		('prevail_left', "Left prevails"),

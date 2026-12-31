@@ -57,7 +57,7 @@ class TestAttendanceTemplate(TransactionCase):
 
     def _create_template(self, teacher, space, start_date=date(2026, 1, 1), end_date=date(2026, 6, 30), subject=None):
         # NOTE: 'space' is unused here (ems.attendance_template.space_id was removed 2026-08-11,
-        # see plans/calendar_driven_attendance_templates.md's calendar-lock refinement - only the
+        # issue #372 - only the
         # schedule line has its own space now) - kept as a required positional parameter anyway so
         # every existing call site (paired with '_create_schedule(template, space, ...)' right
         # after) doesn't need touching one by one.
@@ -165,7 +165,7 @@ class TestAttendanceTemplate(TransactionCase):
         self._create_schedule(template1, self.space_a, weekday='0', start_time=9.0, end_time=10.0)
 
         # subject=other_subject: two templates for the SAME subject/teacher/group would trip the
-        # new exact-duplicate check (point 2) - this test is about check_overlap's own space/time
+        # new exact-duplicate check (issue #372) - this test is about check_overlap's own space/time
         # logic, which doesn't care about subject identity, so a different subject sidesteps that
         # unrelated check without changing what's actually being tested here.
         template2 = self._create_template(self.teacher_a, self.space_b, subject=self.other_subject)
@@ -206,7 +206,7 @@ class TestAttendanceTemplate(TransactionCase):
         # subject=other_subject: see test_same_teacher_overlapping_time_raises's own comment. A
         # real same-subject/teacher/group "different weekday" case is instead ONE template with
         # TWO schedule lines (see docs/en/developers/employees/working_schedule.md's own
-        # "Co-teaching" section) - not two separate templates, which point 2's new constraint now
+        # "Co-teaching" section) - not two separate templates, which issue #372's constraint now
         # correctly rejects as a duplicate teaching assignment.
         template2 = self._create_template(self.teacher_a, self.space_b, subject=self.other_subject)
         schedule2 = self._create_schedule(template2, self.space_b, weekday='3', start_time=9.0, end_time=10.0)
@@ -245,7 +245,7 @@ class TestAttendanceTemplate(TransactionCase):
         self._create_schedule(template1, self.space_a, weekday='0', start_time=9.0, end_time=10.0)
 
         # subject=other_subject: see test_same_teacher_overlapping_time_raises's own comment -
-        # point 2's new duplicate-assignment constraint is deliberately date-range-agnostic (this
+        # issue #372's duplicate-assignment constraint is deliberately date-range-agnostic (this
         # system never represents "same assignment, different period" as two coexisting active
         # templates - see that constraint's own docstring), so a same-subject/teacher/group pair
         # here would trip it regardless of the non-overlapping dates being tested.
@@ -269,7 +269,7 @@ class TestAttendanceTemplate(TransactionCase):
             template2.with_context(ems_bypass_template_lock=True).write({'teacher_ids': [(6, 0, [self.teacher_a.id])]})
 
     def test_exact_duplicate_teaching_assignment_raises(self):
-        # See plans/calendar_driven_attendance_templates.md, point 2.
+        # Issue #372.
         self._create_template(self.teacher_a, self.space_a)
 
         with self.assertRaises(ValidationError):
@@ -302,8 +302,8 @@ class TestAttendanceTemplate(TransactionCase):
 
     def test_archived_duplicate_does_not_block_a_new_active_one(self):
         existing = self._create_template(self.teacher_a, self.space_a)
-        # ems_bypass_template_lock: manual archival is otherwise blocked (point 3) - this test is
-        # about point 2's own duplicate check, not the archival lock, so bypass it as test setup,
+        # ems_bypass_template_lock: manual archival is otherwise blocked (issue #372) - this test is
+        # about the duplicate check, not the archival lock, so bypass it as test setup,
         # same as the calendar-sync pipeline itself does internally.
         existing.with_context(ems_bypass_template_lock=True).action_archive()
 
@@ -364,7 +364,7 @@ class TestAttendanceTemplate(TransactionCase):
     def test_write_or_new_version_writes_in_place_without_sessions(self):
         # Direct unit coverage for 'ems.attendance_mixin._write_or_new_version' itself - the
         # manual "Edit" button (action_new_version) that used to be its main entry point was
-        # removed 2026-08-11 (see plans/calendar_driven_attendance_templates.md, point 3), but the
+        # removed 2026-08-11 (see issue #372), but the
         # shared mechanism itself is still used internally by the schedule-sync pipeline and the
         # import wizard's room-reassignment resolution, so it deserves its own test independent of
         # any specific caller.
@@ -398,8 +398,7 @@ class TestAttendanceTemplate(TransactionCase):
         # direction. A schedule line can be archived for reasons that have nothing to do with a
         # session's own relevance (e.g. a mid-course room correction) - sessions are an
         # independent historical record, never touched as a side effect of
-        # whatever happens to the schedule/template that originally scheduled them. See
-        # plans/course_transition_teacher_schedule_archival.md.
+        # whatever happens to the schedule/template that originally scheduled them.
         template = self._create_template(self.teacher_a, self.space_a)
         schedule = self._create_schedule(template, self.space_a)
         session = self._create_session(schedule, self.teacher_a)
@@ -420,8 +419,8 @@ class TestAttendanceTemplate(TransactionCase):
         schedule = self._create_schedule(template, self.space_a)
         session = self._create_session(schedule, self.teacher_a)
 
-        # ems_bypass_template_lock: this test is about the archive-cascade behavior, not point 3's
-        # own archival lock - bypass it as test setup, same as the calendar-sync pipeline does.
+        # ems_bypass_template_lock: this test is about the archive-cascade behavior, not the
+        # archival lock - bypass it as test setup, same as the calendar-sync pipeline does.
         template.with_context(ems_bypass_template_lock=True).action_archive()
 
         self.assertFalse(template.active)
@@ -837,8 +836,8 @@ class TestAttendanceTemplateSyncFromSchedule(TransactionCase):
         self.assertEqual(template.attendance_schedule_ids.space_id, self.other_space)
 
     def test_entry_level_dates_override_default_full_year_range(self):
-        # See plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff"
-        # refinement - an entry carrying its own 'start_date'/'end_date' (from resource.calendar.
+        # Issue #372, a mid-course subject handoff:
+        # an entry carrying its own 'start_date'/'end_date' (from resource.calendar.
         # attendance) wins over the sync's own full-course-year default, same "entry overrides
         # default" convention already used for 'space_id'.
         self.env['ems.attendance_template']._sync_from_schedule(
@@ -951,7 +950,7 @@ class TestAttendanceTemplateSyncFromSchedule(TransactionCase):
 
         # A pre-existing duplicate for the SAME subject+group, with its own stale line at 17-18 — the
         # slot the next import will want to reuse for this same subject. Raw SQL, not create(): since
-        # 'ems.attendance_template._check_unique_teaching_assignment' (point 2) now forbids this exact
+        # 'ems.attendance_template._check_unique_teaching_assignment' (issue #372) now forbids this exact
         # combination through the ORM, the only way this state can exist any more is data that
         # predates that constraint (exactly what this test simulates) - same idiom
         # 'test_enrollment_header.py::_raw_insert_order' already uses for the same kind of "legacy
@@ -985,7 +984,7 @@ class TestAttendanceTemplateSyncFromSchedule(TransactionCase):
 
     def test_regenerate_all_from_calendars_archives_stale_and_rebuilds_from_current_schedule(self):
         # A pre-existing template with no calendar backing at all (e.g. a genuine leftover
-        # duplicate from before points 1-4 existed) - _regenerate_all_from_calendars() must not
+        # duplicate from before issue #372) - _regenerate_all_from_calendars() must not
         # try to preserve or merge it, just archive-or-delete it outright (deleted here since it
         # has no real sessions - see '_archive_or_delete', changed 2026-09-07).
         self.env['ems.attendance_template']._sync_from_schedule(self.teacher, [self._entry(9, 10, '0')])
@@ -1124,8 +1123,8 @@ class TestAttendanceTemplateSyncFromSchedule(TransactionCase):
 
     def test_regenerate_all_from_calendars_keeps_both_sides_when_dates_dont_overlap(self):
         # Same room/slot/different-subject shape as the reinforcement-conflict test above, but with
-        # non-overlapping date ranges on each calendar row (see plans/
-        # calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement) - never
+        # non-overlapping date ranges on each calendar row (a
+        # mid-course subject handoff, issue #372) - never
         # a real conflict in the first place (check_overlap's own template-date-range filter already
         # excludes it), so neither side should be dropped.
         self.teacher.resource_calendar_id.write({'attendance_ids': [(0, 0, {

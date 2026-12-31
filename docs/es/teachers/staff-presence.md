@@ -12,9 +12,9 @@ Esta guía explica qué significa el punto de color que aparece junto al nombre 
 
 ## Índice
 
-1. [Dónde se ve](#donde-se-ve)
-2. [Qué significa cada color](#que-significa-cada-color)
-3. [En qué se basa](#en-que-se-basa)
+1. [Dónde se ve](#dónde-se-ve)
+2. [Qué significa cada color](#qué-significa-cada-color)
+3. [En qué se basa](#en-qué-se-basa)
 
 ---
 

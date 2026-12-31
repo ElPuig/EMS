@@ -33,7 +33,7 @@ class TestAttendanceTemplateTour(HttpCase):
             'name': 'Attendance Template Tour Teacher', 'employee_type': 'teacher',
         })
         # create()/unlink() are revoked for every group on ems.attendance_template (see
-        # plans/calendar_driven_attendance_templates.md, point 3) - a template only ever comes
+        # issue #372) - a template only ever comes
         # from the calendar-driven sync pipeline now, never a direct UI create, so this tour can
         # no longer build one through the "New" button (removed). sudo() here mirrors exactly what
         # that pipeline itself does internally (ems.attendance_template._sync_from_schedule_batch*),

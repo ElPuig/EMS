@@ -1198,10 +1198,10 @@ class ems_employee(models.AbstractModel):
         and the one-time backfill for a teacher that predates create()'s own auto-calendar
         override (added commit bc29e04b, 18.0.0.20.0, 2026-07-12 - see '__init__.py's
         'post_init_hook' and 'migrations/18.0.0.22.0/post-migrate.py' for the two backfill call
-        sites this same method feeds, and 'plans/calendar_driven_attendance_templates.md' for the
-        real import bug that surfaced the gap). 'employee_id'/'course_id' (added 2026-08-06) make
-        the new calendar a permanent, queryable historical record on its own terms - see
-        plans/course_transition_teacher_schedule_archival.md. 'name' is auto-derived from them by
+        sites this same method feeds, and issue #372 for the
+        redesign that needed it). 'employee_id'/'course_id' (added 2026-08-06) make
+        the new calendar a permanent, queryable historical record on its own terms.
+        'name' is auto-derived from them by
         'resource.calendar's own create() override - no name string built here by hand.
 
         Deliberately NOT 'not employee.resource_calendar_id' - 'resource.mixin.resource_calendar_id'

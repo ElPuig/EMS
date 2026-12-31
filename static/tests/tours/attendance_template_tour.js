@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 // record's own embedded "Sessions" tab (ems.attendance_schedule lines) and its "Students" dialog.
 //
 // Does NOT create a template through the UI - the "New" button was removed 2026-08-11 (see
-// plans/calendar_driven_attendance_templates.md, point 3): a template only ever comes from the
+// issue #372): a template only ever comes from the
 // calendar-driven sync pipeline now, never a direct admin/teacher create. This tour instead opens
 // a template the Python test's own setUpClass already created (via sudo(), mirroring exactly
 // what that pipeline does internally) - the only way one can exist - and verifies VIEWING it

@@ -12,7 +12,7 @@ Esta guía explica cómo son los correos que envía EMS y cómo se cambian sus c
 
 ## Contenido
 
-1. [Cómo es cada correo](#como-es-cada-correo)
+1. [Cómo es cada correo](#cómo-es-cada-correo)
 2. [Cambiar los colores](#cambiar-los-colores)
 
 ---

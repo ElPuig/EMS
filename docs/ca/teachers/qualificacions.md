@@ -24,7 +24,7 @@ Aquesta guia explica com el professorat introdueix i consulta les notes dels seu
 12. [L'anàlisi de l'avaluació](#lanàlisi-de-lavaluació)
 13. [Treballar amb un full de càlcul](#treballar-amb-un-full-de-càlcul)
 14. [Quan la matèria la fa més d'una persona](#quan-la-matèria-la-fa-més-duna-persona)
-15. [Grups de reforç](#grups-de-reforc)
+15. [Grups de reforç](#grups-de-reforç)
 16. [Estats de l'avaluació](#estats-de-lavaluació)
 17. [Com es calcula la nota](#com-es-calcula-la-nota)
 

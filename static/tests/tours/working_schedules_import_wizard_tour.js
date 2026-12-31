@@ -15,8 +15,8 @@ import { inputFiles } from "@web/../tests/utils";
 //
 // Changed 2026-08-05 (developer feedback after actually using the wizard): the intro/welcome
 // screen no longer validates or shows anything about the file's own content - not even an
-// unknown e-mail - since resolving that is what steps 2-3 exist for (see
-// plans/working_schedule_import_redesign.md). "Continue" only ever depends on a file being
+// unknown e-mail - since resolving that is what steps 2-3 exist for.
+// "Continue" only ever depends on a file being
 // attached at all, so an unknown e-mail here doesn't block leaving the intro screen any more.
 //
 // Updated again 2026-08-05, once screen 3 ("Resolve teachers") was actually built: an unknown
@@ -61,8 +61,8 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_unknown_te
             content: "File attached",
         },
         {
-            // Confirms the radio widget actually renders and can be picked (2026-09-02, see
-            // plans/calendar_pipeline_simplification.md) - 'combine' is the default, so this tour
+            // Confirms the radio widget actually renders and can be picked (2026-09-02)
+            // - 'combine' is the default, so this tour
             // deliberately picks the OTHER option to prove both are real, clickable choices, not
             // just verify the default happens to already look right.
             trigger: ".modal .o_field_widget[name='import_mode'] label:contains('Replace')",
@@ -274,7 +274,7 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_pending_te
     ],
 });
 
-// Screen 2 ("Resolve groups", 2026-08-05, see plans/working_schedule_import_redesign.md's step 2)
+// Screen 2 ("Resolve groups", 2026-08-05)
 // - an unresolved '<Students>' name no longer blocks the intro screen: it now surfaces here as an
 // editable list row (raw name + a Many2one to pick the real group), and picking one applies to
 // every occurrence of that name across the whole batch. This tour proves that new screen actually
@@ -682,8 +682,8 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_resolve_su
     ],
 });
 
-// Screen 3 ("Resolve teachers", 2026-08-05, see plans/working_schedule_import_redesign.md's step
-// 3) - an unresolved e-mail no longer reaches Import at all: it surfaces here as an editable list
+// Screen 3 ("Resolve teachers", 2026-08-05)
+// - an unresolved e-mail no longer reaches Import at all: it surfaces here as an editable list
 // row (raw e-mail + a Many2one to pick the real teacher, create disabled - ticking 'create_new'
 // on this SAME row, not a separate screen, is what creates a brand-new pending teacher since the
 // 2026-08-10 merge - see 'ems_working_schedules_import_create_new_teacher' below). Mirrors
@@ -932,8 +932,8 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_create_new
     ],
 });
 
-// Screen 4 ("Internal conflicts", 2026-08-05, see plans/working_schedule_import_redesign.md's
-// step 4) - two DIFFERENT teachers in the same batch, same subject, DIFFERENT groups sharing the
+// Screen 4 ("Internal conflicts", 2026-08-05)
+// - two DIFFERENT teachers in the same batch, same subject, DIFFERENT groups sharing the
 // SAME classroom at the same slot: a "Room conflict" needing two different rooms (this same-
 // subject/no-shared-group/different-teacher shape used to be its own "Split session" kind, merged
 // into "Room conflict" 2026-09-06 - see '_classify_conflict_kind's own docstring in models/
@@ -1453,8 +1453,8 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_conflicts_
     ],
 });
 
-// Screen 5 ("Existing schedule conflicts", 2026-08-05, see plans/working_schedule_import_
-// redesign.md's step 5) - same classification/resolution shape as screen 4, but the right side is
+// Screen 5 ("Existing schedule conflicts", 2026-08-05)
+// - same classification/resolution shape as screen 4, but the right side is
 // a real, already-active 'ems.attendance_schedule' DB record instead of another entry from this
 // same batch. The Python test method seeds that existing session directly via the ORM (a teacher
 // already has an active class in "Tour Resolve DB Conflict Space A"); this tour imports a

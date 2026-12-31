@@ -2,9 +2,9 @@
 
 ## Overview
 
-An `ems.attendance_template` answers "who teaches what, where and for whom": one record groups a teacher-set + subject + set of groups into a weekly schedule, its `attendance_schedule_ids` — the actual weekday/start_time/end_time slots, each carrying its **own** enrolled-student roster (`student_ids`, moved here from the template 2026-08-11 - see [`attendance_schedule.md`](attendance_schedule.md), and `plans/calendar_driven_attendance_templates.md`, point 1). Templates are the backbone that turns a raw weekly schedule (imported from an XML planner file, or edited live from a teacher's own "Schedule" tab) into what the attendance roll-call screens actually check students against.
+An `ems.attendance_template` answers "who teaches what, where and for whom": one record groups a teacher-set + subject + set of groups into a weekly schedule, its `attendance_schedule_ids` — the actual weekday/start_time/end_time slots, each carrying its **own** enrolled-student roster (`student_ids`, moved here from the template 2026-08-11 - see [`attendance_schedule.md`](attendance_schedule.md) and issue #372). Templates are the backbone that turns a raw weekly schedule (imported from an XML planner file, or edited live from a teacher's own "Schedule" tab) into what the attendance roll-call screens actually check students against.
 
-**Templates are NOT creatable or archivable directly by anyone, admin included** (`plans/calendar_driven_attendance_templates.md`, point 3, 2026-08-11) — they only ever come into existence, or go away, as a consequence of `_sync_from_schedule_batch()` reconciling a teacher's calendar (or a course transition archiving one). See "Access control" below for the actual enforcement mechanism. The form/list views exist purely for inspecting the result and correcting non-identity fields (color, etc.) - never for creating or archiving one by hand.
+**Templates are NOT creatable or archivable directly by anyone, admin included** (issue #372, 2026-08-11) — they only ever come into existence, or go away, as a consequence of `_sync_from_schedule_batch()` reconciling a teacher's calendar (or a course transition archiving one). See "Access control" below for the actual enforcement mechanism. The form/list views exist purely for inspecting the result and correcting non-identity fields (color, etc.) - never for creating or archiving one by hand.
 
 `ems.attendance_template` also carries `mail.thread`/`mail.activity.mixin` (chatter) — every archive/clone the sync pipeline performs, and any manual non-identity-field edit, is tracked there.
 
@@ -87,7 +87,7 @@ before it was widened to cover every case regardless of session history.
 
 **Until 2026-08-11, a per-record "Edit" button (`action_new_version()`) let an admin/teacher
 unlock a locked template by hand** (archive the whole template + clone it fresh, no session
-history). **Removed** as part of `plans/calendar_driven_attendance_templates.md`'s point 3
+history). **Removed** as part of issue #372
 (developer's own call: *"Este mecanismo que hicimos para 'editar' templates o schedules ha
 quedado obsoleto"*) - correcting a mistake or handling a mid-year teacher/subject/group change is
 now done exclusively by editing the teacher's calendar and letting the sync pipeline reconcile
@@ -284,9 +284,8 @@ only covers the sync-pipeline half.
 Not part of the normal sync entry points above — a separate, coarser operation: archives every
 active template outright (or just the ones belonging to `teachers`, if given), then rebuilds an
 equivalent set from scratch via `_sync_from_schedule_batch()`, reading every teacher's CURRENT
-`resource.calendar.attendance` rows directly as the batch's `teacher_entries`. See
-`plans/calendar_driven_attendance_templates.md`'s "Production migration sequencing" section for
-the full design reasoning — in short, this is what makes a stale/duplicate/orphaned template moot
+`resource.calendar.attendance` rows directly as the batch's `teacher_entries`
+(issue #372). In short, this is what makes a stale/duplicate/orphaned template moot
 without any dedicated merge logic: `_reconcile_teacher_groups` groups by `(subject, group-set,
 teacher-set)`, so a rebuild from the same source of truth can never reproduce a duplicate. Called
 unconditionally (no `teachers` argument) from `migrations/18.0.0.22.0/post-migrate.py`, inside the
@@ -347,7 +346,7 @@ Concretely: a Head of Studies/Deputy Head of Studies (in `group_teacher` + `grou
 ### Creation/archival locked to the calendar-driven pipeline only (2026-08-11)
 
 `security/ir.model.access.csv`: `create`/`unlink` are `0` for **every** group on this model,
-admin included (`plans/calendar_driven_attendance_templates.md`, point 3 - developer's own
+admin included (issue #372 - developer's own
 explicit call after confirming `ems.course_transition_wizard._templates_to_archive()`'s own
 study-scoped search already archives a template correctly regardless of how it was created, so
 there's no orphan risk either way: "Bloquear también al admin, solo aviso no es suficiente").
@@ -416,16 +415,16 @@ backfill for the `study_id`→`study_ids` schema change).
 **Later the same day:** extracted the archive-or-write decision behind `action_new_version()`
 into a new shared mixin, `ems.attendance_mixin` (`models/shared/attendance_mixin.py`,
 `_write_or_new_version(vals)`) - reused by the schedule-sync pipeline for its own per-line
-decisions (see "CRUD flow" above), and intended for the working-schedule import wizard's future
-room-reassignment step too (see `plans/working_schedule_import_redesign.md`), per the developer's
+decisions (see "CRUD flow" above) and by the working-schedule import wizard's
+room reassignment, per the developer's
 explicit reuse requirement rather than each caller reimplementing the same `has_sessions` check.
 `_archive_stale_schedule_sync`/`_write_schedule_sync` changed from unconditionally archiving and
 recreating *every* schedule line of a persisting template to a per-line match (unchanged lines
 untouched, changed-without-sessions lines updated in place, changed-with-sessions lines
 archived+recreated) - this is model-level behavior, not wizard-specific, so it applies to the
-live Schedule tab's own edits too, not only a not-yet-built import path.
+live Schedule tab's own edits too, not only to an import.
 
-## Search view: "Archived" filter added (2026-08-06, phase 8 of `plans/course_transition_teacher_schedule_archival.md`)
+## Search view: "Archived" filter added (2026-08-06)
 
 `views/attendance/attendance_template/search.xml` had no `<filter name="inactive">` at all — an
 archived template (e.g. one the course transition wizard archives, or one corrected via

@@ -13,8 +13,8 @@ Aquesta guia explica què vol dir el punt de color que hi ha al costat del nom d
 ## Índex
 
 1. [On es veu](#on-es-veu)
-2. [Què vol dir cada color](#que-vol-dir-cada-color)
-3. [En què es basa](#en-que-es-basa)
+2. [Què vol dir cada color](#què-vol-dir-cada-color)
+3. [En què es basa](#en-què-es-basa)
 
 ---
 

@@ -55,7 +55,7 @@ one line by hand** - it archived this one line and cloned it under the same temp
 template itself and every other line untouched (archive-before-copy, same reasoning as the
 template-level version below: copying while the original line is still active would momentarily
 collide with the clone via `check_overlap`). **Removed** as part of
-`plans/calendar_driven_attendance_templates.md`'s point 3 (developer's own call: *"Este mecanismo
+issue #372 (developer's own call: *"Este mecanismo
 que hicimos para 'editar' templates o schedules ha quedado obsoleto"*) - now that the teacher's
 calendar is the only legitimate source of change for a template's identity, a manual per-line
 "Edit" escape hatch no longer fits; a room/time correction happens by editing the calendar instead
@@ -205,8 +205,8 @@ method's main external caller — that's no longer true (see below); its only re
 
 **The genuinely bigger structural fix this inferred-link problem called for — moving `student_ids`
 down to this model, locking template creation/archival to be calendar-driven only, and adding a
-real FK — was proposed by the developer the same day, written up in
-`plans/calendar_driven_attendance_templates.md`, and is now fully built** (the FK below, 2026-08-11;
+real FK — was proposed by the developer the same day (issue #372)
+and is now fully built** (the FK below, 2026-08-11;
 the calendar-driven-only lock, via the bottom-up sync redesign's automatic hook, 2026-09-08 — see
 [`attendance_template.md`](attendance_template.md)'s "Bottom-up sync redesign" section for the
 whole arc). This method itself is not obsolete - it's still the general (teacher, subject, groups,

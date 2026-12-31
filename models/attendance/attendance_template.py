@@ -27,7 +27,7 @@ class EmsAttendanceTemplate(models.Model):
 	# (co-teaching), and different groups can belong to different studies - a single study_id
 	# couldn't represent that. 'level_id' was dropped entirely the same day: it never carried any
 	# information study_ids/group_ids didn't already imply, and had zero real uses beyond
-	# narrowing this same dropdown (see plans/attendance_template_multi_study.md).
+	# narrowing this same dropdown.
 	study_ids = fields.Many2many(string="Studies", comodel_name="ems.study")
 	group_ids = fields.Many2many(string="Groups", comodel_name="ems.group", domain="[('study_id', 'in', study_ids)]")
 	subject_id = fields.Many2one(
@@ -63,7 +63,7 @@ class EmsAttendanceTemplate(models.Model):
 	# NOTE: drives the 'identity fields' lock (subject_id/group_ids/teacher_ids) - once real
 	# attendance has been taken under this template, those fields must never change in place. The
 	# manual "Edit" button (action_new_version) that used to let an admin/teacher correct this by
-	# hand was removed 2026-08-11 (see plans/calendar_driven_attendance_templates.md, point 3) -
+	# hand was removed 2026-08-11 (see issue #372) -
 	# obsolete now that the calendar is the only legitimate source of change; a correction happens
 	# by editing the teacher's working schedule instead. Deliberately keyed on real usage, not
 	# on the template merely existing, so a harmless typo can still be fixed by hand before any
@@ -129,7 +129,7 @@ class EmsAttendanceTemplate(models.Model):
 	@api.constrains('teacher_ids', 'group_ids', 'subject_id', 'topic', 'active')
 	def _check_unique_teaching_assignment(self):
 		"""No two ACTIVE templates may share the exact same (subject_id, teacher_ids-as-set,
-		group_ids-as-set) triple - see plans/calendar_driven_attendance_templates.md, point 2.
+		group_ids-as-set) triple - see issue #372.
 		Deliberately EXACT-match, not "any group overlap": verified against this dev DB
 		(2026-08-11) that a real, legitimate pattern already exists where the SAME teacher teaches
 		the SAME subject to a group on its own AND to that group combined with another, in
@@ -195,8 +195,7 @@ class EmsAttendanceTemplate(models.Model):
 		return subject_id, topic or False, tuple(sorted(group_ids))
 
 	# NOTE: every field here except 'color' is an identity/logistics concern that only ever comes
-	# from the teacher's calendar (see plans/calendar_driven_attendance_templates.md, point 3 and
-	# its 2026-08-11 refinement) - 'active' was the original, narrower lock; extended to the rest
+	# from the teacher's calendar (issue #372) - 'active' was the original, narrower lock; extended to the rest
 	# of the template's own fields after the developer found admin/teacher could still freely
 	# rewrite 'teacher_ids'/'subject_id'/etc. directly, risking exactly the inconsistency-with-the-
 	# calendar this whole design exists to prevent. 'space_id' was removed from the model entirely
@@ -279,8 +278,7 @@ class EmsAttendanceTemplate(models.Model):
 		the caller having to hand-pick a scope. One reconciliation method now serves both callers -
 		until 2026-09-02 the importer had its own separate, near-duplicate pair
 		(`sync_from_schedule_batch_fresh_import`/`_reconcile_fresh_import`, deleted), built back
-		when the importer's own calendar write couldn't yet be trusted to reflect the whole truth
-		(see plans/calendar_pipeline_simplification.md for the fuller history).
+		when the importer's own calendar write couldn't yet be trusted to reflect the whole truth.
 
 		'teacher_entries' is a list of (teacher, entries) pairs. First reconciles co-teaching:
 		'_reconcile_teacher_groups' merges the freshly submitted entries against whatever ALREADY
@@ -345,12 +343,11 @@ class EmsAttendanceTemplate(models.Model):
 
 	def _regenerate_all_from_calendars(self, teachers=None):
 		"""Archive every active template outright, then rebuild an equivalent, fully calendar-backed
-		set from scratch out of every teacher's CURRENT resource.calendar.attendance rows - see
-		plans/calendar_driven_attendance_templates.md's "Production migration sequencing" section,
-		step 1 (developer's own design, 2026-08-11). Deliberately does not try to classify old data
+		set from scratch out of every teacher's CURRENT resource.calendar.attendance rows
+		(issue #372, developer's own design, 2026-08-11). Deliberately does not try to classify old data
 		as "orphan" vs. "legitimate" first (an earlier draft of this migration attempted exactly
 		that, one exact-duplicate pair at a time, and hit a real double-booking conflict on its
-		first production-snapshot test) - once the calendar is authoritative (points 1-4), archiving
+		first production-snapshot test) - once the calendar is authoritative, archiving
 		everything and resyncing from the same source of truth naturally reconstructs a clean,
 		non-duplicated set, since '_sync_from_schedule_batch' groups by (subject, group-set,
 		teacher-set) and can never produce two templates for the same exact combination by
@@ -378,7 +375,7 @@ class EmsAttendanceTemplate(models.Model):
 		archive+rebuild is never actually visible as a service gap when run that way. An employee
 		without a real working schedule loaded onto their calendar ends up with zero active
 		templates, matching the new rule that a template only exists as a consequence of a real
-		working schedule (see plans/calendar_driven_attendance_templates.md, point 3): this IS a
+		working schedule (see issue #372): this IS a
 		breaking change for any teacher whose schedule was never (re)loaded - they will not be able
 		to take attendance until it is.
 
@@ -386,10 +383,10 @@ class EmsAttendanceTemplate(models.Model):
 		that method) - callers (the migration, in particular) are expected to report this clearly so
 		a human can review and fix the underlying calendars by hand; nothing here guesses which side
 		was "really" the reinforcement teacher (developer's own call, 2026-08-11 - see
-		plans/calendar_driven_attendance_templates.md).
+		issue #372).
 
 		Also resyncs 'ems.teaching' for every teacher in scope, from the same calendar entries -
-		added 2026-09-01 (see plans/course_transition_stale_teacher_assignments.md). Templates and
+		added 2026-09-01 (issue #384). Templates and
 		teachings are two independent, parallel readers of the same calendar truth (see
 		'ems_working_schedule.apply_schedule_changes', which already syncs both side by side for a
 		live single-teacher edit) - this method previously only ever rebuilt the template side,
@@ -410,8 +407,8 @@ class EmsAttendanceTemplate(models.Model):
 		# entries must still have their stale ems.teaching rows dropped (2026-09-01: this exact
 		# gap - ems.teaching never resynced by this method at all - is what let a departed/
 		# reassigned teacher's old teaching links (and, via ems.teaching.unlink()'s own tutor
-		# cleanup, their group's stale tutor_id) survive indefinitely; see
-		# plans/course_transition_stale_teacher_assignments.md). Uses the FULL entries (before
+		# cleanup, their group's stale tutor_id) survive indefinitely;
+		# issue #384). Uses the FULL entries (before
 		# '_drop_unresolved_conflicts' below strips anything), since a room/slot conflict that
 		# blocks TEMPLATE creation is not a reason to also deny the teacher genuinely still
 		# teaches that subject/group.
@@ -441,8 +438,8 @@ class EmsAttendanceTemplate(models.Model):
 		"""Mirrors 'ems.attendance_schedule.check_overlap's own template-date-range filter, at the
 		entry-dict level (before any template exists to read dates from) - two entries whose own
 		'date_from'/'date_to' (core Odoo's own field names on resource.calendar.attendance, see that
-		model's own NOTE; plans/calendar_driven_attendance_templates.md's "Mid-course subject
-		handoff" refinement) don't overlap were never going to collide once synced into templates
+		model's own NOTE; issue #372, a mid-course subject
+		handoff) don't overlap were never going to collide once synced into templates
 		either, so '_drop_unresolved_conflicts' must not treat them as a conflict. Falls back to the
 		same full-course-year default '_plan_schedule_sync' itself uses when an entry carries no
 		explicit dates, so an unset date range still compares consistently against an explicit one."""
@@ -462,7 +459,7 @@ class EmsAttendanceTemplate(models.Model):
 		group): a real, recurring pattern in this centre's data is a support/reinforcement teacher
 		recorded under their OWN subject_id, physically present in the same room/slot as the group's
 		main teacher (confirmed with the developer, 2026-08-11 - see
-		plans/calendar_driven_attendance_templates.md) - which 'is_co_teaching_with' can't recognise
+		issue #372) - which 'is_co_teaching_with' can't recognise
 		since the subject genuinely differs. Deliberately does NOT widen 'is_co_teaching_with' itself
 		(used by the general-purpose 'check_overlap', not just this one-time regeneration) - that
 		would blunt its ability to catch the far more common REAL double-booking mistake (two
@@ -531,7 +528,7 @@ class EmsAttendanceTemplate(models.Model):
 
 	def _link_calendar_attendance(self, merged_groups):
 		"""Points every teacher's resource.calendar.attendance row at the ems.attendance_schedule
-		line it now represents (see plans/calendar_driven_attendance_templates.md, point 4, and
+		line it now represents (see issue #372, and
 		docs/en/developers/attendance/attendance_schedule.md's own section on this field) - called
 		right after '_run_schedule_sync_plans' writes the schedule lines for this same sync, using
 		'merged_groups' (not the raw 'teacher_entries' a caller submitted) so an UNTOUCHED
@@ -821,8 +818,8 @@ class EmsAttendanceTemplate(models.Model):
 		'entries' is already reconciled for a single (subject, group-set, teacher-set) key at this
 		point (see '_sync_from_schedule_batch*'), so every entry in it shares the same identity - an
 		explicit 'date_from'/'date_to' on the FIRST entry (core Odoo's own field names on
-		'resource.calendar.attendance', see that model's own NOTE; plans/
-		calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement) wins over
+		'resource.calendar.attendance', see that model's own NOTE;
+		issue #372, a mid-course subject handoff) wins over
 		the caller-supplied default, same "first entry/group wins" convention already used for
 		'space_id' elsewhere in this file - a calendar block explicitly scoped to part of the year is
 		what lets two different subjects share the exact same weekday/time/room slot without colliding
@@ -1028,7 +1025,7 @@ class EmsAttendanceTemplate(models.Model):
 				# archived line's OWN roster forward explicitly - this is a room-only
 				# correction (see 'has_sessions'), not a fresh slot, so the student roster
 				# must survive it untouched rather than starting empty (see
-				# plans/calendar_driven_attendance_templates.md, point 1).
+				# issue #372).
 				new_lines.append((0, 0, {**vals, 'student_ids': [(6, 0, line.student_ids.ids)]}))
 			else:
 				# NOTE: left untouched (not archived) in the pass above - safe to update in
@@ -1065,7 +1062,7 @@ class EmsAttendanceTemplate(models.Model):
 		# rewritten line (has_sessions or not) already carries or keeps its own roster
 		# untouched above, and blindly filling every line here would silently overwrite a
 		# teacher's manual per-line roster customization on every resync, defeating the
-		# whole point of point 1 in plans/calendar_driven_attendance_templates.md.
+		# whole point of a roster per line (issue #372).
 		fresh_slots = {(entry["dayofweek"], entry["hour_from"], entry["hour_to"]) for entry in changes['fresh_entries']}
 		if fresh_slots:
 			self.attendance_schedule_ids.filtered(
@@ -1183,10 +1180,10 @@ class EmsAttendanceTemplate(models.Model):
 			}
 
 		# NOTE: sudo() - create() is revoked for every group on ems.attendance_template (see
-		# plans/calendar_driven_attendance_templates.md, point 3): a template only ever comes into
+		# issue #372): a template only ever comes into
 		# existence as a consequence of this sync, never directly, regardless of which user (even
 		# an admin) triggered the schedule edit/import that led here.
 		new_templates = self.env['ems.attendance_template'].sudo().create(list(templates.values()))
 		# NOTE: every line of a BRAND NEW template is itself brand new - see
-		# plans/calendar_driven_attendance_templates.md, point 1.
+		# issue #372.
 		new_templates.attendance_schedule_ids.fill_students()

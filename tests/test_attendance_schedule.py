@@ -193,7 +193,7 @@ class TestAttendanceScheduleLogic(TransactionCase):
 
     def _template(self, teacher, subject=None, groups=None, space=None):
         # NOTE: 'space' is unused here (ems.attendance_template.space_id was removed 2026-08-11,
-        # see plans/calendar_driven_attendance_templates.md's calendar-lock refinement - only the
+        # issue #372 - only the
         # schedule line has its own space now) - kept as a keyword parameter anyway so every
         # existing call site doesn't need touching one by one.
         return self.env['ems.attendance_template'].create({
@@ -305,7 +305,7 @@ class TestAttendanceScheduleLogic(TransactionCase):
         # like '_apply_calendar_archival' already does) must still see both, not just the active
         # one, and let the caller decide what to do with each.
         # Both lines live under the SAME template (not two separate templates for the same
-        # assignment - point 2's exact-duplicate-assignment constraint on ems.attendance_template
+        # assignment - the exact-duplicate-assignment constraint on ems.attendance_template
         # forbids that now, and the sync pipeline itself never produces that shape either: a
         # persisting combo is always updated in place on its one surviving template, see
         # 'ems.attendance_template._write_schedule_sync'). 'old_schedule' being archived first is

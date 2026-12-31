@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 // the full picture here. Opens an EXISTING record (the Python test's own setUpClass fixture,
 // created via sudo() exactly like the calendar-driven sync pipeline does internally) rather than
 // creating one through the UI - the "New" button was removed 2026-08-11 (see
-// plans/calendar_driven_attendance_templates.md, point 3): a template only ever comes from that
+// issue #372): a template only ever comes from that
 // pipeline now, never a direct admin/teacher create. See docs/en/developers/shared/color_widget.md.
 registry.category("web_tour.tours").add("ems_attendance_template_color_smoke", {
     test: true,

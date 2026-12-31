@@ -14,7 +14,7 @@ Quan falta un docent del teu departament, decideixes des de l'horari de guàrdie
 
 ## Introduir una absència detectada
 
-Qui ho pot fer: els **caps de seminari** i els **caps de departament**, per als docents del seu propi departament, a més del cap d'estudis o cap d'estudis adjunt, Direcció i l'administrador. També ho poden fer per a un docent d'un altre departament que fa classe a un grup que gestiona el seu departament, o la gestió del qual està traspassada a una àrea que gestiona (**Gestió traspassada a**) (consulta [Organitzar una absència](#organitzar-una-absencia)).
+Qui ho pot fer: els **caps de seminari** i els **caps de departament**, per als docents del seu propi departament, a més del cap d'estudis o cap d'estudis adjunt, Direcció i l'administrador. També ho poden fer per a un docent d'un altre departament que fa classe a un grup que gestiona el seu departament, o la gestió del qual està traspassada a una àrea que gestiona (**Gestió traspassada a**) (consulta [Organitzar una absència](#organitzar-una-absència)).
 
 La via normal sempre és que el docent sol·liciti l'absència ell mateix. Fes servir això només en el cas excepcional d'un docent que truca o escriu per avisar que faltarà i no pot entrar a l'EMS: en introduir-la, les seves classes surten al quadre de seguida i en pots organitzar la cobertura.
 
@@ -43,7 +43,7 @@ Tot es fa des de la **Taula d'absències**, i res no passa sol: cada pas espera 
 ### Enviar un docent de guàrdia a una classe
 
 1. Fes clic a la línia de la classe que cal cobrir (les línies que pots organitzar mostren el cursor de mà).
-2. Si el diàleg ofereix reorganitzacions possibles (vegeu [Reorganitzar les classes en lloc d'enviar una guàrdia](#reorganitzar-les-classes-en-lloc-denviar-una-guàrdia)), tria **Enviar un docent de guàrdia**. Després tria el **Docent de guàrdia**. Només s'ofereixen els docents de guàrdia ordinària durant la classe (mai els de guàrdia de WC o de pati, que són necessaris al seu lloc), excepte els que també estan absents. Primer surten els que poden cobrir tota la classe i després els que només en poden cobrir una part, amb el tram que cobririen (consulta [Cobrir una classe entre diversos docents de guàrdia](#cobrir-una-classe-entre-diversos-docents-de-guardia)). Al costat de cada nom es veu quantes classes ha cobert aquest curs, per poder triar qui n'ha cobert menys.
+2. Si el diàleg ofereix reorganitzacions possibles (vegeu [Reorganitzar les classes en lloc d'enviar una guàrdia](#reorganitzar-les-classes-en-lloc-denviar-una-guàrdia)), tria **Enviar un docent de guàrdia**. Després tria el **Docent de guàrdia**. Només s'ofereixen els docents de guàrdia ordinària durant la classe (mai els de guàrdia de WC o de pati, que són necessaris al seu lloc), excepte els que també estan absents. Primer surten els que poden cobrir tota la classe i després els que només en poden cobrir una part, amb el tram que cobririen (consulta [Cobrir una classe entre diversos docents de guàrdia](#cobrir-una-classe-entre-diversos-docents-de-guàrdia)). Al costat de cada nom es veu quantes classes ha cobert aquest curs, per poder triar qui n'ha cobert menys.
 3. Opcionalment, escriu un **missatge**: què ha de treballar l'alumnat, on són els materials...
 4. Fes clic a **Assignar i avisar**.
 

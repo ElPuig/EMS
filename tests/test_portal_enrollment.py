@@ -6,8 +6,8 @@ from .common import mock_outgoing_email, next_student_id
 
 @tagged('post_install', '-at_install')
 class TestPortalEnrollmentRenewIban(HttpCase):
-    """controllers/portal_enrollment.py::portal_documentation_renew_iban -
-    see plans/student_document_iban_renewal_allow_out_payment.md (now closed): an IBAN
+    """controllers/portal_enrollment.py::portal_documentation_renew_iban:
+    an IBAN
     document created/renewed via the portal must always leave the underlying
     res.partner.bank trusted (allow_out_payment=True), matching what
     action_approve()/_apply_bank_account() already does for the review-queue path -

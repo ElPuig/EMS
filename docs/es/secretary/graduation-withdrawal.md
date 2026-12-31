@@ -12,8 +12,8 @@ Esta guía explica las dos formas en que un alumno deja el centro — la **gradu
 
 1. [Dos acciones distintas, dos momentos distintos](#dos-acciones-distintas-dos-momentos-distintos)
 2. [Marcar una graduación](#marcar-una-graduación)
-3. [Tramitar una baja](#tramitar-una-baja)
-4. [Qué hace una baja, paso a paso](#qué-hace-una-baja-paso-a-paso)
+3. [Tramitar una baja](#tramitar-una-baja-o-una-expulsión)
+4. [Qué hace una baja, paso a paso](#qué-hace-una-baja-o-una-expulsión-paso-a-paso)
 5. [Deshacer una baja tramitada por error](#deshacer-una-baja-tramitada-por-error)
 
 ---

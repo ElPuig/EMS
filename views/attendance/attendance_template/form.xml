@@ -15,7 +15,7 @@
                             <field name="allowed_subject_ids" invisible="1"/>
 
                             <!-- Row 1: Color, Teacher(s) - only 2 fields since 'level_id' was dropped
-                                 entirely (2026-08-05, see plans/attendance_template_multi_study.md); each
+                                 entirely (2026-08-05); each
                                  takes half the row instead of leaving an empty third slot. -->
                             <group colspan="2">
                                 <field name="color" widget="color" class="ems_color_swatch" readonly="read_only_user"/>
@@ -26,8 +26,7 @@
 
                             <!-- Row 2: Studies, Subject (must be accessible to every selected study) -
                                  study_ids, subject_id, group_ids, start_date and end_date are all
-                                 locked (2026-08-11, see plans/calendar_driven_attendance_templates.md's
-                                 calendar-lock refinement): a template's identity/logistics fields only
+                                 locked (2026-08-11, issue #372): a template's identity/logistics fields only
                                  ever change as a consequence of editing the teacher's working schedule,
                                  never by hand, regardless of role or has_sessions - update the schedule
                                  instead. -->
@@ -59,8 +58,8 @@
                                             
                         <notebook>
                             <page string="Sessions">
-                                <!-- 'student_ids' (moved here from the template, 2026-08-11 - see
-                                     plans/calendar_driven_attendance_templates.md, point 1) is NOT an
+                                <!-- 'student_ids' (moved here from the template, 2026-08-11 -
+                                     issue #372) is NOT an
                                      inline column here - a full class roster (25-30 students) doesn't
                                      fit a list row; open each line's own form (action_open_form) to
                                      see its 'Students' tab instead (read-only, see that form). -->

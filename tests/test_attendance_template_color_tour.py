@@ -12,7 +12,7 @@ class TestAttendanceTemplateColorTour(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         # create()/unlink() are revoked for every group on ems.attendance_template (see
-        # plans/calendar_driven_attendance_templates.md, point 3) - the tour used to create a
+        # issue #372) - the tour used to create a
         # fresh record through the removed "New" button; it now opens this fixture instead,
         # created via sudo() exactly like the calendar-driven sync pipeline does internally.
         level, study = create_level_study(

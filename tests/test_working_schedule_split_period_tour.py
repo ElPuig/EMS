@@ -7,8 +7,8 @@ from .common import create_level_study, force_user_language_to_english
 
 @tagged('post_install', '-at_install')
 class TestWorkingScheduleSplitPeriodTour(HttpCase):
-    """See plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff"
-    refinement: the same weekday/time slot on a teacher's calendar can now hold two different
+    """Mid-course subject handoff (issue #372):
+    the same weekday/time slot on a teacher's calendar can now hold two different
     subjects across the year, each scoped by its own date_from/date_to (resource.calendar.
     attendance). Exercises the real interactive flow via the Schedule tab's grid widget's
     per-day CARDS (2026-08-11 redesign, replacing an earlier shared-row "Split" button) - a

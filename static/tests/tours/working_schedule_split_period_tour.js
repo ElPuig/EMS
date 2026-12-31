@@ -2,7 +2,7 @@
 
 import { registry } from "@web/core/registry";
 
-// plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement: the same
+// Mid-course subject handoff (issue #372): the same
 // weekday/time slot can now hold two different subjects across the year, distinguished only by each
 // card's own date range. The 2026-08-11 card redesign replaced the earlier shared-row "Split" button
 // with independent per-day cards - the same effect is now achieved by adding two cards to the same

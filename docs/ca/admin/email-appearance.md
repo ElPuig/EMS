@@ -12,7 +12,7 @@ Aquesta guia explica com són els correus que envia l'EMS i com se'n canvien els
 
 ## Continguts
 
-1. [Com és cada correu](#com-es-cada-correu)
+1. [Com és cada correu](#com-és-cada-correu)
 2. [Canviar els colors](#canviar-els-colors)
 
 ---

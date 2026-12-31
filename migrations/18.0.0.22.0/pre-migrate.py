@@ -99,8 +99,8 @@ def _column_exists(cr, table, column):
 
 def _rename_old_special_columns(cr):
     """ems_limesurvey_block.special_wpi_enrolled/special_subject_enrolled (both Boolean)
-    become a single special_type Selection in this version - see
-    plans/limesurvey_block_special_mutual_exclusion_asymmetry.md (now resolved). Same
+    become a single special_type Selection in this version, so that
+    they exclude each other whichever is ticked first. Same
     rename-before-schema-sync gotcha as _rename_old_status_columns above: renaming here
     (before the fields are removed from the model) keeps the old values reachable for the
     post-migrate backfill, since Odoo's own field-removal cleanup would otherwise drop the
@@ -117,14 +117,13 @@ def _rename_old_special_columns(cr):
 
 def _dedupe_ems_enrollment(cr):
     """ems.enrollment gets a new UNIQUE(student_id, group_id, subject_id) constraint in
-    this version (see plans/enrollment_junction_duplicate_constraint.md) - the schema sync
+    this version - the schema sync
     right after pre-migrate would fail to create it while duplicate rows still exist. All
     42 duplicate rows found in production (21 triples) were confirmed field-identical
     within their pair (only id/timestamps differ), so keeping the lowest id per triple and
     dropping the rest loses no information. Deleted directly via SQL, not ORM unlink() -
     unlink()'s _ems_sync_grade_session_remove has no still-enrolled guard (unlike its
-    sibling _ems_sync_attendance_template_remove - see
-    plans/grade_session_remove_missing_still_enrolled_guard.md), so going through the ORM
+    sibling _ems_sync_attendance_template_remove), so going through the ORM
     here would risk wiping the surviving student's grade lines for an open session.
     """
     cr.execute("""
@@ -338,12 +337,12 @@ def _clear_noupdate_for_hr_owned_xmlids(cr):
 
 def _rename_old_attendance_template_study_column(cr):
     """ems_attendance_template.study_id (Many2one) becomes study_ids (Many2many) in this
-    version, and level_id is dropped outright - see
-    plans/attendance_template_multi_study.md. Same rename-before-schema-sync gotcha as
+    version, and level_id is dropped outright (a
+    template's groups can belong to different studies). Same rename-before-schema-sync gotcha as
     _rename_old_status_columns above: renaming study_id here (before the field is removed
     from the model) keeps its value reachable for the post-migrate backfill, since Odoo's
     own field-removal cleanup would otherwise drop the column outright as soon as schema
-    sync runs. level_id needs no such preservation - confirmed (see the plan) it carries
+    sync runs. level_id needs no such preservation - confirmed it carries
     no information not already derivable from group_ids/study_ids, and has zero downstream
     readers once removed, so there's nothing worth keeping.
     """

@@ -1739,7 +1739,7 @@ class ResPartner(models.Model):
                 [('student_id', '=', partner.id)]).unlink()
             # Attendance schedule lines: student_ids is a materialised M2m, never recomputed.
             # Moved from ems.attendance_template.student_ids (removed) 2026-08-11 - see
-            # plans/calendar_driven_attendance_templates.md, point 1.
+            # issue #372.
             schedules = self.env['ems.attendance_schedule'].sudo().search(
                 [('student_ids', 'in', partner.id)])
             schedules.student_ids = [(3, partner.id)]

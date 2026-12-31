@@ -326,7 +326,7 @@ secretary in the backend). It stayed invisible while the placement only ran for
 a study already `transitioned`, and broke every confirmation the moment the
 26-27 flip made `_ems_placement_is_individual()` true for the whole pending
 queue. The guard now honours `env.su` — see
-[`contacts/enrollment.md`](../contacts/enrollment.md#default_get--admin-only-manual-creation).
+[`contacts/enrollment.md`](../contacts/enrollment.md#default_get--adminsecretary-only-manual-creation).
 
 ---
 
@@ -358,9 +358,7 @@ invoice:
   attached. Rather than keep fighting that check, an untrusted bank now
   raises a clear `ValidationError` instead — the real fix is making sure the
   account is trusted *before* invoicing is attempted (see
-  `student_document.md`'s IBAN-approval flow, and
-  `plans/student_document_iban_renewal_allow_out_payment.md` for the full
-  investigation).
+  `student_document.md`'s IBAN-approval flow).
 
 ### Payment status in the portal (issue #491)
 

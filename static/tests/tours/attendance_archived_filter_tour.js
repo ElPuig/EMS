@@ -2,8 +2,8 @@
 
 import { registry } from "@web/core/registry";
 
-// Phase 8 of plans/course_transition_teacher_schedule_archival.md: "an explicit 'show archived'
-// affordance for ems.attendance_template/resource.calendar/ems.attendance_session_header" -
+// An explicit 'show archived'
+// affordance for ems.attendance_template/resource.calendar/ems.attendance_session_header -
 // neither of the first two search views declared a "Archived" filter at all (resource.calendar
 // already has one natively, inherited unchanged), so an archived record was simply unreachable
 // from the list view's own search bar. These tours only prove the filter now exists and works -

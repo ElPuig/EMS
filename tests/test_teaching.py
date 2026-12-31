@@ -59,7 +59,7 @@ class TestTeaching(TransactionCase):
         self.assertNotIn(self.group.id, teaching.inuse_group_ids.ids)
 
     # --- unlink() clearing a stale ems.group.tutor_id (2026-09-01) ---------------------------
-    # See plans/course_transition_stale_teacher_assignments.md - a group's tutoring is itself
+    # Issue #384 - a group's tutoring is itself
     # recorded as an ordinary ems.teaching row on the group's own tutoring subject
     # (subject_id.is_tutorship); losing that row must not leave tutor_id pointing at a teacher
     # who no longer actually holds the tutorship.

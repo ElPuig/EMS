@@ -15,7 +15,7 @@ Disponible per als tutors de grup (per al seu alumnat), la secretaria i la direc
 1. [Enviar una sol·licitud](#enviar-una-sollicitud)
 2. [Fer el seguiment de les respostes](#fer-el-seguiment-de-les-respostes)
 3. [Aprovar els canvis](#aprovar-els-canvis)
-4. [Retornar una resposta a la família](#retornar-una-resposta-a-la-familia)
+4. [Retornar una resposta a la família](#retornar-una-resposta-a-la-família)
 5. [Enviar un recordatori](#enviar-un-recordatori)
 
 ---

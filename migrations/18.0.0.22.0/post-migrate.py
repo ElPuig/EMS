@@ -161,8 +161,8 @@ def _backfill_special_type(cr):
 
 def _backfill_iban_trust(env):
     """Re-apply _apply_bank_account() for every already-approved IBAN document, so its
-    underlying res.partner.bank ends up trusted (allow_out_payment=True) - see
-    plans/student_document_iban_renewal_allow_out_payment.md. Before this version, the
+    underlying res.partner.bank ends up trusted (allow_out_payment=True).
+    Before this version, the
     portal IBAN renewal route (controllers/portal_enrollment.py) could mark a document
     'approved' without ever touching allow_out_payment, unlike action_approve(). Confirmed
     against production data (2026-07-30): 332 already-posted direct-debit invoices ended up
@@ -290,14 +290,14 @@ def _backfill_attendance_template_study_ids(cr):
 
 
 def _backfill_calendar_employee_and_course(env):
-    """employee_id/course_id (added 18.0.0.22.0, see
-    plans/course_transition_teacher_schedule_archival.md) are blank on every resource.calendar
+    """employee_id/course_id (added 18.0.0.22.0)
+    are blank on every resource.calendar
     created before this migration - backfilled here from the same signal get_employee()'s
     reverse-search fallback already relies on: an employee whose *current* resource_calendar_id
     still points at this calendar. A calendar already orphaned by the pre-existing (teacher,
-    course-name) re-minting cardinality bug (same plan) has no employee currently pointing at it
+    course-name) re-minting cardinality bug has no employee currently pointing at it
     and is left blank - unreachable via this signal, not a data-loss risk since nothing reads these
-    fields yet (phase 4/5 of the same plan). course_id is set to the company's current course for
+    fields yet. course_id is set to the company's current course for
     every employee found this way, since a still-current calendar is by definition that course's
     own schedule.
     """
@@ -322,7 +322,7 @@ def _backfill_calendar_employee_and_course(env):
 
 
 def _backfill_missing_teacher_calendars(env):
-    """See plans/calendar_driven_attendance_templates.md's "Migration requirement" section - a
+    """Issue #372 - a
     teacher already in the database before commit bc29e04b (18.0.0.20.0, 2026-07-12, hr.employee.
     create()'s own auto-calendar override) - or one whose employee_type only became 'teacher'
     later, which write() has no equivalent logic for - can be missing a personal resource.calendar
@@ -344,7 +344,7 @@ def _backfill_missing_teacher_calendars(env):
 
 def _drop_old_attendance_template_student_rel(cr):
     """ems.attendance_template.student_ids moved to ems.attendance_schedule.student_ids in this
-    version (see plans/calendar_driven_attendance_templates.md, point 1). Odoo's own schema sync
+    version (issue #372). Odoo's own schema sync
     does NOT drop a Many2many's old relation table on its own just because the field was removed
     from the model (confirmed empirically 2026-08-11 - unlike a plain column, which IS dropped),
     so ems_attendance_template_res_partner_rel would otherwise sit around forever as orphaned,
@@ -367,10 +367,10 @@ def _drop_old_attendance_template_student_rel(cr):
 
 
 def _regenerate_attendance_templates_from_calendars(env):
-    """See plans/calendar_driven_attendance_templates.md's "Production migration sequencing"
-    section, step 1. An earlier version of this migration tried to detect and merge exact-duplicate
+    """Issue #372: archive every template and rebuild it from
+    the calendars. An earlier version of this migration tried to detect and merge exact-duplicate
     templates one pair at a time (`ems.attendance_template._check_unique_teaching_assignment`,
-    point 2, would otherwise reject data that predates it) - abandoned (developer's own call,
+    which would otherwise reject data that predates it) - abandoned (developer's own call,
     2026-08-11) once it became clear this whole class of stale/orphaned data is moot the instant
     every active template is archived and rebuilt from each teacher's CURRENT
     resource.calendar.attendance rows anyway: an exact duplicate can never survive a rebuild that

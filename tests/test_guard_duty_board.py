@@ -188,7 +188,7 @@ class TestGuardDutyBoard(GuardDutyBoardCase):
         self.assertLessEqual({self.teacher_a, self.teacher_b}, set(teaching.mapped('employee_id')))
 
     def test_attendance_ids_excludes_rows_on_an_archived_calendar(self):
-        """Defense-in-depth (2026-09-01, see plans/course_transition_stale_teacher_assignments.md):
+        """Defense-in-depth (2026-09-01, issue #384):
         a row can be active=True while its own parent calendar is archived - e.g. a leftover
         non-teaching commitment on a calendar that has since rolled over to a new one for a
         different course. Must never surface here regardless of the row's own active flag -

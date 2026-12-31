@@ -12,8 +12,8 @@ Aquesta guia explica les dues maneres en què un alumne deixa el centre — la *
 
 1. [Dues accions diferents, dos moments diferents](#dues-accions-diferents-dos-moments-diferents)
 2. [Marcar una graduació](#marcar-una-graduació)
-3. [Tramitar una baixa](#tramitar-una-baixa)
-4. [Què fa una baixa, pas a pas](#què-fa-una-baixa-pas-a-pas)
+3. [Tramitar una baixa](#tramitar-una-baixa-o-una-expulsió)
+4. [Què fa una baixa, pas a pas](#què-fa-una-baixa-o-una-expulsió-pas-a-pas)
 5. [Desfer una baixa tramitada per error](#desfer-una-baixa-tramitada-per-error)
 
 ---

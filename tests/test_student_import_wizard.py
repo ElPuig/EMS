@@ -389,7 +389,6 @@ class TestStudentImportWizard(TransactionCase):
         # Intentional behavior (import anyway, note for later manual placement) - but
         # now also surfaced in stats['warnings'], visible in the result summary a
         # secretary actually reviews, not just buried in the student's comment field.
-        # See plans/student_import_wizard_data_quality_gaps.md (now resolved).
         row, col_map = self._row_and_col_map({
             'Grup Classe': 'NO-SUCH-GROUP-CODE',
             'Nom': 'Groupless',
@@ -700,7 +699,7 @@ class TestStudentImportWizard(TransactionCase):
     def test_action_import_tolerates_full_real_column_set(self):
         # The real Esfera/SAGA export has 86 columns, far more than the handful this
         # wizard actually reads (confirmed against a real, anonymized export - see
-        # plans/student_import_wizard_esfera_gaps.md). Never verified before that the ~50
+        # issue #367). Never verified before that the ~50
         # extra columns it doesn't use (address sub-fields, tutor legal/notification flags,
         # a second "Contacte propis alumne" block, etc.) don't break parsing.
         FULL_REAL_COLUMNS = [

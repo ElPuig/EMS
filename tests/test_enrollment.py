@@ -59,7 +59,7 @@ class TestEnrollment(TransactionCase):
             'end_date': date(2026, 6, 30),
         })
         # student_ids lives on the schedule line, not the template (see
-        # plans/calendar_driven_attendance_templates.md, point 1) - the enrollment sync hooks
+        # issue #372) - the enrollment sync hooks
         # this test file exercises need a real line to write onto.
         self.env['ems.attendance_schedule'].create({
             'attendance_template_id': template.id,
@@ -192,7 +192,7 @@ class TestEnrollment(TransactionCase):
         # _ems_sync_grade_subject_remove() is keyed by (student_id, group_id, subject_id),
         # not by the deleted row's own id - unlike its sibling
         # _ems_sync_attendance_template_remove(), it used to have no guard against a
-        # still-enrolled student (see plans/grade_subject_remove_missing_still_enrolled_guard.md).
+        # still-enrolled student.
         # The unique(student_id, group_id, subject_id) constraint on ems.enrollment now makes
         # the real trigger (a duplicate row for the exact same triple) unreachable via the
         # ORM, so this calls the sync method directly rather than through unlink() - a
@@ -335,7 +335,7 @@ class TestEnrollment(TransactionCase):
     # -- unique (student, group, subject) --------------------------------------
 
     def test_duplicate_student_group_subject_raises(self):
-        # See plans/enrollment_junction_duplicate_constraint.md - 21 duplicate
+        # 21 duplicate
         # triples were found in production before this constraint existed.
         self._create_enrollment()
         with self.assertRaises(Exception):

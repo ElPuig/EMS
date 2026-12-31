@@ -1025,7 +1025,7 @@ Issue #1001 cut it from 26 entries to about 13 (V13 prototype: "do not overwhelm
 
 | Section | Entries | Who |
 |---|---|---|
-| *Home* | An entry of its own, the first (`action_erasmus_pending`, see [Inici](#inici-issues-1001-and-1056)) | Everyone with the app |
+| *Home* | An entry of its own, the first (`action_erasmus_pending`, see [Inici](#inici-issues-1001-1056-and-1065)) | Everyone with the app |
 | *Calls* | An entry of its own (`action_erasmus_call`): each call's applications, ranking, resolutions, claims and offers are the links of its *Applications* fold | Team, Head of Studies / Director |
 | *Mobilities* | one screen: students by month, staff, groups (issue #1065) | Team, Head of Studies / Director |
 | *Projects* | An entry of its own (`action_erasmus_project`: the economic list, its pivot and the form; issue #789); its tabs hold the economy | Team, Secretary, Director |

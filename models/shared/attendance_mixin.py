@@ -2,7 +2,7 @@
 
 from odoo import models
 
-# NOTE: internal marker (see plans/calendar_driven_attendance_templates.md, point 3) - a template
+# NOTE: internal marker (see issue #372) - a template
 # is only ever meant to be created/archived as a CONSEQUENCE of syncing a teacher's calendar
 # (ems.attendance_template._sync_from_schedule_batch*) or a course transition
 # (ems.course_transition_wizard), never directly by a user. create()/unlink() are already revoked
@@ -67,8 +67,7 @@ class EmsAttendanceMixin(models.AbstractModel):
         and rely on its own 'action_archive()'/'copy()' behavior (e.g. cascading to children) -
         this method only supplies the shared decision, not any model-specific mechanics.
 
-        NOTE: BOTH branches run with the template-lock bypass and sudo() (see
-        plans/calendar_driven_attendance_templates.md, point 3, and its 2026-08-11 refinement
+        NOTE: BOTH branches run with the template-lock bypass and sudo() (issue #372,
         locking most of ems.attendance_template's and ems.attendance_schedule's own fields the same
         way) - required for every legitimate internal caller of this method (the schedule-sync
         pipeline, course_transition_wizard's departing-co-teacher correction, the import wizard's
@@ -101,8 +100,8 @@ class EmsAttendanceMixin(models.AbstractModel):
         find, the moment that drift happens. If more than one line matches (e.g. a stale one left
         behind by an earlier edit alongside a newer one), every match is returned - the caller
         decides what to do with each, not this lookup. Extracted as a shared, standalone lookup
-        rather than yet another narrowly-scoped inline copy: a full audit (see
-        plans/course_transition_teacher_schedule_archival.md) found every existing occurrence too
+        rather than yet another narrowly-scoped inline copy: a full audit
+        found every existing occurrence too
         tied to its own caller to reuse directly. Meant to be called on the model itself
         (self.env['ems.attendance_schedule'].find_schedule_lines_for_teaching(...)) rather than a
         specific record - there is no natural 'self' for a lookup like this. Used by the

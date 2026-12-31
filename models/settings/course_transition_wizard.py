@@ -794,9 +794,7 @@ class ems_course_transition_wizard(models.TransientModel):
         Returns the distinct set of teachers whose calendar had at least one migrating block this
         run - captured *before* archiving them, since `_migrating_calendar_blocks()`'s own search
         would otherwise silently exclude them once archived - for `_apply_calendar_rollover()` to
-        check afterwards (phases 6-7).
-
-        See plans/course_transition_teacher_schedule_archival.md, phase 5c.
+        check afterwards.
         """
         self.ensure_one()
         blocks = self._migrating_calendar_blocks()
@@ -809,7 +807,7 @@ class ems_course_transition_wizard(models.TransientModel):
         return affected_teachers
 
     def _apply_calendar_rollover(self, teachers):
-        """Step 7b — phases 6+7 of the plan: for every teacher `_apply_calendar_archival()` just
+        """Step 7b: for every teacher `_apply_calendar_archival()` just
         touched, checks whether their CURRENT calendar has zero remaining *active teaching* blocks
         (a non-teaching commitment - guard duty, a meeting... - doesn't count, and doesn't block the
         rollover) — if so, rolls them onto a calendar for `target_course_id`, reactivating one
@@ -817,12 +815,12 @@ class ems_course_transition_wizard(models.TransientModel):
         cycle already created and archived it), minting a fresh one otherwise, seeded from whatever
         framework the outgoing calendar itself followed (falling back to the company's own default
         framework for a calendar that was never seeded from one). The now-empty calendar is
-        archived — never left orphaned (decision 5) — and `resource_calendar_id` reassigned.
+        archived — never left orphaned — and `resource_calendar_id` reassigned.
 
         A calendar that still has real teaching left (e.g. this teacher also teaches a study that
         hasn't transitioned yet) is left completely untouched here — this is deliberately NOT a
-        blanket per-teacher rollover, only ever triggered by the specific condition decision 5/7
-        describe.
+        blanket per-teacher rollover, only ever triggered by the specific condition
+        above.
         """
         self.ensure_one()
         for teacher in teachers:
@@ -845,7 +843,7 @@ class ems_course_transition_wizard(models.TransientModel):
             teacher.resource_calendar_id = next_calendar
 
     def _apply_teaching_resync(self, teachers):
-        """Step 7c (added 2026-09-01, see plans/course_transition_stale_teacher_assignments.md) -
+        """Step 7c (added 2026-09-01, issue #384) -
         resyncs 'ems.teaching' for every teacher `_apply_calendar_archival()` found migrating,
         straight from their own CURRENT 'resource_calendar_id' (whichever `_apply_calendar_
         rollover()` just above left them on: a fresh one for a fully rolled-over teacher, empty

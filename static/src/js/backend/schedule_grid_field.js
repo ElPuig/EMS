@@ -235,8 +235,8 @@ export class ScheduleGridField extends Component {
         const derived = this.derivedBreakEntries.filter((entry) =>
             Number(entry.data.dayofweek) === dayIndex && this._hasValidDuration(entry) && !occupied.has(`${entry.data.hour_from}_${entry.data.hour_to}`));
         const combined = [...real, ...derived];
-        // Two entries can legitimately share the exact same hour_from/hour_to now (see plans/
-        // calendar_driven_attendance_templates.md's "Mid-course subject handoff" refinement - e.g. a
+        // Two entries can legitimately share the exact same hour_from/hour_to now (a
+        // mid-course subject handoff, issue #372 - e.g. a
         // regular module until February, the end-of-course project from March, same weekday/time) -
         // render them side by side instead of one silently hiding the other underneath it.
         const bySlot = new Map();

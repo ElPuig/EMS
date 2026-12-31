@@ -142,8 +142,8 @@ class TestWorkingSchedule(TransactionCase):
 
     def test_attendance_row_active_defaults_true_and_can_be_archived(self):
         # 'active' added 2026-08-06 (core resource.calendar.attendance has none) so a course
-        # transition can archive a teacher's migrating blocks instead of unlink()-ing them - see
-        # plans/course_transition_teacher_schedule_archival.md. Odoo's own generic action_archive()
+        # transition can archive a teacher's migrating blocks instead of unlink()-ing them.
+        # Odoo's own generic action_archive()
         # already works for any model with this field, no override needed here.
         calendar = self.env['resource.calendar'].create({'name': 'Test Active (Working Schedule)'})
         calendar.apply_schedule_changes([{
@@ -158,7 +158,7 @@ class TestWorkingSchedule(TransactionCase):
 
     def test_calendar_action_archive_cascades_to_its_attendance_rows(self):
         """Mirrors 'ems.attendance_template.action_archive()' 's own cascade to its schedule
-        lines (2026-09-01, see plans/course_transition_stale_teacher_assignments.md) - archiving
+        lines (2026-09-01, issue #384) - archiving
         the calendar itself must not leave any of its own rows dangling active, regardless of
         which kind (teaching or non-teaching) they are."""
         calendar = self.env['resource.calendar'].create({'name': 'Test Cascade (Working Schedule)'})
@@ -188,8 +188,8 @@ class TestWorkingSchedule(TransactionCase):
         return self.env['hr.employee'].create({'name': name})
 
     def test_create_derives_name_from_employee_and_course(self):
-        # 'employee_id'/'course_id' added 2026-08-06 - see
-        # plans/course_transition_teacher_schedule_archival.md. 'name' is auto-derived from them
+        # 'employee_id'/'course_id' added 2026-08-06.
+        # 'name' is auto-derived from them
         # ("<teacher> (<course>)") when the caller doesn't pass an explicit one, matching the
         # long-standing naming convention without every caller having to build the string by hand.
         employee = self._bare_employee('Test Derive Name With Course (Working Schedule)')
@@ -290,7 +290,7 @@ class TestWorkingSchedule(TransactionCase):
         self.assertIn(self.group, template.group_ids)
 
     def test_apply_schedule_changes_links_calendar_attendance_to_schedule_line(self):
-        # See plans/calendar_driven_attendance_templates.md, point 4 - the real FK replacing the
+        # Issue #372 - the real FK replacing the
         # inferred (teacher+subject+group+weekday/time) matching find_schedule_lines_for_teaching
         # otherwise needs.
         schedule = self.env['resource.calendar'].create({'name': 'Test FK Link (Working Schedule)'})
@@ -863,8 +863,8 @@ class TestWorkingSchedule(TransactionCase):
         self.assertEqual(summary['teaching']['total'], 1)
 
     def test_get_schedule_hours_summary_counts_a_date_split_slot_only_once(self):
-        # See plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff"
-        # refinement - two rows sharing the same weekday/overlapping time but scoped to different,
+        # Issue #372, a mid-course subject handoff:
+        # two rows sharing the same weekday/overlapping time but scoped to different,
         # non-overlapping date ranges represent the SAME weekly slot, not two separate ones - must
         # count once (the longer entry), not add both durations together.
         schedule = self.env['resource.calendar'].create({'name': 'Test Hours Summary Date Split (Working Schedule)'})

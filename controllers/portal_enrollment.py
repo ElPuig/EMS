@@ -451,8 +451,7 @@ class EMSPortalController(CustomerPortal):
         if iban_doc:
             iban_doc.sudo().write({'expiry_date': new_expiry})
             # Re-apply regardless of prior state: an already-approved document must
-            # always mean a trusted bank account (see
-            # plans/student_document_iban_renewal_allow_out_payment.md - a document
+            # always mean a trusted bank account (a document
             # approved through an older version of this route could still be missing
             # allow_out_payment even though its status already reads 'approved').
             iban_doc.sudo()._apply_bank_account()

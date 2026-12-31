@@ -16,7 +16,7 @@ class SaleOrder(models.Model):
     def init(self):
         """Partial unique index backstopping _check_unique_enrollment_per_course at the DB
         level - a plain _sql_constraints unique can't express "unique except when
-        cancelled" (see plans/enrollment_header_unique_race_condition.md, now resolved).
+        cancelled", and two concurrent transactions could both pass the Python check.
         Mirrors the Python constraint's own skip conditions (cancelled / no partner / no
         course) exactly, so it only ever fires for the same cases the Python check does.
         """
@@ -478,8 +478,7 @@ class SaleOrder(models.Model):
         always sets both together; _ems_suggest_group refuses to suggest a group at all
         while ems_study_id is empty). The onchanges (above) only enforce this client-side;
         a direct write (e.g. a tutor editing the form directly instead of going through
-        the wizard) needs the same guard server-side. See
-        plans/enrollment_header_tutor_guard_gap.md."""
+        the wizard) needs the same guard server-side."""
         for order in self:
             if order.ems_group_id and order.ems_group_id.study_id != order.ems_study_id:
                 raise ValidationError(_(
@@ -495,8 +494,7 @@ class SaleOrder(models.Model):
         never drifts out of sync with security/rules/contacts.xml (the same class of
         duplication bug fixed for ems.authorization.template's matching semantics).
         Gives both cases the same friendly ValidationError instead of a bare
-        AccessError for the wrong-student-tutor case. See
-        plans/enrollment_header_tutor_guard_gap.md (now resolved).
+        AccessError for the wrong-student-tutor case.
         """
         if not self.env.user.has_group('ems.group_teacher'):
             return False
@@ -1096,8 +1094,7 @@ class SaleOrder(models.Model):
                 # because Odoo's own account.move validation strips an untrusted
                 # partner_bank_id under sudo/portal contexts regardless. An IBAN must
                 # be genuinely approved first (action_approve(), or the portal renewal
-                # flow, both of which set allow_out_payment) - see
-                # plans/student_document_iban_renewal_allow_out_payment.md.
+                # flow, both of which set allow_out_payment).
                 if not bank.allow_out_payment:
                     raise ValidationError(_(
                         "Cannot generate a direct-debit invoice for '%(name)s': the "

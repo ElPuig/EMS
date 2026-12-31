@@ -69,8 +69,8 @@ def _replicate_plannings_across_history(env):
                 continue
             # install_mode=True: check_ponderation/check_course_id_required (models/planning/
             # planning.py) already skip themselves under this context, same as the original CSV
-            # load - needed because some pre-existing plannings may not sum to 100 (see
-            # plans/ems_planning_outcome_ponderation_over_100.md - _fix_subject_1665_outcome_
+            # load - needed because some pre-existing plannings may not sum to 100
+            # (_fix_subject_1665_outcome_
             # ponderation below cleans up the one confirmed case, but this replication step
             # itself must not block on it). planning_outcome_ids is a plain one2many, copy=False
             # by default (confirmed empirically 2026-09-23) - copy() alone silently drops the
@@ -96,8 +96,8 @@ def _fix_subject_1665_outcome_ponderation(env):
     ems.planning_outcome only became 'living data' (frozen, see res.company.
     _EMS_LIVING_CUSTOM_DATA_MODELS) as part of this same version, the very next upgrade before
     that fix landed silently reverted the 5 CSV-managed lines back to their original values,
-    leaving the stray 6th line orphaned. See plans/ems_planning_outcome_ponderation_over_100.md
-    for the full investigation. Developer-confirmed weights (2026-09-23): RA1=15, RA2=20,
+    leaving the stray 6th line orphaned.
+    Developer-confirmed weights (2026-09-23): RA1=15, RA2=20,
     RA3=15, RA4=20, RA5=15, RA6=15.
 
     Corrects planning_outcome_ids in place for every ems.planning of this subject, across every

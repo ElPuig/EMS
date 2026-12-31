@@ -413,7 +413,7 @@ backend test coverage before this pass. The same tour file's other entry
 (`ems_attendance_session_continuation`) covers the same-day continuation banner/auto-copy
 described above, likewise previously untested in a real browser.
 
-## Search view: "Archived" filter added, `session_teacher_id` made searchable (2026-08-06, phase 8 of `plans/course_transition_teacher_schedule_archival.md`)
+## Search view: "Archived" filter added, `session_teacher_id` made searchable (2026-08-06)
 
 `views/attendance/attendance_session/search.xml` had no `<filter name="inactive">` at all — an
 archived session (e.g. one belonging to a schedule line archived by the course transition

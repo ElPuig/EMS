@@ -11,7 +11,7 @@ def _archive_orphaned_calendar_rows(cr):
     calendar - exactly what 'ems_working_schedule.action_archive()' 's new cascade
     (models/employees/working_schedule.py) would already have done, applied retroactively to
     state that predates it. Found via the Guard Duty Board still showing a departed/reassigned
-    teacher's stale guard-duty slot - see plans/course_transition_stale_teacher_assignments.md."""
+    teacher's stale guard-duty slot - see issue #384."""
     cr.execute("""
         UPDATE resource_calendar_attendance rca
         SET active = false

@@ -40,7 +40,7 @@ class TestEmployeeScheduleLifecycle(TransactionCase):
         self.assertIn('Test Rename B (Employee Schedule Lifecycle)', employee.resource_calendar_id.name)
 
     def test_create_teacher_calendar_gets_employee_id_and_course_id(self):
-        # Added 2026-08-06 - see plans/course_transition_teacher_schedule_archival.md: a personal
+        # Added 2026-08-06: a personal
         # calendar's own 'employee_id'/'course_id' make it a queryable historical record on its own
         # terms, set once at creation.
         employee = self.env['hr.employee'].create({
@@ -102,8 +102,8 @@ class TestEmployeeScheduleLifecycle(TransactionCase):
         self.assertTrue(framework.exists())
 
     def test_ems_create_personal_calendar_backfills_a_calendar_less_teacher(self):
-        # Simulates a teacher that predates create()'s own auto-calendar override (see
-        # plans/calendar_driven_attendance_templates.md's "Migration requirement" section) - a
+        # Simulates a teacher that predates create()'s own auto-calendar override
+        # (issue #372) - a
         # real gap found 2026-08-11, since 'write()' has no equivalent logic for a teacher whose
         # calendar was cleared (or whose employee_type only became 'teacher' later). The backfill
         # helper (called by post_init_hook and migrations/18.0.0.22.0/post-migrate.py) must be able

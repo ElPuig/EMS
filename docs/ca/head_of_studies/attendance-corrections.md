@@ -56,7 +56,7 @@ Si t'han enviat una sol·licitud (la veuràs com a activitat pendent, i també a
 
 > T'has equivocat? Els botons **Acceptar** i **Rebutjar** continuen disponibles després de decidir, així que pots canviar d'opinió en qualsevol moment — clicar l'altre botó reverteix la decisió anterior.
 
-> Una sol·licitud la poden decidir els caps d'estudis de la branca de l'empleat/ada (vegeu [Quins fitxatges i sol·licituds són teus](#quins-fitxatges-i-sol·licituds-són-teus)), Direcció i l'Administrador. No veus les sol·licituds d'altres branques.
+> Una sol·licitud la poden decidir els caps d'estudis de la branca de l'empleat/ada (vegeu [Quins fitxatges i sol·licituds són teus](#quins-fitxatges-i-sollicituds-són-teus)), Direcció i l'Administrador. No veus les sol·licituds d'altres branques.
 >
 > *Decidir només les sol·licituds de la teva branca es va introduir a la versió 18.0.0.36.0; fins aleshores, qualsevol cap d'estudis podia decidir qualsevol sol·licitud.*
 

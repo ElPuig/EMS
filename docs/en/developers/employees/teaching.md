@@ -40,7 +40,7 @@ Also called from the course transition wizard now (`_apply_teaching_resync`, see
 — both read `hr.employee._teaching_entries_from_calendar()` (a teacher's current calendar,
 translated into this same entries shape) as their source of truth, added 2026-09-01 after
 `ems.teaching` was found to never get resynced by either (see
-`plans/course_transition_stale_teacher_assignments.md`).
+issue #384).
 
 **Runs as superuser, and is private for that reason (issue #531).** Who may change a teacher's
 teaching assignments is decided by who may write that teacher's calendar

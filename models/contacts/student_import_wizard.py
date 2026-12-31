@@ -234,8 +234,7 @@ class EmsStudentImportWizard(models.TransientModel):
         notes = self._build_student_notes(get, esfera_code, group)
         if esfera_code and not group:
             # Intentional (not every group may exist in EMS yet at import time), but
-            # surfaced in the result summary too, not just the comment note above —
-            # see plans/student_import_wizard_data_quality_gaps.md (now resolved).
+            # surfaced in the result summary too, not just the comment note above.
             stats['warnings'].append(_(
                 "%(name)s: no group found for Esfera code '%(code)s' — imported "
                 "without a group, needs manual placement.",

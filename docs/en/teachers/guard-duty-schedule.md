@@ -104,7 +104,7 @@ Refused and cancelled requests are not shown.
 
 An absence their chief or the Head of Studies already knows about, but the teacher has not requested yet (a *detected absence*, see below), is also shown as awaiting approval. So is a day already over on which the teacher did not check in, once EMS has detected it.
 
-A teacher on an ordinary guard duty who is away is marked in the Guard duty column, and produces no line in the Absences column: they have no class of their own for anyone to cover. A guard duty that is a fixed post, like the WC or the break guard, is different: somebody has to be there, so when its teacher is away it gets its own line in the **Guard duty** column of the Absences table, under the guards of its own block, with the guard duty's name (for example **Guard (WC)**) where a class shows its group, to be covered like a class (see [Covering a WC or break guard](#covering-a-wc-or-break-guard)).
+A teacher on an ordinary guard duty who is away is marked in the Guard duty column, and produces no line in the Absences column: they have no class of their own for anyone to cover. A guard duty that is a fixed post, like the WC or the break guard, is different: somebody has to be there, so when its teacher is away it gets its own line in the **Guard duty** column of the Absences table, under the guards of its own block, with the guard duty's name (for example **Guard (WC)**) where a class shows its group, to be covered like a class (see [Covering a WC or break guard](../department_chiefs/absences.md#covering-a-wc-or-break-guard)).
 
 Only the fact that somebody is away is shown here. The type of absence, its reason and any supporting document are not.
 

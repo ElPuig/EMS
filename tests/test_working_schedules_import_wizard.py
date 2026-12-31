@@ -532,8 +532,8 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
         # Reported 2026-08-01: a not-yet-identified (pending-code) teacher's schedule content must
         # still be parsed (not skipped just because its own identity isn't resolved yet). Updated
         # 2026-08-05: an unresolvable group acronym in that row no longer blocks the intro screen -
-        # it's deferred to the new 'groups' step instead (see 'plans/
-        # working_schedule_import_redesign.md's step 2), same as for an identified teacher.
+        # it's deferred to the new 'groups' step instead,
+        # same as for an identified teacher.
         attachment = self.env['ir.attachment'].create({
             'name': 'planner_pending_bad_group.xml',
             'datas': self._xml_file_with_hour_node(
@@ -611,8 +611,8 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
             )
         ) + '</root>'
         # import_mode='replace': a genuine swap means each teacher's OLD slot must actually go
-        # away, not just gain a second one alongside it - the default 'combine' mode (2026-09-02,
-        # see plans/calendar_pipeline_simplification.md) never removes a slot this file doesn't
+        # away, not just gain a second one alongside it - the default 'combine' mode (2026-09-02)
+        # never removes a slot this file doesn't
         # redescribe, so under 'combine' this second import would leave BOTH teachers still
         # holding their ORIGINAL slot too, which would make this genuinely collide with the new
         # one sharing the same room - exactly the false-vs-real collision distinction this test
@@ -852,8 +852,8 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
 
     def test_continue_from_intro_unknown_group_defers_to_groups_step(self):
         # Updated 2026-08-05: an unresolvable group no longer blocks the intro screen - it's
-        # deferred to the 'groups' step instead (see 'plans/working_schedule_import_redesign.md's
-        # step 2). Unlike an unknown e-mail (deferred all the way to Import), this one still needed
+        # deferred to the 'groups' step instead.
+        # Unlike an unknown e-mail (deferred all the way to Import), this one still needed
         # '_parse_schedule_entries' itself to keep producing entries for the node instead of raising
         # - see 'pending_group_names'.
         attachment = self.env['ir.attachment'].create({
@@ -979,7 +979,7 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
         rows = self.teacher.resource_calendar_id.attendance_ids.filtered(lambda a: a.subject_id)
         self.assertEqual(rows.subject_id, self.other_subject)
 
-    # --- import_mode: combine vs. replace (2026-09-02, see plans/calendar_pipeline_simplification.md) ---
+    # --- import_mode: combine vs. replace (2026-09-02) ---
 
     def _bounded_monday_file(self, email_and_name, hour1, subject, group, hour2):
         """A single-teacher planner file with one real class period (hour1) explicitly bounded by
@@ -1997,7 +1997,7 @@ class TestWorkingSchedulesImportWizard(TransactionCase):
         '_parse_schedule_entries'); writing it once per NODE instead of once per REAL teacher let
         the second node's write (down to just '[[5]]' once prevail_left drops its one entry) wipe
         the first node's calendar row the moment it was written - found while making the template
-        sync read the calendar back (reverted, see plans/calendar_pipeline_simplification.md), but
+        sync read the calendar back (reverted), but
         this specific within-batch bug was real and worth keeping fixed on its own. Checks the
         CALENDAR directly (the other tests around this one only ever checked the resulting
         template)."""

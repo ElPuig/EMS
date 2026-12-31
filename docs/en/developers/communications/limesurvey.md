@@ -192,7 +192,7 @@ flowchart TD
 `_build_csv()`'s `department` column is a hardcoded literal `"DEPARTMENT"` for every row —
 unlike every other column (`level`, `topic`, `subject_code`, `subject_name`, `degree`,
 `group`, `trainer`), which is read from the actual survey response via a per-block `{prefix}`
-key (see [Block 4](#block-4-emslimesurvey_header-crud--action-methods) below for where those
+key (see [Block 4](#block-4-emslimesurvey_header) below for where those
 prefixed keys come from). Confirmed by reading `replace_block_content()` (the function that
 fills in a block's own placeholders when a survey is generated): there is no `{'DEPARTMENT'}`
 placeholder anywhere in the block-generation pipeline, unlike `{'LEVEL'}`/`{'S_CODE'}`/
@@ -480,8 +480,8 @@ had actually been verified in a browser** — it hadn't; `static/tests/tours/lim
 opens the block's own registered form in a modal dialog): create a header, add a block,
 toggle `special` on, pick the `special_type` radio option, save, reopen to confirm it
 persisted. Building it caught two real, pre-existing (not new) bugs unrelated to this
-specific change — see `plans/missing_tour_coverage_audit.md`, the backlog item this
-prompted for the rest of the module:
+specific change (a check of every screen's browser coverage in the rest of the module
+followed it):
 - Odoo's `SelectionField` JSON-stringifies the option `value` HTML attribute, so
   `run: "select students"` on the header's own `target` field silently selects nothing —
   `run: "selectByLabel Students"` is the correct action for a plain `<select>`.

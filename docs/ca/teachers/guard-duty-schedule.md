@@ -6,7 +6,7 @@
 
 Consulta on és cada docent, i qui està de guàrdia, a cada franja horària de la setmana — no només el teu propi horari.
 
-**Rol necessari:** Docent (només lectura; els horaris els configura un Cap de departament o superior des de l'horari setmanal propi del docent corresponent). Organitzar una absència des de la Taula d'absències correspon al Cap de departament o de seminari del docent absent i als qui són per sobre seu (consulta [Organitzar una absència](#organitzar-una-absencia)), que també poden introduir una absència detectada per a un docent del seu departament; un docent de guàrdia també pot agafar-se ell mateix una classe sense docent (consulta [Cobrir tu mateix una classe](#cobrir-tu-mateix-una-classe)). Quan els estudis del grup tenen un departament que els gestiona, els caps d'aquell departament també la poden organitzar.
+**Rol necessari:** Docent (només lectura; els horaris els configura un Cap de departament o superior des de l'horari setmanal propi del docent corresponent). Organitzar una absència des de la Taula d'absències correspon al Cap de departament o de seminari del docent absent i als qui són per sobre seu (consulta [Organitzar una absència](#organitzar-una-absència)), que també poden introduir una absència detectada per a un docent del seu departament; un docent de guàrdia també pot agafar-se ell mateix una classe sense docent (consulta [Cobrir tu mateix una classe](#cobrir-tu-mateix-una-classe)). Quan els estudis del grup tenen un departament que els gestiona, els caps d'aquell departament també la poden organitzar.
 
 ---
 
@@ -79,7 +79,7 @@ La taula fa servir els mateixos trams de temps que l'horari, amb una columna per
 - **Una columna per àrea** — una línia per cada classe que es queda sense docent en aquella àrea: qui falta, i el grup, l'assignatura i l'aula que s'han de cobrir, dins d'un bloc amb l'hora de la classe. El pati de l'àrea surt com un bloc "Pati".
 - **Guàrdia** — els docents de guàrdia, agrupats per la franja de la seva guàrdia, els mateixos que mostra l'horari.
 
-A la columna **Guàrdia**, la casella d'un docent de guàrdia es veu com sempre quan el pots assignar (la indicació recorda que s'assigna des de la línia d'una absència) i, si tu mateix ets de guàrdia, la teva, perquè pots agafar una classe. Un docent de guàrdia lliure que no pots assignar surt en gris clar: el d'una altra àrea (només l'assigna qui organitza aquella àrea) o qualsevol company si no organitzes absències; la indicació ho diu. Un docent de guàrdia que no pot cobrir res surt en gris, amb la vora discontínua i el nom ratllat: falta, encara no ha fitxat (també porta una icona de rellotge) o ja és amb un grup (la indicació diu amb quin). Qui organitza les absències també pot fer clic a la casella d'un docent de guàrdia lliure per enviar-lo a donar suport a un docent que és a classe (vegeu [Enviar un docent de guàrdia de suport](../department_chiefs/absences.md#enviar-un-docent-de-guardia-de-suport)).
+A la columna **Guàrdia**, la casella d'un docent de guàrdia es veu com sempre quan el pots assignar (la indicació recorda que s'assigna des de la línia d'una absència) i, si tu mateix ets de guàrdia, la teva, perquè pots agafar una classe. Un docent de guàrdia lliure que no pots assignar surt en gris clar: el d'una altra àrea (només l'assigna qui organitza aquella àrea) o qualsevol company si no organitzes absències; la indicació ho diu. Un docent de guàrdia que no pot cobrir res surt en gris, amb la vora discontínua i el nom ratllat: falta, encara no ha fitxat (també porta una icona de rellotge) o ja és amb un grup (la indicació diu amb quin). Qui organitza les absències també pot fer clic a la casella d'un docent de guàrdia lliure per enviar-lo a donar suport a un docent que és a classe (vegeu [Enviar un docent de guàrdia de suport](../department_chiefs/absences.md#enviar-un-docent-de-guàrdia-de-suport)).
 
 Així veus d'un cop d'ull quines guàrdies coincideixen amb cada classe que cal cobrir, encara que les dues àrees tinguin les classes a hores diferents. Un tram on no falta ningú té les columnes d'àrea buides.
 
@@ -87,7 +87,7 @@ En una classe amb codocència (dos docents a la mateixa aula) on només en falta
 
 Un docent que té substitut no hi surt gens: les seves classes i guàrdies són del substitut, de manera que no hi ha res a cobrir.
 
-Tota línia ratllada té aquesta icona, sigui quin sigui el motiu: un altre docent és a la classe, ja s'hi ha enviat un docent de guàrdia (el seu nom apareix al costat), o s'ha comunicat a les famílies que l'alumnat no ha de venir a aquella classe (consulta [Organitzar una absència](#organitzar-una-absencia)). Si falten tots dos, o cada docent té mig grup en una aula diferent, la línia no surt ratllada i sí que cal cobrir la classe.
+Tota línia ratllada té aquesta icona, sigui quin sigui el motiu: un altre docent és a la classe, ja s'hi ha enviat un docent de guàrdia (el seu nom apareix al costat), o s'ha comunicat a les famílies que l'alumnat no ha de venir a aquella classe (consulta [Organitzar una absència](#organitzar-una-absència)). Si falten tots dos, o cada docent té mig grup en una aula diferent, la línia no surt ratllada i sí que cal cobrir la classe.
 
 ![Taula d'absències del mateix dia: una columna per àrea amb les classes que cal cobrir, una ja coberta per un docent de guàrdia, i la guàrdia de pati d'una docent absent a la columna Guàrdia](../../assets/teachers/guard-duty-02-absencies.png)
 
@@ -104,7 +104,7 @@ Les sol·licituds denegades i cancel·lades no es mostren.
 
 Una absència que el seu cap o Prefectura d'Estudis ja coneix, però que el docent encara no ha sol·licitat (una *absència detectada*, vegeu més avall) també es mostra com a pendent d'aprovar. També hi surt un dia ja acabat en què el docent no va fitxar, un cop EMS l'ha detectat.
 
-Un docent de guàrdia ordinària que falta queda marcat a la columna de guàrdia i no genera cap línia a la columna d'absències: no té cap classe pròpia que ningú hagi de cobrir. Una guàrdia que és un lloc fix, com la de WC o la de pati, és diferent: algú hi ha de ser, així que quan en falta el docent té la seva pròpia línia a la columna **Guàrdia** de la taula d'absències, sota els docents de guàrdia del seu bloc, amb el nom de la guàrdia (per exemple **Guàrdia (WC)**) on una classe mostra el grup, i es cobreix com una classe (consulta [Cobrir una guàrdia de WC o de pati](#cobrir-una-guardia-de-wc-o-de-pati)).
+Un docent de guàrdia ordinària que falta queda marcat a la columna de guàrdia i no genera cap línia a la columna d'absències: no té cap classe pròpia que ningú hagi de cobrir. Una guàrdia que és un lloc fix, com la de WC o la de pati, és diferent: algú hi ha de ser, així que quan en falta el docent té la seva pròpia línia a la columna **Guàrdia** de la taula d'absències, sota els docents de guàrdia del seu bloc, amb el nom de la guàrdia (per exemple **Guàrdia (WC)**) on una classe mostra el grup, i es cobreix com una classe (consulta [Cobrir una guàrdia de WC o de pati](../department_chiefs/absences.md#cobrir-una-guàrdia-de-wc-o-de-pati)).
 
 Aquí només es mostra que la persona falta. El tipus d'absència, el motiu i el justificant, no.
 
@@ -129,7 +129,7 @@ La pestanya segueix els filtres de dalt: el dia, el torn (**Matí** o **Tarda**)
 
 ![Canvis del dia: quatre grups, un amb un docent de guàrdia, un que entra més tard amb un docent de guàrdia, un amb una classe moguda que surt abans i un que entra més tard i surt abans](../../assets/teachers/guard-duty-19-memoria-guardies-permisos.png)
 
-És només una memòria per llegir: les reorganitzacions les decideix, i les desfà, qui organitza l'absència (vegeu [Organitzar una absència](#organitzar-una-absencia)).
+És només una memòria per llegir: les reorganitzacions les decideix, i les desfà, qui organitza l'absència (vegeu [Organitzar una absència](#organitzar-una-absència)).
 
 ### El correu sobre una reorganització
 

@@ -219,7 +219,7 @@ already frozen in the year record. These records have no such freezing step, so 
 them findable via the "Archived" filter, matching every other attendance model in this system) is
 the safer default.
 
-### A teacher's calendar rolls onto the next course once teaching empties out (`plans/course_transition_teacher_schedule_archival.md`, phases 6-7)
+### A teacher's calendar rolls onto the next course once teaching empties out
 
 `_apply_calendar_rollover(teachers)` (step 7b, right after `_apply_calendar_archival()` — which
 returns exactly the teacher set this needs, captured *before* their migrating blocks were
@@ -241,14 +241,14 @@ flowchart TD
 - **The emptying check** (`calendar.attendance_ids.filtered(lambda a: a.active and not
   a.non_teaching)`) deliberately ignores non-teaching entries (a guard duty, a coordination
   meeting…) — a teacher who's done teaching but still has a leftover fixed commitment on their old
-  calendar still rolls over; only *real teaching left* blocks it. This is what lets phases 5 and 6
-  cooperate automatically without a manual trigger: a teacher only spanning studies that all
+  calendar still rolls over; only *real teaching left* blocks it. This is what lets the archival and the
+  rollover cooperate automatically without a manual trigger: a teacher only spanning studies that all
   transition together empties out and rolls immediately; one who also teaches a still-pending
   study keeps their current calendar untouched, exactly as before.
 - **Reactivate before create**: searched with `active_test=False` on `(employee_id, course_id)` —
   a calendar for that exact pair can already exist, archived, from an *earlier* transition cycle
   (a teacher who left and came back, or a centre re-running a transition). Reusing it instead of
-  minting a duplicate is what "one-per-(teacher, course), archived, never orphaned" (decision 5)
+  minting a duplicate is what "one-per-(teacher, course), archived, never orphaned"
   actually requires in practice, not just at first creation.
 - **Seeding**: a freshly *created* (not reactivated) calendar is seeded from the outgoing
   calendar's own `source_framework_id` — not unconditionally the company's default — so a teacher
@@ -260,7 +260,7 @@ flowchart TD
   `_apply_calendar_archival()`'s returned teacher set) is the only thing that would otherwise stop
   it from ever reaching a framework calendar by accident.
 
-### The outgoing calendar's leftover non-teaching rows, and `ems.teaching`/`tutor_id` (2026-09-01, `plans/course_transition_stale_teacher_assignments.md`)
+### The outgoing calendar's leftover non-teaching rows, and `ems.teaching`/`tutor_id` (2026-09-01, issue #384)
 
 Two gaps found via a real Guard Duty Board report (a departed/reassigned teacher still showing
 guard-duty slots), both stemming from the same root cause: the archival above is thorough for the
@@ -308,14 +308,14 @@ the same `res.partner._ems_clear_stale_delegate()` helper `_ems_clear_operationa
 already used for a student leaving the centre entirely — extracted so both paths share one
 implementation instead of the check existing in only one of them.
 
-### Browsing archived templates/sessions/calendars afterwards (phase 8 of the same plan)
+### Browsing archived templates/sessions/calendars afterwards
 
 All three models this section's own steps archive can be found again afterwards via the search
 bar's **Filters → Archived** toggle: `ems.attendance_template`/`ems.attendance_session_header`
 needed the filter added by hand (see their own dev docs — Odoo does not auto-add it), while
 `resource.calendar` already had it natively. A new **Course** group-by option on the "Working
 Schedules" list (`working_schedule.md`) is what actually exposes the "who taught, in which
-course" historical query the plan's phase 3-7 fields were built for.
+course" historical query the calendar's `employee_id`/`course_id` were built for.
 
 ### Archiving the graduates (D4, step 2b)
 
@@ -490,7 +490,7 @@ guard — but `sudo()` only sets `env.su`, it does **not** make `env.user` the s
 the guard kept reading the real user: the student confirming on the portal, or the
 secretary confirming in the backend. The guard now lets `env.su` through, which is the
 only signal that separates a form opened by hand from a placement running on somebody's
-behalf. See [`contacts/enrollment.md`](../contacts/enrollment.md#default_get--admin-only-manual-creation).
+behalf. See [`contacts/enrollment.md`](../contacts/enrollment.md#default_get--adminsecretary-only-manual-creation).
 
 ### A student with no enrollment blocks, but only where enrolling is the flow (D17)
 

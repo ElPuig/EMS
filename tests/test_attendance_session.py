@@ -75,7 +75,7 @@ class TestAttendanceSessionHeader(TransactionCase):
             'start_date': date(2020, 1, 1), 'end_date': date(2030, 12, 31),
         })
         # student_ids lives on the schedule line, not the template (see
-        # plans/calendar_driven_attendance_templates.md, point 1).
+        # issue #372).
         cls.schedule = cls.env['ems.attendance_schedule'].create({
             'attendance_template_id': cls.template.id, 'weekday': str(cls.today.weekday()),
             'start_time': 8.0, 'end_time': 9.0, 'space_id': cls.space.id,

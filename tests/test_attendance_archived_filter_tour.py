@@ -7,7 +7,7 @@ from .common import create_level_study_group, force_user_language_to_english
 
 @tagged('post_install', '-at_install')
 class TestAttendanceArchivedFilterTour(HttpCase):
-    """Phase 8 of plans/course_transition_teacher_schedule_archival.md: an explicit 'show
+    """An explicit 'show
     archived' affordance for ems.attendance_template/resource.calendar/ems.attendance_session_header,
     plus the new employee_id/course_id-based grouping on resource.calendar."""
 
@@ -33,8 +33,8 @@ class TestAttendanceArchivedFilterTour(HttpCase):
         })
         # Legitimate test fixture setup (need an already-archived template for the tour to filter
         # on), not testing the archival-lock feature itself - bypass the write() guard that
-        # otherwise blocks archiving a template directly (see plans/
-        # calendar_driven_attendance_templates.md, point 3).
+        # otherwise blocks archiving a template directly (issue
+        # #372).
         template.with_context(ems_bypass_template_lock=True).action_archive()
 
         self.start_tour("/odoo", "ems_attendance_template_archived_filter", login="admin")

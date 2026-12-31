@@ -19,7 +19,7 @@ graph TD
 - `is_framework` (Boolean) — marks a calendar as a reusable **schedule framework** (a level's bell-schedule template) instead of a real teacher's personal calendar.
 - `level_id` (Many2one `ems.level`) — which level a framework belongs to (ESO, BTX, CFGM...). Not required — one framework can also be the centre-wide default with no level.
 - `source_framework_id` (Many2one `resource.calendar`, domain `is_framework=True`) — which framework a *personal* calendar was built from. This is the only thing that lets the "Schedule" tab keep showing a teacher's still-unassigned periods on every future edit (see "The empty-slot rule" below) — it is set by `seed_from_framework()` and by `apply_schedule_changes()`'s `source_framework_id` argument, never edited by hand.
-- `employee_id` (Many2one `hr.employee`), `course_id` (Many2one `ems.course`) — added 2026-08-06 (see `plans/course_transition_teacher_schedule_archival.md`) so a personal calendar is a permanent, queryable historical record of "who taught, in which course" on its own terms, independent of `hr.employee.resource_calendar_id` (which only ever points at an employee's *current* calendar — see `get_employee()` below). Both are set once at creation (`ems_employee.create()`) and left alone afterwards; blank for a framework calendar, which has no employee/course of its own. Not yet backfilled on pre-existing rows — a calendar created before this phase has neither set, and its `get_employee()`/`_refresh_personal_name()` both fall back to the pre-existing reverse-search mechanism for that case (see below).
+- `employee_id` (Many2one `hr.employee`), `course_id` (Many2one `ems.course`) — added 2026-08-06 so a personal calendar is a permanent, queryable historical record of "who taught, in which course" on its own terms, independent of `hr.employee.resource_calendar_id` (which only ever points at an employee's *current* calendar — see `get_employee()` below). Both are set once at creation (`ems_employee.create()`) and left alone afterwards; blank for a framework calendar, which has no employee/course of its own. Not yet backfilled on pre-existing rows — a calendar created before this phase has neither set, and its `get_employee()`/`_refresh_personal_name()` both fall back to the pre-existing reverse-search mechanism for that case (see below).
 - `unique_name` SQL constraint (pre-existing).
 - **`create()` override** — auto-derives `name` (`"<employee_id.name> (<course_id.name>)"`, or just `employee_id.name` if no `course_id`) from `employee_id`/`course_id` when the caller sets those but not an explicit `name`, so the naming convention has a single source of truth instead of every caller building the string by hand. An explicit `name` in `vals` always wins.
 - **`get_employee()`** — prefers the stored `employee_id` (keeps working once this calendar is no longer any employee's *current* one, e.g. after a course transition supersedes it), falling back to the original reverse search (`hr.employee.search([('resource_calendar_id', '=', self.id)])`) for a calendar predating this field. That reverse search only returns a match when it's unique: any employee never assigned a personal calendar (every non-teacher, and a teacher predating `_ems_create_personal_calendar()`) still carries `resource.mixin`'s shared company-default `resource_calendar_id`, so several employees can legitimately share the same calendar — an ambiguous match returns an empty recordset instead of the several employees found, matching every caller's own "no owner" handling. Bug fixed 2026-09-01: an unguarded reverse search used to raise `ValueError: Expected singleton` (via `_refresh_personal_name()`'s `employee.name` read) the moment two employees shared a calendar, e.g. any employee `write()`-renamed while still on the shared default.
@@ -30,7 +30,7 @@ graph TD
   ever archives a calendar once its teaching blocks are gone — a non-teaching row left on it at
   that point (guard duty, a coordination meeting) was never in scope for that step, and without
   this cascade stayed `active=True` forever on a calendar nobody's `resource_calendar_id` points
-  to any more (see `plans/course_transition_stale_teacher_assignments.md` — found via the Guard
+  to any more (issue #384 — found via the Guard
   Duty Board still showing a departed/reassigned teacher). Each block it archives is marked
   `archived_with_calendar=True`, so unarchiving the teacher can restore exactly those (issue #722).
 - **`_restore_blocks_archived_with_calendar()`** (issue #722) — reactivates the blocks marked
@@ -43,7 +43,7 @@ graph TD
 - `space_id` (Many2one `ems.space`, plain stored field since 2026-08-05 — was a compute) — the classroom. Defaulted from `group_ids[:1].space_id` at creation (`create()`, same "first group wins when several share a slot" simplification as before), but a one-off divergence from the group's own room now survives instead of being silently re-derived on every load — see "Room granularity" below.
 - `level_id` (Many2one `ems.level`, optional, issue #846) — the level a tutoring block (a `non_teaching` type coded `tutoring` or `level_or_tutoring`: TT, ATAL) is given to. Read only by `get_schedule_declaration_summary()`, which puts the block's hours on that level's T- row (a level with no declaration code falls back to the teacher's rule); a block without one keeps the teacher-level rule. Why per block and not per employee: a teacher can have student support in ESO and in Bachillerato. Not in `_SYNC_TRIGGER_FIELDS` (it changes no teaching row). Editable in the attendance form (visible only on a tutoring block, through the related `non_teaching_declaration_code`) and on the Schedule tab's card (`schedule_grid_field.js`: `isTutoringCard()`/`onCardLevelChange()`, sent as `level_id` in the cell given to `apply_schedule_changes()`; the card's other kinds reset it). A schedule import keeps it, with `attention_type`, on a non-teaching block it writes again in the same slot with the same type (`_write_teacher_schedule()`), since the planner's file has neither.
 - `attention_type` (Selection `support`/`tutoring`, default `support`, issue #846) — read only on a block whose `non_teaching` type is coded `level_or_tutoring` (ATAL by default, configurable per type). `support` puts the block's hours on the class row of its level, `tutoring` on that level's T- row; `level_or_tutoring` is not a row of the form and adds none. Editable in the same two places as `level_id`, each only on such a block (`isLevelOrTutoringCard()`/`onCardAttentionTypeChange()` on the card, `non_teaching_declaration_code` on the form). A type coded `tutoring` (TT) never reads it. Migration `18.0.0.50.0` moves `ATAL` from `tutoring` to the new code; `_ems_seed_declaration_codes()` covers clean installs.
-- `active` (Boolean, default `True`, added 2026-08-06) — core `resource.calendar.attendance` has no `active` field of its own; added here so a course transition can *archive* a teacher's migrating blocks instead of `unlink()`-ing them, which would destroy the exact per-block history (`subject_id`/`group_ids`) a later "who taught what, which course" query needs (see `plans/course_transition_teacher_schedule_archival.md`). Odoo's own generic `action_archive()`/`action_unarchive()` (`odoo/models.py`) work on it as is.
+- `active` (Boolean, default `True`, added 2026-08-06) — core `resource.calendar.attendance` has no `active` field of its own; added here so a course transition can *archive* a teacher's migrating blocks instead of `unlink()`-ing them, which would destroy the exact per-block history (`subject_id`/`group_ids`) a later "who taught what, which course" query needs. Odoo's own generic `action_archive()`/`action_unarchive()` (`odoo/models.py`) work on it as is.
 - `archived_with_calendar` (Boolean, issue #722) — true only for a block archived by its calendar's own `action_archive()`. `write()` clears it on any other change of `active`, so a block archived for another reason (a superseded version, a lost room conflict, a block archived by hand) is never restored when the teacher comes back.
 
 **`ems.non_teaching_type`** (`models/employees/non_teaching_type.py`) — a configurable vocabulary of non-teaching activities, replacing what used to be a hardcoded `Selection` so an admin can add a new code from **Configuration → Teachers → Non-teaching types** without a developer deploying code (the planner app that feeds the XML importer is outside our control and can introduce new codes at any time):
@@ -149,11 +149,10 @@ flowchart LR
   under the old design; once a line's room can genuinely diverge, that stale read would have shown
   the wrong room to a teacher taking attendance.
 
-**Not yet built:** an actual UI path for setting a per-line room override (the wizard's planned
-"reasignar aulas" resolution, `plans/working_schedule_import_redesign.md`) and the "Nueva versión"
-lock/clone-archive mechanism (`plans/attendance_template_multi_study.md`) that will let an admin
-safely correct an already-used template/line's fields without disturbing historical attendance.
-This section only covers the model-level foundation those two features will build on.
+A per-line room override is set by the import wizard's "Reassign rooms" resolution (see "Screen 5"
+and "Screen 6" below) or from the teacher's Schedule tab. A line with attendance already taken is
+archived and replaced by a new one (`ems.attendance_mixin._write_or_new_version()`), so its past
+sessions keep the room they had.
 
 ## Server methods (`models/employees/working_schedule.py`)
 
@@ -216,7 +215,7 @@ calendars` both create a personal calendar (mirroring `create()`'s own logic exa
 one-time-setup-needs-both-paths rule as every other backfill in this codebase (see the module's
 own `README`/`CLAUDE.md` "Migrations" section for why both are required).
 
-## The "Working Schedules" list: history browsing (2026-08-06, phase 8 of `plans/course_transition_teacher_schedule_archival.md`)
+## The "Working Schedules" list: history browsing (2026-08-06)
 
 Personal calendars (`is_framework=False`) are listed under **Configuration → Teachers → Working
 schedules** (`action_working_schedules_tree`). Since this action never overrides
@@ -227,10 +226,10 @@ string="Archived">` — so browsing an *archived* calendar (a past course's, rol
 `ems.attendance_template`/`ems.attendance_session_header` (see their own docs) which needed the
 filter added by hand.
 
-What genuinely didn't exist: a way to search/group by the historical fields phases 3+ added.
+What genuinely didn't exist: a way to search/group by those historical fields (`employee_id`/`course_id`).
 `views/community/working_schedules/search.xml` (new) inherits the native search view, adding
 `employee_id`/`course_id` as searchable fields and a **"Course"** group-by option — this is what
-actually exposes the "who taught, in which course" query (see decision 4 of the plan) from the
+actually exposes the "who taught, in which course" query from the
 UI. `views/community/working_schedules/list.xml` also gained the same two fields as
 `optional="hide"` columns (`name` already encodes both for a quick glance).
 
@@ -290,7 +289,7 @@ A **framework** is just a `resource.calendar` with `is_framework=True` and an op
 
 ## Mid-course subject handoff: date-scoped calendar blocks (2026-08-11)
 
-See `plans/calendar_driven_attendance_templates.md`'s own section on this. Real scenario: a
+Issue #372. Real scenario: a
 weekday/time/room slot is a regular module until February, then becomes the end-of-course project
 for the rest of the year - both known and set up on the calendar UPFRONT (in September), rather
 than requiring someone to remember to edit the calendar on the actual handoff day in March.
@@ -487,11 +486,11 @@ keeps relying on their "this call = the whole schedule" semantics, which is corr
 
 ## Import wizard (`ems.working_schedules_import_wizard`)
 
-**`_write_teacher_schedule` simplified (2026-08-06, phase 6 of
-`plans/course_transition_teacher_schedule_archival.md`)**: it used to search for an existing
+**`_write_teacher_schedule` simplified
+(2026-08-06)**: it used to search for an existing
 `resource.calendar` by a `"<teacher> (<course>)"` name string, minting a new one if none matched —
 the exact mechanism that silently orphaned a teacher's previous calendar every time the name
-string changed (decision 5 of that plan). It now just writes onto `teacher.resource_calendar_id`
+string changed. It now just writes onto `teacher.resource_calendar_id`
 directly, full stop — every teacher already has one (auto-created at `hr.employee.create()` time,
 see `employee.md`), and rolling it onto a fresh calendar for a new course is the **transition
 wizard's** own job now (`ems.course_transition_wizard._apply_calendar_rollover()`, see
@@ -531,7 +530,7 @@ that same, already-existing preference, not a new mechanism. Two groups that wou
 collide on their shared default room simply stop colliding at all once both sides carry their own
 distinct `<Space>` override, since `_find_internal_conflicts`'s room-based slot key differs.
 
-### `import_mode`: combine vs. replace (2026-09-02, see `plans/calendar_pipeline_simplification.md`)
+### `import_mode`: combine vs. replace (2026-09-02)
 
 Chosen once on the Welcome screen (`ems_working_schedules_import_wizard.import_mode`, Selection
 `combine`/`replace`, default `combine`), applying uniformly to every teacher this run touches.
@@ -559,8 +558,8 @@ slot this batch does **not** mention at all: `combine` leaves it; `replace` remo
 everything on this calendar") before creating this batch's own rows** - correct for a teacher
 mentioned in exactly one file, ever, but silently wiped a DIFFERENT, earlier, unrelated import's
 own contribution the moment the SAME teacher was imported again in a separate wizard run (found
-while investigating a broader pipeline-simplification effort - see the plan file for the full
-history, including a genuine within-batch variant of the same bug, fixed the same day: two XML
+while investigating a broader pipeline-simplification effort,
+including a genuine within-batch variant of the same bug, fixed the same day: two XML
 nodes resolving to the same real teacher within ONE run - e.g. informática's own file and
 administración's own file, uploaded together, both mentioning a teacher who teaches in both -
 must have their `attendance_ids` MERGED into a single call (`_apply_import`'s own
@@ -620,7 +619,7 @@ already-passing tests (`test_import_group_still_not_found_after_fallback_raises`
 `test_continue_from_intro_placeholder_code_unresolved_group_raises`) asserted the permanent
 reading. Asked explicitly rather than guessing which reading was intended (per this repo's
 "full-scenario exploration before implementing" rule) — confirmed: build screen 2 as originally
-designed in `plans/working_schedule_import_redesign.md`, an unresolved **group** name (not
+designed, an unresolved **group** name (not
 subject code — there is still no resolution screen for that) is deferred instead of blocking, and
 the tests above are adapted to the new behavior rather than treated as authoritative.
 
@@ -651,7 +650,7 @@ model fields), so `_continue_from_groups()` strips it from every entry before ad
   advances to `teachers`.
 - View: a new `state == 'groups'` screen shows `group_line_ids` as an editable list when non-empty,
   or a plain success alert when empty (no unresolved names in this batch) — same "list, or a
-  success message" shape the plan describes for every resolution screen.
+  success message" shape as every resolution screen.
 
 **"Continue" renders enabled/disabled instead of appearing/disappearing (2026-08-05, developer
 feedback):** *"¿Se puede hacer que no te deje continuar hasta que no se hayan seleccionado
@@ -846,7 +845,7 @@ instead of exercising the "Resolve subjects" screen this tour is actually about.
 
 ### Screen 4 — "Resolve teachers" (2026-08-05) — deferred e-mail resolution, merged with "Pending teachers" (2026-08-10)
 
-Unlike screen 2, this one needed no developer check-in first: the plan already fully specified an
+Unlike screen 2, this one needed no developer check-in first: the agreed design already specified an
 unresolved e-mail as this screen's job, distinct from a pending-identification *code* (no `@`,
 see `_is_email_like`) - originally handled silently, with only a separate, later preview screen
 ("Pending teachers") showing what would happen. Building it does change what "an unknown e-mail"
@@ -912,7 +911,7 @@ final screen.
   step-by-step UI - by the time a real user reaches Import through the wizard, every identifier
   that could need a line already got one.
 - **Many2one create explicitly disabled** (`context="{'no_create': True, 'no_create_edit': True}"`,
-  the developer's own call from the plan): a brand-new teacher record is created by ticking
+  the developer's own call): a brand-new teacher record is created by ticking
   `create_new` on this SAME row (pending-identification, automatic at Import), not by creating one
   through this selector - it only ever *attaches* the schedule to an already-existing employee.
 - View: a new `state == 'teachers'` screen, same "editable list, or a success alert" shape as
@@ -996,11 +995,10 @@ the "Overall summary" screen's own blocks, below.
 
 **Genuinely new check, unlike screens 2/3** (which mainly relocated existing validation) - no
 prior single-screen wizard equivalent existed. Confirmed the UI/validation shape with the
-developer first, per the plan's own "Complexity flag" section (which explicitly asked to be
-revisited here): a flat `resolution` Selection with all options always visible, validated
+developer first: a flat `resolution` Selection with all options always visible, validated
 server-side on `Continue` (same raised-`ValidationError` convention as every other step), rather
-than a fancier widget hiding invalid options per row - the plan itself offered both as equally
-valid ("Green-phase call, not a design one"), and the flat/validated shape needs no new client-side
+than a fancier widget hiding invalid options per row - both were equally
+valid, and the flat/validated shape needs no new client-side
 state machine.
 
 **What does NOT need building:** two different teachers in this batch submitting the exact same
@@ -1191,7 +1189,7 @@ currently valid for its kind) - same enabled/disabled "Continue" mechanism as be
 
 **Row color by alert level (2026-08-06, developer feedback):** not every conflict kind deserves the
 same visual weight - `co_teaching_eligible`/`desdoble_eligible` are only asking for a quick
-confirmation (the plan's own defaults already handle them sensibly), while `plain_conflict` is a
+confirmation (the preselected defaults already handle them sensibly), while `plain_conflict` is a
 genuine decision the admin must actively make. `decoration-warning="kind in
 ('co_teaching_eligible', 'desdoble_eligible')"`/`decoration-danger="kind == 'plain_conflict'"` on
 the `<list>` (standard Odoo row-decoration attributes, same pattern as e.g. `account.move`'s own
@@ -1372,7 +1370,7 @@ the bulk-apply tour above) both green.
 Same classification/resolution shape as screen 4 (`_classify_conflict_kind`, the flat `resolution`
 Selection, the enabled/disabled "Continue"), but **left** = a new entry from this import,
 **right** = an already-active `ems.attendance_schedule` DB record - no fresh check-in needed here,
-the plan had already fully speced this screen (including the `has_sessions` interaction, found and
+the agreed design already covered this screen (including the `has_sessions` interaction, found and
 resolved in an earlier same-day session) before this pass began.
 
 **Deliberately reimplements its own detection rather than reusing `ems.attendance_template.
@@ -1592,8 +1590,7 @@ instead.
 
 ### Multi-step wizard skeleton (2026-08-05) — all 6 screens now have real logic
 
-Rebuilt into a guided flow (statusbar `state` field, one screen per step) per `plans/
-working_schedule_import_redesign.md`'s "Multi-step wizard" design - originally 7 screens, then 6
+Rebuilt into a guided flow (statusbar `state` field, one screen per step) - originally 7 screens, then 6
 once "Pending teachers" merged into "Resolve teachers" (2026-08-10, see above). **As of the
 2026-08-10 pass, every step has real behavior** - what were then the last two still-placeholder
 steps ("Pending teachers"/"Existing teachers") have since also been reordered, one merged into
@@ -1725,10 +1722,9 @@ flowchart TD
     Q -->|no| SC["Genuine room conflict - blocking\n(blocking_issues_html in the onchange preview, ValidationError from create())."]
 ```
 
-There is no third, automatic case for "same subject + same group but a different space" yet: the
-wizard itself doesn't offer a room-reassignment resolution today (still planned — see
-`plans/working_schedule_import_redesign.md`'s "Room reassignment" section). The **model-level
-foundation** for it already exists (2026-08-05): a session's space no longer has to match its
+There is no third, automatic case for "same subject + same group but a different space": the admin
+settles a room clash with the wizard's "Reassign rooms" resolution (Screens 5 and 6 above). A
+session's space no longer has to match its
 group's own `space_id` — `ems.attendance_schedule.space_id` (the weekly recurring line, not the
 template) is the actual authoritative room, defaulted from the group at creation but free to
 diverge afterwards, and `_schedule_lines` already prefers an entry's own `space_id` over the

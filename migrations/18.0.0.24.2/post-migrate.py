@@ -54,7 +54,7 @@ def _heal_attendance_rosters(env):
     them from enrollments created by a single non-admin user.
 
     ADD-ONLY, deliberately: a roster is allowed to be customised per line (a student sitting in, a
-    student excused - see plans/calendar_driven_attendance_templates.md, point 1), so this never
+    student excused - see issue #372), so this never
     removes anybody, unlike 'reload_students()' which wipes first. It only restores what the
     cascade should have written at enrollment time. Confirmed against that same production dump
     that per-line customisation barely exists in practice (one single roster entry with no

@@ -47,8 +47,8 @@ class EmsAttendanceSessionHeader(models.Model):
     #   2. Removing templates, removes also the schedules.
     #   3. Sessions are linked to schedules, so cannot be removed because never should be removed by cascade (only manually).
     #    4. The same if a student's group is removed, it should really be archived.
-    # NOTE: 'ems.attendance_template' no longer has its own 'level_id' (dropped 2026-08-05 - see
-    # plans/attendance_template_multi_study.md), so this derives from the group instead - same
+    # NOTE: 'ems.attendance_template' no longer has its own 'level_id' (dropped 2026-08-05: it
+    # added nothing to its groups), so this derives from the group instead - same
     # "first group wins" convention used everywhere else group-derived data is needed. Kept as a
     # real compute (not a plain related=) because the path goes through 'group_ids', a Many2many,
     # in the MIDDLE - Odoo's related mechanism only supports that as the FINAL segment.
@@ -455,7 +455,7 @@ class EmsAttendanceSessionHeader(models.Model):
         previsions = self.env['ems.attendance_justification'].get_current_justification_by_student(self.start_date, self.end_date)
 
         # NOTE: 'schedule.student_ids' (moved here from the template 2026-08-11 - see
-        # plans/calendar_driven_attendance_templates.md, point 1), not 'template.student_ids'
+        # issue #372), not 'template.student_ids'
         # (removed) - the roster is this specific weekly slot's own, not shared across every
         # slot of the template.
         roster = schedule.student_ids

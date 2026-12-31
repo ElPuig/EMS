@@ -1,6 +1,8 @@
 import re
 
+from odoo.modules.module import get_manifest
 from odoo.tests.common import TransactionCase
+from odoo.tools import convert_file, html2plaintext
 
 # QWeb expressions inside a translated body, and the {{ }} placeholders used by the header
 # fields (subject, recipients). Both are code, not prose - a translator never has a reason to
@@ -79,6 +81,8 @@ class TestMailTemplateTranslations(TransactionCase):
     def test_a_stale_translation_is_detected(self):
         """Proves the check above actually bites, by reproducing the original bug: a translation
         left pointing at a field the English source no longer references."""
+        # With English inactive the write below would replace the source too.
+        self.env['res.lang']._activate_lang('en_US')
         template = self.templates[0]
         template.with_context(lang='ca_ES').body_html = (
             '<span t-field="object.a_field_removed_by_a_rename"/>'
@@ -88,3 +92,53 @@ class TestMailTemplateTranslations(TransactionCase):
             ('body_html', 'ca_ES', ['object.a_field_removed_by_a_rename']),
             self._stale_expressions(template),
         )
+
+    def _stored_english(self):
+        """Returns {template xmlid: (body, subject)}, the English values as stored."""
+        self.env.flush_all()
+        self.env.cr.execute("""
+            SELECT d.name, t.body_html->>'en_US', t.subject->>'en_US'
+              FROM mail_template t
+              JOIN ir_model_data d ON d.res_id = t.id AND d.module = 'ems' AND d.model = 'mail.template'
+        """)
+        return {name: (body, subject) for name, body, subject in self.env.cr.fetchall()}
+
+    def _load_mail_files(self):
+        for path in get_manifest('ems')['data']:
+            if path.startswith('mails/'):
+                convert_file(self.env, 'ems', path, {}, mode='update')
+
+    def test_loading_the_templates_without_english_active_keeps_their_english_text(self):
+        """'odoo -i ems --load-language=ca_ES,es_ES' leaves English inactive, and then Odoo stores
+        whatever is written in any language as the English value too: a translation written from the
+        XML (a second <record> with a 'lang' in its context) replaced the English one (issue #1093).
+        Translations belong in i18n/*.po, which never touches the source."""
+        for lang in ('en_US', 'ca_ES', 'es_ES'):
+            self.env['res.lang']._activate_lang(lang)
+        self._load_mail_files()
+        expected = self._stored_english()
+
+        self.addCleanup(self.env.registry.clear_all_caches)
+        # Straight in the table: Odoo refuses to deactivate a language somebody uses.
+        self.env.cr.execute("UPDATE res_lang SET active = false WHERE code = 'en_US'")
+        self.env.invalidate_all()
+        self.env.registry.clear_all_caches()
+        self._load_mail_files()
+
+        stored = self._stored_english()
+        self.assertFalse(
+            sorted(name for name, texts in expected.items() if stored[name] != texts),
+            "These templates lose their English text when English is not an active language: move "
+            "their translations from the XML to i18n/<lang>.po.",
+        )
+
+    def test_no_translated_body_is_stored_as_the_english_one(self):
+        for template in self.templates:
+            english = template.with_context(lang='en_US').body_html
+            if not html2plaintext(english or '').strip():
+                continue  # only placeholders (e.g. the notices): the same in every language
+            for lang in self.languages:
+                if lang == 'en_US':
+                    continue
+                with self.subTest(template=template.name, lang=lang):
+                    self.assertNotEqual(template.with_context(lang=lang).body_html, english)

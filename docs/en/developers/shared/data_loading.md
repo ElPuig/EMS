@@ -232,3 +232,21 @@ put in its place. The 18.0.0.28.0 fix of subject 1665's ponderations first did e
 (unlink every outcome line, recreate six without xmlids), which would have left each of those
 plannings with twelve lines summing 200% one upgrade later; it now updates the CSV-owned line of
 each outcome and only removes duplicates (`_fix_subject_1665_outcome_ponderation`).
+
+## Translations never go in the XML
+
+A data file holds the English source only; the Catalan and Spanish go in `i18n/ca_ES.po` and
+`i18n/es_ES.po`, email bodies included (one block per field:
+`#: model:mail.template,body_html:ems.<xmlid>`). Don't add a second `<record>` of the same id with
+`context="{'lang': 'ca_ES'}"`:
+
+- `odoo -i ems --load-language=ca_ES,es_ES` activates only the languages it names, so English stays
+  **inactive**. While it is, Odoo stores every value written in any language as the `en_US` one too
+  (`_String.write()`, `odoo/fields.py`), and the last translation loaded becomes the English text.
+- Loading a `.po` only adds the languages of the file and never touches `en_US`.
+
+On an upgrade a translation already stored wins over the `.po`, so changing the text of a
+translation that is already in production needs the new `.po` entry and a migration.
+
+`tests/test_mail_template_translations.py` loads every file of `mails/` with English inactive and
+checks that no English text changes.

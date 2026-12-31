@@ -427,9 +427,10 @@ the field defaults — applies to enrollment, not sendable during the course —
 correct for every one of them.
 
 Notification template: `mails/enrollment/authorization_send.xml`
-(`email_template_authorization_send`), on `res.partner`, with the three
-`context="{'lang': ...}"` sibling records this repo uses for a trilingual
-template. It deliberately declares **no** `<field name="lang">`: that would
+(`email_template_authorization_send`), on `res.partner`, in English, with
+its Catalan and Spanish in `i18n/*.po` like every other template (see
+"Translations never go in the XML" in `docs/en/developers/shared/data_loading.md`).
+It deliberately declares **no** `<field name="lang">`: that would
 be re-resolved per record (the student) and override the
 `with_context(lang=...)` the wizard sets from the actual recipient, who for a
 minor is a family member with a language of their own. The authorizations

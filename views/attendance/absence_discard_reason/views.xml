@@ -8,6 +8,7 @@
                 <list default_order="sequence, name">
                     <field name="sequence" widget="handle"/>
                     <field name="name"/>
+                    <field name="counts_as_worked"/>
                 </list>
             </field>
         </record>
@@ -23,6 +24,7 @@
                         <group>
                             <field name="name"/>
                             <field name="sequence"/>
+                            <field name="counts_as_worked"/>
                         </group>
                     </sheet>
                 </form>

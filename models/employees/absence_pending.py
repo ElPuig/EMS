@@ -6,6 +6,7 @@ from datetime import time, timedelta
 from pytz import UTC
 
 from odoo import _, api, fields, models
+from odoo.addons.resource.models.utils import Intervals
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv.expression import OR
 
@@ -377,7 +378,7 @@ class EmsAbsencePending(models.Model):
         """Completes the teacher's attendance in the part of `spans` (_ems_uncovered_spans, read
         beforehand) between `start` and `stop`, leaving their own attendances as they are."""
         self.ensure_one()
-        self.env['hr.attendance'].sudo().create([{
+        return self.env['hr.attendance'].sudo().create([{
             'employee_id': self.employee_id.id, 'check_in': max(span_start, start), 'check_out': min(span_stop, stop),
             'in_mode': 'manual', 'out_mode': 'manual', 'ems_checked_in_by_id': self.env.uid,
         } for span_start, span_stop in spans if span_start < stop and span_stop > start])
@@ -459,14 +460,53 @@ class EmsAbsencePending(models.Model):
         }
 
     def _ems_discard(self, reason, details=False):
-        """Closed and archived with the reviewer's `reason` and `details` (issue #818), nothing
-        else: no message, no attendance, no absence. The reason is the reviewers' own: the
-        teacher is not told (discard_reason_id's groups)."""
+        """Closed and archived with the reviewer's `reason` and `details` (issue #818), without any
+        message or absence. The hours count as worked when the reason says so (issue #1088). The
+        reason is the reviewers' own: the teacher is not told (discard_reason_id's groups)."""
         def apply(absences):
             absences.sudo().write({'state': 'discarded', 'active': False, 'discard_reason_id': reason.id,
                                    'discard_details': details or False})
             absences._ems_post_review_note(_("Discarded by %(user)s.", user=self.env.user.name))
+            if reason.counts_as_worked:
+                absences._ems_count_as_worked()
         return self._ems_review(apply)
+
+    def _ems_count_as_worked(self):
+        """Issue #1088: records the teacher's attendance, as Correct check-in does, for the discarded
+        hours, so that they stop counting against them. Only the hours of their schedule (its gaps
+        would turn into extra hours) that neither an attendance nor an absence request covers, and
+        never on a public holiday nor in an entry that is not over yet. Returns the entries it
+        recorded something for."""
+        now = fields.Datetime.now()
+        days = {}
+        for absence in self.filtered(lambda absence: absence.date_to <= now):
+            first, last = (self._to_local(value).date() for value in (absence.date_from, absence.date_to))
+            days[absence] = [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
+        if not days:
+            return self.browse()
+        school_days = set().union(*days.values())
+        school_days -= self.env['resource.calendar.leaves']._ems_holiday_dates(min(school_days), max(school_days))
+        periods = {day: self._ems_scheduled_periods(day, self.employee_id) for day in school_days}
+        counted, nothing = self.browse(), self.browse()
+        for absence, absence_days in days.items():
+            scheduled = Intervals([
+                (*self._utc_bounds(day, *hours), nothing)
+                for day in absence_days for hours in periods.get(day, {}).get(absence.employee_id.id, [])])
+            uncovered = Intervals([
+                (*span, nothing) for span in absence._ems_uncovered_spans(absence._ems_requested_spans())])
+            spans = [(start, stop) for start, stop, _records in uncovered & scheduled]
+            if absence._ems_fill_attendances(spans, absence.date_from, absence.date_to):
+                counted |= absence
+        counted._ems_post_review_note(_("The discarded hours count as worked."))
+        return counted
+
+    def _ems_requested_spans(self):
+        """[(start, stop)] of the teacher's absence requests, approved or not yet, over this entry."""
+        self.ensure_one()
+        first, last = (self._to_local(value).date() for value in (self.date_from, self.date_to))
+        return [leave._ems_utc_range() for leave in self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('state', 'in', ACTIVE_LEAVE_STATES),
+            ('request_date_from', '<=', last), ('request_date_to', '>=', first)])]
 
     def _ems_prepare_absences(self, leave_type):
         """The absence request is prepared for the teacher with `leave_type`, never filed: they
@@ -973,6 +1013,23 @@ class EmsAbsencePending(models.Model):
             _("Reopened: the absence request that resolved it was refused, cancelled or deleted."))
         Pending.search([('state', '=', 'linked'), ('leave_id.state', '=', APPROVED_LEAVE_STATE)]).write(
             {'state': 'justified'})
+
+    @api.model
+    def _ems_regularize_discarded(self):
+        """Issue #1088, for what the reviewers discarded before it: the hours count as worked where
+        the reason says so and they still weigh on the teacher, on a day whose balance is negative.
+        Nobody is told. Returns the entries regularized."""
+        absences = self.sudo().with_context(active_test=False).search([
+            ('state', '=', 'discarded'), ('active', '=', False), ('discard_reason_id.counts_as_worked', '=', True)])
+        if not absences:
+            return absences
+        owed = {(employee.id, day) for employee, day in self.env['hr.attendance.overtime'].sudo()._read_group([
+            ('employee_id', 'in', absences.employee_id.ids), ('adjustment', '=', False), ('duration', '<', 0)],
+            ['employee_id', 'date:day'])}
+        return absences.filtered(lambda absence: any(
+            employee_id == absence.employee_id.id
+            and self._to_local(absence.date_from).date() <= day <= self._to_local(absence.date_to).date()
+            for employee_id, day in owed))._ems_count_as_worked()
 
     @api.model
     def _ems_reopen_wrongly_discarded(self):

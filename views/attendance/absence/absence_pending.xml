@@ -62,7 +62,7 @@
                                 <li><b>Request action</b>: the teacher has to regularize it, requesting the absence or a check-in correction.</li>
                                 <li><b>Prepare justification</b>: you prepare the absence request with its type; the teacher only checks and sends it.</li>
                                 <li><b>Correct check-in</b>: the teacher was at the centre; their attendance is recorded and nobody is told.</li>
-                                <li><b>Discard</b>: nothing to do, for the reason you choose; it is archived and nobody is told.</li>
+                                <li><b>Discard</b>: nothing to do, for the reason you choose, which also says whether the hours count as worked; it is archived and nobody is told.</li>
                             </ul>
                             <p class="mb-0">The first three let you narrow the hours: the rest stays to review.</p>
                         </div>
@@ -229,12 +229,13 @@
             <field name="arch" type="xml">
                 <form string="Discard">
                     <p class="text-muted">
-                        Nothing is done about these absences: they are archived with this reason
-                        and nobody is told. The teacher does not see the reason.
+                        These absences are archived with this reason and nobody is told. The teacher
+                        does not see the reason, which decides whether the hours count as worked.
                     </p>
                     <group>
                         <field name="absence_ids" invisible="1"/>
                         <field name="reason_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="counts_as_worked"/>
                         <field name="details" placeholder="Optional, for the reviewers' own reference"/>
                     </group>
                     <footer>

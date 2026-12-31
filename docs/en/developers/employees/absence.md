@@ -860,11 +860,26 @@ sums up the four decisions while the entry waits for the user's review (`can_rev
    treat any request not refused or cancelled as a real absence.
 4. **Discard** (`action_discard`): opens `ems.absence_pending.discard_wizard` (issue #818), which
    asks for a reason from the catalog (the first by sequence by default) and optional details,
-   then `_ems_discard()`: `discarded` and archived with that reason, with a note saying who.
-   Nothing else. The list's **Discard** server action opens the same dialog for the selection
+   then `_ems_discard()`: `discarded` and archived with that reason, with a note saying who. The
+   list's **Discard** server action opens the same dialog for the selection
    (it runs `action_discard()` on the selection), as the form's button does for its entry.
 
-   The catalog, `ems.absence_pending.discard_reason` (`name` translatable, `sequence`, `active`),
+   **Whether the hours count as worked (issue #1088)** is decided by the reason
+   (`counts_as_worked`, ticked by default): the dialog only shows it, read only, and
+   `_ems_discard()` reads it from the reason, whatever the client sends. When it is ticked,
+   `_ems_count_as_worked()` records the teacher's attendance with the same method as Correct
+   check-in (`_ems_fill_attendances()`), so the day stops weighing on their balance, and leaves a
+   note. It only fills the hours of their current schedule, since filling its gaps would create
+   extra hours, that no attendance and no absence request (approved or waiting) covers. Nothing is
+   recorded on a public holiday, for an entry that is not over yet, or for a teacher without an
+   active schedule. *Strike* is unticked once, by `post_init_hook` and migration 18.0.0.61.1
+   (`_ems_seed_counts_as_worked()`), not by the data file, which would undo the centre's own
+   choice on every upgrade: a recorded attendance would also make a striker count as present in
+   the walkout report. The same migration regularizes what the reviewers had discarded before
+   (`_ems_regularize_discarded()`): only entries with a reason whose hours count, on a day whose
+   balance is still negative.
+
+   The catalog, `ems.absence_pending.discard_reason` (`name` translatable, `sequence`, `active`, `counts_as_worked`),
    is maintained under **Absences > Configuration > Detected absence discard reasons** by the Heads
    of Studies (read, write, create) and the academic administrator (also delete). Absences >
    Configuration is hr_holidays' Administrator's only, so EMS adds both groups to it; they only see

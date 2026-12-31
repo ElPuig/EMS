@@ -1,5 +1,7 @@
 from odoo.tests import HttpCase, tagged
 
+from .common import make_working_day
+
 
 @tagged('post_install', '-at_install')
 class TestPublicHolidayTour(HttpCase):
@@ -10,6 +12,8 @@ class TestPublicHolidayTour(HttpCase):
     reached from the UI."""
 
     def test_public_holiday_tour(self):
+        # The new holiday takes today by default, and two public holidays cannot overlap.
+        make_working_day(self, self.env['ems.datetime_utils'].get_local_today())
         # To observe this tour in a real browser during development:
         #   self.start_tour("/odoo", "ems_public_holiday", login="admin", watch=True)
         self.start_tour("/odoo", "ems_public_holiday", login="admin")

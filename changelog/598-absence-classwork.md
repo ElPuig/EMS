@@ -12,3 +12,4 @@
 ## Classwork on the guard duty board (cost and access):
 - One access rule for the board, the roll-call and the row's tag; the board carries a flag per row and the text is asked for on the click.
 - The number of queries does not depend on how many teachers are absent (test included): 5-12 ms measured with 108 absent teachers.
+- The board drops a reply that is no longer the last one asked for (the same change as #1030, needed here too).

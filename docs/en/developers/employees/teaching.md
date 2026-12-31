@@ -38,9 +38,7 @@ Shared by the working-schedule XML importer and the employee "Schedule" tab's gr
 Also called from the course transition wizard now (`_apply_teaching_resync`, see
 `course_transition_wizard.md`) and from `ems.attendance_template._regenerate_all_from_calendars()`
 — both read `hr.employee._teaching_entries_from_calendar()` (a teacher's current calendar,
-translated into this same entries shape) as their source of truth, added 2026-09-01 after
-`ems.teaching` was found to never get resynced by either (see
-issue #384).
+translated into this same entries shape) as their source of truth.
 
 **Runs as superuser, and is private for that reason (issue #531).** Who may change a teacher's
 teaching assignments is decided by who may write that teacher's calendar

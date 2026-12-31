@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 
 class EmsGroupClassroomChangeWizard(models.TransientModel):
 	_name = "ems.group_classroom_change_wizard"
-	_description = "Resolve schedule blocks left pending after a classroom change (issue #405, #444's follow-up)."
+	_description = "Resolve schedule blocks left pending after a classroom change"
 
 	# NOTE: exactly one of 'group_id'/'employee_id' is set, depending on which action opened this
 	# wizard - 'ems.group.action_open_classroom_change_wizard()' (a group-wide classroom change,

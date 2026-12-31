@@ -282,7 +282,7 @@
              logic is only used to route the escalation email, not to gate read access). -->
         <record model="res.groups" id="group_coexistence">
             <field name="name">Manager</field>
-            <field name="comment">Access rights for the Coexistence team: can read all strikes centre-wide, plus every student's academic, attendance and coexistence data (issue #393).</field>
+            <field name="comment">Access rights for the Coexistence team: can read all strikes centre-wide, plus every student's academic, attendance and coexistence data.</field>
             <field name="category_id" ref="ems.category_coexistence"/>
             <!-- Implies group_teacher for the same reason group_tac and group_orientation do:
                  role_coexistence is employee_type='teacher', so the post is always held by a

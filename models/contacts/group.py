@@ -672,8 +672,10 @@ class EmsGroup(models.Model):
 
 
 class EmsEnrollmentView(models.TransientModel):
+	"""The same data as ems.group's enrolled_student_ids, filtered for the current group because it cannot be
+	filtered on the view (what ems.group.enrollment_view_ids shows)."""
 	_name = "ems.enrollment_view"
-	_description = "Transient model for displaying enrollment data within groups but filtered (allows ems.group.enrollment_view_ids to work: contains the same data as enrolled_student_ids but filtered for the current group because it cannot be filtered on view...)."
+	_description = "Enrollments shown in a group"
 
 	group_id = fields.Many2one(comodel_name="ems.group")
 	student_id = fields.Many2one(comodel_name="res.partner")

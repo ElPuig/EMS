@@ -23,9 +23,10 @@ PUBLIC_SCHEDULE_ROUTE = '/ems/schedule'
 
 
 class EmsScheduleReportMixin(models.AbstractModel):
+    """Shared weekly-schedule aggregation/coloring/time-formatting helpers, for any model exposing its
+    own read-only 'schedule_attendance_ids' (ems.group, res.partner)."""
     _name = 'ems.schedule_report_mixin'
-    _description = "Shared weekly-schedule aggregation/coloring/time-formatting helpers, for any " \
-                    "model exposing its own read-only 'schedule_attendance_ids' (ems.group, res.partner)."
+    _description = "Shared code of the weekly schedules"
 
     WEEKDAYS = ('0', '1', '2', '3', '4')
     # The realistic hour window for a weekly schedule report/grid, so it doesn't need to show/print

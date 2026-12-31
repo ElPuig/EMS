@@ -9,8 +9,9 @@ HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
 class ems_hex_color_mixin(models.AbstractModel):
+    """Shared hex-color format validation for models with a free-pick color swatch (widget='color')."""
     _name = 'ems.hex_color_mixin'
-    _description = "Shared hex-color format validation for models with a free-pick color swatch (widget='color')."
+    _description = "Color format check"
 
     def _check_hex_color(self, fname):
         for record in self:

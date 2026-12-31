@@ -126,13 +126,13 @@ msgstr "%s: no es tu alumno/a"
 #. module: ems
 #: model:ir.actions.report,print_report_name:ems.action_report_enrollment
 msgid "'Matricula - %s' % object.name"
-msgstr ""
+msgstr "'Matrícula - %s' % object.name"
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "(New notice)"
-msgstr ""
+msgstr "(Comunicado nuevo)"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_enrollment_process
@@ -150,6 +150,8 @@ msgstr "1. Detalles de la matrícula"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__round__1
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__1
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard_line__action__1
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_department_analysis__round__1
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_import_wizard__round__1
 msgid "1a"
 msgstr "1a evaluación"
 
@@ -169,6 +171,8 @@ msgstr "2. Pago"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__round__2
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__2
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard_line__action__2
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_department_analysis__round__2
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_import_wizard__round__2
 msgid "2a"
 msgstr "2a evaluación"
 
@@ -188,6 +192,8 @@ msgstr "3. Comunicaciones de matrícula"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__round__3
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__grade_round__3
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_wizard_line__action__3
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_department_analysis__round__3
+#: model:ir.model.fields.selection,name:ems.selection__ems_grade_import_wizard__round__3
 msgid "3a"
 msgstr "3a evaluación"
 
@@ -906,7 +912,7 @@ msgstr "Justificado: el estado y las notas están bloqueados."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "API endpoint (host address) where the LimeSurvey server is listening."
-msgstr "Punto de acceso de la API (dirección del servidor) donde escucha el servidor LimeSurvey.Dirección del servidor LimeSurvey (host).API endpoint (drección del host) donde el servicio de LimeSurvey está escuchando."
+msgstr "Punto de acceso de la API (dirección del servidor) donde escucha el servidor LimeSurvey."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_limesurvey_recipient__asp_id model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__asp model:ir.model.fields.selection,name:ems.selection__hr_department__top_level_area__asp model:ir.ui.menu,name:ems.menu_asp model:ir.ui.menu,name:ems.menu_community_config_asp
@@ -1034,7 +1040,7 @@ msgstr "Datos de acceso a la cuenta de Google Workspace del centro."
 #. module: ems
 #: model:res.groups,comment:ems.group_tutor
 msgid "Access rights for tutors (teachers in charge of a group)."
-msgstr "Permisos de acceso para tutores (profesores responsables de un grupo).Derechos de acceso para tutores (profesores responsables de un grupo).Derechos de acceso para tutores (profesores responsables de un grupo)."
+msgstr "Permisos de acceso para tutores (profesores responsables de un grupo)."
 
 #. module: ems
 #: model:res.groups,comment:ems.group_department_chief
@@ -1122,6 +1128,7 @@ msgstr "Acción"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_needaction
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_needaction
 msgid "Action Needed"
 msgstr "Acción necesaria"
 
@@ -1320,6 +1327,7 @@ msgstr "Confirmar el archivado de grupo(s) con alumnos activos"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_ids
 msgid "Activities"
 msgstr "Actividades"
 
@@ -1372,6 +1380,7 @@ msgstr "Actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_decoration
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_exception_decoration
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "Decorador de la excepción en una actividad"
 
@@ -1411,6 +1420,7 @@ msgstr "Decorador de la excepción en una actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_state
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_state
 msgid "Activity State"
 msgstr "Estado de la actividad"
 
@@ -1450,6 +1460,7 @@ msgstr "Estado de la actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_type_icon
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_type_icon
 msgid "Activity Type Icon"
 msgstr "Icono de tipo de actividad"
 
@@ -1585,11 +1596,6 @@ msgid "All Studies"
 msgstr "Todos los estudios"
 
 #. module: ems
-#: model:res.groups,comment:ems.group_academic_admin
-msgid "All access rights."
-msgstr "Todos los derechos de acceso."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__allowed_attendance_schedule_ids
 msgid "Allowed Attendance Schedule"
 msgstr "Horario de asistencia permitido"
@@ -1632,7 +1638,7 @@ msgstr "Asignaturas permitidas"
 #. odoo-python
 #: code:addons/ems/models/shared/base.py:0
 msgid "An error occurred during the process"
-msgstr ""
+msgstr "Se ha producido un error durante el proceso"
 
 #. module: ems
 #. odoo-javascript
@@ -1975,6 +1981,7 @@ msgstr "Archivo adjunto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_attachment_count
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_attachment_count
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_attachment_count
 msgid "Attachment Count"
 msgstr "Cantidad de adjuntos"
 
@@ -2025,7 +2032,7 @@ msgstr "Incidencia en asistencia (estado): contiene los datos sobre una incidenc
 #. module: ems
 #: model:ir.model,name:ems.model_ems_attendance_issue_student
 msgid "Attendance issue (student): groups the attendance's issues by student."
-msgstr "Incidencia de asistencia (estudiante): agrupa las incidencias de asistencia por estudiante.Incidencia de asistencia (alumno): agrupa las incidencias por alumno.Incidencia en asistencia (estudiante): agrupa las incidencias en asistencia por estudiante."
+msgstr "Incidencia de asistencia (estudiante): agrupa las incidencias de asistencia por estudiante."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_attendance_issue_tutor
@@ -3034,7 +3041,7 @@ msgstr "Credenciales de la cuenta corporativa"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Corporate domain for student accounts (e.g. elpuig.xeill.net)."
-msgstr "Dominio corporativo para cuentas de estudiantes (p. ej. elpuig.xeill.net).Dominio corporativo para las cuentas de alumnos (p. ej. elpuig.xeill.net)."
+msgstr "Dominio corporativo para cuentas de estudiantes (p. ej. elpuig.xeill.net)."
 
 #. module: ems
 #. odoo-python
@@ -3732,7 +3739,7 @@ msgstr "Datos descargados"
 #: model_terms:ir.ui.view,arch_db:ems.minute_approved_email
 #: model_terms:ir.ui.view,arch_db:ems.minute_draft_email
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_monthly_list
-#: model:ir.model.fields,field_description:ems.field_ems_meeting_presence__date model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
+#: model_terms:ir.ui.view,arch_db:ems.view_meeting_presence_search
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_search
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__date
 #: model_terms:ir.ui.view,arch_db:ems.view_hr_attendance_filter_inherit_ems
@@ -3807,7 +3814,7 @@ msgstr "Define las asignaturas, tasas, seguros o materiales disponibles para la 
 #. module: ems
 #: model_terms:ir.actions.act_window,help:ems.action_ems_authorization_template
 msgid "Define the legal texts, consents, and rules required for enrollments."
-msgstr "Define los textos legales, consentimientos y normas necesarios para las matrículas.Define los textos legales, consentimientos y normativas necesarias para las matrículas.Define los textos legales, consentimientos y normas necesarios para las matrículas."
+msgstr "Define los textos legales, consentimientos y normas necesarios para las matrículas."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_sale_order_template__ems_study_id
@@ -3876,6 +3883,7 @@ msgstr "Departamento"
 
 #. module: ems
 #: model:ems.role,name:ems.role_dchieff_cs
+#: model:ems.role,name:ems.role_dchieff
 msgid "Department chieff"
 msgstr "Jefe de departamento"
 
@@ -4425,7 +4433,7 @@ msgstr "Fecha de vencimiento"
 #. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_attendance_session_header_attendance_session_is_duped
 msgid "Duped session (same schedule and date)."
-msgstr "Sesión duplicada (mismo horario y fecha).Sesión duplicada (mismo horario y fecha).La sesión actual ya existe. Por favor, edita la existente (quizás la haya creado otro profesor) o elige otra sesión disponible."
+msgstr "Sesión duplicada (mismo horario y fecha)."
 
 #. module: ems
 #. odoo-python
@@ -4973,11 +4981,6 @@ msgid "Field to link the subject with the technical product used in enrolments (
 msgstr "Campo para vincular la asignatura con el producto técnico usado en las matrículas (pedidos de venta)"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_attendance_template__color
-msgid "Field to store the color that will be used for calendar view"
-msgstr "Campo para almacenar el color que se utilizará en la vista de calendarioCampo para almacenar el color del calendarioCampo para almacenar el color que se utilizará para la vista de calendario."
-
-#. module: ems
 #. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_student_document__doc_file model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
@@ -5006,8 +5009,7 @@ msgstr "Enlace al archivo"
 #. module: ems
 #. odoo-javascript
 #. odoo-python
-#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__final model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation_state_wizard__target_state__final model_terms:ir.ui.view,arch_db:ems.view_grade_subject_search model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_display
-#: model:ir.model.fields.selection,name:ems.selection__ems_grade_evaluation__state__final
+#: code:addons/ems/static/src/xml/backend/grade_matrix_field.xml:0 model:ir.model.fields.selection,name:ems.selection__ems_grade_subject__state__final model_terms:ir.ui.view,arch_db:ems.view_grade_subject_search model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__final_display
 #: code:addons/ems/models/quality/minute_board_changes.py:0
 msgid "Final"
 msgstr "Final"
@@ -5112,6 +5114,7 @@ msgstr "Seguimiento"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_follower_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_follower_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
 
@@ -5153,6 +5156,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_partner_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_partner_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Seguidores (Compañeros)"
 
@@ -5192,6 +5196,7 @@ msgstr "Seguidores (Compañeros)"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_type_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_type_icon
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome p. ej. fa-tasks"
 
@@ -5274,7 +5279,7 @@ msgstr "Cuenta de Google Workspace creada: %(email)s (OU %(ou)s)%(dry)s. %(pdf)s
 #. odoo-python
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
 msgid "Google Workspace account reactivated: %(email)s (moved to OU %(ou)s)."
-msgstr "Cuenta de Google Workspace reactivada: %(email)s (movida a OU %(ou)s).Cuenta de Google Workspace reactivada: %(email)s (movida a OU %(ou)s)."
+msgstr "Cuenta de Google Workspace reactivada: %(email)s (movida a OU %(ou)s)."
 
 #. module: ems
 #. odoo-python
@@ -5650,6 +5655,7 @@ msgstr "Tiene tasas"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__has_message
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__has_message
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__has_message
 msgid "Has Message"
 msgstr "Tiene mensaje"
 
@@ -6036,6 +6042,7 @@ msgstr "IDALU"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_exception_icon
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_exception_icon
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_exception_icon
 msgid "Icon"
 msgstr "Icono"
 
@@ -6075,6 +6082,7 @@ msgstr "Icono"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_icon
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_exception_icon
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icono para indicar una actividad de excepción."
 
@@ -6120,6 +6128,8 @@ msgstr "Si el IBAN está mapeado y una fila tiene valor, todas las cuentas banca
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__message_needaction
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 
@@ -6193,8 +6203,12 @@ msgstr "Si está marcado, nuevos mensajes requieren de su atención. "
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_sms_error
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_error
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__message_has_sms_error
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__message_has_error
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr "Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes tienen un error de entrega.Si está marcado, algunos mensajes fallaron al intentar ser entregados."
+msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_product_product__is_generic model:ir.model.fields,help:ems.field_product_template__is_generic
@@ -6360,7 +6374,6 @@ msgstr "Importar alumnos desde Esfera"
 #. odoo-python
 #: code:addons/ems/models/meetings/presence.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_notice_line__display_status__started
-#: model:ir.model.fields.selection,name:ems.selection__ems_convalidation__state__in_progress
 #: model:ir.model.fields.selection,name:ems.selection__ems_ex_officio_withdrawal__state__in_progress
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 msgid "In progress"
@@ -6500,6 +6513,7 @@ msgstr "Es tasa de matrícula"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_is_follower
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_is_follower
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
 
@@ -7139,7 +7153,7 @@ msgstr "Niveles"
 #. module: ems
 #: model:ir.model.fields,help:ems.field_product_product__ems_level_ids model:ir.model.fields,help:ems.field_product_template__ems_level_ids
 msgid "Levels where this generic product is available (e.g. VET, Bachelor)."
-msgstr "Niveles en los que este producto genérico está disponible (p. ej. FP, Bachillerato).Niveles donde este producto genérico está disponible (p. ej. CFGS, Bachillerato).Niveles en los que este producto genérico está disponible (p. ej. FP, Bachillerato)."
+msgstr "Niveles en los que este producto genérico está disponible (p. ej. FP, Bachillerato)."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form
@@ -7164,7 +7178,7 @@ msgstr "LimeSurvey enrollment: contiene una copia del modelo de matriculación p
 #. module: ems
 #: model:ir.model,name:ems.model_ems_limesurvey_header
 msgid "LimeSurvey header: contains the survey's header and its content."
-msgstr "Encabezado de LimeSurvey: contiene el encabezado de la encuesta y su contenido.Cabecera LimeSurvey: contiene la cabecera y el contenido de la encuesta.LimeSurvey header: contiene el contenido de una encuesta y sus principales datos."
+msgstr "Encabezado de LimeSurvey: contiene el encabezado de la encuesta y su contenido."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_limesurvey_recipient
@@ -7386,7 +7400,7 @@ msgstr "Clave de coincidencia"
 #. module: ems
 #: model:product.template,name:ems.product_generic_enrollment
 msgid "Matrícula El Puig Castellar"
-msgstr ""
+msgstr "Matrícula El Puig Castellar"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_enrollment
@@ -7459,6 +7473,7 @@ msgstr "Mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_has_error
 msgid "Message Delivery error"
 msgstr "Error de entrega del mensaje"
 
@@ -7501,6 +7516,7 @@ msgstr "Error de entrega del mensaje"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_ids
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -7528,11 +7544,6 @@ msgstr "Beca ministerio"
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_call_form
 msgid "Minute"
 msgstr "Acta"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_minute
-msgid "Minute: Defines a meeting minute (department meeting, workgroup meeting, evaluation meeting...)."
-msgstr "Acta: Define un acta de reunión (reunión departamental, reunión de grupo de trabajo, reunión de evaluación...)."
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_minute_tree
@@ -7601,6 +7612,8 @@ msgstr "Turno de mañana o tarde para esta matrícula."
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_group__shift
 #: model:ir.model.fields,help:ems.field_ems_erasmus_application__shift
+#: model:ir.model.fields,help:ems.field_res_partner__shift
+#: model:ir.model.fields,help:ems.field_res_users__shift
 msgid "Morning or afternoon shift for this group."
 msgstr "Turno de mañana o tarde para este grupo."
 
@@ -7645,6 +7658,7 @@ msgstr "Madre"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__my_activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
 
@@ -7763,6 +7777,7 @@ msgstr "Nuevo contacto de alumno/a"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_date_deadline
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_date_deadline
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr "Fecha límite de la siguiente actividad"
 
@@ -7802,6 +7817,7 @@ msgstr "Fecha límite de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_summary
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_summary
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_summary
 msgid "Next Activity Summary"
 msgstr "Resumen de la siguiente actividad"
 
@@ -7841,6 +7857,7 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_type_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_type_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
 
@@ -7868,7 +7885,7 @@ msgstr "No se ha encontrado ninguna matrícula."
 #. odoo-python
 #: code:addons/ems/models/contacts/enrollment_proposal_wizard.py:0
 msgid "No enrollment templates available for the selected students' study."
-msgstr "No hay plantillas de matrícula disponibles para los estudios de los estudiantes seleccionados.No hay plantillas de matrícula disponibles para los estudios de los alumnos seleccionados."
+msgstr "No hay plantillas de matrícula disponibles para los estudios de los estudiantes seleccionados."
 
 #. module: ems
 #. odoo-python
@@ -7891,7 +7908,7 @@ msgstr "No se ha encontrado planificación para el estudio y la asignatura de es
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "No recipients to send to. Add recipients in the 'Sending status' section."
-msgstr ""
+msgstr "No hay ningún destinatario. Añade alguno en la sección «Estado del envío»."
 
 #. module: ems
 #. odoo-python
@@ -8046,7 +8063,7 @@ msgstr "Comunicado"
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "Notice cancelled and returned to draft."
-msgstr ""
+msgstr "Comunicado cancelado y devuelto a borrador."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_notice_line
@@ -8057,12 +8074,12 @@ msgstr "Línea de comunicación: un destinatario de correo por fila."
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "Notice scheduled. %d email(s) enqueued."
-msgstr ""
+msgstr "Comunicado programado. Correos en la cola: %d."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_notice
 msgid "Notice: a bulk email sent to groups of students and/or their families."
-msgstr ""
+msgstr "Comunicado: un correo masivo enviado a grupos de estudiantes o a sus familias."
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_communication_list model:ir.ui.menu,name:ems.menu_communications_list model_terms:ir.ui.view,arch_db:ems.view_notice_list
@@ -8137,6 +8154,7 @@ msgstr "Número"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_needaction_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_needaction_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Cantidad de acciones"
 
@@ -8178,6 +8196,7 @@ msgstr "Cantidad de acciones"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_error_counter
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_error_counter
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_has_error_counter
 msgid "Number of errors"
 msgstr "Cantidad de errores"
 
@@ -8218,6 +8237,8 @@ msgstr "Cantidad de errores"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__message_needaction_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__message_needaction_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Cantidad de mensajes que requieren de una acción"
 
@@ -8258,6 +8279,8 @@ msgstr "Cantidad de mensajes que requieren de una acción"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__message_has_error_counter
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__message_has_error_counter
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Cantidad de mensajes con error de entrega"
 
@@ -8324,7 +8347,7 @@ msgstr "En línea"
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "Only draft notices can be sent."
-msgstr ""
+msgstr "Solo se pueden enviar comunicados en borrador."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_account_payment_term__ems_requires_fees
@@ -8346,13 +8369,13 @@ msgstr "Solo el tutor del alumno puede justificar sus faltas."
 #. odoo-python
 #: code:addons/ems/models/attendance/attendance_justification.py:0
 msgid "Only the student's tutor can remove its attendance justifications."
-msgstr "Solo el tutor del estudiante puede eliminar sus justificaciones de asistencia.Solo el tutor del alumno puede eliminar sus justificaciones de faltas."
+msgstr "Solo el tutor del estudiante puede eliminar sus justificaciones de asistencia."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/attendance_justification.py:0
 msgid "Only the student's tutor can update its attendance justifications."
-msgstr "Solo el tutor del estudiante puede actualizar sus justificaciones de asistencia.Solo el tutor del alumno puede actualizar sus justificaciones de faltas."
+msgstr "Solo el tutor del estudiante puede actualizar sus justificaciones de asistencia."
 
 #. module: ems
 #. odoo-python
@@ -8418,7 +8441,7 @@ msgstr "Ordinaria"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Organizational Unit path where students aged 18 or older are created."
-msgstr "Ruta de la unidad organizativa donde se crean los estudiantes de 18 años o más.Ruta de la unidad organizativa donde se crean los alumnos de 18 años o más."
+msgstr "Ruta de la unidad organizativa donde se crean los estudiantes de 18 años o más."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
@@ -8428,7 +8451,7 @@ msgstr "Ruta de la unidad organizativa donde se mueven los alumnos dados de baja
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Organizational Unit path where under-18 students are created."
-msgstr "Ruta de la unidad organizativa donde se crean los estudiantes menores de 18 años.Ruta de la unidad organizativa donde se crean los alumnos menores de 18 años."
+msgstr "Ruta de la unidad organizativa donde se crean los estudiantes menores de 18 años."
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_student_document__doc_type__other
@@ -8981,6 +9004,7 @@ msgstr "Plantilla de presupuesto"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__rating_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__rating_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__rating_ids
 msgid "Ratings"
 msgstr "Cualificaciones"
 
@@ -9073,7 +9097,7 @@ msgstr "Error al recargar los destinatarios. "
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 msgid "Recipients remove failed. "
-msgstr ""
+msgstr "No se han podido eliminar los destinatarios. "
 
 #. module: ems
 #. odoo-python
@@ -9338,6 +9362,7 @@ msgstr "Detalles de la respuesta"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_user_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_user_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_user_id
 msgid "Responsible User"
 msgstr "Usuario responsable"
 
@@ -9523,6 +9548,7 @@ msgstr "En ejecución"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__message_has_sms_error
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__message_has_sms_error
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Error de entrega de un SMS"
 
@@ -9719,7 +9745,7 @@ msgstr "Grupo de seguridad"
 #. odoo-python
 #: code:addons/ems/models/shared/base.py:0
 msgid "See technical details (Exception)"
-msgstr ""
+msgstr "Mostrar los detalles técnicos (excepción)"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_authorization_template__ems_level_ids
@@ -9907,7 +9933,7 @@ msgstr "Docente de la sesión"
 
 #. module: ems
 #. odoo-javascript
-#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__attendance_issue_status_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__attendance_session_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__attendance_schedule_ids model:ir.ui.menu,name:ems.menu_attendance_config_sessions model:ir.ui.menu,name:ems.menu_attendance_sessions model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form code:addons/ems/static/src/js/backend/attendance_session_view.js:0
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__attendance_issue_status_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__attendance_session_ids model:ir.model.fields,field_description:ems.field_ems_attendance_template__attendance_schedule_ids model:ir.ui.menu,name:ems.menu_attendance_config_sessions model_terms:ir.ui.view,arch_db:ems.view_attendance_schedule_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form code:addons/ems/static/src/js/backend/attendance_session_view.js:0
 msgid "Sessions"
 msgstr "Sesiones"
 
@@ -10260,6 +10286,7 @@ msgstr "Estado"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_state
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_state
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_state
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
@@ -10455,7 +10482,7 @@ msgstr "Alumno/a:"
 
 #. module: ems
 #. odoo-python
-#: model:ir.actions.act_window,name:ems.action_student_form model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
+#: model:ir.actions.act_window,name:ems.action_student_kanban model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__attendance_issue_student_ids model:ir.model.fields,field_description:ems.field_ems_attendance_schedule__student_ids model:ir.model.fields,field_description:ems.field_ems_authorization_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__student_line_ids model:ir.model.fields,field_description:ems.field_ems_enrollment_proposal_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_group__main_student_ids model:ir.model.fields,field_description:ems.field_ems_portal_access_wizard__student_ids model:ir.model.fields.selection,name:ems.selection__ems_limesurvey_header__target__students model:ir.model.fields.selection,name:ems.selection__ems_notice__recipient_type__students model:ir.ui.menu,name:ems.menu_community_config_students model_terms:ir.ui.view,arch_db:ems.attendance_report_subject model_terms:ir.ui.view,arch_db:ems.view_attendance_issue_tutor_form model_terms:ir.ui.view,arch_db:ems.view_attendance_template_form model_terms:ir.ui.view,arch_db:ems.view_authorization_send_wizard_form model_terms:ir.ui.view,arch_db:ems.view_enrollment_proposal_wizard_form model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_student_search model:ir.model.fields,field_description:ems.field_ems_graduation_wizard__line_ids model:ir.model.fields,field_description:ems.field_ems_withdrawal_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__student_ids model:ir.model.fields,field_description:ems.field_ems_student_scope_mixin__student_ids model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_send_wizard_form
 #: model:ir.ui.menu,name:ems.menu_students_root
 #: model:ir.model.fields,field_description:ems.field_ems_title_import_wizard__line_ids
@@ -10792,7 +10819,7 @@ msgstr "Estado destino"
 #. module: ems
 #: model:product.template,name:ems.fee_cfgs
 msgid "Tasa CFGS"
-msgstr ""
+msgstr "Tasa CFGS"
 
 #. module: ems
 #: model:project.project,label_tasks:ems.project_secretary
@@ -10897,7 +10924,7 @@ msgstr "El archivo CSV parece estar vacío."
 #. odoo-python
 #: code:addons/ems/models/contacts/google_workspace_integration.py:0
 msgid "The Google Workspace Service Account JSON is not configured."
-msgstr "El JSON de la cuenta de servicio de Google Workspace no está configurado.El JSON de la cuenta de servicio de Google Workspace no está configurado."
+msgstr "El JSON de la cuenta de servicio de Google Workspace no está configurado."
 
 #. module: ems
 #. odoo-python
@@ -10936,10 +10963,12 @@ msgstr "%(email)s no es una dirección de correo del alumno válida."
 #. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_level_acronym_unique
 msgid "The acronym must be unique."
-msgstr ""
+msgstr "El acrónimo debe ser único."
 
 #. module: ems
 #: model:ir.model.constraint,message:ems.constraint_ems_study_unique_code
+#: model:ir.model.constraint,message:ems.constraint_ems_non_teaching_type_unique_code
+#: model:ir.model.constraint,message:ems.constraint_ems_teaching_reduction_type_unique_code
 msgid "The code must be unique."
 msgstr "El código debe ser único."
 
@@ -10969,7 +10998,7 @@ msgstr "El bloque sólo aparecerá por los estudiantes matriculados en FCT."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_block_form
 msgid "The block appears only for students enrolled in this course (0 = all)."
-msgstr "El bloque aparece solo para los estudiantes matriculados en este curso (0 = todos).El bloque aparece solo para los alumnos matriculados en este curso (0 = todos).El bloque sólo aparecerá por los alumnos matriculados en este curso (0 = todos)."
+msgstr "El bloque aparece solo para los estudiantes matriculados en este curso (0 = todos)."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_block_form
@@ -11185,7 +11214,7 @@ msgstr "Este campo es obligatorio para aceptar la autorización."
 #. odoo-python
 #: code:addons/ems/models/communications/notice.py:0
 msgid "This notice cannot be cancelled: it has already been sent or is being processed."
-msgstr ""
+msgstr "Este comunicado no se puede cancelar: ya se ha enviado o se está procesando."
 
 #. module: ems
 #. odoo-python
@@ -11325,11 +11354,6 @@ msgid "Tracking: Tutors and teachers can add information about the student evolu
 msgstr "Seguimiento: Los tutores y profesores pueden añadir información sobre la evolución del alumno, el seguimiento, etc."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_enrollment_view
-msgid "Transitient model for displaying enrollment data within groups but filtered (allows ems.group.enrollment_view_ids to work: contains the same data as enrolled_student_ids but filtered for the current group because it cannot be filtered on view...)."
-msgstr "Modelo transitorio para mostrar datos de matrícula dentro de grupos, pero filtrados (permite que funcione ems.group.enrollment_view_ids: contiene los mismos datos que enrolled_student_ids, pero filtrados para el grupo actual porque no se puede filtrar en la vista...)."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__google_ws_suspended model:ir.model.fields,help:ems.field_res_users__google_ws_suspended
 msgid "True when the student's Google Workspace account is suspended (former student)."
 msgstr "Verdadero cuando la cuenta de Google Workspace del alumno está suspendida (exalumno)."
@@ -11377,7 +11401,7 @@ msgstr "Información de la notificación al/la tutor/a"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 msgid "Tutor's attendance report default send time"
-msgstr "Hora de envío predeterminada del informe de asistencia del tutorHora de envío por defecto del informe de asistencia del tutorHora de envío predeterminada para el reporte de asistencia del tutor/a"
+msgstr "Hora de envío predeterminada del informe de asistencia del tutor"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.report_group_schedule model_terms:ir.ui.view,arch_db:ems.report_student_schedule
@@ -11471,6 +11495,7 @@ msgstr "Conflicto"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__activity_exception_decoration
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__activity_exception_decoration
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipo de actividad de excepción en el registro."
 
@@ -11494,7 +11519,7 @@ msgstr "No se puede activar la encuesta"
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 msgid "Unable to create the survey."
-msgstr ""
+msgstr "No se ha podido crear la encuesta."
 
 #. module: ems
 #. odoo-python
@@ -11813,6 +11838,7 @@ msgstr "Estamos trabajando en esta sección para ofrecerte la mejor experiencia.
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__website_message_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__website_message_ids
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__website_message_ids
 msgid "Website Messages"
 msgstr "Mensajes del sitio web"
 
@@ -11853,6 +11879,8 @@ msgstr "Mensajes del sitio web"
 #: model:ir.model.fields,help:ems.field_ems_erasmus_partner_payment__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__website_message_ids
 #: model:ir.model.fields,help:ems.field_ems_grade_change_request__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_grade_department_analysis__website_message_ids
+#: model:ir.model.fields,help:ems.field_ems_grade_evaluation__website_message_ids
 msgid "Website communication history"
 msgstr "Historial de comunicaciones del sitio web"
 
@@ -12089,11 +12117,6 @@ msgid "Working schedules import wizard: subject/study mismatch correction line."
 msgstr "Asistente de importación de horarios: línea de corrección de discrepancia asignatura/estudios."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_working_schedules_import_wizard_teacher_line
-msgid "Working schedules import wizard: unresolved teacher e-mail correction line."
-msgstr "Asistente de importación de horarios: línea de corrección de correo de docente no resuelto."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard__teacher_line_ids
 msgid "Unresolved teachers"
 msgstr "Docentes no resueltos"
@@ -12198,6 +12221,8 @@ msgstr "Aula derecha"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__kind__co_teaching_eligible model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_external_conflict_line__kind__co_teaching_eligible
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__kind__co_teaching_eligible
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__kind__co_teaching_eligible
 #, python-format
 msgid "Co-teaching"
 msgstr "Codocencia"
@@ -12206,6 +12231,8 @@ msgstr "Codocencia"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__kind__join_session model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_external_conflict_line__kind__join_session
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__kind__join_session
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__kind__join_session
 #, python-format
 msgid "Join session"
 msgstr "Sesión conjunta"
@@ -12214,6 +12241,8 @@ msgstr "Sesión conjunta"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__kind__plain_conflict model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_external_conflict_line__kind__plain_conflict
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__kind__plain_conflict
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__kind__plain_conflict
 #, python-format
 msgid "Room conflict"
 msgstr "Conflicto de aula"
@@ -12222,6 +12251,8 @@ msgstr "Conflicto de aula"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__kind__self_conflict model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_external_conflict_line__kind__self_conflict
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__kind__self_conflict
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__kind__self_conflict
 #, python-format
 msgid "Same teacher, different room"
 msgstr "Mismo docente, aula diferente"
@@ -12237,6 +12268,8 @@ msgstr "Mismo docente, aula diferente"
 #: model:ir.model.fields.selection,name:ems.selection__ems_grade_spreadsheet_wizard__state__confirm
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_project_reason_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_group_classroom_change_wizard
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__resolution__co_teaching
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__resolution__co_teaching
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -12244,6 +12277,8 @@ msgstr "Confirmar"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__resolution__prevail_left
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__resolution__prevail_left
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__resolution__prevail_left
 #, python-format
 msgid "Left prevails"
 msgstr "Prevalece la izquierda"
@@ -12252,6 +12287,8 @@ msgstr "Prevalece la izquierda"
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_internal_conflict_line__resolution__prevail_right
 #: code:addons/ems/static/src/js/backend/grouped_conflict_lines_field.js:0
+#: model:ir.model.fields.selection,name:ems.selection__ems_group_classroom_change_wizard_conflict_line__resolution__prevail_right
+#: model:ir.model.fields.selection,name:ems.selection__ems_working_schedules_import_wizard_conflict_mixin__resolution__prevail_right
 #, python-format
 msgid "Right prevails"
 msgstr "Prevalece la derecha"
@@ -12526,13 +12563,13 @@ msgstr "planificación"
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 msgid "process failed."
-msgstr ""
+msgstr "el proceso ha fallado."
 
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/communications/limesurvey.py:0
 msgid "process successfully completed!"
-msgstr ""
+msgstr "¡el proceso se ha completado correctamente!"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_limesurvey_recipient_form
@@ -12976,11 +13013,6 @@ msgid "Communication cancelled and returned to draft."
 msgstr "Comunicación cancelada y devuelta a borrador."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_notice_line
-msgid "Communication line: one email recipient per row."
-msgstr "Línea de comunicación: un destinatario de correo por fila."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/communications/communication.py:0
 msgid "Communication scheduled. %d email(s) enqueued."
@@ -12995,11 +13027,6 @@ msgstr "EMS: Actualizar estado de envío de comunicación"
 #: model:mail.template,name:ems.mail_communication
 msgid "Email communication to students/families"
 msgstr "Comunicación por correo a estudiantes/familias"
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_level
-msgid "Level: Defines the studies level (University, VET, etc.)."
-msgstr "Nivel: Define el nivel de estudios (Universidad, FP, etc.)."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_list_tutor
@@ -13239,6 +13266,7 @@ msgstr "%(student)s: el tutor/a '%(tutor)s' no tiene número de documento — se
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__action
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__evaluation_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__evaluation_id
+#: model:ir.actions.client,name:ems.action_grade_evaluation_screen
 msgid "Evaluation"
 msgstr "Evaluación"
 
@@ -13489,6 +13517,7 @@ msgstr "Efecto inmediato: los alumnos seleccionados se marchan ahora — se conv
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_departure_reason__color
+#: model:ir.model.fields,help:ems.field_hr_employee__archived_reason_color
 msgid "Feeds the 'Archived' ribbon shown on the employee's kanban card and form (see the shared 'ems_archived_reason_ribbon' field widget) - leave empty to fall back to the widget's own default red."
 msgstr "Alimenta el rótulo «Archivado» que se muestra en la tarjeta kanban y en la ficha del empleado (véase el widget de campo compartido «ems_archived_reason_ribbon») - déjalo vacío para usar el rojo por defecto del widget."
 
@@ -13537,6 +13566,7 @@ msgstr "Motivo de salida"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__transition_status__former
 msgid "Former student"
 msgstr "Antiguo/a alumno/a"
 
@@ -13637,7 +13667,6 @@ msgstr "Graduado/a"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__transition_status__missing
-#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard_line__action__missing
 msgid "No destination"
 msgstr "Sin destino"
 
@@ -13830,8 +13859,6 @@ msgstr "Se escribe en cada matrícula generada. Déjalo vacío para sugerir un g
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__transition_status__unplaced
-#: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__unplaced_count
-#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard_line__action__unplaced
 msgid "Enrolled without group"
 msgstr "Con matrícula sin grupo"
 
@@ -14717,6 +14744,7 @@ msgstr "Estudio de preinscripción"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__preinscription_study_id
+#: model:ir.model.fields,help:ems.field_res_users__preinscription_study_id
 msgid "Study granted by the preinscription (GEDAC) for the next course. Only set on students already enrolled in another study; an applicant keeps its granted study in the study field."
 msgstr "Estudio asignado por la preinscripción (GEDAC) para el próximo curso. Solo se establece en alumnos ya matriculados en otro estudio; un aspirante mantiene su estudio asignado en el campo de estudio."
 
@@ -15636,31 +15664,6 @@ msgid "What will happen"
 msgstr "Qué va a pasar"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard_line__action__graduate
-msgid "Graduate"
-msgstr "Se gradúa"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__graduate_count
-msgid "Graduates"
-msgstr "Graduados"
-
-#. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard_line__action__place
-msgid "Place in destination group"
-msgstr "Colocar en grupo destino"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__place_count
-msgid "To place"
-msgstr "Por colocar"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__missing_count
-msgid "Without destination"
-msgstr "Sin destino"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard_line__source_group_id
 msgid "Current group"
 msgstr "Grupo actual"
@@ -16336,11 +16339,6 @@ msgid "Only a top-level department can have a Role selected."
 msgstr "Solo un departamento top-level puede tener un Rol seleccionado."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_hr_department__top_level_role
-msgid "Only applies when this is a Top-level Department: which of the two Head of Studies positions its Manager holds."
-msgstr "Solo se aplica cuando se trata de un Departamento top-level: cuál de los dos cargos de Jefe de estudios ocupa su Responsable."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/employees/employee.py:0
 msgid "The Deputy Head of Studies role cannot be assigned or removed manually, it is set automatically from the top-level department's own form."
@@ -16967,14 +16965,6 @@ msgstr "Consume el crédito de salud"
 #: model:ir.model.fields,field_description:ems.field_hr_leave_type__ems_counts_hours
 msgid "Adds the hours to the monthly report"
 msgstr "Suma las horas al informe mensual"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_direction_state
-msgid ""
-"Direction's own check of the supporting document and, for ATRI absences, of "
-"the request having really been filed on the portal. Independent of the "
-"approval: a request can be approved and still be waiting for its document."
-msgstr "Verificación que hace la dirección del documento justificativo y, en las ausencias de ATRI, de que la solicitud se ha tramitado realmente en el portal. Es independiente de la aprobación: una solicitud puede estar aprobada y aún pendiente del justificante."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_full_day_hours
@@ -18647,6 +18637,7 @@ msgstr "Marcad los módulos que ya habéis superado en otros estudios."
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_partner_payment__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__activity_calendar_event_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__activity_calendar_event_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr "Evento de calendario de la siguiente actividad"
 
@@ -18716,7 +18707,6 @@ msgid "Resolution comments"
 msgstr "Observaciones de la resolución"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__resolution_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__signature_date
 msgid "Resolution date"
 msgstr "Fecha de resolución"
@@ -18735,7 +18725,6 @@ msgid "Resolved"
 msgstr "Resuelta"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__resolved_by_id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation__signed_by_id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__cover_type
 msgid "Resolved by"
@@ -19279,11 +19268,6 @@ msgid "Pending Direction"
 msgstr "Pendiente Dirección"
 
 #. module: ems
-#: model:ir.model.fields.selection,name:ems.selection__hr_leave__ems_status__pending_document
-msgid "Pending Document"
-msgstr "Pendiente Documento"
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_tree_ems
 msgid "Direction: done"
@@ -19320,21 +19304,6 @@ msgstr "No está de acuerdo"
 #: model_terms:ir.ui.view,arch_db:ems.view_hr_holidays_filter_ems
 msgid "Waiting For Me"
 msgstr "Esperándome"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_direction_state
-msgid "Direction's own approval: the check of the supporting document and, for ATRI absences, of the request having really been filed on the portal. Independent of the Head's approval and possible in either order; refusing it refuses the whole request."
-msgstr "La aprobación propia de Dirección: la comprobación del justificante y, en las ausencias ATRI, de que la solicitud se ha presentado de verdad en el portal. Independiente de la aprobación de la jefatura y posible en cualquier orden; rechazarla rechaza toda la solicitud."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_head_state
-msgid "The decision of the Area Manager who approves this employee's absences - what Odoo's own approval records, with Direction's refusal told apart from it."
-msgstr "La decisión del jefe de área que aprueba las ausencias de este trabajador, con el rechazo de Dirección distinguido de ella."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_status
-msgid "Where the request stands between its two approvals, the Head's and Direction's, which can happen in either order. The absence takes effect (calendar, hour balance, guard duty board) as soon as the Head approves it."
-msgstr "En qué punto está la solicitud entre sus dos aprobaciones, la de la jefatura y la de Dirección, que pueden llegar en cualquier orden. La ausencia tiene efecto (calendario, saldo de horas, cuadrante de guardias) en cuanto la aprueba la jefatura."
 
 #. module: ems
 #. odoo-python
@@ -19680,16 +19649,6 @@ msgid "This request cannot be processed in its current state (%s)."
 msgstr "Esta solicitud no se puede procesar en su estado actual (%s)."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__validated_by_id
-msgid "Validated by"
-msgstr "Validada por"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_convalidation__validation_date
-msgid "Validation date"
-msgstr "Fecha de validación"
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_convalidation_line__resolution_notes
 msgid ""
 "Where the resolution comes from, e.g. \"Granted by the Department, file no. "
@@ -19806,12 +19765,16 @@ msgstr "<span>a las</span>"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__4
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__4
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__4
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__4
 msgid "April"
 msgstr "Abril"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__8
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__8
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__8
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__8
 msgid "August"
 msgstr "Agosto"
 
@@ -19868,6 +19831,8 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__12
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__12
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__12
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__12
 msgid "December"
 msgstr "Diciembre"
 
@@ -19888,48 +19853,64 @@ msgstr ""
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__2
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__2
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__2
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__2
 msgid "February"
 msgstr "Febrero"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__1
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__1
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__1
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__1
 msgid "January"
 msgstr "Enero"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__7
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__7
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__7
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__7
 msgid "July"
 msgstr "Julio"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__6
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__6
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__6
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__6
 msgid "June"
 msgstr "Junio"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__3
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__3
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__3
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__3
 msgid "March"
 msgstr "Marzo"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__5
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__5
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__5
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__5
 msgid "May"
 msgstr "Mayo"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__11
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__11
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__11
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__11
 msgid "November"
 msgstr "Noviembre"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__10
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__10
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__10
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__10
 msgid "October"
 msgstr "Octubre"
 
@@ -19941,6 +19922,8 @@ msgstr "Periodo de solicitud"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_end_month__9
 #: model:ir.model.fields.selection,name:ems.selection__res_company__convalidation_start_month__9
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_end_month__9
+#: model:ir.model.fields.selection,name:ems.selection__res_company__preenrollment_start_month__9
 msgid "September"
 msgstr "Septiembre"
 
@@ -20033,11 +20016,6 @@ msgstr "Solo secretaría, los administradores, el equipo TAC y el tutor o tutora
 #: model:ir.model.fields,field_description:ems.field_res_partner__can_create_google_account model:ir.model.fields,field_description:ems.field_res_users__can_create_google_account
 msgid "Can create the Google account"
 msgstr "Puede crear la cuenta de Google"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_res_partner__can_create_google_account model:ir.model.fields,help:ems.field_res_users__can_create_google_account
-msgid "Whether the user looking at this student may create their Google account: the secretary, plus everyone who may reset the password."
-msgstr "Indica si el usuario que consulta este alumno le puede crear la cuenta de Google: secretaría, además de todos los que le pueden restablecer la contraseña."
 
 #. module: ems
 #. odoo-python
@@ -22479,19 +22457,6 @@ msgid "Validated"
 msgstr "Validado"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_status
-msgid ""
-"Where the request stands: the Head acknowledges it, the employee attaches "
-"the supporting document when its type requires one, the Head validates it "
-"and Direction validates it last. The absence takes effect (calendar, hour "
-"balance, guard duty board) as soon as the Head acknowledges it."
-msgstr ""
-"Dónde está la solicitud: el jefe la da por recibida, el trabajador adjunta "
-"el justificante cuando el tipo lo requiere, el jefe lo valida y la dirección"
-" la valida en último lugar. La ausencia tiene efecto (calendario, saldo de "
-"horas, cuadro de guardias) desde que el jefe la da por recibida."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_hr_leave__is_absence_head
 msgid ""
 "Whether the user reading this request acts as its Head: the employee's "
@@ -23506,7 +23471,7 @@ msgstr "Nombre del documento"
 #. module: ems
 #: model:ir.module.category,description:ems.category_quality
 msgid "Educational Management System - Quality"
-msgstr "Educational Management System - Calidad"
+msgstr "Sistema de Gestión Educativa - Calidad"
 
 #. module: ems
 #. odoo-python
@@ -24002,6 +23967,13 @@ msgstr ""
 #: model:ir.model.fields,help:ems.field_ems_quality_process__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_action__can_edit
 #: model:ir.model.fields,help:ems.field_ems_quality_issue__can_edit
+#: model:ir.model.fields,help:ems.field_ems_attendance_issue_tutor__can_edit
+#: model:ir.model.fields,help:ems.field_ems_enrollment__can_edit
+#: model:ir.model.fields,help:ems.field_ems_limesurvey_header__can_edit
+#: model:ir.model.fields,help:ems.field_hr_employee__can_edit
+#: model:ir.model.fields,help:ems.field_hr_employee_base__can_edit
+#: model:ir.model.fields,help:ems.field_hr_employee_public__can_edit
+#: model:ir.model.fields,help:ems.field_res_partner__can_edit
 msgid "Whether the current user may write this record."
 msgstr "Si el usuario actual puede modificar este registro."
 
@@ -24994,11 +24966,6 @@ msgid "Group %(group)s will have the usual break, from %(start)s to %(end)s, on 
 msgstr "El grupo %(group)s hará el patio habitual, de %(start)s a %(end)s, el día %(date)s."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_absence_document_return_wizard
-msgid "The Head or Direction sends an absence's supporting document back to the employee."
-msgstr "El responsable o la Dirección devuelven el justificante de una ausencia al trabajador."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_document_return_reason
 msgid "Why the document was sent back"
 msgstr "Motivo por el que se devolvió el justificante"
@@ -25007,11 +24974,6 @@ msgstr "Motivo por el que se devolvió el justificante"
 #: model:ir.model.fields,help:ems.field_hr_leave__ems_document_return_reason
 msgid "Written by the Head or Direction when the supporting document is not sufficient. Shown to the employee until they attach a new one."
 msgstr "Lo escribe el responsable o la Dirección cuando el justificante no es suficiente. El trabajador lo ve hasta que adjunta uno nuevo."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_absence_document_return_wizard__reason
-msgid "What is wrong with the document and what the employee has to attach instead. The employee is told, and it stays on the request until they attach a new one."
-msgstr "Qué falla del justificante y qué debe adjuntar el trabajador en su lugar. Se le comunica, y queda en la solicitud hasta que adjunta uno nuevo."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_document_return_wizard_form
@@ -26019,16 +25981,6 @@ msgstr "Solicitud antes de las correcciones"
 #: model:ir.model.fields,help:ems.field_hr_leave__ems_original_request
 msgid "What the employee had filed, kept from the moment somebody else corrects the request until the employee has been told what was changed."
 msgstr "Lo que el trabajador había presentado, conservado desde que otra persona corrige la solicitud hasta que se le ha comunicado qué se ha cambiado."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_absence_change_notice_wizard
-msgid "The Head or Direction explains to the employee what they changed in an absence request."
-msgstr "El jefe o Dirección explica al trabajador qué ha cambiado en una solicitud de ausencia."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_absence_change_notice_wizard__message
-msgid "Sent to the employee alone, with the list of changes. Optional."
-msgstr "Se envía solo al trabajador, con la lista de cambios. Opcional."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_change_notice_wizard_form
@@ -29379,11 +29331,6 @@ msgstr ""
 " para hacer su seguimiento."
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__can_request
-msgid "Can request"
-msgstr "Puede solicitarla"
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_res_company__ems_absence_circuit_area_ids
 #: model:ir.model.fields,field_description:ems.field_res_config_settings__ems_absence_circuit_area_ids
 msgid "Detected absences: areas"
@@ -30547,6 +30494,7 @@ msgstr "Fila del cuadro resumen de la declaración horaria oficial donde se suma
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_non_teaching_type__declaration_code
+#: model:ir.model.fields,help:ems.field_resource_calendar_attendance__non_teaching_declaration_code
 msgid "Row of the summary table of the official schedule declaration these hours are added to. Tutoring goes to the row of the tutored group's level. Level or tutoring: each block chooses between its level's row and that level's tutoring row. Empty: not declared (e.g. the break)."
 msgstr "Fila del cuadro resumen de la declaración horaria oficial donde se suman estas horas. La tutoría va a la fila del nivel del grupo tutorizado. Nivel o tutoría: cada bloque elige entre la fila de su nivel y la fila de tutoría de ese nivel. Vacío: no se declara (p. ej. el patio)."
 
@@ -32950,12 +32898,6 @@ msgstr "Notas del evaluador"
 msgid "Every criterion is in: a pending one never counts as zero."
 msgstr ""
 "Todos los criterios están informados: uno pendiente nunca cuenta como cero."
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_application__score_f
-#: model:ir.model.fields,field_description:ems.field_ems_erasmus_resolution_line__score_f
-msgid "F. Conduct"
-msgstr "F. Convivencia"
 
 #. module: ems
 #. odoo-python
@@ -37162,11 +37104,6 @@ msgid ""
 msgstr ""
 "Solo la secretaría registra las transferencias de las becas y facturas "
 "Erasmus+."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_project_document__mobility_ids
-msgid "Optional: the participants it is about."
-msgstr "Opcional: los participantes a quienes se refiere."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_transfer_wizard__receipt
@@ -47647,15 +47584,6 @@ msgid "The current grant minus what SEPIE has transferred."
 msgstr "La subvención vigente menos lo transferido por el SEPIE."
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_erasmus_project__available_amount
-msgid ""
-"The current grant minus what is committed. It is not the money received: a "
-"grant can still be pending to be transferred."
-msgstr ""
-"La subvención vigente menos lo comprometido. No es el dinero recibido: una "
-"subvención puede estar pendiente de transferir."
-
-#. module: ems
 #: model:ir.model.fields,help:ems.field_ems_erasmus_project__economy_document_ids
 msgid ""
 "The grant agreement, its annexes and amendments, budget follow-up... They "
@@ -49181,11 +49109,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__add_group_ids
 msgid "Add groups"
 msgstr "Añadir grupos"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_attendance_justification__add_group_ids
-msgid "Adds every student of these groups to the list. Remove afterwards the ones who must not be justified."
-msgstr "Añade a la lista todos los alumnos de estos grupos. Después, quitad los que no se deban justificar."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_justification__overlap_student_ids
@@ -54886,11 +54809,6 @@ msgid "Short text"
 msgstr "Texto corto"
 
 #. module: ems
-#: model:ir.model.fields,help:ems.field_ems_certificate_type_field__help
-msgid "Shown to the applicant under the detail."
-msgstr "Se muestra a la persona solicitante bajo el dato."
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_certificate_form
 msgid ""
 "Skip the steps before issuing (e.g. completing the certificate details) when"
@@ -55407,6 +55325,7 @@ msgstr "%(name)s tiene acceso al portal con el correo %(old)s y lo cambias por %
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/portal.py:0
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__portal_email_decision__apply
 msgid "Update the portal access"
 msgstr "Actualizar el acceso al portal"
 
@@ -55688,11 +55607,6 @@ msgstr "Listado de espacios"
 #: model:ir.model.fields,field_description:ems.field_ems_space_type__reservable
 msgid "Reservable"
 msgstr "Reservable"
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_space__reservable
-msgid "Whether a teacher can reserve it. Untick it for the spaces that are not to be reserved (services...)."
-msgstr "Indica si el profesorado puede reservarlo. Desmárcala en los espacios que no deben reservarse (servicios...)."
 
 #. module: ems
 #. odoo-python
@@ -57484,45 +57398,6 @@ msgstr ""
 "            "
 
 #. module: ems
-#: model:mail.template,body_html:ems.email_template_grade_claim_answered
-msgid ""
-"<div>\n"
-"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">GRADE CLAIM</td></tr></table>\n"
-"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
-"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hello, the claim about the grade of <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">the subject</t> of <strong t-out=\"object.student_id.name\"/> has been answered.</p>\n"
-"    <t t-if=\"object.state == 'accepted'\">\n"
-"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>accepted</strong>: the grade is now <strong t-out=\"object.new_score\"/>.</p>\n"
-"    </t>\n"
-"    <t t-else=\"\">\n"
-"        <t t-set=\"answer_reason\" t-value=\"object.teacher_reason_id if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_reason_id\"/>\n"
-"        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
-"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">It has been <strong>denied</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
-"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">If the grade still does not match the calculation, you can take the claim to the tutor from the portal until <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
-"    </t>\n"
-"</div>\n"
-"                \n"
-"            "
-msgstr ""
-"<div>\n"
-"    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"background-color:#eef4fb;border:1px solid #c9dcf3;border-radius:5px;padding:6px 10px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:.5px;color:#2c5d99;\">RECLAMACIÓN DE NOTA</td></tr></table>\n"
-"    <h1 style=\"margin:15px 0 8px 0;font-size:25px;line-height:31px;font-weight:700;letter-spacing:-.5px;color:#1c2939;\"><t t-out=\"object.subject_id.name\"/></h1>\n"
-"    <p style=\"margin:0 0 12px 0;font-size:14px;line-height:22px;color:#596679;\">Hola, la reclamación de la nota de <t t-if=\"object.kind == 'outcome'\"><strong t-out=\"object.outcome_id.acronym\"/></t><t t-else=\"\">el módulo</t> de <strong t-out=\"object.student_id.name\"/> ya tiene respuesta.</p>\n"
-"    <t t-if=\"object.state == 'accepted'\">\n"
-"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>aceptado</strong>: ahora la nota es <strong t-out=\"object.new_score\"/>.</p>\n"
-"    </t>\n"
-"    <t t-else=\"\">\n"
-"        <t t-set=\"answer_reason\" t-value=\"object.teacher_reason_id if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_reason_id\"/>\n"
-"        <t t-set=\"answer_details\" t-value=\"object.teacher_details if ctx.get('ems_claim_instance') == 'teacher' else object.tutor_details\"/>\n"
-"        <p style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Se ha <strong>denegado</strong>: <t t-out=\"answer_reason.name\"/>.</p>\n"
-"        <p t-if=\"answer_details\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\" t-out=\"answer_details\"/>\n"
-"        <p t-if=\"object.state == 'teacher_denied'\" style=\"margin:0 0 6px 0;font-size:14px;line-height:22px;color:#596679;\">Si la nota sigue sin cuadrar con el cálculo, podéis llevar la reclamación al tutor desde el portal hasta el <strong t-out=\"object.env['ems.datetime_utils'].format_local_datetime(object.escalation_deadline)\"/>.</p>\n"
-"    </t>\n"
-"</div>\n"
-"                \n"
-"            "
-
-#. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 msgid "<strong>A claim is not asking for a higher grade.</strong>"
 msgstr "<strong>Reclamar no es pedir más nota.</strong>"
@@ -57532,11 +57407,6 @@ msgstr "<strong>Reclamar no es pedir más nota.</strong>"
 #: code:addons/ems/models/grades/grade_claim.py:0
 msgid "A claim about a learning outcome needs its grade."
 msgstr "Una reclamación sobre un resultado de aprendizaje necesita su nota."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_grade_claim_answer_wizard
-msgid "Answer a grade claim: accept it with the corrected grade, or deny it with a reason."
-msgstr "Responder una reclamación de nota: aceptarla con la nota corregida o denegarla con un motivo."
 
 #. module: ems
 #: model:ir.actions.act_window,name:ems.action_grade_claim_answer_wizard model:mail.activity.type,name:ems.mail_activity_grade_claim_answer model_terms:ir.ui.view,arch_db:ems.view_grade_claim_answer_wizard_form
@@ -57562,11 +57432,6 @@ msgstr "Fecha de respuesta (primera instancia)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_claim__tutor_answer_date
 msgid "Answered on (second instance)"
 msgstr "Fecha de respuesta (segunda instancia)"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__escalation_deadline
-msgid "Can be taken to the tutor until"
-msgstr "Se puede llevar al tutor hasta el"
 
 #. module: ems
 #. odoo-python
@@ -58987,13 +58852,6 @@ msgstr ""
 " grupo."
 
 #. module: ems
-#: model:ir.model,name:ems.model_ems_grade_scope_mixin
-msgid "Grade wizard scope: the sessions of some levels, studies or groups."
-msgstr ""
-"Alcance de los asistentes de notas: las sesiones de unos niveles, estudios o"
-" grupos."
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/grades/grade_evaluation_wizard.py:0
 msgid "Please select at least one level, study or group."
@@ -59470,12 +59328,7 @@ msgstr "4a evaluación"
 #. module: ems
 #: model:ir.model,name:ems.model_ems_grade_outcome
 msgid "Grade (outcome): ternary relation between student-teacher-outcome."
-msgstr "Calificación (resultado): relación ternaria entre estudiante-profesor-resultado.Calificación (resultado): relación ternaria alumno-profesor-resultado.Calificación (resultado de aprendizaje): relación ternaria entre estudiante-profesor-resultado."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_grade_evaluation_wizard
-msgid "Grade session wizard: bulk creation of grade sessions by level or study."
-msgstr "Asistente de sesiones de evaluación: creación masiva de sesiones de evaluación por nivel o estudio."
+msgstr "Calificación (resultado): relación ternaria entre estudiante-profesor-resultado."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_em_grading_wizard_form
@@ -59492,28 +59345,6 @@ msgstr "Aplicar la nota de EM"
 #: code:addons/ems/models/grades/em_grading_wizard.py:0
 msgid "Select at least one student with a module to grade."
 msgstr "Selecciona al menos un estudiante con algún módulo por calificar."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_grade_evaluation_state_wizard
-msgid "Grade session state wizard: state transition of the selected sessions, or of a whole level or study."
-msgstr "Asistente de estado de las sesiones de evaluación: cambio de estado de las sesiones seleccionadas, o de un nivel o estudio entero."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_ems_grade_evaluation_wizard_line__allowed_actions
-msgid ""
-"Comma-separated options: the group's existing evaluations and the next one."
-msgstr ""
-"Opciones separadas por comas: las evaluaciones que el grupo ya tiene y la "
-"siguiente."
-
-#. module: ems
-#: model:ir.model,name:ems.model_ems_grade_evaluation_state_wizard
-msgid ""
-"Grade session state wizard: state transition of the selected sessions, or of"
-" a whole level, study or group."
-msgstr ""
-"Asistente de estado de las sesiones de evaluación: cambio de estado de las "
-"sesiones seleccionadas, o de todo un nivel, estudio o grupo."
 
 #. module: ems
 #. odoo-python
@@ -59667,6 +59498,7 @@ msgstr "Puede sobrescribir la nota de centro"
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_ems_grade_subject__can_override
+#: model:ir.model.fields,help:ems.field_ems_grade_subject_line__can_override
 msgid "Whether the current user may type the centre grade over the one the outcomes give."
 msgstr "Si el usuario actual puede escribir la nota de centro por encima de la que dan los resultados de aprendizaje."
 
@@ -67068,6 +66900,7 @@ msgstr "Las copias que esperan a que Drive responda se guardan en el servidor; s
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_company__backup_drive_folder_url
+#: model:ir.model.fields,help:ems.field_res_config_settings__backup_drive_folder_url
 msgid "Shared drive folder where the backups are kept when the backup mode is Drive."
 msgstr "Carpeta de la unidad compartida donde se guardan las copias cuando el sitio de las copias es Drive."
 
@@ -75106,3 +74939,414 @@ msgstr ""
 "                    </div>\n"
 "                \n"
 "            "
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_group_schedule
+msgid "'Group Schedule - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+msgstr "'Horario del grupo - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_guard_duty_board
+msgid "'Guard Duty Schedule - %s' % (object.name)"
+msgstr "'Horario de guardias - %s' % (object.name)"
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_space_schedule
+msgid "'Classroom Schedule - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+msgstr "'Horario del aula - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+
+#. module: ems
+#: model:ir.actions.report,print_report_name:ems.action_report_student_schedule
+msgid "'Student Schedule - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+msgstr "'Horario del alumno - %s - %s' % (object.name, object.env.company.current_course_id.name)"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.action_attendance_app_default
+msgid "Student's Attendances (default)"
+msgstr "Asistencia de los estudiantes (por defecto)"
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_absence_pending_circuit_ir_actions_server
+msgid "EMS: Detected absences"
+msgstr "EMS: ausencias detectadas"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_arrangement_diagram
+msgid "Picture of an internal arrangement: the group's day before and after"
+msgstr "Imagen de una reorganización interna: el día del grupo antes y después"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_attachment_mixin
+msgid "EMS owned attachments"
+msgstr "Adjuntos propios de EMS"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_attendance_mixin
+msgid "Shared code of the attendance models"
+msgstr "Código compartido de los modelos de asistencia"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_attendance_report_wizard
+msgid "Attendance report wizard (by group / student / subject)."
+msgstr "Asistente de informes de asistencia (por grupo, estudiante o asignatura)."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_attendance_status
+msgid "Attendance status: a possible value for a student's attendance status within a session."
+msgstr "Estado de asistencia: uno de los valores posibles de la asistencia de un estudiante a una sesión."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_company_timezone_mixin
+msgid "Timezone aligned with the company"
+msgstr "Zona horaria igual que la de la empresa"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_dialog_form_mixin
+msgid "Edit button opening a record's form in a dialog"
+msgstr "Botón de edición que abre la ficha de un registro en un diálogo"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_enrollment_view
+msgid "Enrollments shown in a group"
+msgstr "Matrículas que se muestran en un grupo"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_file_compression
+msgid "File compression"
+msgstr "Compresión de archivos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_grade_scope_mixin
+msgid "Grade wizard scope: the evaluations of some levels, studies or groups."
+msgstr "Alcance de los asistentes de notas: las evaluaciones de unos niveles, estudios o grupos."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_group_classroom_change_wizard
+msgid "Resolve schedule blocks left pending after a classroom change"
+msgstr "Resolución de los bloques de horario pendientes tras un cambio de aula"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_group_classroom_change_wizard_conflict_line
+msgid "Group classroom-change wizard: room-conflict line for one pending teaching block."
+msgstr "Asistente de cambio de aula de un grupo: línea de conflicto de aula de un bloque lectivo pendiente."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_guard_board_notifier
+msgid "Guard duty board change notifier"
+msgstr "Avisos de cambios en el cuadro de guardias"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_hex_color_mixin
+msgid "Color format check"
+msgstr "Comprobación del formato de los colores"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_mine_first_mixin
+msgid "Dropdowns that offer the user's own records first."
+msgstr "Desplegables que ofrecen primero los registros propios del usuario."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_minute
+msgid "Minute: a meeting minute or an evidence record, written, approved and filed."
+msgstr "Acta: el acta de una reunión o un registro de evidencias, redactado, aprobado y archivado."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_minute_agreement_review
+msgid "Review of an open agreement in a minute: what was said, a new deadline, whether it is closed."
+msgstr "Revisión de un acuerdo abierto en un acta: qué se ha dicho, un nuevo plazo y si queda cerrado."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_minute_type
+msgid "Minute type: which sections a kind of minute carries, and who approves it."
+msgstr "Tipo de acta: qué secciones tiene un tipo de acta y quién la aprueba."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_non_teaching_type
+msgid "Non-teaching activity type: a working schedule period that isn't a subject (guard duty, break, coordination meeting...)."
+msgstr "Tipo de actividad no lectiva: una franja del horario que no es ninguna asignatura (guardia, patio, reunión de coordinación...)."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_portal_access_result
+msgid "Portal access result"
+msgstr "Resultado del acceso al portal"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_portal_access_result_line
+msgid "Portal access login clash"
+msgstr "Usuario del portal repetido"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_quality_deadline
+msgid "Quality deadline: overdue while it is open and its deadline has passed."
+msgstr "Plazo de calidad: vencido mientras está abierto y ha pasado su fecha límite."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_reason_catalog
+msgid "Catalog of reasons"
+msgstr "Catálogo de motivos"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_schedule_report_mixin
+msgid "Shared code of the weekly schedules"
+msgstr "Código compartido de los horarios semanales"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_signed_record
+msgid "Signed record: shared machinery for anything approved, rendered and filed."
+msgstr "Registro firmado: código compartido de todo lo que se aprueba, se genera en PDF y se archiva."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_teaching_reduction_type
+msgid "Teaching-hour reduction type: an entitlement (e.g. an age-based reduction) that adds extra weekly teaching hours to a teacher's schedule summary."
+msgstr "Tipo de reducción de horas lectivas: un derecho (p. ej. la reducción por edad) que añade horas lectivas semanales al resumen del horario del docente."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_working_schedules_import_wizard_teacher_line
+msgid "Working schedules import wizard: unresolved teacher (e-mail or placeholder code) correction line."
+msgstr "Asistente de importación de horarios: línea de corrección de docente no resuelto (correo o código provisional)."
+
+#. module: ems
+#: model:ir.model,name:ems.model_google_workspace_mixin
+msgid "Google Workspace integration helpers"
+msgstr "Utilidades de la integración con Google Workspace"
+
+#. module: ems
+#: model:ir.model,name:ems.model_report_ems_report_group_schedule_declaration
+msgid "Group schedule declaration report data"
+msgstr "Datos del informe de declaración horaria del grupo"
+
+#. module: ems
+#: model:ir.model,name:ems.model_report_ems_report_schedule_declaration
+msgid "Schedule declaration report data"
+msgstr "Datos del informe de declaración horaria"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_convalidation_line_outcome_grade_range
+msgid "The grade of a convalidated learning outcome must be between 5 and 10."
+msgstr "La nota de un resultado de aprendizaje convalidado debe estar entre 5 y 10."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_convalidation_line_outcome_unique_outcome_per_line
+msgid "A learning outcome is only graded once per convalidated subject."
+msgstr "Cada resultado de aprendizaje solo se califica una vez por asignatura convalidada."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_enrollment_unique_student_group_subject
+msgid "This student is already enrolled in this subject for this group."
+msgstr "Este estudiante ya está matriculado de esta asignatura en este grupo."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_grade_evaluation_grade_evaluation_is_duped
+msgid "This group already has this evaluation."
+msgstr "Este grupo ya tiene esta evaluación."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_minute_agreement_review_unique_action
+msgid "This agreement is already reviewed in this minute."
+msgstr "Este acuerdo ya se ha revisado en esta acta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__can_request
+msgid "Can Request"
+msgstr "Puede solicitarla"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_attendance_justification__add_group_ids
+msgid "Adds every student of these groups to the list. Taking a group out removes its students. Remove afterwards the ones who must not be justified."
+msgstr "Añade a la lista a todos los alumnos de estos grupos. Si quitas un grupo, también se quitan sus alumnos. Después, quita a los que no deban justificarse."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_attendance_status__notifiable
+msgid "If marked, a student marked with this status triggers the attendance-issue notification workflow to the family/tutor."
+msgstr "Si está marcado, cuando un estudiante tiene este estado se inicia el aviso de incidencia de asistencia a la familia y al tutor."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_course__short_code
+msgid "The course written as the centre writes it (2026-27). Used as the year segment of the quality codes."
+msgstr "El curso tal como lo escribe el centro (2026-27). Es la parte del año de los códigos de calidad."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_guard_board_log__arguments
+msgid "What the board sent, including, when it applies a proposal, the steps it showed and those it sent."
+msgstr "Lo que ha enviado el cuadro, incluidos, cuando aplica una propuesta, los pasos que ha mostrado y los que ha enviado."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_guard_board_log__day
+msgid "The board day the action was about."
+msgstr "El día del cuadro al que se refiere la acción."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__can_edit_board
+msgid "Whether the current user writes this minute: whoever only reads it gets the evaluation board's sections read-only."
+msgstr "Si el usuario actual redacta esta acta: quien solo la consulta ve las secciones de la junta de evaluación en modo de lectura."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__followed_agreement_ids
+msgid "Agreements of earlier minutes of the same scope that were still open and got reviewed here."
+msgstr "Acuerdos de actas anteriores del mismo ámbito que seguían abiertos y se han revisado aquí."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__place_text
+msgid "For a meeting held somewhere that is not a room of the centre: a video call, a mailing list."
+msgstr "Para una reunión que no se hace en ninguna aula del centro: una videollamada, una lista de correo."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute__scope_kind
+#: model:ir.model.fields,help:ems.field_ems_minute_type__scope_kind
+msgid "What the minute hangs off. It decides whose attendees are preloaded and how the code is numbered."
+msgstr "De qué depende el acta. Determina qué asistentes se cargan de entrada y cómo se numera el código."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_member_line__identification
+msgid "Read from the employee record. Printed only by the minute types that need it, because it is required to claim the innovation credit."
+msgstr "Se lee de la ficha del empleado. Solo se imprime en los tipos de acta que lo necesitan, porque es obligatorio para solicitar el crédito de innovación."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_minute_type__print_identification
+msgid "Only for the minutes that need it: improvement team minutes carry the members' identification number because it is needed to claim the innovation credit."
+msgstr "Solo para las actas que lo necesitan: las de los equipos de mejora llevan el documento de identidad de los miembros porque es necesario para solicitar el crédito de innovación."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_break
+#: model:ir.model.fields,help:ems.field_resource_calendar_attendance__non_teaching_is_break
+msgid "Dropped from both hours-summary columns on the working schedule (e.g. lunch/patio break)."
+msgstr "No cuenta en ninguna de las dos columnas del resumen de horas del horario (p. ej. el patio o la hora de comer)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_fixed
+msgid "Counted in the 'Other fixed-schedule hours' column every day (e.g. guard duties)."
+msgstr "Cuenta cada día en la columna «Otras horas en horario fijo» (p. ej. las guardias)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_non_teaching_type__is_guard
+#: model:ir.model.fields,help:ems.field_resource_calendar_attendance__non_teaching_is_guard
+msgid "Counted as guard duty on the guard duty schedule board (Employee Attendances > Guard duty schedule)."
+msgstr "Cuenta como guardia en el cuadro del horario de guardias (menú Horario de guardias)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_space__reservable
+msgid "Whether a teacher can reserve it. It follows its type; untick it for a space that is not to be reserved (a service...)."
+msgstr "Indica si el profesorado puede reservarlo. Sigue su tipo; desmárcala en un espacio que no deba reservarse (un servicio...)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_department__top_level_role
+msgid "Only applies when this is a Top-level Department: which position its Manager holds."
+msgstr "Solo se aplica cuando se trata de un Departamento top-level: qué cargo ocupa su Responsable."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_login
+msgid "Preferred username (the part before @domain) tried first when creating the corporate account. If it is already taken in Google, an alternative is generated automatically from the name."
+msgstr "Nombre de usuario preferido (la parte antes de @dominio) que se prueba primero al crear la cuenta corporativa. Si ya existe en Google, se genera otro automáticamente a partir del nombre."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_manual_email
+msgid "Tick to edit the Work Email by hand instead of letting EMS generate it when creating the Google account. For exceptional cases only."
+msgstr "Márcalo para escribir a mano el correo del trabajo en lugar de dejar que EMS lo genere al crear la cuenta de Google. Solo para casos excepcionales."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_missing_notice_sent
+msgid "Internal flag: a chatter note about missing required data was already posted, to avoid repeating it on every write."
+msgstr "Marca interna: ya se ha publicado una nota en el chat sobre los datos obligatorios que faltan, para no repetirla cada vez que se guarda."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__google_ws_suspended
+msgid "True when the employee's Google Workspace account is suspended (former staff)."
+msgstr "Verdadero cuando la cuenta de Google Workspace del empleado está suspendida (antiguo personal)."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__can_create_google_account
+#: model:ir.model.fields,help:ems.field_res_users__can_create_google_account
+msgid "Whether the user looking at this student may create their Google account: the secretary, plus everyone who may reset the password. Never on a contact who is not a student: the corporate account is for students only."
+msgstr "Indica si el usuario que consulta a este alumno puede crearle la cuenta de Google: secretaría, además de todo el que puede restablecerle la contraseña. Nunca en un contacto que no sea alumno: la cuenta corporativa es solo para el alumnado."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_resource_calendar_attendance__space_pending_group_sync
+msgid "This block's classroom no longer matches its group's main classroom because of a collision detected when the group's classroom changed - resolve it from the group's pending-classrooms notice."
+msgstr "El aula de este bloque ya no coincide con el aula principal del grupo por una colisión detectada al cambiar el aula del grupo: resuélvela desde el aviso de aulas pendientes del grupo."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__res_partner__portal_email_decision__keep
+msgid "Don't change the portal access"
+msgstr "No cambiar el acceso al portal"
+
+#. module: ems
+#: model:ir.module.category,description:ems.category_roles
+msgid "Educational Management System - Academic roles"
+msgstr "Sistema de Gestión Educativa - Roles académicos"
+
+#. module: ems
+#: model:ir.module.category,description:ems.category_secretary
+msgid "Educational Management System - Secretary"
+msgstr "Sistema de Gestión Educativa - Secretaría"
+
+#. module: ems
+#: model:ir.module.category,description:ems.category_settings
+msgid "Educational Management System - Settings"
+msgstr "Sistema de Gestión Educativa - Ajustes"
+
+#. module: ems
+#: model:res.groups,comment:ems.group_academic_admin
+msgid "All access rights for the Academic block."
+msgstr "Todos los derechos de acceso del bloque Académica."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_coexistence
+msgid "Access rights for the Coexistence team: can read all strikes centre-wide, plus every student's academic, attendance and coexistence data."
+msgstr "Derechos de acceso del equipo de convivencia: puede consultar todos los strikes del centro y los datos académicos, de asistencia y de convivencia de todo el alumnado."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_coexistence_admin
+msgid "Access rights for the Coexistence coordinator. Currently identical to Manager."
+msgstr "Derechos de acceso de la coordinación de convivencia. Actualmente idénticos a los de Gestor/a."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_orientation
+msgid "Access rights for the Guidance team (Orientació): reads every student's academic, attendance and coexistence data."
+msgstr "Derechos de acceso del equipo de orientación: consulta los datos académicos, de asistencia y de convivencia de todo el alumnado."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_orientation_admin
+msgid "Access rights for the Guidance coordinator. Currently identical to Manager."
+msgstr "Derechos de acceso de la coordinación de orientación. Actualmente idénticos a los de Gestor/a."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_secretary_admin
+msgid "Access rights for the Secretary department's administrator. Currently identical to Manager."
+msgstr "Derechos de acceso del administrador del departamento de secretaría. Actualmente idénticos a los de Gestor/a."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_settings
+msgid "Access Rights level of Odoo's Administration, plus Canned Responses and Job Queue management."
+msgstr "Nivel «Permisos de acceso» de la administración de Odoo, además de la gestión de las respuestas predefinidas y de la cola de trabajos."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_settings_admin
+msgid "Settings level of Odoo's Administration, plus Canned Responses and Job Queue management."
+msgstr "Nivel «Ajustes» de la administración de Odoo, además de la gestión de las respuestas predefinidas y de la cola de trabajos."
+
+#. module: ems
+#: model:res.groups,comment:ems.group_student_data_reader
+msgid "Read-only access to every student's academic, attendance and coexistence data, centre-wide. Technical group: granted by implication only, never assigned by hand."
+msgstr "Acceso de solo lectura a los datos académicos, de asistencia y de convivencia de todo el alumnado del centro. Grupo técnico: solo se obtiene a través de otros grupos, nunca se asigna a mano."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/grouped_conflict_lines_field.xml:0
+msgid "vs."
+msgstr "vs."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/schedule_grid_field.xml:0
+msgid "No working schedule assigned to this employee yet. Assign one in the \"Work Information\" tab first."
+msgstr "Este empleado todavía no tiene ningún horario asignado. Primero, asígnale uno en la pestaña «Información de trabajo»."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_employee__attendance_manager_id
+msgid "The user set in Attendance will access the attendance of the employee through the dedicated app and will be able to edit them."
+msgstr "El usuario definido en Asistencias podrá acceder a las asistencias del empleado a través de la aplicación correspondiente y podrá editarlas."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_resource_calendar__full_time_required_hours
+msgid "Number of hours to work on the company schedule to be considered as fulltime."
+msgstr "Número de horas a trabajar en el horario de la empresa para considerarse como tiempo completo."

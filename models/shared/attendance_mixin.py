@@ -46,18 +46,14 @@ EMS_SKIP_GROUP_CLASSROOM_CASCADE = 'ems_skip_group_classroom_cascade'
 
 
 class EmsAttendanceMixin(models.AbstractModel):
+    """Shared code for models about taking/scheduling student and teacher attendance
+    (ems.attendance_template, ems.attendance_schedule, ...). Currently holds the "update in place
+    unless real attendance history exists, else archive and recreate" rule for a model exposing its
+    own computed 'has_sessions' boolean, for every caller that can change one of those models'
+    locked fields: the schedule-sync pipeline and the working-schedule import wizard's own
+    room-reassignment resolution."""
     _name = 'ems.attendance_mixin'
-    _description = (
-        "Shared code for models about taking/scheduling student and teacher attendance "
-        "(ems.attendance_template, ems.attendance_schedule, ...). Currently holds the "
-        "'update in place unless real attendance history exists, else archive and recreate' "
-        "rule for a model exposing its own computed 'has_sessions' boolean - backing every "
-        "caller that can change one of those models' locked fields: the schedule-sync pipeline "
-        "and the working-schedule import wizard's own room-reassignment resolution, one shared "
-        "decision instead of each reimplementing the same "
-        "check. Generic name is deliberate - a home for future shared attendance-model code "
-        "too, not just this one rule."
-    )
+    _description = "Shared code of the attendance models"
 
     def _write_or_new_version(self, vals):
         """Writes 'vals' onto this record if it has no real attendance history yet

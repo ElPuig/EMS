@@ -31037,8 +31037,8 @@ msgstr "<b>Corregeix el fitxatge</b>: el docent era al centre; es registra el se
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
-msgid "<b>Discard</b>: nothing to do, for the reason you choose; it is archived and nobody is told."
-msgstr "<b>Descarta</b>: no cal fer res, pel motiu que triïs; s'arxiva i no s'avisa ningú."
+msgid "<b>Discard</b>: nothing to do, for the reason you choose, which also says whether the hours count as worked; it is archived and nobody is told."
+msgstr "<b>Descarta</b>: no cal fer res, pel motiu que triïs, que també indica si les hores compten com a treballades; s'arxiva i no s'avisa ningú."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
@@ -50904,11 +50904,11 @@ msgstr "Error"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
 msgid ""
-"Nothing is done about these absences: they are archived with this reason\n"
-"                        and nobody is told. The teacher does not see the reason."
+"These absences are archived with this reason and nobody is told. The teacher\n"
+"                        does not see the reason, which decides whether the hours count as worked."
 msgstr ""
-"No es fa res amb aquestes absències: s'arxiven amb aquest motiu\n"
-"                        i no s'avisa ningú. El docent no veu el motiu."
+"Aquestes absències s'arxiven amb aquest motiu i no s'avisa ningú. El docent\n"
+"                        no veu el motiu, que decideix si les hores compten com a treballades."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
@@ -74770,3 +74770,21 @@ msgstr "La transició no s'ha aplicat i no s'ha canviat res."
 #: code:addons/ems/models/settings/course_transition_wizard.py:0
 msgid "This transition has already been applied. To transition other studies, close this window and open \"Set up the next course\" again."
 msgstr "Aquesta transició ja s'ha aplicat. Per fer la d'altres estudis, tanca aquesta finestra i torna a obrir «Preparar el curs següent»."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Hours count as worked"
+msgstr "Les hores compten com a treballades"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Discarding an absence for this reason records the teacher's attendance for the hours of their schedule it covers. Untick it for the reasons whose hours were not worked, such as a strike."
+msgstr "En descartar una absència per aquest motiu es registra el fitxatge del docent durant les hores del seu horari que cobreix. Desmarca-ho en els motius amb hores no treballades, com ara una vaga."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_pending.py:0
+msgid "The discarded hours count as worked."
+msgstr "Les hores descartades compten com a treballades."

@@ -226,6 +226,11 @@ registry.category("web_tour.tours").add("ems_absence_pending_review", {
             content: "Error",
             run: "click",
         },
+        // Issue #1088: the reason decides it, the dialog only shows it.
+        {
+            trigger: ".modal .o_field_widget[name='counts_as_worked'] input:disabled:checked",
+            content: "Their hours will count as worked",
+        },
         {
             trigger: ".modal .o_field_widget[name='details'] textarea",
             content: "Add some details",

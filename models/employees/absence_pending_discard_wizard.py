@@ -16,7 +16,8 @@ class EmsAbsencePendingDiscardWizard(models.TransientModel):
         string="Reason", comodel_name="ems.absence_pending.discard_reason", required=True,
         default=lambda self: self.env['ems.absence_pending.discard_reason'].default_reason())
     details = fields.Text(string="Details")
-
+    # Issue #1088: the reason decides it, the dialog only shows it.
+    counts_as_worked = fields.Boolean(related='reason_id.counts_as_worked')
 
     def action_confirm(self):
         """Closing the dialog reloads whatever opened it; a notice of what was skipped, if any,

@@ -31044,8 +31044,8 @@ msgstr "<b>Corregir fichaje</b>: el docente estaba en el centro; se registra su 
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
-msgid "<b>Discard</b>: nothing to do, for the reason you choose; it is archived and nobody is told."
-msgstr "<b>Descartar</b>: no hay que hacer nada, por el motivo que elijas; se archiva y no se avisa a nadie."
+msgid "<b>Discard</b>: nothing to do, for the reason you choose, which also says whether the hours count as worked; it is archived and nobody is told."
+msgstr "<b>Descartar</b>: no hay que hacer nada, por el motivo que elijas, que también indica si las horas cuentan como trabajadas; se archiva y no se avisa a nadie."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
@@ -50932,11 +50932,11 @@ msgstr "Error"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
 msgid ""
-"Nothing is done about these absences: they are archived with this reason\n"
-"                        and nobody is told. The teacher does not see the reason."
+"These absences are archived with this reason and nobody is told. The teacher\n"
+"                        does not see the reason, which decides whether the hours count as worked."
 msgstr ""
-"No se hace nada con estas ausencias: se archivan con este motivo\n"
-"                        y no se avisa a nadie. El docente no ve el motivo."
+"Estas ausencias se archivan con este motivo y no se avisa a nadie. El docente\n"
+"                        no ve el motivo, que decide si las horas cuentan como trabajadas."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
@@ -74804,3 +74804,21 @@ msgstr "La transición no se ha aplicado y no se ha cambiado nada."
 #: code:addons/ems/models/settings/course_transition_wizard.py:0
 msgid "This transition has already been applied. To transition other studies, close this window and open \"Set up the next course\" again."
 msgstr "Esta transición ya se ha aplicado. Para hacer la de otros estudios, cierra esta ventana y vuelve a abrir «Preparar el curso siguiente»."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Hours count as worked"
+msgstr "Las horas cuentan como trabajadas"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Discarding an absence for this reason records the teacher's attendance for the hours of their schedule it covers. Untick it for the reasons whose hours were not worked, such as a strike."
+msgstr "Al descartar una ausencia por este motivo se registra el fichaje del docente en las horas de su horario que cubre. Desmárcalo en los motivos con horas no trabajadas, como una huelga."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_pending.py:0
+msgid "The discarded hours count as worked."
+msgstr "Las horas descartadas cuentan como trabajadas."

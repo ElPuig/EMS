@@ -90,6 +90,19 @@ What happens, in order:
 6. The studies are marked as transitioned and, if none is left pending, **the current course switches**. At that moment the staff's own check-ins and check-outs from before the new course are **archived**, so the attendance lists and reports are about the course that starts.
 7. The enrollments **of the outgoing course** are closed: the confirmed ones are locked (they are a legal record and are never cancelled), the ones that never got confirmed are cancelled. Those of the incoming course are left alone.
 
+### If EMS refuses to apply
+
+What is applied is exactly what you saw in the preview. If something has changed in the meantime, EMS **applies nothing** and tells you why:
+
+| What has happened | What to do |
+|---|---|
+| Those studies have already been transitioned, from this window or another one | Close the window and open **Set up the next course** again: only the studies that are left appear |
+| Someone else is applying it right now | Wait for it to finish and open the window again |
+| A student has changed group, enrollment or situation | Click **Preview** again, check the list and apply |
+| Something that blocks has appeared, such as an evaluation opened again | Solve it and preview again |
+
+If you change the course or the studies after the preview, you will also have to preview again.
+
 ---
 
 ## Afterwards

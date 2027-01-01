@@ -90,6 +90,19 @@ Qué ocurre, y en qué orden:
 6. Se marcan los estudios como transicionados y, si no queda ninguno pendiente, **cambia el curso actual**. En ese momento **se archivan** los fichajes de entrada y salida del personal anteriores al curso nuevo, de modo que las listas y los informes de fichajes son del curso que empieza.
 7. Se cierran las matrículas **del curso saliente**: las confirmadas se bloquean (son un registro legal y nunca se cancelan), las que nunca se confirmaron se cancelan. Las del curso entrante no se tocan.
 
+### Si EMS no deja aplicar
+
+Lo que se aplica es exactamente lo que has visto en la previsualización. Si entretanto ha cambiado algo, EMS **no aplica nada** y te dice por qué:
+
+| Qué ha pasado | Qué hacer |
+|---|---|
+| La transición de esos estudios ya se ha aplicado, desde esta ventana o desde otra | Cierra la ventana y vuelve a abrir **Preparar el curso siguiente**: solo salen los estudios que quedan |
+| Otra persona la está aplicando en este momento | Espera a que termine y vuelve a abrir la ventana |
+| Algún alumno ha cambiado de grupo, de matrícula o de situación | Pulsa **Previsualizar** otra vez, revisa la lista y aplica |
+| Ha aparecido un problema que bloquea, como una evaluación abierta de nuevo | Resuélvelo y vuelve a previsualizar |
+
+Si cambias el curso o los estudios después de previsualizar, también tendrás que previsualizar de nuevo.
+
 ---
 
 ## Después

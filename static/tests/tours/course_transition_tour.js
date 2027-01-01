@@ -31,6 +31,16 @@ registry.category("web_tour.tours").add("course_transition_preview_tour", {
             run: () => {},
         },
         {
+            content: "Take a study out of the scope: the preview is not about it any more",
+            trigger: ".modal div[name='study_ids'] .o_tag .o_delete",
+            run: "click",
+        },
+        {
+            content: "So it has to be prepared again",
+            trigger: ".modal .o_form_view:not(:has(div[name='delete_count'])) div[name='study_ids']",
+            run: () => {},
+        },
+        {
             content: "Leave without applying",
             trigger: ".modal footer button[special='cancel']",
             run: "click",

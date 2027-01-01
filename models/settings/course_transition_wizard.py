@@ -4,6 +4,8 @@ import base64
 import csv
 import io
 
+from psycopg2.errors import LockNotAvailable
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
@@ -21,6 +23,9 @@ TRANSITION_ACTIONS = [
     ('unplaced', 'Enrollment with no destination group'),
     ('missing', 'No enrollment for the next course'),
 ]
+
+# What the preview is about: changing any of them leaves it out of date.
+SCOPE_FIELDS = ('source_course_id', 'target_course_id', 'study_ids')
 
 
 class ems_course_transition_wizard(models.TransientModel):
@@ -87,6 +92,15 @@ class ems_course_transition_wizard(models.TransientModel):
         # empty study would otherwise keep the global flip hostage forever.
         return self.env['ems.study'].search([('transition_state', '=', 'active')]).filtered(
             lambda study: self.env['ems.group'].search_count([('study_id', '=', study.id)]))
+
+    @api.onchange(*SCOPE_FIELDS)
+    def _onchange_scope(self):
+        self.state = 'draft'
+
+    def write(self, vals):
+        if any(name in vals for name in SCOPE_FIELDS):
+            vals = dict(vals, state='draft')
+        return super().write(vals)
 
     # --- scope helpers -------------------------------------------------------
 
@@ -232,11 +246,46 @@ class ems_course_transition_wizard(models.TransientModel):
 
     # --- preview -------------------------------------------------------------
 
+    def _outdated_reasons(self):
+        """Why this window is no longer about the centre as it is now (issue #1106). Another
+        transition may have finished since it was opened: its grades and roll-calls are deleted by
+        then, so transitioning the same studies again would write their history from nothing. The
+        course tells it after the flip, which leaves every study active again; the study, before.
+        """
+        self.ensure_one()
+        reasons = []
+        current = self._default_source_course()
+        if self.source_course_id != current:
+            reasons.append(_("The current course is now %(current)s, and this window was opened to close %(outgoing)s. "
+                             "Close it and open \"Set up the next course\" again.",
+                             current=current.display_name or "-", outgoing=self.source_course_id.display_name or "-"))
+        transitioned = self.study_ids.filtered(lambda study: study.transition_state == 'transitioned')
+        if transitioned:
+            reasons.append(_("These studies have already been transitioned: %s. Close this window and open "
+                             "\"Set up the next course\" again, with only the studies that are left.",
+                             ", ".join(transitioned.mapped('display_name'))))
+        return reasons
+
+    def _changed_since_preview(self, order_index):
+        """The students whose line would not be the one the preview showed: what was approved is
+        that list, and the cleanup cannot be undone."""
+        self.ensure_one()
+        shown = {(line.student_id.id, line.study_id.id, line.source_group_id.id, line.action,
+                  line.destination_group_id.id) for line in self.line_ids}
+        now = {(vals['student_id'], vals['study_id'], vals['source_group_id'], vals['action'],
+                vals['destination_group_id']) for vals in self._build_lines(order_index)}
+        students = self.env['res.partner'].browse({line[0] for line in shown ^ now if line[0]})
+        if not students and shown == now:
+            return []
+        return [_("%(count)s student(s) have changed since the preview (group, enrollment, graduation or withdrawal): "
+                  "%(students)s. Press \"Preview\" again and check it before applying.",
+                  count=len(students), students=", ".join(students[:10].mapped('display_name')))]
+
     def _collect_blockers(self, order_index):
         """Conditions that make the transition unsafe. Returns a list of messages;
         an empty list means Apply may run."""
         self.ensure_one()
-        blockers = []
+        blockers = self._outdated_reasons()
         if not self.target_course_id or self.target_course_id == self.source_course_id:
             blockers.append(_("The incoming course must exist and be different from the outgoing one."))
 
@@ -1140,8 +1189,34 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
             attachment_ids=attachment.ids)
         self.result_html = body
 
+    def _lock_transitions(self):
+        """Only one transition at a time, whatever its studies: the lock lasts until this one is
+        committed or undone. NOWAIT, so a second click is refused at once. If another one has
+        finished since this request started, PostgreSQL refuses the lock with a serialization
+        error that Odoo retries with the data as it is now, and the checks that follow see it."""
+        try:
+            with self.env.cr.savepoint(flush=False):
+                self.env.cr.execute("SELECT id FROM ems_study FOR NO KEY UPDATE NOWAIT", log_exceptions=False)
+        except LockNotAvailable:
+            raise UserError(_("Another course transition is being applied right now, so nothing has been done here. "
+                              "Wait for it to finish, close this window and open \"Set up the next course\" again "
+                              "to see what is left.")) from None
+
+    def _check_preview_still_matches(self, order_index):
+        """Refuse before anything is touched if the preview is not about the centre as it is now."""
+        self.ensure_one()
+        reasons = self._outdated_reasons() or self._changed_since_preview(order_index) \
+            or self._collect_blockers(order_index)
+        if reasons:
+            raise UserError("\n\n".join([
+                _("The transition has not been applied and nothing has been changed."), *reasons]))
+
     def action_apply(self):
         self.ensure_one()
+        self._lock_transitions()
+        if self.state == 'done':
+            raise UserError(_("This transition has already been applied. To transition other studies, close this "
+                              "window and open \"Set up the next course\" again."))
         if self.state != 'preview':
             raise UserError(_("Run the preview before applying the transition."))
         if self.has_blockers:
@@ -1150,6 +1225,7 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
             raise UserError(_("Please confirm that a backup has been taken before applying the transition."))
 
         order_index = self._target_orders_by_partner()
+        self._check_preview_still_matches(order_index)
         students = self._scope_students()
         graduates = self._leaving_graduates(order_index)
         continuing = self._continuing_graduates(order_index)

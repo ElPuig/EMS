@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..shared.server_flag import server_flag
 
+_logger = logging.getLogger(__name__)
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
 TITLE_EFFECTS = [
@@ -302,12 +305,13 @@ class EmsStudentYearRecord(models.Model):
         existing = generating.search([('student_id', '=', student.id), ('course_id', '=', course.id)])
         # A course taken at another centre (issue #585) is not this centre's to regenerate:
         # nothing here holds its grades but the record itself.
-        if existing and (existing.is_external or not group):
+        if existing and (existing.is_external or not group or existing._ems_is_closed(group)):
             return existing
         if decisions is None:
             decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
         board_line = decisions.get(student.id)
         attendance_rate, subject_rates = self._attendance_rates(student)
+        SubjectRecord = self.env['ems.student.year_record.subject']
         # The placements graded on the provisional record (issue #1079): nothing else holds them.
         placements = {
             subject_record.subject_id: subject_record.external_grade
@@ -316,7 +320,16 @@ class EmsStudentYearRecord(models.Model):
         subject_vals = self._subject_vals(student, subject_rates, placements)
         subject_vals += self._convalidated_subject_vals(
             student, course, group.study_id, {vals['subject_id'] for vals in subject_vals}, placements)
-        all_passed = all(vals['state'] == 'passed' for vals in subject_vals)
+        # Grades only the record has: the ones of before a withdrawal, when the student is back.
+        kept = existing._ems_subjects_losing_grades(subject_vals)
+        if kept:
+            _logger.warning("Year record %s: %s saved subject(s) have more grades than the evaluations; kept.",
+                            existing.id, len(kept))
+            if not existing.exit_type and not any(map(SubjectRecord._ems_graded_count, subject_vals)):
+                return existing
+            subject_vals = [vals for vals in subject_vals if vals['subject_id'] not in kept.subject_id.ids]
+        all_passed = all(vals['state'] == 'passed' for vals in subject_vals) \
+            and all(subject_record.state == 'passed' for subject_record in kept)
         academic_result, title_obtained = self._academic_result(student, course, all_passed)
         exited_this_course = student.exit_course_id == course
         vals = {
@@ -344,11 +357,36 @@ class EmsStudentYearRecord(models.Model):
         }
         record = existing
         if record:
-            record.subject_record_ids.unlink()
+            (record.subject_record_ids - kept).unlink()
             record.write(vals)
         else:
             record = generating.create(vals)
         return record
+
+    def _ems_is_closed(self, group):
+        """Whether this record is of a year already closed, which the generator never rewrites
+        (issue #1106): another course is the current one, or its study has already transitioned
+        while others are pending. By then the grades it copied are deleted, and `group`, where the
+        student is now, is next course's. Corrections go through the grade review."""
+        self.ensure_one()
+        current = self.env.company.current_course_id
+        return not self.is_provisional and (
+            bool(current) and self.course_id != current
+            or 'transitioned' in (self.study_id | group.study_id).mapped('transition_state'))
+
+    def _ems_subjects_losing_grades(self, subject_vals):
+        """The saved subjects with more grades than `subject_vals`, about to replace them, has. A
+        convalidation always replaces: its resolution is the grade."""
+        graded = {vals['subject_id']: float('inf') if vals.get('is_convalidated')
+                  else self.env['ems.student.year_record.subject']._ems_graded_count(vals) for vals in subject_vals}
+        return self.filtered(lambda record: not record.is_provisional).subject_record_ids.filtered(
+            lambda subject_record: subject_record._ems_graded_count({
+                'internal_grade': subject_record.internal_grade,
+                'has_final': subject_record.has_final,
+                'external_is_scored': subject_record.external_is_scored,
+                'outcome_record_ids': [(0, 0, {'final_is_scored': outcome.final_is_scored})
+                                       for outcome in subject_record.outcome_record_ids],
+            }) > graded.get(subject_record.subject_id.id, 0))
 
     @api.model
     def _attendance_rates(self, student):
@@ -402,7 +440,9 @@ class EmsStudentYearRecord(models.Model):
         they are returned as text, one item per graded subject, for the caller to leave in the
         student's chatter."""
         frozen_grades = []
-        for record in self:
+        # Only what the withdrawal froze: the record of a year the transition had already closed is
+        # not its doing, and nothing else has those grades (issue #1106).
+        for record in self.filtered(lambda record: record.exit_type == 'withdrawal'):
             convalidated = record.subject_record_ids.filtered('is_convalidated')
             for subject_record in record.subject_record_ids - convalidated:
                 outcomes = subject_record.outcome_record_ids.filtered('final_is_scored')
@@ -723,6 +763,13 @@ class EmsStudentYearRecordSubject(models.Model):
                 subject_record.external_weight > 0
                 and not subject_record._ems_fully_convalidated()
                 and not (subject_record.external_is_scored and subject_record.external_grade >= 5))
+
+    @api.model
+    def _ems_graded_count(self, vals):
+        """How many grades the values of an archived subject hold: one per outcome, the subject's
+        own and the work placement's."""
+        return sum(bool(outcome['final_is_scored']) for __, __, outcome in vals.get('outcome_record_ids', [])) \
+            + bool(vals.get('has_final') or vals.get('internal_grade')) + bool(vals.get('external_is_scored'))
 
     def _ems_fully_convalidated(self):
         """Convalidated with nothing left to grade: not one whose work placement was left out."""

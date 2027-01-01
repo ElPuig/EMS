@@ -481,6 +481,68 @@ class TestYearRecord(TransactionCase):
         Record.generate_for_students(student, self.current_course, group=self.group)
         self.assertEqual(self._frozen(student).group_id, self.group)
 
+    # --- a saved year is not replaced by one with less data (issue #1106) -------
+
+    def _scored_record(self, name):
+        """A student with a graded subject, and the record frozen from it."""
+        student = self._student(name)
+        self._enroll(student, self.subject1)
+        session = self._session(self.subject1)
+        session.fill_students()
+        self._score(session, student, {self.outcome1: 8, self.outcome2: 8})
+        return student, self._generate(student)
+
+    def _clear_live_grades(self, student):
+        for model in ('ems.grade_outcome_line', 'ems.grade_subject_line'):
+            self.env[model].search([('student_id', '=', student.id)]).unlink()
+
+    def test_a_closed_year_is_not_regenerated(self):
+        """Closed: the course is not the current one any more, or its study has transitioned."""
+        student, record = self._scored_record('YR Closed')
+        subjects = record.subject_record_ids
+        self._clear_live_grades(student)
+        self.group.study_id.transition_state = 'transitioned'
+        self.assertEqual(self._generate(student), record)
+        self.assertEqual(record.subject_record_ids, subjects)
+        self.group.study_id.transition_state = 'active'
+        self.env.company.current_course_id = self.env['ems.course'].create({'start': 2190, 'end': 2191})
+        self.assertEqual(self._generate(student), record)
+        self.assertEqual(record.subject_record_ids, subjects)
+
+    def test_a_running_year_is_refreshed(self):
+        student, record = self._scored_record('YR Running')
+        lines = self.env['ems.grade_outcome_line'].search([('student_id', '=', student.id)])
+        lines.write({'score': 9})
+        self._generate(student)
+        self.assertEqual(set(record.subject_record_ids.outcome_record_ids.mapped('final_score')), {9})
+
+    def test_grades_with_nothing_live_behind_are_kept(self):
+        student, record = self._scored_record('YR Nothing Live')
+        subjects, group = record.subject_record_ids, record.group_id
+        self._clear_live_grades(student)
+        self._generate(student)
+        self.assertEqual(record.subject_record_ids, subjects)
+        self.assertEqual(record.group_id, group)
+
+    def test_a_student_back_after_leaving_keeps_the_earlier_grades(self):
+        """Withdrawn and enrolled again in the same course: the withdrawal deleted the grades of
+        the first months, which only the record has, and the rest of the year adds to them."""
+        student, record = self._scored_record('YR Back')
+        student.write({'exit_type': 'withdrawal', 'exit_course_id': self.current_course.id})
+        self._generate(student)
+        self.assertEqual(record.academic_result, 'withdrawn')
+        self._clear_live_grades(student)
+        student.write({'exit_type': False, 'exit_course_id': False})
+        self._enroll(student, self.subject2)
+        session = self._session(self.subject2)
+        session.fill_students()
+        self._generate(student)
+        self.assertEqual(record.subject_record_ids.subject_id, self.subject1 | self.subject2)
+        earlier = record.subject_record_ids.filtered(lambda line: line.subject_id == self.subject1)
+        self.assertEqual(earlier.outcome_record_ids.mapped('final_score'), [8, 8])
+        self.assertFalse(record.exit_type)
+        self.assertNotEqual(record.academic_result, 'withdrawn')
+
     def test_access_any_teacher_reads_every_students_record(self):
         """Issue #393 widened this from tutor-scoped to centre-wide: the centre considers a
         student's academic history necessary information for the whole teaching community, so a

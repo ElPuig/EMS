@@ -20289,6 +20289,11 @@ msgid "Changes"
 msgstr "Cambios"
 
 #. module: ems
+#: model:ir.model,name:ems.model_ems_reloaded_data_mixin
+msgid "Official records that every upgrade writes again."
+msgstr "Registros oficiales que cada actualización vuelve a escribir."
+
+#. module: ems
 #: model:ir.model,name:ems.model_ems_group_format_mixin
 msgid "Pivots and graphs over data that grows with every course."
 msgstr "Tablas dinámicas y gráficos sobre datos que crecen con cada curso."

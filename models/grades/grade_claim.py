@@ -62,10 +62,10 @@ class EmsGradeClaim(models.Model):
     kind = fields.Selection(string="What is claimed", selection=[("outcome", "Learning outcome"), ("final", "Final grade")],
                             required=True)
     outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line",
-                                      ondelete="cascade")
+                                      ondelete="cascade", index='btree_not_null')
     outcome_id = fields.Many2one(string="Learning outcome", related="outcome_line_id.outcome_id", store=True)
     subject_line_id = fields.Many2one(string="Subject grade", comodel_name="ems.grade_subject_line", required=True,
-                                      ondelete="cascade")
+                                      ondelete="cascade", index=True)
     claim_key = fields.Char(compute="_compute_claim_key", store=True)
     claimed_score = fields.Integer(string="Grade when claimed", readonly=True,
                                    help="The grade when the claim was filed.")

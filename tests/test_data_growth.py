@@ -28,8 +28,13 @@ SMALL_LISTS = {
     'hr.employee.job_id',
     'res.company.director_id',
 }
-# Rows Odoo or EMS deletes by the hundred on its own (finished jobs after 30 days, messages).
-PURGED_MODELS = {'queue.job', 'mail.message'}
+# Rows Odoo or EMS deletes by the thousand on its own: finished jobs after 30 days, messages, and what
+# the course transition clears of every student once the course is in their academic record.
+PURGED_MODELS = {
+    'queue.job', 'mail.message', 'ems.attendance_session_line', 'ems.attendance_issue_status',
+    'ems.attendance_issue_student', 'ems.attendance_issue_tutor', 'ems.enrollment', 'ems.grade_outcome_line',
+    'ems.grade_subject', 'ems.grade_subject_line',
+}
 
 
 @tagged('post_install', '-at_install')
@@ -127,6 +132,47 @@ class TestSubjectRename(AttendanceReportCommon):
         self.assertTrue(self._write(subjects, {'name': self.subject_a.name}))
         stored, computed = self._labels(subjects)
         self.assertEqual(stored, computed)
+
+
+@tagged('post_install', '-at_install')
+class TestReloadedData(TransactionCase):
+    """ems.reloaded_data_mixin (issue #1101): an upgrade recomputed the hours of every absence of every
+    course, and the lines of every enrolment, for writing the same catalogue again."""
+
+    def _computed(self, record, model, method, vals, **context):
+        Model = type(self.env[model])
+        self.env.flush_all()
+        with patch.object(Model, method, autospec=True, side_effect=getattr(Model, method)) as compute:
+            record.with_context(**context).write(vals)
+            self.env.flush_all()
+        return compute.called
+
+    def test_reloading_an_absence_type_leaves_the_absences_alone(self):
+        leave_type = self.env['hr.leave.type'].create({'name': 'Growth Type', 'requires_allocation': 'no', 'request_unit': 'hour'})
+        employee = self.env['hr.employee'].create({'name': 'Growth Employee', 'employee_type': 'teacher'})
+        today = self.env['ems.datetime_utils'].get_local_today()
+        monday = today + timedelta(days=28 - today.weekday())
+        self.env['hr.leave'].with_context(mail_activity_quick_update=True, tracking_disable=True).create({
+            'name': 'Growth', 'employee_id': employee.id, 'holiday_status_id': leave_type.id,
+            'request_date_from': monday, 'request_date_to': monday})
+        reload = {'request_unit': 'hour', 'ems_counts_health_allowance': False}
+        args = (leave_type, 'hr.leave', '_compute_duration')
+        self.assertFalse(self._computed(*args, reload, install_mode=True))
+        self.assertTrue(self._computed(*args, {'request_unit': 'day'}, install_mode=True), "A real change does")
+        self.assertEqual(leave_type.request_unit, 'day')
+        self.assertTrue(self._computed(*args, {'request_unit': 'day'}), "Outside an upgrade, as Odoo does")
+
+    def test_what_is_different_is_written(self):
+        """Same and changed values together, a many2one by id and a translated name."""
+        category = self.env['product.category'].create({'name': 'Growth Category'})
+        product = self.env['product.template'].create({'name': 'Growth Product', 'type': 'service', 'categ_id': category.id})
+        product.with_context(install_mode=True).write(
+            {'name': 'Growth Renamed', 'type': 'service', 'categ_id': category.id, 'list_price': 12.5})
+        self.assertRecordValues(product, [
+            {'name': 'Growth Renamed', 'type': 'service', 'categ_id': category.id, 'list_price': 12.5}])
+        other = self.env['product.template'].create({'name': 'Growth Other', 'list_price': 3.0})
+        (product + other).with_context(install_mode=True).write({'list_price': 3.0})
+        self.assertEqual(product.list_price, 3.0)
 
 
 @tagged('post_install', '-at_install')

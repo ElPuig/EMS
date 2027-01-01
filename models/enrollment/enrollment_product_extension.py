@@ -4,7 +4,8 @@ from odoo import models, fields, api
 class ProductTemplate(models.Model):
     """Reverse link to ems.subject (which has its own product_id), plus the
     generic-product/fee machinery for enrollment lines."""
-    _inherit = 'product.template'
+    _name = 'product.template'
+    _inherit = ['product.template', 'ems.reloaded_data_mixin']
 
     ems_subject_ids = fields.One2many(
         'ems.subject', 

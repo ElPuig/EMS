@@ -258,7 +258,7 @@ class EmsGradeChangeRequestLine(models.Model):
     _order = "outcome_id, id"
 
     request_id = fields.Many2one(string="Request", comodel_name="ems.grade_change_request", required=True, ondelete="cascade", index=True)
-    outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade")
+    outcome_line_id = fields.Many2one(string="Learning outcome grade", comodel_name="ems.grade_outcome_line", required=True, ondelete="cascade", index=True)
     outcome_id = fields.Many2one(string="Learning outcome", related="outcome_line_id.outcome_id", store=True)
     old_grade = fields.Char(string="Stored grade when requested", readonly=True, help="Empty when it was not graded.")
     old_grade_text = fields.Char(string="Grade when requested", compute="_compute_current_grade", compute_sudo=True)

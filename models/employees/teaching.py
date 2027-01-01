@@ -9,7 +9,7 @@ class EmsTeaching(models.Model):
 	_inherit = ['ems.base']
 	_order = "subject_id, group_id"
 
-	teacher_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", ondelete='cascade', required=True, domain="[('employee_type', '=', 'teacher')]")
+	teacher_id = fields.Many2one(string="Teacher", comodel_name="hr.employee", ondelete='cascade', required=True, domain="[('employee_type', '=', 'teacher')]", index=True)
 	group_id = fields.Many2one(string="Group", comodel_name="ems.group", ondelete='cascade', required=True)
 	subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", ondelete='cascade', required=True)
 	# TODO: course_id should be added!

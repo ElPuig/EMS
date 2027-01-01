@@ -518,7 +518,7 @@ class ems_working_schedule_assignation(models.Model):
 	# historical backfill). Many-to-one, not one-to-one: co-teaching means each co-teacher's own
 	# PERSONAL calendar carries its own row for the same shared class, and all of them point at the
 	# same single schedule line - see ems.attendance_template's own "Co-teaching" docs.
-	attendance_schedule_id = fields.Many2one(string="Attendance schedule", comodel_name="ems.attendance_schedule")
+	attendance_schedule_id = fields.Many2one(string="Attendance schedule", comodel_name="ems.attendance_schedule", index='btree_not_null')
 	# NOTE: added for issue #405 (group classroom change propagation, see
 	# docs/en/developers/contacts/group.md's "Classroom change propagation" section). Only ever set
 	# True by 'ems.group._propagate_classroom_change()' when a room collision keeps it from moving

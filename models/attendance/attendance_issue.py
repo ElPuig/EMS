@@ -12,11 +12,11 @@ class EmsAttendanceIssueTutor(models.Model):
 
     attendance_issue_student_ids = fields.One2many(string="Students", comodel_name="ems.attendance_issue_student", inverse_name="attendance_issue_tutor_id")
     tutor_id = fields.Many2one(string="Tutor", comodel_name="hr.employee")
-    issue_date = fields.Date(string="Date")
+    issue_date = fields.Date(string="Date", index=True)
     # The tutor gets these issues in their daily summary (res.users._ems_send_daily_summary),
     # at the moment chosen in their profile: the last summary that reported this day, and when
     # the next one is due while some issue of the day is still waiting for it.
-    summary_message_id = fields.Many2one(string="Daily summary", comodel_name="mail.message", readonly=True, copy=False)
+    summary_message_id = fields.Many2one(string="Daily summary", comodel_name="mail.message", readonly=True, copy=False, index='btree_not_null')
     sent_date = fields.Datetime(string="Sent on", related="summary_message_id.date")
     schedule_date = fields.Datetime(string="Scheduled on", compute="_compute_summary_state")
     status = fields.Selection(string="Status", compute="_compute_summary_state", selection=[
@@ -186,9 +186,9 @@ class EmsAttendanceIssueStudent(models.Model):
     _description = "Attendance issue (student): groups the attendance's issues by student."
     _inherit = ['ems.base']
 
-    attendance_issue_tutor_id = fields.Many2one(string="Tutor notification data", comodel_name="ems.attendance_issue_tutor", ondelete='cascade')
+    attendance_issue_tutor_id = fields.Many2one(string="Tutor notification data", comodel_name="ems.attendance_issue_tutor", ondelete='cascade', index=True)
     attendance_issue_status_ids = fields.One2many(string="Sessions", comodel_name="ems.attendance_issue_status", inverse_name="attendance_issue_student_id")
-    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]", ondelete='cascade')
+    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]", ondelete='cascade', index=True)
     date = fields.Date(string="Date", related="attendance_issue_tutor_id.issue_date")
 
     @api.depends('attendance_issue_tutor_id')
@@ -201,11 +201,11 @@ class EmsAttendanceIssueStatus(models.Model):
     _description = "Attendance issue (status): contains the data about an attendance issue."
     _inherit = ['ems.base']
 
-    attendance_issue_student_id = fields.Many2one(string="Student notification data", comodel_name="ems.attendance_issue_student", ondelete='cascade')
-    attendance_session_line_id = fields.Many2one(string="Status data", comodel_name="ems.attendance_session_line", required=True, ondelete='cascade')
+    attendance_issue_student_id = fields.Many2one(string="Student notification data", comodel_name="ems.attendance_issue_student", ondelete='cascade', index=True)
+    attendance_session_line_id = fields.Many2one(string="Status data", comodel_name="ems.attendance_session_line", required=True, ondelete='cascade', index=True)
     attendance_session_id = fields.Many2one(string="Session", related="attendance_session_line_id.attendance_session_id", store=False)
 
-    notification_id = fields.Many2one(string="Notification", comodel_name="queue.job")
+    notification_id = fields.Many2one(string="Notification", comodel_name="queue.job", index='btree_not_null')
     # The tutor's daily summary, unlike the family's notification above, reports several days at
     # once (res.users._ems_send_daily_summary), so each issue records itself whether it has
     # already been reported.
@@ -230,7 +230,7 @@ class EmsAttendanceIssueStatus(models.Model):
     teacher_id = fields.Many2one(string="Teacher", related="attendance_session_id.session_teacher_id")
     time_range = fields.Char(string="Time range", related="attendance_session_id.time_range")
     pending = fields.Boolean(string="Pending", compute="_compute_pending", store=False)
-    rectified_by = fields.Many2one(string="Rectified by", comodel_name="ems.attendance_issue_status", ondelete='cascade')
+    rectified_by = fields.Many2one(string="Rectified by", comodel_name="ems.attendance_issue_status", ondelete='cascade', index='btree_not_null')
     rectification = fields.Boolean(string="Rectification", default=False)
 
     # NOTE: tutor needed for permission purposes

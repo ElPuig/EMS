@@ -11,7 +11,8 @@ _logger = logging.getLogger(__name__)
 
 
 class ems_attendance(models.Model):
-    _inherit = 'hr.attendance'
+    _name = 'hr.attendance'
+    _inherit = ['hr.attendance', 'ems.group_format_mixin']
     _description = 'HR Attendance: auto check-in/check-out extension.'
 
     in_mode = fields.Selection(selection_add=[('auto_check_in', 'Automatic Check-In')])

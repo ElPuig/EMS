@@ -26,7 +26,7 @@ class EmsErasmusClaim(models.Model):
 
     application_id = fields.Many2one(string="Application", comodel_name='ems.erasmus.application', required=True,
                                      ondelete='restrict', index=True)
-    call_id = fields.Many2one(string="Call", related='application_id.call_id', store=True)
+    call_id = fields.Many2one(string="Call", related='application_id.call_id', store=True, index=True)
     partner_id = fields.Many2one(string="Applicant", comodel_name='res.partner', compute='_compute_partner_id',
                                  store=True, index=True)
     resolution_id = fields.Many2one(string="Against", comodel_name='ems.erasmus.resolution', ondelete='restrict',

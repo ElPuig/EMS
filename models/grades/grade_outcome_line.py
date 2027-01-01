@@ -27,9 +27,9 @@ class EmsGradeOutcomeLine(models.Model):
     _description = "Grade outcome line: a student's score for a single learning outcome within a grade session."
     _order = "student_id asc, outcome_id asc"
 
-    grade_subject_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_subject", required=True, ondelete="cascade")
+    grade_subject_id = fields.Many2one(string="Grade session", comodel_name="ems.grade_subject", required=True, ondelete="cascade", index=True)
     subject_id = fields.Many2one(string="Subject", comodel_name="ems.subject", related="grade_subject_id.subject_id", store=False)
-    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
+    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]", index=True)
     student_firstname = fields.Char(string="First name", related="student_id.firstname", store=False)
     student_lastname = fields.Char(string="Last name", related="student_id.lastname", store=False)
     board_group_name = fields.Char(string="Evaluated at the board of", compute="_compute_board_group_name",

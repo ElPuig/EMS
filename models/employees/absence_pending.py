@@ -111,7 +111,7 @@ class EmsAbsencePending(models.Model):
              "the reminders to the teacher and the report to their Head of Studies count from it.")
     leave_id = fields.Many2one(
         string="Absence requested", comodel_name="hr.leave", readonly=True, copy=False,
-        ondelete="set null")
+        ondelete="set null", index='btree_not_null')
     reminder_date = fields.Date(
         string="Last reminder", readonly=True, copy=False,
         help="The last day the teacher was reminded to request the absence.")
@@ -1071,6 +1071,10 @@ class EmsAbsencePendingLeave(models.Model):
 
 class EmsAbsencePendingAttendance(models.Model):
     _inherit = "hr.attendance"
+
+    # A day's check-ins are read by every load of the guard duty board, its scheduled check and the
+    # absence detection, out of all the courses' ones (some 45,000 more each year).
+    check_in = fields.Datetime(index=True)
 
     @api.model_create_multi
     def create(self, vals_list):

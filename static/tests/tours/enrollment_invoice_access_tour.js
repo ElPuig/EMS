@@ -69,7 +69,15 @@ registry.category("web_tour.tours").add("ems_enrollment_price_hidden", {
         {
             trigger: ".o_field_widget[name='order_line'] th:contains('Enrollment Item')",
             content: "Leave the line",
-            run: "click",
+            // A click that lands while the product is still filling the line is lost, and nothing on the
+            // screen tells when it is done.
+            async run(helpers) {
+                const isEdited = () => document.querySelector(".o_field_widget[name='order_line'] .o_selected_row");
+                for (let attempt = 0; attempt < 40 && isEdited(); attempt++) {
+                    await helpers.click();
+                    await new Promise((resolve) => setTimeout(resolve, 200));
+                }
+            },
         },
         {
             trigger: ".o_field_widget[name='order_line']:not(:has(.o_selected_row)) .o_data_row:contains('Extra 544')",

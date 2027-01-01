@@ -321,6 +321,8 @@ course" historical query the plan's phase 3-7 fields were built for.
 
 Graduates are **archived**, not just converted, consistent with issue #357 (withdrawals and alumni are both archived, mirroring how archiving an `hr.employee` asks for a departure reason).
 
+Each graduate who leaves then gets access to their grades on the portal and nothing else ([former student access](../contacts/former_student_access.md)); why somebody can't is read once for the whole batch and reported with the other issues.
+
 The archive runs **after** the portal revoke and lives in the wizard rather than in `_ems_convert_to_ex_student()`, for two reasons: the helper runs before the revoke, and `res.partner.write()` refuses to archive a contact still linked to an active portal user. A student whose revoke failed is reported and left active instead of raising, so one failure cannot roll back a batch of hundreds.
 
 ### Graduating and continuing at the centre (D10, step 2c)
@@ -344,7 +346,7 @@ flowchart TD
 
 The three cases are not two. A graduate holding an offer **nobody has confirmed yet** can be neither placed (there is nothing to place) nor turned into alumni, and the reason is a hard constraint rather than a preference:
 
-> #357 archives every alumnus, and `res.partner.write()` refuses to archive a contact with an active portal user. An alumnus is therefore, by construction, someone **without portal** — and `/my/gestion-matriculas` is `auth="user"`, so without portal the offer could never be confirmed. `_ems_revoke_student_portal()` makes it worse: it revokes the family's user too unless another child is still enrolled, cutting off both routes.
+> #357 archives every alumnus, and `res.partner.write()` refuses to archive a contact with an active portal user. An alumnus is therefore, by construction, someone **without an active user** at that moment, and the access to their grades they get afterwards opens nothing else: the offer could never be confirmed. `_ems_revoke_student_portal()` makes it worse: it revokes the family's user too unless another child is still enrolled, cutting off both routes.
 
 `applicant` is the state that already models this exact situation, and reusing it means no new machinery:
 

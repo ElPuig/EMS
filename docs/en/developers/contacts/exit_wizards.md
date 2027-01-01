@@ -43,6 +43,7 @@ flowchart TD
     G --> H{"portal user\nstill active?"}
     H -- yes, revoke failed --> I["log issue,\nSKIP archiving"]
     H -- no --> J["write active=False"]
+    J --> L["access to their grades\n(queue job with the invitation)"]
 ```
 
 ### `exit_kind` — Withdrawal vs. Expulsion (added 2026-08-01)
@@ -79,7 +80,7 @@ branch, `res.partner.category` sync) — see the model docstrings and `_ARCHIVED
 identically to `withdrawal` (`'withdrawn'`, no title) — leaving school by force is not a "full"
 or "partial" pass either way, same reasoning as a voluntary withdrawal.
 
-**Shared exit steps:** the part of the cascade after the history freeze lives in `res.partner._ems_leave_centre(kind)` (clear operational records, convert, revoke the portal, archive), and the cancellation of draft/sent enrollments in `res.partner._ems_cancel_pending_enrollments()`. The withdrawal wizard calls both around the history freeze; a title registered for an active student with no group calls them too, to let that student leave as a graduate (see [Titles obtained](../grades/year_record.md#titles-obtained-issue-635)).
+**Shared exit steps:** the part of the cascade after the history freeze lives in `res.partner._ems_leave_centre(kind)` (clear operational records, convert, and `_ems_close_portal_and_archive()`: revoke the portal, archive, and give the student access to their grades and nothing else, see [A former student's access to their grades](former_student_access.md)), and the cancellation of draft/sent enrollments in `res.partner._ems_cancel_pending_enrollments()`. The withdrawal wizard calls both around the history freeze; a title registered for an active student with no group calls them too, to let that student leave as a graduate (see [Titles obtained](../grades/year_record.md#titles-obtained-issue-635)).
 
 **Order matters and is deliberate** — each step depends on state the previous one has not yet destroyed:
 1. **History freeze before cleanup**: the transition wizard captures history by `main_group_id`, so freezing must happen while the student is still attached to their group — a mid-course withdrawal that skipped this step would never get a year record at all.
@@ -90,7 +91,7 @@ Only secretary/admin can open or apply this wizard (`_is_secretary_or_admin`, ch
 
 ### `_ems_revoke_student_portal()` (`models/contacts/portal.py:31-73`)
 
-Not part of this file, but exclusively used by it (plus a `18.0.0.22.0` migration backfill). Revokes the student's own portal user (if any — typically only adult students have one directly) and every related family contact's, **except** a family member who still has another actively-enrolled child (`other_students` sibling check) — a parent of two children at the school keeps portal access as long as at least one of them is still enrolled. Reuses `ems.portal.access.wizard.sudo()._apply_one()` per partner rather than duplicating the grant/revoke logic; failures are collected into an `issues` list instead of raised, so one family's revoke problem doesn't abort the whole withdrawal batch.
+Not part of this file, but exclusively used by it (plus a `18.0.0.22.0` migration backfill). Revokes the student's own portal user (if any — typically only adult students have one directly) and every related family contact's, **except** a family member who still has another actively-enrolled child (`other_students` sibling check) — a parent of two children at the school keeps portal access as long as at least one of them is still enrolled. So does a family that may consult the grades of a child who left, and then only those. Reuses `ems.portal.access.wizard.sudo()._apply_one()` per partner rather than duplicating the grant/revoke logic; failures are collected into an `issues` list instead of raised, so one family's revoke problem doesn't abort the whole withdrawal batch.
 
 ### Result notification
 

@@ -28,6 +28,8 @@ The **Download PDF (non-official)** button gives you every evaluation in a PDF, 
 
 Families see the grades of the student they have selected, also when they can only consult them (see [When the student turns 18](manual-portal-alumne.md#when-the-student-turns-18)).
 
+If the student leaves the centre, their grades can still be checked: see [Checking your grades after leaving the centre](manual-antic-alumnat.md).
+
 ---
 
 ## Claiming a grade

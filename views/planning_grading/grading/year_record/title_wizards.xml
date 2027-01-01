@@ -18,7 +18,7 @@
                         <div class="alert alert-info" role="alert" invisible="not line_ids or result_html">
                             Check what will happen to each student before registering the titles.
                             A student who no longer has a group leaves the centre as a graduate: the
-                            pending enrollments are cancelled, the portal access is revoked and the
+                            pending enrollments are cancelled, the portal only keeps their grades and the
                             contact is archived.
                         </div>
                         <group invisible="result_html">
@@ -89,7 +89,7 @@
                         </group>
                         <div class="alert alert-warning" role="alert" invisible="effect != 'graduate'">
                             The student has no group: they leave the centre as a graduate. The pending
-                            enrollments are cancelled, the portal access is revoked and the contact is
+                            enrollments are cancelled, the portal only keeps their grades and the contact is
                             archived.
                         </div>
                     </sheet>

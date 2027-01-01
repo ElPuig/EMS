@@ -3394,6 +3394,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3621,6 +3622,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4201,6 +4203,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5400,6 +5403,7 @@ msgstr "Línea de calificación por RA: la nota de un alumno para un único resu
 #: model:ir.model.fields,field_description:ems.field_ems_minute_board_analysis__grade_subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__grade_subject_id model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__grade_subject_id model_terms:ir.ui.view,arch_db:ems.view_grade_subject_form
 #: model:ir.model.fields,field_description:ems.field_ems_grade_spreadsheet_wizard__grade_subject_id
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__session_id
 msgid "Grade session"
 msgstr "Sesión de evaluación"
 
@@ -5422,6 +5426,8 @@ msgstr "Línea de asignatura: la nota de asignatura de un alumno dentro de una s
 #: code:addons/ems/models/grades/grade_spreadsheet_wizard.py:0
 #: code:addons/ems/models/contacts/portal.py:0
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__line_ids
+#: model_terms:ir.ui.view,arch_db:ems.portal_former_grades
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__content
 msgid "Grades"
 msgstr "Calificaciones"
 
@@ -5989,6 +5995,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__id
 msgid "ID"
 msgstr "ID"
 
@@ -6841,6 +6848,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7068,6 +7076,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -13239,6 +13248,7 @@ msgstr "%(student)s: el tutor/a '%(tutor)s' no tiene número de documento — se
 #: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation_wizard_line__action
 #: model:ir.model.fields,field_description:ems.field_ems_grade_subject__evaluation_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__evaluation_id
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__round
 msgid "Evaluation"
 msgstr "Evaluación"
 
@@ -13483,9 +13493,9 @@ msgstr "%(done)s estudiante(s) %(summary_label)s"
 msgid ""
 "Immediate effect: the selected students leave now — converted to\n"
 "                            alumni/withdrawal/expelled, detached from group/level/study, removed from active\n"
-"                            attendance templates, pending enrolments cancelled and portal access revoked\n"
-"                            (family access kept if another child is still enrolled)."
-msgstr "Efecto inmediato: los alumnos seleccionados se marchan ahora — se convierten en graduado/baja/expulsión, se desvinculan de grupo/nivel/estudios, se eliminan de las plantillas de asistencia activas, se cancelan las matrículas pendientes y se revoca el acceso al portal (el acceso de la familia se conserva si otro hijo/a sigue matriculado/a)."
+"                            attendance templates, pending enrolments cancelled and the portal reduced to their grades\n"
+"                            (the family keeps the whole portal if another child is still enrolled)."
+msgstr "Efecto inmediato: los alumnos seleccionados se marchan ahora — se convierten en graduado/baja/expulsión, se desvinculan de grupo/nivel/estudios, se eliminan de las plantillas de asistencia activas, se cancelan las matrículas pendientes y en el portal solo conservan la consulta de sus notas (la familia conserva todo el portal si otro hijo/a sigue matriculado/a)."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_hr_departure_reason__color
@@ -13588,13 +13598,6 @@ msgstr "Bajas tramitadas: %(done)s"
 #: code:addons/ems/models/contacts/contact.py:0
 msgid "%(student)s: portal access could not be revoked, kept active"
 msgstr "%(student)s: no se ha podido revocar el acceso al portal, se mantiene activo"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/course_transition_wizard.py:0
-#: code:addons/ems/models/contacts/portal.py:0
-msgid "%s: portal access could not be revoked, kept active"
-msgstr "%s: no se ha podido revocar el acceso al portal, se mantiene activo"
 
 #. module: ems
 #. odoo-python
@@ -15130,6 +15133,7 @@ msgstr "Nombre del estudio"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_student_year_record_outcome__subject_record_id
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__subject_record_id
 msgid "Subject record"
 msgstr "Registro de asignatura"
 
@@ -17897,19 +17901,6 @@ msgid ""
 msgstr ""
 "Se ha omitido el alumno '%(ralc)s': la fila no lleva ningún nombre y todavía "
 "no hay ningún alumno con ese identificador en EMS."
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/contacts/contact.py:0
-msgid ""
-"Please select at least one student or applicant. Send their new enrollment to "
-"a withdrawal or a graduate and they become an applicant, which is what allows "
-"granting portal access; confirming that enrollment then makes them a student "
-"again."
-msgstr ""
-"Selecciona al menos un alumno/a o solicitante. Si envías la nueva matrícula a "
-"una baja o a un graduado/a, pasa a ser solicitante, que es lo que permite "
-"darle acceso al portal; al confirmar la matrícula vuelve a ser alumno/a."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__topic
@@ -26638,12 +26629,12 @@ msgstr "Otro curso"
 msgid ""
 "Check what will happen to each student before registering the titles.\n"
 "                            A student who no longer has a group leaves the centre as a graduate: the\n"
-"                            pending enrollments are cancelled, the portal access is revoked and the\n"
+"                            pending enrollments are cancelled, the portal only keeps their grades and the\n"
 "                            contact is archived."
 msgstr ""
 "Revisad qué pasará con cada alumno antes de registrar los títulos. Un alumno"
 " que ya no tiene grupo sale del centro como titulado: se le cancelan las "
-"matrículas pendientes, se le revoca el acceso al portal y se archiva el "
+"matrículas pendientes, en el portal solo conserva sus notas y se archiva el "
 "contacto."
 
 #. module: ems
@@ -26734,11 +26725,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_title_register_wizard_form
 msgid ""
 "The student has no group: they leave the centre as a graduate. The pending\n"
-"                            enrollments are cancelled, the portal access is revoked and the contact is\n"
+"                            enrollments are cancelled, the portal only keeps their grades and the contact is\n"
 "                            archived."
 msgstr ""
 "El alumno no tiene grupo: sale del centro como titulado. Se le cancelan las "
-"matrículas pendientes, se le revoca el acceso al portal y se archiva el "
+"matrículas pendientes, en el portal solo conserva sus notas y se archiva el "
 "contacto."
 
 #. module: ems
@@ -32538,6 +32529,7 @@ msgstr "Publicar"
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_subject_search
 #: model:ir.model.fields.selection,name:ems.selection__ems_minute__board_sessions_state__published
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_evaluation_search
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_evaluation__is_published
 msgid "Published"
 msgstr "Publicada"
 
@@ -57387,6 +57379,7 @@ msgstr "'Calificaciones - %s' % object.name"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
+#: model_terms:ir.ui.view,arch_db:ems.portal_former_grades
 msgid "<i class=\"fa fa-download me-2\"/>Download PDF (non-official)"
 msgstr "<i class=\"fa fa-download me-2\"/>Descargar PDF (no oficial)"
 
@@ -57433,6 +57426,7 @@ msgstr "Informe de calificaciones, no es un documento oficial."
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.portal_grades
 #: model_terms:ir.ui.view,arch_db:ems.report_student_grades
+#: model_terms:ir.ui.view,arch_db:ems.report_former_student_grades
 msgid "No grades published yet."
 msgstr "Todavía no hay notas publicadas."
 
@@ -60174,6 +60168,7 @@ msgstr "Evaluado en la junta de %s"
 #: model:ir.ui.menu,name:ems.menu_grades
 #: model:ir.actions.act_window,name:ems.action_grade_evaluation_list
 #: code:addons/ems/static/src/xml/backend/grade_evaluation.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__evaluation_ids
 msgid "Evaluations"
 msgstr "Evaluaciones"
 
@@ -74753,3 +74748,153 @@ msgstr "su alumnado se evalúa en otros grupos"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sesión solo se puede finalizar mientras la evaluación está en la junta."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record_subject__grades_unpublished
+msgid "Not published"
+msgstr "No publicada"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_student_year_record_subject__grades_unpublished
+msgid "The last evaluation of the subject was not published yet when the course was closed for the student."
+msgstr "La última evaluación de la asignatura aún no se había publicado cuando se cerró el curso para el alumno."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_student_year_record__knows_publication
+msgid "Publication recorded"
+msgstr "Publicación registrada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_partner__former_portal_access
+#: model:ir.model.fields,field_description:ems.field_res_users__former_portal_access
+msgid "Access to their grades after leaving"
+msgstr "Acceso a sus notas tras dejar el centro"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_res_partner__former_portal_access
+#: model:ir.model.fields,help:ems.field_res_users__former_portal_access
+msgid "The former student may consult on the portal the grades given to them before leaving. Given by every exit, and by the secretary's office to whoever left before."
+msgstr "El antiguo alumno puede consultar en el portal las notas que se le pusieron antes de irse. Se da en cada salida, y secretaría lo puede dar a quien se fue antes."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_student_year_record_evaluation
+msgid "Student academic year record: a subject as the portal showed it in one evaluation."
+msgstr "Registro académico del alumno: una asignatura tal como la mostraba el portal en una evaluación."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_student_year_record_evaluation_unique_subject_round
+msgid "A subject has one record per evaluation!"
+msgstr "¡Una asignatura tiene un solo registro por evaluación!"
+
+#. module: ems
+#: model:res.groups,name:ems.group_former_student
+msgid "Former student (only their grades)"
+msgstr "Antiguo alumnado (solo sus notas)"
+
+#. module: ems
+#: model:ir.actions.report,name:ems.action_report_former_student_grades
+msgid "Grades of a former student (non-official)"
+msgstr "Calificaciones de un antiguo alumno (no oficial)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_former_grades
+msgid "There are no grades you can consult. A former student of legal age must have authorized sharing their information with the family."
+msgstr "No hay notas que puedas consultar. Un antiguo alumno mayor de edad tiene que haber autorizado compartir su información con la familia."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_former_grades
+msgid "There are no published grades. The grades of an evaluation appear here when it is published."
+msgstr "No hay notas publicadas. Las notas de una evaluación aparecen aquí cuando se publica."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.former_student_grades_legend
+msgid "* Orientative grade: something was still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. PQ: the final grade waits for the work placement (EM). VR: convalidation requested and pending resolution. Grey: the module has no such outcome."
+msgstr "* Nota orientativa: aún quedaba algo pendiente. ✓ Superado en una evaluación anterior. ↺ Nota de una evaluación anterior, no evaluada de nuevo. CV: convalidado. PQ: la nota final espera a la estancia en la empresa (EM). CS: convalidación solicitada y pendiente de resolución. Gris: el módulo no tiene ese resultado de aprendizaje."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.portal_grades
+msgid "Grades of a student who has left the centre:"
+msgstr "Calificaciones de un alumno que ha dejado el centro:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_contact_form
+msgid "This former student's main email is also a family member's. To consult their grades they need an email of their own: change it, then use Actions &gt; Portal access."
+msgstr "El correo principal de este antiguo alumno también es el de un familiar. Para consultar sus notas necesita un correo propio: cámbialo y después usa Acciones &gt; Acceso al portal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/grades/year_record_evaluation.py:0
+msgid "Course grades"
+msgstr "Notas del curso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/contact.py:0
+msgid "Please select at least one student, applicant or former student."
+msgstr "Selecciona al menos un alumno, solicitante o antiguo alumno."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/graduation_wizard.py:0
+msgid "%(former)s will get an email to consult their grades"
+msgstr "%(former)s recibirán un correo para consultar sus notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal_access_wizard.py:0
+msgid "%s: keeps the whole portal until their Erasmus+ mobility is closed"
+msgstr "%s: conserva todo el portal hasta que se cierre su movilidad Erasmus+"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal_access_wizard.py:0
+msgid "%s: keeps their account, they have another child on the portal"
+msgstr "%s: conserva su cuenta, tiene otro hijo en el portal"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/portal_ir_http.py:0
+msgid "This account only lets you consult your grades."
+msgstr "Esta cuenta solo permite consultar las calificaciones."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "The access of a former student to their grades is given or taken away from Actions > Portal access."
+msgstr "El acceso de un antiguo alumno a sus notas se da o se quita desde Acciones > Acceso al portal."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "%s: no access to their grades, there is no personal email on file"
+msgstr "%s: no podrá consultar sus notas, no hay ningún correo personal en la ficha"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "%s: no access to their grades, the only email on file is the corporate one"
+msgstr "%s: no podrá consultar sus notas, el único correo de la ficha es el corporativo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "%s: no access to their grades, their email is also their family's"
+msgstr "%s: no podrá consultar sus notas, su correo también es el de su familia"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "%s: no access to their grades, another contact already uses their email"
+msgstr "%s: no podrá consultar sus notas, otro contacto ya usa su correo"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "Give a former student access to their grades"
+msgstr "Dar a un antiguo alumno acceso a sus notas"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/contacts/former_student.py:0
+msgid "This account lets you consult the grades you were given at the centre until you left. Sign in with this email, not with the corporate one."
+msgstr "Esta cuenta te permite consultar las notas que te pusieron en el centro hasta que te fuiste. Entra con este correo, no con el corporativo."

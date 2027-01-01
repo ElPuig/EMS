@@ -164,18 +164,22 @@ class EmsWithdrawalWizard(models.TransientModel):
         active_ids = self.env.context.get('active_ids') or []
         students = self.env['res.partner'].browse(active_ids).filtered(
             lambda p: p.contact_type == 'student')
-        res['line_ids'] = [(0, 0, self._line_vals(s)) for s in students]
+        problems = students._ems_former_access_problems()
+        res['line_ids'] = [(0, 0, self._line_vals(s, problems.get(s.id))) for s in students]
         return res
 
     def _can_register_exits(self):
         return self.env['res.partner']._ems_user_can_register_exits()
 
-    def _line_vals(self, student):
+    def _line_vals(self, student, problem=None):
         pending = self.env['sale.order'].search_count([
             ('partner_id', '=', student.id),
             ('state', 'in', ['draft', 'sent'])])
-        note = _("%(pending)s pending enrolment(s) will be cancelled", pending=pending) if pending else ''
-        return {'student_id': student.id, 'note': note}
+        # `problem`: why the student won't be able to consult their grades (issue #1102).
+        notes = [_("%(pending)s pending enrolment(s) will be cancelled", pending=pending)] if pending else []
+        if problem:
+            notes.append(problem)
+        return {'student_id': student.id, 'note': '. '.join(notes)}
 
     def action_apply(self):
         """Immediate effect: writes the exit metadata, converts to alumni/withdrawal/expelled,
@@ -185,7 +189,7 @@ class EmsWithdrawalWizard(models.TransientModel):
         if not self._can_register_exits():
             raise UserError(_("Only the secretary, the head of studies or an administrator can register withdrawals."))
         done = 0
-        revoked = skipped = 0
+        revoked = skipped = former = 0
         issues = []
         for line in self.line_ids:
             student = line.student_id
@@ -194,6 +198,7 @@ class EmsWithdrawalWizard(models.TransientModel):
             summary = student._ems_register_exit(self.exit_kind, self.exit_date, self.exit_reason, self.withdrawal_mode)
             revoked += summary['revoked']
             skipped += summary['skipped']
+            former += summary['former']
             issues += summary['issues']
             done += 1
 
@@ -203,6 +208,8 @@ class EmsWithdrawalWizard(models.TransientModel):
             parts.append(_("%(revoked)s portal access(es) revoked", revoked=revoked))
         if skipped:
             parts.append(_("%(skipped)s kept (sibling still enrolled)", skipped=skipped))
+        if former:
+            parts.append(_("%(former)s will get an email to consult their grades", former=former))
         message = ", ".join(parts)
         if issues:
             message += "\n" + _("Issues:") + "\n- " + "\n- ".join(issues)

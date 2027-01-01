@@ -23,7 +23,7 @@ The title is marked in the student's academic history, in the record of the cour
 | Situation | What happens |
 |---|---|
 | Studying at the centre (has a group) | Only the title is marked. |
-| Active but without a group (not studying here any more) | Leaves the centre as a graduate: the pending enrollments are cancelled, the portal access is revoked, the Google account suspension is scheduled and the contact is archived as **Alumni**. |
+| Active but without a group (not studying here any more) | Leaves the centre as a graduate: the pending enrollments are cancelled, the portal only keeps [their grades](graduation-withdrawal.md#a-former-students-access-to-their-grades), the Google account suspension is scheduled and the contact is archived as **Alumni**. |
 | Registered as a withdrawal | Becomes **Alumni**. The withdrawal data (date and course) is kept. |
 
 The academic record of that course must already exist in the history.

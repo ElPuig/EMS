@@ -33,6 +33,9 @@ Mobile (< 992 px)
 | Erasmus+ | none | `_ems_erasmus_portal_visible()` |
 | Profile | user menu | every portal (share) user; it replaces the native "My Account" link, which led to the home page like Home does |
 
+A former student's account (`_ems_is_former_only()`) has a single entry, Grades, which opens
+[its own page](former_student_access.md), and no profile.
+
 Every rule reads the selected child (`get_portal_student()`/`get_portal_students()`), so switching
 child changes the menu.
 

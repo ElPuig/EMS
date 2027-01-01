@@ -17,6 +17,9 @@
                         <i class="fa fa-download me-2"/>Download PDF (non-official)
                     </a>
                 </div>
+                <div t-foreach="former_students" t-as="former_student" class="alert alert-info o_ems_portal_former_student_link">
+                    <a t-attf-href="/my/calificaciones/historial?student={{ former_student.id }}">Grades of a student who has left the centre: <t t-out="former_student.name"/></a>
+                </div>
                 <!-- Issue #879: the current evaluation (the latest published one) on its own, with its claims;
                      the earlier ones below, each with the claims resolved in it. -->
                 <t t-if="rounds">

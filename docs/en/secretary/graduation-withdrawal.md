@@ -14,7 +14,8 @@ This guide explains the two ways a student leaves the school — **graduation** 
 2. [Marking a graduation](#marking-a-graduation)
 3. [Registering a withdrawal](#registering-a-withdrawal)
 4. [What a withdrawal does, step by step](#what-a-withdrawal-does-step-by-step)
-5. [Undoing a withdrawal registered by mistake](#undoing-a-withdrawal-registered-by-mistake)
+5. [A former student's access to their grades](#a-former-students-access-to-their-grades)
+6. [Undoing a withdrawal registered by mistake](#undoing-a-withdrawal-registered-by-mistake)
 
 ---
 
@@ -62,9 +63,35 @@ Archiving a student from the generic Archive action (list or form) opens this sa
 2. Their [academic history](academic-history.md) is frozen **at that exact moment** — everything done up to that day (subjects, grades, attendance) is kept permanently, with the result **Withdrawn**.
 3. They are removed from everything operational: subject enrollments, live grading sessions, attendance sheets and templates, and the group's delegate role if they held it.
 4. If you chose **Expulsion**, they become **Expelled** — always, regardless of any earlier graduation mark. Otherwise, they become **alumni** if they had ever been marked as graduated (even long ago), or **withdrawal** otherwise.
-5. Their portal access is revoked — and their family's too, **unless** a family member still has another child actively enrolled at the school (a sibling keeps the family's access working).
+5. Their portal access is revoked, and their family's too, **unless** a family member still has another child actively enrolled at the school (a sibling keeps the family's access working). In exchange they get access to **their grades, and nothing else**: see [A former student's access to their grades](#a-former-students-access-to-their-grades).
 6. The student's record is archived.
 7. Their corporate Google account is scheduled for suspension: EMS emails the student (personal and corporate address) telling them the account will be suspended in 30 days and deleted 30 days after that, and shows both dates on their record as they are set.
+
+---
+
+## A former student's access to their grades
+
+Whoever leaves the centre (withdrawal, expulsion or graduation) goes on checking on the portal the grades they were given up to that moment, with no time limit. EMS does it on its own: it sends them an invitation at their **personal email**. The family keeps its account with the same access while the student is a minor; afterwards, only if the student authorized it as an adult. What they see is explained in [their manual](../families/manual-antic-alumnat.md).
+
+**Check the email before confirming.** If the student won't be able to sign in, the withdrawal wizard says so in the **Note** column and again when it finishes. It happens when:
+
+- there is no personal email on the record, or the only one is the corporate one;
+- the email is also their family's;
+- another contact already uses that email.
+
+The withdrawal can be confirmed anyway. To fix it later, enter an email of their own on the record and give the access by hand.
+
+**Giving, sending again or taking away one person's access.** It is also for whoever left the centre before this access existed (early 2027), who doesn't have it unless it is given. Only the secretary's office and the administrators can do it:
+
+1. Open the record (**Educational Community → Students → Student list**, **Former students** filter) and choose **Actions → Portal access (students/families)**. From the list it can be done for several people at once.
+2. Choose the action: **Grant access**, **Revoke access**, or regenerate the credentials if the invitation was lost.
+3. Tick the recipients and apply. The family is only listed if it may check the grades.
+
+![The portal access wizard with a former student](../../assets/secretary/antic-alumnat-acces.png)
+
+Revoking the former student's access takes it from the family as well. The **Access to their grades after leaving** box, on the record's **Former student** page, says whether they have it.
+
+If the former student enrols again, or the withdrawal is undone, they get the whole portal back with the same user.
 
 ---
 

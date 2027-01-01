@@ -123,17 +123,17 @@ class TestPortalAccessWizard(TransactionCase):
         action = (self.adult_student | self.family_contact).action_portal_access_bulk()
         self.assertEqual(action['context']['active_ids'], self.adult_student.ids)
 
-    def test_action_portal_access_bulk_raises_on_ex_student(self):
-        """An unarchived ex-student is still a 'withdrawal' until its new enrollment
-        is confirmed. The guard used to blow up with NameError: name '_' is not
-        defined (safe_eval has no `_`), hiding the real cause."""
+    def test_action_portal_access_bulk_accepts_an_ex_student(self):
+        """Issue #1102: a former student can be given access to their grades. A family contact on its own
+        still can't be managed (and the error is a real one: safe_eval has no `_`)."""
         ex_student = self.env['res.partner'].create({
             'name': 'Ex Student (Portal Wizard)', 'contact_type': 'withdrawal', 'student_id': next_student_id(),
             'email': 'ex.student.pw@example.com',
             'birth_date': date.today() - relativedelta(years=19),
         })
+        self.assertEqual(ex_student.action_portal_access_bulk()['context']['active_ids'], ex_student.ids)
         with self.assertRaises(UserError):
-            ex_student.action_portal_access_bulk()
+            self.family_contact.action_portal_access_bulk()
 
     def test_action_portal_access_bulk_raises_on_empty_selection(self):
         with self.assertRaises(UserError):

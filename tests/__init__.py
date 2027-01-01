@@ -508,3 +508,5 @@ from . import test_docs_screenshots_department_analysis
 from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour
+from . import test_former_student_portal
+from . import test_docs_screenshots_former_student

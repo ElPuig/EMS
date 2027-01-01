@@ -45,8 +45,8 @@
                         <div class="alert alert-warning" role="alert">
                             Immediate effect: the selected students leave now — converted to
                             alumni/withdrawal/expelled, detached from group/level/study, removed from active
-                            attendance templates, pending enrolments cancelled and portal access revoked
-                            (family access kept if another child is still enrolled).
+                            attendance templates, pending enrolments cancelled and the portal reduced to their grades
+                            (the family keeps the whole portal if another child is still enrolled).
                         </div>
                         <group>
                             <field name="exit_kind" widget="radio" options="{'horizontal': true}"

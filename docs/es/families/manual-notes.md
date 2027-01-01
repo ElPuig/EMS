@@ -28,6 +28,8 @@ El botón **Descargar PDF (no oficial)** os da todas las evaluaciones en un PDF,
 
 Las familias ven las notas del alumno que tienen seleccionado, también cuando solo las pueden consultar (véase [Cuando el alumno cumple 18 años](manual-portal-alumne.md#cuando-el-alumno-cumple-18-años)).
 
+Si el alumno deja el centro, sus notas se siguen pudiendo consultar: véase [Consultar las notas después de dejar el centro](manual-antic-alumnat.md).
+
 ---
 
 ## Reclamar una nota

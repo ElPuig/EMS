@@ -33,8 +33,20 @@ class ResPartner(models.Model):
         return self.env["ems.grade_claim"].sudo().search([("student_id", "=", self.id)])
 
     def _ems_portal_grade_rounds(self):
-        """The student's grades shown on the portal and in the non-official PDF (issue #878): one
-        entry per round with a published or final session, newest first, each with its subjects
+        """The student's grades shown on the portal and in the non-official PDF (issue #878): the
+        rounds of _ems_grade_rounds() already published, each with the tutor's comment for the
+        family, from its evaluation board minute (issue #880)."""
+        self.ensure_one()
+        rounds = self._ems_grade_rounds(PORTAL_GRADE_STATES)
+        if rounds:
+            comments = self._ems_portal_board_comments()
+            for grade_round in rounds:
+                grade_round["tutor_comment"] = comments.get(grade_round["round"])
+        return rounds
+
+    def _ems_grade_rounds(self, states):
+        """The student's grades in the sessions in any of `states`, as the portal shows them: one
+        entry per round, newest first, each with its subjects
         (final grade, or the internal one as provisional while some outcome is pending) and their
         outcomes' scores.
 
@@ -44,7 +56,7 @@ class ResPartner(models.Model):
         datetime_utils = self.env["ems.datetime_utils"]
         subject_lines = self.env["ems.grade_subject_line"].sudo().search([
             ("student_id", "=", self.id),
-            ("evaluation_state", "in", PORTAL_GRADE_STATES),
+            ("evaluation_state", "in", states),
         ])
         if not subject_lines:
             return []
@@ -109,6 +121,8 @@ class ResPartner(models.Model):
             else:
                 status, score = "pending", None
             rounds[session.round].append({
+                "session_id": session.id,
+                "subject_id": line.subject_id.id,
                 "code": line.subject_id.code,
                 "name": line.subject_id.name,
                 "score": score,
@@ -125,11 +139,8 @@ class ResPartner(models.Model):
                 "claim_to": datetime_utils.format_local_datetime(session.claim_date_to),
                 "published": session.state == "published",
             })
-        # The tutor's comment for the family, from the round's evaluation board minute (issue #880).
-        comments = self._ems_portal_board_comments()
         return [{
             "round": round_key,
-            "tutor_comment": comments.get(round_key),
             "label": labels.get(round_key, round_key),
             "subjects": rounds[round_key],
             # One column per outcome, as many as the subject with the most (as the tutors' view).

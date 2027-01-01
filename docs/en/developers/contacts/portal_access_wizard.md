@@ -46,6 +46,13 @@ family is still granted.
 
 ---
 
+**Former students** (issue #1102) are accepted too, from the secretary's office and the academic
+administrator only: granting gives access to their grades and nothing else, revoking it from the student
+takes it from the family as well. Recipients: the former student, and the family while it may consult
+them. See [A former student's access to their grades](former_student_access.md).
+
+---
+
 ## Who sees and who acts on the portal
 
 **Who sees.** `res.partner._ems_portal_all_students()` is every child a family may see on the

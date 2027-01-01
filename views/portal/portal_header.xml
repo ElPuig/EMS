@@ -103,7 +103,7 @@
             <attribute name="t-if">not user_id.share</attribute>
         </xpath>
         <xpath expr="//*[@id='o_logout_divider']" position="before">
-            <a t-if="user_id.share" href="/my/account" role="menuitem" class="dropdown-item ps-3">
+            <a t-if="user_id.share and not user_id.has_group('ems.group_former_student')" href="/my/account" role="menuitem" class="dropdown-item ps-3">
                 <i class="fa fa-fw fa-user me-1 small text-primary text-primary-emphasis"/> Profile
             </a>
         </xpath>

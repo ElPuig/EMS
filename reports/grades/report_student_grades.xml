@@ -26,7 +26,7 @@
                     </thead>
                     <tbody>
                         <tr t-foreach="grade_round['subjects']" t-as="subject">
-                            <td style="height: 3.2em;"><t t-out="subject['code']"/> - <t t-out="subject['name']"/></td>
+                            <td style="height: 3.2em;"><t t-if="subject['code']"><t t-out="subject['code']"/> - </t><t t-out="subject['name']"/></td>
                             <td class="text-center">
                                 <t t-if="subject['status'] == 'convalidated'">
                                     <span class="badge" style="background-color: #0dcaf0; color: #000;"><t t-if="subject['score']" t-out="subject['score']"/> CV</span>
@@ -95,6 +95,47 @@
             <p class="text-muted small mb-0">
                 <i class="fa fa-lock me-1"/><span>Passed in a finalised evaluation: this grade will not change any more.</span>
             </p>
+        </template>
+
+        <!-- Issue #1102 - a former student's grades, on the portal and in their PDF. -->
+        <template id="former_student_course_heading">
+            <h5 class="mb-0"><t t-out="course['name']"/><t t-if="course['study']"> - <t t-out="course['study']"/></t><t t-if="course['group']"> (<t t-out="course['group']"/>)</t></h5>
+        </template>
+
+        <template id="former_student_grades_legend">
+            <p class="text-muted small mb-0">
+                * Orientative grade: something was still pending. ✓ Passed in an earlier evaluation. ↺ Grade from an earlier evaluation, not evaluated again. CV: convalidated. PQ: the final grade waits for the work placement (EM). VR: convalidation requested and pending resolution. Grey: the module has no such outcome.
+            </p>
+        </template>
+
+        <record id="action_report_former_student_grades" model="ir.actions.report">
+            <field name="name">Grades of a former student (non-official)</field>
+            <field name="model">res.partner</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ems.report_former_student_grades</field>
+            <field name="report_file">ems.report_former_student_grades</field>
+        </record>
+
+        <template id="report_former_student_grades">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="student">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <t t-set="courses" t-value="student._ems_former_grade_courses()"/>
+                            <t t-call="ems.student_grades_pdf_heading"/>
+                            <div t-foreach="courses" t-as="course" class="o_ems_former_grades_pdf_course"
+                                 t-att-style="None if course_first else 'page-break-before: always;'">
+                                <t t-call="ems.former_student_course_heading"/>
+                                <div t-foreach="course['rounds']" t-as="grade_round" style="page-break-inside: avoid;">
+                                    <t t-call="ems.student_grades_round"/>
+                                </div>
+                            </div>
+                            <t t-if="courses" t-call="ems.former_student_grades_legend"/>
+                            <p t-else="">No grades published yet.</p>
+                        </div>
+                    </t>
+                </t>
+            </t>
         </template>
 
         <record id="action_report_student_grades" model="ir.actions.report">

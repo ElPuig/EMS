@@ -57,6 +57,8 @@ ACCESS_MATRIX = {
     'ems.content': {'quality': 'r', 'teacher': 'r', 'secretary': 'r'},
     # Issue #878: the Head of Studies creates the evaluation sessions and changes their state.
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
+    # Issue #1102: written and read by EMS only, for the former students' page.
+    'ems.student.year_record.evaluation': {'teacher': '', 'secretary': '', 'head_of_studies': '', 'academic_admin': 'r'},
     'ems.history_record_delete_wizard': {
         'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Issue #964: the Head of Studies changes only what is common to the group (write() checks it).

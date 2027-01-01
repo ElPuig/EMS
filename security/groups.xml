@@ -455,6 +455,13 @@
             <field name="category_id" ref="base.module_category_hidden"/>
         </record>
 
+        <!-- Issue #1102: a portal account that only opens the grades of a student who has left. Put and
+             taken by res.partner._ems_sync_former_group(), never by hand. -->
+        <record model="res.groups" id="group_former_student">
+            <field name="name">Former student (only their grades)</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+
         <record model="res.groups" id="group_academic_admin">
             <field name="name">Administrator</field>
             <field name="comment">All access rights for the Academic block.</field>

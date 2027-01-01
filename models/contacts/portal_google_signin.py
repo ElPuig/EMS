@@ -51,7 +51,9 @@ class ResUsersPortalGoogleSignin(models.Model):
         users = self.sudo().search([
             ('share', '=', True),
             ('partner_id.student_email', '=ilike', email),
-        ]).filtered(lambda user: email_normalize(user.partner_id.student_email) == email)
+        ]).filtered(lambda user: email_normalize(user.partner_id.student_email) == email
+                    # Former students never sign in with the corporate account (issue #1102).
+                    and not user.partner_id._ems_has_former_access())
         return users if len(users) == 1 else self.browse()
 
 

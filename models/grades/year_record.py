@@ -4,6 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..shared.server_flag import server_flag
+from .grade_portal import PORTAL_GRADE_STATES
 
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
@@ -92,6 +93,9 @@ class EmsStudentYearRecord(models.Model):
     # result yet: the generator rewrites it whole when the course is closed (transition,
     # graduation or withdrawal), which is what clears the flag. Until then it does not count
     # as a frozen year - see freeze_on_leaving().
+    # Issue #1102: frozen since each subject says whether its last evaluation was published
+    # (grades_unpublished). On an older record, False there means nothing while its course runs.
+    knows_publication = fields.Boolean(string="Publication recorded", default=False, readonly=True)
     is_provisional = fields.Boolean(string="Current course", default=False, readonly=True, index=True,
                                     help="The course is still running: the record only holds the subjects "
                                          "convalidated so far, and gets the rest, and its result, when the "
@@ -340,6 +344,7 @@ class EmsStudentYearRecord(models.Model):
             'title_obtained': title_obtained,
             'board_decision': board_line.decision if board_line else False,
             'is_provisional': False,
+            'knows_publication': True,
             'subject_record_ids': [(0, 0, vals) for vals in subject_vals],
         }
         record = existing
@@ -348,6 +353,8 @@ class EmsStudentYearRecord(models.Model):
             record.write(vals)
         else:
             record = generating.create(vals)
+        if exited_this_course or any(vals.get('grades_unpublished') for vals in subject_vals):
+            record._ems_freeze_evaluations()
         return record
 
     @api.model
@@ -420,6 +427,7 @@ class EmsStudentYearRecord(models.Model):
                 (record.subject_record_ids - convalidated).unlink()
                 record.write({
                     'is_provisional': True,
+                    'knows_publication': False,
                     'exit_type': False,
                     'exit_date': False,
                     'academic_result': False,
@@ -459,6 +467,8 @@ class EmsStudentYearRecord(models.Model):
             subject_lines = lines.filtered(lambda line: line.grade_subject_id.subject_id == subject)
             # round is a single-digit selection, so a string comparison is enough.
             last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
+            # What the former student's page shows of it (issue #1102).
+            unpublished = last.evaluation_state not in PORTAL_GRADE_STATES
             convalidation_line = self.env['ems.convalidation.line']
             if last.is_convalidated:
                 convalidation_line = convalidation_line._ems_convalidation_line(student, subject)
@@ -470,6 +480,7 @@ class EmsStudentYearRecord(models.Model):
                         placements.get(subject, last.external_score if last.external_is_scored else None)),
                     group_name=last.grade_subject_id.group_id.name,
                     notes=last.notes,
+                    grades_unpublished=unpublished,
                     attendance_rate=subject_rates.get(subject, 0.0)))
                 continue
             outcome_vals, state = self._outcome_vals_and_state(student, subject)
@@ -493,6 +504,7 @@ class EmsStudentYearRecord(models.Model):
                 'convalidation_number': convalidation_line.convalidation_id.name or False,
                 'state': state,
                 'notes': last.notes,
+                'grades_unpublished': unpublished,
                 'attendance_rate': subject_rates.get(subject, 0.0),
                 'outcome_record_ids': [(0, 0, vals) for vals in outcome_vals],
             })
@@ -623,7 +635,7 @@ class EmsStudentYearRecordSubject(models.Model):
     _order = 'subject_name asc'
 
     record_id = fields.Many2one(string="Year record", comodel_name='ems.student.year_record',
-                                required=True, ondelete='cascade')
+                                required=True, ondelete='cascade', index=True)
     subject_id = fields.Many2one(string="Subject", comodel_name='ems.subject', ondelete='set null')
     subject_name = fields.Char(string="Subject name")
     # Group the subject was graded in. For an ESO optative shared by several offers (a generic
@@ -663,6 +675,9 @@ class EmsStudentYearRecordSubject(models.Model):
     # Issue #934: a second sitting not sat, read "NP" where the final grade goes (as Esfera).
     is_not_sat = fields.Boolean(string="Did not sit", default=False, readonly=True)
     notes = fields.Char(string="Comments")
+    grades_unpublished = fields.Boolean(
+        string="Not published", default=False, readonly=True,
+        help="The last evaluation of the subject was not published yet when the course was closed for the student.")
     attendance_rate = fields.Float(string="Attendance (%)")
     # Copied from the live grade line, and kept in sync afterwards for a convalidation resolved
     # once the year is already frozen (see _ems_set_convalidated).
@@ -1016,7 +1031,7 @@ class EmsStudentYearRecordOutcome(models.Model):
 
     subject_record_id = fields.Many2one(string="Subject record",
                                         comodel_name='ems.student.year_record.subject',
-                                        required=True, ondelete='cascade')
+                                        required=True, ondelete='cascade', index=True)
     outcome_id = fields.Many2one(string="Outcome", comodel_name='ems.outcome', ondelete='set null')
     outcome_name = fields.Char(string="Outcome name")
     # "The grade as of that round": fill_students() carries the best previous score

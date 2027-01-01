@@ -14,7 +14,8 @@ Aquesta guia explica les dues maneres en què un alumne deixa el centre — la *
 2. [Marcar una graduació](#marcar-una-graduació)
 3. [Tramitar una baixa](#tramitar-una-baixa)
 4. [Què fa una baixa, pas a pas](#què-fa-una-baixa-pas-a-pas)
-5. [Desfer una baixa tramitada per error](#desfer-una-baixa-tramitada-per-error)
+5. [L'accés de l'antic alumnat a les seves notes](#laccés-de-lantic-alumnat-a-les-seves-notes)
+6. [Desfer una baixa tramitada per error](#desfer-una-baixa-tramitada-per-error)
 
 ---
 
@@ -62,9 +63,35 @@ Arxivar un alumne des de l'acció genèrica d'Arxivar (llista o fitxa) obre auto
 2. El seu [històric acadèmic](academic-history.md) es congela **en aquell moment exacte** — tot el que s'ha fet fins aquell dia (mòduls, notes, assistència) es conserva permanentment, amb el resultat **Baixa**.
 3. S'elimina de tot allò operatiu: matrícules d'assignatures, sessions d'avaluació en curs, fulls i plantilles d'assistència, i el rol de delegat/da del grup si el tenia.
 4. Si heu triat **Expulsió**, passa a ser **Expulsat/da** — sempre, independentment de qualsevol marca de graduació anterior. Si no, passa a ser **extitulat** si en algun moment va ser marcat com a graduat (encara que fos fa temps), o **baixa** en cas contrari.
-5. Se li revoca l'accés al portal — i també al de la seva família, **tret que** algun membre de la família encara tingui un altre fill/a matriculat/da activament al centre (un germà/na manté l'accés de la família funcionant).
+5. Se li revoca l'accés al portal, i també al de la seva família, **tret que** algun membre de la família encara tingui un altre fill/a matriculat/da activament al centre (un germà/na manté l'accés de la família funcionant). A canvi, rep accés a **les seves notes, i a res més**: vegeu [L'accés de l'antic alumnat a les seves notes](#laccés-de-lantic-alumnat-a-les-seves-notes).
 6. La fitxa de l'alumne s'arxiva.
 7. Es programa la suspensió del seu compte corporatiu de Google: EMS li envia un correu (a l'adreça personal i a la corporativa) avisant-lo que el compte se suspendrà d'aquí a 30 dies i s'eliminarà 30 dies més tard, i mostra les dues dates a la fitxa a mesura que es fixen.
+
+---
+
+## L'accés de l'antic alumnat a les seves notes
+
+Qui deixa el centre (baixa, expulsió o graduació) continua consultant al portal les notes que se li van posar fins aquell moment, sense límit de temps. L'EMS ho fa sol: li envia una invitació al seu **correu personal**. La família conserva el seu compte amb el mateix accés mentre l'alumne és menor d'edat; després, només si ell ho ha autoritzat sent major d'edat. Què hi veuen s'explica al [seu manual](../families/manual-antic-alumnat.md).
+
+**Comproveu el correu abans de confirmar.** Si l'alumne no hi podrà entrar, l'assistent de baixa ho diu a la columna **Nota** i ho repeteix en acabar. Passa quan:
+
+- no hi ha cap correu personal a la fitxa, o l'únic és el corporatiu;
+- el correu també és el de la seva família;
+- un altre contacte ja fa servir aquest correu.
+
+La baixa es pot confirmar igualment. Per arreglar-ho després, escriviu un correu propi a la fitxa i doneu l'accés a mà.
+
+**Donar, tornar a enviar o treure l'accés a una persona.** Serveix també per a qui va deixar el centre abans que existís aquest accés (principis de 2027), que no el té si no se li dona. Només ho poden fer secretaria i administració:
+
+1. Obriu la fitxa (**Comunitat educativa → Estudiants → Llistat d'estudiants**, filtre **Antic alumnat**) i trieu **Accions → Accés al portal (alumnes/famílies)**. Des del llistat es pot fer amb diverses persones alhora.
+2. Trieu l'acció: **Atorgar accés**, **Revocar accés** o regenerar les credencials, si s'ha perdut la invitació.
+3. Marqueu els destinataris i apliqueu. La família només surt a la llista si pot consultar les notes.
+
+![L'assistent d'accés al portal amb una antiga alumna](../../assets/secretary/antic-alumnat-acces.png)
+
+Revocar l'accés de l'antic alumne el treu també a la família. La casella **Accés a les seves notes després de deixar el centre**, a la pàgina **Antic/ga alumne/a** de la fitxa, diu si el té.
+
+Si l'antic alumne es torna a matricular, o es desfà la baixa, recupera el portal complet amb el mateix usuari.
 
 ---
 

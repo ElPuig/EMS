@@ -14,7 +14,8 @@ Esta guía explica las dos formas en que un alumno deja el centro — la **gradu
 2. [Marcar una graduación](#marcar-una-graduación)
 3. [Tramitar una baja](#tramitar-una-baja)
 4. [Qué hace una baja, paso a paso](#qué-hace-una-baja-paso-a-paso)
-5. [Deshacer una baja tramitada por error](#deshacer-una-baja-tramitada-por-error)
+5. [El acceso del antiguo alumnado a sus notas](#el-acceso-del-antiguo-alumnado-a-sus-notas)
+6. [Deshacer una baja tramitada por error](#deshacer-una-baja-tramitada-por-error)
 
 ---
 
@@ -62,9 +63,35 @@ Archivar a un alumno desde la acción genérica de Archivar (lista o ficha) abre
 2. Su [histórico académico](academic-history.md) se congela **en ese momento exacto** — todo lo hecho hasta ese día (asignaturas, notas, asistencia) se conserva permanentemente, con el resultado **Baja**.
 3. Se le elimina de todo lo operativo: matrículas de asignaturas, sesiones de evaluación en curso, hojas y plantillas de asistencia, y el rol de delegado/a del grupo si lo tenía.
 4. Si elegiste **Expulsión**, pasa a ser **Expulsado/a** — siempre, independientemente de cualquier marca de graduación anterior. Si no, pasa a ser **extitulado** si en algún momento fue marcado como graduado (aunque fuera hace tiempo), o **baja** en caso contrario.
-5. Se le revoca el acceso al portal — y también al de su familia, **salvo que** algún miembro de la familia tenga todavía otro hijo/a matriculado/a activamente en el centro (un hermano/a mantiene el acceso de la familia funcionando).
+5. Se le revoca el acceso al portal, y también al de su familia, **salvo que** algún miembro de la familia tenga todavía otro hijo/a matriculado/a activamente en el centro (un hermano/a mantiene el acceso de la familia funcionando). A cambio, recibe acceso a **sus notas, y a nada más**: véase [El acceso del antiguo alumnado a sus notas](#el-acceso-del-antiguo-alumnado-a-sus-notas).
 6. La ficha del alumno se archiva.
 7. Se programa la suspensión de su cuenta corporativa de Google: EMS le envía un correo (a la dirección personal y a la corporativa) avisándole de que la cuenta se suspenderá dentro de 30 días y se eliminará 30 días después, y muestra ambas fechas en la ficha a medida que se fijan.
+
+---
+
+## El acceso del antiguo alumnado a sus notas
+
+Quien deja el centro (baja, expulsión o graduación) sigue consultando en el portal las notas que se le pusieron hasta ese momento, sin límite de tiempo. EMS lo hace solo: le envía una invitación a su **correo personal**. La familia conserva su cuenta con el mismo acceso mientras el alumno es menor de edad; después, solo si él lo ha autorizado siendo mayor de edad. Qué ven está explicado en [su manual](../families/manual-antic-alumnat.md).
+
+**Comprueba el correo antes de confirmar.** Si el alumno no va a poder entrar, el asistente de baja lo dice en la columna **Nota** y lo repite al terminar. Pasa cuando:
+
+- no hay ningún correo personal en la ficha, o el único es el corporativo;
+- el correo también es el de su familia;
+- otro contacto ya usa ese correo.
+
+La baja se puede confirmar igualmente. Para arreglarlo después, escribe un correo propio en la ficha y da el acceso a mano.
+
+**Dar, volver a enviar o quitar el acceso a una persona.** Sirve también para quien dejó el centro antes de que existiera este acceso (principios de 2027), que no lo tiene si no se le da. Solo pueden hacerlo secretaría y administración:
+
+1. Abre la ficha (**Comunidad educativa → Estudiantes → Listado de estudiantes**, filtro **Antiguo alumnado**) y elige **Acciones → Acceso al portal (alumnos/familias)**. Desde el listado se puede hacer con varias personas a la vez.
+2. Elige la acción: **Otorgar acceso**, **Revocar acceso** o regenerar las credenciales, si se ha perdido la invitación.
+3. Marca los destinatarios y aplica. La familia solo sale en la lista si puede consultar las notas.
+
+![El asistente de acceso al portal con una antigua alumna](../../assets/secretary/antic-alumnat-acces.png)
+
+Revocar el acceso del antiguo alumno lo quita también a la familia. La casilla **Acceso a sus notas tras dejar el centro**, en la página **Antiguo/a alumno/a** de la ficha, dice si lo tiene.
+
+Si el antiguo alumno vuelve a matricularse, o se deshace la baja, recupera el portal completo con el mismo usuario.
 
 ---
 

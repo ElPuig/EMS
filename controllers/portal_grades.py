@@ -25,6 +25,8 @@ class EmsPortalGradesController(CustomerPortal):
         values.update({
             'page_name': 'grades',
             'student': student,
+            # A sibling who has left (issue #1102) has a page of their own.
+            'former_students': partner._ems_portal_former_students(),
             'rounds': student._ems_portal_grade_rounds() if student else [],
             'claimable': Claim._ems_claimable_items(student, partner) if student else [],
             'can_claim': bool(student) and partner._ems_can_file_grade_claims_for(student),

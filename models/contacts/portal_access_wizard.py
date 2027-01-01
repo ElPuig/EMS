@@ -4,6 +4,8 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize
 from ..shared import base
+from ..shared.server_flag import SERVER_FLAG
+from .google_workspace_integration import EX_STUDENT_TYPES
 
 _logger = logging.getLogger(__name__)
 
@@ -19,7 +21,9 @@ class EmsPortalAccessWizard(models.TransientModel):
     ], string='Action', default='grant', required=True)
     student_ids = fields.Many2many(
         'res.partner', string='Students',
-        domain=[('contact_type', 'in', ('student', 'applicant'))],
+        domain=[('contact_type', 'in', ('student', 'applicant') + EX_STUDENT_TYPES)],
+        # Former students are archived.
+        context={'active_test': False},
     )
     line_ids = fields.One2many(
         'ems.portal.access.wizard.line', 'wizard_id',
@@ -31,7 +35,7 @@ class EmsPortalAccessWizard(models.TransientModel):
         res = super().default_get(fields_list)
         active_ids = self.env.context.get('active_ids') or []
         students = self.env['res.partner'].browse(active_ids).filtered(
-            lambda p: p.contact_type in ('student', 'applicant'))
+            lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES)
         # A tutor only manages its own students; admin/secretary manage any.
         students = students.filtered(self._user_can_manage)
         res['student_ids'] = [(6, 0, students.ids)]
@@ -51,26 +55,33 @@ class EmsPortalAccessWizard(models.TransientModel):
     # Helpers
     # ------------------------------------------------------------------
     def _user_can_manage(self, student):
-        """Admin/secretary manage any student; a tutor only its own students."""
+        """Admin/secretary manage any student; a tutor only its own students, never a former one."""
         if self.env.user.has_group('ems.group_academic_admin') or self.env.user.has_group('ems.group_secretary'):
             return True
+        if student.contact_type in EX_STUDENT_TYPES:
+            return False
         return base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
 
     def _build_lines(self, students, mode='grant'):
         """Build the One2many command list for the recipient preview; each line starts ticked
         when `mode` has something to do for it."""
         lines = []
+        former_problems = students.filtered(
+            lambda student: student.contact_type in EX_STUDENT_TYPES)._ems_former_access_problems()
         for student in students:
+            former = student.contact_type in EX_STUDENT_TYPES
             # A minor student with no family on file still gets his own, view-only account:
             # the missing family is flagged on his line instead of replacing it.
-            no_family = not student._ems_notification_recipients()
-            for r in student._ems_portal_access_recipients():
+            no_family = not former and not student._ems_notification_recipients()
+            for r in student._ems_former_recipients() if former else student._ems_portal_access_recipients():
                 # A revoked access leaves an archived portal user behind: it is not access.
                 user = r.with_context(active_test=False).user_ids.filtered('active')[:1]
                 has_portal = bool(user) and user._is_portal()
                 connected = has_portal and bool(user.login_date)
                 if not r.email:
                     note = _('Recipient without email')
+                elif former and r == student:
+                    note = former_problems.get(student.id, '')
                 elif no_family:
                     note = _('No family contact found')
                 elif r._ems_email_shared_with_family():
@@ -99,7 +110,17 @@ class EmsPortalAccessWizard(models.TransientModel):
         access to their own students/families.
         Returns 'granted'/'revoked'/'regenerated'/'skipped'.
         """
-        wizard = self.env['portal.wizard'].with_context(active_ids=partner.ids).sudo().create({})
+        former = partner._ems_has_former_access()
+        values = {}
+        if partner.contact_type in EX_STUDENT_TYPES:
+            # Archived: Odoo's wizard would not find it, not even to take the access away.
+            partner = partner.with_context(active_test=False)
+        if former:
+            # It stays archived (res.partner.write); the invitation says what the account is for.
+            partner = partner.with_context(ems_keep_contact_archived=SERVER_FLAG)
+            values['welcome_message'] = partner._ems_former_welcome_message()
+        wizard = self.env['portal.wizard'].with_context(
+            partner.env.context, active_ids=partner.ids).sudo().create(values)
         wu = wizard.user_ids.filtered(lambda u: u.partner_id.id == partner.id)[:1]
         if not wu:
             return 'skipped'
@@ -115,6 +136,10 @@ class EmsPortalAccessWizard(models.TransientModel):
                 raise PortalLoginTaken(conflict)
             wu.invalidate_recordset(['email_state'])
             wu.action_grant_access()
+            if former:
+                # The corporate Google account must not open it.
+                wu.user_id.sudo().write({'oauth_uid': False, 'oauth_provider_id': False, 'oauth_access_token': False})
+            partner._ems_sync_former_group()
             return 'granted'
         elif self.mode == 'regenerate':
             # A new link to set the password, for whoever forgot it (or never used the first one).
@@ -143,9 +168,13 @@ class EmsPortalAccessWizard(models.TransientModel):
             if student.contact_type != 'applicant' and student.is_adult and not student.email:
                 issues.append(_("%s: adult student without main email") % student.name)
                 continue
-            if not student._ems_notification_recipients():
+            former = student.contact_type in EX_STUDENT_TYPES
+            lines = self.line_ids.filtered(lambda l: l.selected and l.student_id == student)
+            if former:
+                lines = self._prepare_former(student, lines, counts, issues)
+            elif not student._ems_notification_recipients():
                 issues.append(_("%s: no family contact to manage") % student.name)
-            for line in self.line_ids.filtered(lambda l: l.selected and l.student_id == student):
+            for line in lines:
                 r = line.recipient_id
                 if not r.email:
                     issues.append(_("%(student)s: recipient %(name)s has no email") % {
@@ -188,6 +217,36 @@ class EmsPortalAccessWizard(models.TransientModel):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+
+
+    def _prepare_former(self, student, lines, counts, issues):
+        """What giving or taking away the access to a former student's grades (issue #1102) does
+        before the accounts themselves. Returns the lines still to apply, one by one."""
+        lines = lines.filtered(lambda line: line.recipient_id in student._ems_former_recipients())
+        if not lines:
+            return lines
+        if student.active and student._ems_erasmus_open_mobility():
+            issues.append(_("%s: keeps the whole portal until their Erasmus+ mobility is closed") % student.name)
+            return lines.browse()
+        if self.mode == 'grant':
+            student.sudo().former_portal_access = True
+            student.sudo()._ems_prepare_former_grades()
+        elif self.mode == 'revoke':
+            if student in lines.recipient_id:
+                # Taken away from the student: nobody consults these grades any more.
+                student.sudo().former_portal_access = False
+                summary = student._ems_revoke_student_portal()
+                student.sudo()._ems_sync_former_group(with_families=True)
+                counts['revoked'] += len(summary['revoked'])
+                issues += summary['issues']
+                return lines.browse()
+            for line in lines:
+                if line.recipient_id._ems_related_children().filtered(
+                        lambda child: child != student and (child.active or child._ems_has_former_access())):
+                    issues.append(_("%s: keeps their account, they have another child on the portal")
+                                  % line.recipient_id.name)
+                    lines -= line
+        return lines
 
 
 class PortalLoginTaken(UserError):

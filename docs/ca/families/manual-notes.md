@@ -28,6 +28,8 @@ El botó **Descarrega el PDF (no oficial)** us dona totes les avaluacions en un 
 
 Les famílies veuen les notes de l'alumne que tenen seleccionat, també quan només les poden consultar (vegeu [Quan l'alumne fa 18 anys](manual-portal-alumne.md#quan-lalumne-fa-18-anys)).
 
+Si l'alumne deixa el centre, les seves notes es poden continuar consultant: vegeu [Consultar les notes després de deixar el centre](manual-antic-alumnat.md).
+
 ---
 
 ## Reclamar una nota

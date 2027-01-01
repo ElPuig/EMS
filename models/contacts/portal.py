@@ -20,6 +20,8 @@ PORTAL_MENU = (
     ('schedule', '/my/asistencia', (), 'attendance'),
     ('walkouts', '/my/vagues', (), 'attendance'),
     ('grades', '/my/calificaciones', (), None),
+    # The one page of a former student's account (issue #1102), which then has no other entry.
+    ('former_grades', '/my/calificaciones/historial', (), None),
     ('communications', '/my/comunicaciones', (), None),
     # The native quotation and order pages are part of the family's enrollment.
     ('enrollment', '/my/gestion-matriculas', ('/my/quotes', '/my/orders'), 'paperwork'),
@@ -137,8 +139,9 @@ class ems_contact_portal(models.Model):
         """Revoke portal access for this student/ex-student and its family.
 
         A family member keeps its access if it still has another enrolled child
-        (sibling check); otherwise its access is revoked too. Reuses the sudo
-        revoke path of ems.portal.access.wizard. Returns a summary dict
+        (sibling check), or if it may consult the grades of a child who left
+        (_ems_portal_former_students, issue #1102), and then only those; otherwise its
+        access is revoked too. Reuses the sudo revoke path of ems.portal.access.wizard. Returns a summary dict
         {'revoked': [...], 'skipped': [...], 'issues': [...]} for the caller log.
         """
         self.ensure_one()
@@ -167,20 +170,16 @@ class ems_contact_portal(models.Model):
             if other_students:
                 summary['skipped'].append(member.display_name)
                 continue
+            if member._ems_portal_former_students():
+                member._ems_sync_former_group()
+                continue
             _revoke(member)
         return summary
 
-    def _ems_retire_graduate(self):
-        """Revoke the portal of this graduate (and of its family, see _ems_revoke_student_portal)
-        and archive it; Odoo refuses to archive a contact still linked to an active portal user, so
-        one whose revoke failed is left active. Returns the issues to report."""
-        self.ensure_one()
-        issues = self._ems_revoke_student_portal()['issues']
-        if self._has_active_portal_user():
-            issues.append(_("%s: portal access could not be revoked, kept active") % self.display_name)
-        else:
-            self.write({'active': False})
-        return issues
+    def _ems_retire_graduate(self, **options):
+        """Revoke the portal of this graduate, archive it and give it access to its grades
+        (_ems_close_portal_and_archive, with its `options`). Returns the issues to report."""
+        return self._ems_close_portal_and_archive(**options)['issues']
 
     def _ems_grant_student_portal(self):
         """Grant the portal to whoever gets it when this student is enrolled: the student, plus
@@ -379,8 +378,11 @@ class ems_contact_portal(models.Model):
         looking at now (get_portal_student): the one rule the header, the home cards and the
         header's cache key share. See docs/en/developers/contacts/portal_menu.md."""
         self.ensure_one()
+        if self._ems_is_former_only():
+            return ('former_grades',)
         managing = not self._ems_portal_is_view_only()
         visible = {
+            'former_grades': False,
             'enrollment': managing,
             'documentation': managing,
             'convalidations': self._ems_convalidation_portal_visible(),
@@ -401,6 +403,7 @@ class ems_contact_portal(models.Model):
             'schedule': _("Schedule"),
             'walkouts': _("Student walkouts"),
             'grades': _("Grades"),
+            'former_grades': _("Grades"),
             'communications': _("Communications"),
             'enrollment': _("Enrollment and authorizations"),
             'documentation': _("Documentation"),
@@ -459,16 +462,24 @@ class ems_contact_portal(models.Model):
     def _ems_portal_login(self, email=None):
         """Login of this partner's portal user: their main email (or `email`, the one typed in
         Odoo's own portal wizard), except for a student sharing it with the family, who gets the
-        corporate email; False while that student has none yet."""
+        corporate email; False while that student has none yet. A former student only ever signs
+        in with an email of their own (_ems_personal_login, issue #1102)."""
         self.ensure_one()
+        if self._ems_has_former_access():
+            return self._ems_personal_login(email)
         if self._ems_email_shared_with_family():
             return email_normalize(self.student_email) or False
         return email_normalize(email or self.email) or False
 
     def _ems_check_portal_login(self):
         """Refuse, with a message saying why, a portal user for a student sharing the email with
-        the family while the corporate account that gives them their own login doesn't exist."""
+        the family while the corporate account that gives them their own login doesn't exist, or
+        for a former student without an email of their own."""
         self.ensure_one()
+        if self._ems_has_former_access():
+            if not self._ems_portal_login():
+                raise UserError(self._ems_former_access_problems()[self.id])
+            return
         if not self._ems_portal_login() and self._ems_email_shared_with_family():
             raise UserError(_(
                 "%s has the same main email as their family, so that login is the family's. They "
@@ -504,13 +515,14 @@ class ems_contact_portal(models.Model):
     def _ems_portal_grantable(self):
         """The partners of self that could be given portal access with their email: an active
         student, applicant or family contact (one with a student) the current user may manage,
-        that has no active portal user."""
+        that has no active portal user, or a former student who may consult their grades."""
         wizard = self.env['ems.portal.access.wizard']
         grantable = self.browse()
         for partner in self:
-            if not partner.active or partner._has_active_portal_user():
+            former = partner._ems_has_former_access()
+            if not (partner.active or former) or partner._has_active_portal_user():
                 continue
-            if partner.contact_type in ('student', 'applicant'):
+            if former or partner.contact_type in ('student', 'applicant'):
                 students = partner
             elif partner.contact_type == 'family':
                 students = self.env['res.partner.relation.all'].sudo().search([
@@ -533,7 +545,7 @@ class ems_contact_portal(models.Model):
         new_email = email_normalize(new_email)
         if not partner or not new_email or new_email == email_normalize(partner.email):
             return False
-        if partner.contact_type in ('student', 'family') and partner._has_active_portal_user():
+        if partner._ems_portal_follows_email() and partner._has_active_portal_user():
             return {
                 'title': _("Update the portal access?"),
                 'message': _(
@@ -560,6 +572,11 @@ class ems_contact_portal(models.Model):
             'confirm': _("Give portal access"),
             'cancel': _("Not now"),
         }
+
+    def _ems_portal_follows_email(self):
+        """Whether the portal access of this contact moves to its new main email when it changes."""
+        self.ensure_one()
+        return self.contact_type in ('student', 'family') or self._ems_has_former_access()
 
     def _ems_grant_portal_after_email_change(self):
         """Give each partner the portal access the user chose when changing its email. Raises
@@ -684,14 +701,15 @@ class ems_contact_portal(models.Model):
         _ems_revoke_student_portal) and archived, which also schedules again the Google
         suspension the reactivation called off. Returns (archived contacts, issues) for the
         migration's log."""
-        # A graduate kept active for an open Erasmus+ mobility keeps the portal (issue #687).
+        # A graduate kept active for an open Erasmus+ mobility keeps the portal (issue #687). These left
+        # before issue #1102, so they get no access to their grades.
         ex_students = self.search([
             ('contact_type', 'in', EX_STUDENT_TYPES),
             ('id', 'not in', self._ems_erasmus_open_mobility_partners().ids),
         ]).filtered(lambda partner: partner._has_active_portal_user())
         issues = []
         for ex_student in ex_students:
-            issues += ex_student._ems_retire_graduate()
+            issues += ex_student._ems_retire_graduate(former_access=False)
         return ex_students.filtered(lambda partner: not partner.active), issues
 
     def get_portal_inner_circle_ids(self):

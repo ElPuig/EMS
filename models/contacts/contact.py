@@ -685,20 +685,17 @@ class ResPartner(models.Model):
         }
 
     def action_portal_access_bulk(self):
-        """Open the bulk portal-access wizard for the selected students/applicants.
+        """Open the bulk portal-access wizard for the selected students/applicants, and former
+        students, who are given access to their grades and nothing else (issue #1102).
 
         Lives here rather than inline in the `action_portal_access_bulk` server
         action because safe_eval's context has no `_`, so a translatable error
         message is only possible from real Python (an inline `_(...)` raised a
         NameError that masked the real "nothing selected" cause).
         """
-        students = self.filtered(lambda p: p.contact_type in ('student', 'applicant'))
+        students = self.filtered(lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES)
         if not students:
-            raise UserError(_(
-                "Please select at least one student or applicant. Send their new "
-                "enrollment to a withdrawal or a graduate and they become an "
-                "applicant, which is what allows granting portal access; confirming "
-                "that enrollment then makes them a student again."))
+            raise UserError(_("Please select at least one student, applicant or former student."))
         return {
             'type': 'ir.actions.act_window',
             'name': _('Portal access'),
@@ -1371,7 +1368,7 @@ class ResPartner(models.Model):
             email_changed = self.filtered(lambda p: email_normalize(p.email) != new_email)
             if portal_decision != 'keep':
                 portal_email_changed = email_changed.filtered(
-                    lambda p: p.contact_type in ('student', 'family') and p._has_active_portal_user())
+                    lambda p: p._ems_portal_follows_email() and p._has_active_portal_user())
             if portal_decision == 'apply' and new_email:
                 portal_email_granted = (email_changed - portal_email_changed)._ems_portal_grantable()
         # Capture (before the write) the previous main group of every partner about to
@@ -1665,7 +1662,8 @@ class ResPartner(models.Model):
 
         The offer cleared the exit data; it comes back from the newest academic history record
         that kept one. Then the usual exit: alumni if they ever graduated, withdrawal otherwise,
-        Google grace period, portal revoked, archived. Returns _ems_leave_centre()'s summary."""
+        Google grace period, portal revoked, archived. Whoever could consult their grades before
+        the offer can again, and nobody else (issue #1102). Returns _ems_leave_centre()'s summary."""
         self.ensure_one()
         records = self.year_record_ids.sorted(lambda record: record.course_id.start, reverse=True)
         record = records.filtered('exit_type')[:1] or records[:1]
@@ -1674,15 +1672,15 @@ class ResPartner(models.Model):
             'exit_course_id': record.course_id.id,
             'exit_date': record.exit_date,
         })
-        return self._ems_leave_centre()
+        return self._ems_leave_centre(former_access=self.former_portal_access)
 
-    def _ems_leave_centre(self, kind=None):
+    def _ems_leave_centre(self, kind=None, former_access=True):
         """The steps every exit shares once the academic history is frozen: the withdrawal
         wizard and a title registered for a student with no group (issue #635).
 
         Deletes the operational records, converts the student (see
-        _ems_convert_to_ex_student() for `kind`), revokes the portal and archives the contact.
-        Returns {'revoked': int, 'skipped': int, 'issues': [str]} for the caller's summary.
+        _ems_convert_to_ex_student() for `kind`), revokes the portal, archives the contact and
+        gives it access to its grades (_ems_close_portal_and_archive, whose summary it returns).
         """
         self.ensure_one()
         # An expected withdrawal (issue #644) has done its job once the student leaves.
@@ -1690,20 +1688,7 @@ class ResPartner(models.Model):
         # Must run BEFORE the conversion, which detaches the student from its group.
         self._ems_clear_operational_records()
         self._ems_convert_to_ex_student(kind=kind)
-        # Student + families without another enrolled child.
-        summary = self._ems_revoke_student_portal()
-        issues = list(summary['issues'])
-        # Archive last, mirroring hr.employee (archiving an employee registers its departure):
-        # res.partner.write() refuses to archive a contact still linked to an active portal
-        # user. If the revoke failed (logged in issues instead of raising, so a batch is not
-        # aborted), skip the archive rather than let that guard roll back the whole batch.
-        if self._has_active_portal_user():
-            issues.append(_("%(student)s: portal access could not be revoked, kept active",
-                            student=self.display_name))
-        else:
-            self.write({'active': False})
-        return {'revoked': len(summary['revoked']), 'skipped': len(summary['skipped']),
-                'issues': issues}
+        return self._ems_close_portal_and_archive(former_access=former_access)
 
     def _ems_clear_operational_records(self):
         """Delete the operational records of a student leaving the centre.
@@ -2015,7 +2000,8 @@ class ResPartner(models.Model):
         scope = self.env['ems.student.scope.mixin']
         for partner in self:
             is_student = partner.contact_type in ('student', 'applicant')
-            partner.can_manage_portal_access = is_student and portal._user_can_manage(partner)
+            partner.can_manage_portal_access = (is_student or partner.contact_type in EX_STUDENT_TYPES) \
+                and portal._user_can_manage(partner)
             partner.can_send_student_requests = is_student and scope._scope_acts_on_student(partner)
 
     @api.depends('contact_type', 'exit_type', 'exit_course_id')

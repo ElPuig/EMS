@@ -6,7 +6,8 @@ the staff sibling (below), creating the account never creates a `res.users`: a s
 only EMS user is his portal user, granted separately
 ([portal access wizard](portal_access_wizard.md)) and logged in with his personal email.
 The corporate account can open that same portal user through "Sign in with Google", linked
-lazily on the first sign-in (see [Portal sign-in with Google](#portal-sign-in-with-google)).
+lazily on the first sign-in (see [Portal sign-in with Google](#portal-sign-in-with-google)). Leaving the
+centre unlinks it: a former student only signs in with the personal email.
 
 Lives in `models/contacts/google_workspace_integration.py` (`ResPartnerGoogleWorkspace`,
 `_inherit = 'res.partner'`), with shared helpers in

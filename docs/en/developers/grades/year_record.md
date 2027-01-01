@@ -8,7 +8,7 @@ The record is a **frozen copy** of the grades subsystem output — never recalcu
 
 This model replaces the legacy, unused `ems.grade_outcome` (removed in this same issue).
 
-**Module files:** `models/grades/year_record.py`, `models/grades/grade_review_wizard.py`, `models/grades/external_record_wizard.py`, `models/grades/academic_record_pdf.py`, `models/contacts/contact.py` (O2m + history tab), `models/contacts/graduation_wizard.py` (withdrawal wizard generates the record), `models/grades/title_import_wizard.py`, `views/planning_grading/grading/year_record/{form,list,search,menu,grade_review_wizard,external_record_wizard,title_wizards}.xml`, `views/community/contact/form.xml`, `security/rules/grading.xml`, `security/ir.model.access.csv`, `tests/test_year_record.py`, `tests/test_grade_review.py`, `tests/test_grade_review_tour.py`, `tests/test_external_record.py`, `tests/test_external_record_tour.py`, `tests/test_title_registration.py`, `tests/test_title_registration_tour.py`
+**Module files:** `models/grades/year_record.py`, `models/grades/year_record_evaluation.py`, `models/grades/grade_review_wizard.py`, `models/grades/external_record_wizard.py`, `models/grades/academic_record_pdf.py`, `models/contacts/contact.py` (O2m + history tab), `models/contacts/graduation_wizard.py` (withdrawal wizard generates the record), `models/grades/title_import_wizard.py`, `views/planning_grading/grading/year_record/{form,list,search,menu,grade_review_wizard,external_record_wizard,title_wizards}.xml`, `views/community/contact/form.xml`, `security/rules/grading.xml`, `security/ir.model.access.csv`, `tests/test_year_record.py`, `tests/test_grade_review.py`, `tests/test_grade_review_tour.py`, `tests/test_external_record.py`, `tests/test_external_record_tour.py`, `tests/test_title_registration.py`, `tests/test_title_registration_tour.py`
 
 ## Hierarchy and relations
 
@@ -25,6 +25,12 @@ erDiagram
 ```
 
 Every M2o to a curriculum/operational entity is `ondelete='set null'` and doubled by a denormalized `*_name` Char, so the history stays readable even if the study/group/subject is archived or deleted. Only `student_id` and `course_id` are `restrict` (they are the record's identity: `UNIQUE(student_id, course_id)`).
+
+Each subject also has `ems.student.year_record.evaluation` rows, one per round, for a student who leaves
+the centre: the evaluation as the portal showed it, visible while it is published. `knows_publication` (record)
+says that they were kept when the course was closed, and `grades_unpublished` (subject) that the last evaluation
+wasn't published at that moment. They only serve the former student's page: see
+[A former student's access to their grades](../contacts/former_student_access.md#which-grades).
 
 ## Copy sources (generation)
 

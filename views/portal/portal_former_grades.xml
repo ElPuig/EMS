@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Issue #1102 - the grades of a student who has left the centre (/my/calificaciones/historial),
+         for themself and for the family. The tables are the ones of the students' own page. -->
+    <template id="portal_former_grades" name="Grades of a former student">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div id="former_grades_content" class="container mt-4 o_ems_portal_former_grades">
+                <div class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <h3 class="mb-0">Grades</h3>
+                        <span t-if="student" class="text-muted small" t-out="student.name"/>
+                    </div>
+                    <a t-if="courses" t-attf-href="/my/calificaciones/historial/pdf?student={{ student.id }}" class="btn btn-primary o_ems_portal_former_grades_pdf">
+                        <i class="fa fa-download me-2"/>Download PDF (non-official)
+                    </a>
+                </div>
+                <ul t-if="len(former_students) &gt; 1" class="nav nav-pills mb-4 o_ems_portal_former_students">
+                    <li t-foreach="former_students" t-as="former_student" class="nav-item">
+                        <a t-attf-href="/my/calificaciones/historial?student={{ former_student.id }}"
+                           t-attf-class="nav-link {{ 'active' if former_student.id == student.id else '' }}" t-out="former_student.name"/>
+                    </li>
+                </ul>
+                <div t-if="not student" class="alert alert-info">There are no grades you can consult. A former student of legal age must have authorized sharing their information with the family.</div>
+                <div t-elif="not courses" class="alert alert-info">There are no published grades. The grades of an evaluation appear here when it is published.</div>
+                <section t-foreach="courses" t-as="course" class="card mb-4 o_ems_portal_former_course">
+                    <div class="card-header"><t t-call="ems.former_student_course_heading"/></div>
+                    <div class="card-body">
+                        <div t-foreach="course['rounds']" t-as="grade_round" class="table-responsive">
+                            <t t-call="ems.student_grades_round"/>
+                        </div>
+                    </div>
+                </section>
+                <t t-if="courses" t-call="ems.former_student_grades_legend"/>
+            </div>
+        </t>
+    </template>
+</odoo>

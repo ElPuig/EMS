@@ -645,6 +645,7 @@ class ems_course_transition_wizard(models.TransientModel):
         # conversion reads it to tell an alumnus from a withdrawal: make sure.
         graduates.write({'has_graduated': True})
         graduates._ems_convert_to_ex_student()
+        problems = graduates._ems_former_access_problems()
         for graduate in graduates:
             # Issue #687: a summer Erasmus+ mobility keeps the portal until it is closed, which
             # then retires the graduate (res.partner._ems_erasmus_release_graduate).
@@ -652,7 +653,7 @@ class ems_course_transition_wizard(models.TransientModel):
                 issues.append(_("%s: kept on the portal until their Erasmus+ mobility is closed")
                               % graduate.display_name)
                 continue
-            issues += graduate._ems_retire_graduate()
+            issues += graduate._ems_retire_graduate(problems=problems)
         return issues
 
     def _apply_continuing_graduates(self, graduates):

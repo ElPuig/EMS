@@ -39,3 +39,4 @@
 
 ## Local test databases are copied without blocking the tests already running:
 - The first tours of a parallel `./test.sh` could time out while the databases of the other processes were being copied. They are created with PostgreSQL's `FILE_COPY` strategy now, which writes less to the disk.
+- The student documents tour waits for the list before searching in it.

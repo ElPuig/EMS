@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { searchStudent } from "@ems/../tests/tours/student_list_helpers";
 import { clickAction } from "./actions_dropdown_helpers";
 
 // Both tours run against a document/student seeded by the Python test (never a real
@@ -106,16 +107,7 @@ registry.category("web_tour.tours").add("ems_student_document_embed_view", {
             content: "Switch to list view",
             run: "click",
         },
-        {
-            trigger: ".o_searchview_input",
-            content: "Search for the seeded student",
-            run: "edit 0000 Tour Doc Student",
-        },
-        {
-            trigger: ".o_searchview_input",
-            content: "Confirm the search",
-            run: "press Enter",
-        },
+        ...searchStudent("0000 Tour Doc Student"),
         {
             trigger: ".o_list_view .o_data_row .o_data_cell:contains('Tour Doc Student')",
             content: "Open the seeded student",

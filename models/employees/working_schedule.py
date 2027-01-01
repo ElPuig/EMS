@@ -484,6 +484,9 @@ class ems_working_schedule_assignation(models.Model):
 	# Issue #722: set only when the block was archived together with its calendar (see
 	# 'resource.calendar.action_archive()'); any other change of 'active' clears it (write() below).
 	archived_with_calendar = fields.Boolean(string="Archived with its calendar", copy=False)
+	# Issue #1077: Odoo leaves it without an index, and EMS keeps the schedules of every course. It is
+	# read once per employee whenever hours worked are recomputed (a check-in, a public holiday).
+	calendar_id = fields.Many2one(index=True)
 	non_teaching = fields.Many2one(string="Non-teaching", comodel_name="ems.non_teaching_type")
 	# Issue #846: the level a tutoring block (TT, ATAL: TUTORING_DECLARATION_CODES) is given to, so
 	# the schedule declaration puts its hours on that level's T- row. Optional: without it the

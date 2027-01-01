@@ -76,6 +76,17 @@ class TestWorkingSchedule(TransactionCase):
             'employee_type': 'teacher',
         })
 
+    def test_a_schedules_blocks_are_read_by_an_index(self):
+        """Every course keeps its schedules, and a public holiday reads the one of each employee
+        (issue #1077): without an index each of those reads the blocks of every course."""
+        blocks = self.env['resource.calendar.attendance']
+        self.env.cr.execute("""
+            SELECT 1 FROM pg_index idx
+              JOIN pg_attribute att ON att.attrelid = idx.indrelid AND att.attnum = idx.indkey[0]
+             WHERE idx.indrelid = %s::regclass AND att.attname = 'calendar_id' AND idx.indpred IS NULL""", [blocks._table])
+        self.assertTrue(blocks._fields['calendar_id'].index)
+        self.assertTrue(self.env.cr.fetchone())
+
     def test_non_teaching_type_includes_break(self):
         self.assertTrue(self.env['ems.non_teaching_type'].search([('code', '=', 'BR')]))
 

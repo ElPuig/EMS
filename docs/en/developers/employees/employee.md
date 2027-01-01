@@ -82,7 +82,11 @@ to the way `contact_type` needs. `color` (`models/employees/departure_reason.py`
 ["hr.departure.reason", "ems.hex_color_mixin"]`) is a new EMS addition to the native model, using
 the same hex color-picker widget already established for `ems.attendance_status`/`ems.role`
 (`widget="color" class="ems_color_swatch"`, added to `hr.departure.reason`'s own native list/form
-via `views/community/employee/departure_reason.xml`).
+via `views/community/employee/departure_reason.xml`). `data/main/hr.departure.reason.csv` gives
+Retired, Resigned and Transfer their colors and is applied again on every upgrade, over whatever was
+chosen in the app. "Fired" is left out of that file: it comes without a color (the widget's default
+red) and keeps the one the centre gives it, if any. A test about a reason without a color creates its
+own, since on a real database any of the existing ones may have one.
 
 **`groups=` matters here in a way it doesn't for `res.partner`**: the native
 `departure_reason_id` field is itself restricted to `hr.group_hr_user` (`hr/models/

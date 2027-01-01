@@ -216,6 +216,10 @@ The database under test may hold a whole centre's data, or several times it:
 - A volume limit is tested by lowering it, not by creating thousands of records: keep the limits in an
   exported object the tour can change (`static/src/views/attendance_report_analysis/volume_limits.js`), and
   assert on the number of queries, never on a duration.
+- A catalog record the centre can edit (a departure reason's colour, a name) is not a fixture: assert on a
+  record the test creates, or load the shipped file first when what is being tested is the file.
+- Removing or creating a public holiday recomputes the overtime of every employee for each of its days: a
+  class that needs a day without holidays calls `next_open_monday()` in `setUpClass`, not only in `setUp`.
 
 ## `DocsScreenshotMixin` (user-manual screenshots)
 

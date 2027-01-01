@@ -79,7 +79,7 @@ El grupo principal de un alumno (pestaña **Estudios**) no lo matricula por sí 
 
 La lista de selección solo ofrece asignaturas del estudio del alumno (a un alumno de DAM nunca se le ofrece una asignatura de GA). Al elegir una asignatura, el grupo se rellena solo con el curso en el que la ofrece la plantilla de matrícula del estudio: una asignatura de 1º añadida a un alumno de 2º va al grupo equivalente de 1º (la misma letra, o el primer grupo de ese curso), y cualquier otra asignatura se queda en el grupo principal del alumno. Después puedes cambiar el grupo a mano; si antes de elegir la asignatura habías escogido un grupo de refuerzo, se mantiene.
 
-Eliminar una línea de asignatura queda bloqueado una vez que el alumno ya tiene notas registradas para ella, para evitar perder trabajo evaluado sin querer — desmatricula antes de que se introduzca ninguna nota si hace falta corregir un error.
+Eliminar una línea de asignatura queda bloqueado una vez que el alumno ya tiene notas registradas para ella, para evitar perder trabajo evaluado sin querer — desmatricula antes de que se introduzca ninguna nota si hace falta corregir un error. Si la evaluación está **Abierta** o en la **Junta de evaluación**, el alumno sale de la cuadrícula de notas; si la junta ya ha terminado, se queda con lo que tenía.
 
 **Solo Secretaría y Administración pueden añadir, quitar o cambiar las matrículas** (la asignatura o el grupo). Para indicar a qué sesiones asiste el alumno (repartir una asignatura entre grupos, o marcarla como no presencial), usa el horario personalizado, que también pueden hacer el tutor/a y los cargos por encima: ver [Horario personalizado de un alumno](../tutors/custom-schedule.md).
 

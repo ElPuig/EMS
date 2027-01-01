@@ -445,6 +445,26 @@ registry.category("web_tour.tours").add("ems_grade_tutor_matrix_decision_round",
     ],
 });
 
+// Issue #936: 2 students with 3 outcomes, one of them graded right before finishing: 5 are missing.
+registry.category("web_tour.tours").add("ems_grade_tutor_matrix_finish_third", {
+    test: true,
+    url: "/odoo/action-ems.action_grade_evaluation_list",
+    steps: () => [
+        openEvaluation(),
+        { trigger: ".o_ems_board_seen:contains('1 / 2')", content: "The first student seen" },
+        { trigger: ".o_grade_tutor_navbtn:not(:disabled):has(.fa-chevron-right)", content: "Second student", run: "click" },
+        { trigger: ".o_ems_board_seen:contains('2 / 2')", content: "Everybody seen" },
+        editGradeMatrixCell(".o_grade_tutor tbody tr:first-child td.o_grade_matrix_cell", "7"),
+        { trigger: ".o_ems_board_finish", content: "Finish the session", run: "click" },
+        {
+            trigger: ".modal-body:contains('cannot be finalised'):contains('5 without a grade (TGTM)')",
+            content: "What is missing, without the grade just typed",
+        },
+        { trigger: ".modal-footer .btn-primary", content: "Finish anyway", run: "click" },
+        { trigger: ".o_form_view .o_statusbar_status button.o_arrow_button_current[data-value='to_approve']", content: "Finished" },
+    ],
+});
+
 // Issue #960: a grade typed in a cell is kept when another cell is clicked and with Shift+Tab, which
 // moves to the left. One subject, so one row: columns 2 = RA1, 3 = RA2.
 const tutorCell = (col) => `.o_grade_tutor tbody tr:first-child td:nth-child(${col})`;

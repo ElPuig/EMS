@@ -74811,3 +74811,9 @@ msgstr "La 3a avaluació està finalitzada: la nota del resultat d'aprenentatge 
 #: code:addons/ems/static/src/js/backend/grade_matrix_field.js:0
 msgid "Students who did not sit"
 msgstr "No presentats"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/board_stepper.js:0
+msgid "The 3rd evaluation cannot be finalised while these grades are missing or orientative:"
+msgstr "La 3a avaluació no es pot finalitzar mentre aquestes notes faltin o siguin orientatives:"

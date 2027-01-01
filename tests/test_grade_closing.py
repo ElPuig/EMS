@@ -1,4 +1,5 @@
 from odoo import Command
+from odoo.addons.ems.models.shared.server_flag import SERVER_FLAG
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
@@ -87,9 +88,56 @@ class TestGradeClosing(TransactionCase):
             subject_line.write({field: False})
         self.assertEqual(self.env['ems.grade_outcome_line'].search(self.gaps), self.line2)
 
+    def _enrollment(self):
+        return self.env['ems.enrollment'].search([
+            ('student_id', '=', self.student.id), ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id)])
+
+    def _unenroll(self):
+        # As the server does (a withdrawal, a convalidation): RA1 is graded, which the screen refuses.
+        self._enrollment().with_context(ems_bypass_grade_guard=SERVER_FLAG).unlink()
+
+    def test_who_left_the_module_after_the_board_does_not_stop_it(self):
+        for state in ('ready', 'published'):
+            self.evaluation.state = state
+            self.assertEqual(self.line2.closing_gap, 'ungraded')
+        self._unenroll()
+        lines = self.line1 | self.line2
+        self.assertEqual(self.grade_subject.grade_outcome_line_ids, lines)
+        self.grade_subject.provisional_outcome_ids = self.outcome1  # an orientative grade does not either
+        self.assertTrue(self.line1.is_provisional)
+        self.assertFalse(any(lines.mapped('closing_gap')))
+        self.assertFalse(lines.search(self.gaps))
+        self.assertEqual(lines.search([('grade_subject_id', '=', self.grade_subject.id), ('closing_gap', '=', False)]), lines)
+        self.assertFalse(self._wizard(target_state='final').closing_warning)
+        self._close()
+        self.assertEqual(self.evaluation.state, 'final')
+
+    def test_the_enrollment_that_counts_is_the_sessions_own(self):
+        """A repeater takes the module with a group that is not theirs and counts there; the module
+        taken with another group does not make the rows left here count."""
+        other_group = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
+        self.student.sudo().main_group_id = other_group  # a repeater: the enrollment stays here
+        self.assertEqual(self.line2.closing_gap, 'ungraded')
+        self.env['ems.enrollment'].create({
+            'student_id': self.student.id, 'group_id': other_group.id, 'subject_id': self.subject.id})
+        self.assertEqual(self.line2.closing_gap, 'ungraded')
+        self._unenroll()
+        self.assertFalse(self.line2.closing_gap)
+        self.assertFalse(self.line2.search(self.gaps))
+
+    def test_an_archived_enrollment_is_not_one(self):
+        enrollment = self._enrollment()
+        for active, gap in ((False, False), (True, 'ungraded')):
+            enrollment.active = active
+            self.assertEqual(self.line2.closing_gap, gap)
+            self.assertEqual(bool(self.line2.search(self.gaps)), active)
+
     def test_the_gap_is_found_as_it_is_computed(self):
         other = self.env['res.partner'].create({
             'name': 'Closing Student', 'contact_type': 'student', 'student_id': next_student_id()})
+        self.env['ems.enrollment'].create({
+            'student_id': other.id, 'group_id': self.group.id, 'subject_id': self.subject.id})
         self.grade_subject._ems_add_students_lines(other)
         self.line2.write({'score': 5, 'is_scored': True})
         self.grade_subject.provisional_outcome_ids = self.outcome2

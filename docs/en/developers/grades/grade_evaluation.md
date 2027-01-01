@@ -43,8 +43,10 @@ The 3rd evaluation (`CLOSING_ROUND`) is the last one of the first sitting. It is
 
 ```mermaid
 flowchart TD
-    A["Outcome line of a session of the 3rd evaluation"] --> B{"Student convalidated,<br/>or convalidation requested?"}
-    B -- yes --> OK["No gap"]
+    A["Outcome line of a session of the 3rd evaluation"] --> E{"Student enrolled in the module<br/>with the session's group?"}
+    E -- no --> OK["No gap"]
+    E -- yes --> B{"Student convalidated,<br/>or convalidation requested?"}
+    B -- yes --> OK
     B -- no --> C{"Graded?"}
     C -- no --> U["closing_gap = ungraded"]
     C -- yes --> D{"Orientative?"}
@@ -54,27 +56,31 @@ flowchart TD
     O --> X
 ```
 
-- **The rule** is `ems.grade_outcome_line.closing_gap` (`ungraded`, `orientative` or empty), not stored: its search is one SQL query, since a student's subject line, which holds the convalidation, has no relation with their outcome lines. The readiness for the board reads it too. A centre grade set by hand (`is_overridden`) does not replace the outcomes.
+- **The rule** is `ems.grade_outcome_line.closing_gap` (`ungraded`, `orientative` or empty), not stored: its search is one SQL query, since a student's subject line, which holds the convalidation, and their enrollment have no relation with their outcome lines. The readiness for the board reads it too. A centre grade set by hand (`is_overridden`) does not replace the outcomes.
 - **The check** is in `_ems_check_state_change("final")`, for everybody but EMS's own code, so an RPC call meets it too and no context lifts it. Each evaluation checks its own sessions: a module a student takes with another group is closed with that group's evaluation.
+- **Who left the module** keeps their rows when it happens from ready to publish on (before that [they are deleted](../contacts/enrollment.md#createunlink--keeping-two-side-systems-in-sync)), and those rows have no gap. What counts is an active enrollment for the session's own group: one through another group is graded in that group's session, and a repeater's with another group counts like any other.
 - **A convalidation requested** does not stop it: its grades cannot be typed until it is resolved (issue #1091). If it is refused after the evaluation is finalised, an administrator types the grades; the [course transition](../settings/course_transition_wizard.md) lists what is left.
 - **"Modify evaluation"** warns about it from the move to the board on (`closing_warning`), with the count per group (`_ems_closing_gap_lines()`, ten groups at most) and "Show the missing grades" (`action_show_closing_gaps()`): the native list of the lines (`action_grade_closing_gap`), grouped by group, whose rows open the session. Forbidding the orientative grades in the same step makes them definitive first, so only the missing ones are left to deal with.
+- **The tutor is told when finishing the board** ([finishing](../quality/evaluation_board_minute.md)): a warning only, over the group's sessions and its own students' modules with other groups.
 - **Once finalised** it stays so: `allow_provisional` is turned off and cannot be turned on, and a grade can be corrected by an administrator but not left empty. The official import reports an empty grade instead of writing it. Going back to published lifts both.
 - **Deferring a claim** to the next evaluation is not possible in the 3rd ([grade_claim.md](grade_claim.md)), since it would leave the grade orientative: the Head of Studies answers it.
 
 Measured in `odoo shell` on a synthetic 3rd evaluation of a whole centre (34 groups, 270 sessions, 23,698
-outcome lines, 20,159 of them ungraded or orientative), rolled back, cold / warm:
+outcome lines, 20,152 of them ungraded or orientative), rolled back, cold / warm:
 
 | What | Time | Queries |
 |---|---|---|
-| Wizard warning, every group | 29 / 19 ms | 11 / 2 |
-| Refused closing, every group | 36 / 28 ms | 14 / 5 |
-| Missing grades list, by group | 20 / 18 ms | 2 / 1 |
-| Missing grades list, a page of 80 | 24 / 5 ms | 19 / 1 |
-| Closing the biggest group (1,818 lines) | 0.23 s | 149 |
-| Closing the other 33 groups at once | 1.12 s | 1,429 |
+| Wizard warning, every group | 72 / 62 ms | 11 / 2 |
+| Refused closing, every group | 81 / 72 ms | 14 / 5 |
+| Missing grades list, by group | 95 / 93 ms | 2 / 1 |
+| Missing grades list, a page of 80 | 114 / 89 ms | 21 / 1 |
+| The tutor's warning when finishing, biggest group (1,614 gaps) | 48 / 24 ms | 47 / 19 |
+| Closing the biggest group (1,818 lines) | 0.19 s | 149 |
+| Closing the other 33 groups at once | 1.11 s | 1,429 |
 
 The gaps are searched with one SQL query over the evaluation's lines and grouped by the database, so
-memory grows with the sessions that have a gap, not with the grades.
+the time grows in line with the grades (who is evaluated is worked out once per search, `MATERIALIZED`), and
+the memory with the sessions that have a gap, not with the grades.
 
 ## Screens
 

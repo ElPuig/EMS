@@ -79,7 +79,7 @@ A student's main group (**Studies** tab) does not by itself enroll them in any s
 
 The selection list only offers subjects of the student's own study (a DAM student is never offered a GA subject). When you pick a subject, the group is filled in for you with the course the study's enrollment template offers it in: a 1st-year subject added to a 2nd-year student goes to the equivalent 1st-year group (same letter, or the first group of that course), and any other subject stays in the student's main group. You can still change the group by hand afterwards; a reinforcement group you chose before picking the subject is kept.
 
-Removing a subject line is blocked once the student already has grades recorded for it, to avoid silently losing graded work — un-enroll before any grade is entered if a mistake needs correcting.
+Removing a subject line is blocked once the student already has grades recorded for it, to avoid silently losing graded work — un-enroll before any grade is entered if a mistake needs correcting. If the evaluation is **Open** or in the **Evaluation board**, the student is taken out of the grades grid; once the board is over, they stay with what they had.
 
 **Only the secretary's office and administration add, remove or change enrollments** (the subject or the group). To set which sessions the student attends (splitting a subject between groups, or marking it not in person), use the custom schedule, which the tutor and the chiefs above them can do too: see [A student's custom schedule](../tutors/custom-schedule.md).
 

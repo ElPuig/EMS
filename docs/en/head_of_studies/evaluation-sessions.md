@@ -176,6 +176,8 @@ The 3rd evaluation closes the first sitting. To move it to **Finalised**, every 
 - **Which ones:** press **Show the missing grades**. It opens a list by group, with the subject, the student, the learning outcome, the teachers and what is wrong (**Not graded** or **Orientative grade**). Click a line to open that subject's grid.
 - **If only orientative grades are left:** choose **Finalised**, set **Orientative grades** to **Don't allow** and tick **Make them definitive**: it is all done at once.
 - **Not counted:** students with the module convalidated and those who have asked for it. If it is refused afterwards, the administrator enters their grades.
+- **Not counted either:** students who left the module once the board was over. They keep the grades they had, and the empty or orientative ones do not stop the finalising. If they leave it before (evaluation **Open** or in the **Evaluation board**), they are taken out of the grid.
+- **The tutor knows too:** when they finish the board session, EMS tells them what is missing in their group. It is only a warning.
 - **A student with nothing evaluated** needs a grade too: a 0.
 
 ![Warning about the grades missing to finalise the 3rd evaluation](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)

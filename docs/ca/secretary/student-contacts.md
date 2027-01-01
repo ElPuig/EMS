@@ -79,7 +79,7 @@ El grup principal d'un alumne (pestanya **Estudis**) no el matricula per si sol 
 
 La llista de selecció només ofereix assignatures de l'estudi de l'alumne (a un alumne de DAM mai no se li ofereix una assignatura de GA). En triar una assignatura, el grup s'emplena sol amb el curs en què l'ofereix la plantilla de matrícula de l'estudi: una assignatura de 1r afegida a un alumne de 2n va al grup equivalent de 1r (la mateixa lletra, o el primer grup d'aquell curs), i qualsevol altra assignatura es queda al grup principal de l'alumne. Després pots canviar el grup a mà; si abans de triar l'assignatura havies escollit un grup de reforç, es manté.
 
-Eliminar una línia d'assignatura queda bloquejat un cop l'alumne ja té notes registrades per a aquesta assignatura, per evitar perdre feina avaluada sense voler — desmatricula abans que s'introdueixi cap nota si cal corregir un error.
+Eliminar una línia d'assignatura queda bloquejat un cop l'alumne ja té notes registrades per a aquesta assignatura, per evitar perdre feina avaluada sense voler — desmatricula abans que s'introdueixi cap nota si cal corregir un error. Si l'avaluació està **Oberta** o a la **Junta d'avaluació**, l'alumne surt de la graella de notes; si la junta ja ha acabat, s'hi queda amb el que tenia.
 
 **Només Secretaria i Administració poden afegir, treure o canviar les matrícules** (l'assignatura o el grup). Per indicar a quines sessions assisteix l'alumne (repartir una assignatura entre grups, o marcar-la com a no presencial), feu servir l'horari personalitzat, que també poden fer el tutor/a i els càrrecs per sobre: vegeu [Horari personalitzat d'un alumne](../tutors/custom-schedule.md).
 

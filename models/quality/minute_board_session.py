@@ -8,7 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..grades.grade_analysis import SKIP_ANALYSIS
-from ..grades.grade_subject import STATE_ORDER, grade_state_selection
+from ..grades.grade_subject import CLOSING_ROUND, STATE_ORDER, grade_state_selection
 from ..shared.server_flag import SERVER_FLAG, server_flag
 # The evaluation states in which the board has not finished yet.
 BOARD_OPEN_STATES = ("open", "board")
@@ -68,7 +68,21 @@ class EmsMinute(models.Model):
     def ems_board_step_data(self):
         """The same, for the group step, which is the minute's own form."""
         self.check_access("read")
-        return self._ems_board_step_data()
+        return {**self._ems_board_step_data(), "closing_gaps": "\n".join(self._ems_board_closing_gaps())}
+
+    def _ems_board_closing_gaps(self):
+        """What the 3rd evaluation will lack to be finalised (issue #936), for whoever finishes the board:
+        the grades of the group's own students, in whichever group they take the module, and those of
+        the group's sessions. Only the ones the user may read. It stops nothing here."""
+        self.ensure_one()
+        Line = self.env["ems.grade_outcome_line"]
+        if self.grade_round != CLOSING_ROUND or not self.board_is_current or not Line.has_access("read"):
+            return []
+        # Only the 3rd evaluation has a closing_gap. Not filtered by the session's round: a path through
+        # the session would leave out the ones of another group, which the tutor cannot read.
+        return Line._ems_closing_gap_lines([
+            ("closing_gap", "!=", False),
+            "|", ("student_id.tutorship_group_id", "=", self.group_id.id), ("grade_subject_id.group_id", "=", self.group_id.id)])
 
     def action_board_start_session(self):
         """The board starts now: the minute was dated when the evaluation reached the board, maybe

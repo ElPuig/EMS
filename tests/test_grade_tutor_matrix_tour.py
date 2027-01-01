@@ -253,6 +253,15 @@ class TestGradeTutorMatrixTour(HttpCase):
         line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student_second)
         self.assertEqual(line.comments, 'Applied on switching')
 
+    def test_finishing_the_third_board_says_what_is_missing_tour(self):
+        """Issue #936: finishing the 3rd evaluation's board names the grades that are missing, one just
+        typed left out, and finishes anyway."""
+        self.grade_subject.sudo().write({'round': '3'})
+        self._to_board()
+        self.grade_subject.evaluation_id._ems_board_minutes().board_student_ids.sudo().write({'decision': 'repeat'})
+        self.start_tour("/odoo", "ems_grade_tutor_matrix_finish_third", login="test_tutor_grade_tutor_matrix_tour")
+        self.assertEqual(self.grade_subject.state, 'ready')
+
     def test_grade_tutor_matrix_decision_round_tour(self):
         write_grade_analysis(self.grade_subject)
         self.grade_subject.sudo().write({'round': '3'})

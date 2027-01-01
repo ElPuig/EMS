@@ -176,6 +176,8 @@ La 3a avaluació tanca la primera convocatòria. Per passar-la a **Finalitzada**
 - **Quines són:** prem **Mostra les notes que falten**. S'obre una llista agrupada per grup, amb la matèria, l'alumne, el resultat d'aprenentatge, el professorat i què hi passa (**Sense qualificar** o **Nota orientativa**). Fes clic a una línia per obrir la graella d'aquella matèria.
 - **Si només queden notes orientatives:** tria **Finalitzada**, posa **Notes orientatives** a **No les permetis** i marca **Passa-les a definitives**: es fa tot alhora.
 - **No compten** els alumnes amb el mòdul convalidat ni els que n'han demanat la convalidació. Si després es denega, l'administració els posa les notes.
+- **Tampoc compten** els alumnes que han deixat el mòdul quan la junta ja havia acabat: conserven les notes que tenien, i les buides o orientatives no impedeixen finalitzar. Si el deixen abans (avaluació **Oberta** o a la **Junta d'avaluació**), surten de la graella.
+- **El tutor també ho sap:** en finalitzar la sessió de la junta, EMS li diu què falta al seu grup. És només un avís.
 - **Un alumne sense cap activitat avaluada** també necessita la nota: un 0.
 
 ![Avís de les notes que falten per finalitzar la 3a avaluació](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)

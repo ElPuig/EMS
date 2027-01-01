@@ -242,6 +242,16 @@ class EmsMinuteBoardStudent(models.Model):
         for line_id, vals in board_vals.items():
             self.browse(int(line_id)).write({name: vals[name] or False for name in TUTOR_VIEW_FIELDS if name in vals})
 
+    @api.model
+    def _ems_recount_open_minutes(self, student_ids, grade_rounds):
+        """Updates the outcome counts of these students in their board minutes of these rounds still open,
+        after their grades changed. sudo: counts that follow the grades, whoever may change them (a
+        subject's teacher does not write the tutor's minute)."""
+        self.sudo().search([
+            ("student_id", "in", student_ids), ("minute_id.grade_round", "in", grade_rounds),
+            ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
+        ])._ems_count_outcomes()
+
     def _ems_count_outcomes(self):
         """The outcomes passed and evaluated by each of these lines' students in their minute's round,
         from the round's grades of every session, but for the subjects whose convalidation is requested
@@ -838,14 +848,9 @@ class EmsGradeSubject(models.Model):
         if board_vals:
             lines._ems_write_from_tutor_view(board_vals)
         if outcome_vals:
-            # sudo: counts that follow the grades, whoever may write them (a subject's teacher does
-            # not write the tutor's minute).
+            # sudo: whoever grades a line may not read its session.
             graded = self.env["ems.grade_outcome_line"].sudo().browse([int(line_id) for line_id in outcome_vals])
-            lines.sudo().search([
-                ("student_id", "in", graded.student_id.ids),
-                ("minute_id.grade_round", "in", list(set(graded.grade_subject_id.mapped("round")))),
-                ("minute_id.state", "!=", "approved"), ("minute_id.board_is_current", "=", True),
-            ])._ems_count_outcomes()
+            lines._ems_recount_open_minutes(graded.student_id.ids, list(set(graded.grade_subject_id.mapped("round"))))
         return result
 
 

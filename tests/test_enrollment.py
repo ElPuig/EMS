@@ -3,7 +3,7 @@ from datetime import date
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study, next_student_id
+from .common import create_level_study, create_role_user, next_student_id
 
 
 class TestEnrollment(TransactionCase):
@@ -178,15 +178,60 @@ class TestEnrollment(TransactionCase):
 
         self.assertIn(self.student, template.attendance_schedule_ids.student_ids)
 
-    def test_delete_enrollment_ignores_board_or_final_session_lines(self):
+    def _student_rows(self, session):
+        return (session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student),
+                session.grade_subject_line_ids.filtered(lambda line: line.student_id == self.student))
+
+    def test_delete_enrollment_removes_the_rows_until_the_board_is_over(self):
+        """Issue #936: at the board the tutor can still change grades; from then on they stay."""
+        session = self._create_session()
+        self._create_enrollment(student=self.other_student)
+        for state, kept in (('open', False), ('board', False), ('ready', True), ('published', True), ('final', True)):
+            with self.subTest(state=state):
+                session.evaluation_id.write({'state': 'open'})
+                enrollment = self._create_enrollment()
+                self.assertTrue(all(self._student_rows(session)))
+                session.evaluation_id.write({'state': state})
+                enrollment.unlink()
+                self.assertEqual([bool(rows) for rows in self._student_rows(session)], [kept, kept])
+        self.assertIn(self.other_student, session.grade_subject_line_ids.student_id)
+
+    def test_delete_enrollment_leaves_archived_sessions_and_convalidated_rows(self):
+        """Issue #936: a convalidated subject stays at the board (its pending placement is graded there),
+        and an archived session is never touched."""
+        for state, vals, archived, kept in (('board', {'is_convalidated': True}, False, True),
+                                            ('open', {'is_convalidated': True}, False, False), ('open', {}, True, True)):
+            with self.subTest(state=state, archived=archived):
+                session = self.env['ems.grade_subject'].search([
+                    ('group_id', '=', self.group.id), ('subject_id', '=', self.subject.id)]) or self._create_session()
+                self._create_enrollment(student=self.other_student) if not session.grade_subject_line_ids else None
+                session.evaluation_id.write({'state': 'open'})
+                enrollment = self._create_enrollment()
+                self._student_rows(session)[1].with_context(ems_convalidation_sync=True).write(vals)
+                session.evaluation_id.write({'state': state})
+                session.active = not archived
+                enrollment.unlink()
+                self.assertEqual([bool(rows) for rows in self._student_rows(session)], [kept, kept])
+
+    def test_delete_enrollment_with_a_grade_at_the_board_is_refused(self):
         session = self._create_session()
         enrollment = self._create_enrollment()
-        session.evaluation_id.write({'state': 'final'})
+        self._student_rows(session)[0].write({'score': 8, 'is_scored': True})
+        session.evaluation_id.write({'state': 'board'})
+        secretary = create_role_user(self, 'secretary', 'test_enrollment_board_secretary')
+        for records in (enrollment.with_user(secretary),
+                        enrollment.with_user(secretary).with_context(ems_bypass_grade_guard=True)):
+            with self.assertRaises(UserError):
+                records.unlink()
+        self.assertTrue(all(self._student_rows(session)))
 
-        enrollment.unlink()
-
-        lines = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == self.student)
-        self.assertTrue(lines)
+    def test_change_of_group_at_the_board_leaves_the_old_grid(self):
+        session, other_session = self._create_session(), self._create_session(group=self.other_group)
+        self._create_enrollment()
+        session.evaluation_id.write({'state': 'board'})
+        self.env['ems.enrollment']._ems_move_group(self.student, self.group, self.other_group)
+        self.assertFalse(any(self._student_rows(session)))
+        self.assertTrue(all(self._student_rows(other_session)))
 
     def test_sync_grade_subject_remove_keeps_lines_if_still_enrolled(self):
         # _ems_sync_grade_subject_remove() is keyed by (student_id, group_id, subject_id),

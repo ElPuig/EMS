@@ -153,6 +153,10 @@ Quan el grup té l'acta de la junta, la barra de dalt té els passos de la sessi
 
 No es pot finalitzar si queda algun alumne sense veure o falta alguna anàlisi: EMS et diu quins. Si cal tancar-la igualment, ho fa el cap d'estudis: el que està per sobre del tutor (o la direcció) des del mateix botó, que ho adverteix i demana confirmació, o qualsevol des de **Modificar l'avaluació**.
 
+**A la 3a avaluació**, en finalitzar la sessió EMS et diu també quines notes falten o són orientatives: quantes n'hi ha i de quins mòduls. Compta els mòduls del teu grup i els que els teus alumnes fan amb un altre grup, que surten a la línia d'aquell grup. És només un avís i pots finalitzar igualment, però la 3a avaluació no es podrà tancar fins que hi siguin totes, i un cop acabada la junta ja no les podràs posar tu. Si no falta res, no surt.
+
+![L'avís de les notes que falten en finalitzar la sessió](../../assets/tutors/JuntaAvaluacio-tutors-09.png)
+
 A la 3a avaluació i a la segona convocatòria, sota les dades de cada alumne hi ha també **Actualitza els RA a partir de les notes** i **Genera la proposta de matrícula** o **Obre la proposta de matrícula** (vegeu [La proposta de matrícula](board-minute.md#la-proposta-de-matrícula)).
 
 ![Els botons de la 3a avaluació](../../assets/tutors/JuntaAvaluacio-tutors-07.png)

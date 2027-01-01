@@ -176,6 +176,8 @@ La 3ª evaluación cierra la primera convocatoria. Para pasarla a **Finalizada**
 - **Cuáles son:** pulsa **Mostrar las notas que faltan**. Se abre una lista agrupada por grupo, con la materia, el alumno, el resultado de aprendizaje, el profesorado y qué ocurre (**Sin calificar** o **Nota orientativa**). Haz clic en una línea para abrir la cuadrícula de esa materia.
 - **Si solo quedan notas orientativas:** elige **Finalizada**, pon **Notas orientativas** en **No permitirlas** y marca **Pasarlas a definitivas**: se hace todo a la vez.
 - **No cuentan** los alumnos con el módulo convalidado ni los que han pedido la convalidación. Si después se deniega, la administración les pone las notas.
+- **Tampoco cuentan** los alumnos que han dejado el módulo cuando la junta ya había terminado: conservan las notas que tenían, y las vacías u orientativas no impiden finalizar. Si lo dejan antes (evaluación **Abierta** o en la **Junta de evaluación**), salen de la cuadrícula.
+- **El tutor también lo sabe:** al finalizar la sesión de la junta, EMS le dice qué falta en su grupo. Es solo un aviso.
 - **Un alumno sin ninguna actividad evaluada** también necesita la nota: un 0.
 
 ![Aviso de las notas que faltan para finalizar la 3ª evaluación](../../assets/head_of_studies/evaluation-sessions-07-notes-que-falten.png)

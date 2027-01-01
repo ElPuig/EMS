@@ -338,6 +338,15 @@ analysis (the Head or Deputy Head of Studies of the tutor's chain and the admini
 last two, `_ems_board_user_may_force`). It stores the real duration (the room's reservation does not follow) and writes the sessions with sudo, after those checks:
 `ems.grade_subject.write()` lets a sudo write change the managed fields.
 
+**What the 3rd evaluation lacks** (issue #936): the finish dialog also names the grades missing or orientative,
+one line per group with the count and the modules (`closing_gaps` of `ems_board_step_data()`, from the same
+`ems.grade_outcome_line._ems_closing_gap_lines()` as "Modify evaluation"). It stops nothing, whoever finishes.
+It covers the group's sessions and the modules its students (`tutorship_group_id`) take with another group,
+on that group's line, and is read with the user's own record rules: a tutor sees their students' grades there, not
+the other group's students. What is pending on screen is saved before asking, so a grade just typed is not
+said to be missing. It is only computed when finishing, not on every load of the screen. It offers no link: the list
+opens sessions, which a tutor cannot edit from the board on, and the students' view already shows each cell.
+
 **Reinforcement groups** (issue #1019) have no board, so their sessions follow those of their
 students' main groups (`ems.grade_subject._ems_reinforcement_follow`, from `write()`): they move to
 *Ready to publish* once every main group of their students with a session of that round has, and go

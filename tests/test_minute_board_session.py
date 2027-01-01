@@ -253,6 +253,43 @@ class TestMinuteBoardSession(TransactionCase):
         minute.with_user(self.head_of_studies).action_board_finish_session(force=True)
         self.assertEqual((self.grade_subject.state, minute.state), ('ready', 'to_approve'))
 
+    def _closing_gaps(self, minute, user):
+        return minute.with_user(user).with_context(lang='en_US').ems_board_step_data()['closing_gaps']
+
+    def test_the_tutor_is_told_what_the_third_evaluation_lacks(self):
+        """Issue #936: a warning only, over the group's students and sessions, with what each may read."""
+        self.grade_subject.sudo().round = '3'
+        # The group's student takes a module with another group, where another student is graded too.
+        other_group = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'B', 'level_id': self.level.id, 'study_id': self.study.id})
+        foreigner = self.env['res.partner'].create({
+            'name': 'Other Group Student', 'contact_type': 'student', 'student_id': next_student_id(), 'main_group_id': other_group.id})
+        subject = self.env['ems.subject'].create({
+            'code': 'TGCSUB2', 'acronym': 'TGC2', 'name': 'Second', 'study_ids': [(4, self.study.id)]})
+        self.env['ems.outcome'].create({'code': 'TGCSUB2_01RA', 'acronym': 'RA1', 'name': 'Outcome', 'subject_id': subject.id})
+        self.env['ems.enrollment'].create([
+            {'student_id': student.id, 'group_id': other_group.id, 'subject_id': subject.id} for student in (self.student, foreigner)])
+        self.env['ems.grade_subject'].create({
+            'group_id': other_group.id, 'subject_id': subject.id, 'round': '3',
+            'teacher_id': self.teacher.id}).fill_students()
+        self.grade_subject.provisional_outcome_ids = self.outcome1
+        minute = self._to_board()
+        own, elsewhere = f'{self.group.name}: 1 without a grade, 1 orientative (TGCS)', f'{other_group.name}: 1 without a grade (TGC2)'
+        self.assertEqual(self._closing_gaps(minute, self.tutor_user), f'{own}\n{elsewhere}')
+        self.assertEqual(self._closing_gaps(minute, self.head_of_studies), f'{own}\n{elsewhere}')
+        minute.with_user(self.tutor_user).action_board_start_session()
+        self._see_everybody(minute)
+        minute.with_user(self.tutor_user).action_board_finish_session()
+        self.assertEqual(self.grade_subject.state, 'ready')
+
+    def test_nothing_is_said_of_other_rounds_or_a_complete_group(self):
+        minute = self._to_board()
+        self.assertEqual(self._closing_gaps(minute, self.tutor_user), '')
+        self._move('open')
+        self.grade_subject.sudo().round = '3'
+        self.line2.sudo().write({'score': 0, 'is_scored': True})
+        self.assertEqual(self._closing_gaps(self._to_board(), self.tutor_user), '')
+
     def test_students_not_seen_stop_the_tutor_not_the_head_of_studies(self):
         minute = self._to_board()
         line = minute.board_student_ids

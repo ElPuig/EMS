@@ -153,6 +153,10 @@ Once the group has its board minute, the bar at the top has the steps of the ses
 
 The session cannot be finished while a student has not been seen or an analysis is missing: EMS says which. If it must be closed anyway, the Head of Studies does it: the one above the tutor (or the Director) from the same button, which warns and asks for confirmation, or any of them from **Modify evaluation**.
 
+**In the 3rd evaluation**, when you finish the session EMS also tells you which grades are missing or orientative: how many and in which modules. It counts your group's modules and the ones your students take with another group, which appear on that group's line. It is only a warning and you can finish anyway, but the 3rd evaluation cannot be closed until they are all there, and once the board is over you can no longer enter them yourself. If nothing is missing, it does not appear.
+
+![The warning of the missing grades when finishing the session](../../assets/tutors/JuntaAvaluacio-tutors-09.png)
+
 In the 3rd evaluation and the second sitting, under each student's data you also have **Update the outcomes from the grades** and **Generate the enrollment proposal** or **Open the enrollment proposal** (see [The enrollment proposal](board-minute.md#the-enrollment-proposal)).
 
 ![The 3rd evaluation's buttons](../../assets/tutors/JuntaAvaluacio-tutors-07.png)

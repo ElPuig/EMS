@@ -153,6 +153,10 @@ Cuando el grupo tiene el acta de la junta, la barra de arriba tiene los pasos de
 
 No se puede finalizar si queda algún alumno sin ver o falta algún análisis: EMS te dice cuáles. Si hay que cerrarla igualmente, lo hace el jefe de estudios: el que está por encima del tutor (o la dirección) desde el mismo botón, que lo advierte y pide confirmación, o cualquiera desde **Modificar la evaluación**.
 
+**En la 3ª evaluación**, al finalizar la sesión EMS te dice también qué notas faltan o son orientativas: cuántas hay y de qué módulos. Cuenta los módulos de tu grupo y los que tus alumnos cursan con otro grupo, que salen en la línea de ese grupo. Es solo un aviso y puedes finalizar igualmente, pero la 3ª evaluación no se podrá cerrar hasta que estén todas, y una vez acabada la junta ya no podrás ponerlas tú. Si no falta nada, no aparece.
+
+![El aviso de las notas que faltan al finalizar la sesión](../../assets/tutors/JuntaAvaluacio-tutors-09.png)
+
 En la 3ª evaluación y la segunda convocatoria, bajo los datos de cada alumno están también **Actualizar los RA a partir de las notas** y **Generar la propuesta de matrícula** o **Abrir la propuesta de matrícula** (véase [La propuesta de matrícula](board-minute.md#la-propuesta-de-matrícula)).
 
 ![Los botones de la 3ª evaluación](../../assets/tutors/JuntaAvaluacio-tutors-07.png)

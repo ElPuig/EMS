@@ -293,11 +293,22 @@ class EmsEnrollment(models.Model):
         # A sibling enrollment of the same group still covering the student keeps the lines.
         if self._ems_still_enrolled(student_id, subject_id, [group_id]):
             return
-        sessions = self.env['ems.grade_subject'].sudo().search([
-            ('group_id', '=', group_id),
-            ('subject_id', '=', subject_id),
-            ('state', '=', 'open'),
+        # From "ready to publish" on the rows stay: the board has already been held (issue #936). What is
+        # left empty there stops nothing (ems.grade_outcome_line.closing_gap). At the board, a convalidated
+        # subject stays too: the board counts it as passed, and its pending placement is graded there.
+        # sudo(): see _ems_sync_grade_subject_add().
+        subject_lines = self.env['ems.grade_subject_line'].sudo().search([
+            ('student_id', '=', student_id),
+            ('grade_subject_id.active', '=', True),
+            ('grade_subject_id.group_id', '=', group_id),
+            ('grade_subject_id.subject_id', '=', subject_id),
+            '|', ('grade_subject_id.state', '=', 'open'),
+            '&', ('grade_subject_id.state', '=', 'board'), ('is_convalidated', '=', False),
         ])
-        for session in sessions:
-            session.grade_outcome_line_ids.filtered(lambda line: line.student_id.id == student_id).unlink()
-            session.grade_subject_line_ids.filtered(lambda line: line.student_id.id == student_id).unlink()
+        outcome_lines = self.env['ems.grade_outcome_line'].sudo().search([
+            ('student_id', '=', student_id), ('grade_subject_id', 'in', subject_lines.grade_subject_id.ids)])
+        graded_rounds = outcome_lines.filtered('is_scored').grade_subject_id.mapped('round')
+        outcome_lines.unlink()
+        subject_lines.unlink()
+        if graded_rounds:
+            self.env['ems.minute.board.student']._ems_recount_open_minutes([student_id], graded_rounds)

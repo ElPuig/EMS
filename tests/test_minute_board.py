@@ -3,6 +3,7 @@ import re
 from datetime import date, timedelta
 from unittest.mock import patch
 
+from odoo.addons.ems.models.shared.server_flag import SERVER_FLAG
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
@@ -134,6 +135,21 @@ class TestMinuteBoard(TransactionCase):
                                minute.board_outcomes_passed / minute.board_outcomes_evaluated)
         minute.board_student_ids.write({'passed_count': 0, 'evaluated_count': 0})
         self.assertEqual(minute.board_outcomes_passed_rate, 0.0)
+
+    def test_a_subject_left_at_the_board_leaves_the_counts(self):
+        """Issue #936: a graded subject the student stops taking while the board is held leaves the grid
+        and the minute's counts."""
+        minute = self._to_board()
+        line = minute.board_student_ids.filtered(lambda line: line.student_id == self.student)
+        line.write({'comments': 'Talked about', 'works': True})
+        self.assertEqual(line.evaluated_count, 1)
+        self.assertEqual(minute._ems_board_students_to_see(), line)
+        self.env['ems.enrollment'].search([('student_id', '=', self.student.id), ('subject_id', '=', self.subject.id)]
+                                          ).with_context(ems_bypass_grade_guard=SERVER_FLAG).unlink()
+        self.assertFalse(self.grade_subject.grade_outcome_line_ids | self.line1.exists())
+        self.assertEqual((line.passed_count, line.evaluated_count), (0, 0))
+        self.assertEqual((line.exists().comments, line.works), ('Talked about', True))
+        self.assertFalse(minute._ems_board_students_to_see())
 
     def test_refresh_reads_the_grades_again(self):
         minute = self._to_board()

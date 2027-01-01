@@ -694,6 +694,14 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
             click='.o_data_row td[name=group_id]', wait_after='.o_grade_tutor_propose',
         )
+        # Finishing it names the grades that are missing (issue #936).
+        self.env['ems.minute'].search([('group_id', '=', self.group.id), ('grade_round', '=', '3')]).board_student_ids.write({'reviewed': True})
+        self._capture(
+            '/odoo/action-ems.action_grade_evaluation_list', '.modal-content', 'JuntaAvaluacio-tutors-09.png',
+            login='doc_shot_tutor', wait_for='.o_data_row td[name=group_id]',
+            run=[open_row, "document.querySelector('.o_ems_board_finish').click();"],
+            wait_after=['.o_ems_board_finish', '.modal-content .btn-primary'],
+        )
 
     def test_capture_board_reinforcement_subject(self):
         """Issue #989: from the board on, the subject taken in a reinforcement group is among the student's."""

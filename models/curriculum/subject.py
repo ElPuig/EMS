@@ -118,12 +118,12 @@ class EmsSubject(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        labels = {subject.id: subject.display_name for subject in self} if vals.keys() & {'name', 'acronym'} else {}
+        result = super().write(vals)
         # Every upgrade writes the official subjects again (data/cat), nearly always with the same name.
-        # The label of each roll-call line is stored and depends on it, so writing it back recomputed
-        # every line of every course kept: an upgrade ran out of memory with some 2 million (issue #1101).
-        same = {field for field in ('name', 'acronym')
-                if field in vals and all(subject[field] == vals[field] for subject in self)}
-        result = super().write({field: value for field, value in vals.items() if field not in same})
+        renamed = self.filtered(lambda subject: subject.id in labels and subject.display_name != labels[subject.id])
+        if renamed:
+            self.env['ems.attendance_session_line']._ems_relabel_subjects(renamed)
         for subject in self:
             # A) Self-healing: create the linked product if it's missing.
             if not subject.product_id:

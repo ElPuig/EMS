@@ -78,31 +78,55 @@ class TestHistoryIndexes(TransactionCase):
 
 
 @tagged('post_install', '-at_install')
-class TestSubjectLabelRecompute(AttendanceReportCommon):
-    """Issue #1101: every upgrade writes the official subjects again. That recomputed the label of
-    every roll-call line kept, and ran out of memory with some 2 million of them."""
+class TestSubjectRename(AttendanceReportCommon):
+    """Issue #1101: every upgrade writes the official subjects again. Recomputing the label of their
+    roll-call lines one by one in Python ran out of memory with some 2 million of them."""
 
-    def _recomputed(self, vals):
+    def _write(self, subjects, vals):
+        """Writes `vals`; returns whether the lines were labelled again. Never by the compute."""
         Line = type(self.env['ems.attendance_session_line'])
         self.env.flush_all()
-        with patch.object(Line, '_compute_subject_label', autospec=True,
-                          side_effect=Line._compute_subject_label) as compute:
-            self.subject_a.write(vals)
+        with patch.object(Line, '_compute_subject_label', autospec=True) as compute, \
+                patch.object(Line, '_ems_relabel_subjects', autospec=True,
+                             side_effect=Line._ems_relabel_subjects) as relabel:
+            subjects.write(vals)
             self.env.flush_all()
-        return compute.called
+        self.assertFalse(compute.called)
+        return relabel.called
+
+    def _labels(self, subjects):
+        """(label stored, label the compute gives) of every line, archived ones included."""
+        lines = self.env['ems.attendance_session_line'].with_context(active_test=False).search(
+            [('subject_id', 'in', subjects.ids)])
+        self.assertTrue(lines)
+        return lines.mapped('subject_label'), [line.subject_id._label_with_topic(line.topic) for line in lines]
 
     def test_same_name_leaves_the_roll_calls_alone(self):
         same = {'name': self.subject_a.name, 'acronym': self.subject_a.acronym}
-        self.assertFalse(self._recomputed(same))
+        self.assertFalse(self._write(self.subject_a, same))
 
     def test_new_name_reaches_the_roll_calls_and_the_product(self):
-        self.assertTrue(self._recomputed({'name': 'Renamed Subject (Growth)', 'acronym': self.subject_a.acronym}))
-        self.assertIn('Renamed Subject (Growth)', self.line_recent.subject_label)
-        self.assertEqual(self.subject_a.product_id.name, 'Renamed Subject (Growth)')
+        """With a topic, without one and archived: the same text as the compute."""
+        line = self.line_recent
+        self.env.flush_all()
+        others = self.env['ems.attendance_session_line'].search(
+            [('subject_id', '=', self.subject_a.id), ('id', '!=', line.id)])
+        self.assertTrue(others)
+        # Straight in the database: the topic belongs to the template, and is not what is tested.
+        self.env.cr.execute("UPDATE ems_attendance_session_line SET topic = '100%% Topic' WHERE id = %s", [line.id])
+        self.env.cr.execute("UPDATE ems_attendance_session_line SET active = FALSE WHERE id = %s", [others[0].id])
+        self.env.invalidate_all()
+        self.assertTrue(self._write(self.subject_a, {'name': 'Renamed 50% - Subject', 'acronym': 'RNM'}))
+        stored, computed = self._labels(self.subject_a)
+        self.assertEqual(stored, computed)
+        self.assertEqual(line.subject_label, 'RNM: Renamed 50% - Subject - 100% Topic')
+        self.assertEqual(self.subject_a.product_id.name, 'Renamed 50% - Subject')
 
-    def test_several_subjects_keep_their_own_name_when_it_is_not_the_written_one(self):
-        (self.subject_a + self.subject_b).write({'name': self.subject_a.name})
-        self.assertEqual(self.subject_b.name, self.subject_a.name)
+    def test_several_subjects_at_once(self):
+        subjects = self.subject_a + self.subject_b
+        self.assertTrue(self._write(subjects, {'name': self.subject_a.name}))
+        stored, computed = self._labels(subjects)
+        self.assertEqual(stored, computed)
 
 
 @tagged('post_install', '-at_install')

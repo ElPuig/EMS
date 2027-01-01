@@ -1169,10 +1169,25 @@ class EmsAttendanceSessionLine(models.Model):
             # hide (issue #469).
             line.display_name = f"{line.attendance_session_id.sudo().display_name} | {line.student_id.display_name}"
 
-    @api.depends('subject_id.acronym', 'subject_id.name', 'topic')
+    # Not on the subject's name: Odoo would load every line of a renamed subject to recompute it, and
+    # ran out of memory upgrading with some 2 million. _ems_relabel_subjects() does it (issue #1101).
+    @api.depends('subject_id', 'topic')
     def _compute_subject_label(self):
         for line in self:
             line.subject_label = line.subject_id._label_with_topic(line.topic) if line.subject_id else False
+
+    @api.model
+    def _ems_relabel_subjects(self, subjects):
+        """Writes the label of every line of the renamed `subjects` in the database, in one query and
+        whatever their number. The same text as ems.subject._label_with_topic()."""
+        self.flush_model(['subject_id', 'topic', 'subject_label'])
+        self.env.cr.execute("""
+            UPDATE ems_attendance_session_line line
+               SET subject_label = subject.label || COALESCE(' - ' || NULLIF(line.topic, ''), '')
+              FROM unnest(%s::int[], %s::text[]) AS subject(id, label)
+             WHERE line.subject_id = subject.id
+        """, [subjects.ids, subjects.mapped('display_name')])
+        self.invalidate_model(['subject_label'], flush=False)
 
     @api.depends('strike_ids')
     def _compute_strike_count(self):

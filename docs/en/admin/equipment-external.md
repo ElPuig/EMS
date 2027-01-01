@@ -24,6 +24,7 @@ Seeing what does not match between EMS, the Generalitat's list (INDIC) and what 
 
 - From INDIC, always upload the whole list: what is not in the file is taken as no longer being in INDIC.
 - From GLPI, include the date of the last inventory.
+- Choose the **Type of equipment** column too: EMS then does not warn about desktop computers, projectors and other things it does not keep.
 - EMS remembers the columns chosen for the next time.
 - Only the chosen columns are kept. The names, identity documents and keys in the file are not stored anywhere.
 - If a laptop has no SACE code in EMS, the one in INDIC is copied.
@@ -42,6 +43,7 @@ Upload INDIC's once a month and GLPI's, if possible, every week.
 |---------|------------------------------|
 | **Stolen or lost, but seen on the network** | It connected after being retired. Tell whoever follows the police report and do not release its VPN address. The TAC coordination is also told at once |
 | **Retired in EMS, but not in INDIC** | Ask for the correction in INDIC |
+| **Disappeared in INDIC, but seen on the network** | Somebody has used it recently. Look for it and ask for the correction in INDIC |
 | **The SACE code does not match** | Check the label and correct whatever is wrong |
 | **INDIC does not have it yet** | It was received from the Generalitat more than 3 months ago. Claim it |
 | **Replaced, but not by which one** | On its form, fill in **Replaced by** |
@@ -61,6 +63,14 @@ To get a warning back, go to **What INDIC and GLPI say**, apply the **Without wa
 **Equipment → Parameters → States of INDIC**
 
 The states appear here with the first file. Check that **Not at the centre any more** is on only for those that mean it (missing, retired...): that is how EMS knows that INDIC already has a retirement.
+
+---
+
+## Types of equipment
+
+**Equipment → Parameters → Types in INDIC and GLPI**
+
+The types appear with the first file too. Tick **Kept in EMS** on those you want to keep track of: EMS only warns that something is not registered when it is of one of them.
 
 ---
 

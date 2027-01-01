@@ -9,6 +9,7 @@
                     <header>
                         <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"
                                 confirm="It cannot be lent until it is configured. Continue?"/>
+                        <button name="action_kea_file" type="object" string="File for Kea" groups="ems.group_equipment"/>
                         <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"/>
                         <button name="action_attach_report" type="object" string="Attach the police report" groups="ems.group_equipment"/>
                         <button name="action_claim_documents" type="object" string="Documents for a claim"/>
@@ -30,6 +31,7 @@
                     <field name="retire_date" optional="hide"/>
                     <field name="retire_reason" optional="hide"/>
                     <field name="config_step" optional="hide"/>
+                    <field name="kea_state" widget="badge" optional="hide" decoration-success="kea_state == 'ready'" decoration-warning="kea_state in ('missing', 'changed')"/>
                     <field name="state" widget="badge" decoration-muted="state == 'registered'" decoration-success="state == 'available'"
                            decoration-warning="state == 'assigned'" decoration-info="state == 'lent'" decoration-danger="state == 'retired'"/>
                 </list>
@@ -50,6 +52,8 @@
                                     invisible="config_step in (False, 'network')"/>
                             <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"
                                     invisible="config_step not in ('ansible', 'guest', 'password')"/>
+                            <button name="action_kea_file" type="object" string="File for Kea" groups="ems.group_equipment"
+                                    invisible="not kea_state or not mac or not lan_ip"/>
                             <button name="action_configure_again" type="object" string="Send it to be configured" groups="ems.group_equipment"
                                     invisible="state != 'available'" confirm="It cannot be lent until it is configured. Continue?"/>
                             <button name="action_retire" type="object" string="Retire" groups="ems.group_equipment"
@@ -60,7 +64,7 @@
                                     confirm="It goes back to the inventory, without a place. Continue?"/>
                             <button name="action_release_addresses" type="object" string="Release its addresses" groups="ems.group_equipment"
                                     invisible="state != 'retired' or (not vpn_ip and not lan_ip)"
-                                    confirm="Its VPN and WiFi addresses can then be given to another laptop. Do it only once its VPN key has been revoked. Continue?"/>
+                                    confirm="Its VPN and WiFi addresses can then be given to another laptop. Do it only once its VPN key has been revoked and its reservation removed from Kea. Continue?"/>
                         </div>
                         <field name="state" widget="statusbar" statusbar_visible="registered,available,assigned,lent"/>
                     </header>
@@ -98,6 +102,7 @@
                                 <field name="vpn_ip"/>
                                 <field name="lan_ip"/>
                                 <field name="mac"/>
+                                <field name="kea_state" invisible="not kea_state"/>
                                 <field name="guest_user"/>
                                 <field name="installed_username"/>
                             </group>
@@ -180,6 +185,8 @@
                     <filter string="Without a delivery note" name="undocumented" domain="[('documented', '=', False)]"/>
                     <filter string="Without a place" name="no_place" domain="[('space_id', '=', False), ('state', 'in', ('registered', 'available', 'assigned'))]"/>
                     <filter string="Without a VPN" name="no_vpn" domain="[('vpn_ip', '=', False), ('state', '!=', 'retired')]"/>
+                    <filter string="Without a MAC address" name="no_mac" domain="[('mac', '=', False), ('kea_state', '!=', False)]"/>
+                    <filter string="Without a Kea file" name="kea_pending" domain="[('kea_state', 'in', ('missing', 'changed'))]"/>
                     <separator/>
                     <filter string="For students" name="for_students" domain="[('audience', '=', 'student')]"/>
                     <filter string="For teachers" name="for_teachers" domain="[('audience', '=', 'staff')]"/>
@@ -215,6 +222,7 @@
                 <list string="Equipment to configure" create="0" delete="0" class="o_ems_header_actions">
                     <header>
                         <button name="action_give_addresses" type="object" string="Give addresses" groups="ems.group_equipment"/>
+                        <button name="action_kea_file" type="object" string="File for Kea" groups="ems.group_equipment"/>
                         <button name="action_ansible_file" type="object" string="File for Ansible" groups="ems.group_equipment"/>
                         <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment"/>
                     </header>
@@ -230,6 +238,7 @@
                     <field name="borrower_name" optional="show"/>
                     <field name="config_step" widget="badge" decoration-warning="config_step == 'network'" decoration-info="config_step != 'network'"/>
                     <field name="ansible_state" widget="badge" decoration-success="ansible_state == 'ready'" decoration-warning="ansible_state == 'missing'"/>
+                    <field name="kea_state" widget="badge" optional="show" decoration-success="kea_state == 'ready'" decoration-warning="kea_state in ('missing', 'changed')"/>
                     <button name="action_configured" type="object" string="It is configured" groups="ems.group_equipment" class="btn-link"
                             invisible="config_step in (False, 'network')"/>
                 </list>
@@ -382,6 +391,53 @@
                     </footer>
                 </form>
             </field>
+        </record>
+
+        <record id="view_equipment_kea_wizard_form" model="ir.ui.view">
+            <field name="name">ems.equipment.kea_wizard.form</field>
+            <field name="model">ems.equipment.kea_wizard</field>
+            <field name="arch" type="xml">
+                <form string="File for Kea">
+                    <field name="equipment_ids" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="ready_ids or lacking_ids">There is no reservation to prepare.</div>
+                    <p invisible="not ready_ids">Add what the file has to the "reservations" of its network, in Kea's configuration.</p>
+                    <div class="alert alert-warning" role="alert" invisible="not changed_count">
+                        Laptops whose address has changed: replace their reservation, do not add another one.
+                        Kea does not accept the same MAC address twice: <field name="changed_count" class="oe_inline"/>
+                    </div>
+                    <group string="In the file" invisible="not ready_ids">
+                        <field name="ready_ids" nolabel="1" colspan="2">
+                            <list no_open="1" decoration-warning="kea_state == 'changed'">
+                                <field name="serial"/>
+                                <field name="mac"/>
+                                <field name="lan_ip"/>
+                                <field name="kea_state"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Left out until their MAC and WiFi addresses are written" invisible="not lacking_ids">
+                        <field name="lacking_ids" nolabel="1" colspan="2">
+                            <list no_open="1" decoration-danger="1">
+                                <field name="serial"/>
+                                <field name="mac"/>
+                                <field name="lan_ip"/>
+                            </list>
+                        </field>
+                    </group>
+                    <footer>
+                        <button name="action_download" type="object" string="Download the file" class="btn-primary" invisible="not ready_ids"/>
+                        <button special="cancel" string="Close" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_equipment_kea" model="ir.actions.act_window">
+            <field name="name">File for Kea</field>
+            <field name="res_model">ems.equipment.kea_wizard</field>
+            <field name="view_mode">form</field>
+            <field name="context">{'dialog_size': 'large'}</field>
+            <field name="target">new</field>
         </record>
 
         <record id="view_equipment_scan_wizard_form" model="ir.ui.view">

@@ -14,6 +14,7 @@ class TestEquipmentExternalTour(HttpCase):
         self.start_tour('/odoo', 'ems_equipment_external', login='test_external_tour')
         self.assertEqual(laptop.sace, '900000000771')
         self.assertTrue(self.env['ems.equipment.external'].search([('serial', '=', 'TTX0AAA2')]).ignored)
+        self.assertTrue(self.env['ems.equipment.external_type'].search([('name', '=', 'Tour monitor')]).followed)
 
     def test_equipment_external_secretary_tour(self):
         create_role_user(self, 'secretary', 'test_external_secretary_tour')

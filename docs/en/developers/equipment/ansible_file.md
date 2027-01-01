@@ -2,7 +2,7 @@
 
 The centre's laptops are installed and maintained with Ansible, from a server EMS does not reach. EMS gives the technician a CSV with what each laptop needs, its user included, so Ansible runs only once for each; the script on that server writes Ansible's files from it.
 
-**Module files:** `models/equipment/ansible_wizard.py`, `views/equipment/{equipment,loan}.xml`.
+**Module files:** `models/equipment/ansible_wizard.py`, `models/equipment/file_mixin.py` (the download, shared with the [file for Kea](kea_file.md)), `views/equipment/{equipment,loan}.xml`.
 
 ## Columns
 

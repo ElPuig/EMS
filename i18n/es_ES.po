@@ -2828,6 +2828,7 @@ msgstr "Aula de referencia:"
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_claim_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_import_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3483,6 +3484,8 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3737,6 +3740,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4351,6 +4356,8 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -5144,6 +5151,8 @@ msgstr "Campo para almacenar el color que se utilizará en la vista de calendari
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_delivery__file
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_import_wizard__file
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard__state__file
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_file_mixin__file
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__file
 msgid "File"
 msgstr "Archivo"
 
@@ -6196,6 +6205,8 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__id
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -7096,6 +7107,8 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7350,6 +7363,8 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_configured_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_report_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -7986,6 +8001,8 @@ msgstr "NUSS"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_group_new_wizard__name
 #: model:ir.model.fields,field_description:ems.field_ems_quality_origin__name
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_category__name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__name
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_word__name
 msgid "Name"
 msgstr "Nombre"
 
@@ -11772,6 +11789,8 @@ msgstr "Tutorías"
 #: model:ir.model.fields,field_description:ems.field_ems_quality_issue__type
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 #: code:addons/ems/static/src/js/backend/quality_issue_kanban.js:0
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external__type_id
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_search
 msgid "Type"
 msgstr "Tipo"
 
@@ -47708,6 +47727,7 @@ msgstr "Prefinanciación adicional"
 #. odoo-python
 #: code:addons/ems/models/erasmus/economy.py:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__ansible_state__ready
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__kea_state__ready
 msgid "Generated"
 msgstr "Generado"
 
@@ -75389,11 +75409,6 @@ msgid "It leaves the inventory but its record is kept, with everything that happ
 msgstr "Sale del inventario, pero se conserva su ficha con todo el historial."
 
 #. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
-msgid "Its VPN and WiFi addresses can then be given to another laptop. Do it only once its VPN key has been revoked. Continue?"
-msgstr "Las direcciones de VPN y de Wi-Fi se podrán dar a otro portátil. Hacedlo solo cuando se haya revocado su clave de VPN. ¿Queréis continuar?"
-
-#. module: ems
 #: model:ir.model,name:ems.model_ems_equipment_count_line
 msgid "Label read in an equipment count"
 msgstr "Etiqueta leída en un recuento de equipamiento"
@@ -75871,6 +75886,7 @@ msgstr "%(borrower)s aún no ha aceptado el préstamo del portátil."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/loan_wizards.py:0
+#: code:addons/ems/models/equipment/equipment_loan.py:0
 msgid "%(code)s is not registered."
 msgstr "%(code)s no está registrado."
 
@@ -76515,6 +76531,7 @@ msgstr "%(username)s no puede ser un usuario del portátil."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_equipment_ansible_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
 msgid "Download the file"
 msgstr "Descarga el fichero"
 
@@ -76551,6 +76568,7 @@ msgstr "Portátil de un fichero para Ansible"
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__line_ids
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_address_wizard__line_ids
 #: model_terms:ir.ui.view,arch_db:ems.mail_layout_equipment
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__equipment_ids
 msgid "Laptops"
 msgstr "Portátiles"
 
@@ -76576,6 +76594,7 @@ msgstr "Última vez que salió en un fichero para Ansible."
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_equipment_ansible_wizard__problem_count
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__lacking_ids
 msgid "Left out"
 msgstr "Fuera del fichero"
 
@@ -76614,6 +76633,7 @@ msgstr "El usuario que tiene creado; se actualiza cuando se marca un préstamo c
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/equipment/ansible_wizard.py:0
+#: code:addons/ems/models/equipment/kea_wizard.py:0
 msgid "There is no laptop to put in the file."
 msgstr "No hay ningún portátil que poner en el fichero."
 
@@ -77335,6 +77355,7 @@ msgstr "Contraseña nueva"
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment_loan__password_state__none
 #: model:ir.model.fields.selection,name:ems.selection__ems_equipment__ansible_state__missing
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__kea_state__missing
 msgid "Not generated"
 msgstr "Sin generar"
 
@@ -78295,3 +78316,160 @@ msgstr "Terminado"
 #: code:addons/ems/models/equipment/delivery_wizards.py:0
 msgid "Received on"
 msgstr "Recibido el"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+msgid "Add what the file has to the \"reservations\" of its network, in Kea's configuration."
+msgstr "Añadid lo que hay en el fichero a las \"reservations\" de su red, en la configuración de Kea."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_file_mixin
+msgid "Assistant that downloads a file"
+msgstr "Asistente que descarga un fichero"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__changed_count
+msgid "Changed"
+msgstr "Cambiados"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment__kea_state__changed
+msgid "Changed: replace it in Kea"
+msgstr "Ha cambiado: sustituidla en Kea"
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external_type
+msgid "Check the ones kept in EMS: it only warns that something is not registered when it is of one of them."
+msgstr "Marcad los que se llevan en EMS: solo avisa de que algo no está registrado cuando es de uno de estos tipos."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_warning__kind__gone_seen
+msgid "Disappeared in INDIC, but seen on the network"
+msgstr "Desaparecido en INDIC, pero se ha visto en la red"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment_external_type__followed
+msgid "EMS warns about the equipment of this type that is not registered."
+msgstr "EMS avisa de los equipos de este tipo que no están registrados."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment.py:0
+#: model:ir.actions.act_window,name:ems.action_equipment_kea
+#: model:ir.ui.menu,name:ems.menu_equipment_kea
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_configure_list
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_list
+msgid "File for Kea"
+msgstr "Fichero para Kea"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_kea_wizard
+msgid "File with the address reservations for Kea"
+msgstr "Fichero con las reservas de direcciones para Kea"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_kea_wizard__ready_ids
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+msgid "In the file"
+msgstr "En el fichero"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_form
+msgid "Its VPN and WiFi addresses can then be given to another laptop. Do it only once its VPN key has been revoked and its reservation removed from Kea. Continue?"
+msgstr "Sus direcciones de VPN y de Wi-Fi se podrán asignar a otro portátil. Hacedlo solo cuando se haya revocado su clave de VPN y quitado su reserva de Kea. ¿Queréis continuar?"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__kea_key
+msgid "Kea Key"
+msgstr "Clave de Kea"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment__kea_state
+msgid "Kea reservation"
+msgstr "Reserva en Kea"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_equipment_external_type__followed
+msgid "Kept in EMS"
+msgstr "Se lleva en EMS"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+msgid ""
+"Laptops whose address has changed: replace their reservation, do not add another one.\n"
+"                        Kea does not accept the same MAC address twice:"
+msgstr ""
+"Portátiles con una dirección que ha cambiado: sustituid su reserva, no añadáis otra.\n"
+"                        Kea no acepta la misma dirección MAC dos veces:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+msgid "Left out until their MAC and WiFi addresses are written"
+msgstr "Fuera del fichero hasta que se escriban sus direcciones MAC y de Wi-Fi"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/equipment/equipment_external.py:0
+msgid "Look for it and ask for the correction in INDIC"
+msgstr "Localizadlo y pedid que lo corrijan en INDIC"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__kea_key
+msgid "The MAC and WiFi addresses Kea has reserved: see _ems_kea_key()."
+msgstr "Las direcciones MAC y de Wi-Fi que Kea tiene reservadas: ver _ems_kea_key()."
+
+#. module: ems
+#: model_terms:ir.actions.act_window,help:ems.action_equipment_external_type
+msgid "The types INDIC and GLPI use appear here with their first file"
+msgstr "Los tipos que usan INDIC y GLPI aparecen aquí con el primer fichero"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_kea_wizard_form
+msgid "There is no reservation to prepare."
+msgstr "No hay ninguna reserva por preparar."
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_external_state_unique_name
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_external_type_unique_name
+#: model:ir.model.constraint,message:ems.constraint_ems_equipment_external_word_unique_name
+msgid "This value already exists."
+msgstr "Este valor ya existe."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_equipment_import_wizard_column__target__type
+msgid "Type of equipment"
+msgstr "Tipo de equipo"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_external_type
+msgid "Type of equipment in INDIC or GLPI"
+msgstr "Tipo de equipo en INDIC o GLPI"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_equipment_external_type
+#: model:ir.ui.menu,name:ems.menu_equipment_external_type
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_external_type_list
+msgid "Types in INDIC and GLPI"
+msgstr "Tipos en INDIC y GLPI"
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_equipment_external_word
+msgid "Value of another inventory"
+msgstr "Valor de otro inventario"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_equipment__kea_state
+msgid "Whether the reservation of its WiFi address is in a file for Kea."
+msgstr "Si la reserva de su dirección de Wi-Fi ya sale en un fichero para Kea."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Without a Kea file"
+msgstr "Sin el fichero de Kea"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_equipment_search
+msgid "Without a MAC address"
+msgstr "Sin dirección MAC"

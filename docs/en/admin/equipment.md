@@ -79,6 +79,8 @@ The **To do** column says what each one needs:
 
 The **Ansible file** column says whether the laptop is already in a file (**Generated**) or not yet (**Not generated**). If its user, its password or an address changes afterwards, another file is needed. To tell them apart, use the filters **Without an Ansible file** and **With its Ansible file**.
 
+The **Kea reservation** column says the same about the [reservation of its WiFi address](#reserving-the-addresses-in-kea).
+
 For several at once, tick them and use **Actions**.
 
 When you click **It is configured**, EMS asks for confirmation, warns about those with no file generated and says what each laptop becomes. Once confirmed they leave this list: they are in **Inventory → Equipment**.
@@ -100,6 +102,20 @@ To configure an available laptop again, click **Actions → Send it to be config
 
 The addresses are given one after another, skipping those already in use. Laptops that already have them keep theirs.
 
+### Reserving the addresses in Kea
+
+With its reservation, each laptop always gets the same WiFi address.
+
+1. Go to **Equipment → Configuration → File for Kea**. It lists the laptops with no reservation or whose address has changed. To choose them yourself, tick them on the list and click **Actions → File for Kea**.
+2. Click **Download the file**.
+3. In Kea's configuration, add what the file has to the `reservations` of the WiFi network.
+4. Check the configuration with `kea-dhcp4 -t` and load it again.
+
+![File for Kea](../../assets/admin/admin-equipment-kea.png)
+
+- If the **Kea reservation** column says **Changed: replace it in Kea**, replace the old reservation: Kea does not accept the same MAC twice.
+- Those without a MAC or a WiFi address are left out of the file. To find them, use the filter **Without a MAC address**.
+
 ---
 
 ## Importing the laptops you already have
@@ -107,7 +123,8 @@ The addresses are given one after another, skipping those already in use. Laptop
 1. In the list, click the cog ⚙ → **Import records**.
 2. Download the **Template for the equipment** and fill in one row per laptop. Only the serial number (`serial`) is required.
 3. In the `audience` column write `student` or `staff`.
-4. Upload the file, click **Test** and, if there are no errors, **Import**.
+4. If they are already in use, write their user as well (`installed_username`): EMS takes their Kea reservation as done.
+5. Upload the file, click **Test** and, if there are no errors, **Import**.
 
 Imported laptops stay unchecked until somebody reads their label.
 
@@ -142,7 +159,7 @@ If the laptop is lent, register its return first, unless it was stolen or lost.
 Its form is kept with its whole history. Use the **Retired** filter to find it.
 
 - **Undo the retirement**: the laptop goes back to the inventory, without a place.
-- **Release its addresses**: its VPN can be given to another laptop. Do it only once its key has been revoked.
+- **Release its addresses**: its VPN and WiFi addresses can be given to another laptop. Do it only once its key has been revoked and its reservation removed from Kea.
 
 ---
 

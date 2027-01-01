@@ -128,3 +128,18 @@ registry.category("web_tour.tours").add("ems_equipment_configure_one", {
         { trigger: ".o_form_view .o_form_saved" },
     ],
 });
+
+// The reservations for Kea of what has just been given its addresses; what lacks its MAC is left out.
+registry.category("web_tour.tours").add("ems_equipment_kea", {
+    test: true,
+    url: "/odoo/action-ems.action_equipment_configure",
+    steps: () => [
+        { trigger: ".o_menu_sections [data-menu-xmlid='ems.menu_equipment_section_configuration']", run: "click" },
+        { trigger: ".dropdown-item[data-menu-xmlid='ems.menu_equipment_kea']", run: "click" },
+        { trigger: ".modal .o_field_widget[name='ready_ids'] .o_data_row:contains('TQTOUR01'):contains('192.0.2.77')" },
+        { trigger: ".modal .o_field_widget[name='lacking_ids'] .o_data_row:contains('TQTOUR02')" },
+        { trigger: ".modal-footer button[name='action_download']", run: "click" },
+        { trigger: ".modal-footer button:contains('Close')", run: "click" },
+        { trigger: "body:not(:has(.modal))" },
+    ],
+});

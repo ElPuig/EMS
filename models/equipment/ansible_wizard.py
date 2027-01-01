@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-import base64
 import csv
 import io
 import re
@@ -25,6 +24,7 @@ class EmsEquipmentAnsibleWizard(models.TransientModel):
     each one needs and which one it had. See docs/en/developers/equipment/ansible_file.md."""
     _name = 'ems.equipment.ansible_wizard'
     _description = "File to prepare laptops with Ansible"
+    _inherit = ['ems.equipment.file_mixin']
 
     loan_ids = fields.Many2many(
         string="Loans", comodel_name='ems.equipment.loan', default=lambda self: self.env['ems.equipment.loan'].search([
@@ -38,7 +38,6 @@ class EmsEquipmentAnsibleWizard(models.TransientModel):
         compute='_compute_line_ids', store=True)
     problem_count = fields.Integer(string="Left out", compute='_compute_counts')
     ready_count = fields.Integer(string="Laptops in the file", compute='_compute_counts')
-    file = fields.Binary(string="File", readonly=True, attachment=False)
 
     @api.depends('loan_ids', 'guest_ids')
     def _compute_line_ids(self):
@@ -88,12 +87,9 @@ class EmsEquipmentAnsibleWizard(models.TransientModel):
         writer = csv.writer(buffer, lineterminator='\n')
         writer.writerow(COLUMNS)
         writer.writerows(line._ems_row() for line in lines)
-        self.file = base64.b64encode(buffer.getvalue().encode())
         lines.loan_id._ems_flow().ansible_date = fields.Datetime.now()
         lines.equipment_id._ems_in_ansible_file()
-        name = f"portatils-{self.env['ems.datetime_utils'].get_local_datetime():%Y%m%d-%H%M}.csv"
-        return {'type': 'ir.actions.act_url', 'target': 'download',
-                'url': f'/web/content/{self._name}/{self.id}/file/{name}?download=true'}
+        return self._ems_download(buffer.getvalue(), 'portatils', 'csv')
 
 
 class EmsEquipmentAnsibleWizardLine(models.TransientModel):

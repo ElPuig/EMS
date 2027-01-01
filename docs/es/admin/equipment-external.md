@@ -24,6 +24,7 @@ Ver qué no cuadra entre EMS, la lista de la Generalitat (INDIC) y lo que se ha 
 
 - De INDIC, sube siempre la lista completa: lo que no aparece en el fichero se considera que ya no está en INDIC.
 - De GLPI, incluye la fecha del último inventario.
+- Elige también la columna **Tipo de equipo**: así EMS no avisa de los ordenadores de sobremesa, los proyectores y otros equipos que no lleva.
 - EMS recuerda las columnas elegidas para la próxima vez.
 - Solo se guardan las columnas elegidas. Los nombres, los DNI y las claves del fichero no se guardan en ningún sitio.
 - Si un portátil no tiene código SACE en EMS, se copia el de INDIC.
@@ -42,6 +43,7 @@ Sube el de INDIC una vez al mes y el de GLPI, si puede ser, cada semana.
 |-------|-----------------------------------|
 | **Robado o perdido, pero se ha visto en la red** | Se ha conectado después de la baja. Avisa a quien lleva la denuncia y no liberes su dirección de VPN. La coordinación TAC también lo recibe enseguida |
 | **De baja en EMS, pero no en INDIC** | Pide que lo corrijan en INDIC |
+| **Desaparecido en INDIC, pero se ha visto en la red** | Alguien lo ha usado hace poco. Localízalo y pide que lo corrijan en INDIC |
 | **El código SACE no coincide** | Comprueba la etiqueta y corrige lo que esté mal |
 | **Aún no aparece en INDIC** | Hace más de 3 meses que se recibió de la Generalitat. Reclámalo |
 | **Sustituido, pero no se sabe por cuál** | En la ficha, rellena **Sustituido por** |
@@ -61,6 +63,14 @@ Para recuperar un aviso, ve a **Qué dicen INDIC y GLPI**, aplica el filtro **Si
 **Equipamiento → Parámetros → Estados de INDIC**
 
 Los estados aparecen aquí con el primer fichero. Comprueba que **Ya no está en el centro** esté marcado solo en los que lo significan (desaparecido, baja...): así EMS sabe cuándo INDIC ya tiene registrada una baja.
+
+---
+
+## Tipos de equipo
+
+**Equipamiento → Parámetros → Tipos en INDIC y GLPI**
+
+Los tipos también aparecen con el primer fichero. Marca **Se lleva en EMS** en los que queráis controlar: EMS solo avisa de que un equipo no está registrado cuando es de uno de estos tipos.
 
 ---
 

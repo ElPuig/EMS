@@ -40,7 +40,8 @@ def _unescape(text):
 
 
 def _po_blocks(lang):
-    """{msgid: comment lines of its block} for i18n/<lang>.po."""
+    """{msgid: comment lines of its blocks} for i18n/<lang>.po. One English word may have several,
+    each with the references its translation is for ("Cancelled": Cancel·lat, Anul·lada)."""
     with open(os.path.join(MODULE_ROOT, 'i18n', f'{lang}.po'), encoding='utf-8') as handle:
         content = handle.read()
     blocks = {}
@@ -48,7 +49,8 @@ def _po_blocks(lang):
         match = re.search(r'^msgid ((?:".*"\n?)+)', block, re.M)
         if match:
             msgid = _unescape(''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(1))))
-            blocks[msgid] = '\n'.join(line for line in block.splitlines() if line.startswith('#'))
+            comments = [line for line in block.splitlines() if line.startswith('#')]
+            blocks[msgid] = '\n'.join(([blocks[msgid]] if msgid in blocks else []) + comments)
     return blocks
 
 

@@ -91,6 +91,8 @@ stateDiagram-v2
 
 `ansible_state` (stored) says whether the laptop is in a file for Ansible: `missing` or `ready`, empty when it does not need one. Downloading the file keeps in `ansible_key` what it said (`_ems_ansible_key()`: user, addresses, audience and last password); another key means that the file is out of date.
 
+`kea_state` (stored) does the same with the address reservation: see [File for Kea](kea_file.md).
+
 `ems.equipment.address_wizard` gives addresses to several laptops: from the first one written, the next nobody has (`_ems_free()`, in batches of 64), skipping `.0`, `.255` and those of retired equipment. The VPN ones stop at the end of the range the first belongs to. Laptops that already have them keep them.
 
 The retirement fields only change through EMS's own flows: `create()`/`write()` refuse them unless `_ems_flow()` (a `SERVER_FLAG`, not a plain context key) or `env.su`. Retiring a lent laptop as stolen or lost closes its loan (`_ems_set_lost()`) and undoing it reopens the loan; any other reason needs the return first. There is no `active` field: a retired laptop has to be found by whoever reads its label.

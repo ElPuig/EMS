@@ -2,6 +2,7 @@
 
 import base64
 import io
+import json
 import re
 import zipfile
 
@@ -287,6 +288,45 @@ class TestEquipment(TransactionCase):
 
     def _count(self, space):
         return self.env['ems.equipment.count'].with_user(self.manager).create({'space_id': space.id})
+
+    def _kea(self, equipments=None):
+        """The wizard and, once downloaded, what its file says."""
+        Wizard = self.env['ems.equipment.kea_wizard'].with_user(self.manager)
+        return Wizard.create({'equipment_ids': [(6, 0, equipments.ids)]} if equipments is not None else {})
+
+    def test_kea_file(self):
+        ready, no_mac = self.Equipment.create([
+            {'serial': 'TQ0KKKK1', 'mac': 'C8-95-CE-00-00-4C', 'lan_ip': '192.0.2.31'}, {'serial': 'TQ0KKKK2', 'lan_ip': '192.0.2.32'}])
+        wizard = self._kea()
+        self.assertIn(ready, wizard.ready_ids)
+        self.assertLessEqual(no_mac | self.laptop, wizard.lacking_ids)
+        wizard = self._kea(ready | no_mac)
+        self.assertEqual((wizard.ready_ids, wizard.lacking_ids, wizard.changed_count), (ready, no_mac, 0))
+        action = wizard.action_download()
+        self.assertRegex(action['url'], r'/kea-[0-9-]+\.json\?download=true$')
+        # The names of Kea's manual, and a MAC in its form.
+        self.assertEqual(json.loads(base64.b64decode(wizard.file)), [
+            {'hw-address': 'c8:95:ce:00:00:4c', 'ip-address': '192.0.2.31', 'hostname': 'TQ0KKKK1'}])
+        self.assertEqual((ready.kea_state, no_mac.kea_state), ('ready', 'missing'))
+        self.assertNotIn(ready, self._kea().equipment_ids)
+        ready.lan_ip = '192.0.2.33'
+        self.assertEqual((ready.kea_state, self._kea(ready).changed_count), ('changed', 1))
+        with self.assertRaises(UserError):
+            self._kea(no_mac).action_download()
+        ready._ems_retire('stolen', '2026-01-10')
+        self.assertFalse(ready.kea_state or self._kea(ready).ready_ids)
+
+    def test_kea_already_has_what_was_in_use(self):
+        laptop = self.Equipment.create({'serial': 'TQ0KKKK1', 'lan_ip': '192.0.2.31', 'installed_username': 'someone'})
+        self.assertEqual(laptop.kea_state, 'ready')
+        laptop.mac = 'C8:95:CE:00:00:4C'
+        self.assertEqual(laptop.kea_state, 'ready', "it was not known when it was loaded: the reservation is the same")
+        laptop.lan_ip = '192.0.2.34'
+        self.assertEqual(laptop.kea_state, 'changed')
+        with self.assertRaises(UserError):
+            laptop.kea_key = False
+        laptop.category_id.sudo().network_required = False
+        self.assertFalse(laptop.kea_state)
 
     def test_count(self):
         here, elsewhere, missing, retired = self.Equipment.create([

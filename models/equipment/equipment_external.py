@@ -11,9 +11,14 @@ SOURCES = [('indic', "INDIC"), ('glpi', "GLPI")]
 # How INDIC says that something is not at the centre any more. Only the first guess for a state never
 # seen before: whoever manages the equipment corrects it in the configuration.
 GONE_WORDS = ('desaparegu', 'robat', 'perdu', 'baixa', 'retira', 'substitu', 'sustitu', 'robad', 'extravia', 'donat de b')
+# What tells a laptop, and not its trolley, in INDIC's subcategory or in GLPI's type or place.
+LAPTOP_WORDS = ('portatil', 'laptop', 'notebook')
+NOT_LAPTOP_WORDS = ('carro', 'carret', 'armari', 'projector', 'proyector')
 # Days before EMS warns, counted up to the last data received and not up to today: with an old file,
 # everything would look unseen.
 INDIC_WAIT, GLPI_INSTALL_WAIT, GLPI_UNSEEN = 90, 7, 30
+# Seen in these last days, what INDIC gives as disappeared is somewhere.
+GLPI_RECENT = 90
 
 
 def plain(text):
@@ -21,25 +26,59 @@ def plain(text):
     return unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode().lower().strip()
 
 
+class EmsEquipmentExternalWord(models.AbstractModel):
+    """A value as another inventory writes it, and what it means for EMS: guessed the first time it
+    appears in a file, and corrected by whoever manages the equipment."""
+    _name = 'ems.equipment.external_word'
+    _description = "Value of another inventory"
+    _order = 'name'
+    _sql_constraints = [('unique_name', 'unique(name)', "This value already exists.")]
+
+    name = fields.Char(string="Name", required=True, readonly=True)
+
+    @api.model
+    def _ems_guess(self, name):
+        """The values of a new one, by how it is written."""
+        return {}
+
+    @api.model
+    def _ems_get(self, names):
+        """The records with these names, by name; those never seen before are created."""
+        records = {record.name: record for record in self.search([('name', 'in', list(names))])}
+        missing = [name for name in names if name not in records]
+        created = self.create([{'name': name, **self._ems_guess(name)} for name in missing])
+        return {**records, **dict(zip(missing, created))}
+
+
+class EmsEquipmentExternalType(models.Model):
+    """INDIC and GLPI also have monitors, robots and the computers of the classrooms: of those EMS does
+    not keep, nobody has to be told that they are not registered."""
+    _name = 'ems.equipment.external_type'
+    _description = "Type of equipment in INDIC or GLPI"
+    _inherit = ['ems.equipment.external_word']
+
+    followed = fields.Boolean(
+        string="Kept in EMS", help="EMS warns about the equipment of this type that is not registered.")
+
+    @api.model
+    def _ems_guess(self, name):
+        words = plain(name)
+        return {'followed': any(word in words for word in LAPTOP_WORDS) and not any(word in words for word in NOT_LAPTOP_WORDS)}
+
+
 class EmsEquipmentExternalState(models.Model):
     """A state as INDIC writes it, and whether it means that the equipment is not at the centre."""
     _name = 'ems.equipment.external_state'
     _description = "State of equipment in INDIC"
-    _order = 'name'
-    _sql_constraints = [('unique_name', 'unique(name)', "This state already exists.")]
+    _inherit = ['ems.equipment.external_word']
 
-    name = fields.Char(string="State in INDIC", required=True, readonly=True)
+    name = fields.Char(string="State in INDIC")
     gone = fields.Boolean(
         string="Not at the centre any more", help="Equipment retired in EMS is right in INDIC when its state is one of these.")
 
     @api.model
-    def _ems_get(self, names):
-        """The states with these names, by name; those INDIC had never written are created."""
-        states = {state.name: state for state in self.search([('name', 'in', list(names))])}
-        for name in names:
-            if name not in states:
-                states[name] = self.create({'name': name, 'gone': any(word in plain(name) for word in GONE_WORDS)})
-        return states
+    def _ems_guess(self, name):
+        return {'gone': any(word in plain(name) for word in GONE_WORDS)}
 
 
 class EmsEquipmentExternal(models.Model):
@@ -57,6 +96,8 @@ class EmsEquipmentExternal(models.Model):
     raw_serial = fields.Char(string="Serial number as written there", readonly=True, index=True)
     model = fields.Char(string="Model", readonly=True)
     sace = fields.Char(string="SACE code", readonly=True)
+    type_id = fields.Many2one(
+        string="Type", comodel_name='ems.equipment.external_type', readonly=True, ondelete='restrict', index='btree_not_null')
     state_id = fields.Many2one(
         string="State there", comodel_name='ems.equipment.external_state', readonly=True, ondelete='restrict', index='btree_not_null')
     last_seen = fields.Date(string="Seen on the network", readonly=True)
@@ -72,13 +113,14 @@ class EmsEquipmentExternal(models.Model):
     @api.model
     def _ems_import(self, source, rows):
         """Updates an inventory from `rows`: dictionaries with raw_serial and, as far as the file has
-        them, model, sace, state and last_seen. Returns how many of each thing."""
+        them, model, sace, type, state and last_seen. Returns how many of each thing."""
         Equipment = self.env['ems.equipment']
         today = self.env['ems.datetime_utils'].get_local_today()
         candidates = {row['raw_serial']: Equipment._ems_label_candidates(row['raw_serial']) for row in rows}
         by_serial = {equipment.serial: equipment for equipment in Equipment.search(
             [('serial', 'in', [serial for some in candidates.values() for serial in some])])}
         states = self.env['ems.equipment.external_state']._ems_get({row['state'] for row in rows if row.get('state')})
+        types = self.env['ems.equipment.external_type']._ems_get({row['type'] for row in rows if row.get('type')})
         values = {}
         for row in rows:
             equipment = next((by_serial[serial] for serial in candidates[row['raw_serial']] if serial in by_serial), Equipment)
@@ -88,6 +130,8 @@ class EmsEquipmentExternal(models.Model):
                 **{name: row[name] for name in ('model', 'sace', 'last_seen') if row.get(name)}}
             if row.get('state'):
                 vals['state_id'] = states[row['state']].id
+            if row.get('type'):
+                vals['type_id'] = types[row['type']].id
             # The same one twice (reinstalled in GLPI): the last time it was seen counts.
             if serial not in values or (vals.get('last_seen') or today.min) >= (values[serial].get('last_seen') or today.min):
                 values[serial] = vals
@@ -178,9 +222,10 @@ class EmsEquipmentWarning(models.Model):
     _rec_name = 'serial'
     _depends = {
         'ems.equipment': ['serial', 'model', 'sace', 'state', 'retire_reason', 'retire_date', 'replacement_id', 'current_loan_id'],
-        'ems.equipment.external': ['source', 'serial', 'model', 'sace', 'state_id', 'last_seen', 'import_date', 'listed',
+        'ems.equipment.external': ['source', 'serial', 'model', 'sace', 'type_id', 'state_id', 'last_seen', 'import_date', 'listed',
                                    'equipment_id', 'ignored'],
         'ems.equipment.external_state': ['gone'],
+        'ems.equipment.external_type': ['followed'],
         'ems.equipment.loan': ['state', 'prepared_date', 'delivery_date'],
         'ems.equipment.delivery': ['origin', 'receive_date'],
         'ems.equipment.delivery.line': ['delivery_id', 'equipment_id'],
@@ -190,6 +235,7 @@ class EmsEquipmentWarning(models.Model):
     kind = fields.Selection(string="Situation", readonly=True, selection=[
         ('stolen_seen', "Stolen or lost, but seen on the network"),
         ('retired_active', "Retired in EMS, but not in INDIC"),
+        ('gone_seen', "Disappeared in INDIC, but seen on the network"),
         ('sace', "The SACE code does not match"),
         ('indic_pending', "INDIC does not have it yet"),
         ('replacement', "Replaced, but not by which one"),
@@ -215,6 +261,7 @@ class EmsEquipmentWarning(models.Model):
             'unregistered_indic': _("Look for it at the centre"),
             'unregistered_glpi': _("Register it"),
             'retired_active': _("Ask for the correction in INDIC"),
+            'gone_seen': _("Look for it and ask for the correction in INDIC"),
             'sace': _("Check it on its label"),
             'indic_pending': _("Claim it: it was received months ago"),
             'replacement': _("Say which one was received in its place"),
@@ -229,7 +276,7 @@ class EmsEquipmentWarning(models.Model):
         order = {kind: position for position, (kind, _label) in enumerate(self._fields['kind'].selection)}
 
         def select(kind, record, date, source, equipment='equipment.id', external='external.id', loan='NULL::integer'):
-            side = 'external' if equipment == 'NULL::integer' else 'equipment'
+            side = 'equipment' if equipment == 'equipment.id' else 'external'
             return f"""
                 SELECT {record}.id * 16 + {order[kind]} AS id, '{kind}' AS kind, {order[kind]} AS kind_order,
                        {side}.serial, {side}.model, ({date})::date AS date,
@@ -240,7 +287,8 @@ class EmsEquipmentWarning(models.Model):
                   JOIN ems_equipment equipment ON equipment.id = external.equipment_id
                   LEFT JOIN ems_equipment_external_state state ON state.id = external.state_id"""
         alone = """ems_equipment_external external
-                  LEFT JOIN ems_equipment_external_state state ON state.id = external.state_id"""
+                  LEFT JOIN ems_equipment_external_state state ON state.id = external.state_id
+                  LEFT JOIN ems_equipment_external_type type ON type.id = external.type_id"""
         lent = """ems_equipment equipment
                   JOIN ems_equipment_loan loan ON loan.id = equipment.current_loan_id
                   CROSS JOIN last
@@ -251,9 +299,17 @@ class EmsEquipmentWarning(models.Model):
                    AND equipment.retire_reason IN ('stolen', 'lost') AND external.last_seen > equipment.retire_date"""),
             select('unregistered_indic', 'external', 'external.create_date', f"""{alone}
                  WHERE external.source = 'indic' AND external.equipment_id IS NULL AND external.listed
-                   AND external.ignored IS NOT TRUE AND state.gone IS NOT TRUE""", equipment='NULL::integer'),
+                   AND external.ignored IS NOT TRUE AND state.gone IS NOT TRUE AND type.followed IS NOT FALSE""", equipment='NULL::integer'),
             select('unregistered_glpi', 'external', 'external.last_seen', f"""{alone}
-                 WHERE external.source = 'glpi' AND external.equipment_id IS NULL AND external.ignored IS NOT TRUE""", equipment='NULL::integer'),
+                 WHERE external.source = 'glpi' AND external.equipment_id IS NULL AND external.ignored IS NOT TRUE
+                   AND type.followed IS NOT FALSE""", equipment='NULL::integer'),
+            select('gone_seen', 'external', 'seen.last_seen', f"""{alone}
+                  CROSS JOIN last
+                  JOIN ems_equipment_external seen ON seen.serial = external.serial AND seen.source = 'glpi'
+                  LEFT JOIN ems_equipment equipment ON equipment.id = external.equipment_id
+                 WHERE external.source = 'indic' AND external.listed AND external.ignored IS NOT TRUE AND state.gone
+                   AND seen.last_seen >= last.glpi - {GLPI_RECENT}
+                   AND equipment.state IS DISTINCT FROM 'retired'""", equipment='external.equipment_id'),
             select('retired_active', 'external', 'equipment.retire_date', f"""{joined}
                  WHERE external.source = 'indic' AND external.listed AND external.ignored IS NOT TRUE
                    AND equipment.state = 'retired' AND state.gone IS NOT TRUE"""),

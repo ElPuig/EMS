@@ -47,3 +47,10 @@ class TestEquipmentTour(HttpCase):
             'serial': 'TQTOUR01', 'audience': 'student', 'vpn_ip': '198.51.100.77', 'lan_ip': '192.0.2.77', 'to_configure': True})
         self.start_tour('/odoo', 'ems_equipment_configure_one', login='test_equipment_configure_tour')
         self.assertEqual((laptop.state, laptop.retire_reason, laptop.guest_user), ('retired', 'stolen', False))
+
+    def test_equipment_kea_tour(self):
+        create_role_user(self, 'head_of_studies', 'test_equipment_kea_tour')
+        ready, _lacking = self.env['ems.equipment'].create([
+            {'serial': 'TQTOUR01', 'mac': 'C8:95:CE:00:00:4C', 'lan_ip': '192.0.2.77'}, {'serial': 'TQTOUR02'}])
+        self.start_tour('/odoo', 'ems_equipment_kea', login='test_equipment_kea_tour')
+        self.assertEqual(ready.kea_state, 'ready')

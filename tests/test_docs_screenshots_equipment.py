@@ -181,6 +181,11 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         waiting |= self.env['ems.equipment'].search([('serial', 'in', ('EX0DLV01', 'EX0DLV02'))])
         self._capture_wizard('ems.equipment.address_wizard', "Assigna adreces", 'admin-equipment-addresses.png', "[name='line_ids'] .o_data_row", {
             'equipment_ids': waiting.ids, 'audience': 'student', 'first_lan': '192.0.2.40'})
+        with_kea = self.laptops[:3]
+        (with_kea[1] | with_kea[2])._ems_in_kea_file()
+        with_kea[1].lan_ip = '192.0.2.61'
+        self._capture_wizard('ems.equipment.kea_wizard', "Fitxer per a Kea", 'admin-equipment-kea.png', '.o_data_row', {
+            'equipment_ids': (with_kea[0] | with_kea[1] | self.laptops[4]).ids})
         self._capture_wizard('ems.equipment.configured_wizard', "Ja està configurat", 'admin-equipment-configured.png',
                              '.o_data_row', {'equipment_ids': (prepared | self.spare_guest()).ids})
         wizard = self.env['ems.equipment.claim_wizard'].with_user(self.manager).create({'equipment_ids': self.laptops[3].ids})
@@ -198,15 +203,16 @@ class TestDocsScreenshotsEquipment(DocsScreenshotMixin, HttpCase):
         External._ems_import('indic', [
             {'raw_serial': f'S{serial}', 'sace': f'90000000{n:04d}', 'model': '300w Gen 5', 'state': state}
             for n, (serial, state) in enumerate([('EX0MAV11', 'Actiu'), ('EX0MAV22', 'Actiu'), ('EX0TPB01', 'Actiu'),
-                                                 ('EX0MAV33', 'Actiu'), ('EX0MAV44', 'Desaparegut'), ('EX0QQQ81', 'Actiu')])])
+                                                 ('EX0MAV33', 'Desaparegut'), ('EX0MAV44', 'Desaparegut'), ('EX0QQQ81', 'Actiu')])])
         External._ems_import('glpi', [
             {'raw_serial': 'EX0MAV11', 'last_seen': fields.Date.to_date('2026-12-09')},
+            {'raw_serial': 'EX0MAV33', 'last_seen': fields.Date.to_date('2026-12-07')},
             {'raw_serial': 'EX0MAV44', 'last_seen': fields.Date.to_date('2026-12-03')},
             {'raw_serial': 'EX0RRR05', 'model': '300w Gen 5', 'last_seen': fields.Date.to_date('2026-12-08')}])
         self._capture('/odoo/action-ems.action_equipment_warning', '.o_list_renderer', 'admin-equipment-warnings.png', login=MANAGER,
                       wait_for='.o_list_renderer .o_data_row')
         columns = [(0, 0, {'position': n, 'name': name, 'target': target}) for n, (name, target) in enumerate([
-            ('Codi SACE', 'sace'), ('Núm. sèrie', 'serial'), ('Model', 'model'), ('Estat', 'state'), ('Assignat a', False)])]
+            ('Codi SACE', 'sace'), ('Núm. sèrie', 'serial'), ('Model', 'model'), ('Tipus', 'type'), ('Estat', 'state'), ('Assignat a', False)])]
         shown = self.env['ir.actions.act_window'].create({
             'name': 'Compara amb INDIC o GLPI', 'res_model': 'ems.equipment.import_wizard', 'view_mode': 'form', 'target': 'new',
             'res_id': self.env['ems.equipment.import_wizard'].with_user(self.manager).create({'column_ids': columns}).id})

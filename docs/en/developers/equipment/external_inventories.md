@@ -8,6 +8,7 @@ Two other inventories know about the centre's laptops: INDIC, the Generalitat's,
 erDiagram
     EMS_EQUIPMENT |o--o{ EMS_EQUIPMENT_EXTERNAL : "external_ids (one per source)"
     EMS_EQUIPMENT_EXTERNAL }o--o| EMS_EQUIPMENT_EXTERNAL_STATE : state_id
+    EMS_EQUIPMENT_EXTERNAL }o--o| EMS_EQUIPMENT_EXTERNAL_TYPE : type_id
     EMS_EQUIPMENT_WARNING }o--o| EMS_EQUIPMENT : equipment_id
     EMS_EQUIPMENT_WARNING }o--o| EMS_EQUIPMENT_EXTERNAL : external_id
     EMS_EQUIPMENT_WARNING }o--o| EMS_EQUIPMENT_LOAN : loan_id
@@ -20,6 +21,7 @@ erDiagram
 - Each column's meaning is guessed from its title and remembered in `ems.equipment_import_columns.<source>`.
 - Rows are matched by serial number, with the same candidates as a label (`_ems_label_candidates()`: with and without INDIC's `S`), never by SACE.
 - INDIC's file is the whole list: what is not in it gets `listed = False`. GLPI's age is told by `last_seen`, which never goes back.
+- Both inventories also have computers EMS does not keep (desktops, projectors, servers). Their types are kept in `ems.equipment.external_type` with their first file, and `followed` is guessed from the name. States and types share the abstract `ems.equipment.external_word`.
 - A missing SACE code is copied to the equipment unless another one already has it.
 - Registering equipment later, or changing its serial number, links it to what was already imported.
 
@@ -31,12 +33,13 @@ erDiagram
 |------|-----------|
 | `stolen_seen` | Retired as stolen or lost, `last_seen` after the retirement |
 | `retired_active` | Retired, in INDIC's last file with a state that is not `gone` |
+| `gone_seen` | In INDIC's last file with a state that is `gone`, and seen on the network up to `GLPI_RECENT` days before the last data of GLPI. Not for retired equipment |
 | `sace` | INDIC's code is not the one in EMS |
 | `indic_pending` | In a delivery note of the Generalitat received more than `INDIC_WAIT` days before the last INDIC file, and not in it |
 | `replacement` | Retired as replaced, without `replacement_id` |
 | `not_installed` | Prepared more than `GLPI_INSTALL_WAIT` days before the last data of GLPI, and never in it |
 | `unseen` | Delivered, and not seen for more than `GLPI_UNSEEN` days |
-| `unregistered_indic`, `unregistered_glpi` | Not in EMS |
+| `unregistered_indic`, `unregistered_glpi` | Not in EMS, and of a type with `followed` or without a type |
 
 Days are counted up to the last data received, not up to today: an old file must not make everything look unseen.
 
@@ -48,7 +51,7 @@ A new sighting of a stolen laptop is also sent at once (`_ems_warn_stolen()`), t
 |---|---|---|
 | Warnings, what INDIC and GLPI say | Read; "Do not warn about it" | Read |
 | Upload a file | Yes | No |
-| States of INDIC | Edit `gone` | Read |
+| States of INDIC, types | Edit `gone`, `followed` | Read |
 
 What the other inventories say is only written by the import (`sudo`), and `ignored` by its own actions, which check the right to write equipment.
 

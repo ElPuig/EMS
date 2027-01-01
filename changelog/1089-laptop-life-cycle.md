@@ -23,3 +23,12 @@
 
 ## Who registers laptops:
 - The secretariat uploads the delivery notes; registering is up to the TAC coordination, Direction and both Heads of Studies, also checked on the server.
+
+## WiFi address reservations for Kea:
+- EMS gives a file with the reservations the DHCP server lacks, ready to paste in its configuration, and says which ones have changed and have to be replaced.
+- Laptops imported as already in use count as reserved.
+
+## INDIC and GLPI warnings:
+- EMS only asks to register the types of equipment it keeps, so desktops and projectors no longer fill the list. The types are taken from the files.
+- New warning: a laptop INDIC has as missing that has been seen on the network lately.
+- The date column of the real GLPI export is recognised.

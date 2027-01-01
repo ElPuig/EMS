@@ -79,6 +79,8 @@ La columna **Per fer** diu què necessita cada un:
 
 La columna **Fitxer d'Ansible** diu si el portàtil ja surt en un fitxer (**Generat**) o encara no (**Sense generar**). Si després en canvia l'usuari, la contrasenya o alguna adreça, cal un altre fitxer. Per separar-los, fes servir els filtres **Sense el fitxer d'Ansible** i **Amb el fitxer d'Ansible**.
 
+La columna **Reserva a Kea** diu el mateix de la [reserva de la seva adreça de Wi-Fi](#reservar-les-adreces-a-kea).
+
 Per a uns quants alhora, marca'ls i fes servir **Accions**.
 
 En fer clic a **Ja està configurat**, l'EMS et demana confirmació, t'avisa si d'algun no se n'ha generat el fitxer i et diu a quin estat passa cada portàtil. Quan ho confirmes, surten d'aquesta llista: els trobaràs a **Inventari → Equipament**.
@@ -100,6 +102,20 @@ Per tornar a configurar un portàtil disponible, fes clic a **Accions → Torna'
 
 Les adreces es reparteixen seguides i se salten les que ja estan ocupades. Els portàtils que ja en tenen les conserven.
 
+### Reservar les adreces a Kea
+
+Amb la reserva, cada portàtil rep sempre la mateixa adreça de Wi-Fi.
+
+1. Ves a **Equipament → Configuració → Fitxer per a Kea**. Hi surten els portàtils que no tenen la reserva o que han canviat d'adreça. Per triar-los tu, marca'ls a la llista i fes clic a **Accions → Fitxer per a Kea**.
+2. Fes clic a **Baixa el fitxer**.
+3. A la configuració de Kea, afegeix el que hi ha al fitxer a les `reservations` de la xarxa Wi-Fi.
+4. Comprova la configuració amb `kea-dhcp4 -t` i torna-la a carregar.
+
+![Fitxer per a Kea](../../assets/admin/admin-equipment-kea.png)
+
+- Si la columna **Reserva a Kea** diu **Ha canviat: substituïu-la a Kea**, substitueix la reserva antiga: Kea no accepta la mateixa MAC dues vegades.
+- Els que no tenen la MAC o l'adreça de Wi-Fi queden fora del fitxer. Per trobar-los, fes servir el filtre **Sense adreça MAC**.
+
 ---
 
 ## Importar els portàtils que ja teniu
@@ -107,7 +123,8 @@ Les adreces es reparteixen seguides i se salten les que ja estan ocupades. Els p
 1. A la llista, fes clic a la roda dentada ⚙ → **Importa registres**.
 2. Descarrega la **Plantilla per a l'equipament** i omple una fila per portàtil. Només el número de sèrie (`serial`) és obligatori.
 3. A la columna `audience` escriu `student` (alumnat) o `staff` (professorat).
-4. Puja el fitxer, fes clic a **Prova** i, si no hi ha errors, a **Importa**.
+4. Si ja estan en ús, escriu també l'usuari que tenen (`installed_username`): l'EMS dona per feta la reserva a Kea.
+5. Puja el fitxer, fes clic a **Prova** i, si no hi ha errors, a **Importa**.
 
 Els portàtils importats queden sense verificar fins que algú en llegeix l'etiqueta.
 
@@ -142,7 +159,7 @@ Si el portàtil està prestat, registra'n abans la devolució, excepte si l'han 
 La fitxa es conserva amb tot l'historial. Per trobar-la, fes servir el filtre **De baixa**.
 
 - **Desfés la baixa**: el portàtil torna a l'inventari, sense lloc.
-- **Allibera'n les adreces**: permet donar la seva VPN a un altre portàtil. Fes-ho només quan se n'hagi revocat la clau.
+- **Allibera'n les adreces**: permet donar la seva VPN i la seva Wi-Fi a un altre portàtil. Fes-ho només quan se n'hagi revocat la clau i tret la reserva de Kea.
 
 ---
 

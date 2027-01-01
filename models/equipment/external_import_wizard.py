@@ -13,9 +13,12 @@ from .equipment_external import SOURCES, plain
 # The first guess for each column, by what its title contains; afterwards EMS remembers what was chosen.
 TITLES = {
     'serial': ('serie', 'serial', 'n/s', 's/n'), 'sace': ('sace',), 'state': ('estat', 'estado', 'status', 'state'),
-    'last_seen': ('ultim inventari', 'ultimo inventario', 'last inventory', 'ultim contacte', 'last contact', 'data d\'inventari'),
-    'model': ('model',)}
-SOURCE_TARGETS = {'indic': ('serial', 'sace', 'model', 'state'), 'glpi': ('serial', 'model', 'last_seen')}
+    'last_seen': ('ultim inventari', 'ultimo inventario', 'last inventory', 'ultim contacte', 'last contact', 'data d\'inventari',
+                  'ultima actualitzacio', 'ultima actualizacion', 'last update'),
+    'model': ('model',),
+    # GLPI's usual list does not say what each computer is, but the place tells the laptops apart.
+    'type': ('subcategor', 'tipo', 'type', 'ubicaci', 'location')}
+SOURCE_TARGETS = {'indic': ('serial', 'sace', 'model', 'type', 'state'), 'glpi': ('serial', 'model', 'type', 'last_seen')}
 # What a computer answers when its manufacturer did not write its serial number.
 NO_SERIAL = {'NONE', 'N/A', 'NA', '-', '0', 'DEFAULTSTRING', 'TOBEFILLEDBYO.E.M.', 'SYSTEMSERIALNUMBER', 'NOTSPECIFIED', 'UNKNOWN'}
 
@@ -176,5 +179,5 @@ class EmsEquipmentImportWizardColumn(models.TransientModel):
     position = fields.Integer()
     name = fields.Char(string="Column of the file")
     target = fields.Selection(string="What it is", selection=[
-        ('serial', "Serial number"), ('sace', "SACE code"), ('model', "Model"), ('state', "State"),
+        ('serial', "Serial number"), ('sace', "SACE code"), ('model', "Model"), ('type', "Type of equipment"), ('state', "State"),
         ('last_seen', "Last seen on the network")])

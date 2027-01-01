@@ -205,6 +205,52 @@ class TestEquipmentExternal(TransactionCase):
         self._glpi(('TEX0ZZZ1', self._days(1)))
         self.assertEqual(self._warnings(self.one), {'not_installed'})
 
+    def test_gone_in_indic_but_seen(self):
+        """INDIC gives it as disappeared and GLPI has just seen it: whether or not it is in EMS."""
+        upload(self.managed, 'indic', "Serial;Estat\nSTEX0AAA1;Desaparegut\nSTEX0AAA9;Desaparegut\nSTEX0AAA2;Entregat\n")
+        self._glpi(('TEX0AAA1', self._days(1)), ('TEX0AAA9', self._days(40)), ('TEX0AAA2', self._days(1)))
+        self.assertEqual(self._warnings(self.one), {'gone_seen'})
+        self.assertFalse(self._warnings(self.two))
+        self.assertEqual(self._warnings(serial='TEX0AAA9'), {'gone_seen', 'unregistered_glpi'})
+        self._glpi(('TEX0ZZZ1', self.today + timedelta(days=100)))
+        self.assertFalse(self._warnings(self.one) | self._warnings(serial='TEX0AAA9') - {'unregistered_glpi'}, "not seen lately")
+
+    def test_retired_and_gone_in_indic_is_right(self):
+        self.two._ems_retire('lost', self._days(10))
+        upload(self.managed, 'indic', INDIC)
+        self._glpi(('TEX0AAA2', self._days(20)))
+        self.assertFalse(self._warnings(self.two))
+        self._glpi(('TEX0AAA2', self._days(2)))
+        self.assertEqual(self._warnings(self.two), {'stolen_seen'})
+
+    # --- types -----------------------------------------------------------------------------
+
+    def test_titles_of_the_real_files(self):
+        Wizard = self.managed['ems.equipment.import_wizard']
+        self.env['ir.config_parameter'].search([('key', 'like', 'ems.equipment_import_columns.')]).unlink()
+        indic = ['Codi centre', 'Subcategoria', 'Model', 'Núm. sèrie', 'SACE', 'Abonat', 'Estat', 'Maqueta', 'Identificador', 'Usuari/ària',
+                 'Persona', 'Perfil', 'Etapa', 'Curs', 'Estat usuari/ària', 'Espai lliure (GB)', 'Clau Bitlocker', 'Sist. Op.',
+                 "Tipus d'usuari", 'Darrer accés']
+        self.assertEqual(Wizard._ems_guess('indic', indic), {
+            'Núm. sèrie': 'serial', 'SACE': 'sace', 'Model': 'model', 'Estat': 'state', 'Subcategoria': 'type'})
+        glpi = ['Nombre', 'Entidad', 'Ubicaciones', 'Estado', 'Fabricantes', 'Número de serie', 'Modelo', 'Sistema operativo - Nombre',
+                'Componentes - Procesadores', 'Componentes - Memoria', 'Red - IP', 'Última actualización', 'Última fecha de arranque', 'ID']
+        expected = {'Número de serie': 'serial', 'Modelo': 'model', 'Última actualización': 'last_seen', 'Ubicaciones': 'type'}
+        self.assertEqual(Wizard._ems_guess('glpi', glpi), expected)
+        # GLPI's own type is better than the place, when the file has it.
+        self.assertEqual(Wizard._ems_guess('glpi', glpi + ['Tipo'])['Tipo'], 'type')
+
+    def test_only_the_types_ems_keeps_are_asked_to_be_registered(self):
+        upload(self.managed, 'indic', "Serial;Subcategoria\nTYP0001;Portàtil\nTYP0002;Monitor 24\nTYP0003;Carro portàtils\nTYP0004;\n")
+        upload(self.managed, 'glpi', "Serial;Ubicaciones\nTYP0005;2.10 Ada\nTYP0006;Portatil alumne\n")
+        warned = {serial for serial in ('TYP0001', 'TYP0002', 'TYP0003', 'TYP0004', 'TYP0005', 'TYP0006') if self._warnings(serial=serial)}
+        self.assertEqual(warned, {'TYP0001', 'TYP0004', 'TYP0006'})
+        self.managed['ems.equipment.external_type'].search([('name', '=', 'Monitor 24')]).followed = True
+        self.assertEqual(self._warnings(serial='TYP0002'), {'unregistered_indic'})
+        # A file without that column does not forget it.
+        upload(self.managed, 'indic', "Serial\nTYP0003\n")
+        self.assertFalse(self._warnings(serial='TYP0003'))
+
     # --- following up ----------------------------------------------------------------------
 
     def test_unregistered_is_opened_with_what_is_known_and_can_be_ignored(self):

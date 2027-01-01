@@ -79,6 +79,8 @@ La columna **Por hacer** dice qué necesita cada uno:
 
 La columna **Fichero de Ansible** dice si el portátil ya sale en un fichero (**Generado**) o aún no (**Sin generar**). Si después cambia el usuario, la contraseña o alguna dirección, hace falta otro fichero. Para separarlos, usa los filtros **Sin el fichero de Ansible** y **Con el fichero de Ansible**.
 
+La columna **Reserva en Kea** dice lo mismo de la [reserva de su dirección de Wi-Fi](#reservar-las-direcciones-en-kea).
+
 Para varios a la vez, márcalos y usa **Acciones**.
 
 Al hacer clic en **Ya está configurado**, EMS te pide confirmación, te avisa si de alguno no se ha generado el fichero y te dice a qué estado pasa cada portátil. Cuando lo confirmas, salen de esta lista: los encontrarás en **Inventario → Equipamiento**.
@@ -100,6 +102,20 @@ Para volver a configurar un portátil disponible, haz clic en **Acciones → Dev
 
 Las direcciones se reparten seguidas y se saltan las que ya están ocupadas. Los portátiles que ya tienen las conservan.
 
+### Reservar las direcciones en Kea
+
+Con su reserva, cada portátil recibe siempre la misma dirección de Wi-Fi.
+
+1. Ve a **Equipamiento → Configuración → Fichero para Kea**. Salen los portátiles que no tienen la reserva o que han cambiado de dirección. Para elegirlos tú, márcalos en la lista y haz clic en **Acciones → Fichero para Kea**.
+2. Haz clic en **Descargar el fichero**.
+3. En la configuración de Kea, añade lo que hay en el fichero a las `reservations` de la red Wi-Fi.
+4. Comprueba la configuración con `kea-dhcp4 -t` y vuelve a cargarla.
+
+![Fichero para Kea](../../assets/admin/admin-equipment-kea.png)
+
+- Si la columna **Reserva en Kea** dice **Ha cambiado: sustituidla en Kea**, sustituye la reserva antigua: Kea no acepta la misma MAC dos veces.
+- Los que no tienen la MAC o la dirección de Wi-Fi quedan fuera del fichero. Para encontrarlos, usa el filtro **Sin dirección MAC**.
+
 ---
 
 ## Importar los portátiles que ya tenéis
@@ -107,7 +123,8 @@ Las direcciones se reparten seguidas y se saltan las que ya están ocupadas. Los
 1. En la lista, haz clic en la rueda dentada ⚙ → **Importar registros**.
 2. Descarga la **Plantilla para el equipamiento** y rellena una fila por portátil. Solo el número de serie (`serial`) es obligatorio.
 3. En la columna `audience` escribe `student` (alumnado) o `staff` (profesorado).
-4. Sube el fichero, haz clic en **Probar** y, si no hay errores, en **Importar**.
+4. Si ya están en uso, escribe también el usuario que tienen (`installed_username`): EMS da por hecha su reserva en Kea.
+5. Sube el fichero, haz clic en **Probar** y, si no hay errores, en **Importar**.
 
 Los portátiles importados quedan sin verificar hasta que alguien lee su etiqueta.
 
@@ -142,7 +159,7 @@ Si el portátil está prestado, registra antes su devolución, salvo que lo haya
 La ficha se conserva con todo el historial. Para encontrarla, usa el filtro **De baja**.
 
 - **Deshacer la baja**: el portátil vuelve al inventario, sin lugar.
-- **Liberar sus direcciones**: permite dar su VPN a otro portátil. Hazlo solo cuando se haya revocado su clave.
+- **Liberar sus direcciones**: permite dar su VPN y su Wi-Fi a otro portátil. Hazlo solo cuando se haya revocado su clave y quitado su reserva de Kea.
 
 ---
 

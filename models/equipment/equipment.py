@@ -20,7 +20,8 @@ RETIRE_REASONS = [
 # Physically at the centre, whatever still has to be done to it.
 AT_CENTRE = ('registered', 'available', 'assigned')
 # Computed, or set only by EMS's own flows (retiring it and undoing it): see write().
-FLOW_FIELDS = frozenset({'state', 'config_step', 'retire_date', 'retire_reason', 'retire_note', 'ansible_key', 'ansible_state'})
+FLOW_FIELDS = frozenset({'state', 'config_step', 'retire_date', 'retire_reason', 'retire_note', 'ansible_key', 'ansible_state',
+                         'kea_key', 'kea_state'})
 # What there still is to do with Ansible: see _ems_config_step().
 ANSIBLE_STEPS = ('ansible', 'guest', 'password')
 # What a person may type in different ways and must be compared as one: kept in a single form.
@@ -108,6 +109,11 @@ class EmsEquipment(models.Model):
         compute='_compute_ansible_state', store=True, compute_sudo=True,
         help="Whether it is in a file for Ansible. When its user, its password or its addresses change afterwards, "
              "another file is needed.")
+    kea_key = fields.Char(readonly=True, copy=False, help="The MAC and WiFi addresses Kea has reserved: see _ems_kea_key().")
+    kea_state = fields.Selection(
+        selection=[('missing', "Not generated"), ('changed', "Changed: replace it in Kea"), ('ready', "Generated")],
+        string="Kea reservation", compute='_compute_kea_state', store=True, compute_sudo=True, index='btree_not_null',
+        help="Whether the reservation of its WiFi address is in a file for Kea.")
     next_state = fields.Selection(
         selection=[('available', "Available"), ('assigned', "Assigned"), ('lent', "Lent")], string="It becomes",
         compute='_compute_next_state', help="Its state once it is configured.")
@@ -198,6 +204,27 @@ class EmsEquipment(models.Model):
         """They have just been written in a file. sudo: nobody has access to the passwords."""
         for equipment in self.sudo():
             equipment.ansible_key = equipment._ems_ansible_key()
+
+    def _ems_kea_key(self):
+        self.ensure_one()
+        return f"{self.mac or ''}|{self.lan_ip or ''}"
+
+    @api.depends('kea_key', 'mac', 'lan_ip', 'retire_reason', 'category_id.network_required')
+    def _compute_kea_state(self):
+        for equipment in self:
+            if equipment.retire_reason or not equipment.category_id.network_required:
+                equipment.kea_state = False
+            elif not equipment.kea_key:
+                equipment.kea_state = 'missing'
+            else:
+                # What was not known when it was written down may be completed later: it is the same reservation.
+                same = all(before in ('', now) for before, now in zip(equipment.kea_key.split('|'), equipment._ems_kea_key().split('|')))
+                equipment.kea_state = 'ready' if same else 'changed'
+
+    def _ems_in_kea_file(self):
+        """Their reservations have just been written in a file, or Kea already had them."""
+        for equipment in self._ems_flow():
+            equipment.kea_key = equipment._ems_kea_key()
 
     @api.depends('current_loan_id.state')
     def _compute_next_state(self):
@@ -345,6 +372,8 @@ class EmsEquipment(models.Model):
         equipments._ems_link_count_lines()
         equipments._ems_link_delivery_lines()
         equipments._ems_link_external()
+        # In use before EMS: Kea has had its reservation since then.
+        equipments.filtered('installed_username')._ems_in_kea_file()
         return equipments
 
     def _ems_link_delivery_lines(self):
@@ -478,6 +507,10 @@ class EmsEquipment(models.Model):
                 'default_loan_ids': self.current_loan_id.ids, 'dialog_size': 'extra-large',
                 'default_guest_ids': self.filtered(lambda equipment: equipment.config_step == 'guest').ids},
         }
+
+    def action_kea_file(self):
+        """The file for Kea of the chosen ones (see ems.equipment.kea_wizard)."""
+        return self._ems_wizard_action('ems.equipment.kea_wizard', _("File for Kea"), dialog_size='large')
 
     def _ems_retire(self, reason, date, note=False, replacement=None):
         """Retires the equipment. It keeps its addresses, so a stolen laptop's VPN is not given to

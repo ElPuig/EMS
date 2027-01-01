@@ -154,6 +154,7 @@ class EmsStudentYearRecord(models.Model):
         # EMS generated, which write() below keeps from being flagged afterwards.
         imported = bool(self.env.context.get('import_file'))
         if not (imported or self.env.su):
+            self.check_access('create')
             raise UserError(_("A record of the academic history is added with its own wizard or by importing a file."))
         for vals in vals_list:
             if imported:
@@ -167,6 +168,8 @@ class EmsStudentYearRecord(models.Model):
             raise UserError(_("Whether a record of the academic history was imported from a file "
                               "cannot be changed."))
         if not self.env.su:
+            # Who may not write at all is told so, not which fields the screen lets edit.
+            self.check_access('write')
             self._ems_check_typed_fields(vals)
         newly_titled = self.filtered(lambda record: not record.title_obtained) \
             if vals.get('title_obtained') else self.browse()

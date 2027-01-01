@@ -1281,7 +1281,7 @@ class EmsExOfficioWithdrawalReview(models.Model):
     withdrawal_id = fields.Many2one(string="Case file", comodel_name='ems.ex_officio_withdrawal', required=True,
                                     ondelete='cascade', index=True)
     line_id = fields.Many2one(string="Roll-call", comodel_name='ems.attendance_session_line', required=True,
-                              ondelete='cascade')
+                              ondelete='cascade', index=True)
     kind = fields.Selection(string="Kind", required=True, selection=[
         ('attendance', 'Attendance'),
         ('justification', 'Justified absence'),

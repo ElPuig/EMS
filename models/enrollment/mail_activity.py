@@ -57,7 +57,7 @@ class MailActivity(models.Model):
         Odoo unlinks it) or discarded, close it for every other secretary too by
         removing the sibling activities on the same enrollment."""
         siblings = self.env['mail.activity']
-        if not self.env.context.get('ems_activity_cascade'):
+        if self and not self.env.context.get('ems_activity_cascade'):
             comment_type = self.env.ref(
                 'ems.mail_activity_enrollment_comment', raise_if_not_found=False
             )

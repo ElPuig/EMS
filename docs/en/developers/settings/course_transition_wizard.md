@@ -204,8 +204,9 @@ archived.
 leftover) fixes this with a condition keyed on the session's own archived state instead of student
 scope — correct regardless of which run originally archived the underlying session:
 
-- `ems.attendance_justification`: archived if it has at least one `attendance_session_line_ids`
-  entry and **all** of them point at an already-archived session.
+- `ems.attendance_justification`: archived once its `end_date` has passed and no line of an active
+  session uses it, neither in its own `attendance_session_line_ids` nor through the line's
+  `attendance_justification_id`/`attendance_prevision_id`.
 - `ems.attendance_issue_status`: archived directly by a domain on
   `attendance_session_line_id.attendance_session_id.active = False`. Its parent
   `attendance_issue_student`/`attendance_issue_tutor` are then archived too, once each is left with
@@ -576,6 +577,29 @@ by its empty destination group.
 Reproduced twice during the first full rehearsal: transitioning ESO/BTX/AO first listed 17
 students as `place`, and all 17 ended the run with no group (their own studies placed them in
 the second run, which is the intended flow).
+
+### Cost of the apply (issue #1099)
+
+What the apply does must cost what is in scope, never (scope x everything the centre has). Three
+places used to break that and are pinned by tests in `tests/test_course_transition.py`:
+
+- **Deleting needs an index on whatever points at the deleted rows.** PostgreSQL checks every foreign
+  key of each deleted row; without an index it reads the whole referencing table once per row. Half
+  the time of a whole-centre run went in `ems.attendance_issue_status` being read once per deleted
+  roll-call line. `test_what_the_transition_deletes_is_looked_up_by_an_index` lists the
+  models the transition deletes from: a new `Many2one` to one of them needs `index=`, and a new model
+  deleted here goes in that list.
+- **`_apply_attendance_records_archival()` works on all the justifications at once**, not with one
+  search over the roll-call lines for each.
+- **`_ems_clear_operational_records()` works by batches of 100 students**: one at a time,
+  every deletion of grades synchronised the evaluations of the whole centre again.
+
+Measured on a development database (1,243 students, 128,000 roll-call lines, 23,000 attendance issues,
+387 enrollments for the incoming course), all the studies in one run and in a rolled-back
+transaction: 115 s and 137,000 queries (382 s and 233,000 before), with the same result in every
+table. With four more courses of attendance history added (638,000 roll-call lines) it takes the same.
+The preview takes under 1 s. What is left grows with the number of students, enrollments and
+teaching blocks in scope.
 
 ### Conditional flip (step 5)
 

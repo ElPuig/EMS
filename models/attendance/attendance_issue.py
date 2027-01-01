@@ -16,7 +16,7 @@ class EmsAttendanceIssueTutor(models.Model):
     # The tutor gets these issues in their daily summary (res.users._ems_send_daily_summary),
     # at the moment chosen in their profile: the last summary that reported this day, and when
     # the next one is due while some issue of the day is still waiting for it.
-    summary_message_id = fields.Many2one(string="Daily summary", comodel_name="mail.message", readonly=True, copy=False)
+    summary_message_id = fields.Many2one(string="Daily summary", comodel_name="mail.message", readonly=True, copy=False, index='btree_not_null')
     sent_date = fields.Datetime(string="Sent on", related="summary_message_id.date")
     schedule_date = fields.Datetime(string="Scheduled on", compute="_compute_summary_state")
     status = fields.Selection(string="Status", compute="_compute_summary_state", selection=[
@@ -175,18 +175,16 @@ class EmsAttendanceIssueTutor(models.Model):
         return {'status': ordered[0], 'subjects': ", ".join(subject for subject in subjects if subject)}
 
     def remove_if_empty(self):
-        for issue_student in self.attendance_issue_student_ids:
-            if len(issue_student.attendance_issue_status_ids) == 0: issue_student.unlink()
-
-        if len(self.attendance_issue_student_ids) == 0:
-            self.unlink()
+        self.attendance_issue_student_ids.filtered(
+            lambda issue_student: not issue_student.attendance_issue_status_ids).unlink()
+        self.filtered(lambda issue_tutor: not issue_tutor.attendance_issue_student_ids).unlink()
 
 class EmsAttendanceIssueStudent(models.Model):
     _name = "ems.attendance_issue_student"
     _description = "Attendance issue (student): groups the attendance's issues by student."
     _inherit = ['ems.base']
 
-    attendance_issue_tutor_id = fields.Many2one(string="Tutor notification data", comodel_name="ems.attendance_issue_tutor", ondelete='cascade')
+    attendance_issue_tutor_id = fields.Many2one(string="Tutor notification data", comodel_name="ems.attendance_issue_tutor", ondelete='cascade', index=True)
     attendance_issue_status_ids = fields.One2many(string="Sessions", comodel_name="ems.attendance_issue_status", inverse_name="attendance_issue_student_id")
     student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]", ondelete='cascade')
     date = fields.Date(string="Date", related="attendance_issue_tutor_id.issue_date")
@@ -201,8 +199,8 @@ class EmsAttendanceIssueStatus(models.Model):
     _description = "Attendance issue (status): contains the data about an attendance issue."
     _inherit = ['ems.base']
 
-    attendance_issue_student_id = fields.Many2one(string="Student notification data", comodel_name="ems.attendance_issue_student", ondelete='cascade')
-    attendance_session_line_id = fields.Many2one(string="Status data", comodel_name="ems.attendance_session_line", required=True, ondelete='cascade')
+    attendance_issue_student_id = fields.Many2one(string="Student notification data", comodel_name="ems.attendance_issue_student", ondelete='cascade', index=True)
+    attendance_session_line_id = fields.Many2one(string="Status data", comodel_name="ems.attendance_session_line", required=True, ondelete='cascade', index=True)
     attendance_session_id = fields.Many2one(string="Session", related="attendance_session_line_id.attendance_session_id", store=False)
 
     notification_id = fields.Many2one(string="Notification", comodel_name="queue.job")
@@ -230,7 +228,7 @@ class EmsAttendanceIssueStatus(models.Model):
     teacher_id = fields.Many2one(string="Teacher", related="attendance_session_id.session_teacher_id")
     time_range = fields.Char(string="Time range", related="attendance_session_id.time_range")
     pending = fields.Boolean(string="Pending", compute="_compute_pending", store=False)
-    rectified_by = fields.Many2one(string="Rectified by", comodel_name="ems.attendance_issue_status", ondelete='cascade')
+    rectified_by = fields.Many2one(string="Rectified by", comodel_name="ems.attendance_issue_status", ondelete='cascade', index='btree_not_null')
     rectification = fields.Boolean(string="Rectification", default=False)
 
     # NOTE: tutor needed for permission purposes

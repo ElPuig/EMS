@@ -23,8 +23,7 @@ class EmsBase(models.AbstractModel):
     # TODO: Some Odoo models define this method to archive them and also their related fields.
     #       Implement this in all our models! Needed, for example, to avoid deleting sessions.
     def action_archive(self):
-        for record in self:
-            record.active = False
+        self.active = False
 
     @api.model
     def check_can_print_schedule_declaration(self):

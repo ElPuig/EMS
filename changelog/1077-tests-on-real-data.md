@@ -24,3 +24,4 @@
 ## Tests that failed, or took minutes, on a database with real data:
 - The departure reason colour tests no longer assume that nobody has chosen a colour for "Fired": they check what EMS ships, and that an upgrade keeps the colour the centre chose.
 - The absence coverage tests remove a school holiday once per class instead of once per test, which more than halves their time, and a new one checks that the guard duty board of a day doesn't read the covers, notices and absences of other days.
+- The manual's screenshot of the attendance Reports screen is now taken from the real menu, so it shows the "Count" column the text describes.

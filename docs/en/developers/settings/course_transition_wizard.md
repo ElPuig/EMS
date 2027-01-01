@@ -43,6 +43,7 @@ Step 5 resets every study back to `active` when the flip happens, so the next co
 
 | Blocker | Rule |
 |---------|------|
+| The window is out of date | `source_course_id` is no longer the current course, or a study of `study_ids` has already been transitioned (`_outdated_reasons()`, issue #1106) |
 | Target course | It exists and is different from `source_course_id` |
 | Evaluation not closed | Every `ems.grade_subject` of the **last round** (max existing `round` per group·subject) of the groups in scope is in state `final`, linking the offenders to `ems.action_grade_evaluation_state_wizard` |
 | Confirmed enrollment with no group | No `sale.order` of `_incoming_orders()` lacks `ems_group_id` (D13) |
@@ -77,7 +78,9 @@ This mirrors the semantics already frozen in the academic history, where `ems.st
 
 ```mermaid
 flowchart TD
-    S0["0 · Academic history<br/>generate_for_students(scope, source)"] --> GUARD{"Step 0 OK?"}
+    LOCK["Lock: one transition at a time<br/>_lock_transitions()"] --> SAME{"Still what the preview showed?<br/>_check_preview_still_matches()"}
+    SAME -- no --> REFUSE["Refuse, nothing written"]
+    SAME -- yes --> S0["0 · Academic history<br/>generate_for_students(scope, source)"] --> GUARD{"Step 0 OK?"}
     GUARD -- no --> ABORT["Abort the whole wizard"]
     GUARD -- yes --> S0B["0b · Planning rollover<br/>_apply_planning_rollover()"]
     S0B --> S1["1 · Graduates → alumni<br/>_ems_convert_to_ex_student()"]
@@ -94,6 +97,17 @@ flowchart TD
 ```
 
 Steps 3 and 4 are a single bulk call to `sale.order._ems_apply_destination_placement()`, which is already idempotent and already ordered (group before subject enrollments). Every step is scoped to `study_ids` except the flip.
+
+### Only the preview that is on screen is applied (issue #1106)
+
+`action_apply()` deletes the grades and the roll-calls the year records were copied from, so running it twice over the same studies would write their history again from nothing. Hiding the button once `state` is `done` does not prevent it: a second tab, a double click or an RPC call keep a preview of their own. Before anything is written, on the server:
+
+1. **`_lock_transitions()`** takes a row lock on every `ems.study` (`FOR NO KEY UPDATE NOWAIT`, which does not hold up whoever is only referring to a study) and keeps it until the commit. Every study, not only the ones in scope, because two partial runs would still race on the flip. While another transition is running, the click is refused at once. If the other one finished after this request had started, PostgreSQL answers with a serialization error, Odoo's `retrying()` runs the request again with fresh data, and the checks below refuse it.
+2. **`_outdated_reasons()`**: the outgoing course must still be the current one (after the flip every study is `active` again, so only the course tells an old window) and no study in scope may be `transitioned` (which is what tells it before the flip). It is also the first blocker of the preview.
+3. **`_changed_since_preview()`** rebuilds the lines and compares student, study, group, action and destination with the ones shown. Any difference asks for a new preview: what the operator approved is that list.
+4. **`_collect_blockers()`** again, since an evaluation may have been reopened meanwhile.
+
+A preview of other studies that are still pending remains valid after a partial run. Changing the courses or the studies of the window sends it back to `draft` (`_onchange_scope()` and `write()`).
 
 ### Step 0b: planning rollover (issue #503)
 
@@ -529,6 +543,8 @@ It is not hypothetical: `ems.withdrawal_wizard.action_apply()` regenerates on ev
 
 The guard lives in `_generate_one()` rather than in the withdrawal wizard: three callers reach it (the transition, the withdrawal wizard and `freeze_on_leaving`), and a fourth would reintroduce the bug. An explicit `group=` argument still refreshes normally, which is what `freeze_on_leaving()` relies on.
 
+A student the transition **did** place has a group, but next course's: the record is protected there by `_ems_is_closed()` (see [`year_record.md`](../grades/year_record.md#a-closed-year-is-never-regenerated-issue-1106)).
+
 ### The preview only promises what THIS run will do (D19)
 
 `_incoming_orders()` filters by `study_ids`, so a run places into its own studies and nothing else. A CFGM graduate moving up to a CFGS the centre has not transitioned yet is therefore **not** placed by the CFGM run — their destination study's run will do it — and step 4b detaches them in the meantime.
@@ -627,7 +643,8 @@ The wizard writes through `sudo()` where the reused helpers already do (`_ems_ap
 
 - **Backup checkbox** — a single mandatory confirmation ("I have taken a backup") enables Apply.
 - **Step 0 gates step 8** — the operational records are only deleted once the history has been frozen.
-- **Idempotency** — every step can be re-run if the transition is interrupted, step 8 excepted.
+- **One transaction** — an interrupted transition leaves nothing behind, and one that finished cannot be applied again (see "Only the preview that is on screen is applied").
+- **Second line of defence** — the year record generator never rewrites a closed year, whoever calls it.
 - **Grade sessions must be deleted** (step 8) because `UNIQUE(group_id, subject_id, round)` carries no course; deleting them also resets `is_locked` naturally.
 - **`has_graduated` is permanent** — never reset, and readonly on the contact form (D2).
 

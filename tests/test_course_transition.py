@@ -480,6 +480,155 @@ class TestCourseTransition(TransactionCase):
         with self.assertRaises(UserError):
             wizard.action_apply()
 
+    # --- apply: a preview that no longer matches (issue #1106) ------------------
+
+    def _history(self, student):
+        record = self.env['ems.student.year_record'].search([
+            ('student_id', '=', student.id), ('course_id', '=', self.source_course.id)])
+        return [(record.id, record.group_id.id, record.study_id.id, record.academic_result)] + sorted(
+            (subject.subject_id.id, subject.internal_grade, outcome.outcome_id.id, outcome.final_score)
+            for subject in record.subject_record_ids for outcome in subject.outcome_record_ids)
+
+    def _graded_and_placed(self, name):
+        """A student with grades to freeze who moves up to the second year."""
+        student = self._student(name)
+        self._scored(student, self.group1, self.subject_int, self.outcome_int)
+        self._order(student, self.group2, state='sale')
+        return student
+
+    def _previewed(self, studies=None):
+        wizard = self._wizard(studies, backup_done=True)
+        wizard.action_preview()
+        self.assertFalse(wizard.has_blockers, wizard.blocking_html)
+        return wizard
+
+    def _assert_refused(self, wizard, message):
+        with self.assertRaisesRegex(UserError, message):
+            wizard.action_apply()
+
+    def test_the_same_preview_is_not_applied_twice(self):
+        student = self._graded_and_placed('CTW Same Preview')
+        wizard = self._applied()
+        saved = self._history(student)
+        self.assertEqual(len(saved), 2)
+        self._assert_refused(wizard, "already been applied")
+        self.assertEqual(self._history(student), saved)
+
+    def test_an_old_preview_is_refused_once_its_study_has_transitioned(self):
+        student = self._graded_and_placed('CTW Old Partial')
+        old = self._previewed()
+        self._applied()
+        self.assertEqual(self.env.company.current_course_id, self.source_course)
+        saved = self._history(student)
+        self._assert_refused(old, "already been transitioned")
+        self.assertEqual(self._history(student), saved)
+        self.assertEqual(student.main_group_id, self.group2)
+
+    def test_an_old_preview_is_refused_once_the_course_has_changed(self):
+        """The serious case: the flip leaves every study active again, so only the course tells
+        that the preview is old, and by then the grades it would copy are deleted."""
+        student = self._graded_and_placed('CTW Old Flipped')
+        old = self._previewed()
+        self._transition_everything_else()
+        self._applied()
+        self.assertEqual(self.env.company.current_course_id, self.target_course)
+        self.assertEqual(self.study.transition_state, 'active')
+        saved = self._history(student)
+        self._assert_refused(old, "The current course is now")
+        self.assertEqual(self._history(student), saved)
+        self.assertEqual(student.enrollment_ids.group_id, self.group2)
+
+    def test_an_old_window_cannot_be_previewed_again_either(self):
+        old = self._previewed()
+        self._transition_everything_else()
+        self._applied()
+        old.action_preview()
+        self.assertTrue(old.has_blockers)
+        self.assertIn("The current course is now", old.blocking_html)
+
+    def test_a_study_already_transitioned_cannot_be_prepared_again(self):
+        self._applied()
+        again = self._wizard(self.study | self.study_other)
+        again.action_preview()
+        self.assertTrue(again.has_blockers)
+        self.assertIn(self.study.display_name, again.blocking_html)
+
+    def test_a_preview_of_other_studies_still_works_after_a_run(self):
+        """The transition is done by groups of studies, each with its own window if they like."""
+        first = self._graded_and_placed('CTW First Study')
+        second = self._student('CTW Second Study', group=self.group_other)
+        pending = self._previewed(self.study_other)
+        self._applied()
+        saved = self._history(first)
+        pending.action_apply()
+        self.assertEqual(pending.state, 'done')
+        self.assertEqual(self.study_other.transition_state, 'transitioned')
+        self.assertTrue(second.year_record_ids)
+        self.assertEqual(self._history(first), saved)
+
+    def test_a_preview_is_refused_while_another_transition_runs(self):
+        """At once, instead of waiting for the other one and failing on its changes."""
+        student = self._graded_and_placed('CTW Concurrent')
+        wizard = self._previewed()
+        with self.registry.cursor() as other:
+            other.execute("SELECT id FROM ems_study FOR NO KEY UPDATE")
+            self._assert_refused(wizard, "Another course transition is being applied")
+        self.assertFalse(student.year_record_ids)
+        wizard.action_apply()
+        self.assertEqual(wizard.state, 'done')
+
+    def test_a_preview_is_refused_when_its_students_changed(self):
+        student = self._graded_and_placed('CTW Changed')
+        wizard = self._previewed()
+        for change in (
+                lambda: student.write({'main_group_id': self.group2.id}),
+                lambda: student.write({'exit_type': 'graduation', 'exit_course_id': self.source_course.id}),
+                lambda: self._student('CTW New Arrival'),
+                lambda: self.env['sale.order'].search([('partner_id', '=', student.id)])._action_cancel()):
+            with self.subTest(change=change), self.env.cr.savepoint() as savepoint:
+                change()
+                self._assert_refused(wizard, "since the preview")
+                self.assertFalse(student.year_record_ids)
+                savepoint.rollback()
+                self.env.invalidate_all()
+        wizard.action_apply()
+        self.assertEqual(wizard.state, 'done')
+
+    def test_a_preview_is_refused_when_a_blocker_appeared_since(self):
+        self._graded_and_placed('CTW Reopened')
+        wizard = self._previewed()
+        self.env['ems.grade_subject'].search([('group_id', '=', self.group1.id)]).evaluation_id.state = 'open'
+        self._assert_refused(wizard, "not finalised")
+
+    def test_changing_the_scope_asks_for_a_new_preview(self):
+        for vals in ({'study_ids': [(4, self.study_other.id)]}, {'target_course_id': self.source_course.id}):
+            with self.subTest(vals=vals):
+                wizard = self._previewed()
+                wizard.write(vals)
+                self.assertEqual(wizard.state, 'draft')
+                self._assert_refused(wizard, "Run the preview")
+
+    # --- a closed year is never rewritten from what is left of it (issue #1106) ---
+
+    def test_withdrawing_a_placed_student_keeps_the_closed_year(self):
+        """Their group is already next course's, while the centre is still on the one that ends."""
+        student = self._graded_and_placed('CTW Withdrawn In July')
+        self._applied()
+        saved = self._history(student)
+        self.env['ems.withdrawal_wizard'].with_context(active_ids=student.ids).create({}).action_apply()
+        self.assertEqual(student.contact_type, 'withdrawal')
+        self.assertEqual(self._history(student), saved)
+
+    def test_undoing_that_withdrawal_keeps_the_closed_year(self):
+        student = self._graded_and_placed('CTW Withdrawn And Back')
+        self._order(student, self.group1, state='sale', course=self.source_course)
+        self._applied()
+        saved = self._history(student)
+        self.env['ems.withdrawal_wizard'].with_context(active_ids=student.ids).create({}).action_apply()
+        student.action_undo_withdrawal()
+        self.assertEqual(student.contact_type, 'student')
+        self.assertEqual(self._history(student), saved)
+
     # --- apply step 0: academic history --------------------------------------
 
     def test_apply_freezes_the_history_of_the_whole_scope(self):
@@ -826,13 +975,6 @@ class TestCourseTransition(TransactionCase):
         self.assertTrue(outsider.active)
         self.assertFalse(outsider.year_record_ids)
 
-    def test_apply_is_idempotent_on_graduates(self):
-        graduate = self._graduate('CTW Twice')
-        self._applied()
-        self._applied()
-        self.assertEqual(graduate.contact_type, 'alumni')
-        self.assertFalse(graduate.active)
-
     # --- apply steps 3-4: placement and subject enrollments ------------------
 
     def test_apply_detaches_a_student_with_no_destination(self):
@@ -973,8 +1115,8 @@ class TestCourseTransition(TransactionCase):
     def test_apply_placement_is_idempotent(self):
         student = self._student('CTW Placed Twice')
         self._order(student, self.group2, state='sale')
-        self._applied()
-        self._applied()
+        wizard = self._applied()
+        wizard._apply_placement()
         self.assertEqual(student.main_group_id, self.group2)
         self.assertEqual(len(student.enrollment_ids), 1)
 

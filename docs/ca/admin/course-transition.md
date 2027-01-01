@@ -90,6 +90,19 @@ Què passa, i en quin ordre:
 6. Es marquen els estudis com a transicionats i, si no en queda cap de pendent, **canvia el curs actual**. En aquell moment **s'arxiven** els fitxatges d'entrada i sortida del personal anteriors al curs nou, de manera que les llistes i els informes de fitxatges són del curs que comença.
 7. Es tanquen les matrícules **del curs sortint**: les confirmades es bloquegen (són un registre legal i no es cancel·len mai), les que mai es van confirmar es cancel·len. Les del curs entrant no es toquen.
 
+### Si l'EMS no deixa aplicar
+
+El que s'aplica és exactament el que has vist a la previsualització. Si mentrestant ha canviat alguna cosa, l'EMS **no aplica res** i et diu per què:
+
+| Què ha passat | Què cal fer |
+|---|---|
+| La transició d'aquests estudis ja s'ha aplicat, des d'aquesta finestra o des d'una altra | Tanca la finestra i torna a obrir **Preparar el curs següent**: només surten els estudis que queden |
+| Una altra persona l'està aplicant en aquest moment | Espera que acabi i torna a obrir la finestra |
+| Algun alumne ha canviat de grup, de matrícula o de situació | Fes clic a **Previsualitzar** una altra vegada, revisa la llista i aplica |
+| Ha aparegut un problema que bloqueja, com ara una avaluació oberta de nou | Resol-lo i torna a previsualitzar |
+
+Si canvies el curs o els estudis després de previsualitzar, també hauràs de previsualitzar de nou.
+
 ---
 
 ## Després

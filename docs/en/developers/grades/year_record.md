@@ -49,10 +49,18 @@ flowchart LR
     GOL -- "roundN_score / is_scored,<br/>weight (frozen ponderation)" --> YRO
 ```
 
-`generate_for_students(students, course)` (model method, idempotent on `(student_id, course_id)`: re-running replaces the copied content instead of duplicating). Callers:
+`generate_for_students(students, course)` (model method, idempotent on `(student_id, course_id)`: re-running while the year is open replaces the copied content instead of duplicating). Callers:
 
 1. **Withdrawal wizard** (`ems.withdrawal_wizard.action_apply`) — generates the record **at withdrawal time, before `_ems_convert_to_ex_student()` clears `main_group_id`**. Without this, a mid-course withdrawal would never get a history record (the transition wizard captures by `main_group_id.study_id`).
-2. **Transition wizard** (phase 6, step 0 — future issue) — generates for every student in the studies being transitioned, before any cleanup.
+2. **Transition wizard** (step 0) — generates for every student in the studies being transitioned, before any cleanup.
+
+### A closed year is never regenerated (issue #1106)
+
+The record is the only trace of a closed year: the transition deletes the grades it was copied from. `_generate_one()` therefore returns the existing record untouched, whoever the caller is, when `_ems_is_closed()`: it is not provisional and either its course is no longer the current one, or its study (or the one of the student's group) is already `transitioned` while others are pending. In that window the current course is still the outgoing one, but the student is already in next course's group.
+
+While the year is running a record can be generated again (a student who left the group and came back), and then `_ems_subjects_losing_grades()` keeps each saved subject holding more grades than the evaluations have now (outcomes, the subject's own and the placement's). If nothing live is graded and the student is not leaving, the whole record stays as it was. A convalidation always replaces the subject: its resolution is the grade.
+
+Only the generator is restricted. The writers that correct a closed year on purpose (grade review, work placement grading, convalidations, titles, previous records, deletion of a record added by mistake) change the record itself and do not go through it. `_ems_reopen_after_undone_withdrawal()` only undoes records a withdrawal froze (`exit_type == 'withdrawal'`).
 
 ### Semantics copied, not recomputed
 

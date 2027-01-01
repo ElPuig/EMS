@@ -74719,3 +74719,39 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "The current course is now %(current)s, and this window was opened to close %(outgoing)s. Close it and open \"Set up the next course\" again."
+msgstr "El curs actual ja és %(current)s, i aquesta finestra es va obrir per tancar el curs %(outgoing)s. Tanca-la i torna a obrir «Preparar el curs següent»."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "These studies have already been transitioned: %s. Close this window and open \"Set up the next course\" again, with only the studies that are left."
+msgstr "La transició d'aquests estudis ja s'ha fet: %s. Tanca aquesta finestra i torna a obrir «Preparar el curs següent», només amb els estudis que queden."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "%(count)s student(s) have changed since the preview (group, enrollment, graduation or withdrawal): %(students)s. Press \"Preview\" again and check it before applying."
+msgstr "Alumnes que han canviat des de la previsualització (grup, matrícula, graduació o baixa): %(count)s. Són: %(students)s. Torna a prémer «Previsualitzar» i revisa-ho abans d'aplicar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "Another course transition is being applied right now, so nothing has been done here. Wait for it to finish, close this window and open \"Set up the next course\" again to see what is left."
+msgstr "Ara mateix s'està aplicant una altra transició de curs, així que aquí no s'ha fet res. Espera que acabi, tanca aquesta finestra i torna a obrir «Preparar el curs següent» per veure què queda."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "The transition has not been applied and nothing has been changed."
+msgstr "La transició no s'ha aplicat i no s'ha canviat res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "This transition has already been applied. To transition other studies, close this window and open \"Set up the next course\" again."
+msgstr "Aquesta transició ja s'ha aplicat. Per fer la d'altres estudis, tanca aquesta finestra i torna a obrir «Preparar el curs següent»."

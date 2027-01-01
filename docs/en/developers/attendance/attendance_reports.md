@@ -123,8 +123,8 @@ its own:
   `ems.attendance_session_line.subject_label` (stored compute) is `ems.subject._label_with_topic(topic)`:
   `"ACR: Name - Topic"`, or the subject's display name alone. The same helper builds the template's display
   name and the schedules' labels (`resource.calendar.attendance.get_subject_display_label()`).
-  Renaming a subject recomputes its lines in every course kept; `ems.subject.write()` leaves out a name or an
-  acronym that does not change, because every upgrade writes the official subjects again.
+  It does not depend on the subject's name: `ems.subject.write()` relabels the lines of a renamed subject with one
+  query (`_ems_relabel_subjects()`, see [why](../shared/data_growth.md#stored-fields-that-depend-on-the-catalogue)).
 
 ---
 

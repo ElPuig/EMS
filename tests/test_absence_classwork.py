@@ -4,6 +4,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form
+from odoo.tools import format_date
 
 from .common import create_absence, create_role_employee, create_role_user
 from .test_absence_coverage import AbsenceCoverageCase
@@ -141,9 +142,10 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
         self.env.invalidate_all()
         for user in (self.teacher_a_user, self.head_of_studies):
             self.assertFalse(leave.with_user(user).ems_classwork_editable)
-            for field in ('ems_classwork', 'ems_private_classwork'):
-                with self.assertRaises(UserError):
-                    leave.with_user(user).write({field: 'Too late'})
+            for field, value in (('ems_classwork', 'Too late'), ('ems_private_classwork', 'Too late'),
+                                 ('ems_classwork_texts', {f'{self.group_a.id}-{self.subject.id}': 'Too late'})):
+                with self.subTest(user=user.name, field=field), self.assertRaises(UserError):
+                    leave.with_user(user).write({field: value})
 
     def test_the_teacher_files_it_with_the_request(self):
         with Form(self.env['hr.leave'].with_user(self.teacher_a_user).with_context(
@@ -236,14 +238,6 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
             'request_date_from': self.day, 'request_date_to': self.day, 'ems_full_day': True, 'ems_submitted': True,
             'ems_responsible_declaration': True, 'ems_classwork': 'My own'})
         self.assertEqual(leave.ems_private_classwork, 'My own')
-
-    def test_the_part_left_of_an_announced_absence_keeps_it(self):
-        absence = self._announce()
-        create_absence(self.env, self.teacher_a, self.day, 9, 10, approve=False)
-        parts = self.env['ems.absence_pending'].search([('employee_id', '=', self.teacher_a.id)])
-        self.assertEqual(len(parts), 3)
-        self.assertEqual(set(parts.mapped('classwork')), {TEXT})
-        self.assertIn(absence, parts)
 
     def test_the_teacher_cannot_write_on_the_announced_absence(self):
         absence = self._announce()
@@ -364,6 +358,21 @@ class TestAbsenceClassworkByGroup(AbsenceCoverageCase):
         # Taught, but not that day: there for a text written for other dates.
         self.assertFalse(rows[self.key_b]['affected'])
 
+    def test_the_day_is_told_when_the_weekday_is_not_enough(self):
+        """A short absence with a holiday in between may last over a week: two Mondays apart."""
+        bounds = self.env['ems.absence_pending']._utc_bounds
+        monday = self.day + timedelta(days=7)
+        self.env['resource.calendar.leaves'].create({
+            'name': 'TABC Holidays', 'resource_id': False,
+            'date_from': bounds(self.day + timedelta(days=1), 0, 24)[0],
+            'date_to': bounds(self.day + timedelta(days=6), 0, 24)[1] - timedelta(seconds=1)})
+        rows = self.env['ems.course']._get_classwork_rows(
+            self.teacher_a, bounds(self.day, 0, 24)[0], bounds(monday, 0, 24)[1])
+        self.assertFalse(rows['long'])
+        dates = [format_date(self.env, day, date_format='EEE d MMM') for day in (self.day, monday)]
+        label = {row['key']: row['classes'] for row in rows['rows']}[self.key_a]
+        self.assertEqual(label, f'4 ({dates[0]} 08:00, 09:00, {dates[1]} 08:00, 09:00)')
+
     def test_a_class_without_a_module(self):
         lesson = self.calendar.attendance_ids.filtered(lambda line: line.dayofweek == '0' and line.hour_from == 8)
         lesson.subject_id = False
@@ -414,7 +423,6 @@ class TestAbsenceClassworkByGroup(AbsenceCoverageCase):
         self._leave({}, general='For everybody')
         pending = self.env['ems.absence_pending'].sudo()
         bounds = pending._utc_bounds(self.day, 8, 24)
-        self.env['hr.leave'].search([('employee_id', '=', self.teacher_a.id)])
         announced = pending.create({'employee_id': self.teacher_a.id, 'date_from': bounds[0], 'date_to': bounds[1],
                                     'classwork': 'For everybody', 'classwork_texts': {self.key_a: 'For A'}})
         self.assertEqual(announced.state, 'pending')
@@ -520,13 +528,35 @@ class TestAbsenceClassworkByGroup(AbsenceCoverageCase):
                     leave.with_user(user).read(['ems_classwork_line_ids'])
         self.assertEqual(leave.with_user(self.head_of_studies).ems_classwork_texts, {self.key_a: 'For A'})
 
-    def test_an_absence_already_over_is_closed(self):
-        leave = self._leave({self.key_a: 'For A'})
-        past = self.day - timedelta(days=700)
-        self.env.cr.execute("UPDATE hr_leave SET request_date_from = %s, request_date_to = %s WHERE id = %s", (past, past, leave.id))
+    def test_the_onchange_of_somebody_elses_absence_gives_nothing_away(self):
+        """Whoever asks the form's onchange over an absence that is not theirs, as if it were, gets
+        neither its texts nor which groups have one."""
+        general = 'Secret for everybody'
+        leave = self._leave({self.key_a: 'Secret for A'}, general=general)
+        announced = self._announce(classwork=general, classwork_texts={self.key_a: 'Secret for A'})
         self.env.invalidate_all()
-        with self.assertRaises(UserError):
-            leave.with_user(self.teacher_a_user).write({'ems_classwork_texts': {self.key_a: 'Too late'}})
+        spec = {name: {} for name in ('ems_classwork', 'ems_classwork_texts', 'ems_classwork_rows', 'ems_classwork_editable')}
+        pending_spec = {name: {} for name in ('classwork', 'classwork_texts', 'classwork_rows')}
+        for user in (self.guard_user, self.department_chief):
+            for absence, fields_spec in ((leave, spec), (announced, pending_spec)):
+                if absence == announced and user == self.department_chief:
+                    continue  # the one who announced it
+                forged = absence.with_user(user)
+                with self.subTest(user=user.name, model=absence._name):
+                    self.env.invalidate_all()
+                    form = forged.new({'employee_id': user.employee_id.id}, origin=forged)
+                    self.assertFalse(form['ems_classwork_texts' if absence == leave else 'classwork_texts'])
+                    if absence == leave:
+                        self.assertFalse(form.ems_classwork)
+                        self.assertFalse(form.ems_classwork_editable)
+                    self.env.invalidate_all()
+                    try:
+                        answer = forged.onchange({'employee_id': user.employee_id.id}, ['employee_id'], fields_spec)
+                    except AccessError:
+                        continue
+                    payload = json.dumps(answer, default=str)
+                    self.assertNotIn('Secret', payload)
+                    self.assertNotIn(self.key_a, payload)
 
     # --- announced on the teacher's behalf --------------------------------------------------
 
@@ -564,11 +594,22 @@ class TestAbsenceClassworkByGroup(AbsenceCoverageCase):
         self.assertFalse(form.record.sudo().ems_private_classwork)
 
     def test_the_part_left_of_an_announced_absence_keeps_them(self):
-        self._announce(classwork_texts={self.key_a: 'For A'})
+        absence = self._announce(classwork='For everybody', classwork_texts={self.key_a: 'For A'})
         create_absence(self.env, self.teacher_a, self.day, 9, 10, approve=False)
         parts = self.env['ems.absence_pending'].search([('employee_id', '=', self.teacher_a.id)])
         self.assertEqual(len(parts), 3)
-        self.assertEqual([self._stored(part) for part in parts], [{self.key_a: 'For A'}] * 3)
+        self.assertIn(absence, parts)
+        self.assertEqual([(part.classwork, self._stored(part)) for part in parts], [('For everybody', {self.key_a: 'For A'})] * 3)
+
+    def test_two_announced_absences_in_one_request(self):
+        """What each one says, one after another: a group with its own text in one of them only keeps
+        what the other says for all the groups."""
+        bounds = self.env['ems.absence_pending']._utc_bounds
+        self._announce(date_to=bounds(self.day, 8, 9)[1], classwork='General 1', classwork_texts={self.key_a: 'For A'})
+        self._announce(date_from=bounds(self.day, 10, 24)[0], classwork='General 2')
+        leave = create_absence(self.env, self.teacher_a, self.day, approve=False)
+        self.assertEqual(leave.ems_private_classwork, 'General 1\n\nGeneral 2')
+        self.assertEqual(self._stored(leave), {self.key_a: 'For A\n\nGeneral 2'})
 
     def test_an_announced_absence_only_for_the_teachers_groups_and_by_who_may_edit_it(self):
         with self.assertRaises(AccessError):

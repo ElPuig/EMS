@@ -1800,10 +1800,12 @@ flowchart LR
 - Only the text is returned: never the type of the absence nor its reason.
 - **Cost.** The board only carries `has_classwork` per row; the text is asked for on the click.
   `_mark_classwork()` makes the same queries whatever the number of absences, and the text columns are
-  `prefetch=False`. Measured on this development database's timetable (2027-01-01, `odoo shell`) with
-  108 absent teachers (266 rows), 13,700 absences and 42,500 texts by group: 21-25 ms and 7-8 queries of
-  a 0.5 s (guard) to 1.4 s (administrator) load, and the same 7 queries with 10 absent teachers. The text
-  of one class takes 5 ms; the groups of a request, 10 ms for one day and 14 ms for a whole year.
+  `prefetch=False`. `_get_classwork_absences()` searches the day's absences only and never filters by
+  "has classwork": that condition on the one2many goes through the classwork of every absence there ever
+  was. Measured on this development database's timetable with a synthetic history (2027-01-01, `odoo
+  shell`, rolled back): every teacher absent the same day (116, 252 rows), 120,000 absences and 360,000
+  texts by group: 29-35 ms and 6-8 queries of a 0.5-0.8 s (guard) to 1.5 s (administrator) load. The text
+  of one class takes 15 ms; the groups of a request, 10 ms for one day and 14 ms for a whole year.
 
 ## Public holidays (issue #740)
 

@@ -102,17 +102,24 @@ To remove one, click the cross on the file and confirm.
 
 ## Classwork for your students
 
-If the absence leaves any of your classes without a teacher, the **Classwork for your students** block appears at the end of the form, with the list of those classes (day, time, group and subject). Write what each group has to do and where the material is: it is a single text for the whole absence, so if you have more than one group, put each one's name before its work. It only takes text; if the material is in a file, say where to find it.
+If the absence leaves any of your classes without a teacher, the **Classwork for your students** block appears at the end of the form. Say what the students have to do and where the material is. It only takes text; if the material is in a file, say where to find it. You can do it in two ways, or combine them:
 
-![The classwork block, with the classes left without a teacher and what each group has to do](../../assets/teachers/teachers-absences-classwork.png)
+- **For all the groups**: a single text for every class of the absence.
+- **A different text for some group**: a table with each group and module affected and its classes (how many and when). Fill in only the ones that need a text of their own: the guard teachers read that text instead of the general one. The other groups follow the one for all the groups.
 
-**It is optional, but highly recommended.** If you leave it empty, when you send the request EMS warns you that the guard teachers will not know what to do with the students. You can go back with **Fill in the classwork** or go on with **Send without classwork**: an urgent absence is never held up by it.
+The table is built from your timetable and the dates. In an absence of more than five school days it starts folded, with only the general text in sight; click its title to unfold it.
 
-![The warning shown when an absence is sent without classwork](../../assets/teachers/teachers-absences-classwork-empty.png)
+![The classwork block, with the text for all the groups and the table where one group has its own](../../assets/teachers/teachers-absences-classwork.png)
+
+**It is optional, but highly recommended.** If some group is left without any text, when you send the request EMS tells you which ones, because the guard teachers will not know what to do with their students. You can go back with **Fill in the classwork** or go on with **Send without classwork**: an urgent absence is never held up by it.
+
+![The warning shown when an absence is sent with groups without classwork](../../assets/teachers/teachers-absences-classwork-empty.png)
 
 **You can add or correct it afterwards**, until the absence ends, even if it has already been approved: open the request, change the text and save. Nothing has to be requested again and the absence is not reviewed again.
 
-Who reads it: the teachers on guard duty at those times, the teacher sent to the class, and whoever organises or approves your absences. **The guard teachers never see the type of absence or its reason**: don't write them in this field.
+**If you change the dates**, the table is brought up to date and nothing you wrote is lost: the text of a group no longer affected is kept at the end of the table, but the guard teachers do not see it.
+
+Who reads it: the teachers on guard duty at those times, the teacher sent to the class, and whoever organises or approves your absences. **The guard teachers never see the type of absence or its reason**: don't write them in these texts.
 
 If the absence affects no class (non-teaching staff, or hours when you do not teach), the block does not appear and nothing is asked.
 
@@ -128,7 +135,7 @@ The button stays disabled while something is missing. Hover over it and it will 
 - Give the times, with the end later than the start (unless it is a whole day).
 - Accept the responsible declaration.
 
-If you have not written any [classwork for your students](#classwork-for-your-students), EMS asks you about it before sending the request.
+If some group is left without [classwork](#classwork-for-your-students), EMS asks you about it before sending the request.
 
 If you leave the form without sending it, EMS tells you and lets you discard it.
 

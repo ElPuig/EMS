@@ -93,7 +93,7 @@ Toda línea tachada tiene ese icono, sea cual sea el motivo: otro docente está 
 
 ### La tarea que ha dejado el docente
 
-Cuando el docente ausente ha dejado tarea para su alumnado, la línea de la clase muestra **Tarea para el alumnado**, con el icono de un libro. Haz clic para leerla. La ves si estás de guardia a esa hora, si te han enviado a cubrir la clase o si organizas la ausencia; al resto de docentes no se les muestra. También la encuentras al pasar lista de la clase que cubres, y en el mensaje que recibes cuando te envían.
+Cuando el docente ausente ha dejado tarea para su alumnado, la línea de la clase muestra **Tarea para el alumnado**, con el icono de un libro. Haz clic para leer la de ese grupo. La ves si estás de guardia a esa hora, si te han enviado a cubrir la clase o si organizas la ausencia; al resto de docentes no se les muestra. También la encuentras al pasar lista de la clase que cubres, y en el mensaje que recibes cuando te envían.
 
 ![La tabla de ausencias vista por el docente de guardia, con la tarea que ha dejado el docente ausente](../../assets/teachers/guard-duty-20-feina-alumnat.png)
 

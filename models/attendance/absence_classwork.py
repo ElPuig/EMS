@@ -102,15 +102,15 @@ class EmsCourseAbsenceClasswork(models.Model):
 
     @api.model
     def _get_classwork_absences(self, day, employees):
-        """`[(employee id, hour_from, hour_to, record)]`: the absences of `employees` on `day` that
-        carry classwork, for every group or for some, with the hours of the day they take. Two queries
-        whatever the number of teachers, and none of them reads the texts. sudo: whoever asks only
-        learns that there is some classwork, reading it is _get_classwork()'s."""
+        """`[(employee id, hour_from, hour_to, record)]`: the absences of `employees` on `day` with the
+        hours of it they take, whether or not they carry classwork: asking for that here would go
+        through the classwork of every absence there ever was. Two queries whatever the number of
+        teachers, and none of them reads the texts. sudo: what comes out of them is checked by
+        _mark_classwork() and _can_read_classwork()."""
         found = []
         leaves = self.env['hr.leave'].sudo().search_fetch([
             ('employee_id', 'in', employees.ids), ('state', 'in', list(ABSENCE_STATES)),
             ('request_date_from', '<=', day), ('request_date_to', '>=', day),
-            '|', ('ems_private_classwork', '!=', False), ('ems_classwork_line_ids', '!=', False),
         ], ['employee_id', 'request_unit_hours', 'request_date_from', 'request_date_to', 'request_hour_from', 'request_hour_to'])
         for leave in leaves:
             partial = leave.request_unit_hours and leave.request_date_from == leave.request_date_to
@@ -121,7 +121,6 @@ class EmsCourseAbsenceClasswork(models.Model):
         for pending in Pending.search_fetch([
             ('employee_id', 'in', employees.ids), ('state', 'in', Pending._ems_unresolved_states()),
             ('date_from', '<', day_end), ('date_to', '>', day_start),
-            '|', ('classwork', '!=', False), ('classwork_line_ids', '!=', False),
         ], ['employee_id', 'date_from', 'date_to']):
             hours = pending._get_local_hours(day)
             if hours:

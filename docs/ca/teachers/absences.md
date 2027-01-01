@@ -103,17 +103,24 @@ Per esborrar-ne un, fes clic a la creu del fitxer i confirma.
 
 ## Feina per a l'alumnat
 
-Si l'absència et deixa alguna classe sense fer, al final del formulari surt el bloc **Feina per al teu alumnat**, amb la llista de les classes afectades (dia, hora, grup i matèria). Escriu-hi què ha de fer cada grup i on és el material: és un sol text per a tota l'absència, així que, si tens més d'un grup, posa el nom de cada un davant de la seva feina. Només s'hi pot escriure text; si el material és en un fitxer, digues on trobar-lo.
+Si l'absència et deixa alguna classe sense fer, al final del formulari surt el bloc **Feina per al teu alumnat**. Digues-hi què ha de fer l'alumnat i on és el material. Només s'hi pot escriure text; si el material és en un fitxer, digues on trobar-lo. Ho pots fer de dues maneres, o combinar-les:
 
-![El bloc de la feina per a l'alumnat, amb les classes que es queden sense docent i el que ha de fer cada grup](../../assets/teachers/teachers-absences-classwork.png)
+- **Per a tots els grups**: un sol text que val per a totes les classes de l'absència.
+- **Un text diferent per a algun grup**: una taula amb cada grup i mòdul afectat i les seves classes (quantes i quan). Omple només els que necessitin un text propi: el professorat de guàrdia llegirà aquest text en lloc del general. Els altres grups segueixen el de tots els grups.
 
-**És opcional, però molt recomanable.** Si el deixes buit, en enviar la sol·licitud l'EMS t'avisa que el professorat de guàrdia no sabrà què fer amb l'alumnat. Pots tornar enrere amb **Omplir la feina** o continuar amb **Enviar sense feina**: una absència urgent no queda mai aturada per això.
+La taula es fa sola a partir del teu horari i de les dates. En una absència de més de cinc dies lectius comença plegada, amb només el text general a la vista; fes clic al títol per desplegar-la.
 
-![L'avís que surt en enviar una absència sense feina per a l'alumnat](../../assets/teachers/teachers-absences-classwork-empty.png)
+![El bloc de la feina per a l'alumnat, amb el text per a tots els grups i la taula on un grup té el seu propi](../../assets/teachers/teachers-absences-classwork.png)
 
-**La pots afegir o corregir després**, fins que s'acabi l'absència, encara que ja estigui aprovada: obre la sol·licitud, canvia el text i desa. No cal tornar a demanar res ni es torna a revisar l'absència.
+**És opcional, però molt recomanable.** Si algun grup es queda sense cap text, en enviar la sol·licitud l'EMS t'avisa de quins són, perquè el professorat de guàrdia no sabrà què fer amb el seu alumnat. Pots tornar enrere amb **Omplir la feina** o continuar amb **Enviar sense feina**: una absència urgent no queda mai aturada per això.
 
-Qui la llegeix: el professorat de guàrdia d'aquelles hores, el docent que hi envien, i qui organitza o aprova les teves absències. **El professorat de guàrdia no veu mai el tipus ni el motiu de l'absència**: no els escriguis en aquest camp.
+![L'avís que surt en enviar una absència amb grups sense feina](../../assets/teachers/teachers-absences-classwork-empty.png)
+
+**La pots afegir o corregir després**, fins que s'acabi l'absència, encara que ja s'hagi aprovat: obre la sol·licitud, canvia el text i desa. No cal tornar a demanar res ni es torna a revisar l'absència.
+
+**Si canvies les dates**, la taula es posa al dia i no es perd res del que has escrit: el text d'un grup que ja no queda afectat es conserva al final de la taula, però el professorat de guàrdia no el veu.
+
+Qui la llegeix: el professorat de guàrdia d'aquelles hores, el docent que hi envien, i qui organitza o aprova les teves absències. **El professorat de guàrdia no veu mai el tipus ni el motiu de l'absència**: no els escriguis en aquests textos.
 
 Si l'absència no afecta cap classe (el PAS, o unes hores en què no fas classe), el bloc no surt i no es pregunta res.
 
@@ -129,7 +136,7 @@ El botó està desactivat mentre falti alguna cosa. Passa-hi el ratolí per sobr
 - Indicar hores, amb la de fi posterior a la d'inici (si no és de dia sencer).
 - Acceptar la declaració responsable.
 
-Si no has escrit cap [feina per a l'alumnat](#feina-per-a-lalumnat), l'EMS t'ho pregunta abans d'enviar-la.
+Si algun grup es queda sense [feina per a l'alumnat](#feina-per-a-lalumnat), l'EMS t'ho pregunta abans d'enviar-la.
 
 Si surts del formulari sense enviar-lo, l'EMS t'avisa i et deixa descartar-lo.
 

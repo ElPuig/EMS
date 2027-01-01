@@ -696,7 +696,8 @@ class EmsAbsencePending(models.Model):
 
     def _ems_hand_on_classwork(self, leave):
         """Issue #598: the classwork already entered goes on with the request, unless it has its own,
-        for all the groups or for some. Several entries: what each of them says, one after another."""
+        for all the groups or for some. Several entries: what each of them says, in the order of their
+        dates."""
         request = leave.sudo()
         if request.ems_private_classwork or request.ems_classwork_line_ids:
             return
@@ -704,10 +705,11 @@ class EmsAbsencePending(models.Model):
         def joined(texts):
             return '\n\n'.join(dict.fromkeys(filter(None, texts)))
 
-        general = joined(self.mapped('classwork'))
+        entries = self.sorted('date_from')
+        general = joined(entries.mapped('classwork'))
         if general:
             request._ems_store_classwork(general)
-        by_entry = self.env['ems.absence_classwork']._get_texts(list(self))
+        by_entry = self.env['ems.absence_classwork']._get_texts(list(entries))
         keys = {key for texts in by_entry.values() for key in texts}
         # A group with its own text in one entry only keeps what the others say for all the groups.
         request.env['ems.absence_classwork']._store(request, {

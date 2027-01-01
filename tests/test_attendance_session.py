@@ -872,6 +872,19 @@ class TestAttendanceSessionHeader(TransactionCase):
             'absent_employee_id': self.teacher.id, 'group_id': group_b.id, 'cover_type': 'guard',
             'guard_employee_id': guard_user.employee_id.id})
         self.assertEqual(read(), f'{self.group.name}:\nOnly A\n\n{group_b.name}:\nFor everybody')
+        leave.ems_classwork_line_ids.sudo().unlink()
+        self.assertEqual(read(), 'For everybody')
+
+    def test_the_roll_call_shows_what_each_of_its_absent_teachers_left(self):
+        """A co-taught class whose two teachers are away: both texts, one after the other."""
+        colleague = self.env['hr.employee'].create({'name': 'Colleague TAS', 'employee_type': 'teacher'})
+        self.template.with_context(ems_bypass_template_lock=True).teacher_ids |= colleague
+        create_absence(self.env, self.teacher, self.today).ems_classwork = 'By the first'
+        create_absence(self.env, colleague, self.today).ems_classwork = 'By the second'
+        guard_user, _cover = self._guard_with_cover()
+        text = self.env['ems.attendance_session_header'].with_user(guard_user).get_class_classwork(
+            self.today.isoformat(), schedule_id=self.schedule.id)
+        self.assertEqual(sorted(text.split('\n\n')), ['By the first', 'By the second'])
 
     def test_cover_needs_the_teacher_group(self):
         guard_user, _cover = self._guard_with_cover()

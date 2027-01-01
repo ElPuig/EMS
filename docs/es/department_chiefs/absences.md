@@ -21,7 +21,7 @@ La vía normal siempre es que el docente solicite la ausencia él mismo. Usa est
 1. Ve a **Asistencia del personal > Ausencias > Administración > Ausencias detectadas** y haz clic en **Nuevo**.
 2. Elige el **Profesor**. Solo aparecen los docentes de tu departamento.
 3. Indica **De** y **A**, con fecha y hora. Por defecto, hoy de 08:00 a 15:00. Una ausencia puede abarcar varios días.
-4. Si sabes qué tiene que hacer el alumnado, escríbelo en **Tarea para el alumnado**: el bloque aparece cuando la ausencia deja alguna clase sin docente, con la lista de esas clases. La leen el profesorado de guardia y el propio docente, y pasa a su solicitud cuando la hace. Si la dejas vacía, EMS te lo pregunta al guardar; puedes continuar igualmente.
+4. Si sabes qué tiene que hacer el alumnado, escríbelo en **Tarea para el alumnado**, un bloque que aparece cuando la ausencia deja alguna clase sin docente: un texto para todos los grupos y, si hace falta, uno distinto para algún grupo en la tabla de debajo. Lo leen el profesorado de guardia y el propio docente, y pasa a su solicitud cuando la hace. Si algún grupo se queda sin tarea, EMS te lo pregunta al guardar; puedes continuar igualmente.
 5. Si quieres, añade **Notas** para ti. El docente puede abrir la entrada, pero nunca ve las notas.
 6. Guarda.
 

@@ -35,8 +35,8 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
         },
         {
             trigger: ".modal:contains('There are groups without classwork'):contains('TABTG') .modal-footer .btn-primary:focus:contains('Fill in the classwork')",
-            content: "The warning takes the place of the ordinary confirmation: go back first",
-            run: "click",
+            content: "The warning takes the place of the ordinary confirmation. Enter goes back to the form",
+            run: "press Enter",
         },
         {
             trigger: "body:not(:has(.modal)) .o_ems_absence_submit:not([disabled])",
@@ -44,9 +44,9 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
             run: "click",
         },
         {
-            trigger: ".modal:contains('There are groups without classwork') .modal-header .btn-close",
-            content: "Closing the warning does not send it either",
-            run: "click",
+            trigger: ".modal:contains('There are groups without classwork') .modal-footer .btn-primary:focus",
+            content: "Escape does not send it either",
+            run: "press Escape",
         },
         {
             trigger: "body:not(:has(.modal)):has(.o_form_view .o_form_dirty) .o_ems_absence_submit:not([disabled])",
@@ -145,8 +145,8 @@ registry.category("web_tour.tours").add("ems_absence_classwork_announced", {
             run: "click",
         },
         {
-            trigger: ".modal:contains('There are groups without classwork'):contains('TABTG') .modal-footer .btn-primary:focus:contains('Fill in the classwork')",
-            content: "Asked, and back to fill it in",
+            trigger: ".modal:contains('There are groups without classwork'):contains('TABTG'):has(.btn-primary:focus) .modal-header .btn-close",
+            content: "Asked. Closing the question does not save it",
             run: "click",
         },
         {

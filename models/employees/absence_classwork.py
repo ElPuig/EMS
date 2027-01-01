@@ -179,10 +179,11 @@ class EmsAbsenceClassworkLeave(models.Model):
 
     def _ems_handles_classwork(self):
         """Whether the current user reads and writes this request's classwork: the employee, whoever
-        approves their absences and the Time Off officers, as with the reason of the absence."""
+        approves their absences and the Time Off officers, as with the reason of the absence. By the
+        teacher it is stored with: another one chosen in the form opens nothing already written."""
         self.ensure_one()
         user = self.env.user
-        employee = self.employee_id.sudo()
+        employee = (self._origin or self).sudo().employee_id
         return self.env.su or employee.user_id == user or employee.leave_manager_id == user \
             or user.has_group('hr_holidays.group_hr_holidays_user')
 
@@ -285,7 +286,7 @@ class EmsAbsenceClassworkPending(models.Model):
 
     @api.depends('classwork_line_ids.classwork')
     def _compute_classwork_texts(self):
-        texts = self.env['ems.absence_classwork']._get_texts(list(self._origin.sudo()))
+        texts = self.env['ems.absence_classwork']._get_texts(list(self._origin._filtered_access('read').sudo()))
         for absence in self:
             absence.classwork_texts = texts.get(absence._origin.sudo())
 

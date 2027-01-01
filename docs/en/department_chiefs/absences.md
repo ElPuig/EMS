@@ -21,7 +21,7 @@ The normal way is always that the teacher requests the absence themselves. Use t
 1. Go to **Employee Attendances > Absences > Management > Detected absences** and click **New**.
 2. Choose the **Teacher**. Only the teachers of your own department are offered.
 3. Set **From** and **To**, date and time. They start out as today, 08:00 to 15:00. An absence can span several days.
-4. If you know what the students have to do, write it in **Classwork**: the block appears when the absence leaves any class without a teacher, with the list of those classes. The guard teachers and the teacher themselves read it, and it goes on to their request when they file it. If you leave it empty, EMS asks you when you save; you can go on anyway.
+4. If you know what the students have to do, write it in **Classwork for the students**, a block that appears when the absence leaves any class without a teacher: a text for all the groups and, if needed, a different one for some group in the table below. The guard teachers and the teacher themselves read it, and it goes on to their request when they file it. If some group is left without classwork, EMS asks you when you save; you can go on anyway.
 5. Optionally, add **Notes** for your own reference. The teacher can open the entry, but never sees the notes.
 6. Save.
 

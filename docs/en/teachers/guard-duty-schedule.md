@@ -93,7 +93,7 @@ Every struck-through line has that icon, whatever the reason: a co-teacher is in
 
 ### The classwork the teacher left
 
-When the absent teacher has left classwork for their students, the line of the class shows **Classwork**, with a book icon. Click it to read it. You see it if you are on guard duty at that time, if you have been sent to cover the class, or if you organise the absence; other teachers are not shown it. You also find it when taking the roll-call of the class you cover, and in the message you get when you are sent to it.
+When the absent teacher has left classwork for their students, the line of the class shows **Classwork**, with a book icon. Click it to read the one for that group. You see it if you are on guard duty at that time, if you have been sent to cover the class, or if you organise the absence; other teachers are not shown it. You also find it when taking the roll-call of the class you cover, and in the message you get when you are sent to it.
 
 ![The absences table as the guard teacher sees it, with the classwork the absent teacher left](../../assets/teachers/guard-duty-20-feina-alumnat.png)
 

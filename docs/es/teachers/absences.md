@@ -103,17 +103,24 @@ Para borrar uno, haz clic en la cruz del archivo y confirma.
 
 ## Tarea para el alumnado
 
-Si la ausencia te deja alguna clase sin dar, al final del formulario aparece el bloque **Tarea para tu alumnado**, con la lista de las clases afectadas (día, hora, grupo y materia). Escribe qué tiene que hacer cada grupo y dónde está el material: es un solo texto para toda la ausencia, así que, si tienes más de un grupo, pon el nombre de cada uno delante de su tarea. Solo se puede escribir texto; si el material está en un fichero, di dónde encontrarlo.
+Si la ausencia te deja alguna clase sin dar, al final del formulario aparece el bloque **Tarea para tu alumnado**. Indica qué tiene que hacer el alumnado y dónde está el material. Solo se puede escribir texto; si el material está en un fichero, di dónde encontrarlo. Puedes hacerlo de dos maneras, o combinarlas:
 
-![El bloque de la tarea para el alumnado, con las clases que se quedan sin docente y lo que tiene que hacer cada grupo](../../assets/teachers/teachers-absences-classwork.png)
+- **Para todos los grupos**: un solo texto que vale para todas las clases de la ausencia.
+- **Un texto distinto para algún grupo**: una tabla con cada grupo y módulo afectado y sus clases (cuántas y cuándo). Rellena solo los que necesiten un texto propio: el profesorado de guardia leerá ese texto en lugar del general. Los demás grupos siguen el de todos los grupos.
 
-**Es opcional, pero muy recomendable.** Si lo dejas vacío, al enviar la solicitud EMS te avisa de que el profesorado de guardia no sabrá qué hacer con el alumnado. Puedes volver atrás con **Rellenar la tarea** o continuar con **Enviar sin tarea**: una ausencia urgente nunca se queda parada por esto.
+La tabla se hace sola a partir de tu horario y de las fechas. En una ausencia de más de cinco días lectivos empieza plegada, con solo el texto general a la vista; haz clic en el título para desplegarla.
 
-![El aviso que aparece al enviar una ausencia sin tarea para el alumnado](../../assets/teachers/teachers-absences-classwork-empty.png)
+![El bloque de la tarea para el alumnado, con el texto para todos los grupos y la tabla donde un grupo tiene el suyo](../../assets/teachers/teachers-absences-classwork.png)
+
+**Es opcional, pero muy recomendable.** Si algún grupo se queda sin ningún texto, al enviar la solicitud EMS te avisa de cuáles son, porque el profesorado de guardia no sabrá qué hacer con su alumnado. Puedes volver atrás con **Rellenar la tarea** o continuar con **Enviar sin tarea**: una ausencia urgente nunca se queda parada por esto.
+
+![El aviso que aparece al enviar una ausencia con grupos sin tarea](../../assets/teachers/teachers-absences-classwork-empty.png)
 
 **Puedes añadirla o corregirla después**, hasta que termine la ausencia, aunque ya esté aprobada: abre la solicitud, cambia el texto y guarda. No hay que volver a pedir nada ni se vuelve a revisar la ausencia.
 
-Quién la lee: el profesorado de guardia de esas horas, el docente al que envían, y quien organiza o aprueba tus ausencias. **El profesorado de guardia nunca ve el tipo ni el motivo de la ausencia**: no los escribas en este campo.
+**Si cambias las fechas**, la tabla se pone al día y no se pierde nada de lo que has escrito: el texto de un grupo que ya no queda afectado se conserva al final de la tabla, pero el profesorado de guardia no lo ve.
+
+Quién la lee: el profesorado de guardia de esas horas, el docente al que envían, y quien organiza o aprueba tus ausencias. **El profesorado de guardia nunca ve el tipo ni el motivo de la ausencia**: no los escribas en estos textos.
 
 Si la ausencia no afecta a ninguna clase (el PAS, o unas horas en las que no das clase), el bloque no aparece y no se pregunta nada.
 
@@ -129,7 +136,7 @@ El botón está desactivado mientras falte algo. Pasa el ratón por encima y te 
 - Indicar horas, con la de fin posterior a la de inicio (si no es de día entero).
 - Aceptar la declaración responsable.
 
-Si no has escrito ninguna [tarea para el alumnado](#tarea-para-el-alumnado), EMS te lo pregunta antes de enviarla.
+Si algún grupo se queda sin [tarea para el alumnado](#tarea-para-el-alumnado), EMS te lo pregunta antes de enviarla.
 
 Si sales del formulario sin enviarlo, EMS te avisa y te deja descartarlo.
 

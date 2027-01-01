@@ -21,7 +21,7 @@ La via normal sempre és que el docent sol·liciti l'absència ell mateix. Fes s
 1. Ves a **Assistència del personal > Absències > Administració > Absències detectades** i fes clic a **Nou**.
 2. Tria el **Professor/a**. Només surten els docents del teu departament.
 3. Indica **De** i **A**, amb data i hora. Per defecte, avui de 08:00 a 15:00. Una absència pot abastar diversos dies.
-4. Si saps què ha de fer l'alumnat, escriu-ho a **Feina per a l'alumnat**: el bloc surt quan l'absència deixa alguna classe sense docent, amb la llista d'aquestes classes. La llegeixen el professorat de guàrdia i el docent mateix, i passa a la seva sol·licitud quan la fa. Si la deixes buida, l'EMS t'ho pregunta en desar; pots continuar igualment.
+4. Si saps què ha de fer l'alumnat, escriu-ho a **Feina per a l'alumnat**, un bloc que surt quan l'absència deixa alguna classe sense docent: un text per a tots els grups i, si cal, un de diferent per a algun grup a la taula de sota. Ho llegeixen el professorat de guàrdia i el docent mateix, i passa a la seva sol·licitud quan la fa. Si algun grup es queda sense feina, l'EMS t'ho pregunta en desar; pots continuar igualment.
 5. Si vols, afegeix-hi **Notes** per a tu. El docent pot obrir l'entrada, però no veu mai les notes.
 6. Desa.
 

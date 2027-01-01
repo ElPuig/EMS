@@ -93,7 +93,7 @@ Tota línia ratllada té aquesta icona, sigui quin sigui el motiu: un altre doce
 
 ### La feina que ha deixat el docent
 
-Quan el docent absent ha deixat feina per al seu alumnat, la línia de la classe mostra **Feina per a l'alumnat**, amb la icona d'un llibre. Fes-hi clic per llegir-la. La veus si estàs de guàrdia a aquella hora, si t'han enviat a cobrir la classe o si organitzes l'absència; a la resta de docents no se'ls mostra. També la trobes en passar llista de la classe que cobreixes, i en el missatge que reps quan t'hi envien.
+Quan el docent absent ha deixat feina per al seu alumnat, la línia de la classe mostra **Feina per a l'alumnat**, amb la icona d'un llibre. Fes-hi clic per llegir la d'aquell grup. La veus si estàs de guàrdia a aquella hora, si t'han enviat a cobrir la classe o si organitzes l'absència; a la resta de docents no se'ls mostra. També la trobes en passar llista de la classe que cobreixes, i en el missatge que reps quan t'hi envien.
 
 ![La taula d'absències vista pel docent de guàrdia, amb la feina que ha deixat el docent absent](../../assets/teachers/guard-duty-20-feina-alumnat.png)
 

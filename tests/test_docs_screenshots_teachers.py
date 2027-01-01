@@ -1891,19 +1891,23 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'name': 'Formació professional (exemple)'}, study={
             'code': 'DOCWORK01', 'acronym': 'DAM', 'name': "Desenvolupament d'aplicacions multiplataforma",
         }, group={'acronym': 'A', 'course': 1})
+        second_group = self.env['ems.group'].create({
+            'course': 2, 'acronym': 'A', 'level_id': level.id, 'study_id': study.id, 'shift': 'morning'})
         subject = self.env['ems.subject'].create({
             'code': 'DOCWORKSUB', 'acronym': 'BD', 'name': 'Bases de dades', 'study_ids': [(6, 0, [study.id])]})
         guard_user = create_role_user(self, 'teacher', 'doc_shot_guard', lang='ca_ES', name='Guàrdia Exemple')
         guard = create_role_employee(self, guard_user, name='0000 Guàrdia Exemple')
-        for employee, values in (
-                (self.teacher_employee, {'subject_id': subject.id, 'group_ids': [group.id], 'name': 'BD'}),
-                (guard, {'non_teaching': self.env.ref('ems.non_teaching_g').id, 'name': 'Guàrdia'})):
+        duty = {'non_teaching': self.env.ref('ems.non_teaching_g').id, 'name': 'Guàrdia'}
+        for employee, lessons in (
+                (self.teacher_employee, [(hour, {'subject_id': subject.id, 'group_ids': [taught.id], 'name': 'BD'})
+                                         for hour, taught in ((10, group), (11, second_group))]),
+                (guard, [(hour, duty) for hour in (10, 11)])):
             calendar = self.env['resource.calendar'].create({
                 'name': f'{employee.name} Calendar', 'employee_id': employee.id, 'attendance_ids': [(5, 0, 0)]})
             employee.resource_calendar_id = calendar
             calendar.apply_schedule_changes([{
                 'dayofweek': '0', 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning', **values}
-                for hour in (10, 11)])
+                for hour, values in lessons])
         action = self.env['ir.actions.act_window'].create({
             'name': 'Absències', 'res_model': 'hr.leave', 'view_mode': 'form',
             'context': {'default_request_date_from': str(today), 'default_request_date_to': str(today),
@@ -1913,11 +1917,16 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture(url, ".modal-content", 'teachers-absences-classwork-empty.png', login='doc_shot_teacher',
                       wait_for=".o_ems_classwork_table tbody tr",
                       click='.o_ems_absence_submit', wait_after='.modal-content .modal-footer')
-        text = "DAM1A: exercicis 3 a 6 de la pàgina 40, a la llibreta.\nQui acabi, que repassi el tema 2. El material és al Moodle."
-        action.context = str({**safe_eval(action.context), 'default_ems_classwork': text})
-        self._capture(url, "div[name='ems_classwork']", 'teachers-absences-classwork.png', login='doc_shot_teacher',
-                      wait_for=".o_ems_classwork_table tbody tr")
-        create_absence(self.env, self.teacher_employee, today).ems_classwork = text
+        classwork = {
+            'ems_classwork': "Exercicis 3 a 6 de la pàgina 40, a la llibreta. El material és al Moodle.",
+            'ems_classwork_texts': {f'{second_group.id}-{subject.id}': "Acabar el projecte, per equips, i lliurar-lo al Moodle."}}
+        action.context = str({**safe_eval(action.context), **{f'default_{name}': value for name, value in classwork.items()}})
+        block = "div[name='ems_classwork']"
+        self._capture(url, '#ems-clip', 'teachers-absences-classwork.png', login='doc_shot_teacher', padding=12,
+                      wait_for=".o_ems_classwork_table tbody tr", viewport_width=1300, beyond_viewport=False,
+                      run=[f"document.querySelector(\"{block}\").scrollIntoView({{block: 'center'}})", self._union_clip_js([block])],
+                      wait_after=[block, '#ems-clip'])
+        create_absence(self.env, self.teacher_employee, today).write(classwork)
         # The guard is at the centre: not greyed out as somebody who has not checked in.
         self.env['hr.attendance'].create({
             'employee_id': guard.id, 'check_in': fields.Datetime.now() - timedelta(hours=1)})
@@ -1950,7 +1959,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             'date': today, 'hour_from': 10.0, 'hour_to': 11.0, 'absent_employee_id': self.teacher_employee.id,
             'group_id': group.id, 'cover_type': 'guard', 'guard_employee_id': guard.id})
         self._capture('/odoo/action-ems.action_attendance_passlist', '.ems-av-root', 'passlist-03-feina-alumnat.png',
-                      login='doc_shot_guard', wait_for='.ems-av-classwork', max_height=420)
+                      login='doc_shot_guard', wait_for='.ems-av-classwork', max_height=215)
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with

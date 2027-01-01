@@ -97,8 +97,9 @@ class ClassworkText extends Component {
 }
 
 // The table of the groups and modules the absence affects. Its rows come from the timetable and the
-// dates, on the server; the texts are this field, apart from them, so a change of the dates never touches them: the
-// one of a group no longer affected stays at the end of the table, marked as not in use.
+// dates, on the server; the texts are this field, apart from them, so a change of the dates never
+// touches them: the one of a group no longer affected stays at the end of the table, marked as not in
+// use.
 export class AbsenceClassworkField extends Component {
     static template = "ems.AbsenceClassworkField";
     static components = { ClassworkText };

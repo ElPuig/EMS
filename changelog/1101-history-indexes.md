@@ -23,3 +23,6 @@
 ## A test asks for the index of every new list (#1101):
 - `TestHistoryIndexes` fails when a new One2many, or a new column pointing at a queue job or a message, has
   no index. What is indexed, what is not and why: `docs/en/developers/shared/data_growth.md`.
+
+## Tour of the staff attendance report (#1101):
+- The pivot and the graph, as Head of Studies, with the default period and without it.

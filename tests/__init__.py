@@ -15,6 +15,7 @@ from . import test_contact_relation_wizard
 from . import test_contact_tour
 from . import test_course_transition
 from . import test_course_transition_tour
+from . import test_data_growth
 from . import test_enrollment
 from . import test_enrollment_slot
 from . import test_enrollment_slot_tour
@@ -508,4 +509,3 @@ from . import test_docs_screenshots_department_analysis
 from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour
-from . import test_data_growth

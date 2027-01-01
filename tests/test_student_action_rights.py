@@ -50,6 +50,15 @@ class TestStudentActionRights(TransactionCase):
         self.assertEqual(self._rights(self.head_of_studies, self.own), (True, True))
         self.assertEqual(self._rights(self.head_of_studies, self.foreign), (False, True))
 
+    def test_a_former_student_has_no_branch(self):
+        # Issue #1102: no tutor left, so any Head of Studies; requests are for current students only.
+        former = self.env['res.partner'].create({
+            'name': 'TSAR Former Student', 'contact_type': 'withdrawal', 'student_id': next_student_id(), 'active': False})
+        for user in (self.head_of_studies, self.other_head_of_studies):
+            self.assertEqual(self._rights(user, former), (True, False))
+        for user in (self.tutor_user, self.department_chief):
+            self.assertEqual(self._rights(user, former), (False, False))
+
     def test_nothing_on_a_family_contact(self):
         secretary = create_role_user(self, 'secretary', 'test_rights_secretary_family')
         self.assertEqual(self._rights(secretary, self.family), (False, False))

@@ -42,7 +42,7 @@ Un cop feta la selecció, obre el menú **Accions** a la barra superior i fes cl
 
 > **Nota:** com a tutor, només veuràs i podràs gestionar els teus alumnes. Encara que seleccionis alumnes d'altres grups, el quadre de diàleg només mostrarà els que et corresponen.
 
-> **Nota:** el quadre de diàleg només gestiona alumnat actual i sol·licitants. Qui ha deixat el centre té accés a les seves notes i a res més, i ho gestiona Secretaria (vegeu [L'accés de l'antic alumnat a les seves notes](../secretary/graduation-withdrawal.md#laccés-de-lantic-alumnat-a-les-seves-notes)). Si torna al centre, envia-li primer la seva nova matrícula: en enviar-la passa a ser sol·licitant i ja pot rebre l'accés al portal com qualsevol altre.
+> **Nota:** el quadre de diàleg només gestiona alumnat actual i sol·licitants. Qui ha deixat el centre té accés a les seves notes i a res més, i ho gestionen Secretaria i el cap d'estudis (vegeu [L'accés de l'antic alumnat a les seves notes](../secretary/graduation-withdrawal.md#laccés-de-lantic-alumnat-a-les-seves-notes)). Si torna al centre, envia-li primer la seva nova matrícula: en enviar-la passa a ser sol·licitant i ja pot rebre l'accés al portal com qualsevol altre.
 
 ---
 

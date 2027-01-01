@@ -81,7 +81,7 @@ Whoever leaves the centre (withdrawal, expulsion or graduation) goes on checking
 
 The withdrawal can be confirmed anyway. To fix it later, enter an email of their own on the record and give the access by hand.
 
-**Giving, sending again or taking away one person's access.** It is also for whoever left the centre before this access existed (early 2027), who doesn't have it unless it is given. Only the secretary's office and the administrators can do it:
+**Giving, sending again or taking away one person's access.** It is also for whoever left the centre before this access existed (early 2027), who doesn't have it unless it is given. The secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrators can do it, for any former student (tutors, Department Chiefs and Seminar Chiefs can't):
 
 1. Open the record (**Educational Community → Students → Student list**, **Former students** filter) and choose **Actions → Portal access (students/families)**. From the list it can be done for several people at once.
 2. Choose the action: **Grant access**, **Revoke access**, or regenerate the credentials if the invitation was lost.

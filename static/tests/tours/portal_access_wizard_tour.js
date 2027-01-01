@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { studentRow } from "@ems/../tests/tours/student_list_helpers";
+import { searchStudent, studentRow } from "@ems/../tests/tours/student_list_helpers";
 import { clickAction } from "@ems/../tests/tours/actions_dropdown_helpers";
 
 // ems.portal.access.wizard has no menu/act_window of its own - it only opens via the
@@ -111,6 +111,84 @@ registry.category("web_tour.tours").add("ems_portal_access_wizard_form", {
             content: "Cancel - parity with the list is already proven by the tour above",
             run: "click",
         },
+    ],
+});
+
+// Issue #1102, as the Head of Studies: a former student (archived) is given access to their grades
+// from the form.
+registry.category("web_tour.tours").add("ems_portal_access_wizard_former_grant", {
+    test: true,
+    steps: () => [
+        ...clickAction("action_portal_access_bulk", "The Head of Studies is offered 'Portal access' on a former student"),
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row td:contains('former.wizard.tour@example.com')",
+            content: "The former student is the recipient",
+        },
+        {
+            trigger: ".modal footer button[name='action_apply']",
+            content: "Apply - give the access",
+            run: "click",
+        },
+        {
+            trigger: ".o_notification:contains('1 access(es) granted')",
+            content: "The access was given",
+        },
+        {
+            trigger: "body:not(:has(.modal))",
+            content: "The wizard is closed",
+        },
+    ],
+});
+
+// And it is taken away from the list, where former students are behind their own filter.
+registry.category("web_tour.tours").add("ems_portal_access_wizard_former_revoke", {
+    test: true,
+    steps: () => [
+        { trigger: ".o_switch_view.o_list", content: "Switch to list view", run: "click" },
+        { trigger: ".o_list_view", content: "The list is rendered" },
+        {
+            trigger: ".o_searchview_facet .o_facet_remove",
+            content: "Remove the default filters, one by one",
+            run: async () => {
+                for (let attempt = 0; attempt < 20; attempt++) {
+                    const remove = document.querySelector(".o_searchview_facet .o_facet_remove");
+                    if (!remove) {
+                        break;
+                    }
+                    remove.click();
+                    await new Promise((resolve) => setTimeout(resolve, 300));
+                }
+            },
+        },
+        { trigger: ".o_searchview_input_container:not(:has(.o_searchview_facet))", content: "No filter left" },
+        { trigger: ".o_searchview_dropdown_toggler", content: "Open the filters", run: "click" },
+        { trigger: ".o_filter_menu .o_menu_item:contains('Former students')", content: "Former students", run: "click" },
+        { trigger: ".o_searchview_facet:contains('Former students')", content: "The filter is applied" },
+        { trigger: ".o_searchview_dropdown_toggler", content: "Close the filters", run: "click" },
+        ...searchStudent("Former Wizard Tour Student"),
+        {
+            trigger: `${studentRow("Former Wizard Tour Student")} .o_list_record_selector`,
+            content: "Select the former student",
+            run: "click",
+        },
+        { trigger: ".o_cp_action_menus button:has(.fa-cog)", content: "Open the list's Actions menu", run: "click" },
+        {
+            trigger: ".o_menu_item:contains('students/families')",
+            content: "Click 'Portal access (students/families)'",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='mode'] label:contains('Revoke access')",
+            content: "Take it away",
+            run: "click",
+        },
+        {
+            trigger: ".modal .o_field_widget[name='line_ids'] .o_data_row:has(.o_data_cell[name='has_portal'] input:checked):has(.o_data_cell[name='selected'] input:checked)",
+            content: "Whoever has access is ticked",
+        },
+        { trigger: ".modal footer button[name='action_apply']", content: "Apply", run: "click" },
+        { trigger: ".o_notification:contains('1 access(es) revoked')", content: "The access was taken away" },
+        { trigger: "body:not(:has(.modal))", content: "The wizard is closed" },
     ],
 });
 

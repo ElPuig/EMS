@@ -2,7 +2,7 @@
 
 ## Overview
 
-`ems.portal.access.wizard` is the admin/secretary/tutor-facing bulk action for granting, revoking or re-inviting **portal access** for one or more students — wrapping Odoo's native `portal.wizard`/`portal.wizard.user` (from the `portal` module) with EMS-specific recipient resolution (who actually gets the access: the student, or their family) and permission scoping (a tutor can only manage their own tutorands).
+`ems.portal.access.wizard` is the bulk action of the administrator, the secretary's office, the tutors and the chiefs above them for granting, revoking or re-inviting **portal access** for one or more students — wrapping Odoo's native `portal.wizard`/`portal.wizard.user` (from the `portal` module) with EMS-specific recipient resolution (who actually gets the access: the student, or their family) and permission scoping (`_user_can_manage()`: the administrator and the secretary's office manage any student, a tutor and the chiefs above them only their own tutorands, and a former student is for the Head of Studies, the Deputy and the Director too).
 
 **Module file:** `models/contacts/portal_access_wizard.py` (`EmsPortalAccessWizard`, `EmsPortalAccessWizardLine`)
 
@@ -46,8 +46,8 @@ family is still granted.
 
 ---
 
-**Former students** (issue #1102) are accepted too, from the secretary's office and the academic
-administrator only: granting gives access to their grades and nothing else, revoking it from the student
+**Former students** (issue #1102) are accepted too, from the secretary's office, the
+Head of Studies, the Deputy, the Director and the academic administrator only, whoever their tutor was: granting gives access to their grades and nothing else, revoking it from the student
 takes it from the family as well. Recipients: the former student, and the family while it may consult
 them. See [A former student's access to their grades](former_student_access.md).
 

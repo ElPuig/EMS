@@ -14,7 +14,7 @@ grades they were given up to that moment, and nothing else (issue #1102). The ac
 ## Who
 
 `res.partner.former_portal_access` says that a former student may consult their grades. Every exit sets
-it, so whoever left before the feature doesn't have it until the secretary's office gives it.
+it, so whoever left before the feature doesn't have it until it is given by hand (see [Access control](#access-control)).
 `_ems_has_former_access()` also asks for an ex-student contact type: on an applicant (somebody holding an
 offer to come back) the mark has no effect, and it is still there if the offer is never confirmed.
 Becoming a student again clears it. Only EMS's own code writes it (`write()` refuses anybody else).
@@ -37,7 +37,7 @@ date, so it ends by itself on the 18th birthday. The authorization is the one of
 `auth_share` reads the running course, where a former student has none. It only counts if it was answered once
 the student was 18: what a family answered for a minor is cancelled on the birthday while the student is at the
 centre, and nobody cancels it afterwards. A family never gets a new account
-from an exit: it keeps the one it has, or the secretary's office gives it one.
+from an exit: it keeps the one it has, or it is given one by hand.
 
 **Account.** The login is the student's own email and never the corporate one, which is suspended after
 the exit: `_ems_portal_login()` returns no login for a former student whose only email is the corporate
@@ -114,7 +114,13 @@ tutor's comment, claims, attendance, documents or personal data.
 
 | Role | Give or take away the access | Read `ems.student.year_record.evaluation` |
 |---|---|---|
-| Secretary's office | yes | no |
-| Academic administrator | yes | read |
-| Head of Studies, tutor, teacher | no | no |
+| Secretary's office | any former student | no |
+| Academic administrator | any former student | read |
+| Head of Studies, Deputy Head of Studies, Director | any former student | no |
+| Tutor, Department Chief, Seminar Chief, teacher | no | no |
 | Former student, family | no | only through the page |
+
+A former student has no group, so no tutor either: there is nothing to resolve the hierarchy from, and that is
+why the Head of Studies and the Deputy act on all of them and not on those of a branch. For a current student
+they keep the tutor scope. The check is `ems.portal.access.wizard._user_can_manage()`, read by the form's button
+(`can_manage_portal_access`), by the dialog of a main email change, when the wizard opens and again when it is applied.

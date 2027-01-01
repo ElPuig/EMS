@@ -12,8 +12,8 @@
 - An evaluation not published when the student left appears when the group's one is published, and is
   hidden again if it is reopened. One never published before the transition deletes it is never shown.
 - A family with another child at the centre keeps its portal and finds on "Grades" a link to the one who left.
-- Those who left before don't get it on their own: the secretary's office and the administrators give it, or
-  take it away, with "Portal access", from the former student's Actions menu or from the list.
+- Those who left before don't get it on their own: the secretary's office, the Head of Studies, the
+  Deputy Head of Studies, the Director and the administrators give it, or take it away, with "Portal access", from the former student's Actions menu or from the list.
 - Coming back to the centre, or undoing the withdrawal, gives the whole portal back with the same user.
 
 # Internal changes:

@@ -36,7 +36,7 @@ class EmsPortalAccessWizard(models.TransientModel):
         active_ids = self.env.context.get('active_ids') or []
         students = self.env['res.partner'].browse(active_ids).filtered(
             lambda p: p.contact_type in ('student', 'applicant') + EX_STUDENT_TYPES)
-        # A tutor only manages its own students; admin/secretary manage any.
+        # Only the ones this user may manage (_user_can_manage).
         students = students.filtered(self._user_can_manage)
         res['student_ids'] = [(6, 0, students.ids)]
         res['line_ids'] = self._build_lines(students, res.get('mode', 'grant'))
@@ -55,11 +55,13 @@ class EmsPortalAccessWizard(models.TransientModel):
     # Helpers
     # ------------------------------------------------------------------
     def _user_can_manage(self, student):
-        """Admin/secretary manage any student; a tutor only its own students, never a former one."""
+        """Admin/secretary manage any student; a tutor (and their chiefs) only its own. A former
+        student (issue #1102) has no tutor left to follow the hierarchy from: any Head of Studies or
+        Deputy, and the Director through them, manages all of them, and tutors none."""
         if self.env.user.has_group('ems.group_academic_admin') or self.env.user.has_group('ems.group_secretary'):
             return True
         if student.contact_type in EX_STUDENT_TYPES:
-            return False
+            return self.env.user.has_group('ems.group_head_of_studies')
         return base.EmsBase.user_acts_as_tutor(self, student.tutor_id)
 
     def _build_lines(self, students, mode='grant'):

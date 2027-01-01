@@ -42,7 +42,7 @@ Una vez hecha la selección, abre el menú **Acciones** en la barra superior y h
 
 > **Nota:** como tutor, solo verás y podrás gestionar tus alumnos. Aunque selecciones alumnos de otros grupos, el cuadro de diálogo solo mostrará los que te corresponden.
 
-> **Nota:** el cuadro de diálogo solo gestiona alumnado actual y solicitantes. Quien ha dejado el centro tiene acceso a sus notas y a nada más, y lo gestiona Secretaría (véase [El acceso del antiguo alumnado a sus notas](../secretary/graduation-withdrawal.md#el-acceso-del-antiguo-alumnado-a-sus-notas)). Si vuelve al centro, envíale primero su nueva matrícula: al enviarla pasa a ser solicitante y ya puede recibir el acceso al portal como cualquier otro.
+> **Nota:** el cuadro de diálogo solo gestiona alumnado actual y solicitantes. Quien ha dejado el centro tiene acceso a sus notas y a nada más, y lo gestionan Secretaría y jefatura de estudios (véase [El acceso del antiguo alumnado a sus notas](../secretary/graduation-withdrawal.md#el-acceso-del-antiguo-alumnado-a-sus-notas)). Si vuelve al centro, envíale primero su nueva matrícula: al enviarla pasa a ser solicitante y ya puede recibir el acceso al portal como cualquier otro.
 
 ---
 

@@ -28,7 +28,7 @@ class ResPartner(models.Model):
     former_portal_access = fields.Boolean(
         string="Access to their grades after leaving", readonly=True, copy=False,
         help="The former student may consult on the portal the grades given to them before leaving. "
-             "Given by every exit, and by the secretary's office to whoever left before.")
+             "Given by every exit, and by hand to whoever left before.")
 
     @api.model_create_multi
     def create(self, vals_list):

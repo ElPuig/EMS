@@ -74739,8 +74739,8 @@ msgstr "Accés a les seves notes després de deixar el centre"
 #. module: ems
 #: model:ir.model.fields,help:ems.field_res_partner__former_portal_access
 #: model:ir.model.fields,help:ems.field_res_users__former_portal_access
-msgid "The former student may consult on the portal the grades given to them before leaving. Given by every exit, and by the secretary's office to whoever left before."
-msgstr "L'antic alumne pot consultar al portal les notes que se li van posar abans de marxar. Es dona en cada sortida, i secretaria el pot donar a qui va marxar abans."
+msgid "The former student may consult on the portal the grades given to them before leaving. Given by every exit, and by hand to whoever left before."
+msgstr "L'antic alumne pot consultar al portal les notes que se li van posar abans de marxar. Es dona en cada sortida, i a mà a qui va marxar abans."
 
 #. module: ems
 #: model:ir.model,name:ems.model_ems_student_year_record_evaluation

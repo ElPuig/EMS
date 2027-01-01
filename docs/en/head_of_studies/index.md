@@ -24,6 +24,7 @@ This section contains the manuals for **Head of Studies, Deputy Head of Studies 
 - [Grade change requests: answering them](../teachers/grade-change-requests.md#answering-it-head-of-studies) — Accept or deny the corrections teachers and tutors ask for once the evaluation is ready to publish or published (shared manual).
 - [Managing student and family contacts](../secretary/student-contacts.md) — you have the same full read/write access as secretary here, for any student centre-wide.
 - [Registering a withdrawal or an expulsion](../secretary/graduation-withdrawal.md) — you can register a student's withdrawal or expulsion, same steps as the secretariat (shared manual).
+- [A former student's access to their grades](../secretary/graduation-withdrawal.md#a-former-students-access-to-their-grades) — give, send again or take away the portal access of any former student, from their form or from the list (shared manual).
 - [Ex officio withdrawal: Direction, Head of Studies and Coexistence](ex-officio-withdrawal.md) — Direction's green light, what the Head of Studies can do and the Coexistence steps of the compulsory circuit.
 - [Students' Google credentials](../tutors/google-credentials.md) — viewing them, creating the account and resetting the password, same steps as tutors, for the students of the tutors in your area.
 - [AMPA members](../tutors/ampa.md) — see which students of the tutors in your area are AMPA members, with the same steps as the tutors (shared manual).

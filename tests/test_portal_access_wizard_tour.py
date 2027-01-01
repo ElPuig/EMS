@@ -52,6 +52,24 @@ class TestPortalAccessWizardTour(HttpCase):
         self.start_tour(f"/odoo/res.partner/{self.student.id}",
                         "ems_portal_access_wizard_form", login="admin")
 
+    def test_portal_access_wizard_former_student_tour(self):
+        """Issue #1102, as the Head of Studies: a former student, archived, is given access to their
+        grades from the form, and it is taken away from the list."""
+        user = create_role_user(self, 'head_of_studies', 'test_hos_former_tour', email='hos.former.tour@example.com')
+        create_role_employee(self, user)
+        former = self.env['res.partner'].create({
+            'name': 'Former Wizard Tour Student', 'contact_type': 'withdrawal', 'student_id': next_student_id(),
+            'email': 'former.wizard.tour@example.com', 'birth_date': date.today() - relativedelta(years=20)})
+        former.active = False
+        self.start_tour(f"/odoo/action-ems.action_student_form/{former.id}", "ems_portal_access_wizard_former_grant",
+                        login=user.login)
+        account = former.with_context(active_test=False).user_ids
+        self.assertTrue(account.active)
+        self.assertFalse(former.active)
+        self.start_tour("/odoo/action-ems.action_student_kanban", "ems_portal_access_wizard_former_revoke",
+                        login=user.login)
+        self.assertFalse(account.active)
+
     def test_portal_access_wizard_shared_email_tour(self):
         """Issue #833, as the student's tutor: the form warns that the main email is the
         family's, and granting gives the student the corporate email as login."""

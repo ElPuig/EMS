@@ -81,7 +81,7 @@ Quien deja el centro (baja, expulsión o graduación) sigue consultando en el po
 
 La baja se puede confirmar igualmente. Para arreglarlo después, escribe un correo propio en la ficha y da el acceso a mano.
 
-**Dar, volver a enviar o quitar el acceso a una persona.** Sirve también para quien dejó el centro antes de que existiera este acceso (principios de 2027), que no lo tiene si no se le da. Solo pueden hacerlo secretaría y administración:
+**Dar, volver a enviar o quitar el acceso a una persona.** Sirve también para quien dejó el centro antes de que existiera este acceso (principios de 2027), que no lo tiene si no se le da. Pueden hacerlo, con cualquier antiguo alumno, secretaría, jefatura de estudios, jefatura de estudios adjunta, dirección y administración (los tutores y los jefes de departamento y de seminario, no):
 
 1. Abre la ficha (**Comunidad educativa → Estudiantes → Listado de estudiantes**, filtro **Antiguo alumnado**) y elige **Acciones → Acceso al portal (alumnos/familias)**. Desde el listado se puede hacer con varias personas a la vez.
 2. Elige la acción: **Otorgar acceso**, **Revocar acceso** o regenerar las credenciales, si se ha perdido la invitación.

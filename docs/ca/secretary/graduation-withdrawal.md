@@ -81,7 +81,7 @@ Qui deixa el centre (baixa, expulsió o graduació) continua consultant al porta
 
 La baixa es pot confirmar igualment. Per arreglar-ho després, escriviu un correu propi a la fitxa i doneu l'accés a mà.
 
-**Donar, tornar a enviar o treure l'accés a una persona.** Serveix també per a qui va deixar el centre abans que existís aquest accés (principis de 2027), que no el té si no se li dona. Només ho poden fer secretaria i administració:
+**Donar, tornar a enviar o treure l'accés a una persona.** Serveix també per a qui va deixar el centre abans que existís aquest accés (principis de 2027), que no el té si no se li dona. Ho poden fer, amb qualsevol antic alumne, secretaria, cap d'estudis, cap d'estudis adjunt, direcció i administració (els tutors i els caps de departament i de seminari, no):
 
 1. Obriu la fitxa (**Comunitat educativa → Estudiants → Llistat d'estudiants**, filtre **Antic alumnat**) i trieu **Accions → Accés al portal (alumnes/famílies)**. Des del llistat es pot fer amb diverses persones alhora.
 2. Trieu l'acció: **Atorgar accés**, **Revocar accés** o regenerar les credencials, si s'ha perdut la invitació.

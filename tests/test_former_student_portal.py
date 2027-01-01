@@ -344,7 +344,7 @@ class TestFormerStudentPortal(TransactionCase):
         self.adult.year_record_ids._ems_reopen_after_undone_withdrawal()
         self.assertFalse(Evaluation.search_count(domain))
 
-    # --- the secretariat ---
+    # --- who gives it by hand ---
 
     def _left_before(self):
         """As somebody who left this course before issue #1102."""
@@ -357,22 +357,44 @@ class TestFormerStudentPortal(TransactionCase):
         record.knows_publication = False
         self.assertFalse(self.adult._ems_former_grade_courses())
 
-    def test_the_secretary_gives_and_takes_away_the_access(self):
-        self._left_before()
-        secretary = create_role_user(self, 'secretary', 'fsp_secretary')
-        student = self.adult.with_user(secretary)
-        self.assertTrue(student.can_manage_portal_access)
-        self._wizard(student, 'grant', secretary).action_apply()
-        self.assertTrue(self.adult_user.active)
-        self.assertFalse(self.adult.active)
-        # Its only evaluation with a session still here is the 2nd, not published yet.
-        self.assertFalse(self.adult._ems_former_grade_courses())
-        self.second.evaluation_id.state = 'published'
-        self.assertEqual(shown(self.adult), {'2': [9]})
-        self.env.invalidate_all()  # taking it away is another request
-        self._wizard(student, 'revoke', secretary).action_apply()
-        self.assertFalse(self.adult_user.active)
-        self.assertFalse(self.adult._ems_portal_former_students())
+    def test_who_gives_and_takes_away_the_access(self):
+        """The secretary's office and, for any former student, the Head of Studies, the Deputy (same
+        group) and the Director: a former student has no tutor left to follow the hierarchy from."""
+        for role in ('secretary', 'head_of_studies', 'director', 'academic_admin'):
+            with self.subTest(role=role), self.env.cr.savepoint() as savepoint:
+                self._left_before()
+                user = create_role_user(self, role, f'fsp_{role}')
+                student = self.adult.with_user(user)
+                self.assertTrue(student.can_manage_portal_access)
+                action = student.action_portal_access_bulk()
+                wizard = self.env[action['res_model']].with_user(user).with_context(action['context']).create({})
+                self.assertEqual(wizard.student_ids, self.adult)
+                self._wizard(student, 'grant', user).action_apply()
+                self.assertTrue(self.adult_user.active)
+                self.assertFalse(self.adult.active)
+                # Its only evaluation with a session still here is the 2nd, not published yet.
+                self.assertFalse(self.adult._ems_former_grade_courses())
+                self.second.evaluation_id.state = 'published'
+                self.assertEqual(shown(self.adult), {'2': [9]})
+                self.env.invalidate_all()  # taking it away is another request
+                self._wizard(student, 'regenerate', user).action_apply()
+                self._wizard(student, 'revoke', user).action_apply()
+                self.assertFalse(self.adult_user.active)
+                self.assertFalse(self.adult._ems_portal_former_students())
+                savepoint.rollback()
+                self.env.invalidate_all()
+
+    def test_the_head_of_studies_gives_it_to_the_family_too(self):
+        """The family's contact and account are written by the flow, not by the role."""
+        leave(self.minor)
+        user = create_role_user(self, 'head_of_studies', 'fsp_head_of_studies')
+        student = self.minor.with_user(user)
+        self._wizard(student, 'revoke', user).action_apply()
+        self.assertFalse(self.family_user.active)
+        self.env.invalidate_all()
+        self._wizard(student, 'grant', user).action_apply()
+        self.assertTrue(self.family_user.active)
+        self.assertEqual(self.family._ems_portal_former_students(), self.minor)
 
     def test_taking_it_away_from_the_student_takes_it_from_the_family(self):
         leave(self.minor)
@@ -384,18 +406,22 @@ class TestFormerStudentPortal(TransactionCase):
 
     def test_nobody_else_gives_it(self):
         self._left_before()
-        for role in ('teacher', 'tutor', 'head_of_studies'):
+        Wizard = self.env['ems.portal.access.wizard']
+        for role in ('teacher', 'tutor', 'department_chief', 'orientation', 'coexistence', 'head_of_studies'):
             user = create_role_user(self, role, f'fsp_{role}')
             student = self.adult.with_user(user)
-            self.assertFalse(student.can_manage_portal_access, role)
-            with self.assertRaises(AccessError):
+            with self.subTest(role=role), self.assertRaises(AccessError):
                 student.with_context(ems_keep_contact_archived=True).write({'former_portal_access': True})
-        tutor = self.env['res.users'].search([('login', '=', 'fsp_tutor')])
-        wizard = self.env['ems.portal.access.wizard'].with_user(tutor).create({
-            'mode': 'grant', 'student_ids': [(6, 0, self.adult.ids)],
-            'line_ids': [(0, 0, {'student_id': self.adult.id, 'recipient_id': self.adult.id, 'selected': True})]})
-        wizard.action_apply()
-        self.assertFalse(self.adult_user.active)
+            if role == 'head_of_studies':  # through the wizard only
+                continue
+            self.assertFalse(student.can_manage_portal_access, role)
+            if not Wizard.with_user(user).has_access('create'):
+                continue
+            wizard = Wizard.with_user(user).create({
+                'mode': 'grant', 'student_ids': [(6, 0, self.adult.ids)],
+                'line_ids': [(0, 0, {'student_id': self.adult.id, 'recipient_id': self.adult.id, 'selected': True})]})
+            wizard.action_apply()
+            self.assertFalse(self.adult_user.active, role)
 
     def test_a_forged_flag_does_not_keep_a_contact_archived(self):
         leave(self.adult)

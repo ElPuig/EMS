@@ -20,7 +20,7 @@
                         <field name="state" widget="statusbar" readonly="1"/>
                     </header>
                     <sheet>
-                        <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_late"/>
+                        <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not deadline_state"/>
                         <div class="oe_title">
                             <h2><field name="code" readonly="1"/></h2>
                             <h1><field name="name" readonly="id and not can_manage_content" placeholder="What was agreed, or the action to take"/></h1>
@@ -29,6 +29,7 @@
                             <group string="Responsibility">
                                 <field name="type" readonly="id and not can_manage_content"/>
                                 <field name="responsible_role_id" readonly="id and not can_manage_content"/>
+                                <field name="responsible_workgroup_ids" readonly="id and not can_manage_content" widget="many2many_tags" options="{'no_create': True}"/>
                                 <field name="responsible_employee_ids" readonly="id and not can_manage_content" widget="many2many_tags"/>
                                 <field name="involved_employee_ids" readonly="id and not can_manage_content" widget="many2many_tags"/>
                                 <field name="resources" readonly="id and not can_manage_content"/>
@@ -37,8 +38,9 @@
                                 <field name="deadline_date" readonly="id and not can_manage_content"/>
                                 <field name="deadline_text" readonly="id and not can_manage_content" placeholder="By the final meeting of the year"/>
                                 <field name="course_id" readonly="id and not can_manage_content"/>
-                                <field name="minute_id" readonly="1"/>
-                                <field name="is_late" invisible="1"/>
+                                <field name="minute_id" readonly="1" invisible="issue_id"/>
+                                <field name="issue_id" readonly="1" invisible="not issue_id"/>
+                                <field name="deadline_state" invisible="1"/>
                                 <field name="can_edit" invisible="1"/>
                                 <field name="can_follow_up" invisible="1"/>
                                 <field name="can_manage_content" invisible="1"/>
@@ -60,17 +62,18 @@
                                 <!-- Here only for whoever answers for it; the minute's writers edit it in the minute. -->
                                 <field name="description" placeholder="What has to be done, and why" readonly="id and not is_responsible"/>
                             </page>
-                            <page string="Follow-up" name="followup">
+                            <!-- An action of a quality record has no follow-up of its own: the record's evolution drives it. -->
+                            <page string="Follow-up" name="followup" invisible="issue_id">
                                 <field name="followup_ids" readonly="id and not can_manage_content">
-                                    <list editable="bottom" default_order="date desc">
-                                        <field name="date"/>
+                                    <list editable="bottom" default_order="date, id">
+                                        <field name="date" options="{'max_date': 'today'}"/>
                                         <field name="state"/>
                                         <field name="description"/>
-                                        <field name="author_employee_id"/>
+                                        <field name="author_employee_id" readonly="1"/>
                                     </list>
                                 </field>
                             </page>
-                            <page string="Closure" name="closure">
+                            <page string="Closure" name="closure" invisible="issue_id">
                                 <group>
                                     <field name="completion_criteria" readonly="id and not can_manage_content" placeholder="When will it be finished"/>
                                     <field name="efficacy_criteria" readonly="id and not can_manage_content" placeholder="How will efficacy be measured"/>

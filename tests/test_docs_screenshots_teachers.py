@@ -1539,7 +1539,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
             row = scores.get(line.outcome_id.acronym)
             if row:
                 line.write({'score': row[students.ids.index(line.student_id.id)], 'is_scored': True})
-        first_round.state = 'final'
+        first_round.evaluation_id.state = 'final'
         # Round 2 (open): carries round 1 over; RA3 graded for some, RA4 still pending, so the
         # internal grade is provisional.
         second_round = session(group, '2')
@@ -1591,6 +1591,12 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for=grid, max_height=200)
         self._capture(form_url, '.o_grade_matrix', 'teachers-05-columnes-nota.png',
                       login='doc_shot_teacher', wait_for=grid)
+        # Issue #1091: Marc's convalidation is requested.
+        requested = second_round.grade_subject_line_ids.filtered(lambda line: line.student_id == fixture['students'][1])
+        requested.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        self._capture(form_url, '.o_grade_matrix', 'teachers-14-convalidacio-sollicitada.png',
+                      login='doc_shot_teacher', wait_for='.o_grade_cell_requested')
+        requested.with_context(ems_convalidation_sync=True).write({'convalidation_requested': False})
         # The evaluation's state, on the evaluation screen's bar (issue #973).
         open_row = ("[...document.querySelectorAll('.o_data_row')].find((row) => row.textContent.includes('Oberta'))"
                     ".querySelector('td[name=group_id]').click();")
@@ -1668,7 +1674,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         grid = '.o_grade_matrix tbody tr'
         self._capture(url % second_round.id, '.o_grade_matrix', 'teachers-10-pdac.png',
                       login='doc_shot_teacher', wait_for=grid)
-        sessions.write({'state': 'final'})
+        sessions.evaluation_id.write({'state': 'final'})
         second_sitting = self.env['ems.grade_subject'].create({
             'group_id': second_round.group_id.id, 'subject_id': second_round.subject_id.id, 'round': '4',
             'teacher_id': self.teacher_employee.id,
@@ -1690,7 +1696,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # Issue #1031: the period has a time (the centre's, stored in UTC): from 08:00 to 12:00.
         claims = {'claim_date_from': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=30), 8.0)),
                   'claim_date_to': utils.datetime_to_odoo(utils.time_float_to_utc_datetime(today + timedelta(days=34), 12.0))}
-        sessions.write(claims)
+        sessions.evaluation_id.write(claims)
         # A provisional outcome column (RA3 ticked).
         second_round.provisional_outcome_ids = second_round.grade_outcome_line_ids.outcome_id.filtered(
             lambda outcome: outcome.acronym == 'RA3')
@@ -1712,7 +1718,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # finalised and C has none yet.
         group, subject = fixture['group'], second_round.subject_id
         other_group = sessions.group_id - group
-        sessions.filtered(lambda session: session.group_id == other_group and session.round == '1').state = 'final'
+        sessions.filtered(lambda session: session.group_id == other_group and session.round == '1').evaluation_id.state = 'final'
         sessions.filtered(lambda session: session.group_id == other_group and session.round == '2').unlink()
         third_group = self.env['ems.group'].create({
             'course': 1, 'acronym': 'C', 'level_id': group.level_id.id, 'study_id': group.study_id.id})
@@ -1751,7 +1757,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         scheduled.fill_students()
         start = datetime.combine(today + timedelta(days=25), datetime.min.time()).replace(hour=9)
         self.env['ems.minute']._ems_book_boards(
-            scheduled, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
+            scheduled.evaluation_id, {third_group.id: (start, self.env['ems.space'], start + timedelta(hours=1))})
         reschedule_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
@@ -1764,7 +1770,8 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # The evaluation in progress of two groups in the board stage, about to be published.
         board = second_round | self.env['ems.grade_subject'].create({
             'group_id': other_group.id, 'subject_id': subject.id, 'round': '2',
-            'teacher_id': self.teacher_employee.id, **claims})
+            'teacher_id': self.teacher_employee.id})
+        board.evaluation_id.write(claims)
         board.filtered(lambda session: session.group_id == other_group).fill_students()
         sessions = fixture['first_round'] | second_round | board | sessions.exists()
         # Issue #951: moving to the board with analyses missing, "Force next step" instead of Apply.
@@ -1780,7 +1787,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # Issue #917: the board needs every analysis.
         write_grade_analysis(board)
         # Publishing starts from "ready to publish" (issue #921).
-        board.write({'state': 'ready'})
+        board.evaluation_id.write({'state': 'ready'})
         state_action = Action.create({
             'name': "Modificar l'avaluació", 'res_model': 'ems.grade_evaluation_state_wizard',
             'view_mode': 'form', 'target': 'new',
@@ -1796,7 +1803,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         self._capture('/odoo/action-%d' % modify_action.id, '.modal-content', 'evaluation-sessions-03-modificar.png',
                       login='doc_shot_hos_grades', wait_for=".modal div[name='provisional_warning']")
 
-        second_round.state = 'published'
+        second_round.evaluation_id.state = 'published'
 
         # Issue #879: the 2nd evaluation is the current one, its claims period running. The student
         # claimed an outcome of the 1st evaluation, which the teacher denied (it stays under that
@@ -1806,7 +1813,7 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         # An adult, who files the claims himself.
         student.birth_date = '2000-01-01'
         today = self.env['ems.datetime_utils'].get_local_today()
-        second_round.write({'claim_date_from': today - timedelta(days=1), 'claim_date_to': today + timedelta(days=3)})
+        second_round.evaluation_id.write({'claim_date_from': today - timedelta(days=1), 'claim_date_to': today + timedelta(days=3)})
         first_round = fixture['first_round']
         earlier = first_round.grade_outcome_line_ids.filtered(
             lambda line: line.student_id == student and line.outcome_id.acronym == 'RA2')
@@ -1839,6 +1846,37 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                       login='doc_shot_teacher', wait_for='.o_list_renderer .o_data_row')
         self._capture('/odoo/action-ems.action_grade_claim/%d' % claim.id, '.o_form_view .o_form_sheet_bg',
                       'reclamacions-02-fitxa.png', login='doc_shot_teacher', wait_for='.o_form_view .o_form_sheet')
+
+    def test_capture_grade_change_request(self):
+        """Issue #1051: the teacher asks the Head of Studies to change a published grade."""
+        mock_outgoing_email(self)
+        fixture = self._grading_fixture()
+        session = fixture['second_round']
+        hos_user = create_role_user(self, 'head_of_studies', 'doc_shot_hos_change', lang='ca_ES', name="Cap d'Estudis Exemple")
+        hos = create_role_employee(self, hos_user, name="0000 Cap d'Estudis Exemple")
+        tutor = create_role_employee(self, create_role_user(self, 'tutor', 'doc_shot_tutor_change', name='Tutora Exemple'))
+        tutor.parent_id = hos
+        fixture['group'].tutor_id = tutor
+        session.evaluation_id.state = 'published'
+        toggle, entry = '.o_grade_evaluation .o_ems_actions_toggle', "[name='request_grade_change']"
+        row = ".modal .o_data_row:nth-child(1)"
+        select, reason = f"{row} [name='new_grade'] select", ".modal [name='reason'] textarea"
+        why = "No s'ha comptat la segona pràctica"
+        url = f'/odoo/evaluations/{session.evaluation_id.id}/evaluation'
+        fill = ("(function(){var e=document.querySelector(%s);e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));"
+                "e.dispatchEvent(new Event('change',{bubbles:true}));})()")
+        self._capture(url, '.o_action_manager', 'modificacio-01-accio.png', login='doc_shot_teacher', wait_for=toggle,
+                      run=[f'document.querySelector("{toggle}").click()'], wait_after=[entry], beyond_viewport=False, max_height=420)
+        self._capture(url, '.modal-content', 'modificacio-02-quadre.png', login='doc_shot_teacher', wait_for=toggle,
+                      run=[f'document.querySelector("{toggle}").click()', f'document.querySelector("{entry}").click()',
+                           f'document.querySelector("{row} td[name=\'new_grade\']").click()',
+                           fill % (json.dumps(select), json.dumps('"8"')), fill % (json.dumps(reason), json.dumps(why))],
+                      wait_after=[entry, row, select, select, reason])
+        student = fixture['students'][0]
+        line = session.grade_outcome_line_ids.filtered(lambda line: line.student_id == student and line.outcome_id.acronym == 'RA3')
+        request = self.env['ems.grade_change_request'].with_user(self.teacher_user)._ems_file(session, student, {line.id: 8}, why)
+        self._capture(f'/odoo/action-ems.action_grade_change_request/{request.id}', '.o_action_manager', 'modificacio-03-fitxa.png',
+                      login='doc_shot_hos_change', wait_for='.o_form_view .o_data_row', max_height=740)
 
     def test_capture_absences_menu(self):
         # The apps menu opened (a trusted mouse click: it ignores a synthetic one), with

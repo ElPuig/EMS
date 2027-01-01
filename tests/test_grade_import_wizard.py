@@ -4,7 +4,8 @@ import io
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
-from .common import create_level_study
+from ..models.shared.server_flag import SERVER_FLAG
+from .common import create_level_study, create_role_user
 
 
 class TestGradeImportWizard(TransactionCase):
@@ -218,6 +219,19 @@ class TestGradeImportWizard(TransactionCase):
         # is_locked is a search-based compute; force a fresh read (as the UI does on each load).
         locked.invalidate_recordset(['is_locked'])
         self.assertFalse(locked.is_locked)
+
+    def test_the_import_writes_the_grade_hidden_by_a_requested_convalidation(self):
+        """Issue #1091: the official file prevails, as an administrator and not only in sudo."""
+        session = self._session(self.subj_no_em)
+        session.grade_subject_line_ids.with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        line = session.grade_outcome_line_ids.filtered(lambda line: line.outcome_id == self.o1)
+        admin = create_role_user(self, 'academic_admin', 'gi_requested_admin')
+        with self.assertRaises(UserError):
+            line.with_user(admin).write({'score': 6, 'is_scored': True})
+        line.with_user(admin).with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write({'score': 6, 'is_scored': True})
+        session.grade_subject_line_ids.with_user(admin).with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(
+            {'is_overridden': True, 'internal_score': 7})
+        self.assertEqual((line.score, session.grade_subject_line_ids.internal_score), (6, 7))
 
     def test_mp_override_no_em(self):
         s_no = self._session(self.subj_no_em)

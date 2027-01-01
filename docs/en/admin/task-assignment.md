@@ -48,7 +48,7 @@ The change applies to **new tasks only**. Tasks already sitting in someone's inb
 
 ## Careful: An Empty List Means Nobody Is Told
 
-If a task type has **no one assigned**, EMS creates no task at all: the line is shown **in red** and the form displays a warning.
+If a task type has **no one assigned**, EMS creates no task at all: its **Assigned to** column is empty in the list and the form displays a warning.
 
 Nothing is lost — pending documents can still be found in **Academic Management → Student Documents** — but nobody gets the proactive notice, and a document can sit there unnoticed. **Always leave at least one person on each task type.**
 

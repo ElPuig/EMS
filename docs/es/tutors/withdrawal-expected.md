@@ -51,6 +51,7 @@ Cuando sabes que un alumno no volverá, pides la baja, pero la tramitación tard
   ![El horario del alumno con las clases rayadas y la leyenda Baja prevista](../../assets/tutors/baixa-prevista-04-horari.png)
 
 - **Los docentes del alumno y tú** recibís un aviso en el [resumen diario](../teachers/daily-summary.md) para que sepáis por qué sale en gris.
+- **El acta de la junta de evaluación** del grupo lista al alumno como *baja en trámite*, con tu nota: la lee el equipo docente, así que no pongas detalles delicados (consulta [El acta de la junta de evaluación](board-minute.md)).
 
 ---
 

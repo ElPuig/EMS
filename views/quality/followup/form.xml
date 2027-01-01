@@ -10,7 +10,7 @@
                 <form>
                     <group>
                         <field name="action_id" readonly="1"/>
-                        <field name="date"/>
+                        <field name="date" options="{'max_date': 'today'}"/>
                         <field name="state"/>
                         <field name="description"/>
                         <field name="author_employee_id" readonly="1"/>

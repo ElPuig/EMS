@@ -42,6 +42,8 @@ La cabecera de cada columna de módulo te dice a dónde va su nota:
 - **Curso actual:** un módulo del curso en marcha. La nota final del módulo se recalcula al instante con la nota de centro ya registrada.
 - **Curso anterior:** un módulo de un curso anterior, ya en el histórico académico del estudiante, que esperaba las prácticas para cerrar su nota final. La final se completa con los pesos que tenía ese módulo en aquel momento.
 
+Un módulo **convalidado con la estancia en la empresa pendiente** también aparece, aunque el estudiante ya no lo curse: las notas de los RA vienen de la convalidación y solo falta la de las prácticas.
+
 Los módulos sin peso de prácticas no aparecen nunca aquí: su nota final no depende de las prácticas.
 
 ## Una nota inferior a 5: el módulo queda suspendido

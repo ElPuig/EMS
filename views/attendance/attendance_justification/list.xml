@@ -9,8 +9,8 @@
                     <!-- Issue #795: one justification can cover a whole group: its name, or how many. -->
                     <field name="student_summary" string="Students"/>
                     <field name="session_teacher_ids" widget="many2many_tags"/>
-                    <field name="start_date" width="125px"/>
-                    <field name="end_date" width="125px"/>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
                     <field name="reason_id"/>
                     <field name="details" optional="show"/>
                 </list>

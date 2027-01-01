@@ -14,8 +14,7 @@ y la dirección). Solo la coordinación de calidad y la dirección lo pueden cam
 
 ## Consultar el mapa
 
-1. Haced clic en **Calidad**: el mapa de procesos es la primera pantalla que se abre. El documento se
-   muestra dentro de la pantalla.
+1. Abrid **Calidad → Documentación → Mapa de procesos**. El documento se muestra dentro de la pantalla.
 2. Para trabajar en él en Google Docs, haced clic en **Abrir el documento**: se abre en una pestaña nueva.
 
 El mapa se edita en Google Docs. EMS muestra el mismo documento, así que cualquier cambio se ve enseguida.

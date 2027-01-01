@@ -9,7 +9,8 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import {
     compareAcronyms, formatGradeInput, GRADE_KEYS, isCentreMissing, isFinalMissing, missingGradeLabel,
-    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING,
+    NOT_SAT_FINAL, parseGradeInput, pdacTitle, SECOND_SITTING, convalidatedCell, convalidatedFinal,
+    isCellConvalidated, isFullyConvalidated, REQUESTED_CELL, requestedLabel, requestedTitle,
 } from "./grade_input";
 import { applyGradeChanges } from "./grade_apply";
 import { keepTypedSince, saveBeforeLeaving, useGradeAutosave } from "./grade_autosave";
@@ -75,7 +76,7 @@ export class GradeTutorMatrix extends Component {
         });
         // The board's data, shown by the evaluation screen's bar, and what its steps ask of this view.
         this.board = useState(this.props.board);
-        this.props.setApi({ save: () => this.saveForStep(), reload: () => this._load() });
+        this.props.setApi({ save: () => this.saveForStep(), reload: () => this._load(), studentId: () => this.currentStudent?.id });
         useSetupAction({
             beforeLeave: () => this._beforeLeave(),
             beforeUnload: (ev) => this._beforeUnload(ev),
@@ -228,8 +229,9 @@ export class GradeTutorMatrix extends Component {
             "subject_id", "subject_name", "student_id", "student_firstname", "student_lastname",
             "internal_ponderation", "external_ponderation", "internal_score", "internal_is_scored",
             "internal_is_complete", "internal_is_provisional", "external_score", "external_is_scored", "computed_score",
-            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated", "can_override",
-            "is_not_sat", "teacher_names",
+            "computed_is_scored", "is_overridden", "final_score", "has_final", "notes", "is_convalidated",
+            "convalidation_grade", "convalidated_without_em", "convalidated_outcomes",
+            "convalidation_requested", "can_override", "is_not_sat", "teacher_names",
         ];
         const [subjectLines, boardInfo] = await Promise.all([
             this.orm.searchRead(
@@ -398,6 +400,10 @@ export class GradeTutorMatrix extends Component {
                     final_score: sl.final_score,
                     has_final: sl.has_final,
                     is_convalidated: sl.is_convalidated,
+                    convalidation_grade: sl.convalidation_grade,
+                    convalidated_without_em: sl.convalidated_without_em,
+                    convalidated_outcomes: sl.convalidated_outcomes,
+                    convalidation_requested: sl.convalidation_requested,
                     is_not_sat: sl.is_not_sat,
                     second_sitting: sl.round === SECOND_SITTING,
                 },
@@ -595,7 +601,14 @@ export class GradeTutorMatrix extends Component {
 
     // ── Buffer access ────────────────────────────────────────────────────────
 
+    isRequested(row) {
+        return row.model.convalidation_requested;
+    }
+
     _cellGet(row, col) {
+        if (this.isRequested(row) && (col.kind === "external" || row.outcomes[col.pos])) {
+            return { ...REQUESTED_CELL, outcome: row.outcomes[col.pos] };
+        }
         if (col.kind === "external") {
             const b = this.buffer.subjects[row.subjectLineId];
             return { score: b ? b.external_score : 0, is_scored: b ? b.external_is_scored : false, disabled: false };
@@ -603,6 +616,10 @@ export class GradeTutorMatrix extends Component {
         const ol = row.outcomes[col.pos];
         if (!ol) {
             return { disabled: true };
+        }
+        const convalidated = convalidatedCell(row.model, ol.outcome_id[0]);
+        if (convalidated) {
+            return { ...convalidated, outcome: ol };
         }
         const b = this.buffer.outcomes[ol.id];
         return {
@@ -623,7 +640,7 @@ export class GradeTutorMatrix extends Component {
     }
 
     _cellSet(row, col, score, is_scored, is_pdac = false) {
-        if (row.readOnly) {
+        if (row.readOnly || this.isRequested(row)) {
             return;
         }
         if (is_pdac && row.model.second_sitting) {
@@ -643,7 +660,7 @@ export class GradeTutorMatrix extends Component {
             return;  // disabled cell
         }
         const b = this.buffer.outcomes[ol.id];
-        if (b && !b.is_locked && !this._pdacKept(row, col)) {
+        if (b && !this._cellGet(row, col).locked && !this._pdacKept(row, col)) {
             // A passed outcome from an earlier round is final and cannot be re-evaluated.
             b.score = score;
             b.is_scored = is_scored;
@@ -692,13 +709,16 @@ export class GradeTutorMatrix extends Component {
         if (col.kind === "external" && !row.external_ponderation) {
             return false;
         }
-        return !disabled && !is_scored && !row.model.is_convalidated;
+        return !disabled && !is_scored && !this.isRequested(row) && !isCellConvalidated(row.model, col.kind === "external");
     }
 
     cellValue(row, col) {
-        const { score, is_scored, is_provisional, disabled, is_pdac } = this._cellGet(row, col);
-        if (disabled) {
+        const { score, is_scored, is_provisional, disabled, is_pdac, requested } = this._cellGet(row, col);
+        if (disabled || (requested && col.kind === "external" && !row.external_ponderation)) {
             return "";
+        }
+        if (requested) {
+            return requestedLabel();
         }
         if (this._isPendingCell(row, col)) {
             return missingGradeLabel(col.kind !== "external" && row.model.second_sitting);
@@ -708,14 +728,18 @@ export class GradeTutorMatrix extends Component {
 
     cellTitle(row, col) {
         if (col.kind === "external") {
-            return `External · ${this.formatPonderation(row.external_ponderation)}%`;
+            const title = `External · ${this.formatPonderation(row.external_ponderation)}%`;
+            return this.isRequested(row) ? `${title} · ${requestedTitle()}` : title;
         }
         const ol = row.outcomes[col.pos];
         if (!ol) {
             return "";
         }
         const title = `${ol.outcome_acronym || ""} · ${this.formatPonderation(ol.ponderation)}%`;
-        const { is_provisional, is_pdac } = this._cellGet(row, col);
+        const { is_provisional, is_pdac, requested } = this._cellGet(row, col);
+        if (requested) {
+            return `${title} · ${requestedTitle()}`;
+        }
         if (is_pdac) {
             return `${title} · ${pdacTitle()}`;
         }
@@ -736,6 +760,9 @@ export class GradeTutorMatrix extends Component {
         }
         if (locked) {
             cls += " o_grade_cell_locked";
+        }
+        if (this.isRequested(row)) {
+            cls += " o_grade_cell_requested";
         }
         if (col.kind === "external") {
             cls += " o_grade_matrix_sep";
@@ -767,7 +794,7 @@ export class GradeTutorMatrix extends Component {
     // A provisional grade: the internal grade is informed but not every outcome has been evaluated yet
     // (an overridden grade is never provisional). Shown in italics with a trailing "*".
     isProvisional(row) {
-        return !!row.model.internal_is_provisional;
+        return !this.isRequested(row) && !!row.model.internal_is_provisional;
     }
 
     provisionalMark(row) {
@@ -775,10 +802,19 @@ export class GradeTutorMatrix extends Component {
     }
 
     provisionalTitle(row) {
+        if (this.isRequested(row)) {
+            return requestedTitle();
+        }
         return this.isProvisional(row) ? _t("Orientative grade: some outcomes are still pending or orientative.") : "";
     }
 
     internalScore(row) {
+        if (this.isRequested(row)) {
+            return requestedLabel();
+        }
+        if (row.model.convalidated_without_em) {
+            return this.formatScore(row.model.convalidation_grade);
+        }
         const b = this.buffer.subjects[row.subjectLineId];
         if (b && b.is_overridden) {
             return this.formatScore(b.internal_score);
@@ -800,6 +836,9 @@ export class GradeTutorMatrix extends Component {
     }
 
     internalCellClass(row) {
+        if (this.isRequested(row)) {
+            return "o_grade_cell_requested";
+        }
         if (this.isOverridden(row)) {
             return "o_grade_matrix_overridden";
         }
@@ -814,12 +853,11 @@ export class GradeTutorMatrix extends Component {
     }
 
     finalScore(row) {
+        if (this.isRequested(row)) {
+            return requestedLabel();
+        }
         if (row.model.is_convalidated) {
-            // The convalidation's own grade, marked as such: it is a resolution, not an evaluation.
-            // Convalidated without a grade, it is the mark alone.
-            return row.model.final_score
-                ? `${this.formatScore(row.model.final_score)} ${_t("CV")}`
-                : _t("CV");
+            return convalidatedFinal(row.model, (score) => this.formatScore(score));
         }
         if (row.model.is_not_sat) {
             return NOT_SAT_FINAL;
@@ -831,9 +869,12 @@ export class GradeTutorMatrix extends Component {
     }
 
     finalCellClass(row) {
+        if (this.isRequested(row)) {
+            return "o_grade_matrix_final o_grade_cell_requested";
+        }
         let cls = "o_grade_matrix_final";
         if (row.model.has_final) {
-            const passed = row.model.is_convalidated || row.model.final_score >= 5;
+            const passed = isFullyConvalidated(row.model) || row.model.final_score >= 5;
             cls += passed ? " o_grade_cell_pass" : " o_grade_cell_fail";
         }
         if (this.isProvisional(row)) {

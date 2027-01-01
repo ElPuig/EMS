@@ -33,6 +33,7 @@
                             </group>
                             <group colspan="3">
                                 <field name="is_tutorship"/>
+                                <field name="analysis_department_id" options="{'no_create': True}"/>
                             </group>
                         </group>  
                         
@@ -40,8 +41,8 @@
                             <page string="Studies">
                                 <field name="study_ids">
                                     <list default_order="code asc, acronym asc, name asc">
-                                        <field name="code"/>
-                                        <field name="acronym"/>
+                                        <field name="code" width="125px"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>
                                     </list>
                                 </field>
@@ -50,8 +51,8 @@
                             <page string="Learning Outcome">
                                 <field name="outcome_ids" widget="one2many" context="{'default_subject_id': id, 'default_code': code}">
                                     <list editable="bottom" default_order="acronym asc, name asc" duplicate="0">
-                                        <field name="code"/>
-                                        <field name="acronym"/>
+                                        <field name="code" width="125px"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>    
                                         <button class="oe_stat_button" title="Edit Learning Outcome" icon="fa-pencil-square-o" name="open_form" type="object" /> 
 
@@ -65,8 +66,8 @@
                                 <field name="content_ids" widget="one2many" context="{'default_subject_id': id, 'default_code': code}">
                                     <list editable="bottom" default_order="code asc, level asc, acronym asc"
                                         decoration-bf="level==1" decoration-muted="level==2" decoration-it="level>=3" duplicate="0">
-                                        <field name="code"/>
-                                        <field name="acronym"/>
+                                        <field name="code" width="125px"/>
+                                        <field name="acronym" width="125px"/>
                                         <field name="name"/>                                            
                                         <button class="oe_stat_button" title="Edit Content" icon="fa-pencil-square-o" name="open_form" type="object" />                                 
 

@@ -94,17 +94,27 @@ ACCESS_MATRIX = {
     # Issue #984: the roles that keep the history; the deletion itself re-checks them and runs as sudo.
     'ems.history_record_delete_wizard': {
         'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #964: the Head of Studies changes only what is common to the group (write() checks it).
+    'ems.grade_evaluation': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rw', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_wizard_line': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.grade_evaluation_state_wizard': {'teacher': '', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #917: the archive of the evaluation analyses and their copy in the board minute are
     # written by EMS only; an administrator may delete one.
     'ems.grade_analysis_record': {'teacher': 'r', 'quality': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'ru'},
+    # Issue #924: created by EMS only; its texts are the department's chiefs'.
+    'ems.grade_department_analysis': {'teacher': '', 'department_chief': 'rw', 'quality': 'r', 'secretary': '', 'head_of_studies': 'rw', 'academic_admin': 'rwu'},
     'ems.minute.board.analysis': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'ru', 'academic_admin': 'ru'},
     # Issue #879: grade claims are read through record rules and answered by methods that check who
     # answers; nobody writes them directly but an administrator. The answer wizard is the teachers'.
     'ems.grade_claim': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.grade_claim.answer_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    # Issue #1051: the same for the grade change requests; the boxes that file and deny them are the teachers'.
+    'ems.grade_change_request': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.line': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
+    'ems.grade_change_request.wizard_line': {'teacher': 'rwcu', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.grade_change_request.deny_wizard': {'teacher': 'rwc', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     # Every internal user: the gate is the session's can_edit, re-checked by every action (issue #961).
     'ems.grade_spreadsheet_wizard': {'teacher': 'rwc', 'secretary': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwc'},
     'ems.grade_claim.denial_reason': {'teacher': 'r', 'secretary': '', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
@@ -117,7 +127,7 @@ ACCESS_MATRIX = {
     # maintains the Google groups staff belong to.
     'ems.google_group': {'teacher': 'r', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     # Heads of Studies maintain the reasons they pick from, archiving instead of deleting (issue #654).
-    'ems.convalidation.info_reason': {'teacher': '', 'tutor': 'r', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    'ems.convalidation.info_reason': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     'ems.convalidation.rejection_reason': {'teacher': '', 'secretary': 'r', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
     # Issue #835: the administrator configures certificate types and their circuits; whoever
     # takes part in a circuit reads them. The wizard asks for a step's text; whether its user may
@@ -265,6 +275,13 @@ ACCESS_MATRIX = {
     'ems.non_teaching_type': {'teacher': 'r', 'department_chief': 'rwcu', 'settings_admin': 'rwcu'},
     'ems.outcome': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # Issue #720: whoever handles convalidation requests in the backend cancels them saying why.
+    'ems.convalidation.info_wizard.line': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    # Issue #1080: only the secretariat verifies originals, and nobody writes the documents directly.
+    'ems.convalidation.document': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    # Issue #1079: written only through the convalidate dialog.
+    'ems.convalidation.line.outcome': {'teacher': '', 'tutor': '', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'r'},
+    'ems.convalidation.grant_wizard.outcome': {'teacher': '', 'tutor': '', 'secretary': '', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
+    'ems.convalidation.verification_wizard': {'teacher': '', 'tutor': '', 'secretary': 'rwcu', 'head_of_studies': '', 'director': '', 'academic_admin': 'rwcu'},
     'ems.convalidation.cancel_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.previous_curriculum_wizard.line': {'teacher': '', 'secretary': 'rwcu', 'head_of_studies': 'rwcu', 'academic_admin': 'rwcu'},
@@ -287,14 +304,21 @@ ACCESS_MATRIX = {
     # Issue #635: the roles that may edit the academic history.
     'ems.title_import_wizard': {'teacher': '', 'head_of_studies': '', 'secretary': 'rwcu', 'academic_admin': 'rwcu'},
     'ems.title_register_wizard': {'teacher': '', 'head_of_studies': '', 'secretary': 'rwcu', 'academic_admin': 'rwcu'},
-    'ems.workgroup': {'teacher': 'r', 'secretary': 'r'},
+    'ems.workgroup': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
+    'ems.role': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
     # The quality committee reads the documentary structure and works on the actions (issue #497);
     # minutes and actions also carry record rules, tested in test_quality_minute_rules.
     'ems.quality.process': {'teacher': '', 'quality': 'r'},
     'ems.quality.procedure': {'teacher': '', 'quality': 'r'},
     'ems.quality.document': {'teacher': 'r', 'quality': 'r'},
+    'ems.quality.origin': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'quality_admin': 'rwcu'},
     'ems.quality.followup': {'teacher': 'rwc', 'quality': 'rwc'},
     'ems.quality.document.link.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
+    # Issue #889: only whoever manages the records opens them; the staff's reading is narrowed by rule.
+    'ems.quality.issue': {'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r', 'secretary': 'r',
+                          'director': 'rwc', 'academic_admin': 'rwc', 'quality': 'rwc', 'quality_admin': 'rwcu'},
+    # Issue #889: importing the registries is quality coordination's job alone.
+    'ems.quality.issue.import': {'teacher': '', 'quality': '', 'quality_admin': 'rwcu'},
     # The minute's catalogue: read by whoever writes minutes, maintained by quality coordination and the Director.
     'ems.minute.section': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},
     'ems.minute.type': {'teacher': 'r', 'secretary': 'r', 'quality': '', 'quality_admin': 'rwcu', 'director': 'rwcu'},

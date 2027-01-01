@@ -55,6 +55,14 @@ registry.category("web_tour.tours").add("ems_enrollment_close_from_enrollments",
         },
         { trigger: ".o_searchview_input", content: "Submit the search", run: "press Enter" },
         {
+            trigger: ".o_searchview_facet:contains('Close Tour Applicant')",
+            content: "The search is applied",
+        },
+        {
+            trigger: ".o_list_renderer:not(:has(.o_data_row ~ .o_data_row))",
+            content: "and the list reloaded: a row ticked before that loses its tick",
+        },
+        {
             trigger: ".o_data_row:has(.o_data_cell:contains('Close Tour Applicant')) .o_list_record_selector",
             content: "Select it",
             run: "click",

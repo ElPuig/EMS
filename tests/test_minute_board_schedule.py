@@ -28,7 +28,7 @@ class TestMinuteBoardSchedule(TransactionCase):
         } for letter in 'AB'])
         # The fixture's evaluation is finalised, so that the wizard opens the next one.
         write_grade_analysis(cls.grade_subject)
-        cls.grade_subject.state = 'final'
+        cls.grade_subject.evaluation_id.state = 'final'
 
     def _wizard(self, **line_vals):
         wizard = self.env['ems.grade_evaluation_wizard'].with_user(self.head_of_studies).create(
@@ -74,7 +74,7 @@ class TestMinuteBoardSchedule(TransactionCase):
         self.assertFalse(minute.activity_ids)
         # The evaluation is as open as any other: graded by its teachers and deletable.
         self.assertTrue(self.sessions.with_user(self.teacher_user).can_edit)
-        self.assertTrue(self.sessions._ems_is_unused())
+        self.assertTrue(self.sessions.evaluation_id._ems_is_unused())
         self.assertFalse(self.Minute._ems_unstarted_boards(self.group.ids, ['2']))
 
     def test_a_busy_room_stops_the_creation_naming_the_group(self):
@@ -242,7 +242,7 @@ class TestMinuteBoardSchedule(TransactionCase):
                 session = self.env['ems.grade_subject'].create(
                     {'group_id': group.id, 'subject_id': self.subject.id, 'round': number, 'teacher_id': self.teacher.id})
                 session.fill_students()
-                session.state = 'final'
+                session.evaluation_id.state = 'final'
         wizard = self.env['ems.grade_evaluation_wizard'].with_user(self.head_of_studies).create(
             {'mode': 'group', 'group_ids': [Command.set((self.group | other).ids)]})
         wizard.line_ids.start_datetime = self.when
@@ -276,10 +276,10 @@ class TestMinuteBoardSchedule(TransactionCase):
             {'group_id': self.group.id, 'subject_id': self.subject.id, 'round': '2', 'teacher_id': self.teacher.id})
         self.sessions.fill_students()
         write_grade_analysis(self.sessions)
-        self.sessions.state = 'board'
-        minute = self.sessions._ems_board_minutes()
+        self.sessions.evaluation_id.state = 'board'
+        minute = self.sessions.evaluation_id._ems_board_minutes()
         minute.space_id = self.room
-        self.sessions.state = 'open'
+        self.sessions.evaluation_id.state = 'open'
         wizard = self._modify(target_state='board')
         self.assertEqual(wizard.meeting_ids.group_id, self.group)
         self.assertFalse(wizard.meeting_ids.start_datetime)

@@ -197,6 +197,22 @@ class TestGradeSpreadsheet(TransactionCase):
         self.assertEqual(self._subject_line(self.grade_session, self.student_a).notes, 'Keep me')
         self.assertEqual(self._line(self.grade_session, self.student_a, self.ra2).score, 6)
 
+    def test_requested_convalidation_only_takes_the_comment(self):
+        """Issue #1091: "VR" instead of the grades, whatever is typed over it ignored."""
+        self._line(self.grade_session, self.student_a, self.ra1).write({'score': 7, 'is_scored': True})
+        self._subject_line(self.grade_session, self.student_a).with_context(ems_convalidation_sync=True).write({'convalidation_requested': True})
+        _wizard, workbook = self._template()
+        self.assertEqual(self._rows(workbook)[1][4:8], ['VR'] * 4)
+        self.assertFalse(self._upload(workbook).issues_html)
+        self._edit(workbook, {(2, 'RA1'): 4, (2, 'External'): 6, (2, 'Comments'): 'Waiting', (3, 'RA1'): 5})
+        upload = self._upload(workbook)
+        self.assertIn('1 student(s) will be ignored', upload.summary)
+        upload.action_import()
+        self.assertEqual(self._line(self.grade_session, self.student_a, self.ra1).score, 7)
+        self.assertFalse(self._subject_line(self.grade_session, self.student_a).external_is_scored)
+        self.assertEqual(self._subject_line(self.grade_session, self.student_a).notes, 'Waiting')
+        self.assertEqual(self._line(self.grade_session, self.student_b, self.ra1).score, 5)
+
     def test_locked_outcome_is_counted_and_left(self):
         self._line(self.grade_session, self.student_a, self.ra1).write({'score': 7, 'is_scored': True})
         second = self._make_session('2')
@@ -305,7 +321,7 @@ class TestGradeSpreadsheet(TransactionCase):
         _wizard, workbook = self._template()
         self._edit(workbook, {(2, 'RA1'): 6})
         upload = self._upload(workbook)
-        self.grade_session.state = 'board'  # superuser: moves on while the wizard is open
+        self.grade_session.evaluation_id.state = 'board'  # superuser: moves on while the wizard is open
         with self.assertRaises(UserError):
             upload.action_import()
 
@@ -341,7 +357,7 @@ class TestGradeSpreadsheet(TransactionCase):
     def test_analysis_left_when_it_cannot_be_written(self):
         # Ready to publish: the Head of Studies corrects grades, but nobody writes the analysis (issue #921).
         head = create_role_user(self, 'head_of_studies', 'tgss_head', name='Test Head TGSS')
-        self.grade_session.state = 'ready'
+        self.grade_session.evaluation_id.state = 'ready'
         session = self.grade_session.with_user(head)
         session.action_download_grade_template()
         wizard = self.env['ems.grade_spreadsheet_wizard'].search([('grade_subject_id', '=', session.id)], order='id desc', limit=1)

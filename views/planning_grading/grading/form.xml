@@ -87,6 +87,10 @@
                                 <field name="has_final"/>
                                 <field name="is_not_sat"/>
                                 <field name="is_convalidated"/>
+                                <field name="convalidated_without_em"/>
+                                <field name="convalidation_requested"/>
+                                <field name="convalidation_grade"/>
+                                <field name="convalidated_outcomes"/>
                                 <field name="notes"/>
                             </list>
                         </field>

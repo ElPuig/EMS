@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="view_quality_issue_import_form">
+            <field name="name">ems.quality.issue.import.form</field>
+            <field name="model">ems.quality.issue.import</field>
+            <field name="arch" type="xml">
+                <form>
+                    <field name="state" invisible="1"/>
+                    <field name="has_errors" invisible="1"/>
+                    <div invisible="state != 'upload'">
+                        <p>Import quality records with their actions and evolution: download the template, fill it in and upload it. Nothing is created until you have checked it.</p>
+                        <button name="action_download_template" type="object" string="Download the template" icon="fa-download" class="btn-link ps-0"/>
+                        <group>
+                            <field name="file" filename="file_name" string="Filled template"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                    </div>
+                    <div invisible="state == 'upload'">
+                        <field name="summary" readonly="1"/>
+                        <field name="issues_html" readonly="1" invisible="not has_errors"/>
+                        <div class="alert alert-warning" role="alert" invisible="not warnings_html">
+                            <p>Check these dates: the file can be imported as it is, but they look wrong.</p>
+                            <field name="warnings_html" readonly="1"/>
+                        </div>
+                    </div>
+                    <footer>
+                        <button name="action_check" type="object" string="Check" class="btn-primary" invisible="state != 'upload'"/>
+                        <button name="action_import" type="object" string="Import" class="btn-primary" invisible="state != 'check' or has_errors"
+                                confirm="The records will be created now. Records already imported are left as they are. Continue?"/>
+                        <button name="action_back" type="object" string="Upload another file" class="btn-secondary" invisible="state != 'check'"/>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Opened from the Records list's header, for quality coordination only. -->
+        <record model="ir.actions.act_window" id="action_quality_issue_import">
+            <field name="name">Import records</field>
+            <field name="res_model">ems.quality.issue.import</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="groups_id" eval="[(6, 0, [ref('ems.group_quality_admin')])]"/>
+        </record>
+    </data>
+</odoo>

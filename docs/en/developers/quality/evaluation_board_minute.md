@@ -9,7 +9,7 @@ the follow-up of earlier agreements, the agreements and the signatures are the m
 ```mermaid
 sequenceDiagram
     participant HoS as Head of Studies
-    participant S as ems.grade_subject
+    participant S as ems.grade_evaluation
     participant M as ems.minute (JA)
     participant T as Tutor
     HoS->>S: create the evaluation, with each board's date and room
@@ -28,7 +28,7 @@ sequenceDiagram
 | Kind | Data | Notes |
 |---|---|---|
 | `board_difficulties` | `ems.minute.board.difficulty`: `area` (A prior knowledge and basic competences, B expectations and interests, C study techniques and habits, D behaviour), `tests`, `diagnosis` (P/F/G/VG rating, as in the spreadsheet), `objectives`, `priority` | The four rows are created with the minute, copying `tests` and `objectives` from `ems.minute.board.difficulty.default` (one row per area, `data/custom/quality/`, Catalan, frozen after the first load; the Head of Studies edits them from Evaluation management → Evaluation board default texts). Each minute keeps its own copy. |
-| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Computed **once**, when the evaluation reaches the board; the tutor corrects them by hand (developer, issue #880). |
+| `board_statistics` | On the minute: `board_withdrawals`, `board_absence_count`, `board_unjustified_count`, `board_working_count` (computed from the students' `works`), `board_outcomes_passed/evaluated/passed_rate` (the group's totals of the students' table, always computed from it), `board_period_from/to` | Calculated, and only EMS writes them (issue #1026): `CALCULATED_FIELDS` and, for the students' counts, `CALCULATED_LINE_FIELDS` are read only and refused by `write()`/`create()` outside `env.su`. `_ems_board_refresh_statistics` updates them until the minute is approved. |
 | `board_students` | `ems.minute.board.student`: `passed_count`, `evaluated_count`, `works` (**Has a job**: a job outside the studies), `comments` (the teaching team's, stay in the minute), `family_comment` (the tutor's, for the student and the family) | One row per student of the group's tutorship (`tutorship_group_id`). |
 | `board_analysis` (issue #917) | `ems.minute.board.analysis`: subject, teachers, what is pending and the four texts of each subject's session | A read-only **copy** (the course transition deletes the sessions), refreshed while the minute is a draft or in the meeting and frozen once sent for approval. |
 
@@ -39,13 +39,13 @@ family comment): the minute records the whole board (developer, 2026-11-30).
 
 ## Creation: scheduled, then filled (issue #976)
 
-There is one minute per group and round (`ems.minute._ems_create_board_minutes(sessions)`, in sudo),
+There is one minute per group and round (`ems.minute._ems_create_board_minutes(evaluations)`, in sudo),
 written by the group's tutor (`redactor_employee_id`), and it goes through two moments:
 
 | Moment | When | What the minute has |
 |---|---|---|
 | Only scheduled | The evaluation is created ("Create grade sessions"), or dated from "Modify evaluation" while open | Date, room (and its reservation), convened people, agenda, areas A-D. No students, no statistics, no analysis copies, no task |
-| Filled | Its sessions move to `board` (`ems.grade_subject.write()`) | Students, outcomes, statistics, analysis copies; the tutor gets a quiet task (`ems.mail_activity_board_minute_write`), done once the minute is sent for approval |
+| Filled | The evaluation moves to `board` (`ems.grade_evaluation._ems_state_changed()`) | Students, outcomes, statistics, analysis copies; the tutor gets a quiet task (`ems.mail_activity_board_minute_write`), done once the minute is sent for approval |
 
 "Only scheduled" is not a stored state: it is a board minute with no `board_period_from` and no
 students (`_ems_board_unfilled()`). It does not count as using the evaluation (`_ems_uses`), nor for
@@ -56,7 +56,7 @@ its writer and the teachers who joined the team since are convened, without taki
 (`_ems_board_follow_group`). A minute not scheduled beforehand (an imported evaluation, one created
 before this) is created and filled at the board.
 
-**Dating** (`ems.minute._ems_book_boards(sessions, {group: (start, room, end)})`, used by both wizards):
+**Dating** (`ems.minute._ems_book_boards(evaluations, {group: (start, room, end)})`, used by both wizards):
 writes the date, duration and room on the draft minute, creating it if missing, and queues one call
 job per board whose date or room changed or that was never called (a new end alone does not call
 again); the second call says it replaces the first. The wizard lines (`ems.grade_board_line_mixin`)
@@ -71,8 +71,8 @@ boards of a room in the other order or a lesson of the weekly schedule never sto
 records the real start and duration, the reservation the planned ones; past the planned end the room
 shows as free even if the board goes on. The length of a board not started is part of that plan: read
 only in the form and refused by `write()`, like its date and room, for everybody but the
-administrator. Once held it can be corrected in the minute. A group with no session in the round (a second sitting nobody sits) has no
-board.
+administrator. Once held it can be corrected in the minute. A group with no evaluation in the round (a second sitting nobody sits) has no
+board; one whose students are all graded in other groups has it (issue #964).
 
 **Deleting the evaluation** (`_ems_board_cancel`): those already called are emailed that the meeting
 is cancelled (`ems.minute_call_cancelled_email`; left in the mail queue and linked to no record, so
@@ -84,8 +84,21 @@ that it outlives the minute) and the minute is deleted, which frees the room.
   during the board.
 - **Term**: from the group's previous board minute's date, or 1 September of the current course,
   until the creation day.
-- **Withdrawals**: the group's enrolled students (archived enrollments included) who withdrew or were
-  expelled in the term, with the registered reason (`exit_type`, `exit_date`, `exit_reason`).
+- **Withdrawals** (issue #1026): the group's students who withdrew or were expelled during the course and
+  are in no minute yet, whatever the exit date (`_ems_board_withdrawn_students`), so one registered late
+  or left out of the previous minute comes out in the next. The exit deletes the enrollments and the
+  group, so the group comes from the year record it froze (`ems.student.year_record`).
+  `board_withdrawn_student_ids` keeps who is listed; whoever comes back is taken off it
+  (`res.partner.write`), so a later exit is listed again.
+  `_ems_board_withdrawals` writes one line each with the registered reason (`exit_reason`) or, without one,
+  the kind of exit (`_ems_exit_label`), and then the students with an expected withdrawal
+  (`withdrawal_expected`), marked "withdrawal in process" with the tutor's note: they stay in the students'
+  table and are listed as withdrawn once registered. Stored text, in the centre's
+  language. Four searches.
+- **Kept up to date** (`_ems_board_refresh_statistics`): the withdrawals and the absences are calculated
+  when the minute is filled and again when the session starts and finishes and with "Update the outcomes
+  from the grades", until the minute is approved; the term stays the one it was filled with. A mistake is
+  corrected where it comes from (roll-call, exit data).
 - **Absences**: from the roll-calls (`ems.attendance_session_line`), weighting each session by its
   length (`end_time - start_time` of the header): a student counts when absences exceed 25% of their
   hours, or unjustified ones (any absence but `ems.attendance_status_justified`) exceed 5%. One grouped
@@ -118,7 +131,8 @@ The decision is **proposed** by `_ems_board_propose_decisions`, run at the end o
 the developer's decision), from `_ems_board_subjects`: the modules passed and failed in the course up to
 the minute's round, by the academic record's own rule (`ems.grade_outcome_line._ems_subjects_passed()`: a
 module passes when every outcome's latest scored grade is 5 or more; a failed work placement fails it (issue #927); a
-convalidated module counts as passed). Two searches for the minute.
+convalidated module counts as passed). A student with a module whose convalidation is still to be
+resolved gets no proposal (issue #1091). Three searches for the minute.
 
 - **3rd evaluation:** only a student with every module passed gets one: `graduate` in the last course,
   `promote` otherwise. The others get none: the second sitting decides.

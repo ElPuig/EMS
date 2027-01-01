@@ -4,6 +4,7 @@ ems.mail_activity_student_document_review,Review student document,default,ems.st
 ems.mail_activity_attendance_correction,Review attendance correction request,default,ems.attendance_correction,fa-clock-o,False
 ems.mail_activity_convalidation_review,Review convalidation request,default,ems.convalidation,fa-exchange,False
 ems.mail_activity_convalidation_registration,Register convalidation in Esfera,default,ems.convalidation,fa-pencil-square-o,False
+ems.mail_activity_convalidation_verification,Verify original documents,default,ems.convalidation,fa-check-square-o,False
 ems.mail_activity_convalidation_resolution,Resolve convalidation proposal,default,ems.convalidation,fa-gavel,False
 ems.mail_activity_certificate_step,Certificate request step,default,ems.certificate,fa-certificate,False
 ems.mail_activity_absence_document_upload,Attach the absence's supporting document,default,hr.leave,fa-paperclip,False
@@ -30,8 +31,10 @@ ems.mail_activity_minute_approval,Approve the minute,default,ems.minute,fa-check
 ems.mail_activity_erasmus_transfer,Pay Erasmus+ pocket money,default,ems.erasmus.payment,fa-eur,False
 ems.mail_activity_student_walkout_validate,Validate the student walkout,default,ems.student_walkout,fa-hand-paper-o,False
 ems.mail_activity_grade_claim_answer,Answer the grade claim,default,ems.grade_claim,fa-balance-scale,False
+ems.mail_activity_grade_change_request_answer,Answer the grade change request,default,ems.grade_change_request,fa-pencil-square-o,False
 ems.mail_activity_board_minute_write,Write the evaluation board minute,default,ems.minute,fa-pencil-square-o,False
 ems.mail_activity_grade_analysis,Write the evaluation analysis,default,ems.grade_subject,fa-pencil-square-o,False
+ems.mail_activity_grade_department_analysis,Analyse the evaluation results of the study,default,ems.grade_department_analysis,fa-bar-chart,False
 ems.mail_activity_grade_analysis_to_tutor,Send the evaluation analysis to the tutor,default,ems.grade_subject,fa-paper-plane-o,False
 ems.mail_activity_equipment_recover,Get the laptop back,default,ems.equipment.loan,fa-laptop,True
 ems.mail_activity_equipment_acceptance,Accept the loan of your laptop,default,ems.equipment.loan,fa-laptop,False

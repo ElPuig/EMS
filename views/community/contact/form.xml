@@ -302,6 +302,8 @@
                      Erasmus team sees it on host entities and their tutors (issue #777). -->
                 <xpath expr="//form/sheet/group" position="attributes">
                     <attribute name="invisible">(read_only_user and not can_edit_erasmus_host and not can_edit_company) or contact_type == 'student'</attribute>
+                    <!-- Same cards as the student's header. -->
+                    <attribute name="class" add="justify-content-start" separator=" "/>
                 </xpath>
 
                 <xpath expr="//page[@name='contact_addresses']" position="inside">
@@ -442,7 +444,7 @@
                     <!-- Summary only; the full list stays in the Secretary tab. Both are scoped to the
                          academic year in force (res.partner._ems_course_in_force()), so the list can
                          never look empty next to a green badge. -->
-                    <group name="student_authorizations" string="Authorizations" col="4"
+                    <group name="student_authorizations" string="Authorizations" col="4" class="o_ems_student_authorizations"
                            invisible="contact_type != 'student'">
                         <group>
                             <span class="o_form_label">Image Rights</span>

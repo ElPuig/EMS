@@ -89,6 +89,7 @@ Each request appears below the form, with its registration number (e.g. CONV-202
 |-------|---------|
 | **Pending** | The centre is reviewing it. |
 | **Pending documentation** | The centre has asked you for documentation. Once you answer, it goes back to the centre. |
+| **Pending verification** | You have to take some original document to the secretariat, or the secretariat is checking it. |
 | **In process at the Ministry** | The centre has filed it with the Ministry, which will resolve it. It can no longer be cancelled. |
 | **Pending the Director** | Reviewed; the Director's official resolution is missing. |
 | **Pending the secretariat** | Resolved; the secretariat is registering it in the student's record. |
@@ -96,7 +97,9 @@ Each request appears below the form, with its registration number (e.g. CONV-202
 | **Rejected** | Registered, with no module convalidated. |
 | **Cancelled** | The request was cancelled. If the centre cancelled it, its box shows why. |
 
-While the request is being processed, the table only lists the modules requested: the state tells you how far it has got. The decision on each module can still change until the secretariat registers it, so it is not shown before. Once the request is **Completed** or **Rejected**, the table shows each module's resolution (**Convalidated** or **Rejected**) and, under **Remarks**, the reason for the rejected ones; on a **Completed** request the **Grade** column appears too: a module convalidated without a grade shows **Convalidated (CV)** there (it does not count towards the average), and one that counts as a 5 whatever grade the previous studies hold shows **Convalidated (5)**.
+While the request is being processed, the table only lists the modules requested: the state tells you how far it has got. The decision on each module can still change until the secretariat registers it, so it is not shown before. Once the request is **Completed** or **Rejected**, the table shows each module's resolution (**Convalidated** or **Rejected**) and, under **Remarks**, the reason for the rejected ones; on a **Completed** request the **Grade** column appears too: a module convalidated without a grade shows **Convalidated (CV)** there (it does not count towards the average), and one that counts as a 5 whatever grade the previous studies hold shows **Convalidated (5)**. If it reads **Convalidated, work placement (EM) pending**, only the centre part is convalidated: you see the centre grade and the grade of each learning outcome (RA), and you still have to do the placement. The final grade is worked out once the centre grades it.
+
+Until it is resolved, the module reads **VR** (*convalidation requested*) on the **Grades** page, instead of the grade.
 
 When the request becomes **Completed** or **Rejected**, you get an email with the official resolution as a PDF. You can also download it from the portal with the **Official resolution** button.
 
@@ -108,17 +111,30 @@ The request, each change of state and the resolution are also recorded on the **
 
 ## Answering or adding documentation
 
-If the centre asks you for documentation, you get an email and, on the request's box, you see the **Documentation requested** notice with the reason and what they need. Right below it, under **Answer or add documentation**, write your answer, attach the files and click **Send**. The documents are added to the request, and the request goes back to the centre for review.
+If the centre asks you for documentation, you get an email and, on the request's box, you see the **Documentation requested** notice with each document and its state. There are two kinds:
+
+- **Documents to attach on the portal:** right below the notice, attach each file in its own field and click **Send**. If you do not have one of them, say so in the text box. Send everything at once: one answer is enough, and the centre will see which ones are missing.
+- **Originals to take to the secretariat:** take them in person. The secretariat checks and scans them, and you do not have to attach them on the portal.
+
+Once nothing is pending, the request goes back to the centre for review.
 
 ![Documentation requested by the centre](../../assets/families/convalidations-portal-info.png)
 
-You can answer while the request is **Pending**, **Pending documentation** or **In process at the Ministry**.
+| State of the document | Meaning |
+|---|---|
+| **Pending** | You still have to attach it or take it to the secretariat. |
+| **Received** | The centre already has it. |
+| **Not provided** | You answered without attaching it. |
+| **Verified** | The secretariat has checked the original. |
+| **Under review by the centre** | The centre is considering it. If anything else is needed, it will ask you. |
+
+You can answer while the request is **Pending**, **Pending documentation**, **Pending verification** or **In process at the Ministry**.
 
 ---
 
 ## Cancelling a request
 
-While a request is **Pending**, or **Pending documentation** if the centre has not filed it with the Ministry, click **Cancel request** on its box.
+While a request is **Pending**, or **Pending documentation** or **Pending verification** if the centre has not filed it with the Ministry, click **Cancel request** on its box.
 
 ---
 

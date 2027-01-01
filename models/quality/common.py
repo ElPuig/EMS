@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from odoo import _
+from odoo.exceptions import AccessError
 
 # The five stages the centre already uses in its own registries, in order. Shared by every
 # model whose state is derived from its follow-up entries (actions now, records in phase 3),
@@ -17,6 +18,15 @@ QUALITY_STATES = [
 ]
 
 QUALITY_STATE_CLOSED = 'closed'
+
+# An earlier date in a quality record is a typing mistake (0204 for 2024).
+EARLIEST_YEAR = 2000
+
+# Context flag of the import from a template: no notices, no history. Only server code sets it (server_flag).
+IMPORT_FLAG = 'ems_quality_import'
+
+# Who manages every quality record: analyses it, plans its actions and closes it (issue #889).
+MANAGER_GROUPS = ('ems.group_quality', 'ems.group_director', 'ems.group_academic_admin')
 
 
 def quality_state_selection():
@@ -45,3 +55,17 @@ def scope_code(record):
     if not words:
         return ""
     return (words[0][:5] if len(words) == 1 else words[0][:3] + words[-1][:3]).upper()
+
+
+def refuse_worked_out(records, vals_list):
+    """Refuses, from a user, what EMS works out by itself: the code and every stored computed field (the
+    state above all, which only an entry of the evolution changes). `readonly` only hides it in the form."""
+    if records.env.su:
+        return
+    fields = records._fields
+    names = {name for vals in vals_list for name in vals if name in fields and (
+        fields[name].compute and fields[name].store and fields[name].readonly and not fields[name].inverse
+        or name == 'code' and (not records or any(records.mapped('code'))))}
+    if names:
+        labels = ', '.join(sorted(fields[name].get_description(records.env, ['string'])['string'] for name in names))
+        raise AccessError(records.env._("EMS works this out by itself, it cannot be written: %(fields)s.", fields=labels))

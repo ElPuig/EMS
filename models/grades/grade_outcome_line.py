@@ -142,6 +142,12 @@ class EmsGradeOutcomeLine(models.Model):
                     and not line.grade_subject_id.with_user(self.env.user).can_override:
                 raise UserError(_("A loss of the right to continuous assessment carried over from an earlier evaluation "
                                   "can only be removed by the Head of Studies until the evaluation is published."))
+        if scoring and not (bypass_lock or self.env.su):
+            graded = {(line.grade_subject_id, line.student_id) for line in self}
+            self.env["ems.grade_subject_line"].search([
+                ("grade_subject_id", "in", self.grade_subject_id.ids), ("student_id", "in", self.student_id.ids),
+                ("convalidation_requested", "=", True),
+            ]).filtered(lambda line: (line.grade_subject_id, line.student_id) in graded)._ems_check_not_requested()
         if marking:
             self.grade_subject_id._ems_check_pdac_allowed()
         if scoring:
@@ -206,6 +212,11 @@ class EmsGradeOutcomeLine(models.Model):
                                      (False, (lines - marked).filtered("is_provisional"))):
             if changed:
                 super(EmsGradeOutcomeLine, changed).write({"is_provisional": provisional})
+
+    def _ems_grade_label(self):
+        """The grade as it is read: the number, PDAC, or False when it is not graded."""
+        self.ensure_one()
+        return "PDAC" if self.is_pdac else str(self.score) if self.is_scored else False
 
     def _ems_pdac_note(self):
         """What the student and family read when these outcomes (one student's, one module's) hold a
@@ -273,7 +284,9 @@ class EmsGradeOutcomeLine(models.Model):
         (issue #881). Two searches. sudo: callers scope the domain to their students."""
         passed = self.sudo().search(domain)._ems_subjects_passed(placement)
         for line in self.env["ems.grade_subject_line"].sudo().search(domain + [("is_convalidated", "=", True)]):
-            passed[(line.student_id.id, line.grade_subject_id.subject_id.id)] = True
+            # Unless it left the work placement to be done and that was failed (issue #1079).
+            failed = placement and line.convalidated_without_em and line.has_final and line.final_score < 5
+            passed[(line.student_id.id, line.grade_subject_id.subject_id.id)] = not failed
         return passed
 
     def _ems_unchanged_from_earlier_round(self):

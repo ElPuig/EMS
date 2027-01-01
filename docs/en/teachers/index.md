@@ -17,6 +17,7 @@ This section contains the manuals for **teachers**.
 | [Signing in to EMS with Your Corporate Google Account](acces-ems-google.md) | Access EMS with the **Sign in with Google** button and your `@elpuig.xeill.net` account, without a separate password |
 | [Evaluation: Record grades by learning outcome](qualificacions.md) | Record the grades for each evaluation to prepare the evaluation board |
 | [Grade claims: answering them](grade-claims.md) | Accept or deny the claims students file from the portal against a published grade |
+| [Requesting a grade change](grade-change-requests.md) | Ask the Head of Studies to correct a grade once the evaluation is ready to publish or published |
 | [Strikes: Flagging a Disciplinary Incident](strike.md) | Issue a strike from the roll-call view when a student's behaviour needs to be flagged |
 | [Phones: Storing Them in the Closet](phone-storage.md) | Mark each student's phone as stored or not stored in the roll-call screen, and what happens next |
 | [FCT certificates: completing the training (VET coordination)](certificates.md) | Complete the company, period, hours and agreement of FCT certificate requests and hand them over to the secretariat |

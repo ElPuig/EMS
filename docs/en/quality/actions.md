@@ -17,8 +17,11 @@ It answers in one place **what do I owe and by when**.
 With two facets already applied: **Open** and **Current course**. Remove one and you also see closed
 items, or earlier years.
 
-Other useful facets: **Overdue** (past their deadline and still open), and by type: meeting agreements,
+Other useful facets: **Overdue** (past their deadline and still open; the list shows this label in red), and by type: meeting agreements,
 improvement actions, or corrective and preventive ones.
+
+This screen also shows the actions of the [quality records](records.md). **Meetings → Agreements** shows only
+the agreements taken in meetings.
 
 ![List of actions and agreements with the facets Open and Current course](../../assets/quality/acords-01-llistat.png)
 
@@ -70,6 +73,8 @@ the chain of command get none of this.
    by several people (such as *Tutor*) reaches them all, across the whole centre: when you choose one,
    EMS tells you how many people that is. If only some of them have to carry it out, leave the post
    empty and choose them in **Responsible people**.
+   You can also choose one or more **responsible workgroups** (such as *Equip directiu*): all their
+   members get the task, including whoever joins the workgroup later.
 5. Set the **scope**: department, workgroup, group, or *Centre-wide* for staff-meeting agreements. The
    scope is what the code is numbered against.
 6. The **deadline**: put a date if you have one. If the agreement said "by the final meeting of the
@@ -99,11 +104,27 @@ So moving an agreement forward means adding a follow-up entry in the **Follow-up
 state it leaves it in, and what happened. This is deliberate: it forces the **reason** for the change to
 be written down, which is exactly what an audit asks for.
 
+The entry is signed with the name of whoever writes it, which cannot be changed. Entries read from the oldest, at the
+top, to the newest, at the bottom.
+
+The date cannot be in the future or before the last entry already there; two entries may share a date. When you
+correct an entry's date, it has to stay between the previous entry and the next one.
+
 ![Follow-up tab of an agreement with an entry in progress](../../assets/quality/acords-03-seguiment.png)
 
 ![Add follow-up dialog with the date, the state and what happened](../../assets/quality/acords-04-afegeix-seguiment.png)
 
 A responsible person adds the follow-up with **Add follow-up**, without being able to change what was agreed.
+
+## Actions of a quality record
+
+The actions of a [quality record](records.md) (a nonconformity, an improvement, a risk...) are created from the
+record, in its **Actions** block. They have no follow-up of their own: they follow their record.
+
+- Their state is the record's state.
+- **Actions → Add follow-up** on one of them adds an entry to the record's evolution.
+- The responsible people keep their task while the record is open, and it is marked as done when the record
+  is closed.
 
 ## Closing an agreement
 

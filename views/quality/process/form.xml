@@ -23,6 +23,7 @@
                         </div>
                         <group>
                             <field name="kind" readonly="not edit_mode"/>
+                            <field name="owner_role_id" options="{'no_create': True, 'no_open': True}" readonly="not edit_mode"/>
                             <field name="url" widget="url" readonly="not edit_mode" invisible="not edit_mode"/>
                             <field name="active" invisible="1"/>
                         </group>
@@ -37,7 +38,7 @@
                             <page string="Procedures" name="procedures">
                                 <field name="procedure_ids" widget="ems_quality_linked_rows" readonly="not edit_mode">
                                     <list editable="bottom">
-                                        <field name="code"/>
+                                        <field name="code" width="125px"/>
                                         <field name="name"/>
                                     </list>
                                 </field>
@@ -45,7 +46,7 @@
                             <page string="Documents" name="documents">
                                 <field name="document_ids" widget="ems_quality_linked_rows" readonly="not edit_mode">
                                     <list editable="bottom">
-                                        <field name="code"/>
+                                        <field name="code" width="125px"/>
                                         <field name="name"/>
                                         <field name="procedure_id"/>
                                         <field name="url" widget="url"/>

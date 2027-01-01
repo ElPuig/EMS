@@ -1184,7 +1184,7 @@ class EmsErasmusApplication(models.Model):
         """The modules of `partner`'s current cycle for the record average, as values of
         ems.erasmus.application.grade: one per module, its most recent grade (this course's
         grade lines, then the year records from the latest course). Convalidated and recognised
-        modules are left out, and so are modules with nothing evaluated. Issue #701: group
+        modules are left out, one whose convalidation is still to be resolved too, and so are modules with nothing evaluated. Issue #701: group
         mobilities rank with the same average."""
         study = partner.main_group_id.study_id
         if not study:
@@ -1194,7 +1194,7 @@ class EmsErasmusApplication(models.Model):
             ('student_id', '=', partner.id), ('grade_subject_id.subject_id.study_ids', 'in', study.ids)])
         for subject, subject_lines in lines.grouped(lambda line: line.grade_subject_id.subject_id).items():
             last = max(subject_lines, key=lambda line: line.grade_subject_id.round)
-            if last.is_convalidated:
+            if last.is_convalidated or last.convalidation_requested:
                 found[('subject', subject.id)] = None
             elif last.computed_is_scored or last.internal_is_scored:
                 grade = last.computed_score if last.computed_is_scored else last.internal_score

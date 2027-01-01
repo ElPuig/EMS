@@ -17,24 +17,28 @@ The enrollment itself (which subjects the student takes and the group they are g
 1. Open the student's form and go to the **Studies** tab.
 2. Tick **Custom schedule**. Some buttons appear next to each subject and, below, the **Custom schedule** section.
 
-![Studies tab with the custom schedule: Programming split between DAM1A and DAM1B, and Databases not in person](../../assets/tutors/horari-personalitzat-01-franges.png)
+![Studies tab with the custom schedule: Programming split between DAM1A and DAM1B, Databases not in person, and Development environments following the group](../../assets/tutors/horari-personalitzat-01-franges.png)
 
 ## Each subject's buttons
 
+Hover over a button to read what it does. The buttons a subject shows tell its state: with ⚙ it follows its group, with ↺ and 👤✕ its sessions are customized, and with only ↺ it is not in person.
+
 | Button | What it does |
 |--------|--------------|
-| ↺ **Follow the group again** | The student attends every session of their group again. Only shown when the subject is customized or not in person. |
-| ⚙ **Customize the sessions** | Copies the sessions the student now takes with their group as editable slots. Nothing changes until you edit them. |
-| 👤✕ **Not in person** | The student stays enrolled and graded, but attends no session of this subject. The row turns grey. |
+| ↺ **Follow the group again** | The student attends every session of their group again; the subject's slots are deleted. It asks for confirmation. |
+| ⚙ **Customize the sessions of this subject** | Copies the sessions the student now takes with their group as editable slots. Nothing changes until you edit them. |
+| 👤✕ **Not in person** | The student stays enrolled and graded, but attends no session of this subject; its slots, if any, are deleted. It asks for confirmation. |
 
 ## Splitting a subject between two groups
 
-1. Press **Customize** on the subject. Its sessions appear in the **Custom schedule** section.
+1. Press ⚙ on the subject. Its sessions appear in the **Custom schedule** section.
 2. Delete (bin) the sessions the student won't attend with their group.
-3. Press **Add a line**, pick the **Subject**, the **Group** they will take that hour with and the **Session**. Only groups of the same level (or reinforcement groups) that teach the subject are offered, and only real sessions of that group.
+3. Press **Add a line**, pick the **Subject**, the **Group** they will take that hour with and the **Session**. Only groups of the same level (or reinforcement groups) that teach the subject are offered, and only real sessions of that group. The subject has to be customized first (step 1) to be on the list.
 4. Save.
 
-From then on the student appears on the roll-call of the chosen sessions, and only those.
+From then on the student appears on the roll-call of the chosen sessions, and only those, and their [Schedule tab](../admin/student-schedule.md) shows the same.
+
+> **Careful:** a subject left with no slot at all follows its group again. If the student attends none of its sessions, use 👤✕ **Not in person**.
 
 ## When a session no longer exists
 
@@ -42,13 +46,13 @@ If a teacher changes their schedule and a chosen session moves to another time, 
 
 ![Warning on the student's form: a session of the custom schedule is no longer in the timetable](../../assets/tutors/horari-personalitzat-02-avis.png)
 
-In the **Custom schedule** section the slot shows in red with the status **Not taught**. Delete it and add the right session. A room-only change doesn't affect the slot.
+In the **Custom schedule** section the slot has the status **Not taught**, with no session or space. Delete it and add the right session. A room-only change doesn't affect the slot.
 
-![Red slot: DAM1B's Wednesday session is no longer taught at that time](../../assets/tutors/horari-personalitzat-03-franja-no-impartida.png)
+![Slot with the status Not taught: DAM1B's Wednesday session is no longer taught at that time](../../assets/tutors/horari-personalitzat-03-franja-no-impartida.png)
 
 ## Undoing everything
 
-The **Every subject follows its group** button removes every customization of the student (slots and not in person) and unticks the custom schedule. It asks for confirmation first.
+The **Every subject follows its group** button removes every customization of the student (slots and not in person) and unticks **Custom schedule**, whose box can't be unticked by hand while any subject is customized or not in person. It asks for confirmation first.
 
 ## Roll-call lists
 

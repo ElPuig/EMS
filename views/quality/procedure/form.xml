@@ -37,7 +37,7 @@
                             <page string="Documents" name="documents">
                                 <field name="document_ids" widget="ems_quality_linked_rows" readonly="not edit_mode">
                                     <list editable="bottom">
-                                        <field name="code"/>
+                                        <field name="code" width="125px"/>
                                         <field name="name"/>
                                         <field name="url" widget="url"/>
                                     </list>

@@ -13,7 +13,7 @@ registry.category("web_tour.tours").add("ems_minute_board", {
             content: "The four difficulty areas are there",
         },
         {
-            trigger: ".o_form_view div[name='block_board_statistics'] .o_field_widget[name='board_working_count']",
+            trigger: ".o_form_view div[name='block_board_statistics']:not(:has(input, textarea)) .o_field_widget[name='board_working_count']",
             content: "The statistics are there",
         },
         {

@@ -131,6 +131,7 @@ class TestInUseGuard(TransactionCase):
             'planning_outcome_ids': [(0, 0, {'outcome_id': self.outcome.id, 'ponderation': 100})]})
         planning.action_archive()
         line = SimpleNamespace(subject_id=self.subject, convalidation_id=SimpleNamespace(name=False),
-                               _ems_resolved_grade=lambda: 5)
+                               course_id=self.course, grade_type='grade',
+                               _ems_resolved_grade=lambda: 5, _ems_grade_mirror=dict)
         vals = self.env['ems.student.year_record.subject']._convalidated_vals(line, self.study)
         self.assertEqual((vals['internal_weight'], vals['external_weight']), (70.0, 30.0))

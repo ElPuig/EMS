@@ -360,7 +360,7 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             login='doc_shot_admin', wait_for='.o_notebook',
             click=".o_notebook .nav-link[name='schedule']",
             wait_after=".o_field_widget[name='schedule_attendance_ids']",
-            max_height=420,
+            max_height=560, padding=20,
         )
 
         # --- Importing grades from Esfera: the import window ---

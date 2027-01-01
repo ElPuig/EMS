@@ -27,6 +27,11 @@
                             groups="ems.group_academic_admin,ems.group_secretary,ems.group_head_of_studies"/>
                 </xpath>
 
+                <!-- An enrollment number is longer than a quotation's: M/26-27/CFGS/ASIX/0714. -->
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="width">185px</attribute>
+                </xpath>
+
                 <xpath expr="//field[@name='partner_id']" position="attributes">
                     <attribute name="string">Student</attribute>
                 </xpath>

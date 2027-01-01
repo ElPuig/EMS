@@ -149,18 +149,27 @@ class EmsPortalConvalidationController(CustomerPortal):
     @http.route('/my/convalidaciones/reply/<int:convalidation_id>', type='http', auth='user',
                 methods=['POST'], website=True)
     def portal_convalidation_reply(self, convalidation_id, **post):
-        """Answer a request for information: the files join the request's own documents and the
-        text is posted where the Head of Studies reads it. Only while the request is still open."""
+        """Answer a request for documents: each file joins the request's own documents, tied to the
+        document it was asked for as, and the text is posted where the Head of Studies reads it.
+        Only while the request is still open."""
         student = self._ems_convalidation_student()
         convalidation = request.env['ems.convalidation'].sudo().browse(convalidation_id)
         if not (student and convalidation.exists() and convalidation.student_id == student
                 and convalidation.state in REVIEW_STATES):
             return request.redirect(self._convalidation_redirect)
-        files = [upload for upload in request.httprequest.files.getlist('documents') if upload.filename]
+        uploads = request.httprequest.files
+        files = [upload for upload in uploads.getlist('documents') if upload.filename]
+        # Looked up from this request's own pending documents, never from an id the form sends.
+        files_by_document = {
+            document: [upload for upload in uploads.getlist(f'document_{document.id}') if upload.filename]
+            for document in convalidation._ems_portal_pending_documents()}
         message = (post.get('message') or '').strip()[:2000]
-        if not files and not message:
+        if not files and not message and not any(files_by_document.values()):
             return request.redirect(f'{self._convalidation_redirect}?error=no_reply')
-        convalidation._ems_portal_add_documents(self._ems_store_uploads(convalidation, files), message)
+        by_document = {document: self._ems_store_uploads(convalidation, document_files)
+                       for document, document_files in files_by_document.items() if document_files}
+        attachments = self._ems_store_uploads(convalidation, files).union(*by_document.values())
+        convalidation._ems_portal_add_documents(attachments, message, by_document)
         return request.redirect(f'{self._convalidation_redirect}?replied=1')
 
     @http.route('/my/convalidaciones/cancel/<int:convalidation_id>', type='http', auth='user',

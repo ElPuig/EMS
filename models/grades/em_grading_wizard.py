@@ -128,9 +128,13 @@ class EmsEmGradingWizard(models.TransientModel):
         # (the year record keeps the group of that year, so they stay reachable from here).
         # Still students only: an ex-student (withdrawal / alumni) has left the centre and
         # its history is closed — its pending finals are not graded any more.
+        # So are the ones convalidated without the placement (issue #1079) of a student of the group
+        # who takes nothing else in it: their record may have been opened before they had a group.
         for subject_record in self.env['ems.student.year_record.subject'].sudo().search([
-                ('final_pending', '=', True),
-                ('record_id.group_id', '=', self.group_id.id),
+                *self._gradable_records_domain(),
+                '|', ('record_id.group_id', '=', self.group_id.id),
+                '&', ('convalidated_without_em', '=', True),
+                ('record_id.student_id.main_group_id', '=', self.group_id.id),
                 ('record_id.student_id.contact_type', '=', 'student'),
                 ('record_id.student_id', 'not in', students.ids)]):
             vals_list.append(self._history_module_vals(subject_record))
@@ -151,7 +155,9 @@ class EmsEmGradingWizard(models.TransientModel):
             'subject_name': subject_record.subject_id.name or subject_record.subject_name,
             'subject_acronym': subject_record.subject_id.acronym,
             'course_name': subject_record.record_id.course_id.name,
-            'source': 'history',
+            # A module convalidated without the placement in the course in progress lives in its
+            # provisional record, but it is one of the current course's modules.
+            'source': 'live' if subject_record.record_id.is_provisional else 'history',
             'subject_record_id': subject_record.id,
             'internal_grade': subject_record.internal_grade,
             'external_weight': subject_record.external_weight,
@@ -174,11 +180,12 @@ class EmsEmGradingWizard(models.TransientModel):
     def _live_subject_lines(self, student):
         """The student's grade lines of the LAST round of each module of the group with an
         external weight — the round that carries the final grade of the course in progress.
-        A convalidated module has no work placement to grade."""
+        A convalidated module has no work placement to grade, nor has one whose convalidation is
+        requested until it is resolved (issue #1091)."""
         lines = self.env['ems.grade_subject_line'].sudo().search([
             ('student_id', '=', student.id),
             ('grade_subject_id.group_id', '=', self.group_id.id),
-        ]).filtered(lambda line: line.external_ponderation > 0 and not line.is_convalidated)
+        ]).filtered(lambda line: line.external_ponderation > 0 and not (line.is_convalidated or line.convalidation_requested))
         last_lines = self.env['ems.grade_subject_line'].sudo()
         for subject in lines.mapped('subject_id'):
             subject_lines = lines.filtered(lambda line: line.subject_id == subject)
@@ -186,12 +193,20 @@ class EmsEmGradingWizard(models.TransientModel):
             last_lines |= max(subject_lines, key=lambda line: line.grade_subject_id.round)
         return last_lines
 
+    @api.model
+    def _gradable_records_domain(self):
+        """The archived subjects whose work placement can be graded: the pending ones and, while
+        the course is running, those convalidated without it, whose grade can still be corrected
+        like any live module's."""
+        return ['|', ('final_pending', '=', True),
+                '&', '&', ('convalidated_without_em', '=', True), ('external_weight', '>', 0),
+                ('record_id.is_provisional', '=', True)]
+
     def _pending_subject_records(self, student):
-        """Archived subjects of previous courses waiting for their work placement grade
-        (passed, external weight > 0, no final yet)."""
+        """Archived subjects waiting for their work placement grade: previous courses' (passed,
+        external weight > 0, no final yet) and those convalidated without it."""
         return self.env['ems.student.year_record.subject'].sudo().search([
-            ('record_id.student_id', '=', student.id),
-            ('final_pending', '=', True)])
+            ('record_id.student_id', '=', student.id), *self._gradable_records_domain()])
 
     def action_apply(self):
         """Write the EM grade of every module the user graded — the student's single grade

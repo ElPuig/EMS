@@ -17,14 +17,14 @@ class TestMinuteBoardCourse(TransactionCase):
         cls.past_course = previous_course(cls.env, cls.course)
 
     def _to_board(self):
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'board'})
-        return self.grade_subject._ems_board_minutes()
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'board'})
+        return self.grade_subject.evaluation_id._ems_board_minutes()
 
     def _past_minute(self):
         """A minute left from the previous course for the same group and evaluation."""
         old = self._to_board()
         old.sudo().course_id = self.past_course
-        self.grade_subject.with_user(self.head_of_studies).write({'state': 'open'})
+        self.grade_subject.evaluation_id.with_user(self.head_of_studies).write({'state': 'open'})
         return old
 
     def _line(self, minute):
@@ -69,7 +69,7 @@ class TestMinuteBoardCourse(TransactionCase):
         self.assertEqual((self._line(old).passed_count, self._line(old).evaluated_count), (7, 7))
         self.assertFalse(old.board_analysis_warning)
         self.assertFalse(old._ems_board_sessions())
-        self.grade_subject.sudo().state = 'ready'
+        self.grade_subject.evaluation_id.sudo().state = 'ready'
         self.assertFalse(old.with_user(self.tutor_user).board_family_comment_frozen)
 
     def test_the_term_starts_over_with_the_course(self):

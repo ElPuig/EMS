@@ -23,6 +23,10 @@ class TestConvalidationTour(HttpCase):
         # The reason the refusal dialog preselects: first by order whatever reasons the database
         # already holds (a centre adds its own).
         cls.env.ref('ems.convalidation_rejection_reason_contents').sequence = 0
+        # Issue #1080: the one the documentation dialog starts with, and another to add.
+        cls.usual_document, cls.other_document = cls.env['ems.convalidation.info_reason'].create([
+            {'name': 'Usual tour document', 'sequence': -10},
+            {'name': 'Other tour document', 'sequence': -9, 'requires_verification': True}])
         # Issue #657: the request shows both, to the Head of Studies and the secretariat.
         cls.student.document_id = '00000657T'
         cls.env['ems.student.year_record'].create({
@@ -55,7 +59,7 @@ class TestConvalidationTour(HttpCase):
         # A round at its evaluation board: completing the convalidation withdraws the student
         # from the subject, which deletes their line in any OPEN session only. The board round
         # keeps it - and it is the one the tutor's view still lists (it skips final rounds).
-        session.state = 'board'
+        session.evaluation_id.state = 'board'
         self._resolve(grade_type)
         self.request.sudo().action_complete()
         self.assertTrue(session.grade_subject_line_ids.filtered(
@@ -63,7 +67,10 @@ class TestConvalidationTour(HttpCase):
         return session
 
     def _propose(self, grade_type='grade'):
-        self.request.line_ids.sudo().write({'state': 'granted', 'grade_type': grade_type})
+        if grade_type == 'em_pending':
+            self.request.line_ids.sudo()._ems_grant_em_pending({self.outcome: 8})
+        else:
+            self.request.line_ids.sudo().write({'state': 'granted', 'grade_type': grade_type})
         self.request.sudo().action_propose()
 
     def _resolve(self, grade_type='grade'):
@@ -88,9 +95,28 @@ class TestConvalidationTour(HttpCase):
     def test_head_of_studies_requests_documentation(self):
         self.start_tour("/odoo", "ems_convalidation_request_info", login=self.head_of_studies.login)
         self.assertEqual(self.request.state, 'pending')
-        self.assertEqual(self.request.info_request_reason_id,
-                         self.env.ref('ems.convalidation_info_reason_previous_centre'))
-        self.assertEqual(self.request.info_request, 'Name and code of the previous centre')
+        document = self.request.document_ids
+        self.assertEqual((document.reason_id, document.details, document.state),
+                         (self.usual_document, 'With the hours of each module', 'received'))
+
+    def _ask_for_originals(self):
+        self.env['ems.convalidation.info_wizard'].create({
+            'convalidation_id': self.request.id,
+            'line_ids': [(0, 0, {'reason_id': reason.id, 'requires_verification': True})
+                         for reason in (self.usual_document, self.other_document)]}).action_send()
+
+    def test_secretary_verifies_the_originals(self):
+        self._ask_for_originals()
+        self.start_tour("/odoo", "ems_convalidation_verify", login=self.secretary.login)
+        self.assertEqual(self.request.document_ids.mapped('state'), ['verified', 'not_verified'])
+        self.assertEqual(self.request.document_ids[0].attachment_ids.mapped('name'), ['scan.pdf'])
+        self.assertEqual(self.request.state, 'pending')
+        self.start_tour(f"/odoo/action-ems.action_convalidation/{self.request.id}", "ems_convalidation_unverified",
+                        login=self.head_of_studies.login)
+
+    def test_portal_shows_the_originals_to_take(self):
+        self._ask_for_originals()
+        self.start_tour("/my/convalidaciones", "ems_portal_convalidation_originals", login=self.student_user.login)
 
     def test_director_resolves(self):
         self._propose()
@@ -160,6 +186,30 @@ class TestConvalidationTour(HttpCase):
     def test_grade_tutor_matrix_shows_cv_alone_without_grade(self):
         self._convalidated_session(grade_type='without_grade')
         self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix_without_grade", login=self.teacher.login)
+
+    def test_head_of_studies_leaves_the_placement_pending(self):
+        self.request.line_ids = [(0, 0, {'subject_id': self.other_subject.id})]
+        self.start_tour(f"/odoo/action-ems.action_convalidation/{self.request.id}", "ems_convalidation_em_pending",
+                        login=self.head_of_studies.login)
+        line = self.request.line_ids.filtered(lambda line: line.subject_id == self.subject)
+        self.assertEqual((line.state, line.grade_type, line.outcomes_summary), ('granted', 'em_pending', 'RA1:\u00a08'))
+
+    def test_grade_views_wait_for_the_placement(self):
+        session = self._convalidated_session(grade_type='em_pending')
+        self.start_tour(grade_subject_form_url(self.env, session), "ems_convalidation_grade_matrix_em_pending",
+                        login=self.teacher.login)
+        self.start_tour("/odoo", "ems_convalidation_grade_tutor_matrix_em_pending", login=self.teacher.login)
+        session.grade_subject_line_ids.with_context(ems_em_grading=True).sudo().write(
+            {'external_score': 3, 'external_is_scored': True})
+        self.start_tour(grade_subject_form_url(self.env, session), "ems_convalidation_grade_matrix_em_failed",
+                        login=self.teacher.login)
+
+    def test_tutor_grades_the_pending_placement(self):
+        self._convalidated_session(grade_type='em_pending')
+        self.start_tour("/odoo", "ems_convalidation_grade_placement", login=self.teacher.login)
+        record = self.env['ems.student.year_record.subject'].search([
+            ('record_id.student_id', '=', self.student.id), ('subject_id', '=', self.subject.id)])
+        self.assertEqual((record.external_grade, record.final_display), (7, '8'))
 
     def test_portal_student_submits(self):
         self.request._ems_cancel()

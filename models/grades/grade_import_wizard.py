@@ -10,6 +10,7 @@ from markupsafe import Markup
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+from ..shared.spreadsheet import cell_text
 from .grade_subject import grade_round_selection
 from ..shared.server_flag import SERVER_FLAG
 
@@ -109,7 +110,7 @@ class EmsGradeImportWizard(models.TransientModel):
             if not row or row[c_idalu] in (None, ""):
                 continue
             rows.append((
-                self._clean_idalu(row[c_idalu]),
+                cell_text(row[c_idalu]),
                 str(row[c_mod] or "").strip(),
                 str(row[c_tipus] or "").strip(),
                 str(row[c_sub] or "").strip(),
@@ -151,19 +152,12 @@ class EmsGradeImportWizard(models.TransientModel):
         for row in grid[header_idx + 1:]:
             if not row or id_col >= len(row) or row[id_col] in (None, ""):
                 continue
-            idalu = self._clean_idalu(row[id_col])
+            idalu = cell_text(row[id_col])
             for i, (kind, mod, sub) in col_spec.items():
                 if i >= len(row):
                     continue
                 rows.append((idalu, mod, kind, sub, row[i]))
         return rows
-
-    @api.model
-    def _clean_idalu(self, value):
-        # idAlumne comes as an integer in xlsx; res.partner.student_id is a Char.
-        if isinstance(value, float) and value.is_integer():
-            value = int(value)
-        return str(value).strip()
 
     # --- Preprocessing: resolve students, derive group(s), load sessions and build indexes ---
 
@@ -439,7 +433,7 @@ class EmsGradeImportWizard(models.TransientModel):
         vals = {"external_is_scored": scored}
         if scored:
             vals["external_score"] = score
-        line.write(vals)
+        line.with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write(vals)
         stats["em"] += 1
         self._log(stats, "EM", student, subject, subject.code, nota)
 
@@ -456,7 +450,7 @@ class EmsGradeImportWizard(models.TransientModel):
         external_ponderation = line.grade_subject_id.planning_id.external_ponderation
         if not external_ponderation:
             # No work placement: final == internal, so the official MP is stored exactly as an override.
-            line.write({"is_overridden": True, "internal_score": score})
+            line.with_context(ems_grade_import_bypass_lock=SERVER_FLAG).write({"is_overridden": True, "internal_score": score})
             stats["mp"] += 1
             self._log(stats, "MP", student, subject, subject.code, nota)
         else:

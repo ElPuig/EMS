@@ -138,7 +138,7 @@ A la dreta de les columnes de RA hi ha les columnes que resumeixen la nota del m
 |---------|------------|
 | **Empresa** | Nota de pràctiques en empresa (part externa). S'informa manualment, com un RA més. |
 | **Centre** | **Nota del centre**, calculada automàticament a partir dels RA segons els seus pesos. |
-| **Final** | **Nota final** del mòdul, que combina la nota del centre i la d'empresa segons els percentatges de la planificació. Si la nota va seguida de **CV**, el mòdul està convalidat per a aquest alumne: compta com a aprovat amb la nota de la convalidació. **CV** sol vol dir que s'ha convalidat sense nota: aprovat, però sense cap nota que compti per a la mitjana. |
+| **Final** | **Nota final** del mòdul, que combina la nota del centre i la d'empresa segons els percentatges de la planificació. Si la nota va seguida de **CV**, el mòdul està convalidat per a aquest alumne: compta com a aprovat amb la nota de la convalidació. **CV** sol vol dir que s'ha convalidat sense nota: aprovat, però sense cap nota que compti per a la mitjana. **PQ CV** vol dir que s'ha convalidat amb l'estada a l'empresa pendent: la nota final arriba quan es qualifica l'estada. |
 | **Comentaris** | Observació lliure per alumne (opcional). |
 
 ![Columnes de nota del mòdul: Empresa, Centre, Final i Comentaris](../../assets/teachers/teachers-05-columnes-nota.png)
@@ -156,7 +156,8 @@ Al **peu de la graella**, sota cada columna de RA, **Empresa**, **Centre** i **F
 | **Avaluats** | Aprovats més suspesos: és el 100% dels percentatges. |
 | **Sense avaluar** | Alumnes que encara no tenen nota en aquella columna. |
 | **Dels quals, orientatives** | Notes orientatives (a **Centre**, les marcades amb un asterisc). Només surt quan n'hi ha alguna. |
-| **Convalidats** | Alumnes amb el mòdul convalidat i sense nota en aquella columna. A **Centre** i **Final** compten com a aprovats. Només surt quan n'hi ha alguna. |
+| **Convalidats** | Alumnes amb el mòdul convalidat. No els ha avaluat el professorat: es compten a part i no entren als percentatges. Només surt quan n'hi ha alguna. |
+| **Convalidació sol·licitada** | Alumnes que han demanat convalidar el mòdul i esperen la resolució (**CS**). Es compten a part i no entren als percentatges. Només surt quan n'hi ha algun. |
 | **Total d'alumnes** | Tots els alumnes de la graella. |
 
 - Compta tot el que es veu a la graella, també les notes orientatives i les notes dels RA ja superats en avaluacions anteriors.
@@ -206,7 +207,9 @@ Cada avaluació de cada matèria necessita, a més de les notes, la seva **anàl
 
 Per a l'anàlisi dels resultats tens les xifres al [resum d'aprovats i suspesos](#resum-daprovats-i-suspesos).
 
-Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
+Després de la junta, el cap de departament i el cap de seminari llegeixen el que has escrit al costat dels resultats per fer l'[anàlisi del departament](../department_chiefs/evaluation-results.md).
+
+Mentre en falti alguna part, un **avís vermell** sobre la graella diu quantes n'has escrit i quines falten; **Escriu-la ara** et porta als camps. En deixar un mòdul amb l'anàlisi pendent després d'haver-hi posat notes, s'obre una finestra per escriure-la (pots triar **Més tard**), i tens la tasca al teu resum diari fins que la completes. Les notes es desen igualment.
 
 L'escrius tu fins que el grup passa a la junta. **A la junta només l'escriu el tutor**: si no l'has acabada, envia-li els textos; al teu resum diari tindràs la tasca **Enviar al tutor l'anàlisi de l'avaluació** fins que estigui completa. Mentre l'avaluació està a punt per publicar no es pot escriure, i un cop publicada la pots tornar a completar fins que es finalitzi.
 
@@ -227,6 +230,7 @@ Pots posar les notes, els comentaris i l'anàlisi de l'avaluació en un full de 
 - Una fila per alumne amb **IDALU**, **Cognoms**, **Nom** i **Correu electrònic**.
 - Una columna per RA, en el mateix ordre que la graella; **Empresa**, si la programació hi dona pes; i **Comentaris**.
 - Les cel·les grises són RA aprovats en una avaluació anterior: no es poden canviar i en pujar el fitxer s'ignoren.
+- Les cel·les grises amb **CS** són d'un alumne amb la convalidació sol·licitada: en pujar el fitxer s'ignoren les seves notes i només es llegeix el comentari.
 - Sota l'alumnat, l'**Anàlisi de l'avaluació (obligatòria)**: una fila per apartat, amb el text a la dreta. Si en aquest estat de l'avaluació no la pots escriure, les cel·les surten grises.
 
 ### Omplir-la
@@ -275,7 +279,7 @@ Cada avaluació (un grup i una convocatòria) té un **estat** que determina qui
 
 El tutor que fa el seguiment d'un alumne també pot editar les notes d'aquest alumne en una sessió d'un altre grup (per exemple, un mòdul de 1r d'un alumne de 2n), un cop l'avaluació del seu grup és a la junta.
 
-L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar.
+L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió, veuràs les notes, però no les podràs modificar. Si detectes un error quan ja està **A punt per publicar** o **Publicada**, [sol·licita la modificació de la nota](grade-change-requests.md).
 
 **Qui pot consultar la junta.** A partir de la junta, tot el professorat del grup veu la vista per alumnes amb el que s'escriu per a l'acta, i la pot obrir. Orientació i coordinació de convivència veuen les avaluacions de tots els grups. En tots dos casos, només de lectura. Qui no té cap relació amb un grup no en veu les avaluacions.
 
@@ -294,7 +298,11 @@ L'estat el canvia el cap d'estudis. Si no tens permís en l'estat de la sessió,
 
 ## Alumnes amb un mòdul convalidat
 
-Quan secretaria completa la convalidació d'un mòdul que imparteixes, reps un avís (a la bústia de l'Odoo o per correu, segons les teves preferències) sobre l'alumne, amb la nota i el número de registre de la convalidació. És només informatiu: no has de marcar res com a fet. Des d'aquell moment l'alumne ja no cursa el mòdul: surt de les teves llistes d'assistència i de la sessió de notes oberta, encara que ja li haguessis posat alguna nota. A les rondes ja tancades es manté, amb la nota seguida de **CV**.
+Des que l'alumne demana la convalidació fins que es resol, la seva fila mostra **CS** (*convalidació sol·licitada*) a totes les notes del mòdul, a totes les avaluacions del curs. Mentrestant ningú no li pot posar nota, però sí que pots escriure el comentari. No compta en els percentatges ni cal la seva nota per portar el mòdul a la junta. Si ja li havies posat notes, es guarden i es tornen a veure si es denega la convalidació.
+
+![Un alumne amb la convalidació sol·licitada, amb CS a totes les notes, i la seva fila al recompte](../../assets/teachers/teachers-14-convalidacio-sollicitada.png)
+
+Quan secretaria completa la convalidació d'un mòdul que imparteixes, reps un avís (a la bústia de l'Odoo o per correu, segons les teves preferències) sobre l'alumne, amb la nota i el número de registre de la convalidació. És només informatiu: no has de marcar res com a fet. Des d'aquell moment l'alumne ja no cursa el mòdul: surt de les teves llistes d'assistència i de la sessió de notes oberta, encara que ja li haguessis posat alguna nota. A les rondes ja tancades es manté, amb la nota seguida de **CV**. Si s'ha convalidat amb l'estada a l'empresa pendent, s'hi veuen les notes dels RA de la resolució, amb un cadenat perquè no es poden canviar, i **PQ CV** com a nota final.
 
 ---
 

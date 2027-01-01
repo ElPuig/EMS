@@ -247,7 +247,7 @@ This is how the family sees the payment schedule in their portal:
 
 The notice is not emailed: it is only published in the portal. A partial payment of an installment neither marks it as paid nor produces a notice; the installment has to be covered in full.
 
-> **Who sees the invoices.** The secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator; the family sees theirs in the portal. Teachers, tutors, department and seminar chiefs, guidance and coexistence see neither the invoice nor the payment notices of an enrollment, since version 18.0.0.61.1.
+> **Who sees the prices and the invoices.** The secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator; the family sees theirs in the portal. Teachers, tutors, Department and Seminar Chiefs, guidance and coexistence see neither the amounts, nor the invoice, nor the payment notices of an enrollment, nor whether the AMPA fee is paid, since version 18.0.0.61.1.
 
 ---
 

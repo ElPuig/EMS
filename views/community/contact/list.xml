@@ -160,9 +160,9 @@
                 <xpath expr="//field[@name='complete_name']" position="attributes">
                     <attribute name="optional">hide</attribute>
                 </xpath>
-                <!-- AMPA membership (#820), empty outside the reader's tutor scope. -->
+                <!-- AMPA membership (#820), for whoever reads the invoices (INVOICE_READER_GROUPS). -->
                 <xpath expr="//field[@name='auth_leave']" position="after">
-                    <field name="ems_ampa_member" optional="show" groups="ems.group_tutor,ems.group_secretary"
+                    <field name="ems_ampa_member" optional="show" groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"
                            decoration-success="ems_ampa_member == 'yes'"/>
                 </xpath>
             </field>

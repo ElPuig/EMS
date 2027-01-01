@@ -143,29 +143,43 @@ Assignment), centre-wide and read only:
   `_postprocess_access_rights()` and offered New and Edit to the Heads of Studies.
 - `TestEnrollmentHeadOfStudiesAccess` and `TestEnrollmentHeadOfStudiesTour` cover it.
 
-## Who reads the invoices
+## Who reads the prices and the invoices
 
-| Role | Invoices (`account.move`, `account.move.line`) | From |
+| Role | Invoices (`account.move`, `account.move.line`), prices of the enrollment | From |
 |---|---|---|
 | Secretary, Secretary technician, Secretary Administrator | Odoo's own accounting rights | `account.group_account_invoice`, implied by `group_secretary` |
 | Head of Studies, Deputy Head of Studies, Director, administrator | read, every one | `access_account_move_head_of_studies`, `rule_account_move_head_of_studies` (and `_line`) |
 | Student, family | their own, on the portal | Odoo's portal rules, `_ems_portal_installments()` |
 | Everybody else: teachers, tutors, Department and Seminar Chiefs, guidance, coexistence, TAC | none, not even their own students' | no access rights |
 
-Two roles add up. Tutors, guidance and coexistence do read the enrollment itself, so what leads from it to the invoice is
-closed too, always for the same groups (`INVOICE_READER_GROUPS`, `models/enrollment/invoice.py`, plus Odoo's salespeople):
+Two roles add up. Tutors, guidance and coexistence do read the enrollment itself, and tutors prepare it, without what
+it costs, whether it was invoiced or whether it was paid. Two lists of groups in `models/enrollment/invoice.py` say who
+does: `INVOICE_READER_GROUPS` (Head of Studies and above, accounting, Odoo's salespeople) and `PRICE_READER_GROUPS`, the
+same plus the portal.
 
-- **The *Invoices* button of the form** has `groups`: its `invoice_count` is computed as the user and needs access to
-  the invoices, so without it the whole form would fail to open. It is the only thing on a screen that does.
-- **`invoice_ids` and `invoice_count`** refuse to be read, searched or exported, as they are computed with the user's rights.
-- **`amount_invoiced`, `amount_to_invoice`** and the untaxed ones of the lines, which Odoo computes as superuser, have a
-  field-level `groups`.
-- **The payment notice on the chatter** (`ems.mt_enrollment_payment`), with the amount, is hidden by
-  `rule_mail_message_enrollment_payment`, a global rule that leaves the portal out.
+- **Prices, taxes, totals, invoiced quantities and amounts, invoice status, fee split and installments** of `sale.order`,
+  `sale.order.line` and `sale.order.option` carry `groups=PRICE_READER_GROUPS`. Odoo then leaves them out of every view,
+  filter, group-by and export, and refuses to read or write them. A new field that tells any of this takes the same groups.
+- **`_search()`** of both models checks the whole domain (`_ems_check_domain_access()`), and every unsaved form answers
+  with the fields its user reads only: both in `models/shared/field_access.py`, for every model.
+- **Creating a line with a price** is refused, as writing one is. Duplicating an enrollment leaves the prices out and
+  computes them again.
+- **The amounts are still computed** whoever prepares the enrollment, as they are stored computes that run as superuser.
+  `invoice_ids`, `invoice_count` and `product_updatable` are `compute_sudo` for the same reason: cancelling a draft or
+  changing a line needs them, without the user reading them.
+- **The product catalog** gets no currency and a price of 0, and shows none (`product_catalog_price.js`).
+- **The portal page of an enrollment** and its link (`access_token`) are not for internal users who do not read the prices.
+- **The enrollment PDF** has no amounts column or total for whoever does not read them.
+- **Emails about an enrollment**: one goes to all the staff following it, so it carries no amount. The family's does.
+- **The payment notice on the chatter** (`ems.mt_enrollment_payment`) and the notes that name the invoice
+  (`ems.mt_enrollment_invoice`: benefits applied again, a line changed once confirmed) are hidden by
+  `rule_mail_message_enrollment_payment`, a global rule that leaves the portal out. A new message of this kind takes one
+  of the two subtypes.
 - **`action_ems_reapply_benefits()`** checks the role itself: it cancels the invoice as superuser.
 
-What they do keep is the enrollment's own price, its `invoice_status` and `qty_invoiced` (billed or not, no invoice) and
-whether the AMPA fee is paid (`ems_ampa_paid`).
+The price of a product (`list_price`) is a public tariff and stays readable, and so do the payment method and term.
+
+An export template naming a field of the invoice (`invoice_ids/...`) only works for whoever reads the invoices.
 
 Any code running as a teacher must read the invoices through `sudo()`, as `_ems_enrollment_invoice()` does.
 
@@ -428,7 +442,7 @@ The messages carry their own subtype, `ems.mt_enrollment_payment`, with
 is stored and visible in the portal **without sending any email**. Switching it
 to `mail.mt_comment` would email every follower of the enrollment on each
 payment, which is a different decision from making the status visible. In the
-backend only whoever reads the invoices sees it (see "Who reads the invoices").
+backend only whoever reads the invoices sees it (see "Who reads the prices and the invoices").
 
 | Where | What it reads | Filter |
 |---|---|---|

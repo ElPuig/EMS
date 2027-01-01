@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import { searchStudent, studentCell, studentRow } from "@ems/../tests/tours/student_list_helpers";
 
-// Issue #820: a tutor lists their students with and without AMPA membership.
+// Issues #820 and #544: the secretary's office lists the students with and without AMPA membership.
 registry.category("web_tour.tours").add("ems_ampa_membership", {
     url: "/odoo/action-ems.action_student_kanban",
     steps: () => [
@@ -19,8 +19,8 @@ registry.category("web_tour.tours").add("ems_ampa_membership", {
             content: "The non-member reads No",
         },
         {
-            trigger: `.o_list_view:not(:has(${studentRow("Ampatest Altra")}))`,
-            content: "Another tutor's student stays out of 'My students'",
+            trigger: `${studentRow("Ampatest Altra")} .o_data_cell[name='ems_ampa_member']:contains('Yes')`,
+            content: "The students of every tutor are there",
         },
         { trigger: ".o_searchview_dropdown_toggler", content: "Open the filters", run: "click" },
         {

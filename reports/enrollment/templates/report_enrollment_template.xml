@@ -5,6 +5,8 @@
         <template id="report_enrollment">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="doc">
+                    <!-- Whoever does not see the prices prints the enrollment without them (issue #544). -->
+                    <t t-set="sees_prices" t-value="doc._ems_sees_prices()"/>
                     <t t-call="web.external_layout">
                         <div class="page">
 
@@ -32,13 +34,13 @@
                                 <thead>
                                     <tr>
                                         <th>Descripció</th>
-                                        <th class="text-end">Import</th>
+                                        <th t-if="sees_prices" class="text-end">Import</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr t-foreach="doc.order_line" t-as="line">
                                         <td><span t-field="line.name"/></td>
-                                        <td class="text-end">
+                                        <td t-if="sees_prices" class="text-end">
                                             <t t-if="line.price_unit > 0">
                                                 <t t-if="line.discount > 0">
                                                     <span class="text-muted text-decoration-line-through me-1">
@@ -57,7 +59,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                                <tfoot>
+                                <tfoot t-if="sees_prices">
                                     <tr class="border-top fw-bold">
                                         <td class="text-end">Total</td>
                                         <td class="text-end">

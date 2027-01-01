@@ -40,6 +40,10 @@ class EmsPortalViewOnlySale(SaleCustomerPortal):
     def _document_check_access(self, model_name, document_id, access_token=None):
         if model_name in ('sale.order', 'account.move') and ems_portal_is_view_only():
             raise AccessError(_("Your family manages the enrollment from its own portal account."))
+        # Staff who do not read the prices of an enrollment do not read its portal page either (issue #544).
+        if (model_name == 'sale.order' and request.env.user._is_internal()
+                and not request.env['sale.order']._ems_sees_prices()):
+            raise AccessError(_("This enrollment is not available to you on the portal."))
         return super()._document_check_access(model_name, document_id, access_token=access_token)
 
     def _prepare_quotations_domain(self, partner):

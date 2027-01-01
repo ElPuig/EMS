@@ -417,11 +417,10 @@
                                 <span class="badge text-bg-info" invisible="benefit_status != 'bonification'">Bonification</span>
                                 <span class="badge text-bg-secondary" invisible="benefit_status != 'none'">None</span>
                             </div>
-                            <!-- AMPA membership (#820): only for the student's tutor scope, the secretary's
-                                 office and the administration; empty, and hidden, for anybody else. -->
-                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary"
+                            <!-- AMPA membership (#820), for whoever reads the invoices (INVOICE_READER_GROUPS). -->
+                            <span class="o_form_label" groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"
                                   invisible="not ems_ampa_member">AMPA</span>
-                            <div class="o_row" groups="ems.group_tutor,ems.group_secretary"
+                            <div class="o_row" groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"
                                  invisible="not ems_ampa_member">
                                 <field name="ems_ampa_member" invisible="1"/>
                                 <span class="badge text-bg-success o_ems_ampa" invisible="ems_ampa_member != 'yes'">Yes</span>

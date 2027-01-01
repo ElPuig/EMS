@@ -50949,13 +50949,11 @@ msgstr "No socio del AMPA"
 msgid ""
 "AMPA member: the confirmed enrollment of the running course, the student's "
 "own or a sibling's, carries the AMPA fee and its first installment has been "
-"collected. Shown to the student's tutor and the chiefs above them, the "
-"secretary's office and the administration."
+"collected. Shown to the secretary's office, the Head of Studies, the "
+"Director and the administration."
 msgstr ""
-"Socio del AMPA: la matrícula confirmada del curso vigente, la del alumno o "
-"la de un hermano, incluye la cuota del AMPA y se ha cobrado su primer plazo."
-" Lo ven el tutor del alumno y los cargos que tiene por encima, la secretaría"
-" y la administración."
+"Socio del AMPA: la matrícula confirmada del curso vigente, la del alumno o la de un hermano, incluye la cuota del AMPA y se ha cobrado su primer plazo. "
+"Lo ven la secretaría, el jefe de estudios, la dirección y la administración."
 
 #. module: ems
 #: model:ir.model.fields,help:ems.field_sale_order__ems_ampa_paid
@@ -74811,3 +74809,19 @@ msgstr "<span class=\"badge text-bg-warning o_ems_special_needs\" invisible=\"ca
 #: code:addons/ems/models/enrollment/enrollment.py:0
 msgid "Only the secretary's office can re-apply the benefits of an enrollment."
 msgstr "Solo secretaría puede reaplicar los beneficios de una matrícula."
+
+#. module: ems
+#: model:mail.message.subtype,name:ems.mt_enrollment_invoice
+msgid "Invoice changes"
+msgstr "Cambios de la factura"
+
+#. module: ems
+#: model:mail.message.subtype,description:ems.mt_enrollment_invoice
+msgid "Something was done on an enrollment that names what was invoiced."
+msgstr "Se ha hecho un cambio en una matrícula que indica qué se ha facturado."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/controllers/portal_view_only.py:0
+msgid "This enrollment is not available to you on the portal."
+msgstr "No puedes ver esta matrícula en el portal."

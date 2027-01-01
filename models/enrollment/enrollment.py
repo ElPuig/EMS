@@ -9,6 +9,8 @@ from odoo.tools import format_date
 from odoo.addons.mail.tools.discuss import Store
 
 from ..shared import base
+from ..shared.server_flag import server_flag
+from .invoice import PRICE_READER_GROUPS
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
@@ -114,23 +116,23 @@ class SaleOrder(models.Model):
 
     ems_has_fees = fields.Boolean(
         compute='_compute_fee_amounts', store=True,
-        string='Has Fee Products',
+        string='Has Fee Products', groups=PRICE_READER_GROUPS,
     )
     ems_fee_amount = fields.Monetary(
         compute='_compute_fee_amounts', store=True,
-        string='Fee Amount',
+        string='Fee Amount', groups=PRICE_READER_GROUPS,
     )
     ems_non_fee_amount = fields.Monetary(
         compute='_compute_fee_amounts', store=True,
-        string='Non-fee Amount',
+        string='Non-fee Amount', groups=PRICE_READER_GROUPS,
     )
     ems_first_installment = fields.Monetary(
         compute='_compute_installments',
-        string='First Installment',
+        string='First Installment', groups=PRICE_READER_GROUPS,
     )
     ems_second_installment = fields.Monetary(
         compute='_compute_installments',
-        string='Second Installment',
+        string='Second Installment', groups=PRICE_READER_GROUPS,
     )
 
     @api.depends('order_line.price_subtotal', 'order_line.product_template_id.ems_is_enrollment_fee')
@@ -338,6 +340,8 @@ class SaleOrder(models.Model):
     def message_post(self, **kwargs):
         """A comment exchanged with the student or the family on their enrolment uses EMS's card
         layout, like one on their own form (res.partner._ems_contact_mail_layout, issue #775)."""
+        if server_flag(self.env, 'ems_invoice_note') and self.ems_study_id:
+            kwargs['subtype_xmlid'] = 'ems.mt_enrollment_invoice'
         return super().message_post(**self.partner_id[:1]._ems_contact_mail_layout(kwargs))
 
     def _thread_to_store(self, store, /, *, fields=None, request_list=None):
@@ -1028,7 +1032,7 @@ class SaleOrder(models.Model):
                        "regenerated with the student's current benefit status.")
                 % self.env.user.name,
                 message_type='comment',
-                subtype_xmlid='mail.mt_note',
+                subtype_xmlid='ems.mt_enrollment_invoice',
             )
 
     def _ems_generate_enrollment_invoice(self):

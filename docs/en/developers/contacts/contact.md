@@ -635,7 +635,7 @@ restricts `unlink` on `res.partner`, so it would let every tutor delete any cont
 - `_ems_sees_student_detail(groups)` is the one check: the centre-wide groups or the student's tutor scope (`tutor_scope_user_ids`). It uses the **saved** tutor (`_origin`), since `onchange()` computes on values sent by the client. `can_see_benefits`, `can_see_special_needs`, `can_see_documents` and the private notes go through it.
 - **Searching** by the computed fields returns what reading would (`_ems_search_student_detail()`): a hidden value counts as empty, whatever the operator. Code that needs the real value uses the stored field with `sudo()`, never `sudo().benefit_status`, which still depends on the user.
 - **Searching by `benefit_ids`** (`= False`, `!= False`, `in ids`) makes Odoo query the lines past their record rules, also from models that join the contacts' table (`res.users`, relations). `ems.student.benefit._where_calc()` and `_as_query()` apply the rules there.
-- **Enrollment invoices** spell out the bonification or exemption in their lines, so only their own readers get to them: see "Who reads the invoices" in [`enrollment.md`](../enrollment/enrollment.md#who-reads-the-invoices).
+- **Enrollment invoices** spell out the bonification or exemption in their lines, so only their own readers get to them: see "Who reads the prices and the invoices" in [`enrollment.md`](../enrollment/enrollment.md#who-reads-the-prices-and-the-invoices).
 
 Tests: `tests/test_student_benefit_access.py` (every role, by read, search, group, sort, `onchange` and write) and `tests/test_student_detail_tour.py`.
 

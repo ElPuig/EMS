@@ -612,13 +612,13 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
-    <!-- The payment notice on an enrollment's chatter spells out the amount of the invoice. The
-         portal shows it to the family (sale.order._ems_portal_message_domain()). Global, so that no
-         other rule widens it. -->
+    <!-- The payment notice on an enrollment's chatter spells out the amount of the invoice, and a few
+         internal notes say whether there is one. The portal shows the payments to the family
+         (sale.order._ems_portal_message_domain()). Global, so that no other rule widens it. -->
     <record id="rule_mail_message_enrollment_payment" model="ir.rule">
-        <field name="name">Message: payments of an enrollment, invoice readers and portal only</field>
+        <field name="name">Message: payments and invoices of an enrollment, invoice readers and portal only</field>
         <field name="model_id" ref="mail.model_mail_message"/>
-        <field name="domain_force" eval="&quot;[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else [('subtype_id', '!=', %d)]&quot; % ref('ems.mt_enrollment_payment')"/>
+        <field name="domain_force" eval="&quot;[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else [('subtype_id', 'not in', [%d, %d])]&quot; % (ref('ems.mt_enrollment_payment'), ref('ems.mt_enrollment_invoice'))"/>
     </record>
 
 </odoo>

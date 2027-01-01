@@ -1,5 +1,6 @@
 from datetime import date
 
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
 from .common import (
@@ -9,8 +10,8 @@ from .common import (
 
 
 class AmpaMembershipFixtures:
-    """Shared by the backend tests and the tour: a tutor with a member and a non-member in their
-    group, another tutor's group with a member, and the chiefs above the first tutor."""
+    """Shared by the backend tests and the tour: a group with a member and a non-member, another
+    one with a member, their tutors and the chiefs above the first tutor."""
 
     @classmethod
     def _setup_ampa_fixtures(cls):
@@ -95,7 +96,7 @@ class AmpaMembershipFixtures:
 
 
 class TestAmpaMembership(AmpaMembershipFixtures, TransactionCase):
-    """Issue #820: tutors and the chiefs above them see which of their students are AMPA members.
+    """Issue #820: the secretary's office and the Head of Studies see which students are AMPA members.
 
     A student is a member when their confirmed enrollment of the running course carries the
     "Quota AMPA" line and the first installment of its invoice (the one the fee is billed in) is
@@ -168,30 +169,33 @@ class TestAmpaMembership(AmpaMembershipFixtures, TransactionCase):
         self.assertEqual(self._status(sibling), 'no')
         sibling._ems_link_family(family, father)
         self.assertEqual(self._status(sibling), 'yes')
-        self.assertIn(sibling, self._search(self.tutor, 'yes'))
+        self.assertIn(sibling, self._search(self.secretary, 'yes'))
 
     # --- who sees it ---------------------------------------------------------------
 
-    def test_tutor_and_the_hierarchy_above_see_it(self):
+    def test_who_reads_the_invoices_sees_it(self):
         director = create_role_user(self, 'director', 'test_ampa_director')
-        self.env.company.director_id = create_role_employee(self, director)
-        for user in (self.tutor, self.department_chief, self.head_of_studies, director,
-                     self.secretary, self.academic_admin):
+        for user in (self.head_of_studies, self.other_head_of_studies, director, self.secretary, self.academic_admin):
             self.assertEqual(self._status(self.member, user), 'yes', user.name)
             self.assertEqual(self._status(self.non_member, user), 'no', user.name)
 
-    def test_outside_the_hierarchy_it_stays_empty(self):
-        for user in (self.other_tutor, self.other_department_chief, self.other_head_of_studies):
-            self.assertFalse(self._status(self.member, user), user.name)
-            self.assertFalse(self._status(self.non_member, user), user.name)
-
-    def test_a_plain_teacher_does_not_get_the_field(self):
-        self.assertNotIn('ems_ampa_member', self.env['res.partner'].with_user(self.teacher).fields_get())
+    def test_nobody_else_does(self):
+        """Not even the student's own tutor and department chief (issue #544)."""
+        readers = [create_role_user(self, role, f'test_ampa_{role}') for role in ('orientation', 'coexistence')]
+        for user in [self.tutor, self.other_tutor, self.department_chief, self.teacher] + readers:
+            student = self.member.with_user(user)
+            self.assertNotIn('ems_ampa_member', student.fields_get(), user.name)
+            for attempt in (lambda: student.read(['ems_ampa_member']),
+                            lambda: student.export_data(['ems_ampa_member']),
+                            lambda: self._search(user, 'yes')):
+                with self.assertRaises(AccessError, msg=user.name):
+                    attempt()
+            for view_type in ('list', 'form', 'search'):
+                self.assertNotIn('ems_ampa', student.get_view(view_type=view_type)['arch'], (user.name, view_type))
 
     # --- filters ---------------------------------------------------------------------
 
-    def test_filters_list_members_and_non_members_within_the_scope(self):
-        self.assertEqual(self._search(self.tutor, 'yes'), self.member)
-        self.assertEqual(self._search(self.tutor, 'no'), self.non_member)
-        self.assertEqual(self._search(self.secretary, 'yes'), self.member | self.other_group_member)
-        self.assertEqual(self._search(self.other_tutor, 'no'), self.env['res.partner'])
+    def test_filters_list_members_and_non_members(self):
+        for user in (self.secretary, self.head_of_studies):
+            self.assertEqual(self._search(user, 'yes'), self.member | self.other_group_member)
+            self.assertEqual(self._search(user, 'no'), self.non_member)

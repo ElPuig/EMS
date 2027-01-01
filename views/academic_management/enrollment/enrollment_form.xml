@@ -12,11 +12,38 @@
             <xpath expr="//button[@name='action_preview_sale_order']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>        
-            <!-- Only whoever reads the invoices (INVOICE_READER_GROUPS): counting them takes that access. -->
+            <!-- Issue #544: the prices and what was invoiced have `groups` on their fields, so Odoo
+                 drops them from the view for whoever does not read them (PRICE_READER_GROUPS). What
+                 follows is the rest of the native form that depends on them. -->
             <xpath expr="//button[@name='action_view_invoice']" position="attributes">
                 <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman</attribute>
             </xpath>
-            <xpath expr="//field[@name='order_line']/form//field[@name='invoice_lines']" position="attributes">
+            <xpath expr="//field[@name='partner_credit_warning']/.." position="attributes">
+                <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman</attribute>
+            </xpath>
+            <!-- Creating invoices takes Odoo's salesperson rights. -->
+            <xpath expr="//header/button[@id='create_invoice']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_salesman</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='send_proforma_primary']" position="attributes">
+                <attribute name="invisible">state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='send_proforma']" position="attributes">
+                <attribute name="invisible">state == 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='journal_id']" position="attributes">
+                <attribute name="readonly">state == 'sale'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//label[@for='qty_invoiced']" position="attributes">
+                <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//div[@name='invoice_lines']" position="attributes">
+                <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman</attribute>
+            </xpath>
+            <xpath expr="//group[@name='sale_total']" position="attributes">
                 <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="attributes">
@@ -79,17 +106,26 @@
                     ]
                 </attribute>
                 <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
+                <!-- Odoo's own, minus the price it gives to a product created from here. -->
+                <attribute name="context">{
+                    'partner_id': parent.partner_id, 'quantity': product_uom_qty, 'pricelist': parent.pricelist_id,
+                    'uom': product_uom, 'company_id': parent.company_id, 'default_uom_id': product_uom}</attribute>
                 <attribute name="string">Enrollment Item</attribute>
                 <attribute name="help">Select the subject or fee. Only items allowed for the selected Academic Study or generic fees will be displayed.</attribute>
                 <attribute name="column_invisible">0</attribute>
                 <attribute name="optional"></attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="attributes">
+                <attribute name="context">{
+                    'partner_id': parent.partner_id, 'quantity': product_uom_qty, 'pricelist': parent.pricelist_id,
+                    'uom': product_uom, 'company_id': parent.company_id, 'default_uom_id': product_uom}</attribute>
                 <attribute name="string">Enrollment Item</attribute>
                 <attribute name="column_invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='product_uom_qty']" position="attributes">
                 <attribute name="optional">hide</attribute>
+                <attribute name="decoration-info"/>
+                <attribute name="decoration-bf"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='price_unit']" position="attributes">
                 <attribute name="optional">hide</attribute>
@@ -108,6 +144,8 @@
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='qty_delivered']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
+                <attribute name="decoration-info"/>
+                <attribute name="decoration-bf"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list//field[@name='qty_invoiced']" position="attributes">
                 <attribute name="column_invisible">1</attribute>

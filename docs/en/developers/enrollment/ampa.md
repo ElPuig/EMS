@@ -1,7 +1,7 @@
 # AMPA membership (issue #820)
 
-Tutors, the chiefs above them, the secretary's office and the administration see which students
-are AMPA members, in the Students list (column and filters) and on the student form.
+The secretary's office, the Head of Studies, the Deputy, the Director and the administration, i.e.
+whoever reads the enrollment invoices, see which students are AMPA members, in the Students list (column and filters) and on the student form.
 
 ## Rule
 
@@ -33,28 +33,26 @@ flowchart LR
 | Model | Field | Kind | Notes |
 |---|---|---|---|
 | `sale.order` | `ems_ampa_paid` | Boolean, stored compute | Depends on `state`, the order lines' products and the invoice lines' `reconciled`/`amount_residual`/move `state`, so a payment, an unreconciliation or a cancelled invoice recomputes it. Stored so the filters are a plain domain. |
-| `res.partner` | `ems_ampa_member` | Selection `yes`/`no`, non-stored, `depends_context('uid')`, with a search method | `groups="ems.group_tutor,ems.group_secretary"` (every chief and the administration imply `group_tutor`). Empty (`False`) for a student outside the reader's scope, so "not yours" never reads as "not a member". |
+| `res.partner` | `ems_ampa_member` | Selection `yes`/`no`, non-stored, with a search method | Empty (`False`) for a contact who is not a student. |
+
+Both have `groups=INVOICE_READER_GROUPS` (`models/enrollment/invoice.py`).
 
 `res.partner._ems_ampa_member_ids()` returns the member ids centre-wide (payers of the running
 course plus their siblings): three queries, shared by the compute and the search.
 
 ## Access
 
-`res.partner._ems_ampa_scope_domain()`:
-
-| Reader | Students they see the value for |
-|---|---|
-| Secretary, academic admin, system admin | All |
-| Tutor, Department/Seminar Chief, Head of Studies/Deputy, Director | Their tutor scope: `tutor_id.tutor_scope_user_ids = uid` (see "Tutor scope" in `docs/en/developers/employees/role_hierarchy.md`) |
-| Plain teacher and other roles | Field not available (`groups=`) |
-
-The search method applies the same scope, so the filters never list students outside it.
+Membership says whether a fee was paid, so it is read by the same roles as the enrollment invoices, for
+every student of the centre: see "Who reads the prices and the invoices" in
+[`enrollment.md`](enrollment.md#who-reads-the-prices-and-the-invoices). For every other role, the student's
+own tutor included, the field does not exist: no column, filter, badge or export, and the server refuses to
+read or search it.
 
 ## Views
 
 - Students list (`ems.view_student_list`): optional `AMPA` column.
 - Students search (`ems.view_student_search`): `AMPA member` / `Not an AMPA member` filters, in a
-  group of their own so they narrow "My students".
+  group of their own so they combine with the others.
 - Student form (`ems.view_contact_form`): `AMPA` Yes/No badge next to Benefits, hidden when empty.
 
 ## Performance
@@ -66,5 +64,5 @@ migration is needed.
 
 ## Tests
 
-`tests/test_ampa_membership.py` (rule, siblings, course, unreconciliation, scope by role, filters) and
-`tests/test_ampa_membership_tour.py` (tutor: kanban, list column and filter, form badge).
+`tests/test_ampa_membership.py` (rule, siblings, course, unreconciliation, readers by role, filters) and
+`tests/test_ampa_membership_tour.py` (secretary: kanban, list column and filter, form badge).

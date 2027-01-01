@@ -31,15 +31,15 @@
                     <separator/>
                     <filter name="without_record_number" string="Without record number"
                             domain="[('contact_type', '=', 'student'), '|', ('record_number', '=', False), ('record_number', '=', 0)]"/>
-                    <!-- AMPA membership (#820). Its own group so it narrows "My students"; the
-                         search itself keeps to the reader's tutor scope. -->
-                    <separator groups="ems.group_tutor,ems.group_secretary"/>
+                    <!-- AMPA membership (#820). Its own group so it narrows "My students";
+                         for whoever reads the invoices (INVOICE_READER_GROUPS). -->
+                    <separator groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"/>
                     <filter name="ampa_member" string="AMPA member"
                             domain="[('ems_ampa_member', '=', 'yes')]"
-                            groups="ems.group_tutor,ems.group_secretary"/>
+                            groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"/>
                     <filter name="ampa_non_member" string="Not an AMPA member"
                             domain="[('ems_ampa_member', '=', 'no')]"
-                            groups="ems.group_tutor,ems.group_secretary"/>
+                            groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman"/>
                     <separator/>
                     <filter name="alumni" string="Alumni" domain="[('contact_type', '=', 'alumni')]"/>
                     <filter name="withdrawals" string="Withdrawals" domain="[('contact_type', '=', 'withdrawal')]"/>

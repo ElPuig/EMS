@@ -237,5 +237,7 @@ class TestStudentBenefitAccess(StudentDetailFixtures, TransactionCase):
         line.discount = 0
         self.env.flush_all()
         self.env.invalidate_all()
-        line.with_user(self.tutor_user)._compute_discount()
-        self.assertEqual(line.discount, 50)
+        line = line.with_user(self.tutor_user)
+        self.env.add_to_compute(line._fields['discount'], line)
+        line._recompute_recordset(['discount'])
+        self.assertEqual(line.sudo().discount, 50)

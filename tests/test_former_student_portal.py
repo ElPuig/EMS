@@ -135,6 +135,11 @@ class TestFormerStudentPortal(TransactionCase):
                 savepoint.rollback()
                 self.env.invalidate_all()
 
+    def test_an_address_redirected_by_devel_sh_is_not_the_corporate_one(self):
+        self.assertFalse(self.adult._ems_personal_login('somebody@centre.example.com'))
+        self.assertEqual(self.adult._ems_personal_login('dev+mine_at_example.com@centre.example.com'),
+                         'dev+mine_at_example.com@centre.example.com')
+
     def test_an_email_used_by_someone_else(self):
         self.minor.email = 'fsp.taken@example.com'
         self.env['res.users'].with_context(no_reset_password=True).create({

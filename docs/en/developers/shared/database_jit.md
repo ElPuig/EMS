@@ -41,8 +41,8 @@ works the same, and each start logs a warning with the command an administrator 
 ## Checking and undoing it
 
 ```
-sudo -u odoo psql -d ems -c "SHOW jit"      # off
-sudo -u odoo psql -d ems -c "\drds"           # the settings of each database
+sudo -u odoo psql -d ems -c "SHOW jit"  # off
+sudo -u odoo psql -d ems -c "\drds"   # the settings of each database
 ```
 
 | Wanted | Command | Afterwards |
@@ -74,7 +74,10 @@ Odoo's cache empty:
 The only one that gets slower adds up every line of the ten courses at once, and by a tenth of a second.
 The 458 list, kanban, pivot and graph views an administrator and two teachers reach, and the scheduled
 jobs, take the same either way, except the History. With the past courses archived, as the
-course transition leaves them, nothing is slower without JIT.
+course transition leaves them, nothing is clearly slower without JIT.
+
+With one term of data it already shows: a teacher's History takes 59 ms with JIT and 25 without it, and
+nothing measured is clearly slower. The check at each start takes 0.1 ms.
 
 Raising `jit_above_cost` instead doesn't work: the estimated cost of the queries JIT slows down
 (131,000 for a teacher's analysis, 2.6 million for the History) is higher than that of the one it

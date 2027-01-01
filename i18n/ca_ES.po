@@ -3184,6 +3184,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__create_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__create_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__create_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__create_uid
@@ -3411,6 +3412,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__create_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__create_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__create_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__create_date
@@ -3989,6 +3991,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__display_name model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__display_name model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__display_name model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__display_name
@@ -5452,6 +5455,7 @@ msgstr "Atorgar accés"
 
 #. module: ems
 #. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields,field_description:ems.field_ems_grade_analysis_record__group_id
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_report_wizard__group_id model:ir.model.fields,field_description:ems.field_ems_authorization__group_id model:ir.model.fields,field_description:ems.field_ems_em_grading_wizard__group_id model:ir.model.fields,field_description:ems.field_ems_enrollment__group_id model:ir.model.fields,field_description:ems.field_ems_enrollment_view__group_id model:ir.model.fields,field_description:ems.field_ems_grade_subject__group_id model:ir.model.fields,field_description:ems.field_ems_limesurvey_enrollment__group_id model:ir.model.fields,field_description:ems.field_ems_student_year_record__group_id model:ir.model.fields,field_description:ems.field_ems_teaching__group_id model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard_group_line__group_id model:ir.model.fields,field_description:ems.field_ems_working_schedules_import_wizard_space_line__group_id model_terms:ir.ui.view,arch_db:ems.view_attendance_report_analysis_search model_terms:ir.ui.view,arch_db:ems.view_ems_authorization_search model_terms:ir.ui.view,arch_db:ems.view_grade_subject_search model_terms:ir.ui.view,arch_db:ems.view_group_form model_terms:ir.ui.view,arch_db:ems.view_group_list model_terms:ir.ui.view,arch_db:ems.view_student_search_no_destination model_terms:ir.ui.view,arch_db:ems.view_student_search_tutor model_terms:ir.ui.view,arch_db:ems.view_year_record_search
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__group_id model_terms:ir.ui.view,arch_db:ems.view_ems_contact_data_request_search
@@ -5487,6 +5491,8 @@ msgstr "Atorgar accés"
 #: model_terms:ir.ui.view,arch_db:ems.grade_department_analysis_results
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__group_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__group_id
 msgid "Group"
 msgstr "Grup"
 
@@ -5777,6 +5783,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__id model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__id model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__id model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__id model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__id
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__id
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__id
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__id
@@ -6631,6 +6638,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__write_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__write_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__write_uid model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__write_uid
@@ -6858,6 +6866,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_info_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_contact_data_request__write_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_line__write_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_reject_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard__write_date model:ir.model.fields,field_description:ems.field_ems_contact_data_request_send_wizard_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_return_wizard__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_absence_cover__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__write_date
@@ -10570,6 +10579,7 @@ msgstr "Estudi: El tipus d'estudi concret (tipus de batxillerat, grau universita
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__subject_id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__subject_id
 msgid "Subject"
 msgstr "Assignatura"
 
@@ -17140,6 +17150,7 @@ msgstr "Absència de dia sencer"
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_dashboard_ems
 #: code:addons/ems/static/src/xml/backend/absence_dashboard.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__leave_id
 msgid "Absence request"
 msgstr "Sol·licitud d'absència"
 
@@ -21784,6 +21795,7 @@ msgid "Ministry resolution.pdf"
 msgstr "Resolució del Ministeri.pdf"
 
 #. module: ems
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:ems.report_convalidation_resolution
 #: model:ir.model.fields,field_description:ems.field_ems_external_record_wizard_line__subject_id
 #: model:ir.model.fields.selection,name:ems.selection__ems_external_record_wizard_line__kind__module
@@ -21792,6 +21804,7 @@ msgstr "Resolució del Ministeri.pdf"
 #: model:ir.model.fields,field_description:ems.field_ems_erasmus_application_grade__subject_id
 #: model_terms:ir.ui.view,arch_db:ems.portal_grade_claims_table
 #: model_terms:ir.ui.view,arch_db:ems.student_grades_round
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
 msgid "Module"
 msgstr "Mòdul"
 
@@ -22538,6 +22551,7 @@ msgstr "Absència sol·licitada"
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_review_wizard__absence_id
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_correction__absence_pending_id
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_review_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__absence_pending_id
 msgid "Detected absence"
 msgstr "Absència detectada"
 
@@ -32438,6 +32452,7 @@ msgstr ""
 "greus."
 
 #. module: ems
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_document__requirement__optional
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_call_task__requirement__optional
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_application
@@ -32452,6 +32467,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__optional
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__optional
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_staff_application_wizard_form
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
 msgid "Optional"
 msgstr "Opcional"
 
@@ -74725,6 +74741,8 @@ msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork
 #: code:addons/ems/static/src/js/backend/guard_duty_board.js:0
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+#: model:ir.model.fields,field_description:ems.field_ems_absence_classwork__classwork
 msgid "Classwork"
 msgstr "Feina per a l'alumnat"
 
@@ -74732,12 +74750,6 @@ msgstr "Feina per a l'alumnat"
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_private_classwork
 msgid "Stored classwork"
 msgstr "Feina per a l'alumnat desada"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_classes
-#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_classes
-msgid "Classes without a teacher"
-msgstr "Classes sense docent"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_editable
@@ -74753,12 +74765,6 @@ msgstr "Què ha de fer l'alumnat mentrestant. La llegeix el professorat de guàr
 #: model:ir.model.fields,help:ems.field_ems_absence_pending__classwork
 msgid "What the students have to do meanwhile. The guard teachers who cover the classes read it, and so does the teacher."
 msgstr "Què ha de fer l'alumnat mentrestant. La llegeixen el professorat de guàrdia que cobreix les classes i el docent mateix."
-
-#. module: ems
-#: model:ir.model.fields,help:ems.field_hr_leave__ems_classwork_classes
-#: model:ir.model.fields,help:ems.field_ems_absence_pending__classwork_classes
-msgid "The classes of this absence that are still to come."
-msgstr "Les classes d'aquesta absència que encara s'han de fer."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
@@ -74779,35 +74785,6 @@ msgstr "La llegirà el professorat de guàrdia que cobreixi les teves classes. M
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
 msgid "The guard teachers who cover the classes will read it, and so will the teacher."
 msgstr "La llegiran el professorat de guàrdia que cobreixi les classes i el docent mateix."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
-#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
-msgid "<span class=\"o_form_label\">Classes without a teacher:</span>"
-msgstr "<span class=\"o_form_label\">Classes sense docent:</span>"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
-msgid "The classwork is empty: the guard teachers will not know what to do with the students. You can still add it."
-msgstr "La feina per a l'alumnat és buida: el professorat de guàrdia no sabrà què fer amb l'alumnat. Encara la pots afegir."
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
-#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
-msgid "What each group has to do, and where the material is"
-msgstr "Què ha de fer cada grup i on és el material"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
-msgid "The classwork is empty"
-msgstr "La feina per a l'alumnat és buida"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
-msgid "The guard teachers will not know what to do with the students. Please consider filling in the classwork field. Do you want to keep it empty and go on anyway?"
-msgstr "El professorat de guàrdia no sabrà què fer amb l'alumnat. Et recomanem que omplis aquest camp. Vols deixar-lo buit i continuar igualment?"
 
 #. module: ems
 #. odoo-javascript
@@ -74836,12 +74813,6 @@ msgstr "Feina que ha deixat el docent"
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/attendance/absence_classwork.py:0
-msgid "... and %s more"
-msgstr "... i %s més"
-
-#. module: ems
-#. odoo-python
-#: code:addons/ems/models/attendance/absence_classwork.py:0
 msgid "Only the guard teachers of this class and whoever organises the absence can read its classwork."
 msgstr "Només el professorat de guàrdia d'aquesta classe i qui organitza l'absència poden llegir-ne la feina per a l'alumnat."
 
@@ -74862,3 +74833,133 @@ msgstr "Només el docent i qui n'aprova les absències poden canviar la feina pe
 #: code:addons/ems/models/employees/absence_classwork.py:0
 msgid "The absence is over: its classwork can no longer be changed."
 msgstr "L'absència ja s'ha acabat: la feina per a l'alumnat ja no es pot canviar."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_texts
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_texts
+msgid "Classwork by group"
+msgstr "Feina per grup"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_line_ids
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_line_ids
+msgid "Stored classwork by group"
+msgstr "Feina per grup desada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_rows
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_rows
+msgid "Groups without a teacher"
+msgstr "Grups sense docent"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_leave__ems_classwork_expected
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending__classwork_expected
+msgid "Classwork expected"
+msgstr "Cal feina per a l'alumnat"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_hr_leave__ems_classwork_expected
+#: model:ir.model.fields,help:ems.field_ems_absence_pending__classwork_expected
+msgid "Some class of this absence is still to come."
+msgstr "Encara queda alguna classe d'aquesta absència per fer."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_absence_classwork
+msgid "Classwork of a group during an absence"
+msgstr "Feina d'un grup durant una absència"
+
+#. module: ems
+#: model:ir.model.constraint,message:ems.constraint_ems_absence_classwork_one_absence
+msgid "The classwork belongs either to an absence request or to a detected absence."
+msgstr "La feina pertany a una sol·licitud d'absència o a una absència detectada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_classwork.py:0
+msgid "The classwork of the groups is not valid. Reload the page and try again."
+msgstr "La feina dels grups no és vàlida. Torna a carregar la pàgina i prova-ho de nou."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_classwork.py:0
+msgid "The classwork can only be for the groups and modules of the absent teacher."
+msgstr "La feina només pot ser per als grups i mòduls del docent absent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/attendance/absence_classwork.py:0
+msgid "%(count)s (every week: %(when)s)"
+msgstr "%(count)s (cada setmana: %(when)s)"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "For all the groups"
+msgstr "Per a tots els grups"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.hr_leave_view_form_ems
+#: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
+msgid "What the students have to do, and where the material is"
+msgstr "Què ha de fer l'alumnat i on és el material"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "There are groups without classwork"
+msgstr "Hi ha grups sense feina"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "The guard teachers will not know what to do with the students of:\n\n%(groups)s\n\nYou can write a text for all the groups or one for each. Do you want to go on without it anyway?"
+msgstr "El professorat de guàrdia no sabrà què ha de fer amb l'alumnat de:\n\n%(groups)s\n\nPots escriure un text per a tots els grups o un per a cadascun. Vols continuar igualment sense feina?"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "The text for all the groups"
+msgstr "El text per a tots els grups"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "A different text for some group"
+msgstr "Un text diferent per a algun grup"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "With its own text:"
+msgstr "Amb text propi:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "Optional. The groups without a text of their own follow the one for all the groups."
+msgstr "Opcional. Els grups sense text propi segueixen el de tots els grups."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "Affected classes"
+msgstr "Classes afectades"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "Not affected with these dates: the text is kept, but the guard teachers do not see it"
+msgstr "No afectat amb aquestes dates: el text es conserva, però el professorat de guàrdia no el veu"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/xml/backend/absence_classwork.xml:0
+msgid "The guard teachers will not know what to do with these groups, still without classwork:"
+msgstr "El professorat de guàrdia no sabrà què ha de fer amb aquests grups, encara sense feina:"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/absence_classwork.js:0
+msgid "(%s affected)"
+msgstr "(%s afectats)"

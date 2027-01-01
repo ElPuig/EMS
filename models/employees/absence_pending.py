@@ -73,9 +73,6 @@ class EmsAbsencePending(models.Model):
     classwork = fields.Text(
         string="Classwork", prefetch=False,
         help="What the students have to do meanwhile. The guard teachers who cover the classes read it, and so does the teacher.")
-    classwork_classes = fields.Text(
-        string="Classes without a teacher", compute="_compute_classwork_classes",
-        help="The classes of this absence that are still to come.")
     origin = fields.Selection(
         string="Origin", selection=[('informed', 'Informed'), ('check_in', 'No check-in')],
         default='informed', required=True, readonly=True, copy=False,
@@ -223,12 +220,6 @@ class EmsAbsencePending(models.Model):
             absence.can_review = absence.state == 'pending' and absence._ems_can_review()
             absence.can_correct_check_in = absence.can_review and absence.date_to <= now
 
-    @api.depends('employee_id', 'date_from', 'date_to')
-    def _compute_classwork_classes(self):
-        course = self.env['ems.course'].sudo()
-        for absence in self:
-            absence.classwork_classes = course._get_classes_left(absence.employee_id, absence.date_from, absence.date_to)
-
     @api.model
     def _ems_unresolved_states(self):
         return list(UNRESOLVED_STATES)
@@ -247,7 +238,7 @@ class EmsAbsencePending(models.Model):
         return absences
 
     def write(self, vals):
-        if vals.keys() & {'employee_id', 'date_from', 'date_to', 'classwork'}:
+        if vals.keys() & {'employee_id', 'date_from', 'date_to', 'classwork', 'classwork_texts'}:
             states = set(self.mapped('state'))
             if states & set(REQUESTED_STATES):
                 raise ValidationError(_("This absence has already been requested: only the request "
@@ -653,6 +644,8 @@ class EmsAbsencePending(models.Model):
         context = {f'default_{field}': value for field, value in self._ems_leave_values().items()}
         if self.classwork:
             context['default_ems_classwork'] = self.classwork
+        if self.classwork_texts:
+            context['default_ems_classwork_texts'] = self.classwork_texts
         if self.state == 'absence_prepared':
             context['default_holiday_status_id'] = self.leave_type_id.id
         return {
@@ -696,13 +689,29 @@ class EmsAbsencePending(models.Model):
             entries.correction_ids.filtered(lambda correction: correction.state == 'pending')._withdraw()
             # Only the part it covers: the rest is still to regularize.
             state = 'justified' if leave.state == APPROVED_LEAVE_STATE else 'linked'
-            # Issue #598: the classwork already entered goes on with the request, unless it has its own.
-            classwork = '\n\n'.join(dict.fromkeys(filter(None, entries.mapped('classwork'))))
-            if classwork and not leave.sudo().ems_private_classwork:
-                leave._ems_store_classwork(classwork)
+            entries._ems_hand_on_classwork(leave)
             for entry in entries:
                 entry._ems_carve([(start, stop)], {'state': state, 'leave_id': leave.id},
                                  _("the absence request %(leave)s covers part of it.", leave=leave.display_name))
+
+    def _ems_hand_on_classwork(self, leave):
+        """Issue #598: the classwork already entered goes on with the request, unless it has its own,
+        for all the groups or for some. Several entries: what each of them says, one after another."""
+        request = leave.sudo()
+        if request.ems_private_classwork or request.ems_classwork_line_ids:
+            return
+
+        def joined(texts):
+            return '\n\n'.join(dict.fromkeys(filter(None, texts)))
+
+        general = joined(self.mapped('classwork'))
+        if general:
+            request._ems_store_classwork(general)
+        by_entry = self.env['ems.absence_classwork']._get_texts(list(self))
+        keys = {key for texts in by_entry.values() for key in texts}
+        # A group with its own text in one entry only keeps what the others say for all the groups.
+        request.env['ems.absence_classwork']._store(request, {
+            key: joined(texts.get(key) or entry.classwork for entry, texts in by_entry.items()) for key in keys})
 
     @api.model
     def _ems_relink(self, leaves):
@@ -814,6 +823,7 @@ class EmsAbsencePending(models.Model):
         base = {
             'employee_id': self.employee_id.id, 'origin': self.origin, 'state': self._ems_stage(),
             'leave_type_id': self.leave_type_id.id, 'note': self.sudo().note, 'classwork': self.classwork,
+            'classwork_texts': self.classwork_texts,
             'justification_date': self.justification_date, 'reminder_date': self.reminder_date,
             'escalated': self.escalated,
         }

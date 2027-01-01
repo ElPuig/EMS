@@ -19,6 +19,9 @@ ACCESS_MATRIX = {
     # administrators delete one; everybody else discards it (Discard, for its reviewers).
     'ems.absence_pending': {
         'teacher': 'r', 'department_chief': 'rwc', 'head_of_studies': 'rwc', 'academic_admin': 'rwcu'},
+    # Issue #598: read and written through its absence, whose own rules say who may.
+    'ems.absence_classwork': {
+        'teacher': '', 'department_chief': '', 'head_of_studies': '', 'director': '', 'secretary': ''},
     # Issue #899: changed by the Secretary, the Director and the administrator only.
     'ems.summer_period': {
         'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r', 'secretary': 'r', 'secretary_admin': 'r',

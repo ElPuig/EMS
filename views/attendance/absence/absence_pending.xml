@@ -103,15 +103,17 @@
                             </group>
                         </group>
                         <!-- Issue #598: for the guard teachers, and handed on to the teacher's own request. -->
-                        <div name="classwork" invisible="not classwork and not classwork_classes">
+                        <field name="classwork_expected" invisible="1"/>
+                        <field name="classwork_rows" invisible="1"/>
+                        <div name="classwork" class="mb-4" invisible="not classwork and not classwork_texts and not classwork_expected">
                             <separator string="Classwork for the students"/>
                             <div class="text-muted small">The guard teachers who cover the classes will read it, and so will the teacher.</div>
-                            <div class="my-2" invisible="not classwork_classes">
-                                <span class="o_form_label">Classes without a teacher:</span>
-                                <field name="classwork_classes" class="ps-3"/>
-                            </div>
+                            <label for="classwork" string="For all the groups" class="o_form_label fw-bold d-block mt-3"/>
                             <field name="classwork" readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"
-                                   placeholder="What each group has to do, and where the material is"/>
+                                   placeholder="What the students have to do, and where the material is"/>
+                            <field name="classwork_texts" nolabel="1" widget="ems_absence_classwork"
+                                   readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"
+                                   options="{'general': 'classwork', 'rows': 'classwork_rows'}"/>
                         </div>
                         <field name="note" placeholder="Why the teacher will be absent, for your own reference"/>
                     </sheet>

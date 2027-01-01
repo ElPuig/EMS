@@ -462,30 +462,54 @@ own request) and the
 
 ## Classwork for the guard teachers (issue #598)
 
-`models/employees/absence_classwork.py` adds the work an absent teacher leaves for their students. It
-is **one text per absence**, not one per class: a request has no record per class (an
-`ems.absence_cover` only exists once a guard is sent), so the form lists the classes next to the text
-instead.
+`models/employees/absence_classwork.py` adds the work an absent teacher leaves for their students: **one
+text for all the groups**, on the absence itself, and optionally **one for each group and module**, in
+`ems.absence_classwork`. Never one per class: a group with four hours a week has one text, and a class
+given to several groups counts in each of them. A group without its own text follows the one for all.
 
-| Field | What it is |
+```mermaid
+erDiagram
+    HR_LEAVE ||--o{ EMS_ABSENCE_CLASSWORK : "leave_id"
+    EMS_ABSENCE_PENDING ||--o{ EMS_ABSENCE_CLASSWORK : "absence_pending_id"
+    EMS_GROUP ||--o{ EMS_ABSENCE_CLASSWORK : "group_id"
+    EMS_SUBJECT |o--o{ EMS_ABSENCE_CLASSWORK : "subject_id (none: class without a module)"
+```
+
+| Field of `hr.leave` (of `ems.absence_pending`) | What it is |
 |---|---|
-| `ems_private_classwork` | The stored text. `groups='hr_holidays.group_hr_holidays_user'`, `prefetch=False` |
+| `ems_private_classwork` (`classwork`) | The stored text for all the groups. `groups='hr_holidays.group_hr_holidays_user'`, `prefetch=False` |
 | `ems_classwork` | What everybody reads and writes: computed from the stored one, empty for whoever is neither the employee, their `leave_manager_id` nor a Time Off officer - the split Odoo makes with `name`/`private_name` |
-| `ems_classwork_classes` | The classes still to come that the absence leaves without a teacher, as text (`ems.course._get_classes_left()`) |
+| `ems_classwork_line_ids` (`classwork_line_ids`) | The `ems.absence_classwork` records, for the technical administrator only |
+| `ems_classwork_texts` (`classwork_texts`) | What the form edits, `{"<group id>-<module id or 0>": text}`, under the same rule as `ems_classwork` |
+| `ems_classwork_rows` (`classwork_rows`) | `{long, rows}`: the groups and modules of the timetable, with the classes the absence takes from each (`ems.course._get_classwork_rows()`) |
+| `ems_classwork_expected` (`classwork_expected`) | Whether some class of the absence is still to come |
 | `ems_classwork_editable` | Whether the reader may change it now |
 
-- **Writing it never touches the approval.** `write()` takes the text out of the values, checks who
-  and when, and stores it with `sudo()`; everything else goes on through the usual checks. The file is
+- **Only what somebody wrote is stored.** Which groups an absence affects is worked out from the timetable
+  and the dates every time, so a timetable changed afterwards, a seasonal one or an extended leave need
+  no update. That is why the form has a widget over a `Json` field (`ems_absence_classwork`) and not a
+  native one2many, whose rows would have to be stored empty for every group and brought up to date.
+- **When the dates change nothing written is lost.** New groups appear. The text of a group no longer
+  affected is kept: its row goes to the end of the table, greyed out and told as not in use, still
+  editable, and no guard teacher sees it. If the dates come back, so does the text. `_store()` never
+  removes what a write does not name; only an empty text does.
+- **A long absence** (more than `SHORT_ABSENCE_SCHOOL_DAYS`, 5 school days) opens with the table folded
+  and tells the classes by the week instead of one by one.
+- **The server decides.** `_store()` refuses a group and module that are not in the absent teacher's
+  timetable, unless it was already stored. Nobody has rights on `ems.absence_classwork` itself (read, for the
+  technical administrator): it is always reached through its absence, whose rules apply.
+- **Writing it never touches the approval.** `write()` takes the texts out of the values, checks who
+  and when, and stores them with `sudo()`; everything else goes on through the usual checks. The file is
   imported after `absence` and `absence_pending` so that this `write()` is the outermost. It is open to
   the same people who read it, in any state, until the absence ends (`_ems_is_over()`).
-- **The question when it is empty** (`static/src/js/backend/absence_classwork.js`) is asked by the
-  "Send request" button in place of its ordinary confirmation, and by the form when a request already
-  sent changes its dates or hours. It never stops anybody. Nothing is asked when
-  `ems_classwork_classes` is empty: non-teaching staff, hours without lessons, a public holiday, an
-  absence filed once it is over. It is a client-side question only: the server accepts an empty text.
-- **A detected absence** (`ems.absence_pending`) has its own `classwork` for whoever announces it, with
-  the same question on saving. `_link_to_leaves()` hands it on to the teacher's request unless that one
-  has its own, and `_ems_split()` copies it.
+- **The question when a group is left without any** (`static/src/js/backend/absence_classwork.js`) names
+  those groups. It is asked by the "Send request" button in place of its ordinary confirmation, and by the
+  form when a request already sent changes its dates or hours. It never stops anybody. Nothing is asked
+  when no class is still to come: non-teaching staff, hours without lessons, a public holiday, an absence
+  filed once it is over. It is a client-side question only: the server accepts no text at all.
+- **A detected absence** (`ems.absence_pending`) has the same two kinds of text for whoever announces it,
+  with the same question on saving. `_ems_hand_on_classwork()` hands them on to the teacher's request
+  unless that one already has some, for all the groups or for one, and `_ems_split()` copies them.
 
 The guard teachers read it from the guard duty board and the roll-call: see
 [Classwork](../attendance/guard_duty_board.md#classwork-issue-598).

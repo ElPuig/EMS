@@ -171,7 +171,8 @@ class TestAbsenceCoverageTour(HttpCase):
         self.start_tour(f"/odoo/action-{action.id}", "ems_absence_classwork_request", login=teacher_user.login)
 
         leave = self.env['hr.leave'].search([('employee_id', '=', teacher.id), ('state', '=', 'confirm')])
-        self.assertEqual(leave.ems_private_classwork, 'Exercises 3 to 6 <b>page 40</b>')
+        self.assertFalse(leave.ems_private_classwork)
+        self.assertEqual(leave.ems_classwork_line_ids.classwork, 'Exercises 3 to 6 <b>page 40</b>')
         leave.action_approve()
         self.start_tour("/odoo", "ems_absence_classwork_board", login=guard_user.login)
 

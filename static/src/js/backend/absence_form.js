@@ -41,8 +41,9 @@ export class AbsenceFormController extends FormController {
     async onWillSaveRecord(record, changes) {
         if (!record.isNew && record.data.ems_classwork_editable) {
             return askClassworkOnSave(this.dialogService, record, changes, {
-                text: "ems_classwork",
-                classes: "ems_classwork_classes",
+                general: "ems_classwork",
+                rows: "ems_classwork_rows",
+                texts: "ems_classwork_texts",
                 dates: ["employee_id", "request_date_from", "request_date_to", "request_hour_from", "request_hour_to", "ems_full_day"],
             });
         }

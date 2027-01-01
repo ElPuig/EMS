@@ -20,8 +20,8 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
             run: "click",
         },
         {
-            trigger: ".o_field_widget[name='ems_classwork_classes']:contains('08:00-09:00'):contains('TABTG')",
-            content: "The classes left without a teacher are listed next to the classwork",
+            trigger: ".o_ems_classwork_table tbody tr:contains('TABTG'):contains('3 (Mon 08:00, 09:00, 10:00)')",
+            content: "The groups left without a teacher are listed under the text for all of them",
         },
         {
             trigger: ".o_form_view .o_field_widget[name='ems_responsible_declaration'] input",
@@ -34,7 +34,7 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
             run: "click",
         },
         {
-            trigger: ".modal:contains('The classwork is empty') .modal-footer .btn-secondary",
+            trigger: ".modal:contains('There are groups without classwork'):contains('TABTG') .modal-footer .btn-secondary",
             content: "The warning takes the place of the ordinary confirmation: go back first",
             run: "click",
         },
@@ -44,17 +44,27 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
             run: "click",
         },
         {
-            trigger: ".modal:contains('The classwork is empty') .modal-footer .btn-primary:contains('Send without classwork')",
+            trigger: ".modal:contains('There are groups without classwork') .modal-footer .btn-primary:contains('Send without classwork')",
             content: "And go on with it empty",
             run: "click",
         },
         {
-            trigger: ".o_form_view:has(.o_form_saved) .o_ems_classwork_empty",
-            content: "Filed at once; the form still says that it is empty",
+            trigger: ".o_form_view:has(.o_form_saved) .o_ems_classwork_empty:contains('TABTG')",
+            content: "Filed at once; the form still says which groups have none",
         },
         {
-            trigger: ".o_field_widget[name='ems_classwork'] textarea",
-            content: "Add it afterwards",
+            trigger: ".o_ems_classwork_toggle",
+            content: "Fold the groups",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_classwork_groups:not(:has(table)) .o_ems_classwork_toggle",
+            content: "And unfold them again",
+            run: "click",
+        },
+        {
+            trigger: ".o_ems_classwork_table tbody tr:contains('TABTG') textarea",
+            content: "Add the text of the group afterwards",
             run: "edit Exercises 3 to 6 <b>page 40</b>",
         },
         {
@@ -63,7 +73,7 @@ registry.category("web_tour.tours").add("ems_absence_classwork_request", {
             run: "click",
         },
         {
-            trigger: ".o_form_view:has(.o_form_saved):not(:has(.o_ems_classwork_empty:visible))",
+            trigger: ".o_form_view:has(.o_form_saved):not(:has(.o_ems_classwork_empty))",
             content: "Saved, and the notice is gone",
         },
     ],
@@ -111,8 +121,8 @@ registry.category("web_tour.tours").add("ems_absence_classwork_announced", {
     test: true,
     steps: () => [
         {
-            trigger: ".o_field_widget[name='classwork_classes']:contains('TABTG')",
-            content: "The classes are listed",
+            trigger: ".o_ems_classwork_table tbody tr:contains('TABTG')",
+            content: "The groups are listed",
         },
         {
             trigger: ".o_field_widget[name='note'] textarea",
@@ -125,7 +135,7 @@ registry.category("web_tour.tours").add("ems_absence_classwork_announced", {
             run: "click",
         },
         {
-            trigger: ".modal:contains('The classwork is empty') .modal-footer .btn-secondary",
+            trigger: ".modal:contains('There are groups without classwork'):contains('TABTG') .modal-footer .btn-secondary",
             content: "Asked, and back to fill it in",
             run: "click",
         },

@@ -151,13 +151,13 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
                 default_ems_submitted=True)) as form:
             form.holiday_status_id = self.env.ref('ems.leave_type_justified')
             form.ems_full_day = True
-            self.assertEqual(len(form.ems_classwork_classes.splitlines()), 3)
+            self.assertTrue(form.ems_classwork_expected)
+            self.assertEqual(self._affected(form.ems_classwork_rows), {'TGDBA': '3 (Mon 08:00, 09:00, 10:00)'})
             form.ems_classwork = TEXT
             # A later change of the hours does not lose what was written.
             form.ems_full_day = False
             form.request_hour_from, form.request_hour_to = 9, 10
-            self.assertIn('09:00-10:00', form.ems_classwork_classes)
-            self.assertEqual(len(form.ems_classwork_classes.splitlines()), 1)
+            self.assertEqual(self._affected(form.ems_classwork_rows), {'TGDBA': '1 (Mon 09:00)'})
             self.assertEqual(form.ems_classwork, TEXT)
             form.ems_responsible_declaration = True
         leave = form.record
@@ -165,41 +165,50 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
 
     # --- the classes it is for --------------------------------------------------------------
 
-    def _classes(self, employee, hour_from=0, hour_to=24, days=0):
+    def _affected(self, rows):
+        """`{group: its classes}` of a form's rows, the affected ones."""
+        names = {self.group_a.name: 'TGDBA', self.group_b.name: 'TGDBB'}
+        return {names[row['group']]: row['classes'] for row in rows['rows'] if row['affected']}
+
+    def _rows(self, employee, hour_from=0, hour_to=24, days=0):
         bounds = self.env['ems.absence_pending']._utc_bounds
-        return (self.env['ems.course']._get_classes_left(
+        return self.env['ems.course']._get_classwork_rows(
             employee, bounds(self.day, hour_from, 24)[0], bounds(self.day + timedelta(days=days), 0, hour_to)[1])
-            or '').splitlines()
 
     def test_only_classes_still_to_come_count(self):
-        self.assertEqual(len(self._classes(self.teacher_a)), 3)
-        self.assertEqual(len(self._classes(self.teacher_a, 9, 10)), 1)
+        self.assertEqual(self._affected(self._rows(self.teacher_a)), {'TGDBA': '3 (Mon 08:00, 09:00, 10:00)'})
+        self.assertEqual(self._affected(self._rows(self.teacher_a, 9, 10)), {'TGDBA': '1 (Mon 09:00)'})
         # No class then, only guard duties, or no schedule at all: nobody is asked for classwork.
-        self.assertFalse(self._classes(self.teacher_a, 12, 14))
-        self.assertFalse(self._classes(self.teacher_guard))
-        self.assertFalse(self._classes(self.env['hr.employee'].create({'name': 'TABC Janitor'})))
+        self.assertFalse(self._affected(self._rows(self.teacher_a, 12, 14)))
+        self.assertFalse(self._rows(self.teacher_guard)['rows'])
+        self.assertFalse(self._rows(self.env['hr.employee'].create({'name': 'TABC Janitor'}))['rows'])
+        # An absence already over still says what it affected, but nothing is asked for.
         past = fields.Datetime.now() - timedelta(days=30)
-        self.assertFalse(self.env['ems.course']._get_classes_left(self.teacher_a, past, past + timedelta(days=20)))
+        rows = self.env['ems.course']._get_classwork_rows(self.teacher_a, past, past + timedelta(days=20))
+        self.assertFalse(any(row['to_come'] for row in rows['rows']))
 
     def test_a_public_holiday_has_no_classes(self):
         bounds = self.env['ems.absence_pending']._utc_bounds(self.day, 0, 24)
         self.env['resource.calendar.leaves'].create({
             'name': 'TABC Holiday', 'resource_id': False, 'date_from': bounds[0], 'date_to': bounds[1] - timedelta(seconds=1)})
-        self.assertFalse(self._classes(self.teacher_a))
+        self.assertFalse(self._affected(self._rows(self.teacher_a)))
 
-    def test_a_long_absence_lists_the_first_classes_only(self):
-        lines = self._classes(self.teacher_a, days=70)
-        self.assertEqual(len(lines), 9)
-        self.assertIn('more', lines[-1])
+    def test_a_long_absence_tells_its_classes_by_the_week(self):
+        """Long: more than five school days. As many rows and queries for a term as for a day."""
+        self.env['resource.calendar.leaves'].search([('resource_id', '=', False)]).unlink()
+        # Monday to Friday, until midnight: five school days, the next one not among them.
+        self.assertFalse(self._rows(self.teacher_a, days=4)['long'])
+        self.assertTrue(self._rows(self.teacher_a, days=7)['long'])
+        label = self._affected(self._rows(self.teacher_a, days=69))['TGDBA']
+        self.assertEqual(label, '30 (every week: Mon 08:00, 09:00, 10:00)')
 
         def cost(days):
             self.env.invalidate_all()
             before = self.env.cr.sql_log_count
-            self._classes(self.teacher_a, days=days)
+            self._rows(self.teacher_a, days=days)
             return self.env.cr.sql_log_count - before
-        # As many queries for two months as for most of a course.
-        cost(70)
-        self.assertEqual(cost(70), cost(250))
+        cost(1)
+        self.assertEqual(cost(1), cost(250))
 
     # --- announced on the teacher's behalf --------------------------------------------------
 
@@ -275,7 +284,11 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
         for number in range(20):
             teacher = self.env['hr.employee'].create({'name': f'TABC Volume {number}', 'employee_type': 'teacher'})
             self._schedule_class(teacher, self.group_b, f'TABC Volume Calendar {number}', periods=((8, 9), (9, 10)))
-            create_absence(self.env, teacher, self.day).ems_classwork = 'y' * 5000
+            leave = create_absence(self.env, teacher, self.day)
+            if number % 2:
+                leave.ems_classwork = 'y' * 5000
+            else:
+                leave.ems_classwork_texts = {f'{self.group_b.id}-{self.subject.id}': 'y' * 5000}
         cost()
         many, all_marked = cost()
         self.assertEqual(all_marked, marked + 40)
@@ -283,3 +296,294 @@ class TestAbsenceClasswork(AbsenceCoverageCase):
         payload = json.dumps(self._board(self.guard_user), default=str)
         self.assertNotIn('xxxxx', payload)
         self.assertNotIn('yyyyy', payload)
+
+
+class TestAbsenceClassworkByGroup(AbsenceCoverageCase):
+    """The classwork of one group and module, instead of the text for all of them (issue #598)."""
+
+    def setUp(self):
+        super().setUp()
+        # teacher_a's Monday: group_a 8-10 (a double class), both groups together in another module at
+        # 10, and group_b alone in that module at 11. Tuesday: group_b in the first module at 8.
+        self.module = self.env['ems.subject'].create({
+            'code': 'TABCM2', 'acronym': 'TABCM2', 'name': 'TABC Second module', 'study_ids': [(6, 0, [self.study.id])]})
+        self.calendar = self._new_calendar(self.teacher_a, 'TABC Calendar A')
+        self._timetable([('0', 8, self.subject, self.group_a), ('0', 9, self.subject, self.group_a),
+                         ('0', 10, self.module, self.group_a | self.group_b), ('0', 11, self.module, self.group_b),
+                         ('1', 8, self.subject, self.group_b)])
+        self._guards(self.teacher_guard, periods=((8, 9), (9, 10), (10, 11), (11, 12)))
+        self.key_a = self._key(self.group_a, self.subject)
+        self.key_a2 = self._key(self.group_a, self.module)
+        self.key_b = self._key(self.group_b, self.subject)
+        self.key_b2 = self._key(self.group_b, self.module)
+        self.own = self.env['hr.leave'].with_user(self.teacher_a_user)
+
+    def _key(self, group, subject):
+        return f'{group.id}-{subject.id}'
+
+    def _timetable(self, lessons):
+        self.calendar.apply_schedule_changes([{
+            'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 1, 'day_period': 'morning', 'name': 'TABC',
+            'subject_id': subject.id, 'group_ids': groups.ids} for weekday, hour, subject, groups in lessons])
+
+    def _leave(self, texts, general=False, **vals):
+        leave = create_absence(self.env, self.teacher_a, self.day, approve=False)
+        leave.with_user(self.teacher_a_user).write({'ems_classwork': general, 'ems_classwork_texts': texts, **vals})
+        self.env.invalidate_all()
+        return leave
+
+    def _stored(self, absence):
+        lines = absence.sudo()[absence._ems_classwork_lines_field]
+        return {self._key(line.group_id, line.subject_id): line.classwork for line in lines}
+
+    def _read(self, hour_from, group, user=None):
+        return self.env['ems.course'].with_user(user or self.guard_user).get_board_classwork(
+            str(self.day), hour_from, hour_from + 1, self.teacher_a.id, group.id)
+
+    def _flags(self, user=None):
+        self.env.invalidate_all()
+        board = self.env['ems.course'].with_user(user or self.guard_user).get_guard_duty_board_data('0', 'morning', day=str(self.day))
+        return {(int(line['hour_from']), row['group_id']): row['has_classwork'] for line in board['lines']
+                for row in line['absences'] if row['teacher_id'] == self.teacher_a.id}
+
+    def _rows(self, absence, field='ems_classwork_rows'):
+        return {row['key']: row for row in absence[field]['rows']}
+
+    def _new_form(self, **defaults):
+        return Form(self.own.with_context(**{
+            'default_request_date_from': str(self.day), 'default_request_date_to': str(self.day),
+            'default_ems_full_day': True, 'default_ems_submitted': True, 'default_ems_responsible_declaration': True,
+            'default_holiday_status_id': self.env.ref('ems.leave_type_justified').id, **defaults}))
+
+    # --- the rows ---------------------------------------------------------------------------
+
+    def test_one_row_per_group_and_module(self):
+        rows = self._rows(self._leave({}))
+        self.assertEqual({key: row['classes'] for key, row in rows.items() if row['affected']}, {
+            self.key_a: '2 (Mon 08:00, 09:00)', self.key_a2: '1 (Mon 10:00)', self.key_b2: '2 (Mon 10:00, 11:00)'})
+        # Taught, but not that day: there for a text written for other dates.
+        self.assertFalse(rows[self.key_b]['affected'])
+
+    def test_a_class_without_a_module(self):
+        lesson = self.calendar.attendance_ids.filtered(lambda line: line.dayofweek == '0' and line.hour_from == 8)
+        lesson.subject_id = False
+        leave = self._leave({f'{self.group_a.id}-0': 'No module'})
+        self.assertEqual(self._rows(leave)[f'{self.group_a.id}-0']['classes'], '1 (Mon 08:00)')
+        self.assertEqual(self._read(8, self.group_a), 'No module')
+        self.assertFalse(self._read(9, self.group_a))
+        # One per group, also without a module.
+        with self.assertRaises(Exception), self.env.cr.savepoint():
+            self.env['ems.absence_classwork'].create({'leave_id': leave.id, 'group_id': self.group_a.id, 'classwork': 'Twice'})
+
+    # --- what the guard reads ---------------------------------------------------------------
+
+    def test_the_guard_reads_the_text_of_the_group_or_the_general_one(self):
+        self._leave({self.key_a: 'For A', self.key_b2: 'For B2'}, general='For everybody')
+        self.assertEqual(self._read(8, self.group_a), 'For A')
+        self.assertEqual(self._read(9, self.group_a), 'For A')
+        # Together at 10: each group its own.
+        self.assertEqual(self._read(10, self.group_a), 'For everybody')
+        self.assertEqual(self._read(10, self.group_b), 'For B2')
+        self.assertEqual(set(self._flags().values()), {True})
+
+    def test_without_a_general_text_only_the_groups_with_their_own(self):
+        self._leave({self.key_b2: 'For B2'})
+        self.assertEqual(self._flags(), {
+            (8, self.group_a.id): False, (9, self.group_a.id): False, (10, self.group_a.id): False,
+            (10, self.group_b.id): True, (11, self.group_b.id): True})
+        self.assertFalse(self._read(8, self.group_a))
+
+    def test_a_teacher_off_duty_reads_none(self):
+        self._leave({self.key_a: 'For A'})
+        outsider = create_role_user(self, 'teacher', 'test_classwork_group_outsider')
+        create_role_employee(self, outsider)
+        self.assertEqual(set(self._flags(outsider).values()), {False})
+        with self.assertRaises(AccessError):
+            self._read(8, self.group_a, outsider)
+
+    def test_the_message_to_the_guard_carries_the_one_of_the_group(self):
+        leave = self._leave({self.key_a: 'For <b>A</b>'}, general='For everybody')
+        leave.action_approve()
+        self._assign()
+        body = str(self._guard_messages(self.teacher_guard).body)
+        self.assertIn('For &lt;b&gt;A&lt;/b&gt;', body)
+        self.assertNotIn('For everybody', body)
+
+    def test_two_absences_over_the_same_class(self):
+        """The text of the group wins over the general one of the other absence; two alike, once."""
+        self._leave({}, general='For everybody')
+        pending = self.env['ems.absence_pending'].sudo()
+        bounds = pending._utc_bounds(self.day, 8, 24)
+        self.env['hr.leave'].search([('employee_id', '=', self.teacher_a.id)])
+        announced = pending.create({'employee_id': self.teacher_a.id, 'date_from': bounds[0], 'date_to': bounds[1],
+                                    'classwork': 'For everybody', 'classwork_texts': {self.key_a: 'For A'}})
+        self.assertEqual(announced.state, 'pending')
+        self.assertEqual(self._read(8, self.group_a), 'For A')
+        self.assertEqual(self._read(10, self.group_a), 'For everybody')
+
+    def test_only_the_hours_of_the_absence(self):
+        leave = create_absence(self.env, self.teacher_a, self.day, 8, 9, approve=False)
+        leave.ems_classwork_texts = {self.key_a: 'For A'}
+        self.assertEqual(self._rows(leave)[self.key_a]['classes'], '1 (Mon 08:00)')
+        self.assertEqual(self._flags(), {(8, self.group_a.id): True})
+
+    def test_a_timetable_changed_afterwards(self):
+        """The text follows the group and module to their new hour; a module no longer taught keeps its
+        text, out of the guards' sight, and a new one falls back on the general text."""
+        leave = self._leave({self.key_a: 'For A'}, general='For everybody')
+        self._timetable([('0', 8, self.module, self.group_b), ('0', 9, self.subject, self.group_a)])
+        self.env.invalidate_all()
+        self.assertEqual(self._read(9, self.group_a), 'For A')
+        self.assertEqual(self._read(8, self.group_b), 'For everybody')
+        self._timetable([('0', 8, self.module, self.group_b)])
+        self.env.invalidate_all()
+        self.assertFalse(self._rows(leave)[self.key_a]['affected'])
+        self.assertEqual(self._stored(leave), {self.key_a: 'For A'})
+        with self.assertRaises(AccessError):
+            self._read(9, self.group_a)
+
+    # --- the dates change -------------------------------------------------------------------
+
+    def test_nothing_written_is_lost_when_the_dates_change(self):
+        leave = self._leave({self.key_a: 'For A', self.key_b2: 'For B2'})
+        own = leave.with_user(self.teacher_a_user)
+        tuesday = self.day + timedelta(days=1)
+        own.write({'request_date_from': tuesday, 'request_date_to': tuesday})
+        self.env.invalidate_all()
+        rows = self._rows(own)
+        self.assertEqual([key for key, row in rows.items() if row['affected']], [self.key_b])
+        self.assertEqual(own.ems_classwork_texts, {self.key_a: 'For A', self.key_b2: 'For B2'})
+        own.write({'request_date_from': self.day, 'request_date_to': self.day})
+        self.env.invalidate_all()
+        self.assertEqual(self._read(8, self.group_a), 'For A')
+
+    def test_a_new_request_keeps_what_is_written_while_its_dates_change(self):
+        with self._new_form() as form:
+            form.ems_classwork_texts = {self.key_a: 'For A'}
+            tuesday = self.day + timedelta(days=1)
+            form.request_date_to = tuesday
+            form.request_date_from = tuesday
+            affected = {row['key'] for row in form.ems_classwork_rows['rows'] if row['affected']}
+            self.assertEqual(affected, {self.key_b})
+            self.assertEqual(form.ems_classwork_texts, {self.key_a: 'For A'})
+            form.ems_classwork_texts = {**form.ems_classwork_texts, self.key_b: 'For B'}
+        self.assertEqual(self._stored(form.record), {self.key_a: 'For A', self.key_b: 'For B'})
+
+    def test_what_a_write_does_not_name_stays(self):
+        leave = self._leave({self.key_a: 'For A', self.key_b2: 'For B2'})
+        own = leave.with_user(self.teacher_a_user)
+        own.write({'ems_classwork_texts': {self.key_b2: ' '}})
+        self.assertEqual(self._stored(leave), {self.key_a: 'For A'})
+        own.write({'ems_classwork_texts': {}})
+        own.write({'ems_classwork_texts': False})
+        self.assertEqual(self._stored(leave), {self.key_a: 'For A'})
+        # Nor does writing them touch the general text or the approval.
+        leave.action_approve()
+        own.write({'ems_classwork': 'For everybody'})
+        own.write({'ems_classwork_texts': {self.key_a: 'Changed'}})
+        self.assertEqual((leave.state, leave.ems_private_classwork, self._stored(leave)),
+                         ('validate', 'For everybody', {self.key_a: 'Changed'}))
+
+    # --- who writes -------------------------------------------------------------------------
+
+    def test_only_for_the_teachers_own_groups(self):
+        leave = self._leave({})
+        own = leave.with_user(self.teacher_a_user)
+        for key in (self._key(self.group_c, self.subject), self._key(self.group_a, self.subject2), f'{self.group_a.id}-0', '999999999-0'):
+            with self.subTest(key=key), self.assertRaises(AccessError):
+                own.write({'ems_classwork_texts': {key: 'Forged'}})
+        for texts in ({'x': 'Forged'}, {f'{self.group_a.id}-{self.subject.id}; DROP': 'x'}, [self.key_a], 'text', {self.key_a: ['x']}):
+            with self.subTest(texts=texts), self.assertRaises(ValidationError):
+                own.write({'ems_classwork_texts': texts})
+        other_day = str(self.day + timedelta(days=7))
+        with self.assertRaises(AccessError), self._new_form(
+                default_request_date_from=other_day, default_request_date_to=other_day) as form:
+            form.ems_classwork_texts = {self._key(self.group_c, self.subject): 'Forged'}
+        self.assertFalse(self._stored(leave))
+
+    def test_nobody_else_writes_nor_reads_them(self):
+        leave = self._leave({self.key_a: 'For A'})
+        line = leave.sudo().ems_classwork_line_ids
+        for user in (self.guard_user, self.department_chief):
+            with self.subTest(user=user.name):
+                with self.assertRaises(AccessError):
+                    leave.with_user(user).with_context(ems_force=True).write({'ems_classwork_texts': {self.key_a: 'Changed'}})
+                if leave.with_user(user).has_access('read'):
+                    self.assertFalse(leave.with_user(user).ems_classwork_texts)
+        for user in (self.guard_user, self.department_chief, self.head_of_studies, self.teacher_a_user):
+            with self.subTest(user=user.name):
+                with self.assertRaises(AccessError):
+                    line.with_user(user).read(['classwork'])
+                with self.assertRaises(AccessError):
+                    line.with_user(user).write({'classwork': 'Changed'})
+                with self.assertRaises(AccessError):
+                    leave.with_user(user).read(['ems_classwork_line_ids'])
+        self.assertEqual(leave.with_user(self.head_of_studies).ems_classwork_texts, {self.key_a: 'For A'})
+
+    def test_an_absence_already_over_is_closed(self):
+        leave = self._leave({self.key_a: 'For A'})
+        past = self.day - timedelta(days=700)
+        self.env.cr.execute("UPDATE hr_leave SET request_date_from = %s, request_date_to = %s WHERE id = %s", (past, past, leave.id))
+        self.env.invalidate_all()
+        with self.assertRaises(UserError):
+            leave.with_user(self.teacher_a_user).write({'ems_classwork_texts': {self.key_a: 'Too late'}})
+
+    # --- announced on the teacher's behalf --------------------------------------------------
+
+    def _announce(self, **vals):
+        Pending = self.env['ems.absence_pending']
+        bounds = Pending._utc_bounds(self.day, 8, 24)
+        return Pending.with_user(self.department_chief).create({
+            'employee_id': self.teacher_a.id, 'date_from': bounds[0], 'date_to': bounds[1], **vals})
+
+    def test_an_announced_absence_hands_them_on_to_the_request(self):
+        absence = self._announce(classwork='For everybody', classwork_texts={self.key_a: 'For A'})
+        self.assertEqual(self._read(8, self.group_a), 'For A')
+        absence.write({'classwork_texts': {self.key_b2: 'For B2'}})
+        absence.with_user(self.head_of_studies).action_request_justification()
+        context = absence.with_user(self.teacher_a_user).action_request_absence()['context']
+        expected = {self.key_a: 'For A', self.key_b2: 'For B2'}
+        self.assertEqual(context['default_ems_classwork_texts'], expected)
+        with self._new_form(**{key: context[key] for key in ('default_ems_classwork', 'default_ems_classwork_texts')}) as form:
+            self.assertEqual(form.ems_classwork_texts, expected)
+        self.assertEqual(self._stored(form.record), expected)
+        self.assertEqual(absence.state, 'linked')
+        with self.assertRaises(ValidationError):
+            absence.write({'classwork_texts': {self.key_a: 'Too late'}})
+
+    def test_handed_on_to_a_request_filed_without_seeing_it(self):
+        self._announce(classwork='For everybody', classwork_texts={self.key_a: 'For A'})
+        leave = create_absence(self.env, self.teacher_a, self.day, approve=False)
+        self.assertEqual((leave.ems_private_classwork, self._stored(leave)), ('For everybody', {self.key_a: 'For A'}))
+
+    def test_the_requests_own_is_kept(self):
+        self._announce(classwork='For everybody', classwork_texts={self.key_a: 'For A'})
+        with self._new_form() as form:
+            form.ems_classwork_texts = {self.key_b2: 'My own'}
+        self.assertEqual(self._stored(form.record), {self.key_b2: 'My own'})
+        self.assertFalse(form.record.sudo().ems_private_classwork)
+
+    def test_the_part_left_of_an_announced_absence_keeps_them(self):
+        self._announce(classwork_texts={self.key_a: 'For A'})
+        create_absence(self.env, self.teacher_a, self.day, 9, 10, approve=False)
+        parts = self.env['ems.absence_pending'].search([('employee_id', '=', self.teacher_a.id)])
+        self.assertEqual(len(parts), 3)
+        self.assertEqual([self._stored(part) for part in parts], [{self.key_a: 'For A'}] * 3)
+
+    def test_an_announced_absence_only_for_the_teachers_groups_and_by_who_may_edit_it(self):
+        with self.assertRaises(AccessError):
+            self._announce(classwork_texts={self._key(self.group_c, self.subject): 'Forged'})
+        absence = self._announce()
+        for user in (self.guard_user, self.teacher_a_user):
+            with self.assertRaises(AccessError):
+                absence.with_user(user).write({'classwork_texts': {self.key_a: 'Changed'}})
+
+    def test_another_teacher_in_the_form_drops_what_was_for_the_first(self):
+        self._schedule_class(self.teacher_b, self.group_a, 'TABC Calendar B', periods=((8, 9),))
+        Pending = self.env['ems.absence_pending'].with_user(self.department_chief)
+        bounds = Pending._utc_bounds(self.day, 8, 24)
+        with Form(Pending.with_context(default_employee_id=self.teacher_a.id, default_date_from=str(bounds[0]),
+                                       default_date_to=str(bounds[1]))) as form:
+            form.classwork_texts = {self.key_a: 'For A', self.key_b2: 'For B2'}
+            form.employee_id = self.teacher_b
+            self.assertEqual(form.classwork_texts, {self.key_a: 'For A'})

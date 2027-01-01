@@ -1,0 +1,58 @@
+/* The classwork of each group an absence affects (issue #598). */
+.o_form_view .o_field_widget.o_field_ems_absence_classwork {
+    display: block;
+    width: 100%;
+}
+
+.o_ems_classwork_table {
+    table-layout: fixed;
+}
+
+.o_ems_classwork_table th:nth-child(1) { width: 12%; }
+.o_ems_classwork_table th:nth-child(2) { width: 21%; }
+.o_ems_classwork_table th:nth-child(3) { width: 22%; }
+
+.o_ems_classwork_table td {
+    overflow-wrap: anywhere;
+}
+
+.o_ems_classwork_table textarea {
+    width: 100%;
+    resize: none;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.o_ems_classwork_read {
+    white-space: pre-wrap;
+}
+
+.o_ems_classwork_kept > td {
+    background: #f6f6f6;
+}
+
+/* On a phone each group is a card: the group and its module, its classes, and the text at full width. */
+@media (max-width: 767.98px) {
+    .o_ems_classwork_table,
+    .o_ems_classwork_table tbody,
+    .o_ems_classwork_table tr,
+    .o_ems_classwork_table td {
+        display: block;
+        width: 100%;
+    }
+
+    .o_ems_classwork_table thead {
+        display: none;
+    }
+
+    .o_ems_classwork_table tr {
+        border-bottom: 1px solid #dee2e6;
+        padding: 8px 0;
+    }
+
+    .o_ems_classwork_table td {
+        border: 0;
+        padding: 2px 4px;
+    }
+}

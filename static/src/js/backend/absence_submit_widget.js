@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { Component } from "@odoo/owl";
-import { classworkMissing, emptyClassworkProps } from "./absence_classwork";
+import { groupsWithoutClasswork, missingClassworkProps } from "./absence_classwork";
 
 // Filing an absence has to be a deliberate act. Odoo saves a form on its own after a while,
 // even one nobody typed into, so a teacher who merely opened the request screen to look at it
@@ -46,10 +46,13 @@ export class EmsAbsenceSubmitButton extends Component {
         const { record } = this.props;
         // Whatever is still being typed reaches the record before deciding what to ask.
         await record.isDirty();
-        // One question, never two in a row: with the classwork empty (issue #598), its warning takes
-        // the place of the ordinary confirmation.
-        const question = classworkMissing(record.data, "ems_classwork", "ems_classwork_classes")
-            ? emptyClassworkProps(_t("Send without classwork"))
+        // One question, never two in a row: with some group left without classwork (issue #598), its
+        // warning takes the place of the ordinary confirmation.
+        const missing = groupsWithoutClasswork(record.data, {
+            general: "ems_classwork", rows: "ems_classwork_rows", texts: "ems_classwork_texts",
+        });
+        const question = missing.length
+            ? missingClassworkProps(missing, _t("Send without classwork"))
             : {
                 title: _t("Send the absence request"),
                 body: _t("Your absence request is about to be filed. Do you confirm that every detail is correct?"),
@@ -85,7 +88,8 @@ export const emsAbsenceSubmitButton = {
     fieldDependencies: [
         { name: "ems_submitted", type: "boolean" },
         { name: "ems_classwork", type: "text" },
-        { name: "ems_classwork_classes", type: "text" },
+        { name: "ems_classwork_rows", type: "json" },
+        { name: "ems_classwork_texts", type: "json" },
     ],
 };
 

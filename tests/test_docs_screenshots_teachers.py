@@ -1911,12 +1911,12 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
                         'default_holiday_status_id': self.env.ref('ems.leave_type_health').id}})
         url = f'/odoo/action-{action.id}'
         self._capture(url, ".modal-content", 'teachers-absences-classwork-empty.png', login='doc_shot_teacher',
-                      wait_for=".o_field_widget[name='ems_classwork_classes'] span:not(:empty)",
+                      wait_for=".o_ems_classwork_table tbody tr",
                       click='.o_ems_absence_submit', wait_after='.modal-content .modal-footer')
         text = "DAM1A: exercicis 3 a 6 de la pàgina 40, a la llibreta.\nQui acabi, que repassi el tema 2. El material és al Moodle."
         action.context = str({**safe_eval(action.context), 'default_ems_classwork': text})
         self._capture(url, "div[name='ems_classwork']", 'teachers-absences-classwork.png', login='doc_shot_teacher',
-                      wait_for=".o_field_widget[name='ems_classwork_classes'] span:not(:empty)")
+                      wait_for=".o_ems_classwork_table tbody tr")
         create_absence(self.env, self.teacher_employee, today).ems_classwork = text
         # The guard is at the centre: not greyed out as somebody who has not checked in.
         self.env['hr.attendance'].create({

@@ -852,6 +852,27 @@ class TestAttendanceSessionHeader(TransactionCase):
         self.assertFalse(Header.with_user(outsider).get_class_classwork(today, session_id=session))
         self.assertFalse(Header.with_user(guard_user).get_class_classwork(today))
 
+    def test_the_roll_call_shows_the_classwork_of_each_group(self):
+        """A class of two groups: one text when it is the same for both, each under its group otherwise."""
+        group_b = self.env['ems.group'].create({
+            'course': 1, 'acronym': 'ZB', 'level_id': self.group.level_id.id, 'study_id': self.group.study_id.id})
+        self.template.with_context(ems_bypass_template_lock=True).group_ids |= group_b
+        leave = create_absence(self.env, self.teacher, self.today)
+        leave.ems_classwork = 'For everybody'
+        guard_user, _cover = self._guard_with_cover()
+
+        def read():
+            return self.env['ems.attendance_session_header'].with_user(guard_user).get_class_classwork(
+                self.today.isoformat(), schedule_id=self.schedule.id)
+        # Sent to the first group only: that one's.
+        self.assertEqual(read(), f'{self.group.name}:\nFor everybody')
+        self.env['ems.absence_classwork'].create({'leave_id': leave.id, 'group_id': self.group.id, 'subject_id': self.template.subject_id.id, 'classwork': 'Only A'})
+        self.env['ems.absence_cover'].create({
+            'date': self.today, 'hour_from': self.schedule.start_time, 'hour_to': self.schedule.end_time,
+            'absent_employee_id': self.teacher.id, 'group_id': group_b.id, 'cover_type': 'guard',
+            'guard_employee_id': guard_user.employee_id.id})
+        self.assertEqual(read(), f'{self.group.name}:\nOnly A\n\n{group_b.name}:\nFor everybody')
+
     def test_cover_needs_the_teacher_group(self):
         guard_user, _cover = self._guard_with_cover()
         guard_user.write({'groups_id': [(3, self.env.ref('ems.group_teacher').id), (4, self.env.ref('ems.group_secretary').id)]})

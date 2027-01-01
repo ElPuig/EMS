@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The classwork of each group and module an absence affects (issue #598): absence_classwork.js. -->
+    <t t-name="ems.AbsenceClassworkField">
+        <div t-if="rows.length" class="o_ems_classwork_groups w-100">
+            <button type="button" class="o_ems_classwork_toggle btn btn-link p-0 fw-bold" t-att-aria-expanded="isOpen ? 'true' : 'false'"
+                    t-on-click="toggle">
+                <i class="fa fa-fw" t-att-class="isOpen ? 'fa-caret-down' : 'fa-caret-right'"/>
+                <span>A different text for some group</span>
+                <span class="text-muted fw-normal ms-1"><t t-esc="affectedLabel"/></span>
+            </button>
+            <span t-if="!isOpen and ownCount" class="badge text-bg-info ms-2">With its own text: <t t-esc="ownCount"/></span>
+            <t t-if="isOpen">
+                <div class="text-muted small">Optional. The groups without a text of their own follow the one for all the groups.</div>
+                <table class="o_ems_classwork_table table table-sm mt-2 mb-0">
+                    <thead>
+                        <tr><th>Group</th><th>Module</th><th>Affected classes</th><th>Classwork</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="row" t-key="row.key" t-att-class="{ 'o_ems_classwork_kept': !row.affected }">
+                            <td class="fw-bold" t-esc="row.group"/>
+                            <td><t t-esc="row.module"/><div class="text-muted small" t-esc="row.module_name"/></td>
+                            <td>
+                                <t t-if="row.affected" t-esc="row.classes"/>
+                                <span t-else="" class="text-muted">Not affected with these dates: the text is kept, but the guard teachers do not see it</span>
+                            </td>
+                            <td>
+                                <ClassworkText t-if="!props.readonly" value="text(row)" label="label(row)" placeholder="placeholder"
+                                               bus="props.record.model.bus" commit="(text) => this.commit(row, text)"/>
+                                <div t-else="" class="o_ems_classwork_read" t-esc="text(row)"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <div t-if="missing" class="o_ems_classwork_empty alert alert-warning mt-2 mb-0" role="status">
+                <span>The guard teachers will not know what to do with these groups, still without classwork:</span>
+                <strong class="ms-1" t-esc="missing"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ems.AbsenceClassworkText">
+        <textarea class="o_input" rows="1" t-ref="textarea" t-att-placeholder="props.placeholder" t-att-aria-label="props.label"
+                  t-on-input="onInput" t-on-change="commit"/>
+    </t>
+
+</templates>

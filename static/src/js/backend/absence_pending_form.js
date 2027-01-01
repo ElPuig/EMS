@@ -15,8 +15,9 @@ export class AbsencePendingFormController extends FormController {
 
     async onWillSaveRecord(record, changes) {
         return askClassworkOnSave(this.dialogService, record, changes, {
-            text: "classwork",
-            classes: "classwork_classes",
+            general: "classwork",
+            rows: "classwork_rows",
+            texts: "classwork_texts",
             dates: ["employee_id", "date_from", "date_to"],
         });
     }

@@ -277,7 +277,7 @@ class EmsAbsenceCover(models.Model):
         details = cover._class_details() + [cover.env._("Absent teacher: %s", cover.absent_employee_id.name)]
         # Issue #598: what the students have to do, at hand for whoever covers the class.
         classwork = not released and cover.group_id and cover.env['ems.course']._get_classwork(
-            cover.date, cover.hour_from, cover.hour_to, cover.absent_employee_id)
+            cover.date, cover.hour_from, cover.hour_to, cover.absent_employee_id, cover.group_id, cover.subject_id)
         cover._send_notification(partner, subject, intro, details, message, classwork)
 
     def _class_details(self):

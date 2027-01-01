@@ -1775,8 +1775,8 @@ rule on who reads it.
 
 ```mermaid
 flowchart LR
-    L[hr.leave<br/>ems_private_classwork] --> G[ems.course._get_classwork]
-    P[ems.absence_pending<br/>classwork] --> G
+    O[ems.absence_classwork<br/>the group and module's own text] --> G[ems.course._get_classwork]
+    L[hr.leave / ems.absence_pending<br/>the text for all the groups] -- only without an own text --> G
     G --> B[get_board_classwork<br/>click on the board's tag]
     G --> R[get_class_classwork<br/>roll-call]
     G --> N[_notify_guard<br/>message to the guard sent]
@@ -1793,11 +1793,17 @@ flowchart LR
 
 - `_can_read_classwork()` is the rule. `get_board_classwork()` also checks that the teacher really has a
   class with that group then, since the group and the hours come from the client.
+- The text of the class is the one of its group and module or, without it, the one for all the groups. With
+  two absences over the same class, an own text in either wins over the general text of both.
+- A roll-call of several groups shows one text when it is the same for all of them; otherwise each under
+  its group's name, and only for the groups the guard may read.
 - Only the text is returned: never the type of the absence nor its reason.
 - **Cost.** The board only carries `has_classwork` per row; the text is asked for on the click.
   `_mark_classwork()` makes the same queries whatever the number of absences, and the text columns are
-  `prefetch=False`. Measured on this development database's timetable with 108 absent teachers (260
-  rows) and 19,000 past absences: 5-12 ms of a 0.5 s (guard) to 1.2 s (administrator) load.
+  `prefetch=False`. Measured on this development database's timetable (2027-01-01, `odoo shell`) with
+  108 absent teachers (266 rows), 13,700 absences and 42,500 texts by group: 21-25 ms and 7-8 queries of
+  a 0.5 s (guard) to 1.4 s (administrator) load, and the same 7 queries with 10 absent teachers. The text
+  of one class takes 5 ms; the groups of a request, 10 ms for one day and 14 ms for a whole year.
 
 ## Public holidays (issue #740)
 

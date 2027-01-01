@@ -51,18 +51,16 @@ export class EmsAbsenceSubmitButton extends Component {
         const missing = groupsWithoutClasswork(record.data, {
             general: "ems_classwork", rows: "ems_classwork_rows", texts: "ems_classwork_texts",
         });
-        const question = missing.length
-            ? missingClassworkProps(missing, _t("Send without classwork"))
+        const submit = () => this.submit();
+        this.dialog.add(ConfirmationDialog, missing.length
+            ? missingClassworkProps(missing, _t("Send without classwork"), { goOn: submit })
             : {
                 title: _t("Send the absence request"),
                 body: _t("Your absence request is about to be filed. Do you confirm that every detail is correct?"),
                 confirmLabel: _t("Send request"),
-            };
-        this.dialog.add(ConfirmationDialog, {
-            ...question,
-            confirm: () => this.submit(),
-            cancel: () => {},
-        });
+                confirm: submit,
+                cancel: () => {},
+            });
     }
 
     async submit() {

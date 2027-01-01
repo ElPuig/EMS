@@ -504,8 +504,9 @@ erDiagram
   the same people who read it, in any state, until the absence ends (`_ems_is_over()`).
 - **The question when a group is left without any** (`static/src/js/backend/absence_classwork.js`) names
   those groups. It is asked by the "Send request" button in place of its ordinary confirmation, and by the
-  form when a request already sent changes its dates or hours. It never stops anybody. Nothing is asked
-  when no class is still to come: non-teaching staff, hours without lessons, a public holiday, an absence
+  form when a request already sent changes its dates or hours. It never stops anybody, but going back to
+  fill it in is the highlighted button, with the focus, and closing the dialog counts as that one. Nothing
+  is asked when no class is still to come: non-teaching staff, hours without lessons, a public holiday, an absence
   filed once it is over. It is a client-side question only: the server accepts no text at all.
 - **A detected absence** (`ems.absence_pending`) has the same two kinds of text for whoever announces it,
   with the same question on saving. `_ems_hand_on_classwork()` hands them on to the teacher's request

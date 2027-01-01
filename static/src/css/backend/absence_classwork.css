@@ -4,6 +4,10 @@
     width: 100%;
 }
 
+.o_ems_classwork_groups {
+    margin-top: 12px;
+}
+
 .o_ems_classwork_table {
     table-layout: fixed;
 }
@@ -19,6 +23,11 @@
 .o_ems_classwork_table textarea {
     width: 100%;
     resize: none;
+}
+
+/* The text for all the groups and the one of each group are the same kind of box. */
+.o_form_view .o_ems_classwork_general textarea.o_input,
+.o_ems_classwork_table textarea {
     border: 1px solid #ced4da;
     border-radius: 4px;
     padding: 4px 8px;

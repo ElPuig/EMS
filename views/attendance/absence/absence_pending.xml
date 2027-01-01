@@ -108,8 +108,8 @@
                         <div name="classwork" class="mb-4" invisible="not classwork and not classwork_texts and not classwork_expected">
                             <separator string="Classwork for the students"/>
                             <div class="text-muted small">The guard teachers who cover the classes will read it, and so will the teacher.</div>
-                            <label for="classwork" string="For all the groups" class="o_form_label fw-bold d-block mt-3"/>
-                            <field name="classwork" readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"
+                            <label for="classwork" string="For all the groups" class="o_form_label fw-bold d-block mt-3 mb-1"/>
+                            <field name="classwork" class="o_ems_classwork_general" readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"
                                    placeholder="What the students have to do, and where the material is"/>
                             <field name="classwork_texts" nolabel="1" widget="ems_absence_classwork"
                                    readonly="is_own or state not in ('pending', 'justification_requested', 'absence_prepared', 'correction_requested')"

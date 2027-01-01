@@ -334,8 +334,8 @@
                          invisible="not ems_classwork and not ems_classwork_texts and not (ems_classwork_expected and ems_classwork_editable)">
                         <separator string="Classwork for your students"/>
                         <div class="text-muted small">The guard teachers who cover your classes will read it. They never see the reason for the absence.</div>
-                        <label for="ems_classwork" string="For all the groups" class="o_form_label fw-bold d-block mt-3"/>
-                        <field name="ems_classwork" readonly="not ems_classwork_editable"
+                        <label for="ems_classwork" string="For all the groups" class="o_form_label fw-bold d-block mt-3 mb-1"/>
+                        <field name="ems_classwork" class="o_ems_classwork_general" readonly="not ems_classwork_editable"
                                placeholder="What the students have to do, and where the material is"/>
                         <field name="ems_classwork_texts" nolabel="1" widget="ems_absence_classwork" readonly="not ems_classwork_editable"
                                options="{'general': 'ems_classwork', 'rows': 'ems_classwork_rows'}"/>

@@ -27,15 +27,20 @@ export function groupsWithoutClasswork(data, { general, rows, texts }) {
         .map(rowName);
 }
 
-export function missingClassworkProps(missing, confirmLabel) {
+// Going back to fill it in is the highlighted button, the one that has the focus: going on without
+// classwork takes a deliberate click. Hence 'dismiss': closing the dialog must not count as the second one.
+export function missingClassworkProps(missing, goOnLabel, { goOn, goBack = () => {} }) {
     return {
         title: _t("There are groups without classwork"),
         body: _t(
             "The guard teachers will not know what to do with the students of:\n\n%(groups)s\n\nYou can write a text for all the groups or one for each. Do you want to go on without it anyway?",
             { groups: missing.map((name) => `•  ${name}`).join("\n") }
         ),
-        confirmLabel,
-        cancelLabel: _t("Fill in the classwork"),
+        confirmLabel: _t("Fill in the classwork"),
+        confirm: goBack,
+        cancelLabel: goOnLabel,
+        cancel: goOn,
+        dismiss: goBack,
     };
 }
 
@@ -50,11 +55,10 @@ export function askClassworkOnSave(dialog, record, changes, { dates, ...fields }
     return new Promise((resolve) => {
         dialog.add(
             ConfirmationDialog,
-            {
-                ...missingClassworkProps(missing, _t("Save without classwork")),
-                confirm: () => resolve(true),
-                cancel: () => resolve(false),
-            },
+            missingClassworkProps(missing, _t("Save without classwork"), {
+                goOn: () => resolve(true),
+                goBack: () => resolve(false),
+            }),
             { onClose: () => resolve(false) }
         );
     });

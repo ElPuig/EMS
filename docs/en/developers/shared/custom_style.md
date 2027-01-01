@@ -46,6 +46,9 @@ The sheet loads on all of them, native Odoo's included, so a rule meant for one 
   (`:has(.o_kanban_aside_full)`).
 - **Contact form**: the header of every contact shares the student's cards
   (`justify-content-start`); the authorizations' own layout is on `o_ems_student_authorizations`.
+- **Colours that say something** (the guard duty board's, which pair each guard with their classes)
+  are not the sheet's: EMS sets them with one class more in the selector, so they win over it. See
+  [Colours](../attendance/guard_duty_board.md#colours).
 - Guarded by the `ems_screen_layout*` tours (`tests/test_screen_layout_tour.py`).
 
 ## Erasmus+ keeps its blue

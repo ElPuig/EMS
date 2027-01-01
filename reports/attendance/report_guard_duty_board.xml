@@ -139,6 +139,7 @@
                                     .gdb-cover-5 { background-color: #ccfbf1; border-left: 3px solid #0d9488; }
                                     .gdb-cover-6 { background-color: #ffedd5; border-left: 3px solid #ea580c; }
                                     .gdb-cover-7 { background-color: #e0e7ff; border-left: 3px solid #4f46e5; }
+                                    .gdb-absence-covered[class*="gdb-cover-"] > .gdb-absent, .gdb-absence-covered[class*="gdb-cover-"] > .gdb-absent-pending { color: #4a4a48; opacity: 1; }
                                     /* Issue #637: one header band per area, each block's own time, and the
                                        screen's brown accent on every break block. */
                                     .gdb-area { text-transform: uppercase; font-size: 9px; }

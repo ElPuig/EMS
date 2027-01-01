@@ -701,15 +701,18 @@ body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav
 .o_guard_board .o_guard_board_absence_text { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; min-width: 0; }
 .o_guard_board .o_guard_board_absent { color: #970A2C; font-weight: 700; }
 .o_guard_board .o_guard_board_absence_class { color: #4A4A48; font-size: 11px; }
-.o_guard_board .o_guard_board_absence_struck { border-left-color: #a9b5c3; background: #f6f8fa; }
+.o_guard_board :is(.o_guard_board_absence_struck, .o_guard_board_absence_covered) { border-left-color: #a9b5c3; background: #f6f8fa; }
 .o_guard_board .o_guard_board_absence_struck .o_guard_board_absent, .o_guard_board .o_guard_board_absence_struck .o_guard_board_absence_class { text-decoration: line-through; }
 .o_guard_board .o_guard_board_absence_tag { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 3px 7px; border: 1px solid #d7dde5; border-radius: 5px; background: #ffffff; color: #4A4A48; font-size: 11px; font-weight: 600; white-space: normal; }
 .o_guard_board .o_guard_board_arrangement_tag { border-color: #b9c9f5; background: #eef3ff; color: #315bb5; }
 .o_guard_board .o_guard_board_authorized_tag { border-color: #b9ddcb; background: #eef9f2; color: #26764a; }
-.o_guard_board .o_guard_board_cover_tag { border-color: #c5d6f8; background: #eaf2ff; color: #315bb5; }
+/* Els colors que aparellen cada guàrdia amb les classes que cobreix, i les vores de les etiquetes,
+   són a guard_duty_board.css: aquí només l'aspecte */
 /* Professorat de guàrdia */
 .o_guard_board .o_guard_board_guard_badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 2px; padding: 5px 8px; border: 1px solid #d9b1bd; border-radius: 6px; background: #F1EDEE; color: #970A2C; font-size: 11px; font-weight: 600; line-height: 1.25; white-space: normal; vertical-align: middle; }
 .o_guard_board .o_guard_board_guard_idle { border-color: #d9e2ec; background: #f8fafc; color: #4A4A48; }
+/* A l'horari de guàrdies, el vermell és només per a qui és absent */
+.o_guard_board .o_guard_board_table:not(.o_guard_board_duty_table) .o_guard_board_guard_badge:not(.o_guard_board_guard_busy, [class*="o_guard_board_absent"]) { border-color: #d9e2ec; background: #f8fafc; color: #4A4A48; }
 .o_guard_board .o_guard_board_guard_busy { border-color: #e5d3af; background: #fff8e9; color: #90651f; }
 .o_guard_board .o_guard_board_guard_disabled { opacity: .55; text-decoration: line-through; }
 .o_guard_board .o_guard_board_guard_count { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; font-weight: 700; opacity: .7; text-decoration: none; }
@@ -1177,8 +1180,8 @@ body.o_web_client .o_action_manager .o_content .o_pivot tbody tr:hover > * { bac
    EMS · TABLÓN DE GUARDIAS: pestañas visibles, área alineada y texto legible
    ========================================================================== */
 .o_guard_board .o_guard_board_table th.o_guard_board_area { text-align: left !important; color: #970A2C; }
-.o_guard_board .o_guard_board_absence_struck .o_guard_board_absent, .o_guard_board .o_guard_board_absence_struck .o_guard_board_absence_class { color: #6f7886; }
-.o_guard_board .o_guard_board_absence_struck .o_guard_board_absence_text { opacity: 1; }
+.o_guard_board :is(.o_guard_board_absence_struck, .o_guard_board_absence_covered) :is(.o_guard_board_absent, .o_guard_board_absence_class) { color: #6f7886; }
+.o_guard_board :is(.o_guard_board_absence_struck, .o_guard_board_absence_covered) .o_guard_board_absence_text { opacity: 1; }
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active), body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active) { background: #fff; border-color: #B9B3B5; }
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_tabs .nav-link:not(.active):hover, body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs .nav-link:not(.active):hover { background: #F1EDEE; border-color: #970A2C; }
 body.o_web_client .o_action_manager .o_guard_board .o_guard_board_view_tabs { gap: 6px; }

@@ -205,6 +205,7 @@ from . import test_guard_duty_board
 from . import test_employee_substitution
 from . import test_employee_substitution_tour
 from . import test_absence_coverage
+from . import test_guard_board_colors_tour
 from . import test_guard_board_log
 from . import test_guard_support
 from . import test_guard_board_public_holiday

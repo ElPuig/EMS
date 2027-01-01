@@ -1546,6 +1546,24 @@ while a part is still `missing`, on a guard's tag when their cover is partial, a
 when any of their covers overlapping that block is (`line['partial_guard_ids']`). Dotted and 2px
 rather than dashed: a 4px dashed bar draws as big blocks (developer feedback).
 
+**Set where a look can't hide them (issue #1104).** A centre's style sheet loads after EMS's own
+([custom style](../shared/custom_style.md)) and dresses the same elements. In `guard_duty_board.css`:
+
+- Each `o_guard_board_cover_N` class only defines two custom properties (`--guard-cover-fill`,
+  `--guard-cover-color`), and `o_guard_board_cover_partial` the kind of border. One rule for the row
+  and one for the tag and the badge use them.
+- Those rules, and the ones for the tags' dashed and dotted borders (missing part, change proposed,
+  arrangement waiting for its notice, lesson moved, arrangements detected, not checked in), have one
+  class more in their selector than `.o_guard_board .o_guard_board_x`, which is what a sheet uses. No
+  `!important`, and a centre with its own copy of the sheet gets them too.
+- Text on a cover colour is dark and never faded (4.5:1 at least on the eight), struck-out rows
+  included. A guard who covers a class and is not the user's to send keeps the colour, in a lighter
+  weight instead of faded. Red is left for what nobody covers.
+- wkhtmltopdf has no custom properties, so the PDF repeats the palette.
+
+`tests/test_guard_board_colors_tour.py` reads the colours the browser shows (`getComputedStyle`), with
+the centre's style on and off, and compares the PDF's palette with the screen's.
+
 ### Who can manage
 
 `_is_absence_manager(employee, group=None)`: whoever answers for the students who lose the class,

@@ -329,40 +329,10 @@
     color: #1f7a3a;
 }
 
-.o_guard_board_proposed_tag {
-    border-style: dashed;
-    color: #6c757d;
-}
-
-/* Issue #605: the teacher an internal arrangement puts with the group instead; dashed while the
-   arrangement still waits for its notice to the families. */
+/* Issue #605: the teacher an internal arrangement puts with the group instead. */
 .o_guard_board_arrangement_tag {
     border-color: #0d6efd;
     color: #0d6efd;
-}
-
-.o_guard_board_arrangement_tag.o_guard_board_arrangement_pending {
-    border-style: dashed;
-    color: #6c757d;
-}
-
-/* Issue #605: arrangements the board detected for a class still left without anybody, and who
-   teaches a lesson instead after one (timetable tab). */
-.o_guard_board_options_tag {
-    border-style: dashed;
-    border-color: #0d6efd;
-    color: #0d6efd;
-}
-
-/* Issue #645: the lesson an arrangement moved elsewhere, on its own row. */
-.o_guard_board_moved_tag {
-    border-style: dashed;
-    color: #6c757d;
-}
-
-.o_guard_board_unchecked_tag {
-    border-style: dotted;
-    color: #b52a37;
 }
 
 /* Issue #645: the proposals box, one section per group (with the groups sharing lessons with it):
@@ -439,6 +409,7 @@
     font-size: 12px;
 }
 
+/* Issue #605: who teaches a lesson instead after an arrangement (timetable tab). */
 .o_guard_board_cell_substitute {
     color: #0d6efd;
 }
@@ -488,32 +459,84 @@
 /* A guard and every class they cover in the same row share one colour, a different one for each
    guard - the planner pairs them at a glance even when several guards cover several classes at
    once. Kept in step with COVER_COLOR_COUNT (models/attendance/guard_duty_board.py) and the PDF's
-   own gdb-cover-N classes (reports/attendance/report_guard_duty_board.xml). */
-.o_guard_board_cover_0 { background-color: #dbeafe; border-left: 4px solid #2563eb; }
-.o_guard_board_cover_1 { background-color: #dcfce7; border-left: 4px solid #16a34a; }
-.o_guard_board_cover_2 { background-color: #fef3c7; border-left: 4px solid #d97706; }
-.o_guard_board_cover_3 { background-color: #f3e8ff; border-left: 4px solid #9333ea; }
-.o_guard_board_cover_4 { background-color: #ffe4e6; border-left: 4px solid #e11d48; }
-.o_guard_board_cover_5 { background-color: #ccfbf1; border-left: 4px solid #0d9488; }
-.o_guard_board_cover_6 { background-color: #ffedd5; border-left: 4px solid #ea580c; }
-.o_guard_board_cover_7 { background-color: #e0e7ff; border-left: 4px solid #4f46e5; }
+   own gdb-cover-N classes (reports/attendance/report_guard_duty_board.xml).
 
-.o_guard_board_absence_row[class*="o_guard_board_cover_"] {
-    padding-left: 4px;
-}
+   Issue #1104: these colours, like those of the tags below, say something, and the centre's style
+   sheet loads after this one. So they are set with one class more in the selector than a sheet
+   needs to dress the board ('.o_guard_board .o_guard_board_...'), and its look never hides them. */
+[class*="o_guard_board_cover_"] { --guard-cover-line: solid; --guard-cover-bar: 4px; }
+.o_guard_board_cover_0 { --guard-cover-fill: #dbeafe; --guard-cover-color: #2563eb; }
+.o_guard_board_cover_1 { --guard-cover-fill: #dcfce7; --guard-cover-color: #16a34a; }
+.o_guard_board_cover_2 { --guard-cover-fill: #fef3c7; --guard-cover-color: #d97706; }
+.o_guard_board_cover_3 { --guard-cover-fill: #f3e8ff; --guard-cover-color: #9333ea; }
+.o_guard_board_cover_4 { --guard-cover-fill: #ffe4e6; --guard-cover-color: #e11d48; }
+.o_guard_board_cover_5 { --guard-cover-fill: #ccfbf1; --guard-cover-color: #0d9488; }
+.o_guard_board_cover_6 { --guard-cover-fill: #ffedd5; --guard-cover-color: #ea580c; }
+.o_guard_board_cover_7 { --guard-cover-fill: #e0e7ff; --guard-cover-color: #4f46e5; }
 
 /* Issue #637: the same colours whether a guard covers all of a class or only part of it; the
    border tells them apart - a solid bar for a whole class, a thin dotted one for a part (the row,
    while a part is still missing; a guard's tag and badge, when their cover is partial). Dotted
    and thinner: a 4px dashed bar draws as big blocks. */
-.o_guard_board_cover_partial {
-    border-left-style: dotted !important;
-    border-left-width: 2px !important;
+.o_guard_board_cover_partial { --guard-cover-line: dotted; --guard-cover-bar: 2px; }
+
+.o_guard_board .o_guard_board_absence_row[class*="o_guard_board_cover_"] {
+    background-color: var(--guard-cover-fill);
+    border-left: var(--guard-cover-bar) var(--guard-cover-line) var(--guard-cover-color);
 }
 
-.o_guard_board_cover_tag.o_guard_board_cover_partial,
-.o_guard_board_guard_badge.o_guard_board_cover_partial {
-    border-style: dotted !important;
+.o_guard_board_absence_row[class*="o_guard_board_cover_"] {
+    padding-left: 4px;
+}
+
+/* Dark text, never faded: readable on the eight colours, and red is left for what nobody covers. */
+.o_guard_board .o_guard_board_absence_tag.o_guard_board_cover_tag,
+.o_guard_board .o_guard_board_guard_badge[class*="o_guard_board_cover_"] {
+    background-color: var(--guard-cover-fill);
+    border: 1px var(--guard-cover-line) var(--guard-cover-color);
+    border-left-width: var(--guard-cover-bar);
+    color: #2f2f2f;
+    opacity: 1;
+}
+
+.o_guard_board .o_guard_board_guard_badge[class*="o_guard_board_cover_"] .o_guard_board_guard_count {
+    opacity: 1;
+}
+
+/* The ones the user cannot send (issues #725, #770) in a lighter weight, since they are not faded. */
+.o_guard_board .o_guard_board_guard_badge[class*="o_guard_board_cover_"]:is(.o_guard_board_guard_idle, .o_guard_board_guard_disabled) {
+    font-weight: normal;
+}
+
+.o_guard_board .o_guard_board_absence_row[class*="o_guard_board_cover_"] .o_guard_board_absence_class,
+.o_guard_board .o_guard_board_absence_struck[class*="o_guard_board_cover_"] :is(.o_guard_board_absence_info, .o_guard_board_absence_text, .o_guard_board_absence_text > span) {
+    color: #4a4a48;
+    opacity: 1;
+}
+
+/* What a tag says through its border: dashed, still to be done or decided (a change only proposed,
+   an arrangement waiting for its notice to the families, a lesson moved elsewhere, arrangements the
+   board detected); dotted, not known (not checked in). */
+.o_guard_board .o_guard_board_absence_tag:is(.o_guard_board_proposed_tag, .o_guard_board_arrangement_pending, .o_guard_board_moved_tag) {
+    border-style: dashed;
+    color: #6c757d;
+}
+
+.o_guard_board .o_guard_board_absence_tag.o_guard_board_options_tag {
+    border: 1px dashed #0d6efd;
+    color: #0d6efd;
+}
+
+/* Part of a class no guard covers yet, while others cover the rest (issue #637): in the absences'
+   red, so it reads as "still to do". Also in the dialog that sends a guard. */
+:is(.o_guard_board, .o_dialog) .o_guard_board_absence_tag.o_guard_board_missing_tag {
+    border: 1px dashed #b52a37;
+    color: #b52a37;
+}
+
+.o_guard_board .o_guard_board_absence_tag.o_guard_board_unchecked_tag {
+    border-style: dotted;
+    color: #b52a37;
 }
 
 /* The day's pending actions, above the absences table. */
@@ -619,14 +642,6 @@
    A border rather than an inset box-shadow, which Bootstrap's own cell box-shadow paints over. */
 .o_guard_board_timeline .o_guard_board_cell_break {
     border-left: 4px solid #8a6240 !important;
-}
-
-/* Part of a class no guard covers yet, while others cover the rest (issue #637): dashed, in the
-   absences' red, so it reads as "still to do". */
-.o_guard_board_missing_tag {
-    border-style: dashed;
-    border-color: #b52a37;
-    color: #b52a37;
 }
 
 /* Issue #659: changing what the families were told, from the struck-out row itself. Sized like the

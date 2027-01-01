@@ -105,7 +105,8 @@ subjects and 274,000 outcomes in the academic records. Median of several runs, i
 | A student's roll-call lines | 116 ms | 4 ms |
 | Deleting 20 roll-call lines | 978 ms | 2 ms |
 | Staff attendance by employee and week, no filters (38,000 groups) | 6.2 s | 0.75 s |
-| The same by day (155,000 groups) | 12.4 s | 2.0 s |
+| That graph in the browser, from the click to the chart | 7.9 s | 2.1 s |
+| Staff attendance by employee and day (155,000 groups) | 12.4 s | 2.0 s |
 | Roll-call analysis by student and week | 17.1 s | 3.5 s |
 | Saving a roll-call of 30 students | 30 ms | 31 ms |
 | Inserting 20,000 issues | 616 ms | 696 ms |

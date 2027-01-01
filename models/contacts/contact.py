@@ -31,7 +31,7 @@ class EmsStudentBenefit(models.Model):
     _description = 'Student Benefits and Exemptions'
     _order = 'student_id, benefit_type'
 
-    student_id = fields.Many2one('res.partner', string="Student", required=True, ondelete='cascade')
+    student_id = fields.Many2one('res.partner', string="Student", required=True, ondelete='cascade', index=True)
     
     benefit_type = fields.Selection([
         # Bonificaciones
@@ -115,7 +115,7 @@ class ResPartner(models.Model):
                                index=True)
 
     # model-data fields:
-    main_group_id = fields.Many2one(string='Main Group', comodel_name='ems.group')
+    main_group_id = fields.Many2one(string='Main Group', comodel_name='ems.group', index='btree_not_null')
     # Tutorship transfer (issue #807): a student who drops every subject of their group (a 2nd-year
     # student left with the 1st-year subjects they failed) stays in it in Esfer@, but is followed by
     # the tutor of the group they now attend. main_group_id stays the official (Esfer@) group, which

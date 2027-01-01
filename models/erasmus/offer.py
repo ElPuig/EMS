@@ -27,7 +27,7 @@ class EmsErasmusOffer(models.Model):
 
     application_id = fields.Many2one(string="Application", comodel_name='ems.erasmus.application', required=True,
                                      ondelete='restrict', index=True)
-    call_id = fields.Many2one(string="Call", related='application_id.call_id', store=True)
+    call_id = fields.Many2one(string="Call", related='application_id.call_id', store=True, index=True)
     modality_id = fields.Many2one(string="Modality", related='application_id.modality_id', store=True)
     partner_id = fields.Many2one(string="Applicant", related='application_id.partner_id', store=True)
     rank = fields.Integer(string="Rank", related='application_id.rank')

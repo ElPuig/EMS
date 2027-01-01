@@ -41,3 +41,40 @@ registry.category("web_tour.tours").add("ems_employee_attendance_list_chief", {
         },
     ],
 });
+
+// Issue #1101 - the staff attendance report (Employee Attendances > Reporting), pivot and graph, whose
+// groups ems.group_format_mixin formats: the default period leaves out an old check-in until it is taken
+// off. The names are the fixture's.
+registry.category("web_tour.tours").add("ems_employee_attendance_report", {
+    test: true,
+    url: "/odoo/action-hr_attendance.hr_attendance_reporting",
+    steps: () => [
+        {
+            trigger: ".o_pivot:not(:contains('TEALT Long Ago')) tbody th:contains('TEALT Teacher')",
+            content: "The pivot, by employee: only the last 3 months",
+        },
+        {
+            trigger: ".o_searchview:has(.o_searchview_facet ~ .o_searchview_facet) .o_searchview_facet .o_facet_remove",
+            content: "Take the first default filter off (active employees)",
+            run: "click",
+        },
+        {
+            trigger: ".o_searchview:not(:has(.o_searchview_facet ~ .o_searchview_facet)) .o_facet_remove",
+            content: "And the other one (last 3 months)",
+            run: "click",
+        },
+        {
+            trigger: ".o_pivot tbody th:contains('TEALT Long Ago')",
+            content: "Every course's check-ins",
+        },
+        {
+            trigger: ".o_switch_view.o_graph",
+            content: "The same data as a graph",
+            run: "click",
+        },
+        {
+            trigger: ".o_graph_view .o_graph_canvas_container canvas",
+            content: "It is drawn",
+        },
+    ],
+});

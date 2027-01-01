@@ -49,7 +49,7 @@ class EmsMinuteAgenda(models.Model):
     _description = "Agenda item of a minute."
     _order = "minute_id, sequence, id"
 
-    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade')
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string="Sequence", default=10)
     name = fields.Char(string="Item", required=True)
     notes = fields.Html(string="What was said", help="What the meeting actually discussed on this item.")
@@ -62,7 +62,7 @@ class EmsMinuteSectionValue(models.Model):
     _description = "Section of a minute, with whatever was written in it."
     _order = "minute_id, sequence, id"
 
-    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade')
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade', index=True)
     section_id = fields.Many2one(string="Section", comodel_name="ems.minute.section", required=True, ondelete='restrict')
     sequence = fields.Integer(string="Sequence", default=10)
     kind = fields.Selection(string="Kind", related="section_id.kind", store=True)
@@ -145,7 +145,7 @@ class EmsMinutePendingTopic(models.Model):
     _description = "Pending topic of a minute, carried over until somebody deals with it."
     _order = "minute_id, sequence, id"
 
-    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade')
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string="Sequence", default=10)
     name = fields.Char(string="Topic", required=True)
     is_done = fields.Boolean(string="Dealt with", help="Unticked topics are carried into the next minute of the same scope.")
@@ -220,7 +220,7 @@ class EmsMinuteMemberLine(models.Model):
     _description = "Member of a team being constituted, with the post held inside it."
     _order = "minute_id, sequence, id"
 
-    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade')
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string="Sequence", default=10)
     employee_id = fields.Many2one(string="Member", comodel_name="hr.employee.public", required=True)
     team_role = fields.Selection(
@@ -257,7 +257,7 @@ class EmsMinuteObjectiveLine(models.Model):
     _description = "Objective and its indicator, as stated when a team is constituted."
     _order = "minute_id, sequence, id"
 
-    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade')
+    minute_id = fields.Many2one(string="Minute", comodel_name="ems.minute", required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string="Sequence", default=10)
     name = fields.Char(string="Objective", required=True)
     indicator = fields.Text(string="Indicator", help="What is measured, as a single objective fact.")

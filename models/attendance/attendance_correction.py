@@ -32,6 +32,7 @@ class ems_attendance_correction(models.Model):
         comodel_name="hr.attendance",
         ondelete="cascade",
         default=lambda self: self.env.context.get("default_attendance_id"),
+        index=True,
     )
     # Issue #735: requested from a detected absence the teacher was asked to justify. Its
     # reminders wait while the request is pending.
@@ -41,6 +42,7 @@ class ems_attendance_correction(models.Model):
         ondelete="set null",
         readonly=True,
         default=lambda self: self.env.context.get("default_absence_pending_id"),
+        index='btree_not_null',
     )
     employee_id = fields.Many2one(
         string="Employee", comodel_name="hr.employee", compute="_compute_employee_id", store=True, readonly=True)

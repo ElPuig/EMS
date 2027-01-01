@@ -128,7 +128,8 @@ class EmsAbsenceEmployeeBase(models.AbstractModel):
 
 
 class EmsAbsenceLeaveType(models.Model):
-    _inherit = "hr.leave.type"
+    _name = "hr.leave.type"
+    _inherit = ["hr.leave.type", "ems.reloaded_data_mixin"]
 
     ems_counts_hours = fields.Boolean(
         string="Adds the hours to the monthly report", default=True,

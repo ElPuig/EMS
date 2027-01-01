@@ -20285,6 +20285,21 @@ msgid "Changes"
 msgstr "Canvis"
 
 #. module: ems
+#: model:ir.model,name:ems.model_ems_reloaded_data_mixin
+msgid "Official records that every upgrade writes again."
+msgstr "Registres oficials que cada actualització torna a escriure."
+
+#. module: ems
+#: model:ir.model,name:ems.model_ems_group_format_mixin
+msgid "Pivots and graphs over data that grows with every course."
+msgstr "Taules dinàmiques i gràfics sobre dades que creixen amb cada curs."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_hr_attendance__check_in
+msgid "Check In"
+msgstr "Entrada"
+
+#. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact_data_request_send_wizard.py:0
 msgid "Choose at least one group, study or level."

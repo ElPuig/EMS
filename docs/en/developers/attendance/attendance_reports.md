@@ -123,12 +123,15 @@ its own:
   `ems.attendance_session_line.subject_label` (stored compute) is `ems.subject._label_with_topic(topic)`:
   `"ACR: Name - Topic"`, or the subject's display name alone. The same helper builds the template's display
   name and the schedules' labels (`resource.calendar.attendance.get_subject_display_label()`).
+  It does not depend on the subject's name: `ems.subject.write()` relabels the lines of a renamed subject with one
+  query (`_ems_relabel_subjects()`, see [why](../shared/data_growth.md#stored-fields-that-depend-on-the-catalogue)).
 
 ---
 
 ## Attendance reports screen (pivot/graph)
 
-`action_attendance_report_analysis` opens the lines in `pivot,graph` (pivot first), with no list view. It is
+`action_attendance_report_analysis` opens the lines in `pivot,graph` (pivot first), with no list view (groups formatted by
+[`ems.group_format_mixin`](../shared/data_growth.md#pivots-and-graphs-emsgroup_format_mixin)). It is
 only reached through `ems.attendance_session_line._get_reports_action()`, called by:
 
 - `action_attendance_reports_open`, the **Attendance → Reports** menu's `ir.actions.server` (its `groups_id`

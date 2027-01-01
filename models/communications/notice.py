@@ -279,13 +279,15 @@ class EmsNoticeLine(models.Model):
         comodel_name="ems.notice",
         ondelete='cascade',
         required=True,
+        index=True,
     )
-    partner_id = fields.Many2one(string="Contact", comodel_name="res.partner")
+    partner_id = fields.Many2one(string="Contact", comodel_name="res.partner", index=True)
     email = fields.Char(string="Email", required=True)
     student_id = fields.Many2one(
         string="Student",
         comodel_name="res.partner",
         domain="[('contact_type', '=', 'student')]",
+        index='btree_not_null',
     )
     recipient_type = fields.Selection(
         string="Type",
@@ -296,7 +298,7 @@ class EmsNoticeLine(models.Model):
         comodel_name="ems.group",
         ondelete='set null',
     )
-    notification_id = fields.Many2one(string="Notification", comodel_name="queue.job", copy=False)
+    notification_id = fields.Many2one(string="Notification", comodel_name="queue.job", copy=False, index='btree_not_null')
     schedule_date = fields.Datetime(string="Scheduled on", related="notification_id.eta")
     exception = fields.Text(string="Exception", related="notification_id.exc_info")
     display_status = fields.Selection(

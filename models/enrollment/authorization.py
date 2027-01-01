@@ -429,7 +429,7 @@ class EmsAuthorizationResponse(models.Model):
     _name = 'ems.authorization.response'
     _description = 'Authorization Field Response'
 
-    authorization_id = fields.Many2one('ems.authorization', required=True, ondelete='cascade')
+    authorization_id = fields.Many2one('ems.authorization', required=True, ondelete='cascade', index=True)
     field_id = fields.Many2one('ems.authorization.field', required=True, ondelete='cascade')
     label = fields.Char(related='field_id.label', string='Label', readonly=True)
     value = fields.Char(string='Value')

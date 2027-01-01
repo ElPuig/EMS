@@ -160,7 +160,7 @@ class EmsErasmusMobility(models.Model):
 
     # Students: destination choice by turns (art. 15).
     destination_id = fields.Many2one(string="Destination", comodel_name='ems.erasmus.destination', readonly=True,
-                                     tracking=True, domain="[('call_id', '=', call_id)]")
+                                     tracking=True, domain="[('call_id', '=', call_id)]", index='btree_not_null')
     turn_deadline = fields.Datetime(string="Choose before", readonly=True,
                                     help="Set while it is this participant's turn to choose the destination.")
     turn_missed = fields.Boolean(string="Missed their turn", readonly=True,
@@ -214,7 +214,7 @@ class EmsErasmusMobility(models.Model):
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', tracking=True,
                                  domain="[('id', 'in', allowed_project_ids)]",
                                  help="The Erasmus+ project the mobility is charged to: CFGM on a KA121-VET project, "
-                                      "CFGS on a KA131-HED one; staff, on one of the projects of the call's places.")
+                                      "CFGS on a KA131-HED one; staff, on one of the projects of the call's places.", index='btree_not_null')
     allowed_project_ids = fields.Many2many(string="Possible projects", comodel_name='ems.erasmus.project',
                                            compute='_compute_allowed_project_ids', compute_sudo=True)
     project_places = fields.Char(string="Places of the project", compute='_compute_project_places',

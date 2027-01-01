@@ -115,7 +115,7 @@ class EmsErasmusInvoice(models.Model):
     date = fields.Date(string="Date", default=lambda self: self.env['ems.datetime_utils'].get_local_today())
     concept = fields.Selection(string="Concept", selection=CONCEPTS, required=True, default='travel')
     description = fields.Char(string="Description")
-    project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project')
+    project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', index='btree_not_null')
     currency_id = fields.Many2one(string="Currency", comodel_name='res.currency',
                                   default=lambda self: self.env.company.currency_id)
     amount = fields.Monetary(string="Amount", required=True)
@@ -291,7 +291,7 @@ class EmsErasmusPayment(models.Model):
                                  store=True, index=True)
     call_id = fields.Many2one(string="Call", comodel_name='ems.erasmus.call', compute='_compute_payee', store=True)
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', compute='_compute_payee',
-                                 store=True)
+                                 store=True, index='btree_not_null')
     kind = fields.Selection(string="Payment", selection=PAYMENT_KINDS, required=True)
     currency_id = fields.Many2one(string="Currency", comodel_name='res.currency', compute='_compute_currency_id')
     amount = fields.Monetary(string="Amount", required=True)

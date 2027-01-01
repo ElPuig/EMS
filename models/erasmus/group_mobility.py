@@ -72,7 +72,7 @@ class EmsErasmusGroupMobility(models.Model):
                                 default=lambda self: self.env.company.current_course_id)
     project_id = fields.Many2one(string="Project", comodel_name='ems.erasmus.project', required=True, tracking=True,
                                  ondelete='restrict', domain=[('kind', '=', 'ka121_vet')],
-                                 help="The KA121-VET project the mobility is charged to.")
+                                 help="The KA121-VET project the mobility is charged to.", index=True)
     state = fields.Selection(string="State", selection=STATES, required=True, default='draft', tracking=True,
                              readonly=True, copy=False, index=True, group_expand='_group_expand_state')
     shift = fields.Selection(string="Shift", selection=[('morning', "Morning"), ('afternoon', "Afternoon")],
@@ -1048,7 +1048,7 @@ class EmsErasmusGroupRegistration(models.Model):
     substitution_approved_by_id = fields.Many2one(string="Substitution approved by", comodel_name='res.users',
                                                   readonly=True)
     substitution_approved_date = fields.Datetime(string="Substitution approved on", readonly=True)
-    participant_id = fields.Many2one(string="Participant file", comodel_name='ems.erasmus.group.participant', readonly=True)
+    participant_id = fields.Many2one(string="Participant file", comodel_name='ems.erasmus.group.participant', readonly=True, index='btree_not_null')
 
     @api.depends('result', 'rank', 'group_mobility_id.registration_ids.result')
     def _compute_reserve_position(self):
@@ -1959,7 +1959,7 @@ class EmsErasmusClaim(models.Model):
     group_registration_id = fields.Many2one(string="Enrolment", comodel_name='ems.erasmus.group.registration',
                                             ondelete='restrict', index=True)
     group_mobility_id = fields.Many2one(string="Group mobility", related='group_registration_id.group_mobility_id',
-                                        store=True)
+                                        store=True, index='btree_not_null')
     resolution_id = fields.Many2one(domain="[('call_id', '=', call_id), ('group_mobility_id', '=', group_mobility_id), "
                                            "('state', '=', 'published')]")
 

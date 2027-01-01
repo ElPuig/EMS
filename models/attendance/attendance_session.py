@@ -93,7 +93,7 @@ class EmsAttendanceSessionHeader(models.Model):
         string="All statuses", comodel_name="ems.attendance_session_line", inverse_name="attendance_session_id",
         context={'active_test': False},
     )
-    attendance_schedule_id = fields.Many2one(string="Session", comodel_name="ems.attendance_schedule", required=True)
+    attendance_schedule_id = fields.Many2one(string="Session", comodel_name="ems.attendance_schedule", required=True, index=True)
 
     notes = fields.Text("Notes")
 
@@ -821,6 +821,7 @@ class EmsAttendanceSessionHeader(models.Model):
 #  attendance issues).
 class EmsAttendanceSessionLine(models.Model):
     _name = "ems.attendance_session_line"
+    _inherit = ["ems.group_format_mixin"]
     _description = "Attendance status line: information about a status per student within an attendance session."
 
     # Archived = removed from this roll-call (issue #537): neither attended nor missed, so it's
@@ -836,11 +837,11 @@ class EmsAttendanceSessionLine(models.Model):
         default=lambda self: self.env.ref("ems.attendance_status_attended", raise_if_not_found=False),
     )
     status_color = fields.Char(string="Status color", related="status_id.color")
-    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]")
+    student_id = fields.Many2one(string="Student", comodel_name="res.partner", domain="[('contact_type', '=', 'student')]", index=True)
     image_1920 = fields.Binary(string="Image", related='student_id.image_1920')
-    attendance_session_id = fields.Many2one(string="Session", comodel_name="ems.attendance_session_header", ondelete="cascade")
-    attendance_justification_id = fields.Many2one(string="Justification", comodel_name="ems.attendance_justification")
-    attendance_prevision_id = fields.Many2one(string="Prevision", comodel_name="ems.attendance_justification")
+    attendance_session_id = fields.Many2one(string="Session", comodel_name="ems.attendance_session_header", ondelete="cascade", index=True)
+    attendance_justification_id = fields.Many2one(string="Justification", comodel_name="ems.attendance_justification", index='btree_not_null')
+    attendance_prevision_id = fields.Many2one(string="Prevision", comodel_name="ems.attendance_justification", index='btree_not_null')
     # Issue #811: a justified absence the student ended up attending anyway. The line keeps its
     # justification (and its notes), so undoing it is just putting the justified status back.
     came_despite_justification = fields.Boolean(string="Came despite the justification", copy=False)
@@ -1168,10 +1169,25 @@ class EmsAttendanceSessionLine(models.Model):
             # hide (issue #469).
             line.display_name = f"{line.attendance_session_id.sudo().display_name} | {line.student_id.display_name}"
 
-    @api.depends('subject_id.acronym', 'subject_id.name', 'topic')
+    # Not on the subject's name: Odoo would load every line of a renamed subject to recompute it, and
+    # ran out of memory upgrading with some 2 million. _ems_relabel_subjects() does it (issue #1101).
+    @api.depends('subject_id', 'topic')
     def _compute_subject_label(self):
         for line in self:
             line.subject_label = line.subject_id._label_with_topic(line.topic) if line.subject_id else False
+
+    @api.model
+    def _ems_relabel_subjects(self, subjects):
+        """Writes the label of every line of the renamed `subjects` in the database, in one query and
+        whatever their number. The same text as ems.subject._label_with_topic()."""
+        self.flush_model(['subject_id', 'topic', 'subject_label'])
+        self.env.cr.execute("""
+            UPDATE ems_attendance_session_line line
+               SET subject_label = subject.label || COALESCE(' - ' || NULLIF(line.topic, ''), '')
+              FROM unnest(%s::int[], %s::text[]) AS subject(id, label)
+             WHERE line.subject_id = subject.id
+        """, [subjects.ids, subjects.mapped('display_name')])
+        self.invalidate_model(['subject_label'], flush=False)
 
     @api.depends('strike_ids')
     def _compute_strike_count(self):

@@ -21,9 +21,17 @@ class TestEmployeeAttendanceListTour(HttpCase):
         now = datetime.now().replace(microsecond=0)
         cls.env['hr.attendance'].create({
             'employee_id': teacher.id, 'check_in': now - timedelta(hours=3), 'check_out': now - timedelta(hours=1)})
+        long_ago = create_role_employee(
+            cls, create_role_user(cls, 'teacher', 'test_long_ago_tealt', name='TEALT Long Ago'), parent_id=teacher.parent_id.id)
+        cls.env['hr.attendance'].create({
+            'employee_id': long_ago.id, 'check_in': now - timedelta(days=400, hours=3),
+            'check_out': now - timedelta(days=400, hours=1)})
 
     def test_an_employee_gets_a_flat_list(self):
         self.start_tour("/odoo", "ems_employee_attendance_list_employee", login=self.teacher_user.login)
 
     def test_a_department_chief_gets_it_grouped(self):
         self.start_tour("/odoo", "ems_employee_attendance_list_chief", login=self.department_chief.login)
+
+    def test_the_report_covers_every_course_without_its_filters(self):
+        self.start_tour("/odoo", "ems_employee_attendance_report", login=self.head_of_studies.login)

@@ -1081,7 +1081,7 @@ class EmsLimesurveyBlock(models.Model):
 
     name = fields.Char(string="Name", required=True)
     tsv_raw_text = fields.Text(string="Block's content (tab separated)", required=True)
-    limesurvey_header_id = fields.Many2one(string="Survey", comodel_name="ems.limesurvey_header")
+    limesurvey_header_id = fields.Many2one(string="Survey", comodel_name="ems.limesurvey_header", index=True)
     sort = fields.Integer(string="Sort", default=1)
     special = fields.Boolean(string="Special behaviour", default=False)
     special_course_filter = fields.Integer(string="Course", default=0)
@@ -1106,7 +1106,7 @@ class EmsLimesurveyRecipient(models.Model):
         ('deleting', 'Deleting')
     ], default='pending')
 
-    limesurvey_header_id = fields.Many2one(string="Survey", comodel_name="ems.limesurvey_header", required=True)
+    limesurvey_header_id = fields.Many2one(string="Survey", comodel_name="ems.limesurvey_header", required=True, index=True)
     header_state = fields.Selection(string="Header's sate", related="limesurvey_header_id.state", store=False)
     level_id = fields.Many2one(string='Level', comodel_name='ems.level')
     name = fields.Char(string="Name", required=True)
@@ -1269,7 +1269,7 @@ class EmsLimesurveyEnrollment(models.Model):
     _description = "LimeSurvey enrollment: contains a copy of the enrollment model for the related student, in order to allow changes on the fly when preparing the surveys (only secretarial staff should be allowed to modify the real enrollments)."
     _inherit = ['ems.base']
 
-    limesurvey_recipient_id = fields.Many2one(string="Recipient", comodel_name="ems.limesurvey_recipient", required=True, ondelete="cascade") # removing the recipient should remove all its enrollments
+    limesurvey_recipient_id = fields.Many2one(string="Recipient", comodel_name="ems.limesurvey_recipient", required=True, ondelete="cascade", index=True) # removing the recipient should remove all its enrollments
     student_id = fields.Many2one(string="Student", related="limesurvey_recipient_id.student_id")
     study_id = fields.Many2one(string="Study", related="student_id.study_id")
     group_id = fields.Many2one(string="Group", comodel_name="ems.group")

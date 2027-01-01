@@ -623,7 +623,7 @@ class EmsStudentYearRecordSubject(models.Model):
     _order = 'subject_name asc'
 
     record_id = fields.Many2one(string="Year record", comodel_name='ems.student.year_record',
-                                required=True, ondelete='cascade')
+                                required=True, ondelete='cascade', index=True)
     subject_id = fields.Many2one(string="Subject", comodel_name='ems.subject', ondelete='set null')
     subject_name = fields.Char(string="Subject name")
     # Group the subject was graded in. For an ESO optative shared by several offers (a generic
@@ -1016,7 +1016,7 @@ class EmsStudentYearRecordOutcome(models.Model):
 
     subject_record_id = fields.Many2one(string="Subject record",
                                         comodel_name='ems.student.year_record.subject',
-                                        required=True, ondelete='cascade')
+                                        required=True, ondelete='cascade', index=True)
     outcome_id = fields.Many2one(string="Outcome", comodel_name='ems.outcome', ondelete='set null')
     outcome_name = fields.Char(string="Outcome name")
     # "The grade as of that round": fill_students() carries the best previous score

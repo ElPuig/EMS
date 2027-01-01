@@ -45,7 +45,7 @@ class EmsAttendanceSchedule(models.Model):
 
     space_id = fields.Many2one(string="Space", comodel_name="ems.space", required=True)
     attendance_template_id = fields.Many2one(
-        string="Template", comodel_name="ems.attendance_template", ondelete='cascade', required=True)
+        string="Template", comodel_name="ems.attendance_template", ondelete='cascade', required=True, index=True)
     # NOTE: moved here from ems.attendance_template 2026-08-11 (see
     # plans/calendar_driven_attendance_templates.md, point 1) - the roster is a per-session-slot
     # concern (a specific day/time can genuinely have a different attendee list, e.g. someone

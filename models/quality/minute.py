@@ -183,7 +183,7 @@ class EmsMinute(models.Model):
     )
     call_sent_datetime = fields.Datetime(string="Call sent on", readonly=True, copy=False, tracking=True)
     call_recipient_count = fields.Integer(string="People the call was sent to", readonly=True, copy=False)
-    presence_id = fields.Many2one(string="Attendance session", comodel_name="ems.meeting.presence", ondelete='set null', readonly=True, copy=False)
+    presence_id = fields.Many2one(string="Attendance session", comodel_name="ems.meeting.presence", ondelete='set null', readonly=True, copy=False, index='btree_not_null')
     # Read with sudo: whoever writes a minute runs its attendance, but the sessions themselves are
     # managed by the head of studies and the secretariat only.
     presence_state = fields.Selection(string="Attendance session state", related="presence_id.state", compute_sudo=True)

@@ -152,7 +152,6 @@ SELECT pg_temp.anon('ems_limesurvey_recipient', 'notes', 'NULL');
 
 -- Text and names the models copy for display or write by hand.
 SELECT pg_temp.anon('ems_attendance_session_line', 'notes', 'NULL');
-SELECT pg_temp.anon('ems_attendance_session_line', 'subject_label', $$'Subject ' || id$$);
 SELECT pg_temp.anon('ems_student_document', 'name', $$'Document ' || id$$);
 SELECT pg_temp.anon('ems_student_document', 'doc_number', $$'N' || id$$, 'doc_number IS NOT NULL');
 SELECT pg_temp.anon('ems_student_year_record', 'certificate_filename', 'NULL');

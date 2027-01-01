@@ -36,3 +36,6 @@
 - The fee lines are left out when the lines of an enrollment are handed to the user, and by a record rule; the server's own computations keep working with all of them.
 - Unsaved forms, of any model, answer only with the fields their user may read.
 - The chatter notes that name the invoice have a subtype of their own. The existing ones, and the families' comments that mark a fee, are moved by a post-migration in 18.0.0.61.1.
+
+## Local test databases are copied without blocking the tests already running:
+- The first tours of a parallel `./test.sh` could time out while the databases of the other processes were being copied. They are created with PostgreSQL's `FILE_COPY` strategy now, which writes less to the disk.

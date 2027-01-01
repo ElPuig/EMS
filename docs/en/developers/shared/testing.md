@@ -68,6 +68,12 @@ which take precedence.
 - The clones are made from a template copied while the service is stopped. The service starts again
   as soon as the template exists, only if `odoo.conf` has `db_name = ems`: a service serving every
   database would run the clones' pending jobs and send their emails.
+- Each clone is created with `STRATEGY FILE_COPY`. PostgreSQL's default (`WAL_LOG`) writes every page of
+  the copy to its log too and fills the shared memory with it, and the shards already running wait for
+  the disk: with six shards starting, opening a form took up to 13 s of SQL, over the 10 s a tour step
+  waits, in the first tours of a shard only. To tell a slow machine from a race in a tour, look at the
+  two last numbers of each request in the shard's log (seconds in SQL and in Python) and at
+  `/proc/pressure/io` and `cpu`.
 - Each process gets `--db-filter=^<clone>$`: `odoo.conf`'s `dbfilter = ^ems$` rejects the clone's
   web requests, which fails every tour.
 - A lock stops two `./test.sh` from running at once. Clones are dropped at the end; those of a run

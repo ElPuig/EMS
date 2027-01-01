@@ -75,9 +75,11 @@ def sh(*command, **kwargs):
 
 
 def copy_db(source, target):
+    # FILE_COPY: PostgreSQL's default writes the whole copy to its log and fills the shared memory with
+    # it, so the tests already running wait for the disk, up to 13 s for one page (issue #544).
     drop_db(target)
     sh('sudo', '-u', 'odoo', 'psql', '-q', '-d', 'postgres',
-       '-c', f'CREATE DATABASE {target} TEMPLATE {source};', check=True)
+       '-c', f'CREATE DATABASE {target} TEMPLATE {source} STRATEGY FILE_COPY;', check=True)
     if (FILESTORE_ROOT / source).exists():
         sh('sudo', '-u', 'odoo', 'cp', '-r', str(FILESTORE_ROOT / source),
            str(FILESTORE_ROOT / target), check=True)

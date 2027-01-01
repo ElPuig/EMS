@@ -42,7 +42,7 @@ works the same, and each start logs a warning with the command an administrator 
 
 ```
 sudo -u odoo psql -d ems -c "SHOW jit"      # off
-sudo -u odoo psql -c "\drds"                # the settings of each database
+sudo -u odoo psql -d ems -c "\drds"           # the settings of each database
 ```
 
 | Wanted | Command | Afterwards |

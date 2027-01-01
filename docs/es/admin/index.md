@@ -21,6 +21,7 @@ Esta sección contiene los manuales para **administradores**.
 - [Carpeta de las actas en Drive](minutes-drive.md) — Guardar una copia del PDF de cada acta en una carpeta de una unidad compartida.
 - [Carpeta de copias de seguridad en Drive](backup-drive.md) — Subir la copia de seguridad de cada despliegue a una carpeta de una unidad compartida.
 - [Copias de seguridad de la base de datos](backups.md) — Hacer una copia cifrada desde Ajustes, a Drive, a una descarga o a ambas.
+- [Velocidad de la base de datos: la opción JIT](database-jit.md) — Qué desactiva EMS en PostgreSQL para no perder velocidad, y cómo se comprueba o se deshace.
 - [Compresión de los ficheros subidos](uploaded-files-compression.md) — Los PDF y las imágenes se hacen más ligeros automáticamente tras subirlos.
 - [Aspecto de los correos de EMS](email-appearance.md) — Cómo son los correos que envía EMS y dónde se cambian sus colores.
 - [Estilo personalizado (colores del centro)](custom-style.md) — Mostrar EMS con los colores del centro mediante una hoja de estilo.

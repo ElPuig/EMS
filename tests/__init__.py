@@ -136,6 +136,7 @@ from . import test_student_birth_date
 from . import test_student_birth_date_tour
 from . import test_portal_payment_status
 from . import test_data_custom_import_prefix
+from . import test_database_jit
 from . import test_data_main_cat_prefix
 from . import test_security_group_references
 from . import test_grade_subject_tour

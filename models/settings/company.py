@@ -5,10 +5,12 @@ import json
 import logging
 from datetime import date, timedelta
 
+import psycopg2
 from markupsafe import Markup
+from psycopg2 import sql
 from pytz import UTC
 
-from odoo.tools import config, email_normalize, file_open, format_datetime
+from odoo.tools import config, email_normalize, file_open, format_datetime, mute_logger
 from odoo import _, api, fields, models
 from odoo.addons.base.models.res_partner import _lang_get
 from odoo.exceptions import UserError, ValidationError
@@ -531,11 +533,12 @@ class ems_company(models.Model):
         self.ems_custom_style_css = False if normalized in ('', default.strip()) else css
 
     def _register_hook(self):
-        """Freezes the centre's own data and, outside automated test runs (a throwaway test
-        database never runs install.sh/devel.sh/deploy.sh and never needs to), checks this
-        environment's declaration once per server start."""
+        """Freezes the centre's own data, turns PostgreSQL's JIT off and, outside automated test
+        runs (a throwaway test database never runs install.sh/devel.sh/deploy.sh and never needs
+        to), checks this environment's declaration once per server start."""
         super()._register_hook()
         self._ems_freeze_living_custom_data()
+        self._ems_turn_jit_off()
         if config['test_enable']:
             return
         self._ems_check_environment_declaration()
@@ -575,6 +578,38 @@ class ems_company(models.Model):
                 "emails are not checked against the developer's redirect and allowlist, and a "
                 "restored production copy could send real ones. Run devel.sh again to set it up."
             )
+
+    @api.model
+    def _ems_turn_jit_off(self):
+        """Turns PostgreSQL's JIT off for this database (issue #1097): it compiles a query when its
+        estimated cost is high, which grows with the history kept, and with several courses of data
+        the compilation takes several times longer than EMS's short queries.
+
+        On every server start, not in a migration: the setting belongs to the PostgreSQL server and
+        travels neither in a dump nor in a copy of the database, so a restored one would lose it.
+        A `jit` already set on the database, on or off, is the administrator's choice and stays.
+        New connections get it. Details: docs/en/developers/shared/database_jit.md."""
+        cr = self.env.cr
+        cr.execute("""
+            SELECT 1
+              FROM pg_db_role_setting
+              JOIN pg_database ON pg_database.oid = setdatabase, unnest(setconfig) AS setting
+             WHERE datname = %s AND setrole = 0 AND setting LIKE 'jit=%%'
+        """, (cr.dbname,))
+        if cr.rowcount:
+            return
+        statement = sql.SQL("ALTER DATABASE {} SET jit = off").format(sql.Identifier(cr.dbname))
+        try:
+            with cr.savepoint(flush=False), mute_logger('odoo.sql_db'):
+                cr.execute(statement)
+        except psycopg2.Error as error:
+            _logger.warning(
+                "EMS: PostgreSQL's JIT could not be turned off for the database %s (%s). EMS works, but "
+                "some screens get slower as the history grows. Run this as the database's owner or as a "
+                "PostgreSQL superuser, and restart Odoo: %s;",
+                cr.dbname, str(error).strip(), statement.as_string(cr._cnx))
+        else:
+            _logger.info("EMS: PostgreSQL's JIT turned off for the database %s.", cr.dbname)
 
     def _ems_freeze_living_custom_data(self):
         """Freezes (ir.model.data.noupdate=True) every '__import__'-owned record, right after

@@ -21,6 +21,7 @@ This section contains the manuals for **administrators**.
 - [Minutes folder in Drive](minutes-drive.md) — Keeping a copy of every minute's PDF in a shared drive folder.
 - [Backups folder in Drive](backup-drive.md) — Uploading the backup of every deploy to a shared drive folder.
 - [Database backups](backups.md) — Taking an encrypted backup from Settings, to Drive, to a download, or both.
+- [Database speed: the JIT setting](database-jit.md) — What EMS turns off in PostgreSQL to stay fast, and how to check it or undo it.
 - [Compression of uploaded files](uploaded-files-compression.md) — PDF files and images are made lighter automatically after they are uploaded.
 - [Appearance of EMS emails](email-appearance.md) — What every email EMS sends looks like, and where its colours are changed.
 - [Custom style (centre colours)](custom-style.md) — Show EMS in the centre's colours with a style sheet.

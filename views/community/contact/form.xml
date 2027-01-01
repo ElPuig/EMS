@@ -355,7 +355,7 @@
                      tutor (read_only_user) never sees the contact column (the family phones are in
                      the Contacts tab), the personal identifiers nor the birth date (the Adult badge is
                      enough), only the Student ID,
-                     both emails (read-only, in the name row), age, benefits and authorizations. -->
+                     both emails (read-only, in the name row), age and authorizations. -->
                 <xpath expr="//form/sheet/group" position="after">
                     <group name="student_header" col="3" class="justify-content-start" invisible="contact_type != 'student'">
                         <group string="Contact" invisible="read_only_user">
@@ -406,12 +406,9 @@
                             </div>
                             <field name="birth_country_id" invisible="read_only_user"/>
                             <field name="citizenship_id" invisible="read_only_user"/>
-                            <!-- Family economic data: only for whoever sees the Secretary tab's
-                                 benefits (issue #544). -->
-                            <span class="o_form_label" groups="ems.group_tutor,ems.group_secretary,ems.group_student_data_reader"
-                                  invisible="not can_see_benefits">Benefits</span>
-                            <div class="o_row o_ems_benefit_status" groups="ems.group_tutor,ems.group_secretary,ems.group_student_data_reader"
-                                 invisible="not can_see_benefits">
+                            <!-- Payment data, for INVOICE_READER_GROUPS (issue #544). -->
+                            <span class="o_form_label" groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman">Benefits</span>
+                            <div class="o_row o_ems_benefit_status" groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman">
                                 <field name="benefit_status" invisible="1"/>
                                 <span class="badge text-bg-success" invisible="benefit_status != 'exemption'">Exemption</span>
                                 <span class="badge text-bg-info" invisible="benefit_status != 'bonification'">Bonification</span>
@@ -499,9 +496,9 @@
                 <xpath expr="//page[@name='sales_purchases']" position="after">                                         
                     <!-- Everything administrative about the student in one page (issue #511
                          follow-up): the authorizations list (its Yes/No summary is at the top of the
-                         form), benefits, the documents the family uploaded and the bank accounts (duplicated from the
-                         native Invoicing page, hidden for students below). Each section keeps the
-                         groups its old page/tab had, so nobody sees more than before. -->
+                         form), the documents the family uploaded, and, for whoever reads the payments (issue #544),
+                         the benefits and the bank accounts (duplicated from the native Invoicing page, hidden
+                         for students below). -->
                     <page name="secretary" string="Secretary" invisible="contact_type != 'student'" groups="ems.group_academic_admin,ems.group_teacher,ems.group_secretary,ems.group_student_data_reader">
                         <group>
                             <separator string="Authorizations" colspan="2"/>
@@ -520,10 +517,11 @@
                                 </list>
                             </field>
                         </group>
-                        <group invisible="not can_see_benefits">
-                            <field name="can_see_benefits" invisible="1"/>
+                        <group groups="ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman">
                             <separator string="Bonifications &amp; Exemptions" colspan="2"/>
-                            <field name="benefit_ids" nolabel="1" colspan="2" readonly="read_only_user or is_tutor_readonly">
+                            <!-- Same roles as adding a document: the Heads of Studies only read them. -->
+                            <field name="can_add_documents" invisible="1"/>
+                            <field name="benefit_ids" nolabel="1" colspan="2" readonly="not can_add_documents">
                                 <list editable="bottom" decoration-info="category == 'bonification'" decoration-success="category == 'exemption'">
                                     <field name="benefit_type"/>
                                     <field name="category" optional="show"/>

@@ -99,7 +99,7 @@ A student's fee **benefits** (bonifications, which discount part of the enrollme
 - The **renewal/review date** is pre-filled automatically (9 months for a scholarship, 2 years for the rest) but can be adjusted.
 - A student's overall **Benefits** badge (shown on the form) reflects the highest-priority benefit registered: an exemption always outranks a bonification.
 
-Bonifications and exemptions are the family's economic data: only the administrators, the secretary's office, the Head of Studies, guidance, coexistence and the student's tutor (with the chiefs above them) see them. Other teachers see neither this section nor the **Benefits** badge at the top of the form.
+Bonifications and exemptions are the family's economic data: only the secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator see them. The rest of the staff, tutors, guidance and coexistence included, see neither this section, nor the **Benefits** badge at the top of the form, nor the bank accounts, since version 18.0.0.61.1.
 
 ![Secretary tab with two registered benefits, their category, document and renewal date](../../assets/secretary/contactes-01-bonificacions.png)
 

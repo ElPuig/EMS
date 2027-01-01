@@ -83,7 +83,7 @@ El procediment és el següent:
 
 Les matrícules es crearan en estat **esborrany** i passaran a secretaria. Serà secretaria qui les revisarà i les enviarà a les famílies perquè les confirmin a través del portal de l'alumnat.
 
-> Una matrícula mostra els seus conceptes, però no el preu, les factures ni els pagaments, tampoc al PDF ni al catàleg de productes: des de la versió 18.0.0.61.1 només els veuen secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i la família. EMS calcula l'import igualment.
+> De cada matrícula veus els mòduls i l'estat, i els pots canviar mentre és un esborrany. No hi surten ni les taxes (la de matrícula, la quota de l'AMPA...), ni els preus, ni com es paga, ni les factures i els pagaments, tampoc al PDF ni al catàleg de productes. Des de la versió 18.0.0.61.1 només ho veuen secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i la família. EMS hi posa igualment les taxes de la plantilla i calcula l'import; si cal afegir-ne o treure'n alguna, ho fa secretaria.
 
 ---
 

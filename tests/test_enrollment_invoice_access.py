@@ -2,11 +2,13 @@ import importlib.util
 from datetime import date
 
 from lxml import etree
+from markupsafe import Markup
 
 from odoo import Command
 from odoo.addons.mail.tools.discuss import Store
 from odoo.exceptions import AccessError
-from odoo.tests.common import Form, HttpCase, TransactionCase, new_test_user, tagged
+from odoo.http import Request
+from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools.misc import file_path
 
 from .common import create_role_user, mock_outgoing_email, next_student_id
@@ -25,14 +27,18 @@ class EnrollmentInvoiceFixtures(StudentDetailFixtures):
         mock_outgoing_email(cls)
         cls.course = cls.env['ems.course'].search([('is_enrollment_default', '=', True)], limit=1) \
             or cls.env['ems.course'].create({'start': 2099, 'end': 2100, 'is_enrollment_default': True})
-        fee = cls.env['product.product'].create({
-            'name': 'Fee 544', 'type': 'service', 'invoice_policy': 'order', 'list_price': 100, 'taxes_id': False})
+        cls.paid_fee = fee = cls.env['product.product'].create({
+            'name': 'Fee 544', 'type': 'service', 'invoice_policy': 'order', 'list_price': 100, 'taxes_id': False,
+            'is_generic': True})
+        cls.module = cls.env['ems.subject'].create({
+            'code': 'SBAMOD', 'acronym': 'SBAM', 'name': 'Module 544',
+            'study_ids': [Command.set(cls.group.study_id.ids)]}).product_id
         # The payment notice is written in the student's language, which the tours read.
         cls.students.lang = 'en_US'
         # The second one stays unpaid.
         cls.order, cls.unpaid_order = cls.env['sale.order'].create([{
             'partner_id': student.id, 'ems_study_id': cls.group.study_id.id, 'ems_course_id': cls.course.id,
-            'order_line': [Command.create({'product_id': fee.id})],
+            'order_line': [Command.create({'product_id': product.id}) for product in (fee, cls.module)],
         } for student in (cls.student, cls.plain_student)])
         (cls.order | cls.unpaid_order).write({'state': 'sale'})
         cls.invoice = cls.order._ems_generate_enrollment_invoice()
@@ -162,7 +168,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
     ORDER_FIELDS = (
         'amount_total', 'amount_untaxed', 'amount_tax', 'amount_undiscounted', 'amount_paid', 'tax_totals',
         'partner_credit_warning', 'invoice_status', 'invoice_count', 'invoice_ids', 'ems_has_fees', 'ems_fee_amount',
-        'ems_non_fee_amount', 'ems_first_installment', 'ems_second_installment', 'ems_ampa_paid')
+        'ems_non_fee_amount', 'ems_first_installment', 'ems_second_installment', 'ems_ampa_paid',
+        'payment_term_id', 'ems_payment_method', 'transaction_ids', 'authorized_transaction_ids')
     LINE_FIELDS = (
         'price_unit', 'technical_price_unit', 'discount', 'price_subtotal', 'price_tax', 'price_total',
         'price_reduce_taxexcl', 'price_reduce_taxinc', 'pricelist_item_id', 'tax_id', 'qty_invoiced',
@@ -211,7 +218,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
 
     def test_nobody_else_reads_them(self):
         for user in self.others:
-            for records, names in ((self.order, self.ORDER_FIELDS), (self.order.order_line, self.LINE_FIELDS)):
+            module_line = self.order.order_line.filtered(lambda line: line.product_id == self.module)
+            for records, names in ((self.order, self.ORDER_FIELDS), (module_line, self.LINE_FIELDS)):
                 records = records.with_user(user)
                 self.assertFalse(set(names) & set(records.fields_get()), user.login)
                 for name in names:
@@ -221,7 +229,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
 
     def test_nobody_else_searches_sorts_or_groups_by_them(self):
         for user in self.others:
-            for records, names in ((self.order, self.ORDER_FIELDS), (self.order.order_line, self.LINE_FIELDS)):
+            module_line = self.order.order_line.filtered(lambda line: line.product_id == self.module)
+            for records, names in ((self.order, self.ORDER_FIELDS), (module_line, self.LINE_FIELDS)):
                 records = records.with_user(user)
                 for name in names:
                     field = records._fields[name]
@@ -240,7 +249,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
                            [('sale_order_ids.invoice_ids', '!=', False)],
                            [('sale_order_ids', 'any', [('order_line', 'any', [('tax_id', '!=', False)])])]):
                 self._assert_refused(user, lambda: partners.search(domain), domain)
-            self.assertIn(self.order, self.order.with_user(user).search([('order_line.name', 'ilike', 'Fee 544')]))
+            orders = self.order.with_user(user)
+            self.assertIn(self.order, orders.search([('order_line.name', 'ilike', 'Module 544')]))
 
     def test_nobody_else_gets_them_in_a_view(self):
         names = set(self.ORDER_FIELDS + self.LINE_FIELDS)
@@ -280,11 +290,15 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
 
     def test_the_printed_enrollment(self):
         """The same document, without the amounts for whoever does not see them."""
+        self.order.payment_term_id = self.env['account.payment.term'].create({'name': 'Payment term 544'})
+        self.env.flush_all()
         for user, shown in [(user, True) for user in self.readers] + [(user, False) for user in self.others]:
             self.env.invalidate_all()
             html = self.env['ir.actions.report'].with_user(user)._render_qweb_html(
                 'ems.report_enrollment', self.order.ids)[0].decode()
-            self.assertIn('Fee 544', html, user.login)
+            self.assertIn('Module 544', html, user.login)
+            self.assertEqual('Fee 544' in html, shown, user.login)
+            self.assertEqual('Payment term 544' in html, shown, user.login)
             self.assertEqual('100.00' in html, shown, user.login)
             self.assertEqual('Total' in html, shown, user.login)
 
@@ -366,21 +380,38 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
         quotation = self.env['sale.order'].create({'partner_id': self.env['res.partner'].create({'name': 'Customer 544'}).id})
         unrelated = quotation.message_post(body='Invoiced Quantity: 1.0', subtype_xmlid='mail.mt_note')
         self.env.flush_all()
-        path = file_path('ems/migrations/18.0.0.61.1/post-migrate.py')
-        spec = importlib.util.spec_from_file_location('ems_migration_61_1_notes', path)
-        migration = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(migration)
-        migration._move_invoice_notes(self.env)
+        self._migration()._move_invoice_notes(self.env)
         self.env.invalidate_all()
         self.assertEqual(
             messages.mapped('subtype_id'), self.env.ref('ems.mt_enrollment_invoice') | note)
         self.assertEqual(messages.filtered(lambda message: message.subtype_id == note), messages[-1])
         self.assertEqual(unrelated.subtype_id, note)
 
+    def test_comments_already_written_are_moved(self):
+        """The families' comments marking a fee, written before they were told apart."""
+        comment, payment = self.env.ref('mail.mt_comment'), self.env.ref('ems.mt_enrollment_payment')
+        fee, module, free = (self.order.message_post(body=Markup(body), subtype_xmlid='mail.mt_comment') for body in (
+            '<b>Marked items:</b><ul><li>Fee 544 - Bonification 50%</li></ul>',
+            '<b>Marked items:</b><ul><li>Module 544</li></ul>', 'Fee 544'))
+        self.env.flush_all()
+        self._migration()._move_fee_comments(self.env)
+        self.env.invalidate_all()
+        self.assertEqual([message.subtype_id for message in (fee, module, free)], [payment, comment, comment])
+
+    def _migration(self):
+        path = file_path('ems/migrations/18.0.0.61.1/post-migrate.py')
+        spec = importlib.util.spec_from_file_location('ems_migration_61_1_notes', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        return migration
+
     def test_the_catalog_shows_no_price(self):
         for user, price in ((self.users['secretary'], 100), (self.tutor_user, 0)):
             order = self.order.with_user(user)
-            self.assertEqual(order.order_line._get_product_catalog_lines_data()['price'], price, user.login)
+            line = self.order.order_line.filtered(lambda line: line.price_unit if price else line.product_id == self.module)
+            self.assertEqual(line.with_user(user)._get_product_catalog_lines_data()['price'], price, user.login)
+            self.assertEqual(
+                self.paid_fee in self.env['product.product'].search(order._get_product_catalog_domain()), bool(price), user.login)
             self.assertEqual(
                 bool(order.action_add_from_catalog()['context']['product_catalog_currency_id']), bool(price), user.login)
 
@@ -390,7 +421,7 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
         self.env['ems.student.benefit'].create({
             'student_id': student.id, 'benefit_type': 'scholarship',
             'document': self.benefit.document, 'document_name': 'test.pdf'})
-        self.assertEqual(student.stored_benefit_status, 'bonification')
+        self.assertEqual(student.benefit_status, 'bonification')
         self.env.flush_all()
         self.env.invalidate_all()
         wizard = Form(self.env['ems.enrollment_proposal_wizard'].with_user(self.tutor_user).with_context(
@@ -398,6 +429,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
         wizard.template_id = self.template
         wizard.save().action_create_enrollments()
         order = self.env['sale.order'].with_user(self.tutor_user).search([('partner_id', '=', student.id)])
+        self.assertEqual(order.order_line.product_id, self.subject.product_id)
+        self.assertEqual(order.sudo().order_line.filtered('discount').name.count('50%'), 1)
         prices = order.sudo().order_line.sorted('price_unit').mapped(lambda line: (line.price_unit, line.discount))
         self.assertEqual(prices, [(0, 0), (120, 50)])
         self.assertEqual((order.sudo().amount_total, order.sudo().ems_fee_amount), (60, 60))
@@ -407,11 +440,13 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
             self.assertNotIn('amount_total', form._view['fields'])
             form.shift = 'morning'
             with form.order_line.new() as line:
-                line.product_id = self.ampa
-        self.assertEqual(len(order.order_line), 3)
-        self.assertEqual(order.sudo().amount_total, 60 + self.ampa.list_price)
+                line.product_id = self.module
+        # The CFGS fee counts the new module, in the same request that saved it.
+        self.assertEqual(order.sudo().amount_total, 120)
+        self.assertEqual(order.order_line.product_id, self.subject.product_id | self.module)
+        self.assertEqual(len(order.sudo().order_line), 3)
         self.env.invalidate_all()
-        order.order_line.filtered(lambda line: line.product_id == self.ampa).unlink()
+        order.order_line.filtered(lambda line: line.product_id == self.module).unlink()
         self.assertEqual(order.sudo().amount_total, 60)
         self._assert_refused(self.tutor_user, lambda: order.order_line.write({'price_unit': 1}), 'writing a price')
 
@@ -425,7 +460,8 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
     def test_a_tutor_discards_a_draft(self):
         order = self.env['sale.order'].with_user(self.tutor_user).create({
             'partner_id': self.other_student().id, 'ems_study_id': self.group.study_id.id, 'ems_course_id': self.course.id,
-            'order_line': [Command.create({'product_id': self.fee.id})]})
+            'order_line': [Command.create({'product_id': self.subject.product_id.id})]})
+        order.sudo().order_line = [Command.create({'product_id': self.fee.id})]
         self.env.flush_all()
         self.env.invalidate_all()
         order.action_cancel()
@@ -434,14 +470,15 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
         self.env.flush_all()
         self.env.invalidate_all()
         again = order.copy()
-        self.assertEqual(again.sudo().order_line.product_id, self.fee)
+        self.assertEqual(again.order_line.product_id, self.subject.product_id)
+        self.assertEqual(again.sudo().order_line.product_id, self.subject.product_id | self.fee)
         self.assertEqual(again.sudo().amount_total, order.sudo().amount_total)
 
     def test_a_tutor_sets_no_price(self):
         """What the form does not offer, the server does not take."""
         vals = {
             'partner_id': self.other_student().id, 'ems_study_id': self.group.study_id.id, 'ems_course_id': self.course.id,
-            'order_line': [Command.create({'product_id': self.fee.id, 'price_unit': 1, 'discount': 100})]}
+            'order_line': [Command.create({'product_id': self.module.id, 'price_unit': 1, 'discount': 100})]}
         Order = self.env['sale.order'].with_user(self.tutor_user)
         self._assert_refused(self.tutor_user, lambda: Order.create(vals), 'creating with a price')
 
@@ -452,7 +489,117 @@ class TestEnrollmentPriceAccess(EnrollmentInvoiceFixtures, TransactionCase):
         order = self.order.with_user(portal)
         self.assertEqual(order.amount_total, 100)
         self.assertEqual(order.ems_first_installment, 100)
-        self.assertEqual(order.order_line.price_unit, 100)
+        self.assertEqual(order.order_line.mapped('price_unit'), [100, 0])
+        self.assertIn(self.paid_fee, order.order_line.product_id)
+
+    def test_nobody_else_knows_of_the_fee_lines(self):
+        """The lines of the fees: that there is no AMPA line already tells that it is not paid."""
+        self.order.order_line = [Command.create({'product_id': self.ampa.id})]
+        fees = self.order.order_line.filtered('product_id.is_generic')
+        modules = self.order.order_line - fees
+        self.assertEqual(len(fees), 2)
+        for user in self.readers:
+            self.env.flush_all()
+            self.env.invalidate_all()
+            self.assertEqual(self.order.with_user(user).order_line, modules | fees, user.login)
+        for user in self.others:
+            self.env.flush_all()
+            self.env.invalidate_all()
+            order = self.order.with_user(user)
+            self.assertEqual(order.read(['order_line'])[0]['order_line'], modules.ids, user.login)
+            read = order.web_read({'order_line': {'fields': {'product_id': {'fields': {'display_name': {}}}}}})
+            self.assertEqual([line['id'] for line in read[0]['order_line']], modules.ids, user.login)
+            self.assertEqual(order.mapped('order_line'), modules, user.login)
+            self.assertFalse(order.env['sale.order.line'].search([('id', 'in', fees.ids)]), user.login)
+            self.assertNotIn(self.ampa.product_tmpl_id, order.ems_existing_product_ids, user.login)
+            self.assertNotIn('AMPA', str(order.export_data(['order_line/name', 'order_line/product_id/name'])), user.login)
+            self.assertNotIn('AMPA', str(order.onchange({}, [], {'order_line': {'fields': {'name': {}}}})), user.login)
+            for domain in ([('order_line', 'in', fees.ids)], [('order_line', '=', fees[0].id)],
+                           [('order_line.product_id', 'in', fees.product_id.ids)], [('order_line', 'any', [('id', 'in', fees.ids)])]):
+                self.assertFalse(order.search([('id', '=', order.id)] + domain), (user.login, domain))
+            self.assertTrue(order.search([('id', '=', order.id), ('order_line', 'not in', fees.ids)]), user.login)
+            self._assert_refused(user, lambda: fees.with_user(user).read(['name']), 'reading')
+            self._assert_refused(user, lambda: fees.with_user(user).write({'sequence': 1}), 'writing')
+            self._assert_refused(user, lambda: fees.with_user(user).unlink(), 'removing')
+            # What the user read before doesn't change what the server works out.
+            self.env.invalidate_all()
+            self.assertEqual(len(order.order_line), 1)
+            self.assertEqual(len(order.sudo().order_line), 3)
+
+    def test_an_unsaved_line_does_not_tell_the_benefit(self):
+        draft = self._draft(self.student_with_benefit())
+        for user, shown in ((self.users['secretary'], True), (self.tutor_user, False)):
+            self.env.flush_all()
+            self.env.invalidate_all()
+            Line = self.env['sale.order.line'].with_user(user)
+            names = Line.onchange(
+                {'order_id': draft.id, 'product_id': self.fee.id}, ['product_id'],
+                {'product_id': {}, 'price_unit': {}, 'discount': {}, 'name': {}})
+            self.assertEqual('50%' in str(names), shown, (user.login, names))
+
+    def test_a_tutor_adds_no_fee(self):
+        """Refused whether the enrollment has it or not, so that the answer doesn't tell."""
+        draft = self._draft(self.other_student())
+        draft.order_line = [Command.create({'product_id': self.fee.id})]
+        for product in (self.fee, self.ampa):
+            self._assert_refused(self.tutor_user, lambda: draft.with_user(self.tutor_user).write(
+                {'order_line': [Command.create({'product_id': product.id})]}), product.name)
+
+    def test_the_form_of_a_tutor_keeps_the_fees_of_the_template(self):
+        """The form neither shows nor sends them: the server adds them, and changes them with the template."""
+        other = self.template.copy({'name': 'Template 544 B', 'sale_order_template_line_ids': [
+            Command.create({'product_id': product.id, 'product_uom_qty': 1}) for product in (self.module, self.ampa)]})
+        Order = self.env['sale.order'].with_user(self.tutor_user)
+        with Form(Order, 'ems.view_ems_enrollments_form') as form:
+            form.partner_id = self.other_student()
+            form.ems_study_id = self.group.study_id
+            form.ems_course_id = self.course
+            form.shift = 'morning'
+            form.sale_order_template_id = self.template
+            self.assertEqual(len(form.order_line), 1)
+        order = form.record
+        self.assertEqual(order.sudo().order_line.product_id, self.subject.product_id | self.fee)
+        self.assertEqual(order.sudo().amount_total, 120)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        with Form(order, 'ems.view_ems_enrollments_form') as form:
+            form.sale_order_template_id = other
+        self.assertEqual(order.sudo().order_line.product_id, self.module | self.ampa)
+        self.assertEqual(order.sudo().amount_total, self.ampa.list_price)
+
+    def _draft(self, student):
+        return self.env['sale.order'].create({
+            'partner_id': student.id, 'ems_study_id': self.group.study_id.id, 'ems_course_id': self.course.id,
+            'order_line': [Command.create({'product_id': self.module.id})]})
+
+    def student_with_benefit(self):
+        student = self.other_student()
+        self.env['ems.student.benefit'].create({
+            'student_id': student.id, 'benefit_type': 'scholarship',
+            'document': self.benefit.document, 'document_name': 'test.pdf'})
+        return student
+
+    def test_the_secretary_invoices_an_enrollment(self):
+        """End to end, as the secretary: template, confirmation, invoice, and the button for what is added later."""
+        secretary = self.users['secretary']
+        student = self.student_with_benefit()
+        with Form(self.env['sale.order'].with_user(secretary), 'ems.view_ems_enrollments_form') as form:
+            form.partner_id = student
+            form.ems_study_id = self.group.study_id
+            form.ems_course_id = self.course
+            form.shift = 'morning'
+            form.sale_order_template_id = self.template
+            self.assertEqual(len(form.order_line), 2)
+        order = form.record
+        order.action_confirm()
+        invoice = order.invoice_ids
+        self.assertEqual((invoice.state, invoice.amount_total), ('posted', 60))
+        self.assertIn('50%', str(invoice.invoice_line_ids.mapped('name')))
+        order.order_line = [Command.create({'product_id': self.ampa.id, 'price_unit': self.ampa.list_price})]
+        self.assertEqual(order.invoice_status, 'to invoice')
+        self.env['sale.advance.payment.inv'].with_user(secretary).with_context(
+            active_model='sale.order', active_ids=order.ids).create({'advance_payment_method': 'delivered'}).create_invoices()
+        self.assertEqual(sum(order.invoice_ids.mapped('amount_total')), 60 + self.ampa.list_price)
 
 
 @tagged('post_install', '-at_install')
@@ -466,16 +613,16 @@ class TestEnrollmentInvoiceTour(EnrollmentInvoiceFixtures, HttpCase):
         cls.secretary = create_role_user(cls, 'secretary', 'test_invoice_tour_secretary')
         cls.head_of_studies = create_role_user(cls, 'head_of_studies', 'test_invoice_tour_head_of_studies')
         cls.url = f'/odoo/action-ems.action_ems_enrollments/{cls.order.id}'
-        cls.env['product.product'].create({
-            'name': 'Extra 544', 'type': 'service', 'invoice_policy': 'order', 'list_price': 30, 'taxes_id': False,
-            'is_generic': True, 'ems_study_ids': [Command.set(cls.group.study_id.ids)]})
+        cls.extra = cls.env['ems.subject'].create({
+            'code': 'SBAEXT', 'acronym': 'SBAE', 'name': 'Extra 544',
+            'study_ids': [Command.set(cls.group.study_id.ids)]}).product_id
         student = cls.env['res.partner'].create({
             'name': 'Student Draft 544', 'contact_type': 'student', 'student_id': next_student_id(),
             'main_group_id': cls.group.id})
         cls.draft = cls.env['sale.order'].create({
             'partner_id': student.id, 'ems_study_id': cls.group.study_id.id, 'ems_course_id': cls.course.id,
             'shift': 'morning',
-            'order_line': [Command.create({'product_id': cls.order.order_line.product_id.id})]})
+            'order_line': [Command.create({'product_id': product.id}) for product in (cls.paid_fee, cls.module)]})
         cls.draft_url = f'/odoo/action-ems.action_ems_enrollments/{cls.draft.id}'
 
     def test_tutor_tour(self):
@@ -487,7 +634,8 @@ class TestEnrollmentInvoiceTour(EnrollmentInvoiceFixtures, HttpCase):
     def test_tutor_price_tour(self):
         # The form a tutor reaches from their student: the Enrollments screen is read only for them.
         self.start_tour(f'/odoo/sale.order/{self.draft.id}', 'ems_enrollment_price_hidden', login=self.tutor_user.login)
-        self.assertEqual(self.draft.order_line.mapped('price_unit'), [100, 30])
+        self.assertEqual(self.draft.order_line.product_id, self.paid_fee | self.module | self.extra)
+        self.assertEqual(self.draft.amount_total, 100)
 
     def test_secretary_price_tour(self):
         self.start_tour(self.draft_url, 'ems_enrollment_price_visible', login=self.secretary.login)
@@ -497,6 +645,24 @@ class TestEnrollmentInvoiceTour(EnrollmentInvoiceFixtures, HttpCase):
 
     def test_head_of_studies_price_tour(self):
         self.start_tour(self.draft_url, 'ems_enrollment_price_visible', login=self.head_of_studies.login)
+
+    def test_a_family_comment_marking_a_fee(self):
+        """The tutor reads the comment and the modules marked, and the fees go to the payment readers."""
+        student = self.draft.partner_id
+        student.birth_date = '2000-01-01'
+        self.draft.state = 'sent'
+        new_test_user(self.env, 'test_invoice_portal_544', 'base.group_portal', partner_id=student.id, lang='en_US')
+        self.authenticate('test_invoice_portal_544', 'test_invoice_portal_544')
+        response = self.url_open('/my/gestion-matriculas/confirm', data={
+            'csrf_token': Request.csrf_token(self), 'action': 'comment', 'comments': 'Please check',
+            'commented_lines': self.draft.order_line.ids})
+        response.raise_for_status()
+        for user, shown in ((self.secretary, True), (self.tutor_user, False)):
+            self.env.invalidate_all()
+            bodies = ' '.join(self.draft.with_user(user).message_ids.mapped('body'))
+            self.assertIn('Please check', bodies, user.login)
+            self.assertIn('Module 544', bodies, user.login)
+            self.assertEqual('Fee 544' in bodies, shown, user.login)
 
     def test_portal_page(self):
         """Any logged-in user who reads an order can open its portal page, prices included."""

@@ -15,7 +15,7 @@ erDiagram
     SALE_ORDER ||--o{ ACCOUNT_MOVE : invoice_ids
 
     RES_PARTNER {
-        selection stored_benefit_status "none | bonification | exemption (stored compute)"
+        selection benefit_status "none | bonification | exemption (stored compute)"
     }
     EMS_STUDENT_BENEFIT {
         selection benefit_type "large_family_gen ... other"
@@ -37,7 +37,7 @@ erDiagram
 flowchart TD
     A[Student uploads benefit document<br/>portal /my/documentacion] --> B[ems.student.document pending]
     B -->|secretary action_approve| C[_apply_benefit creates ems.student.benefit]
-    C --> D[partner.stored_benefit_status recomputed]
+    C --> D[partner.benefit_status recomputed]
     D --> E{Enrollment state?}
     E -->|draft / sent| F[fee lines recomputed:<br/>discount 50/100, portal shows new totals]
     E -->|sale / done / cancel| G[FROZEN: lines keep invoiced amounts<br/>order == posted invoice == portal]
@@ -50,7 +50,7 @@ flowchart TD
 ## The freeze (`models/enrollment/enrollment_line_extension.py`)
 
 `sale.order.line._compute_price_unit` and `_compute_discount` are extended
-with `@api.depends('order_id.partner_id.stored_benefit_status')`, so any change in
+with `@api.depends('order_id.partner_id.benefit_status')`, so any change in
 the partner's benefits recomputes the fee lines. Because these are stored
 computed fields, before issue #352 this also silently rewrote **confirmed**
 orders, making them diverge from the already-posted invoice.
@@ -91,8 +91,10 @@ confirming, since later benefits are not applied automatically.
 | Approve/reject document | — | yes | yes |
 | Re-apply benefits on confirmed enrollment | — | yes | yes |
 
-The action itself refuses any other role, not only its button. Who reads the invoice: "Who reads the
-prices and the invoices" in [`enrollment.md`](enrollment.md#who-reads-the-prices-and-the-invoices).
+The action itself refuses any other role, not only its button. Who reads the benefits, the discount and the
+invoice: "Who reads the prices and the invoices" in [`enrollment.md`](enrollment.md#who-reads-the-prices-and-the-invoices).
+Whoever prepares an enrollment gets it priced with the student's benefit (`_ems_benefit_status()` reads it as
+superuser) without seeing it: an unsaved fee line does not name it either (`onchange()`).
 
 ## Tests
 

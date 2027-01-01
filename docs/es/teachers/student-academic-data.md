@@ -35,9 +35,11 @@ Si el alumno participa, o ha participado, en una movilidad Erasmus+ gestionada c
 
 ![Columna Datos personales de la ficha de un alumno que no tutorizas, con un Sí en las necesidades específicas de apoyo educativo](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
 
-Los **beneficios** (bonificaciones y exenciones de la matrícula) no aparecen, porque son datos económicos de la familia. Si necesitas saber más cosas de un alumno para atenderlo bien en clase, habla con su tutor o con Orientación.
+Si necesitas saber más cosas de un alumno para atenderlo bien en clase, habla con su tutor o con Orientación.
 
-De **tus alumnos tutorizados** sí ves los beneficios y el tipo de necesidades, y puedes cambiar el tipo. También lo ven los cargos por encima de ti.
+De **tus alumnos tutorizados** sí ves el tipo de necesidades, y puedes cambiarlo. También lo ven los cargos por encima de ti.
+
+De **ningún alumno**, ni siquiera de los que tutorizas, ves datos de pago: ni bonificaciones o exenciones, ni cuentas bancarias, ni qué ha pagado de la matrícula o del AMPA. Desde la versión 18.0.0.61.1 solo los ven secretaría, el jefe de estudios, el jefe de estudios adjunto, la dirección y el administrador.
 
 ---
 
@@ -51,9 +53,9 @@ Con el rol de **Coordinador/a de orientación** o de **Coordinador/a de conviven
 - **Incidencias de asistencia** — Asistencia del alumnado → Incidencias.
 - **Informes de asistencia** — Asistencia del alumnado → Informes, o el botón **Asistencia** de la ficha de un alumno: el porcentaje de faltas de todo el alumnado en todas las asignaturas.
 - **Faltas de convivencia** — Convivencia.
-- **Ficha del alumno** — Comunidad Educativa → Estudiantes → Listado de estudiantes, incluida la pestaña **Secretaría** (bonificaciones, exenciones y autorizaciones de matrícula).
+- **Ficha del alumno** — Comunidad Educativa → Estudiantes → Listado de estudiantes, incluida la pestaña **Secretaría** (autorizaciones de matrícula).
 
-Todo es solo de lectura, salvo las necesidades específicas de apoyo educativo para Orientación (ver el apartado siguiente), y no incluye facturas ni pagos.
+Todo es solo de lectura, salvo las necesidades específicas de apoyo educativo para Orientación (ver el apartado siguiente), y no incluye facturas, pagos, bonificaciones ni exenciones.
 
 ---
 

@@ -99,7 +99,7 @@ Los **beneficios** de cuota de un alumno (bonificaciones, que descuentan parte d
 - La **fecha de renovación/revisión** se precarga automáticamente (9 meses para una beca, 2 años para el resto) pero se puede ajustar.
 - El distintivo de **Beneficios** del alumno (visible en la ficha) refleja el beneficio de mayor prioridad registrado: una exención siempre tiene preferencia sobre una bonificación.
 
-Las bonificaciones y exenciones son datos económicos de la familia: solo las ven administración, secretaría, la jefatura de estudios, orientación, convivencia y el tutor/a del alumno (con los cargos por encima de él/ella). El resto del profesorado no ve ni esta sección ni el distintivo **Beneficios** de la parte superior de la ficha.
+Las bonificaciones y exenciones son datos económicos de la familia: solo las ven secretaría, el jefe de estudios, el jefe de estudios adjunto, la dirección y el administrador. El resto del personal, incluidos los tutores, orientación y convivencia, no ve ni esta sección, ni el distintivo **Beneficios** de la parte superior de la ficha, ni las cuentas bancarias, desde la versión 18.0.0.61.1.
 
 ![Pestaña Secretaría con dos beneficios registrados, su categoría, documento y fecha de renovación](../../assets/secretary/contactes-01-bonificacions.png)
 

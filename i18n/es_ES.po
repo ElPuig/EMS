@@ -2397,7 +2397,6 @@ msgstr "Junta de evaluación"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__bonification
-#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__bonification
 msgid "Bonification"
 msgstr "Bonificación"
 
@@ -4839,7 +4838,6 @@ msgstr "Excepción"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__exemption
-#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__exemption
 msgid "Exemption"
 msgstr "Exención"
 
@@ -7930,7 +7928,6 @@ msgstr "No lectiva"
 #. odoo-python
 #: code:addons/ems/models/erasmus/resolution_board.py:0
 #: model:ir.model.fields.selection,name:ems.selection__res_partner__benefit_status__none
-#: model:ir.model.fields.selection,name:ems.selection__res_partner__stored_benefit_status__none
 #: model_terms:ir.ui.view,arch_db:ems.view_contact_form
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__declared_language_level__none
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__language_level__none
@@ -21014,12 +21011,6 @@ msgstr "Calle 2..."
 #: model:ir.model.fields,field_description:ems.field_res_users__can_see_documents
 msgid "Can see documents"
 msgstr "Puede ver los documentos"
-
-#. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_partner__can_see_benefits
-#: model:ir.model.fields,field_description:ems.field_res_users__can_see_benefits
-msgid "Can see benefits"
-msgstr "Puede ver las bonificaciones"
 
 #. module: ems
 #: model:ir.actions.report,print_report_name:ems.action_report_meeting_presence
@@ -74782,12 +74773,6 @@ msgid "Can see the type of support needs"
 msgstr "Puede ver el tipo de necesidades de apoyo"
 
 #. module: ems
-#: model:ir.model.fields,field_description:ems.field_res_partner__stored_benefit_status
-#: model:ir.model.fields,field_description:ems.field_res_users__stored_benefit_status
-msgid "Benefits (all students)"
-msgstr "Beneficios (todo el alumnado)"
-
-#. module: ems
 #. odoo-python
 #: code:addons/ems/models/contacts/contact.py:0
 msgid "You can only change the specific educational support needs of your own students."
@@ -74825,3 +74810,8 @@ msgstr "Se ha hecho un cambio en una matrícula que indica qué se ha facturado.
 #: code:addons/ems/controllers/portal_view_only.py:0
 msgid "This enrollment is not available to you on the portal."
 msgstr "No puedes ver esta matrícula en el portal."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_sale_order__ems_sees_prices
+msgid "Sees the prices"
+msgstr "Ve los precios"

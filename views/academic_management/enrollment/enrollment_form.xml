@@ -74,6 +74,7 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//group[@name='order_details']" position="inside">
+                <field name="ems_sees_prices" invisible="1"/>
                 <field name="ems_course_id" required="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="ems_group_id" options="{'no_create': True, 'no_open': True}"/>
             </xpath>
@@ -94,6 +95,7 @@
             <xpath expr="//field[@name='order_line']/list//field[@name='product_template_id']" position="attributes">
                 <attribute name="domain">
                     [
+                        '&amp;', '|', ('is_generic', '=', False), ('is_generic', '=', parent.ems_sees_prices),
                         '&amp;',
                             '|',
                                 ('ems_study_ids', '=', parent.ems_study_id),
@@ -238,6 +240,12 @@
             </xpath>
             <xpath expr="//header/button[@name='action_confirm' and not(@id)]" position="attributes">
                 <attribute name="groups">ems.group_academic_admin,ems.group_secretary</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='payment_action_capture']" position="attributes">
+                <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman,base.group_portal</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='payment_action_void']" position="attributes">
+                <attribute name="groups">ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman,base.group_portal</attribute>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="groups">ems.group_academic_admin,ems.group_secretary</attribute>

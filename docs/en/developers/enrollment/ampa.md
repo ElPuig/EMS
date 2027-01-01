@@ -35,7 +35,7 @@ flowchart LR
 | `sale.order` | `ems_ampa_paid` | Boolean, stored compute | Depends on `state`, the order lines' products and the invoice lines' `reconciled`/`amount_residual`/move `state`, so a payment, an unreconciliation or a cancelled invoice recomputes it. Stored so the filters are a plain domain. |
 | `res.partner` | `ems_ampa_member` | Selection `yes`/`no`, non-stored, with a search method | Empty (`False`) for a contact who is not a student. |
 
-Both have `groups=INVOICE_READER_GROUPS` (`models/enrollment/invoice.py`).
+Both have `groups=INVOICE_READER_GROUPS` (`models/shared/payment_access.py`).
 
 `res.partner._ems_ampa_member_ids()` returns the member ids centre-wide (payers of the running
 course plus their siblings): three queries, shared by the compute and the search.

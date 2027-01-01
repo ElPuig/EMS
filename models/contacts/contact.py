@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL, email_normalize, format_date
 from odoo.osv import expression
 from ..shared import base
+from ..shared.payment_access import INVOICE_READER_GROUPS
 from .coming_of_age import ADULT_AGE
 from .google_workspace_integration import EX_STUDENT_TYPES
 from .portal import STUDENT_LIKE_TYPES
@@ -19,13 +20,10 @@ ORIENTATION_WRITABLE_FIELDS = {'special_needs', 'stored_special_needs'}
 # those of the students in their own tutor scope - see _ems_sees_student_detail().
 SPECIAL_NEEDS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_head_of_studies',
                         'ems.group_orientation')
-BENEFITS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_head_of_studies',
-                   'ems.group_student_data_reader')
 DOCUMENTS_GROUPS = ('ems.group_academic_admin', 'ems.group_secretary', 'ems.group_tac')
 SPECIAL_NEEDS_TYPES = [('nee_a', 'NEE-A'), ('nee_b', 'NEE-B')]
-BENEFIT_STATUSES = [('none', 'None'), ('bonification', 'Bonification'), ('exemption', 'Exemption')]
 # Stored, but always calculated by EMS: a value sent by the client is ignored.
-STORED_CALCULATED_FIELDS = ('tutor_id', 'stored_benefit_status')
+STORED_CALCULATED_FIELDS = ('tutor_id', 'benefit_status')
 # Read and write every student's private notes (issue #511); the student's tutor and the chiefs
 # above them do too, through hr.employee.tutor_scope_user_ids - see _ems_can_access_private_notes().
 PRIVATE_NOTES_GROUPS = ('ems.group_academic_admin', 'ems.group_orientation', 'ems.group_coexistence')
@@ -88,22 +86,6 @@ class EmsStudentBenefit(models.Model):
             # Other cases: 2 years
             else:
                 self.renewal_date = today + relativedelta(years=2)
-
-    # Searching students by whether they have benefits, or by given ones (benefit_ids '=', '!=' or
-    # 'in'), makes Odoo query this table past its record rules, whatever the model the search starts
-    # from, which would tell any teacher who has them (issue #544). These two are what it calls.
-    def _where_calc(self, domain, active_test=True):
-        query = super()._where_calc(domain, active_test)
-        if self.env.su or self.has_access('read'):
-            self._apply_ir_rules(query, 'read')
-        else:
-            query.add_where(SQL('FALSE'))
-        return query
-
-    def _as_query(self, ordered=True):
-        records = self if self.env.su else self._filtered_access('read')
-        return super(EmsStudentBenefit, records)._as_query(ordered)
-
 
 # Every contact_type of a student's lifecycle. A contact of any of them is identified by its
 # Student ID (IDALU), which must be unique (issue #460).
@@ -417,10 +399,6 @@ class ResPartner(models.Model):
     # Adding a document there is for whoever may create one (secretary's office, academic
     # administration; issue #717): Odoo doesn't drop an embedded list's "Add a line" by access rights.
     can_add_documents = fields.Boolean(string='Can add documents', compute='_compute_can_see_documents')
-    # Same for the Bonifications & Exemptions section: mirrors the ems.student.benefit record rules
-    # (security/rules/contacts.xml) - admin, secretary, Head of Studies, guidance, coexistence, and
-    # the student's tutor scope.
-    can_see_benefits = fields.Boolean(string='Can see benefits', compute='_compute_can_see_benefits')
     # Which of the form's Actions dropdown entries apply to this student for the current user, with
     # the same rule each assistant applies on its own (it drops someone else's student anyway, so
     # offering the entry there only opened an assistant with nothing to do). Portal access: the
@@ -443,16 +421,21 @@ class ResPartner(models.Model):
     )
 
     # Fields to store student Benefits:
-    benefit_ids = fields.One2many(string='Benefits & Exemptions', comodel_name='ems.student.benefit', inverse_name='student_id')
-    # Family economic data: stored for the centre-wide readers and the server's own code (enrollment
-    # prices), while `benefit_status` is empty for whoever can't see this student's benefits (same
-    # split as the specific educational support needs above, issue #544).
-    stored_benefit_status = fields.Selection(
-        BENEFIT_STATUSES, string="Benefits (all students)", compute="_compute_stored_benefit_status", store=True,
-        groups=','.join(BENEFITS_GROUPS))
-    benefit_status = fields.Selection(
-        BENEFIT_STATUSES, string="Benefits", compute='_compute_benefit_status', search='_search_benefit_status',
-        compute_sudo=True, groups=','.join(('ems.group_tutor',) + BENEFITS_GROUPS))
+    benefit_ids = fields.One2many(string='Benefits & Exemptions', comodel_name='ems.student.benefit', inverse_name='student_id',
+                                  groups=INVOICE_READER_GROUPS)
+    benefit_status = fields.Selection([
+        ('none', 'None'),
+        ('bonification', 'Bonification'),
+        ('exemption', 'Exemption')
+    ], string="Benefits", compute="_compute_benefit_status", store=True, groups=INVOICE_READER_GROUPS)
+    # Odoo's own, for the same readers: bank accounts, invoices and how the student pays.
+    bank_ids = fields.One2many(groups=INVOICE_READER_GROUPS)
+    bank_account_count = fields.Integer(groups=INVOICE_READER_GROUPS)
+    duplicate_bank_partner_ids = fields.Many2many(groups=INVOICE_READER_GROUPS)
+    duplicated_bank_account_partners_count = fields.Integer(groups=INVOICE_READER_GROUPS)
+    invoice_ids = fields.One2many(groups=INVOICE_READER_GROUPS)
+    payment_token_ids = fields.One2many(groups=INVOICE_READER_GROUPS)
+    payment_token_count = fields.Integer(groups=INVOICE_READER_GROUPS)
 
     # The real relation, now that ems.authorization is anchored on the student rather than
     # on the enrollment (issue #443) - it is what the two computes below hang their
@@ -1038,21 +1021,21 @@ class ResPartner(models.Model):
             partner.archived_reason_color = color
 
     @api.depends('benefit_ids', 'benefit_ids.category')
-    def _compute_stored_benefit_status(self):
+    def _compute_benefit_status(self):
         for partner in self:
             if not partner.benefit_ids:
-                partner.stored_benefit_status = 'none'
+                partner.benefit_status = 'none'
             else:
                 categories = partner.benefit_ids.mapped('category')
                 # Priority 1: If there is an exemption, the status will be Exemption.
                 if 'exemption' in categories:
-                    partner.stored_benefit_status = 'exemption'
+                    partner.benefit_status = 'exemption'
                 # Priority 2: If there is a bonus, the status will be Exemption.
                 elif 'bonification' in categories:
-                    partner.stored_benefit_status = 'bonification'
+                    partner.benefit_status = 'bonification'
                 # If there are lines but no defined category
                 else:
-                    partner.stored_benefit_status = 'none'
+                    partner.benefit_status = 'none'
 
     def _compute_convalidation_count(self):
         # Issue #864: counted with the user's own rights (a tutor only reads their tutees'), so the
@@ -2042,12 +2025,6 @@ class ResPartner(models.Model):
 
     @api.depends('tutor_id')
     @api.depends_context('uid')
-    def _compute_can_see_benefits(self):
-        for partner in self:
-            partner.can_see_benefits = partner._ems_sees_student_detail(BENEFITS_GROUPS)
-
-    @api.depends('tutor_id')
-    @api.depends_context('uid')
     def _compute_can_see_special_needs(self):
         for partner in self:
             partner.can_see_special_needs = partner._ems_sees_student_detail(SPECIAL_NEEDS_GROUPS)
@@ -2081,14 +2058,10 @@ class ResPartner(models.Model):
         for partner in self:
             partner.has_special_needs = bool(partner.stored_special_needs)
 
-    @api.depends('stored_benefit_status', 'can_see_benefits')
-    @api.depends_context('uid')
-    def _compute_benefit_status(self):
-        for partner in self:
-            partner.benefit_status = partner.can_see_benefits and partner.stored_benefit_status
-
-    def _search_benefit_status(self, operator, value):
-        return self._ems_search_student_detail('stored_benefit_status', BENEFITS_GROUPS, operator, value)
+    @api.model
+    def _search(self, domain, *args, **kwargs):
+        self._ems_check_domain_access(domain)
+        return super()._search(domain, *args, **kwargs)
 
     @api.model
     def _ems_search_student_detail(self, stored_field, groups, operator, value):

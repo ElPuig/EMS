@@ -8,7 +8,7 @@ const openTheList = [
     { trigger: ".o_switch_view.o_list", content: "Switch to the list", run: "click" },
 ];
 
-// Issue #544: the student's own tutor keeps the benefits and the type of the support needs.
+// Issue #544: the student's own tutor sees the type of the support needs, and no payment data.
 registry.category("web_tour.tours").add("ems_student_detail_tutor", {
     url: "/odoo/action-ems.action_student_kanban",
     steps: () => [
@@ -20,8 +20,8 @@ registry.category("web_tour.tours").add("ems_student_detail_tutor", {
         },
         { trigger: studentCell("Ambdues Detalltest"), content: "Open a student", run: "click" },
         {
-            trigger: ".o_form_view .o_ems_benefit_status .badge:contains('Bonification')",
-            content: "The benefits badge is there",
+            trigger: ".o_form_view:has(.o_field_widget[name='special_needs']):not(:has(.o_ems_benefit_status))",
+            content: "The form says nothing about the benefits",
         },
         {
             trigger: ".o_form_view:not(:has(.o_ems_special_needs)) .o_field_widget[name='special_needs'] select",
@@ -32,8 +32,8 @@ registry.category("web_tour.tours").add("ems_student_detail_tutor", {
         { trigger: ".o_form_view .o_form_saved", content: "Saved without an access error" },
         { trigger: ".o_notebook .nav-link[name='secretary']", content: "Open the Secretary tab", run: "click" },
         {
-            trigger: ".o_notebook .tab-pane.active .o_field_widget[name='benefit_ids'] .o_data_row",
-            content: "The benefits are listed",
+            trigger: ".o_notebook .tab-pane.active:has(.o_field_widget[name='ems_authorization_ids']):not(:has(.o_field_widget[name='benefit_ids']))",
+            content: "The tab has the authorizations, and neither benefits nor bank accounts",
         },
     ],
 });

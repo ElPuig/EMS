@@ -40,8 +40,8 @@ registry.category("web_tour.tours").add("ems_enrollment_invoice_visible", {
 registry.category("web_tour.tours").add("ems_enrollment_price_hidden", {
     steps: () => [
         {
-            trigger: ".o_field_widget[name='order_line'] .o_data_row:contains('Fee 544')",
-            content: "The draft enrollment opens, with its line",
+            trigger: ".o_field_widget[name='order_line']:not(:has(.o_data_row:contains('Fee 544'))) .o_data_row:contains('Module 544')",
+            content: "The draft enrollment opens with its module, and without the line of the fee",
         },
         {
             trigger: ".o_form_view:not(:has([name='price_unit'], [name='price_subtotal'], [name='tax_id'], [name='tax_totals']))",
@@ -54,7 +54,7 @@ registry.category("web_tour.tours").add("ems_enrollment_price_hidden", {
         },
         {
             trigger: ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name^='product_'] input",
-            content: "Look for the second fee",
+            content: "Look for another module",
             run: "edit Extra 544",
         },
         {

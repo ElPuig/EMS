@@ -553,39 +553,6 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
-    <!-- ems.student.benefit (issue #511 follow-up): family economic data. Every teacher has read
-         access rights (ems.access_ems_student_benefit_teacher), narrowed here to the student's own
-         tutor scope - the tutor and every chief above them (hr.employee.tutor_scope_user_ids).
-         res.partner._compute_can_see_benefits() mirrors these rules to hide the form section. -->
-    <record id="rule_student_benefit_manager" model="ir.rule">
-        <field name="name">Student benefits: admin and secretary, every student</field>
-        <field name="model_id" ref="ems.model_ems_student_benefit"/>
-        <field name="groups" eval="[(4, ref('ems.group_academic_admin')), (4, ref('ems.group_secretary'))]"/>
-        <field name="domain_force">[]</field>
-    </record>
-
-    <record id="rule_student_benefit_reader" model="ir.rule">
-        <field name="name">Student benefits: Head of Studies, guidance and coexistence read every student</field>
-        <field name="model_id" ref="ems.model_ems_student_benefit"/>
-        <field name="groups" eval="[(4, ref('ems.group_head_of_studies')), (4, ref('ems.group_student_data_reader'))]"/>
-        <field name="domain_force">[]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
-    </record>
-
-    <record id="rule_student_benefit_tutor" model="ir.rule">
-        <field name="name">Student benefits: teachers read their own tutor scope's students</field>
-        <field name="model_id" ref="ems.model_ems_student_benefit"/>
-        <field name="groups" eval="[(4, ref('ems.group_teacher'))]"/>
-        <field name="domain_force">[('student_id.tutor_id.tutor_scope_user_ids', '=', user.id)]</field>
-        <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="False"/>
-        <field name="perm_create" eval="False"/>
-        <field name="perm_unlink" eval="False"/>
-    </record>
-
     <!-- Enrollment invoices (issue #544): only the secretary's office (Odoo's own accounting
          groups), the Head of Studies (Deputy and Director included), the administrator and, on the
          portal, whoever they are billed to. The rest of the staff has no access rights at all.
@@ -619,6 +586,21 @@
         <field name="name">Message: payments and invoices of an enrollment, invoice readers and portal only</field>
         <field name="model_id" ref="mail.model_mail_message"/>
         <field name="domain_force" eval="&quot;[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else [('subtype_id', 'not in', [%d, %d])]&quot; % (ref('ems.mt_enrollment_payment'), ref('ems.mt_enrollment_invoice'))"/>
+    </record>
+
+    <!-- The fees of an enrollment (AMPA included) tell what the family pays: the rest of the staff reads
+         the modules only. sale.order.order_line (models/enrollment/invoice.py) leaves out the same lines. -->
+    <record id="rule_sale_order_line_fees" model="ir.rule">
+        <field name="name">Enrollment line: fees, invoice readers and portal only</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="domain_force">[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else ['|', ('product_id', '=', False), ('product_id.is_generic', '=', False)]</field>
+    </record>
+
+    <!-- Odoo lets every user read any bank account but the employees'. -->
+    <record id="rule_partner_bank_students" model="ir.rule">
+        <field name="name">Bank account: students' and families', invoice readers only</field>
+        <field name="model_id" ref="base.model_res_partner_bank"/>
+        <field name="domain_force">[] if user.share or user.has_groups('ems.group_head_of_studies,account.group_account_invoice,account.group_account_readonly,sales_team.group_sale_salesman') else [('partner_id.contact_type', 'not in', ['student', 'family', 'applicant', 'alumni', 'withdrawal', 'expelled'])]</field>
     </record>
 
 </odoo>

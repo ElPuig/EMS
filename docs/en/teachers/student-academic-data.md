@@ -35,9 +35,11 @@ Open it from Educational Community → Students → Student list. The **Personal
 
 ![Personal data column of a student you don't tutor, with a Yes in the specific educational support needs](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
 
-The **benefits** (enrollment bonifications and exemptions) are not shown, because they are the family's economic data. If you need to know more about a student to help them in class, talk to their tutor or to the Guidance team.
+If you need to know more about a student to help them in class, talk to their tutor or to the Guidance team.
 
-For the **students you tutor** you do see the benefits and the type of needs, and you can change the type. So do the chiefs above you.
+For the **students you tutor** you do see the type of needs, and you can change it. So do the chiefs above you.
+
+You see no payment data of **any student**, not even of those you tutor: no bonifications or exemptions, no bank accounts, and nothing about what was paid of the enrollment or the AMPA fee. Since version 18.0.0.61.1 only the secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator see it.
 
 ---
 
@@ -51,9 +53,9 @@ Holding the **Guidance coordinator** or **Coexistence coordinator** role, you co
 - **Attendance issues** — Student's Attendances → Issues.
 - **Attendance reports** — Student's Attendances → Reports, or the **Attendance** button on a student's file: the absence rate of every student in every subject.
 - **Strikes** — Coexistence.
-- **Student file** — Educational Community → Students → Student list, including the **Secretary** tab (bonifications, exemptions and enrolment authorizations).
+- **Student file** — Educational Community → Students → Student list, including the **Secretary** tab (enrolment authorizations).
 
-All of it is read-only, except the specific educational support needs for Guidance (see the next section), and it does not include invoices or payments.
+All of it is read-only, except the specific educational support needs for Guidance (see the next section), and it does not include invoices, payments, bonifications or exemptions.
 
 ---
 

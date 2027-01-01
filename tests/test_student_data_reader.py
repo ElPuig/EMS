@@ -3,6 +3,7 @@
 from datetime import date
 
 from odoo.exceptions import AccessError
+from odoo.osv import expression
 from odoo.tests.common import TransactionCase
 
 from .common import (create_level_study_group, create_student_academic_file, mock_outgoing_email,
@@ -254,9 +255,11 @@ class TestStudentDataReader(TransactionCase):
 
         for model in STUDENT_DATA_MODELS:
             with self.subTest(model=model):
+                expected = unfiltered(admin_rules._compute_domain(model, 'read'))
+                if model == 'sale.order.line':  # every enrollment, without its fees (issue #544)
+                    expected = expression.AND([expected, ['|', ('product_id', '=', False), ('product_id.is_generic', '=', False)]])
                 self.assertEqual(
-                    unfiltered(reader_rules._compute_domain(model, 'read')),
-                    unfiltered(admin_rules._compute_domain(model, 'read')),
+                    unfiltered(reader_rules._compute_domain(model, 'read')), expected,
                     f"{model} is still row-filtered for group_student_data_reader")
 
     def test_reader_grants_read_only(self):
@@ -362,11 +365,11 @@ class TestStudentDataReader(TransactionCase):
                 self.assertTrue(student.auth_image,
                                 "the authorization badge would wrongly read 'No'")
 
-    def test_benefits_are_visible(self):
-        """The other half of the Secretary tab."""
+    def test_benefits_are_hidden(self):
+        """The other half of the Secretary tab is payment data (issue #544)."""
         for user in (self.orientation_user, self.coexistence_user):
-            with self.subTest(user=user.login):
-                self.assertEqual(self.student.with_user(user).benefit_ids, self.benefit)
+            with self.subTest(user=user.login), self.assertRaises(AccessError):
+                self.student.with_user(user).read(['benefit_ids'])
 
     # ---------------------------------------------------------------- menu visibility
 

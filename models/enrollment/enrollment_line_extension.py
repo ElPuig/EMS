@@ -2,6 +2,9 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
+BENEFIT_DISCOUNTS = {'bonification': 50.0, 'exemption': 100.0}
+
+
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
@@ -41,7 +44,7 @@ class SaleOrderLine(models.Model):
             return self.browse()
         return self.filtered(lambda l: l.order_id.state not in ('draft', 'sent'))
 
-    @api.depends('product_id', 'order_id.order_line', 'order_id.partner_id.stored_benefit_status')
+    @api.depends('product_id', 'order_id.order_line', 'order_id.partner_id.benefit_status')
     def _compute_price_unit(self):
         lines = self - self._ems_benefit_frozen_lines()
         # Run Odoo's own pricing logic first (price lists, etc.).
@@ -62,35 +65,29 @@ class SaleOrderLine(models.Model):
                 
                 # Shown to families (portal, invoice): translated, in the language of whoever
                 # builds the enrollment.
-                name = _("%(product)s (%(count)s Subjects)",
-                         product=line.product_template_id.name, count=count)
-                partner = line.order_id.partner_id.sudo()  # not every tutor reads the stored status
-                if partner and partner.stored_benefit_status == 'bonification':
-                    name = f"{name} - {_('Bonification 50%')}"
-                elif partner and partner.stored_benefit_status == 'exemption':
-                    name = f"{name} - {_('Exemption 100%')}"
-                line.name = name
+                line.name = line._ems_with_benefit(_(
+                    "%(product)s (%(count)s Subjects)", product=line.product_template_id.name, count=count))
 
-    @api.depends('product_id', 'order_id.partner_id.stored_benefit_status')
+    @api.depends('product_id', 'order_id.partner_id.benefit_status')
     def _compute_discount(self):
         lines = self - self._ems_benefit_frozen_lines()
         super(SaleOrderLine, lines)._compute_discount()
         for line in lines:
             if line.product_template_id.ems_is_enrollment_fee:
-                discount = 0.0
-                benefit_text = ""
-                partner = line.order_id.partner_id.sudo()  # not every tutor reads the stored status
-                if partner and partner.stored_benefit_status:
-                    if partner.stored_benefit_status == 'bonification':
-                        discount = 50.0
-                        benefit_text = " - Bonification 50%"
-                    elif partner.stored_benefit_status == 'exemption':
-                        discount = 100.0
-                        benefit_text = " - Exemption 100%"
-                line.discount = discount
-                if benefit_text and benefit_text not in line.name:
-                    line.name = f"{line.name}{benefit_text}"
-                    
+                line.discount = BENEFIT_DISCOUNTS.get(line._ems_benefit_status(), 0.0)
+                line.name = line._ems_with_benefit(line.name)
+
+    def _ems_benefit_status(self):
+        # Whoever prepares the enrollment gets it priced, even if they can't read the benefits (issue #544).
+        return self.order_id.partner_id.sudo().benefit_status
+
+    def _ems_with_benefit(self, name):
+        """A fee line's name, telling the family the benefit applied."""
+        if self.env.context.get('ems_hide_benefit'):  # see onchange(), in invoice.py
+            return name
+        benefit = {'bonification': _("Bonification 50%"), 'exemption': _("Exemption 100%")}.get(self._ems_benefit_status())
+        return f"{name} - {benefit}" if name and benefit and benefit not in name else name
+
     @api.constrains('product_id', 'order_id')
     def _check_unique_enrollment_item(self):
         """Database security validation on save."""

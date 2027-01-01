@@ -70,7 +70,7 @@
                             </table>
 
                             <!-- Forma de pagament -->
-                            <t t-if="doc.payment_term_id">
+                            <t t-if="sees_prices and doc.payment_term_id">
                                 <div class="mt-3">
                                     <strong>Forma de pagament:</strong>
                                     <span t-field="doc.payment_term_id"/>

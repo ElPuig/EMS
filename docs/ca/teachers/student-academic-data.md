@@ -35,9 +35,11 @@ Obre'l des de Comunitat Educativa → Estudiants → Llistat d'estudiants. A la 
 
 ![Columna Dades personals de la fitxa d'un alumne que no tutoritzes, amb un Sí a les necessitats específiques de suport educatiu](../../assets/teachers/fitxa-alumne-01-dades-personals.png)
 
-Els **beneficis** (bonificacions i exempcions de la matrícula) no hi surten, perquè són dades econòmiques de la família. Si necessites saber més coses d'un alumne per atendre'l bé a classe, parla amb el seu tutor o amb Orientació.
+Si necessites saber més coses d'un alumne per atendre'l bé a classe, parla amb el seu tutor o amb Orientació.
 
-Dels **teus alumnes tutoritzats** sí que veus els beneficis i el tipus de necessitats, i pots canviar-ne el tipus. També ho veuen els càrrecs per sobre teu.
+Dels **teus alumnes tutoritzats** sí que veus el tipus de necessitats, i el pots canviar. També ho veuen els càrrecs per sobre teu.
+
+De **cap alumne**, ni tan sols dels que tutoritzes, no veus dades de pagament: ni bonificacions o exempcions, ni comptes bancaris, ni què ha pagat de la matrícula o de l'AMPA. Des de la versió 18.0.0.61.1 només les veuen secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i l'administrador.
 
 ---
 
@@ -51,9 +53,9 @@ Amb el rol de **Coordinador/a d'orientació** o de **Coordinador/a de convivènc
 - **Incidències d'assistència** — Assistència de l'alumnat → Incidències.
 - **Informes d'assistència** — Assistència de l'alumnat → Informes, o el botó **Assistència** de la fitxa d'un alumne: el percentatge de faltes de tot l'alumnat en totes les assignatures.
 - **Faltes de convivència** — Convivència.
-- **Fitxa de l'alumne** — Comunitat Educativa → Estudiants → Llistat d'estudiants, inclosa la pestanya **Secretaria** (bonificacions, exempcions i autoritzacions de matrícula).
+- **Fitxa de l'alumne** — Comunitat Educativa → Estudiants → Llistat d'estudiants, inclosa la pestanya **Secretaria** (autoritzacions de matrícula).
 
-Tot és només de lectura, llevat de les necessitats específiques de suport educatiu per a Orientació (vegeu l'apartat següent), i no inclou factures ni pagaments.
+Tot és només de lectura, llevat de les necessitats específiques de suport educatiu per a Orientació (vegeu l'apartat següent), i no inclou factures, pagaments, bonificacions ni exempcions.
 
 ---
 

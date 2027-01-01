@@ -247,7 +247,7 @@ Així és com la família veu el calendari de pagaments al seu portal:
 
 L'avís no s'envia per correu electrònic: només es publica al portal. Un cobrament parcial d'un termini no el marca com a pagat ni genera cap avís; cal que el termini quedi cobert del tot.
 
-> **Qui veu els preus i les factures.** Secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i l'administrador; la família veu els seus al portal. El professorat, els tutors, els caps de departament i de seminari, orientació i convivència no veuen ni els imports, ni la factura, ni els avisos de pagament d'una matrícula, ni si s'ha pagat la quota de l'AMPA, des de la versió 18.0.0.61.1.
+> **Qui veu els preus i les factures.** Secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i l'administrador; la família veu els seus al portal. El professorat, els tutors, els caps de departament i de seminari, orientació i convivència veuen els mòduls i l'estat d'una matrícula, però no les taxes, els imports, la forma de pagament, la factura ni els avisos de pagament, ni si s'ha pagat la quota de l'AMPA, des de la versió 18.0.0.61.1.
 
 ---
 

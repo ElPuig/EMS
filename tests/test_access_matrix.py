@@ -17,6 +17,11 @@ ACCESS_MATRIX = {
         'coexistence': '', 'coexistence_admin': '', 'tac': '', 'tac_admin': '', 'head_of_studies': 'r',
         'director': 'r', 'secretary': 'rwcu', 'secretary_admin': 'rwcu', 'academic_admin': 'r',
     } for model in ('account.move', 'account.move.line')},
+    # Issue #544: payment data too, maintained by the Secretary.
+    'ems.student.benefit': {
+        'teacher': '', 'tutor': '', 'department_chief': '', 'orientation': '', 'orientation_admin': '',
+        'coexistence': '', 'coexistence_admin': '', 'tac': '', 'tac_admin': '', 'head_of_studies': 'r',
+        'director': 'r', 'secretary': 'rwcu', 'secretary_admin': 'rwcu', 'academic_admin': 'rwcu'},
     # Every write goes through the guard duty board's own methods, which check the hierarchy and
     # write with sudo() (see models/attendance/absence_coverage.py).
     'ems.absence_cover': {'teacher': 'r', 'department_chief': 'r', 'head_of_studies': 'r'},

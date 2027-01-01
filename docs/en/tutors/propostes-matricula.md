@@ -83,7 +83,7 @@ The procedure is as follows:
 
 Enrollments will be created in **draft** status and will be forwarded to the secretariat. The secretariat will review them and send them to families for confirmation through the student portal.
 
-> An enrollment shows its items, but not their price, its invoices or its payments, not on its PDF nor in the product catalog either: since version 18.0.0.61.1 only the secretary's office, the Head of Studies, the Deputy, the Director and the family see them. EMS works the amount out all the same.
+> You see the modules and the state of each enrollment, and you can change the modules while it is a draft. The fees (enrollment fee, AMPA fee...), the prices, how it is paid, the invoices and the payments are not shown, not on the PDF nor in the product catalog either. Since version 18.0.0.61.1 only the secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the family see them. EMS still adds the template's fees and works the amount out; if one has to be added or removed, the secretary's office does it.
 
 ---
 

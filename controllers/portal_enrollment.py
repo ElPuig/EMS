@@ -198,12 +198,12 @@ class EMSPortalController(CustomerPortal):
             # 3a. Hay comentarios: publicar en el chatter y mantener estado
             # (sin validar auths pendientes ni método de pago)
             commented_line_ids = request.httprequest.form.getlist('commented_lines')
-            line_names = []
+            line_names, fee_names = [], []
             for line_id in commented_line_ids:
                 try:
                     line = enrollment.order_line.filtered(lambda l: l.id == int(line_id))
                     if line:
-                        line_names.append(line[0].name)
+                        (fee_names if line.sudo().product_id.is_generic else line_names).append(line.name)
                 except (ValueError, TypeError):
                     pass
 
@@ -224,6 +224,14 @@ class EMSPortalController(CustomerPortal):
                 message_type='comment',
                 subtype_xmlid='mail.mt_comment',
             )
+            if fee_names:
+                # Apart: what it says about the payment is not for the student's tutor (issue #544).
+                enrollment.sudo().message_post(
+                    body=Markup('<b>Marked items:</b><ul>%s</ul>') % Markup('').join(
+                        Markup('<li>%s</li>') % name for name in fee_names),
+                    message_type='comment',
+                    subtype_xmlid='ems.mt_enrollment_payment',
+                )
             request.session['ems_message_sent'] = comments
         else:
             # 3b. Confirmar matrícula: validar auths + plan de pago + método de pago

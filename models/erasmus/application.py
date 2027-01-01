@@ -1065,7 +1065,8 @@ class EmsErasmusApplication(models.Model):
     def _ems_student_row(self, partner, is_minor, bank=True):
         """A student's row, from their contact; `bank` False leaves the bank columns empty."""
         group = partner.main_group_id
-        bank = partner.bank_ids[:1] if bank else self.env['res.partner.bank']
+        # As superuser: the Erasmus+ team pays the grant, and reads no other payment (issue #544).
+        bank = partner.sudo().bank_ids[:1] if bank else self.env['res.partner.bank']
         family = partner._ems_family_contacts() if is_minor else self.env['res.partner']
         address = partner._display_address(without_company=True).replace('\n', ', ').strip(', ')
         birth_date = partner.birth_date and fields.Datetime.to_datetime(partner.birth_date)

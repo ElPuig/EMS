@@ -303,7 +303,8 @@ class EmsEnrollmentProposalWizard(models.TransientModel):
                 'ems_group_id': group.id if group else False,
                 'sale_order_template_id': self.template_id.id,
             })
-            order._onchange_sale_order_template_id()
+            # As superuser: the template brings the fees, which a tutor does not see (issue #544).
+            order.sudo()._onchange_sale_order_template_id()
             if dest_study == student.study_id:
                 self._ems_apply_board_recommendation(order, student, decisions.get(student.id))
             order.apply_authorizations()

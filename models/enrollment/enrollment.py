@@ -10,7 +10,7 @@ from odoo.addons.mail.tools.discuss import Store
 
 from ..shared import base
 from ..shared.server_flag import server_flag
-from .invoice import PRICE_READER_GROUPS
+from ..shared.payment_access import PRICE_READER_GROUPS
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
@@ -112,7 +112,7 @@ class SaleOrder(models.Model):
     ems_payment_method = fields.Selection([
         ('transfer',     'Bank Transfer'),
         ('direct_debit', 'Direct Debit'),
-    ], string='Payment Method')
+    ], string='Payment Method', groups=PRICE_READER_GROUPS)
 
     ems_has_fees = fields.Boolean(
         compute='_compute_fee_amounts', store=True,

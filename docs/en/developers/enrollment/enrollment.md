@@ -150,16 +150,24 @@ Assignment), centre-wide and read only:
 | Secretary, Secretary technician, Secretary Administrator | Odoo's own accounting rights | `account.group_account_invoice`, implied by `group_secretary` |
 | Head of Studies, Deputy Head of Studies, Director, administrator | read, every one | `access_account_move_head_of_studies`, `rule_account_move_head_of_studies` (and `_line`) |
 | Student, family | their own, on the portal | Odoo's portal rules, `_ems_portal_installments()` |
-| Everybody else: teachers, tutors, Department and Seminar Chiefs, guidance, coexistence, TAC | none, not even their own students' | no access rights |
+| Everybody else: teachers, tutors, Department and Seminar Chiefs, guidance, coexistence, TAC | none, not even their own students'. Of the enrollment, the modules and its state | no access rights |
 
 Two roles add up. Tutors, guidance and coexistence do read the enrollment itself, and tutors prepare it, without what
-it costs, whether it was invoiced or whether it was paid. Two lists of groups in `models/enrollment/invoice.py` say who
-does: `INVOICE_READER_GROUPS` (Head of Studies and above, accounting, Odoo's salespeople) and `PRICE_READER_GROUPS`, the
+it costs, how it is paid, whether it was invoiced or whether it was paid. Two lists of groups in
+`models/shared/payment_access.py` say who does: `INVOICE_READER_GROUPS` (Head of Studies and above, accounting, Odoo's salespeople) and `PRICE_READER_GROUPS`, the
 same plus the portal.
 
 - **Prices, taxes, totals, invoiced quantities and amounts, invoice status, fee split and installments** of `sale.order`,
   `sale.order.line` and `sale.order.option` carry `groups=PRICE_READER_GROUPS`. Odoo then leaves them out of every view,
   filter, group-by and export, and refuses to read or write them. A new field that tells any of this takes the same groups.
+- **How it is paid**: `payment_term_id`, `ems_payment_method` and the payment transactions carry them too.
+- **The fee lines** (products with `is_generic`: enrollment fee, AMPA...) are not shown to the rest: a discount, or a
+  missing AMPA line, already tells. `rule_sale_order_line_fees` keeps them from being read or searched, and
+  `sale.order.order_line` (`EnrollmentLines`) leaves them out when its value is handed to the user. The rule alone is
+  not enough, because the cache is shared with the server's own computations, which need every line for the total.
+  `_where_calc()` and `_as_query()` of the lines cover the searches that go past the record rules.
+- **A tutor's form** neither shows nor sends the fees, so `create()` and `write()` add those of the template to the
+  draft and change them with it (`_ems_sync_template_fees()`). The catalog and the product list of the form offer no fee.
 - **`_search()`** of both models checks the whole domain (`_ems_check_domain_access()`), and every unsaved form answers
   with the fields its user reads only: both in `models/shared/field_access.py`, for every model.
 - **Creating a line with a price** is refused, as writing one is. Duplicating an enrollment leaves the prices out and
@@ -169,7 +177,7 @@ same plus the portal.
   changing a line needs them, without the user reading them.
 - **The product catalog** gets no currency and a price of 0, and shows none (`product_catalog_price.js`).
 - **The portal page of an enrollment** and its link (`access_token`) are not for internal users who do not read the prices.
-- **The enrollment PDF** has no amounts column or total for whoever does not read them.
+- **The enrollment PDF** has no amounts column, total, payment term or fee for whoever does not read them.
 - **Emails about an enrollment**: one goes to all the staff following it, so it carries no amount. The family's does.
 - **The payment notice on the chatter** (`ems.mt_enrollment_payment`) and the notes that name the invoice
   (`ems.mt_enrollment_invoice`: benefits applied again, a line changed once confirmed) are hidden by
@@ -177,7 +185,12 @@ same plus the portal.
   of the two subtypes.
 - **`action_ems_reapply_benefits()`** checks the role itself: it cancels the invoice as superuser.
 
-The price of a product (`list_price`) is a public tariff and stays readable, and so do the payment method and term.
+- **A comment the family writes on the portal marking a fee** posts that fee in a message of its own, with the payment
+  subtype; the text and the modules marked reach the tutor as always.
+
+The price of a product (`list_price`) and the lines of an enrollment template are a public tariff and stay readable: they
+say nothing about a student. The rest of a student's payment data is in
+[`contact.md`](../contacts/contact.md#access-control).
 
 An export template naming a field of the invoice (`invoice_ids/...`) only works for whoever reads the invoices.
 

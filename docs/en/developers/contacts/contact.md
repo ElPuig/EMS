@@ -56,7 +56,7 @@ This **must be a real compute, not a plain `related=`**, unlike `hr.employee`'s 
 | `document` | `Binary` | required (supporting document) |
 | `renewal_date` | `Date` | defaulted by `_onchange_benefit_type` (9 months for `scholarship`, 2 years otherwise) — a one-time UI convenience, not a stored compute, so it stays user-editable afterwards |
 
-`res.partner.stored_benefit_status` aggregates a student's `benefit_ids` into `none`/`bonification`/`exemption` (exemption wins if both are present). **The interaction between a benefit and an already-confirmed enrollment's invoice — draft orders react live, confirmed orders freeze — is documented in full in [Enrollment benefits](../enrollment/enrollment_benefits.md); `tests/test_enrollment_benefit.py` is the authoritative test coverage for that interaction**, not `tests/test_contact.py`.
+`res.partner.benefit_status` aggregates a student's `benefit_ids` into `none`/`bonification`/`exemption` (exemption wins if both are present). **The interaction between a benefit and an already-confirmed enrollment's invoice — draft orders react live, confirmed orders freeze — is documented in full in [Enrollment benefits](../enrollment/enrollment_benefits.md); `tests/test_enrollment_benefit.py` is the authoritative test coverage for that interaction**, not `tests/test_contact.py`.
 
 ---
 
@@ -157,8 +157,8 @@ Without a `birth_date` EMS takes a student for a minor (`is_adult` is `False`): 
 | `auth_image` / `auth_trip` / `auth_healt` / `auth_share` / `auth_leave` / `auth_phone` | current-course `sale_order_ids.ems_authorization_ids` | One `ems.authorization` per template per order; `True` only if `status == 'yes'` for that `auth_type` in the **current** course |
 | `ems_authorization_ids` | (not stored) | Current-course authorizations across the student's `sale.order`s — feeds the badges above |
 | `ems_current_enrollment_id` | (not stored) | The student's `sale.order` for the enrollment-default (or else current) course, in `draft/sent/sale` state |
-| `stored_benefit_status` | `benefit_ids`, `benefit_ids.category` | Stored. See `ems.student.benefit` above; a value sent by the client is ignored, like `tutor_id` (`STORED_CALCULATED_FIELDS`) |
-| `benefit_status` / `special_needs` | `stored_benefit_status` / `stored_special_needs`, the user | Not stored: what the current user may see of each. See "Details only some users see" below |
+| `benefit_status` | `benefit_ids`, `benefit_ids.category` | Stored. See `ems.student.benefit` above; a value sent by the client is ignored, like `tutor_id` (`STORED_CALCULATED_FIELDS`) |
+| `special_needs` | `stored_special_needs`, the user | Not stored: what the current user may see of it. See "Details only some users see" below |
 | `has_special_needs` | `stored_special_needs` | All a teacher outside the student's tutor scope gets of the support needs |
 | `archived_reason_label` / `archived_reason_color` | `contact_type` | Feeds the `ems_archived_reason_ribbon` field widget (form + kanban) — see "Contact lifecycle" above |
 
@@ -603,7 +603,7 @@ restricts `unlink` on `res.partner`, so it would let every tutor delete any cont
 | `res.partner` | Teacher | — | ✓ | — | — |
 | `ems.student.benefit` | Academic admin | ✓ | ✓ | ✓ | ✓ |
 | `ems.student.benefit` | Secretary | ✓ | ✓ | ✓ | ✓ |
-| `ems.student.benefit` | Teacher | — | ✓ (narrowed by rules, see below) | — | — |
+| `ems.student.benefit` | Head of Studies (Deputy and Director included) | — | ✓ | — | — |
 | `ems.student.private_note` | Academic admin | ✓ | ✓ | ✓ | ✓ |
 | `ems.contact.relation.wizard` | Academic admin | ✓ | ✓ | ✓ | ✓ |
 | `ems.contact.relation.wizard` | Secretary | ✓ | ✓ | ✓ | ✓ |
@@ -620,21 +620,25 @@ restricts `unlink` on `res.partner`, so it would let every tutor delete any cont
 | `rule_contact_teacher` | Teacher | `[]` (read-only, no write/create/unlink) | — |
 | `rule_contact_tutor` | Teacher (tutor subset) | Own tutorands **or** their family (`relation_all_ids.other_partner_id.tutor_id`) | ✓ (no create/unlink) |
 
-**`ems.student.benefit` record rules (issue #511 follow-up)** - bonifications and exemptions are family economic data: `rule_student_benefit_manager` (academic admin, secretary: every student, full), `rule_student_benefit_reader` (Head of Studies, `group_student_data_reader` - guidance and coexistence: every student, read) and `rule_student_benefit_tutor` (every teacher: only `student_id.tutor_id.tutor_scope_user_ids`, read). Any other teacher reads none, badge included (see "Details only some users see" below). `res.partner.can_see_benefits` mirrors these rules to hide the Secretary tab's section, and `can_see_documents` does the same for the Documentation section (admin, secretary, TAC, the student's tutor scope), so nobody gets an empty list that looks as if there were none.
+**Payment data of a student (issue #544)** - the bonifications and exemptions (`benefit_ids`, `benefit_status`, `ems.student.benefit`), the bank accounts (`bank_ids` and the fields that come with it), the invoices and the payment tokens. Only the secretary's office, the Head of Studies, the Deputy Head of Studies, the Director and the administrator read them, for every student; the family reads its own on the portal. No other role does, not even the student's own tutor: the same readers as the enrollment invoices, `INVOICE_READER_GROUPS` (`models/shared/payment_access.py`).
 
-**Details only some users see (issue #544)** - the benefits and the type of the specific educational support needs. An ORM `groups` can't tell a tutor's own students from the rest, so each one is two fields:
+- The fields carry those `groups`, so Odoo drops them from every view, filter, group-by and export and refuses to read them. A new field of this kind takes the same groups.
+- `_search()` of `res.partner` and of `res.users` (which joins the contacts' table) checks the whole domain with `_ems_check_domain_access()`, so a field the user can't read can't be searched by either, whatever the path.
+- `rule_partner_bank_students` closes the bank accounts of students and families to everybody else: Odoo lets any internal user read a bank account that is not an employee's.
+- An approved IBAN or benefit document (`ems.student.document`) follows the record rules of [`student_document.md`](student_document.md): a tutor only gets their students' Google credentials.
+
+`res.partner.can_see_documents` hides the Documentation section from whoever reads no document, so nobody gets an empty list that looks as if there were none.
+
+**Details only some users see (issue #544)** - the type of the specific educational support needs. An ORM `groups` can't tell a tutor's own students from the rest, so it is two fields:
 
 | Field | Who has it | Use |
 |-------|-----------|-----|
-| `stored_benefit_status` | secretary, `group_student_data_reader` (Head of Studies, guidance, coexistence), academic admin | The real value, for the server's own code (enrollment prices) and for sorting and grouping |
-| `benefit_status` | the same, plus `group_tutor` | Computed per user; empty for a student outside the tutor scope |
-| `stored_special_needs` | secretary, Head of Studies, guidance, academic admin | The real value, as above |
+| `stored_special_needs` | secretary, Head of Studies, guidance, academic admin | The real value, for the server's own code and for sorting and grouping |
 | `special_needs` | the same, plus `group_tutor` | Computed per user, empty outside the tutor scope; its inverse refuses the write there too |
 | `has_special_needs` | teachers and secretary | Yes/No for any student |
 
-- `_ems_sees_student_detail(groups)` is the one check: the centre-wide groups or the student's tutor scope (`tutor_scope_user_ids`). It uses the **saved** tutor (`_origin`), since `onchange()` computes on values sent by the client. `can_see_benefits`, `can_see_special_needs`, `can_see_documents` and the private notes go through it.
-- **Searching** by the computed fields returns what reading would (`_ems_search_student_detail()`): a hidden value counts as empty, whatever the operator. Code that needs the real value uses the stored field with `sudo()`, never `sudo().benefit_status`, which still depends on the user.
-- **Searching by `benefit_ids`** (`= False`, `!= False`, `in ids`) makes Odoo query the lines past their record rules, also from models that join the contacts' table (`res.users`, relations). `ems.student.benefit._where_calc()` and `_as_query()` apply the rules there.
+- `_ems_sees_student_detail(groups)` is the one check: the centre-wide groups or the student's tutor scope (`tutor_scope_user_ids`). It uses the **saved** tutor (`_origin`), since `onchange()` computes on values sent by the client. `can_see_special_needs`, `can_see_documents` and the private notes go through it.
+- **Searching** by the computed fields returns what reading would (`_ems_search_student_detail()`): a hidden value counts as empty, whatever the operator. Code that needs the real value uses the stored field with `sudo()`, never `sudo().special_needs`, which still depends on the user.
 - **Enrollment invoices** spell out the bonification or exemption in their lines, so only their own readers get to them: see "Who reads the prices and the invoices" in [`enrollment.md`](../enrollment/enrollment.md#who-reads-the-prices-and-the-invoices).
 
 Tests: `tests/test_student_benefit_access.py` (every role, by read, search, group, sort, `onchange` and write) and `tests/test_student_detail_tour.py`.
@@ -671,7 +675,7 @@ A student's form has its own header instead of the native contact block (hidden 
 | `student_header` (3 columns) | **Contact** (address, phone, mobile, language) · **Identification** (DNI/NIE, passport, Student ID, medical ID, NUSS, car plate) · **Personal data** (birth date, adult Yes/No badge, birth country, citizenship, benefits badge, specific educational support needs: the type, or a Yes/No badge) | Contact is hidden for `read_only_user`, like the native block (the family phones are in the Contacts & Addresses tab); so are the personal identifiers and the birth date (the adult badge is enough); `class="justify-content-start"` because Odoo's `.o_group` spreads its columns (`space-between`), which would otherwise leave a gap in the middle for them |
 | `student_authorizations` (4 columns) | Yes/No summary of image rights, school trips, health data, sharing with family | Scoped to the academic year in force; the list itself is in the Secretary tab |
 
-The contact fields therefore appear twice in the combined arch (native block + header), which Odoo 18 supports. A teacher who is not the tutor (`read_only_user`) sees both emails, the Student ID, the adult badge, whether there are specific educational support needs (Yes/No) and the authorizations, all read-only. The benefits are not shown to them.
+The contact fields therefore appear twice in the combined arch (native block + header), which Odoo 18 supports. A teacher who is not the tutor (`read_only_user`) sees both emails, the Student ID, the adult badge, whether there are specific educational support needs (Yes/No) and the authorizations, all read-only. The benefits are payment data, which no teacher sees.
 
 Below it, six pages grouped by task so related data never needs a tab switch. A student's file opens on **Schedule**; `schedule` and `studies` are inserted before the native `contact_addresses` page, and since they are invisible for every other contact type, those keep their usual tab order:
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 
-from .invoice import INVOICE_READER_GROUPS
+from ..shared.payment_access import INVOICE_READER_GROUPS
 
 AMPA_PRODUCT_XMLID = 'ems.product_generic_ampa'
 

@@ -99,7 +99,7 @@ Els **beneficis** de quota d'un alumne (bonificacions, que descompten part de la
 - La **data de renovació/revisió** es preomple automàticament (9 mesos per a una beca, 2 anys per a la resta) però es pot ajustar.
 - El distintiu de **Beneficis** de l'alumne (visible a la fitxa) reflecteix el benefici de prioritat més alta registrat: una exempció sempre té preferència sobre una bonificació.
 
-Les bonificacions i exempcions són dades econòmiques de la família: només les veuen administració, secretaria, la prefectura d'estudis, orientació, convivència i el tutor/a de l'alumne (amb els càrrecs per sobre seu). La resta del professorat no veu ni aquesta secció ni el distintiu **Beneficis** de la part superior de la fitxa.
+Les bonificacions i exempcions són dades econòmiques de la família: només les veuen secretaria, el cap d'estudis, el cap d'estudis adjunt, la direcció i l'administrador. La resta del personal, inclosos els tutors, orientació i convivència, no veu ni aquesta secció, ni el distintiu **Beneficis** de la part superior de la fitxa, ni els comptes bancaris, des de la versió 18.0.0.61.1.
 
 ![Pestanya Secretaria amb dos beneficis registrats, la seva categoria, document i data de renovació](../../assets/secretary/contactes-01-bonificacions.png)
 

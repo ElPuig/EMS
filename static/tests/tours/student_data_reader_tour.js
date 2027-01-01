@@ -59,8 +59,8 @@ registry.category("web_tour.tours").add("ems_guidance_student_file", {
                      "authorizations hang off the enrolment (a sale.order)",
         },
         {
-            trigger: ".o_notebook .tab-pane.active .o_field_widget[name='benefit_ids'] .o_data_row",
-            content: "The bonifications/exemptions list has rows too",
+            trigger: ".o_notebook .tab-pane.active:not(:has(.o_field_widget[name='benefit_ids']))",
+            content: "The bonifications and exemptions are payment data, which this role does not see",
         },
         {
             trigger: ".o_notebook .nav-link[name='studies']",

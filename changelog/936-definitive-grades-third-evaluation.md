@@ -31,3 +31,6 @@
 
 ## One definition of a missing grade:
 - `ems.grade_outcome_line.closing_gap` (computed, searched in SQL) is used by the closing check, the warning, the list and the "ready for the board" mark of the 3rd evaluation, which no longer loads every grade in memory.
+
+## Browser tests that could end before their save:
+- Thirteen test classes had tours whose next or last step was already true while a save or a search was still running, so they failed now and then under load. They now wait for the saved form, the closed dialog, the final list or the overlay itself. The groups tour also searches for its group, which a centre with many groups shows on another page. No application code was involved.

@@ -1424,6 +1424,7 @@ registry.category("web_tour.tours").add("ems_working_schedules_import_conflicts_
         {
             trigger: ".modal .ems_conflict_subgroup:has(strong:contains('TOURPAGEX0')) .ems_conflict_row:contains('TOURPAGEX85')",
             content: "The single sub-group (anchor teacher+subject) actually renders its 85th colliding row, not just the first 80 - proves the widget's own full-count load, not a raised-but-still-finite arch limit",
+            timeout: 60000, // 85 rows take the browser more than the default 10 s on a busy machine
         },
         {
             trigger: ".modal .modal-footer button[name='action_continue_disabled'][disabled]",

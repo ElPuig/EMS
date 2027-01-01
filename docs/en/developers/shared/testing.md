@@ -183,6 +183,22 @@ A fixture's dates must be working days whatever the calendar of the database it 
 
 To check a suite against a given date, run it under `faketime` (see below) on a working week, a public holiday and a vacation.
 
+## How a tour ends
+
+The last step must be true only once the work is done, or the tour can end while the save is still
+running ("Tour finished with an open form view in edition mode"), which only shows under load:
+
+- a form that stays open: `.o_form_view .o_form_saved` (the class is on the inner renderer; there is no
+  `.o_dirty`, and `.o_form_view:not(.o_form_dirty)` is always true);
+- a wizard that closes: `body:not(:has(.modal)) <what is behind>`, since the list or form behind the
+  dialog already matches while it is open;
+- never the value just typed: it is in the input before it is saved. Add `.o_form_saved` or the notice
+  the server sends;
+- the "please wait" overlay: `waitForOverlay(text)` (`static/tests/tours/overlay_helpers.js`), never a
+  fixed wait.
+
+The same applies to a step in the middle that clicks something while the previous save is pending.
+
 ## `make_synchronous_run_in_thread(record)`
 
 Every LimeSurvey test that exercises `run_action()`/action methods needs `run_in_thread`

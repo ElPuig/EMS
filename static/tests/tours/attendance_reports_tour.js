@@ -40,6 +40,10 @@ function pickReportType(label) {
     };
 }
 
+// Printing saves the wizard first: what is picked before it has finished would be lost, and a tour
+// ending there would leave an unsaved form.
+const PRINT_SAVED = { trigger: ".o_form_view .o_form_saved", content: "The wizard is saved" };
+
 registry.category("web_tour.tours").add("ems_attendance_report_wizard", {
     test: true,
     url: "/odoo/action-ems.action_attendance_report_wizard",
@@ -100,6 +104,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_wizard", {
 
         // Print closes the wizard dialog (returns a report download), so it comes last.
         { trigger: "button[name='print']", content: "Print the report", run: "click" },
+        PRINT_SAVED,
         { trigger: "body:not(:has(.o_error_dialog))", content: "No client-side error after printing" },
     ],
 });
@@ -182,6 +187,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_student_scope", {
         },
         { trigger: "body:not(:has(.o_error_dialog))", content: "No access error after picking the student" },
         { trigger: "button[name='print']", content: "Print the report", run: "click" },
+        PRINT_SAVED,
         { trigger: "body:not(:has(.o_error_dialog))", content: "No client-side error after printing" },
     ],
 });
@@ -219,6 +225,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_tutor_scope", {
             content: "from_date got auto-filled from the group's sessions",
         },
         { trigger: "button[name='print']", content: "Print the by-group report", run: "click" },
+        PRINT_SAVED,
         { trigger: "body:not(:has(.o_error_dialog))", content: "No error after printing by group" },
 
         // --- By subject PDF (same dialog, which stays open after a download): a subject taught by
@@ -230,6 +237,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_tutor_scope", {
             content: "group_ids got pre-filled with the tutored group",
         },
         { trigger: "button[name='print']", content: "Print the by-subject report", run: "click" },
+        PRINT_SAVED,
         { trigger: "body:not(:has(.o_error_dialog))", content: "No client-side error after printing" },
     ],
 });

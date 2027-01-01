@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { waitForOverlay } from "@ems/../tests/tours/overlay_helpers";
 import { inputFiles } from "@web/../tests/utils";
 
 // A minimal but structurally real .xlsx (header row: 'Grup Classe' + 'Nom' plus one data
@@ -123,11 +124,7 @@ registry.category("web_tour.tours").add("ems_student_import_wizard_success", {
             // before it looks for any trigger. The test slows the server down so it is still up.
             run: async (helpers) => {
                 await helpers.click();
-                await new Promise((resolve) => setTimeout(resolve, 500));
-                const message = document.querySelector(".o_blockUI .o_message");
-                if (!message || !message.textContent.includes("Importing the students")) {
-                    throw new Error("The importing overlay was not shown while importing");
-                }
+                await waitForOverlay("Importing the students");
             },
         },
         {

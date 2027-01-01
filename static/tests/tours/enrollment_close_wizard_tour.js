@@ -99,6 +99,17 @@ registry.category("web_tour.tours").add("ems_enrollment_close_from_applicants", 
             run: "click",
         },
         {
+            trigger: ".o_searchview_input",
+            content: "Look for both seeded applicants",
+            run: "edit Close Tour",
+        },
+        { trigger: ".o_searchview_input", content: "Submit the search", run: "press Enter" },
+        {
+            trigger: ".o_list_view .o_data_cell:contains('Close Tour Offered')",
+            content: "The applicant holding an offer is listed too",
+        },
+        // The filter goes last: with the search still loading, its rows would replace the selected one.
+        {
             trigger: ".o_searchview_dropdown_toggler",
             content: "Open the search options",
             run: "click",
@@ -108,12 +119,6 @@ registry.category("web_tour.tours").add("ems_enrollment_close_from_applicants", 
             content: "Only the applicants who never got an offer",
             run: "click",
         },
-        {
-            trigger: ".o_searchview_input",
-            content: "Look for both seeded applicants",
-            run: "edit Close Tour",
-        },
-        { trigger: ".o_searchview_input", content: "Submit the search", run: "press Enter" },
         {
             trigger: ".o_list_view:not(:has(.o_data_cell:contains('Close Tour Offered')))",
             content: "The applicant holding an offer is filtered out",

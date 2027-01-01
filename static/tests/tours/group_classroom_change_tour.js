@@ -83,7 +83,8 @@ registry.category("web_tour.tours").add("ems_group_classroom_change_wizard", {
             run: "click",
         },
         {
-            trigger: ".o_form_view:not(:has(.alert-warning))",
+            // The wizard is a form without that banner too: wait for it to close.
+            trigger: "body:not(:has(.modal)) .o_form_view:not(:has(.alert-warning))",
             content: "The pending-classroom banner is gone - nothing left to resolve",
         },
     ],

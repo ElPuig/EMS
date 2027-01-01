@@ -77,7 +77,8 @@ registry.category("web_tour.tours").add("ems_applicant_form_and_proposal", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_cell:contains('Preinscription Tour Applicant')",
+            // The row is also there behind the open wizard: wait for it to close.
+            trigger: "body:not(:has(.modal)) .o_list_view .o_data_cell:contains('Preinscription Tour Applicant')",
             content: "Back on the list - the wizard closed",
         },
     ],

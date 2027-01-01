@@ -65,6 +65,10 @@ registry.category("web_tour.tours").add("ems_limesurvey_block_special_type", {
             run: "click",
         },
         {
+            trigger: ".o_form_view .o_form_saved",
+            content: "The survey header is saved",
+        },
+        {
             trigger: ".o_notebook .nav-link:contains('Blocks')",
             content: "Open the Blocks tab",
             run: "click",
@@ -131,7 +135,7 @@ registry.category("web_tour.tours").add("ems_limesurvey_block_special_type", {
             run: "click",
         },
         {
-            trigger: ".o_form_view:not(.o_dirty) .o_field_widget[name='limesurvey_block_ids']",
+            trigger: ".o_form_view .o_form_saved .o_field_widget[name='limesurvey_block_ids']",
             content: "Header form saved, no pending edition left",
         },
     ],

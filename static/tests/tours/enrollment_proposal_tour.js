@@ -61,7 +61,8 @@ registry.category("web_tour.tours").add("ems_enrollment_proposal_create", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_cell:contains('Enrollment Proposal Tour Student')",
+            // The row is also there behind the open wizard: wait for it to close.
+            trigger: "body:not(:has(.modal)) .o_list_view .o_data_cell:contains('Enrollment Proposal Tour Student')",
             content: "Back on the list - the wizard closed via ir.actions.act_window_close",
         },
     ],
@@ -106,7 +107,7 @@ registry.category("web_tour.tours").add("ems_enrollment_proposal_graduation", {
             run: "click",
         },
         {
-            trigger: ".o_list_view .o_data_cell:contains('Enrollment Proposal Tour Graduate')",
+            trigger: "body:not(:has(.modal)) .o_list_view .o_data_cell:contains('Enrollment Proposal Tour Graduate')",
             content: "Back on the list - the wizard closed",
         },
     ],

@@ -691,7 +691,10 @@ registry.category("web_tour.tours").add("ems_convalidation_grade_placement", {
             run: "edit 7",
         },
         { trigger: ".o_form_statusbar button[name='action_apply']", content: "Apply changes", run: "click" },
-        { trigger: ".o_em_matrix tbody tr input[data-column='0']:value(7)", content: "Applied" },
+        // The 7 just typed is already in the cell: only the notice tells it was applied. The grade is
+        // then read again into the module's column, and the single cell is left empty.
+        { trigger: ".o_notification:contains('graded')", content: "Applied" },
+        { trigger: ".o_form_view .o_form_saved .o_em_matrix tbody tr input[data-column='1']:value(7)", content: "And read again" },
     ],
 });
 

@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import { waitForOverlay } from "@ems/../tests/tours/overlay_helpers";
 
 // Issue #507: the family reviews and completes the contact details from the portal, reaching the
 // page from the Profile tab's button. Structural selectors (input names, hrefs) wherever possible,
@@ -143,11 +144,7 @@ registry.category("web_tour.tours").add("ems_contact_data_tutor", {
             // before it looks for any trigger. The test slows the server down so it is still up.
             run: async (helpers) => {
                 await helpers.click();
-                await new Promise((resolve) => setTimeout(resolve, 500));
-                const message = document.querySelector(".o_blockUI .o_message");
-                if (!message || !message.textContent.includes("Processing the requests")) {
-                    throw new Error("The processing overlay was not shown while sending");
-                }
+                await waitForOverlay("Processing the requests");
             },
         },
         {

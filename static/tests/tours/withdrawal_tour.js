@@ -153,7 +153,7 @@ registry.category("web_tour.tours").add("ems_archive_action_bulk_opens_wizard", 
         },
         {
             trigger:
-                `.o_list_view:not(:has(${studentRow("Archive Action Tour Bulk A")}))`,
+                `body:not(:has(.modal)) .o_list_view:not(:has(${studentRow("Archive Action Tour Bulk A")}))`,
             content: "Both withdrawn students no longer show under the default Students filter",
         },
     ],

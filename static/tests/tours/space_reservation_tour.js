@@ -48,7 +48,7 @@ registry.category("web_tour.tours").add("ems_space_reservation", {
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_form_saved .o_field_widget[name='reason']:contains('Tour reason'), .o_form_view .o_form_saved .o_field_widget[name='reason'] input",
+            trigger: "body:not(:has(.modal)) .o_form_view .o_form_saved .o_field_widget[name='reason'] input",
             content: "The reservation is saved and opened",
         },
         {

@@ -139,6 +139,7 @@ Technical reference for developers working on the EMS module.
 
 | Model | Description |
 |-------|-------------|
+| [ems.course_transition, ems.course_data_mixin](settings/course_transition.md) | How an approved transition is run in the background, and the records it hides at once and deletes afterwards |
 | [ems.course_transition_wizard](settings/course_transition_wizard.md) | End-of-year transition: study-scoped preview and apply, graduates archived as alumni, bulk placement from the destination enrollments and conditional course flip |
 
 ---

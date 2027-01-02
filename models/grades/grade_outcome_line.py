@@ -24,6 +24,9 @@ def check_typed_grade_fields(env, vals, typed_fields):
 
 class EmsGradeOutcomeLine(models.Model):
     _name = "ems.grade_outcome_line"
+    _inherit = ['ems.course_data_mixin']
+    _ems_course_from = ('grade_subject_id',)
+    _ems_transition_scope = "t.student_id = ANY(%(students)s)"
     _description = "Grade outcome line: a student's score for a single learning outcome within a grade session."
     _order = "student_id asc, outcome_id asc"
 

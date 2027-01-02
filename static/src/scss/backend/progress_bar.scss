@@ -1,0 +1,4 @@
+// Odoo compiles the progress bar in its own purple: here, the centre's colour.
+.o_progressbar .o_progress .bg-primary {
+    background-color: var(--primary) !important;
+}

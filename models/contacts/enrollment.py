@@ -11,9 +11,11 @@ class EmsEnrollment(models.Model):
     _name = "ems.enrollment"
     _description = "Enrollment: ternary relation between student-group-uf."
     _order = 'student_id, subject_id, group_id'
-    _inherit = ['ems.base', 'ems.quality.can.edit']
+    _inherit = ['ems.base', 'ems.quality.can.edit', 'ems.course_data_mixin']
+    _ems_course_from = ('student_id', 'group_id')
+    _ems_transition_scope = "t.active AND (t.student_id = ANY(%(students)s) OR t.group_id = ANY(%(groups)s))"
     _sql_constraints = [
-        ('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id)',
+        ('unique_student_group_subject', 'UNIQUE(student_id, group_id, subject_id, course_id)',
          'This student is already enrolled in this subject for this group.'),
     ]
 
@@ -38,7 +40,8 @@ class EmsEnrollment(models.Model):
     @api.model
     def default_get(self, fields_list):
         # TODO: unable to hide the "NEW" button based for only tutors...
-        res = super().default_get(fields_list)
+        form_helpers = {"user_is_admin", "user_is_tutor", "can_edit"} if self.env.su else set()
+        res = super().default_get([name for name in fields_list if name not in form_helpers])
         # Only MANUAL creation is blocked. create() itself goes through default_get
         # (_add_missing_default_values), so without the sudo escape hatch this guard also
         # blocked every programmatic caller - sale.order._ems_apply_destination_placement()
@@ -48,6 +51,8 @@ class EmsEnrollment(models.Model):
         # the request (the student confirming from the portal, the secretary confirming from
         # the backend) and the guard fired on them. env.su is what tells the two apart: a form
         # opened from the UI never carries it, a placement running on their behalf always does.
+        # Nor does it need the form's own helpers: worked out again for each subject of each student,
+        # they were most of the time a bulk placement took (issue #1100).
         if not self.env.su and {"user_is_admin", "can_edit"} & set(fields_list):
             # This happens when opening the form, when storing fires again but field per field
             if not self.get_user_can_edit_enrollments():
@@ -91,9 +96,14 @@ class EmsEnrollment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         enrollments = super().create(vals_list)
+        # Which classes and open evaluations there are is asked once for all of them: a course
+        # transition creates thousands, for groups that usually have neither yet (issue #1100).
+        taught = {(template.subject_id, group) for template in enrollments._ems_candidate_lines().attendance_template_id
+                  for group in template.group_ids}
         for enrollment in enrollments:
-            self._ems_resync_student_lines(enrollment.student_id, enrollment.subject_id)
-            enrollment._ems_sync_grade_subject_add()
+            if (enrollment.subject_id, enrollment.group_id) in taught:
+                self._ems_resync_student_lines(enrollment.student_id, enrollment.subject_id)
+        enrollments._ems_sync_grade_subject_add()
         return enrollments
 
     # What anybody who can't edit enrollments themselves (the tutor and the chiefs above them, see
@@ -168,16 +178,19 @@ class EmsEnrollment(models.Model):
         # the attendance side: a secretary is read-only on ems.attendance_schedule and a teacher only
         # sees the templates they teach, so without it the caller's own rights decided how much of the
         # roster got synced (seven ex-ESO students never reached SA1A's roll-call that way).
+        return self._ems_candidate_lines().filtered(self._ems_attends_line)
+
+    def _ems_candidate_lines(self):
+        """Every active schedule line of these enrollments' subjects and groups (sudo, see above)."""
         # active_test=True forced: an action's own active_test=False context would otherwise leak in
         # and bring back archived lines.
         if not self:
             return self.env['ems.attendance_schedule']
-        candidates = self.env['ems.attendance_schedule'].sudo().with_context(active_test=True).search([
+        return self.env['ems.attendance_schedule'].sudo().with_context(active_test=True).search([
             ('attendance_template_id.active', '=', True),
             ('attendance_template_id.subject_id', 'in', self.subject_id.ids),
             ('attendance_template_id.group_ids', 'in', (self.group_id | self.slot_ids.group_id).ids),
         ])
-        return candidates.filtered(self._ems_attends_line)
 
     @api.model
     def _ems_student_subject_enrollments(self, student, subject):
@@ -276,17 +289,20 @@ class EmsEnrollment(models.Model):
         ]))
 
     def _ems_sync_grade_subject_add(self):
-        self.ensure_one()
         # sudo(): same reasoning as _ems_attended_lines() - a teacher only sees
         # their own grade sessions (rule_grade_subject_teacher_own), so without it a session
         # belonging to a different teacher never got the new student's lines.
         sessions = self.env['ems.grade_subject'].sudo().search([
-            ('group_id', '=', self.group_id.id),
-            ('subject_id', '=', self.subject_id.id),
+            ('group_id', 'in', self.group_id.ids),
+            ('subject_id', 'in', self.subject_id.ids),
             ('state', '=', 'open'),
         ])
-        for session in sessions:
-            session._ems_add_students_lines(self.student_id)
+        if sessions:
+            enrollments = self.grouped(lambda enrollment: (enrollment.group_id, enrollment.subject_id))
+            for session in sessions:
+                enrolled = enrollments.get((session.group_id, session.subject_id))
+                if enrolled:
+                    session._ems_add_students_lines(enrolled.student_id)
 
     @api.model
     def _ems_sync_grade_subject_remove(self, student_id, group_id, subject_id):

@@ -3112,6 +3112,21 @@ msgstr "País"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__course_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_data_mixin__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__course_id
 msgid "Course"
 msgstr "Curso"
 
@@ -3394,6 +3409,7 @@ msgstr "¡Crea tu primera plantilla de autorización!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -3621,6 +3637,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -4201,6 +4218,7 @@ msgstr "Desactivado"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -4359,6 +4377,7 @@ msgstr "Documentos"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__done
 msgid "Done"
 msgstr "Hecho"
 
@@ -5989,6 +6008,7 @@ msgstr "Datos IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__id
 msgid "ID"
 msgstr "ID"
 
@@ -6841,6 +6861,7 @@ msgstr "Familia numerosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -7068,6 +7089,7 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__write_date
 msgid "Last Updated on"
 msgstr "Última actualización:"
 
@@ -10194,6 +10216,7 @@ msgstr "Iniciando proceso en segundo plano; recibirás una notificación al fina
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__state
 msgid "State"
 msgstr "Estado"
 
@@ -10497,6 +10520,7 @@ msgstr "Alumnos/as - Vista tutor/a"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__study_ids
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__study_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_scope_mixin__study_ids
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__study_ids
 msgid "Studies"
 msgstr "Estudios"
 
@@ -12881,6 +12905,7 @@ msgstr "Salida original"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__note
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__error
 msgid "Reason"
 msgstr "Motivo"
 
@@ -15562,16 +15587,19 @@ msgstr "Beneficios reaplicados por %s: la factura se ha regenerado con el estado
 #: model:ir.actions.act_window,name:ems.action_course_transition_wizard
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
+#: model:ir.actions.server,name:ems.action_course_transition_open
 msgid "Set up the next course"
 msgstr "Preparar el curso siguiente"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__source_course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__source_course_id
 msgid "Outgoing course"
 msgstr "Curso saliente"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__target_course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__target_course_id
 msgid "Incoming course"
 msgstr "Curso entrante"
 
@@ -15592,6 +15620,7 @@ msgstr "Transicionado"
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__preview
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_title_import_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__preview
 msgid "Preview"
 msgstr "Previsualizar"
 
@@ -15611,6 +15640,7 @@ msgstr "Previsualizar"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__result
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__result_html
 msgid "Result"
 msgstr "Resultado"
 
@@ -15682,6 +15712,7 @@ msgstr "Evaluaciones incompletas"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__delete_count
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__record_total
 msgid "Records to delete"
 msgstr "Registros a borrar"
 
@@ -15707,11 +15738,13 @@ msgstr "He hecho una copia de seguridad"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__audit_file
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__audit_file
 msgid "Transition log (CSV)"
 msgstr "Registro de la transición (CSV)"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__audit_file_name
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__audit_file_name
 msgid "Audit File Name"
 msgstr "Nombre del archivo de auditoría"
 
@@ -15842,11 +15875,6 @@ msgstr "Transición de curso aplicada"
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
 msgid "Apply the transition"
 msgstr "Aplicar la transición"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
-msgid "Download the transition log (CSV)"
-msgstr "Descargar el registro de la transición (CSV)"
 
 #. module: ems
 #. odoo-python
@@ -16157,112 +16185,6 @@ msgid ""
 "not use the enrollment flow, so that is the expected state until the "
 "September Esfer@ re-import: %s."
 msgstr "%s estudiantes no tienen matrícula para el curso entrante. Su estudio no usa el flujo de matrícula, así que es lo esperado hasta la reimportación de Esfer@ de septiembre: %s."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "joining their group"
-msgstr "se incorporan a su grupo"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduating and leaving"
-msgstr "se gradúan y se van"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduating and continuing"
-msgstr "se gradúan y continúan"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "becoming applicants"
-msgstr "pasan a solicitantes"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid ""
-"Applying the transition: %(detail)s. %(records)s operational record(s) will "
-"be deleted. This can take several minutes — do not close this window."
-msgstr "Aplicando la transición: %(detail)s. Se borrarán %(records)s registros operativos. Puede tardar varios minutos — no cierres esta ventana."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "pending confirmation"
-msgstr "pendientes de confirmar"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "with no enrollment"
-msgstr "sin matrícula"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
-msgid ""
-"The operational records of the outgoing course will be deleted and this "
-"cannot be undone. It can take several minutes: do not close the window while"
-" it runs. Apply the transition?"
-msgstr "Los registros operativos del curso saliente se borrarán y esto no se puede deshacer. Puede tardar varios minutos: no cierres la ventana mientras se ejecuta. ¿Aplicar la transición?"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "Applying the transition…"
-msgstr "Aplicando la transición…"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "join their group"
-msgstr "se incorporan a su grupo"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduate and leave"
-msgstr "se gradúan y se van"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduate and continue"
-msgstr "se gradúan y continúan"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "become applicants"
-msgstr "pasan a solicitantes"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "are pending confirmation"
-msgstr "están pendientes de confirmar"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "have no enrollment"
-msgstr "no tienen matrícula"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "%s operational record(s) will be deleted."
-msgstr "Se borrarán %s registros operativos."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "This can take several minutes — do not close this window."
-msgstr "Puede tardar varios minutos — no cierres esta ventana."
 
 #. module: ems
 #. odoo-python
@@ -20803,6 +20725,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_search
 #: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__review
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__warnings
 msgid "To review"
 msgstr "Por revisar"
 
@@ -35199,6 +35122,7 @@ msgstr "Sesiones de preparación"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__preparing
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__preparing
 msgid "Preparing"
 msgstr "En preparación"
 
@@ -50822,6 +50746,7 @@ msgstr "Acogida"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__progress
 msgid "Progress"
 msgstr "Seguimiento"
 
@@ -55869,6 +55794,7 @@ msgstr "Motivo de la reserva"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__now
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__now
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__progress_text
 msgid "Now"
 msgstr "Ahora"
 
@@ -74800,12 +74726,6 @@ msgid "The transition has not been applied and nothing has been changed."
 msgstr "La transición no se ha aplicado y no se ha cambiado nada."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/course_transition_wizard.py:0
-msgid "This transition has already been applied. To transition other studies, close this window and open \"Set up the next course\" again."
-msgstr "Esta transición ya se ha aplicado. Para hacer la de otros estudios, cierra esta ventana y vuelve a abrir «Preparar el curso siguiente»."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__counts_as_worked
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
 msgid "Hours count as worked"
@@ -74822,3 +74742,330 @@ msgstr "Al descartar una ausencia por este motivo se registra el fichaje del doc
 #: code:addons/ems/models/employees/absence_pending.py:0
 msgid "The discarded hours count as worked."
 msgstr "Las horas descartadas cuentan como trabajadas."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s y %(count)s más"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The transition has not been applied and nothing has been "
+"changed.</strong>"
+msgstr ""
+"<strong>La transición no se ha aplicado y no ha cambiado nada.</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>You can leave this page and go on working.</strong>\n"
+"                            The transition goes on in the background and you will get a notice when it ends, whether it has\n"
+"                            been applied or not. Nothing changes for anybody until it is applied."
+msgstr ""
+"<strong>Puedes salir de esta página y seguir trabajando.</strong>\n"
+"                            La transición sigue en segundo plano y recibirás un aviso cuando acabe, tanto si se ha\n"
+"                            aplicado como si no. No cambia nada para nadie hasta que se aplique."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid ""
+"Another course transition is already starting, so this one has not been "
+"launched. Wait for it to finish and open \"Set up the next course\" again to"
+" see what is left."
+msgstr ""
+"Ya se está iniciando otra transición de curso, por eso esta no se ha "
+"lanzado. Espera a que acabe y vuelve a abrir «Preparar el curso siguiente» "
+"para ver qué queda."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__applied
+msgid "Applied"
+msgstr "Aplicada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__applied_date
+msgid "Applied on"
+msgstr "Aplicada el"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__applying
+msgid "Applying"
+msgstr "Aplicándola"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"Applying the transition. It can take a couple of minutes, and until it ends "
+"nothing has changed."
+msgstr ""
+"Se está aplicando la transición. Puede tardar un par de minutos, y hasta que"
+" no acabe no habrá cambiado nada."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+#: model:ir.model,name:ems.model_ems_course_transition
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid "Course transition"
+msgstr "Transición de curso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Course transition: %s"
+msgstr "Transición de curso: %s"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_course_transitions
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_list
+msgid "Course transitions"
+msgstr "Transiciones de curso"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Course transitions launched"
+msgstr "Transiciones de curso lanzadas"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__course_changed
+msgid "Current course changed"
+msgstr "Curso actual cambiado"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__cursor
+msgid "Cursor"
+msgstr "Posición"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_data_mixin__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__pending_deletion_id
+msgid "Deleted by the transition"
+msgstr "Borrado por la transición"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__cleaning
+msgid "Deleting last year's records"
+msgstr "Borrando los registros del curso pasado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"Deleting last year's records: %(count)s of %(total)s. Nobody sees them any "
+"more."
+msgstr ""
+"Se están borrando los registros del curso pasado: %(count)s de %(total)s. Ya"
+" no los ve nadie."
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_course_transition_ir_actions_server
+msgid "EMS: Resume an interrupted course transition"
+msgstr "EMS: reanudar una transición de curso interrumpida"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__end_date
+msgid "Finished on"
+msgstr "Terminada el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__job_uuid
+msgid "Job Uuid"
+msgstr "Identificador de la tarea"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Last year's records are still to be deleted"
+msgstr "Los registros del curso pasado todavía se tienen que borrar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__user_id
+msgid "Launched by"
+msgstr "Lanzada por"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_list
+msgid "Launched on"
+msgstr "Lanzada el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Looking for last year's records: %(count)s of about %(total)s."
+msgstr ""
+"Se están buscando los registros del curso pasado: %(count)s de unos "
+"%(total)s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__failed
+msgid "Not applied"
+msgstr "No aplicada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"Once it is solved, open \"Set up the next course\" again from the settings."
+msgstr ""
+"Cuando esté resuelto, vuelve a abrir «Preparar el curso siguiente» desde los"
+" ajustes."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_course_transition__course_changed
+msgid "Only the run that leaves no study pending changes it."
+msgstr "Solo lo cambia la transición que no deja ningún estudio pendiente."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__record_count
+msgid "Records processed"
+msgstr "Registros procesados"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__resume_count
+msgid "Resume Count"
+msgstr "Reanudaciones"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course.py:0
+msgid ""
+"The centre has no course yet: create one and set it as the current course in"
+" the settings."
+msgstr ""
+"El centro todavía no tiene ningún curso: crea uno e indícalo como curso "
+"actual en los ajustes."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The chosen studies are already in the new course: %s"
+msgstr "Los estudios elegidos ya están en el curso nuevo: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/course_data_mixin.py:0
+msgid "The course of a record is set by EMS and cannot be changed."
+msgstr "El curso de un registro lo pone EMS y no se puede cambiar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The course transition has not been applied"
+msgstr "La transición de curso no se ha aplicado"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The new course has started: %s"
+msgstr "El curso nuevo ya ha empezado: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
+msgid ""
+"The operational records of the outgoing course will be deleted and this "
+"cannot be undone. It runs in the background: you can go on working and you "
+"will get a notice when it ends. Apply the transition?"
+msgstr ""
+"Se borrarán los registros operativos del curso que acaba y esto no se puede "
+"deshacer. Se hace en segundo plano: puedes seguir trabajando y recibirás un "
+"aviso cuando acabe. ¿Quieres aplicar la transición?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_course_transition__applied
+msgid "The records this transition deletes no longer exist for anybody."
+msgstr "Los registros que borra esta transición ya no existen para nadie."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The server stopped while it was running."
+msgstr "El servidor se detuvo mientras se estaba haciendo."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"The transition was applied correctly and nobody sees last year's records, "
+"but deleting them keeps failing. EMS goes on trying; the reason is:"
+msgstr ""
+"La transición se ha aplicado correctamente y nadie ve los registros del "
+"curso pasado, pero borrarlos sigue fallando. EMS lo seguirá intentando; el "
+"motivo es:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The chosen studies are already in the new course.</strong>\n"
+"                            The centre's current course will change when the studies still pending make the transition.\n"
+"                            <span invisible=\"state != 'cleaning'\"> What is left now is to close the portal access of the graduates\n"
+"                                who leave and to free the space of last year's records, which nobody sees any more.</span>"
+msgstr ""
+"<strong>Los estudios elegidos ya están en el curso nuevo.</strong>\n"
+"                            El curso actual del centro cambiará cuando hagan la transición los estudios que quedan pendientes.\n"
+"                            <span invisible=\"state != 'cleaning'\"> Ahora solo queda cerrar el acceso al portal de los graduados que se van\n"
+"                                y liberar el espacio de los registros del curso pasado, que ya no ve nadie.</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The new course has started.</strong>\n"
+"                            <span invisible=\"state != 'cleaning'\"> Everybody can work with it already: what is left is to close the\n"
+"                                portal access of the graduates who leave and to free the space of last year's records, which\n"
+"                                nobody sees any more.</span>"
+msgstr ""
+"<strong>El curso nuevo ya ha empezado.</strong>\n"
+"                            <span invisible=\"state != 'cleaning'\"> Todo el mundo puede trabajar en él: solo queda cerrar el acceso al portal\n"
+"                                de los graduados que se van y liberar el espacio de los registros del curso pasado, que ya no ve\n"
+"                                nadie.</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid "<strong>These graduates have to be reviewed by hand.</strong>"
+msgstr "<strong>Hay que revisar a mano a estos graduados.</strong>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Closing the portal access of the graduates who leave: %s left."
+msgstr "Cerrando el acceso al portal de los graduados que se van: quedan %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Graduates to review after the course transition"
+msgstr "Graduados que hay que revisar tras la transición de curso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The transition was applied correctly, but there is something to review by hand:"
+msgstr "La transición se ha aplicado correctamente, pero hay algo que revisar a mano:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__graduates_to_retire
+msgid "Graduates To Retire"
+msgstr "Graduados por dar de baja del portal"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_wizard_form.js:0
+msgid "This can take several minutes — do not close this window."
+msgstr "Puede tardar varios minutos — no cierres esta ventana."

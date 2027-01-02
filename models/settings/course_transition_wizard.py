@@ -4,12 +4,15 @@ import base64
 import csv
 import io
 
+from markupsafe import Markup
+from psycopg2 import OperationalError
 from psycopg2.errors import LockNotAvailable
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import split_every
 
-from ..shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY
+from ..shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY, EMS_SKIP_AUTO_SCHEDULE_SYNC
 
 # Actions the preview predicts for each student of the scope. They are the wizard's
 # whole vocabulary: every student in scope ends up in exactly one of them.
@@ -23,6 +26,10 @@ TRANSITION_ACTIONS = [
     ('unplaced', 'Enrollment with no destination group'),
     ('missing', 'No enrollment for the next course'),
 ]
+
+# What the run keeps of an approved preview, besides its lines: the numbers of its summary.
+SUMMARY_COUNTS = ('graduate_count', 'graduate_continue_count', 'graduate_pending_count', 'place_count', 'missing_count', 'delete_count')
+LINE_FIELDS = ('student_id', 'study_id', 'source_group_id', 'action', 'destination_group_id')
 
 # What the preview is about: changing any of them leaves it out of date.
 SCOPE_FIELDS = ('source_course_id', 'target_course_id', 'study_ids')
@@ -45,7 +52,6 @@ class ems_course_transition_wizard(models.TransientModel):
     state = fields.Selection(string="State", selection=[
         ('draft', 'Draft'),
         ('preview', 'Preview'),
-        ('done', 'Done'),
     ], default='draft', required=True)
 
     line_ids = fields.One2many(string="Preview", comodel_name="ems.course_transition_wizard.line",
@@ -115,6 +121,23 @@ class ems_course_transition_wizard(models.TransientModel):
     def _scope_groups(self):
         self.ensure_one()
         return self.env['ems.group'].search([('study_id', 'in', self.study_ids.ids)])
+
+    def _scope_reinforcement_groups(self):
+        """The reinforcement groups of the studies being transitioned. They belong to no study, so
+        _scope_groups() does not see them: theirs are the ones whose parent groups are all in a study
+        of this run or of an earlier one."""
+        self.ensure_one()
+        return self.env['ems.group'].search([
+            ('group_type', '=', 'reinforcement'), ('parent_group_ids.study_id', 'in', self.study_ids.ids),
+        ]).filtered(lambda group: all(
+            study in self.study_ids or study.transition_state == 'transitioned' for study in group.parent_group_ids.study_id))
+
+    def _deletion_scope(self):
+        """Whose records the run deletes, see _ems_transition_scope in ems.course_data_mixin. By student
+        and by group: a student already pulled out by the run of its destination study is no longer in
+        _scope_students(), and its records in these groups would stay for ever."""
+        self.ensure_one()
+        return {'students': self._scope_students().ids, 'groups': (self._scope_groups() | self._scope_reinforcement_groups()).ids}
 
     def _orphan_students(self):
         """Active students that belong to no run at all, whatever studies are picked.
@@ -279,7 +302,12 @@ class ems_course_transition_wizard(models.TransientModel):
             return []
         return [_("%(count)s student(s) have changed since the preview (group, enrollment, graduation or withdrawal): "
                   "%(students)s. Press \"Preview\" again and check it before applying.",
-                  count=len(students), students=", ".join(students[:10].mapped('display_name')))]
+                  count=len(students), students=self._names(students.mapped('display_name')))]
+
+    def _names(self, names, limit=10):
+        """The first ones and how many are left out, so that a list never disagrees with its count."""
+        listed = ", ".join(names[:limit])
+        return _("%(names)s and %(count)s more", names=listed, count=len(names) - limit) if len(names) > limit else listed
 
     def _collect_blockers(self, order_index):
         """Conditions that make the transition unsafe. Returns a list of messages;
@@ -292,7 +320,7 @@ class ems_course_transition_wizard(models.TransientModel):
         not_final = self._last_round_sessions().filtered(lambda session: session.state != 'final')
         if not_final:
             blockers.append(_("The last round is not finalised in %s evaluation session(s): %s.")
-                            % (len(not_final), ", ".join(not_final.mapped('display_name')[:10])))
+                            % (len(not_final), self._names(not_final.mapped('display_name'))))
 
         # A confirmed enrollment with no destination group used to be a warning saying it
         # would be skipped. The outcome was not recoverable through the UI, so it refuses.
@@ -302,7 +330,7 @@ class ems_course_transition_wizard(models.TransientModel):
                               "would be placed by them: %s. Fill the group in — the \"Suggest "
                               "destination group\" action of the \"Students without destination\" "
                               "report does it in bulk — and preview again.")
-                            % (len(unplaced), ", ".join(unplaced.mapped('partner_id.display_name')[:10])))
+                            % (len(unplaced), self._names(unplaced.mapped('partner_id.display_name'))))
 
         # A student of a study that enrolls through the enrollment flow and has NO
         # enrollment at all is either a leaver nobody registered or somebody forgotten.
@@ -318,7 +346,7 @@ class ems_course_transition_wizard(models.TransientModel):
                               "and their study enrolls through it: %s. Either register their "
                               "withdrawal or send them an enrollment proposal — a draft one is "
                               "enough — and preview again.")
-                            % (len(stranded), ", ".join(stranded.mapped('student_id.display_name')[:10])))
+                            % (len(stranded), self._names(stranded.mapped('student_id.display_name'))))
 
         # This run places students coming from a study it is not transitioning, and their
         # history is frozen as they leave: refuse rather than freeze it half-way.
@@ -392,16 +420,16 @@ class ems_course_transition_wizard(models.TransientModel):
         ])
 
     def _delete_count(self):
-        """How many operational records step 8 would delete, for the scope."""
+        """About how many records the run would delete: what hangs from these goes with them."""
         self.ensure_one()
         students = self._scope_students()
-        groups = self._scope_groups()
+        groups = self._scope_groups() | self._scope_reinforcement_groups()
         sessions = self.env['ems.grade_subject'].search([('group_id', 'in', groups.ids)])
         return sum([
-            self.env['ems.enrollment'].search_count([('student_id', 'in', students.ids)]),
+            self.env['ems.enrollment'].search_count(['|', ('student_id', 'in', students.ids), ('group_id', 'in', groups.ids)]),
             len(sessions),
-            len(sessions.mapped('grade_outcome_line_ids')),
-            len(sessions.mapped('grade_subject_line_ids')),
+            self.env['ems.grade_outcome_line'].search_count([('grade_subject_id', 'in', sessions.ids)]),
+            self.env['ems.grade_subject_line'].search_count([('grade_subject_id', 'in', sessions.ids)]),
             self.env['ems.attendance_session_line'].search_count([('student_id', 'in', students.ids)]),
         ])
 
@@ -522,14 +550,14 @@ class ems_course_transition_wizard(models.TransientModel):
                               "so they are not placed here: they keep their enrollment and join "
                               "their group when that study transitions. Meanwhile they are left "
                               "with no group: %s.")
-                            % (len(elsewhere), ", ".join(elsewhere.mapped('student_id.display_name')[:10])))
+                            % (len(elsewhere), self._names(elsewhere.mapped('student_id.display_name'))))
         orphans = self._orphan_students()
         if orphans:
             warnings.append(_("%s active student(s) have no group at all, so no run can see "
                               "them: their academic history is not frozen and their records "
                               "are not cleaned. Give them a group or register their "
                               "withdrawal before applying: %s.")
-                            % (len(orphans), ", ".join(orphans.mapped('display_name')[:10])))
+                            % (len(orphans), self._names(orphans.mapped('display_name'))))
         # The ones whose study DOES use the flow are a blocker, not a warning.
         expected = self.line_ids.filtered(
             lambda line: line.action == 'missing' and not line.study_id.uses_enrollment_flow)
@@ -537,7 +565,7 @@ class ems_course_transition_wizard(models.TransientModel):
             warnings.append(_("%s student(s) have no enrollment for the incoming course. Their "
                               "study does not use the enrollment flow, so that is the expected "
                               "state until the September Esfer@ re-import: %s.")
-                            % (len(expected), ", ".join(expected.mapped('student_id.display_name')[:10])))
+                            % (len(expected), self._names(expected.mapped('student_id.display_name'))))
         incoming_drafts = self.env['sale.order'].search_count([
             ('ems_course_id', '=', self.target_course_id.id),
             ('ems_study_id', 'in', self.study_ids.ids),
@@ -565,7 +593,7 @@ class ems_course_transition_wizard(models.TransientModel):
         if mixed:
             warnings.append(_("%s attendance template(s) also cover groups outside the scope "
                               "and will NOT be archived: %s.")
-                            % (len(mixed), ", ".join(mixed.mapped('display_name')[:10])))
+                            % (len(mixed), self._names(mixed.mapped('display_name'))))
         if self.template_count:
             warnings.append(_("%s attendance template(s) will be archived.") % self.template_count)
         if self.calendar_block_count:
@@ -579,7 +607,7 @@ class ems_course_transition_wizard(models.TransientModel):
         else:
             warnings.append(_("The current course will NOT change yet; %s study(ies) stay pending: %s.")
                             % (len(self.pending_study_ids),
-                               ", ".join(self.pending_study_ids.mapped('display_name')[:10])))
+                               ", ".join(self.pending_study_ids.mapped('display_name'))))
         return warnings
 
     def _board_mismatches(self, order_index):
@@ -604,12 +632,12 @@ class ems_course_transition_wizard(models.TransientModel):
             return []
         return [_("%(count)s student(s) have an enrollment for the incoming course that does not match "
                   "the evaluation board's decision; the enrollment is what is applied: %(students)s.",
-                  count=len(mismatched), students=", ".join(mismatched[:10]))]
+                  count=len(mismatched), students=self._names(mismatched))]
 
     def _as_html(self, messages):
         if not messages:
             return ""
-        return "<ul>%s</ul>" % "".join("<li>%s</li>" % message for message in messages)
+        return Markup("<ul>%s</ul>") % Markup("").join(Markup("<li>%s</li>") % message for message in messages)
 
     def action_preview(self):
         """Dry run: writes nothing outside the wizard itself."""
@@ -672,37 +700,28 @@ class ems_course_transition_wizard(models.TransientModel):
         try:
             self.env['ems.student.year_record'].sudo().generate_for_students(
                 students, self.source_course_id)
+        except OperationalError:
+            raise  # somebody was writing the same records: the queue tries the whole run again
         except Exception as error:
             raise UserError(_(
                 "The academic history could not be generated, so the transition was "
                 "aborted and nothing has been changed: %s") % error)
 
-    def _apply_graduates(self, graduates):
-        """Steps 1, 2 and 2b — alumni, portal and archive.
-
-        The order is load-bearing: the conversion detaches the student from its group,
-        the revoke needs the portal user gone before the archive, and Odoo refuses to
-        archive a contact still linked to an active portal user. A student whose revoke
-        failed is reported and left active rather than raising, so one broken portal
-        account cannot roll back a batch of hundreds. Returns the issues to audit.
-        """
+    def _apply_graduates(self, run, graduates):
+        """Steps 1, 2 and 2b - whoever finishes and leaves becomes alumni here. Their portal access and
+        their archiving take a while each and nobody waits for them, so the run does that afterwards
+        (ems.course_transition._retire_batch). Returns the issues to audit."""
         self.ensure_one()
-        issues = []
-        if not graduates:
-            return issues
         # The graduation wizard already wrote it, but the mark is permanent and the
         # conversion reads it to tell an alumnus from a withdrawal: make sure.
         graduates.write({'has_graduated': True})
         graduates._ems_convert_to_ex_student()
-        for graduate in graduates:
-            # Issue #687: a summer Erasmus+ mobility keeps the portal until it is closed, which
-            # then retires the graduate (res.partner._ems_erasmus_release_graduate).
-            if graduate._ems_erasmus_open_mobility():
-                issues.append(_("%s: kept on the portal until their Erasmus+ mobility is closed")
-                              % graduate.display_name)
-                continue
-            issues += graduate._ems_retire_graduate()
-        return issues
+        # Issue #687: a summer Erasmus+ mobility keeps the portal until it is closed, which
+        # then retires the graduate (res.partner._ems_erasmus_release_graduate).
+        travelling = graduates & graduates._ems_erasmus_open_mobility_partners()
+        run.graduates_to_retire = (graduates - travelling).ids
+        return [_("%s: kept on the portal until their Erasmus+ mobility is closed", graduate.display_name)
+                for graduate in travelling]
 
     def _apply_continuing_graduates(self, graduates):
         """Step 2c — the graduates who stay at the centre.
@@ -757,7 +776,7 @@ class ems_course_transition_wizard(models.TransientModel):
     def _apply_placement(self):
         """Steps 3 and 4 — destination group, then subject enrollments.
 
-        Both are the one bulk call to sale.order._ems_apply_destination_placement(),
+        Both are one bulk call to sale.order._ems_apply_destination_placement(),
         already idempotent and already ordered (the ems.enrollment domain demands a
         'student', so the conversion has to come first). An enrollment confirmed
         without a destination group is skipped by the helper and was reported as
@@ -765,18 +784,13 @@ class ems_course_transition_wizard(models.TransientModel):
         needs to tell them from the ones nobody moved.
         """
         self.ensure_one()
-        placed = self.env['res.partner']
-        for order in self._incoming_orders():
-            if not order.ems_group_id:
-                continue
-            student = order.partner_id
-            # An applicant, or an ex-student coming back, has to be a student again
-            # before it can hold subject enrollments.
-            if student.contact_type in ('applicant', 'alumni', 'withdrawal'):
-                student._ems_convert_to_student()
-            order._ems_apply_destination_placement()
-            placed |= student
-        return placed
+        orders = self._incoming_orders().filtered('ems_group_id')
+        # An applicant, or an ex-student coming back, has to be a student again
+        # before it can hold subject enrollments.
+        orders.partner_id.filtered(
+            lambda student: student.contact_type in ('applicant', 'alumni', 'withdrawal'))._ems_convert_to_student()
+        orders._ems_apply_destination_placement()
+        return orders.partner_id
 
     def _apply_detach_unplaced(self, students, placed):
         """Step 4b — take whoever nobody placed out of the group that has just ended.
@@ -810,56 +824,17 @@ class ems_course_transition_wizard(models.TransientModel):
         return len(stranded)
 
     def _apply_calendar_archival(self):
-        """Step 7a — archives every migrating teacher calendar block found by
-        `_migrating_calendar_blocks()`. That's the ONLY thing this step does to the calendar side
-        (bottom-up sync redesign, Phase 7, 2026-09-08) — archiving a `resource.calendar.attendance`
-        row is a write the automatic hook (Phase 4) reacts to on its own, resyncing the affected
-        teacher(s) exactly as it would for any other calendar change: a template with no teacher
-        left actively supporting it gets archived outright (cascading to its lines); a still-shared
-        template loses only the departing teacher(s), via `_write_or_new_version()` if it
-        `has_sessions` (never a raw `teacher_ids` write — see that method's own reasoning) or a
-        plain write otherwise; a line no longer backed by ANY of a teacher's current calendar
-        blocks gets archived as a natural side effect of comparing the teacher's whole current
-        calendar against their existing lines. This used to be reimplemented by hand here — a
-        parallel FK/fallback lookup (`find_schedule_lines_for_teaching`) plus its own per-template
-        departure decision — because the calendar and the template could genuinely drift apart back
-        then (see `_migrating_calendar_blocks()`'s own docstring for why that's no longer possible).
-        Confirmed empirically before removing it: temporarily un-suppressing the hook here and
-        re-running the full `TestCourseTransition` suite passed 124 of 127 tests unchanged; the 3
-        failures were fixtures built around exactly the drifted-calendar scenario this redesign
-        makes structurally impossible now, and were deleted rather than adapted (see git history
-        for their removal and docs/en/developers/settings/course_transition_wizard.md).
-
-        Session archival stays a separate, explicit, deliberately UNSCOPED step below — the sync
-        pipeline never touches `attendance_session_ids` on its own (see
-        `docs/en/developers/attendance/attendance_schedule.md`), and a teacher whose calendar was
-        already fully archived in an EARLIER run (so they never even enter `affected_teachers` this
-        time) can still have a stale line from back then whose session catch-up was simply never
-        reached. Real example that surfaced this (2026-08-10): David Delgado's own template/line
-        had already been archived by a previous run, his whole 2025-2026 calendar was already
-        archived too (fully rolled over already), yet 4 of his session headers stayed active
-        because nothing ever triggered a look at that specific, by-then-inactive line again.
-
-        Returns the distinct set of teachers whose calendar had at least one migrating block this
-        run - captured *before* archiving them, since `_migrating_calendar_blocks()`'s own search
-        would otherwise silently exclude them once archived - for `_apply_calendar_rollover()` to
-        check afterwards (phases 6-7).
-
-        See plans/course_transition_teacher_schedule_archival.md, phase 5c.
-        """
+        """Step 7a - archives the teachers' calendar blocks of the classes that end (see
+        _migrating_calendar_blocks()) and returns those teachers, whose calendar is then rolled over
+        and synchronised (_apply_schedule_sync())."""
         self.ensure_one()
         blocks = self._migrating_calendar_blocks()
-        affected_teachers = blocks.mapped('employee_id')
+        teachers = blocks.mapped('employee_id')
         blocks.action_archive()
-
-        # Only the sessions still active: the archived ones of past courses only grow (issue #1099).
-        self.env['ems.attendance_session_header'].search([
-            ('active', '=', True), ('attendance_schedule_id.active', '=', False)]).action_archive()
-        return affected_teachers
+        return teachers
 
     def _apply_calendar_rollover(self, teachers):
-        """Step 7b — phases 6+7 of the plan: for every teacher `_apply_calendar_archival()` just
-        touched, checks whether their CURRENT calendar has zero remaining *active teaching* blocks
+        """Step 7b — for every teacher `_apply_calendar_archival()` just touched, checks whether their CURRENT calendar has zero remaining *active teaching* blocks
         (a non-teaching commitment - guard duty, a meeting... - doesn't count, and doesn't block the
         rollover) — if so, rolls them onto a calendar for `target_course_id`, reactivating one
         already made for that exact (teacher, course) pair if one exists (a previous transition
@@ -885,35 +860,27 @@ class ems_course_transition_wizard(models.TransientModel):
             if next_calendar:
                 next_calendar.action_unarchive()
             else:
+                # Without the 15 blocks Odoo gives a new calendar, which the framework replaces at once.
                 next_calendar = self.env['resource.calendar'].create({
-                    'employee_id': teacher.id, 'course_id': self.target_course_id.id,
+                    'employee_id': teacher.id, 'course_id': self.target_course_id.id, 'attendance_ids': [],
                 })
                 next_calendar.seed_from_framework(
                     calendar.source_framework_id or self.env.company.default_schedule_framework_id)
             calendar.action_archive()
             teacher.resource_calendar_id = next_calendar
 
-    def _apply_teaching_resync(self, teachers):
-        """Step 7c (added 2026-09-01, see plans/course_transition_stale_teacher_assignments.md) -
-        resyncs 'ems.teaching' for every teacher `_apply_calendar_archival()` found migrating,
-        straight from their own CURRENT 'resource_calendar_id' (whichever `_apply_calendar_
-        rollover()` just above left them on: a fresh one for a fully rolled-over teacher, empty
-        of teaching entries; the SAME one, partially archived, for a teacher who still teaches
-        part of their old schedule). Mirrors 'ems.attendance_template.regenerate_all_from_
-        calendars()' 's own calendar-as-source-of-truth resync, but scoped and lightweight - never
-        touches templates, so it is safe to call from this interactive wizard action (unlike
-        '_regenerate_all_from_calendars()', whose own docstring restricts it to an offline
-        migration window).
+    def _apply_schedule_sync(self, teachers):
+        """Step 7c - what hangs from the calendars that have just changed follows them as after any
+        other calendar change, in one go per teacher: their teachings (with the tutorship of a group
+        they no longer teach), the attendance templates and their schedules. A template nobody
+        supports any more is archived; a shared one only loses the teachers who leave it.
 
-        This is the ONLY place 'ems.teaching' ever gets reconciled as a consequence of a course
-        transition - before this, a departed/reassigned teacher's stale teaching links (and, via
-        'ems.teaching.unlink()' 's own cleanup, their group's stale 'tutor_id') survived
-        indefinitely, since neither the calendar archival above nor the working-schedule
-        importer's own call to 'ems.teaching._sync_from_schedule(..., replace=False)' (deliberately
-        additive-only, by design - one imported file is only ever one slice of the centre's
-        schedule) ever remove a stale entry outright."""
-        for teacher in teachers:
-            self.env['ems.teaching']._sync_from_schedule(teacher, teacher._teaching_entries_from_calendar())
+        The sessions of the archived schedules go last and are not limited to these teachers: the
+        sync never touches sessions, and a calendar archived by an earlier run has no teacher here."""
+        teachers._ems_sync_schedule_from_calendar_unless_suppressed()
+        # Only the sessions still active: the archived ones of past courses only grow (issue #1099).
+        self.env['ems.attendance_session_header'].search([
+            ('active', '=', True), ('attendance_schedule_id.active', '=', False)]).action_archive()
 
     def _apply_planning_rollover(self):
         """Step - copies every ems.planning (and its planning_outcome_ids) of the studies in
@@ -951,61 +918,21 @@ class ems_course_transition_wizard(models.TransientModel):
             })
 
     def _apply_attendance_records_archival(self):
-        """Archives every ems.attendance_justification / ems.attendance_issue_status (+ its
-        now-emptied ems.attendance_issue_student/ems.attendance_issue_tutor parents) whose
-        underlying attendance is already archived - found 2026-08-10 auditing real dev data
-        before a batch import: 2 justifications and 27 "daily issue" rows (10 tutor + 17 status)
-        were sitting active, all referencing sessions that were themselves already correctly
-        archived. Neither model has any direct link to the course/study being transitioned - only
-        an indirect one through the ems.attendance_session_header they were generated for - and
-        `_ems_clear_operational_records()` (the other place attendance issues get cleaned up,
-        by DELETING them for a student actually leaving the centre) only runs for students in
-        `_scope_students()`, which is captured by CURRENT group membership - a student already
-        detached from any group (e.g. by an earlier run's `_apply_detach_unplaced()`, or a
-        reinforcement-group student never captured by `main_group_id` at all) falls outside that
-        scope forever, exactly the gap that left the real leftover data behind. This check is
-        keyed on the session's own archived state instead, which both catches that gap and stays
-        correct regardless of which specific transition run originally archived the session.
+        """Archives the justifications and attendance issues left without any live roll-call.
 
-Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_records()`
-        (moved there 2026-08-10, found the hard way: calling it earlier archived an issue_student/
-        _tutor with zero children *before* `_ems_clear_operational_records()` got a chance to
-        search for and DELETE that same record for a student genuinely leaving in this run - that
-        method's own search only ever sees `active=True` rows by default, so the already-archived
-        record became invisible to it and survived archived instead of deleted). Running last
-        means this only ever catches what that deletion step was never going to touch anyway -
-        this run's own newly-archived sessions, and any pre-existing stray leftover from an
-        earlier run (e.g. a student already stranded before this run even started). Archives
-        (never deletes) - unlike `_ems_clear_operational_records()`'s deletion, which is
-        specifically justified there for a student who has actually left and whose stats are
-        already frozen in the year record; these records have no such freezing step, so archiving
-        (keeping them findable via the "Archived" filter) is the safer default, matching every
-        other attendance model in this system.
+        What belongs to a student of the scope is deleted by the run itself. This is for the rest: a
+        student already out of every group (an earlier run, a reinforcement group) is in nobody's
+        scope, and their records would stay active for ever. So it looks at the session, archived a
+        moment ago or long before, and not at the student. Archived, not deleted: no year record has
+        been frozen for them in this run.
 
-        **Justifications: `attendance_session_line_ids` is NOT the real link** (found 2026-08-10,
-        re-running a real transition after the first version of this method - 2 justifications
-        still survived it with zero lines on that M2M). That field is a form-editing convenience
-        ("Many2many needed in order to update values" per its own code comment) kept in sync with
-        the real link only when a justification is created/edited *through the UI*. The real,
-        authoritative link is `ems.attendance_session_line.attendance_justification_id`/
-        `attendance_prevision_id` (a Many2one FROM the line TO the justification) - set
-        automatically by `_auto_populate_lines()` whenever a session gets created for a date a
-        justification already covers (`get_current_justification_by_student()`),
-        *without* ever syncing that back onto the justification's own M2M. So a real, dated-in-
-        the-past justification can legitimately show zero entries on `attendance_session_line_ids`
-        while still being linked from the line side, or - the actual case found - never having any
-        session at all for its covered dates once the course it belongs to has fully ended. Checks
-        both relations (`|`, unioned) per justification, and treats zero lines *of either kind* as
-        just as archivable as "all archived", but only once its own `end_date` has already passed
-        - protects a genuine future "prevision" (a justification submitted ahead of an expected
-        absence that hasn't happened yet) from being swept up just because no session has been
-        created for it yet.
+        A justification is linked to its roll-calls from both sides, and only the line's
+        (attendance_justification_id / attendance_prevision_id) is always there: its own
+        attendance_session_line_ids is only filled from the form. One with no roll-call at all counts as
+        finished only once its last day has passed: until then it is a prevision of an absence to come.
 
-        **Issue student/tutor: check every record's current children directly, not just the ones
-        this call's own status-archival just emptied** (same finding, same day - 2 issue_student
-        and 2 issue_tutor rows had ZERO status children from the start, so they never appeared in
-        the "just archived" set at all and were never re-checked). Reads the model's own default
-        active-filtered relation directly instead."""
+        Students and tutors left with no issue are looked up directly, not only the ones just emptied:
+        some had none from the start."""
         self.ensure_one()
         today = fields.Datetime.now()
         # All of them at once: one search per justification took (justifications x lines) (issue #1099).
@@ -1030,60 +957,49 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
             lambda tutor: not tutor.attendance_issue_student_ids
         ).action_archive()
 
-    def _apply_cleanup(self, students):
-        """Steps 7 and 8 — archive the attendance templates and delete the operational
-        records of the year that has just ended.
+    def _apply_deletion(self, run, students):
+        """Step 1 - last year's records stop existing for everybody: enrollments, evaluations,
+        roll-calls, attendance issues and what hangs from them (see ems.course_data_mixin). The rows
+        are deleted afterwards, in the background.
 
-        IRREVERSIBLE, and the reason step 0 has to have completed: the academic history
-        is what replaces everything deleted here.
-
-        It runs BEFORE the placement on purpose. _ems_clear_operational_records() deletes
-        every ems.enrollment of the student with no group filter (it was written for a
-        withdrawal, where the student leaves the centre altogether), so running it after
-        steps 3-4 would delete the very enrollments the transition had just created.
+        IRREVERSIBLE, and the reason the history has to be frozen first: it is what replaces them. It
+        runs BEFORE the placement, which creates the same kind of records for the next course, and
+        before everything that looks at a student's grades or roll-calls, which then finds none.
         """
         self.ensure_one()
-        # action_archive() (not a plain write()) is what cascades to the template's own
-        # attendance_schedule_ids (see EmsAttendanceTemplate.action_archive) - a bare write()
-        # here left those lines active=True forever, so a later import could still find them
-        # as a genuine "existing schedule conflict" against a study that had already transitioned.
-        self._templates_to_archive().with_context(**{EMS_BYPASS_TEMPLATE_LOCK_KEY: True}).action_archive()
-        # Bottom-up sync redesign, Phase 7 (2026-09-08) - the automatic resource.calendar.attendance
-        # hook (Phase 4) is no longer suppressed here: archiving/rolling over a teacher's calendar
-        # below is what now keeps 'ems.attendance_template'/'ems.attendance_schedule' correctly in
-        # sync, exactly the same way any other calendar change does. See '_apply_calendar_archival()'
-        # and '_migrating_calendar_blocks()''s own docstrings for the invariant this relies on and
-        # the empirical check that motivated removing the old suppression + hand-rolled logic.
-        affected_teachers = self._apply_calendar_archival()
-        self._apply_calendar_rollover(affected_teachers)
-        self._apply_teaching_resync(affected_teachers)
-        students._ems_clear_operational_records()
-        groups = self._scope_groups()
-        # Subject enrollments go by group as well, for the same reason grade sessions do
-        # below: a student already pulled out by the run of its destination study is no
-        # longer in _scope_students(), and its enrollments here would linger forever.
-        self.env['ems.enrollment'].sudo().with_context(ems_bypass_grade_guard=True).search(
-            [('group_id', 'in', groups.ids)]).unlink()
-        # Grade sessions go by group, not by student: UNIQUE(group_id, subject_id, round)
-        # carries no course, so next year's first round could not be created while the
-        # outgoing one is still there. The cascade takes the outcome and subject lines
-        # with it, and is_locked resets naturally.
-        # Their evaluation analyses are kept apart first (issue #917).
-        sessions = self.env['ems.grade_subject'].sudo().search([('group_id', 'in', groups.ids)])
-        sessions._ems_archive_analysis(self.source_course_id)
-        sessions.unlink()
-        # The delegate and sub-delegate of a group that has just been emptied. The helper
-        # above only clears them through the student's own main_group_id, which a graduate
-        # no longer has at this point — step 1 detached it.
+        scope = self._deletion_scope()
+        groups = self.env['ems.group'].browse(scope['groups'])
+        # The evaluation analyses are kept apart (issue #917), while the grades their figures come from
+        # and the teachers of each subject are still there.
+        self.env['ems.grade_subject'].sudo().search([('group_id', 'in', groups.ids)])._ems_archive_analysis(self.source_course_id)
+        # A student of another study enrolled in one of these groups leaves its classes too.
+        Slot = self.env['ems.enrollment.slot']
+        classes = Slot._ems_snapshot_lines(self.env['ems.enrollment'].sudo().search(
+            [('group_id', 'in', groups.ids), ('student_id', 'not in', students.ids)]))
+        run._hide_records(scope)
+        Slot._ems_resync(classes)
+        Evaluation = self.env['ems.grade_evaluation']
+        Evaluation._ems_sync(list(Evaluation._fields['round'].get_values(self.env)))
+        for ids in split_every(100, students.ids):
+            students.browse(ids)._ems_leave_rosters()
+        students._ems_end_tutorship_transfer()
+        # Of a group that has just been emptied: the group itself is used again next year.
         groups.sudo().write({'delegate_id': False, 'subdelegate_id': False})
-        # Runs LAST, after _ems_clear_operational_records() (2026-08-10, found the hard way): this
-        # archives any attendance_issue_student/_tutor with zero active children, which would
-        # otherwise silently swallow the very records _ems_clear_operational_records() still
-        # needs to find and DELETE for a student actually leaving in THIS run (its own search
-        # only looks at active=True records by default - an already-archived one becomes
-        # invisible to it, surviving archived instead of deleted). Running last means it only
-        # ever catches genuine leftovers _ems_clear_operational_records() was never going to
-        # touch anyway (e.g. a student already stranded by an earlier run).
+
+    def _apply_schedules(self):
+        """Step 7 - the classes of the year that has just ended: attendance templates, the teachers'
+        calendars and what follows from them."""
+        self.ensure_one()
+        # action_archive() (not a plain write()) is what cascades to the template's own
+        # attendance_schedule_ids (see EmsAttendanceTemplate.action_archive): otherwise a later import
+        # would still find those lines as an existing schedule conflict.
+        self._templates_to_archive().with_context(**{EMS_BYPASS_TEMPLATE_LOCK_KEY: True}).action_archive()
+        # A calendar that changes synchronises its teacher at once; here it changes several times, so
+        # that is left for the end.
+        quiet = self.with_context(**{EMS_SKIP_AUTO_SCHEDULE_SYNC: True})
+        teachers = quiet._apply_calendar_archival()
+        quiet._apply_calendar_rollover(teachers)
+        self._apply_schedule_sync(teachers.with_env(self.env))
         self._apply_attendance_records_archival()
 
     def _apply_transition_flip(self):
@@ -1173,10 +1089,10 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
         ]
         if issues:
             summary.append(_("Issues: %s") % "; ".join(issues))
-        body = "<p><strong>%s</strong> (%s → %s)</p><ul>%s</ul>" % (
+        body = Markup("<p><strong>%s</strong> (%s → %s)</p><ul>%s</ul>") % (
             _("Course transition applied"),
             self.source_course_id.display_name, self.target_course_id.display_name,
-            "".join("<li>%s</li>" % item for item in summary))
+            Markup("").join(Markup("<li>%s</li>") % item for item in summary))
 
         attachment = self.env['ir.attachment'].create({
             'name': self.audit_file_name,
@@ -1186,6 +1102,8 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
         })
         self.env.company.partner_id.message_post(
             body=body, message_type='comment', subtype_xmlid='mail.mt_note',
+            # Somebody without an email address may launch it: an internal note needs none.
+            email_from=self.env.user.email_formatted or self.env.company.email_formatted or self.env.user.login,
             attachment_ids=attachment.ids)
         self.result_html = body
 
@@ -1212,18 +1130,38 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
                 _("The transition has not been applied and nothing has been changed."), *reasons]))
 
     def action_apply(self):
+        """Launches the approved preview and shows its progress: it is applied in the background, with
+        the same checks again when its turn comes (ems.course_transition, issue #1100)."""
         self.ensure_one()
+        Transition = self.env['ems.course_transition']
         self._lock_transitions()
-        if self.state == 'done':
-            raise UserError(_("This transition has already been applied. To transition other studies, close this "
-                              "window and open \"Set up the next course\" again."))
+        if Transition._ems_starting():
+            raise UserError(_("Another course transition is already starting, so this one has not been launched. Wait for it "
+                              "to finish and open \"Set up the next course\" again to see what is left."))
         if self.state != 'preview':
             raise UserError(_("Run the preview before applying the transition."))
         if self.has_blockers:
             raise UserError(_("The transition cannot be applied while there are blockers."))
         if not self.backup_done:
             raise UserError(_("Please confirm that a backup has been taken before applying the transition."))
+        self._check_preview_still_matches(self._target_orders_by_partner())
+        return Transition._launch({
+            'source_course_id': self.source_course_id.id,
+            'target_course_id': self.target_course_id.id,
+            'study_ids': [(6, 0, self.study_ids.ids)],
+            'record_total': self.delete_count,
+            'preview': {
+                'counts': {name: self[name] for name in SUMMARY_COUNTS},
+                'lines': [{name: line[name].id if name.endswith('_id') else line[name] for name in LINE_FIELDS}
+                          for line in self.line_ids],
+            },
+        })._action_form()
 
+    def _apply_transition(self, run):
+        """The transition itself, in the transaction of the run that applies it: all or nothing.
+        Returns whether the centre's current course has changed."""
+        self.ensure_one()
+        self._lock_transitions()
         order_index = self._target_orders_by_partner()
         self._check_preview_still_matches(order_index)
         students = self._scope_students()
@@ -1233,27 +1171,17 @@ Called from `_apply_cleanup()` **last**, after `students._ems_clear_operational_
 
         self._apply_history(students)
         self._apply_planning_rollover()
-        issues = self._apply_graduates(graduates)
+        self._apply_deletion(run, students)
+        issues = self._apply_graduates(run, graduates)
         self._apply_continuing_graduates(continuing)
         self._apply_pending_graduates(pending, order_index)
-        self._apply_cleanup(students)
+        self._apply_schedules()
         placed = self._apply_placement()
         detached = self._apply_detach_unplaced(students, placed)
         flipped = self._apply_transition_flip()
         locked, cancelled = self._apply_outgoing_enrollments()
         self._apply_audit(flipped, issues, locked, cancelled, detached)
-
-        self.state = 'done'
-        return {
-            'type': 'ir.actions.act_window',
-            # Without a name the dialog falls back to the generic "Odoo" title: the
-            # act_window record carries one, but these dicts replace it on every step.
-            'name': _("Set up the next course"),
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_mode': 'form',
-            'target': 'new',
-        }
+        return flipped
 
 
 class ems_course_transition_wizard_line(models.TransientModel):

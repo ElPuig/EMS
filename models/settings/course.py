@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from datetime import date
 
 class EmsCourse(models.Model):
@@ -53,6 +53,23 @@ class EmsCourse(models.Model):
 			return False
 		self.ensure_one()
 		return date(self.start, 9, 1), date(self.end, 8, 31)
+
+	@api.model
+	def _ems_current(self):
+		"""The centre's current (operational) course."""
+		course = self.env.company.current_course_id or self.search([('is_current', '=', True)], limit=1) \
+			or self.search([], limit=1)
+		if not course:
+			raise UserError(_("The centre has no course yet: create one and set it as the current course in the settings."))
+		return course
+
+	@api.model
+	def _ems_incoming(self):
+		"""The course the studies already transitioned are in while the others finish the current one."""
+		current = self._ems_current()
+		return self.env['ems.course_transition'].sudo().search(
+			[('applied', '=', True), ('source_course_id', '=', current.id)], limit=1).target_course_id \
+			or self.search([('is_enrollment_default', '=', True)], limit=1) or current
 
 	@api.model
 	def _ems_seed_enrollment_default(self):

@@ -12,9 +12,13 @@
                             <setting string="Current course" help="Use this field to select the current course, which will be used for volatile data assignation (like the student's enrollments or the teacher's schedules)." id="current_course_id">
                                 <field name="current_course_id" />
                                 <div class="content-group mt8">
-                                    <button name="%(ems.action_course_transition_wizard)d" type="action"
+                                    <button name="%(ems.action_course_transition_open)d" type="action"
                                             string="Set up the next course" class="btn-link"
                                             icon="fa-arrow-circle-right"
+                                            groups="ems.group_academic_admin"/>
+                                    <button name="%(ems.action_course_transitions)d" type="action"
+                                            string="Course transitions launched" class="btn-link"
+                                            icon="fa-history"
                                             groups="ems.group_academic_admin"/>
                                 </div>
                             </setting>

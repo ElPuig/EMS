@@ -3112,6 +3112,21 @@ msgstr "País"
 #: model_terms:ir.ui.view,arch_db:ems.view_quality_issue_search
 #: model:ir.model.fields,field_description:ems.field_ems_grade_department_analysis__course_id
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_department_analysis_search
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_data_mixin__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__course_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__course_id
 msgid "Course"
 msgstr "Curs"
 
@@ -3394,6 +3409,7 @@ msgstr "Crea la teva primera plantilla d'autorització!"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_uid
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__create_uid
 msgid "Created by"
 msgstr "Creat per"
 
@@ -3621,6 +3637,7 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__create_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__create_date
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__create_date
 msgid "Created on"
 msgstr "Creat el"
 
@@ -4201,6 +4218,7 @@ msgstr "Desactivat"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__display_name
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__display_name
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__display_name
 msgid "Display Name"
 msgstr "Nom de visualització"
 
@@ -4359,6 +4377,7 @@ msgstr "Documents"
 #: code:addons/ems/models/erasmus/steps.py:0
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_document_card
 #: model:ir.model.fields.selection,name:ems.selection__ems_quality_issue_import__state__done
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__done
 msgid "Done"
 msgstr "Fet"
 
@@ -5989,6 +6008,7 @@ msgstr "Dades IBAN"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__id
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__id
 msgid "ID"
 msgstr "ID"
 
@@ -6841,6 +6861,7 @@ msgstr "Família nombrosa (Especial)"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_uid
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_uid
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"
 
@@ -7068,6 +7089,7 @@ msgstr "Última actualització per"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__write_date
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard_line__write_date
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__write_date
 msgid "Last Updated on"
 msgstr "Última actualització el"
 
@@ -10194,6 +10216,7 @@ msgstr "Iniciant procés en segon pla; rebràs una notificació en finalitzar (p
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_document__state
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__state
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_search
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__state
 msgid "State"
 msgstr "Estat"
 
@@ -10497,6 +10520,7 @@ msgstr "Alumnes - Vista tutor/a"
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_header__study_ids
 #: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__study_ids
 #: model:ir.model.fields,field_description:ems.field_ems_grade_scope_mixin__study_ids
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__study_ids
 msgid "Studies"
 msgstr "Estudis"
 
@@ -12881,6 +12905,7 @@ msgstr "Sortida original"
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_deny_wizard__note
 #: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_wizard__reason
 #: model_terms:ir.ui.view,arch_db:ems.view_grade_change_request_form
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__error
 msgid "Reason"
 msgstr "Motiu"
 
@@ -15562,16 +15587,19 @@ msgstr "Beneficis reaplicats per %s: la factura s'ha regenerat amb l'estat de be
 #: model:ir.actions.act_window,name:ems.action_course_transition_wizard
 #: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
+#: model:ir.actions.server,name:ems.action_course_transition_open
 msgid "Set up the next course"
 msgstr "Preparar el curs següent"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__source_course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__source_course_id
 msgid "Outgoing course"
 msgstr "Curs sortint"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__target_course_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__target_course_id
 msgid "Incoming course"
 msgstr "Curs entrant"
 
@@ -15592,6 +15620,7 @@ msgstr "Transicionat"
 #: model:ir.model.fields.selection,name:ems.selection__ems_course_transition_wizard__state__preview
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
 #: model_terms:ir.ui.view,arch_db:ems.view_title_import_wizard_form
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__preview
 msgid "Preview"
 msgstr "Previsualitzar"
 
@@ -15611,6 +15640,7 @@ msgstr "Previsualitzar"
 #: model:ir.model.fields,field_description:ems.field_ems_portal_access_result_line__result_id
 #: model:ir.model.fields,field_description:ems.field_ems_guard_board_log__result
 #: model:ir.model.fields,field_description:ems.field_ems_convalidation_verification_wizard__result
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__result_html
 msgid "Result"
 msgstr "Resultat"
 
@@ -15682,6 +15712,7 @@ msgstr "Avaluacions incompletes"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__delete_count
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__record_total
 msgid "Records to delete"
 msgstr "Registres a esborrar"
 
@@ -15707,11 +15738,13 @@ msgstr "He fet una còpia de seguretat"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__audit_file
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__audit_file
 msgid "Transition log (CSV)"
 msgstr "Registre de la transició (CSV)"
 
 #. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_course_transition_wizard__audit_file_name
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__audit_file_name
 msgid "Audit File Name"
 msgstr "Nom del fitxer d'auditoria"
 
@@ -15842,11 +15875,6 @@ msgstr "Transició de curs aplicada"
 #: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
 msgid "Apply the transition"
 msgstr "Aplicar la transició"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
-msgid "Download the transition log (CSV)"
-msgstr "Descarregar el registre de la transició (CSV)"
 
 #. module: ems
 #. odoo-python
@@ -16157,112 +16185,6 @@ msgid ""
 "not use the enrollment flow, so that is the expected state until the "
 "September Esfer@ re-import: %s."
 msgstr "%s estudiants no tenen matrícula per al curs entrant. El seu estudi no fa servir el flux de matrícula, així que és el que s'espera fins a la reimportació d'Esfer@ de setembre: %s."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "joining their group"
-msgstr "s'incorporen al seu grup"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduating and leaving"
-msgstr "es graduen i marxen"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduating and continuing"
-msgstr "es graduen i continuen"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "becoming applicants"
-msgstr "passen a sol·licitants"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid ""
-"Applying the transition: %(detail)s. %(records)s operational record(s) will "
-"be deleted. This can take several minutes — do not close this window."
-msgstr "Aplicant la transició: %(detail)s. S'esborraran %(records)s registres operatius. Pot trigar diversos minuts — no tanquis aquesta finestra."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "pending confirmation"
-msgstr "pendents de confirmar"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "with no enrollment"
-msgstr "sense matrícula"
-
-#. module: ems
-#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
-msgid ""
-"The operational records of the outgoing course will be deleted and this "
-"cannot be undone. It can take several minutes: do not close the window while"
-" it runs. Apply the transition?"
-msgstr "Els registres operatius del curs sortint s'esborraran i això no es pot desfer. Pot trigar diversos minuts: no tanquis la finestra mentre s'executa. Voleu aplicar la transició?"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "Applying the transition…"
-msgstr "Aplicant la transició…"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "join their group"
-msgstr "s'incorporen al seu grup"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduate and leave"
-msgstr "es graduen i marxen"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "graduate and continue"
-msgstr "es graduen i continuen"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "become applicants"
-msgstr "passen a sol·licitants"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "are pending confirmation"
-msgstr "estan pendents de confirmar"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "have no enrollment"
-msgstr "no tenen matrícula"
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "%s operational record(s) will be deleted."
-msgstr "S'esborraran %s registres operatius."
-
-#. module: ems
-#. odoo-javascript
-#: code:addons/ems/static/src/js/backend/course_transition_form.js:0
-msgid "This can take several minutes — do not close this window."
-msgstr "Pot trigar diversos minuts — no tanquis aquesta finestra."
 
 #. module: ems
 #. odoo-python
@@ -20798,6 +20720,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_invoice_search
 #: code:addons/ems/static/src/js/backend/erasmus_applications.js:0
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_application__review_group__review
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__warnings
 msgid "To review"
 msgstr "Per revisar"
 
@@ -35183,6 +35106,7 @@ msgstr "Sessions de preparació"
 
 #. module: ems
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_mobility__state__preparing
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__preparing
 msgid "Preparing"
 msgstr "En preparació"
 
@@ -50794,6 +50718,7 @@ msgstr "Acollida"
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_erasmus_satisfaction_list
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__progress
 msgid "Progress"
 msgstr "Seguiment"
 
@@ -55832,6 +55757,7 @@ msgstr "Motiu de la reserva"
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_group_mobility__step_state__now
 #: model:ir.model.fields.selection,name:ems.selection__ems_erasmus_project__step_state__now
 #: model_terms:ir.ui.view,arch_db:ems.portal_erasmus_progress
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__progress_text
 msgid "Now"
 msgstr "Ara"
 
@@ -74766,12 +74692,6 @@ msgid "The transition has not been applied and nothing has been changed."
 msgstr "La transició no s'ha aplicat i no s'ha canviat res."
 
 #. module: ems
-#. odoo-python
-#: code:addons/ems/models/settings/course_transition_wizard.py:0
-msgid "This transition has already been applied. To transition other studies, close this window and open \"Set up the next course\" again."
-msgstr "Aquesta transició ja s'ha aplicat. Per fer la d'altres estudis, tanca aquesta finestra i torna a obrir «Preparar el curs següent»."
-
-#. module: ems
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__counts_as_worked
 #: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
 msgid "Hours count as worked"
@@ -74788,3 +74708,329 @@ msgstr "En descartar una absència per aquest motiu es registra el fitxatge del 
 #: code:addons/ems/models/employees/absence_pending.py:0
 msgid "The discarded hours count as worked."
 msgstr "Les hores descartades compten com a treballades."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s i %(count)s més"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The transition has not been applied and nothing has been "
+"changed.</strong>"
+msgstr "<strong>La transició no s'ha aplicat i no ha canviat res.</strong>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>You can leave this page and go on working.</strong>\n"
+"                            The transition goes on in the background and you will get a notice when it ends, whether it has\n"
+"                            been applied or not. Nothing changes for anybody until it is applied."
+msgstr ""
+"<strong>Pots sortir d'aquesta pàgina i continuar treballant.</strong>\n"
+"                            La transició continua en segon pla i rebràs un avís quan acabi, tant si s'ha\n"
+"                            aplicat com si no. No canvia res per a ningú fins que s'apliqui."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+#: code:addons/ems/models/settings/course_transition_wizard.py:0
+msgid ""
+"Another course transition is already starting, so this one has not been "
+"launched. Wait for it to finish and open \"Set up the next course\" again to"
+" see what is left."
+msgstr ""
+"Ja s'està iniciant una altra transició de curs, per això aquesta no s'ha "
+"llançat. Espera que acabi i torna a obrir «Preparar el curs següent» per "
+"veure què queda."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__applied
+msgid "Applied"
+msgstr "Aplicada"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__applied_date
+msgid "Applied on"
+msgstr "Aplicada el"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__applying
+msgid "Applying"
+msgstr "Aplicant-la"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"Applying the transition. It can take a couple of minutes, and until it ends "
+"nothing has changed."
+msgstr ""
+"S'està aplicant la transició. Pot trigar un parell de minuts, i fins que no "
+"acabi no haurà canviat res."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+#: model:ir.model,name:ems.model_ems_course_transition
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid "Course transition"
+msgstr "Transició de curs"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Course transition: %s"
+msgstr "Transició de curs: %s"
+
+#. module: ems
+#: model:ir.actions.act_window,name:ems.action_course_transitions
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_list
+msgid "Course transitions"
+msgstr "Transicions de curs"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Course transitions launched"
+msgstr "Transicions de curs llançades"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__course_changed
+msgid "Current course changed"
+msgstr "Curs actual canviat"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__cursor
+msgid "Cursor"
+msgstr "Posició"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_status__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_student__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_issue_tutor__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_attendance_session_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_course_data_mixin__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_enrollment_slot__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_ex_officio_withdrawal_review__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_change_request_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_claim__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_evaluation__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_outcome_line__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject__pending_deletion_id
+#: model:ir.model.fields,field_description:ems.field_ems_grade_subject_line__pending_deletion_id
+msgid "Deleted by the transition"
+msgstr "Esborrat per la transició"
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__cleaning
+msgid "Deleting last year's records"
+msgstr "Esborrant els registres del curs passat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"Deleting last year's records: %(count)s of %(total)s. Nobody sees them any "
+"more."
+msgstr ""
+"S'estan esborrant els registres del curs passat: %(count)s de %(total)s. Ja "
+"no els veu ningú."
+
+#. module: ems
+#: model:ir.actions.server,name:ems.ir_cron_course_transition_ir_actions_server
+msgid "EMS: Resume an interrupted course transition"
+msgstr "EMS: reprendre una transició de curs interrompuda"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__end_date
+msgid "Finished on"
+msgstr "Acabada el"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__job_uuid
+msgid "Job Uuid"
+msgstr "Identificador de la tasca"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Last year's records are still to be deleted"
+msgstr "Els registres del curs passat encara s'han d'esborrar"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__user_id
+msgid "Launched by"
+msgstr "Llançada per"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_list
+msgid "Launched on"
+msgstr "Llançada el"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Looking for last year's records: %(count)s of about %(total)s."
+msgstr ""
+"S'estan buscant els registres del curs passat: %(count)s d'uns %(total)s."
+
+#. module: ems
+#: model:ir.model.fields.selection,name:ems.selection__ems_course_transition__state__failed
+msgid "Not applied"
+msgstr "No aplicada"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"Once it is solved, open \"Set up the next course\" again from the settings."
+msgstr ""
+"Quan estigui resolt, torna a obrir «Preparar el curs següent» des de la "
+"configuració."
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_course_transition__course_changed
+msgid "Only the run that leaves no study pending changes it."
+msgstr "Només el canvia la transició que no deixa cap estudi pendent."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__record_count
+msgid "Records processed"
+msgstr "Registres processats"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__resume_count
+msgid "Resume Count"
+msgstr "Represes"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course.py:0
+msgid ""
+"The centre has no course yet: create one and set it as the current course in"
+" the settings."
+msgstr ""
+"El centre encara no té cap curs: crea'n un i indica'l com a curs actual a la"
+" configuració."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The chosen studies are already in the new course: %s"
+msgstr "Els estudis triats ja són al curs nou: %s"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/course_data_mixin.py:0
+msgid "The course of a record is set by EMS and cannot be changed."
+msgstr "El curs d'un registre el posa l'EMS i no es pot canviar."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The course transition has not been applied"
+msgstr "La transició de curs no s'ha aplicat"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The new course has started: %s"
+msgstr "El curs nou ja ha començat: %s"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_wizard_form
+msgid ""
+"The operational records of the outgoing course will be deleted and this "
+"cannot be undone. It runs in the background: you can go on working and you "
+"will get a notice when it ends. Apply the transition?"
+msgstr ""
+"S'esborraran els registres operatius del curs que acaba i això no es pot "
+"desfer. Es fa en segon pla: pots continuar treballant i rebràs un avís quan "
+"acabi. Vols aplicar la transició?"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_course_transition__applied
+msgid "The records this transition deletes no longer exist for anybody."
+msgstr ""
+"Els registres que esborra aquesta transició ja no existeixen per a ningú."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The server stopped while it was running."
+msgstr "El servidor es va aturar mentre s'estava fent."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid ""
+"The transition was applied correctly and nobody sees last year's records, "
+"but deleting them keeps failing. EMS goes on trying; the reason is:"
+msgstr ""
+"La transició s'ha aplicat correctament i ningú no veu els registres del curs"
+" passat, però esborrar-los continua fallant. L'EMS ho seguirà intentant; el "
+"motiu és:"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The chosen studies are already in the new course.</strong>\n"
+"                            The centre's current course will change when the studies still pending make the transition.\n"
+"                            <span invisible=\"state != 'cleaning'\"> What is left now is to close the portal access of the graduates\n"
+"                                who leave and to free the space of last year's records, which nobody sees any more.</span>"
+msgstr ""
+"<strong>Els estudis triats ja són al curs nou.</strong>\n"
+"                            El curs actual del centre canviarà quan facin la transició els estudis que queden pendents.\n"
+"                            <span invisible=\"state != 'cleaning'\"> Ara només queda tancar l'accés al portal dels graduats que marxen\n"
+"                                i alliberar l'espai dels registres del curs passat, que ja no veu ningú.</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid ""
+"<strong>The new course has started.</strong>\n"
+"                            <span invisible=\"state != 'cleaning'\"> Everybody can work with it already: what is left is to close the\n"
+"                                portal access of the graduates who leave and to free the space of last year's records, which\n"
+"                                nobody sees any more.</span>"
+msgstr ""
+"<strong>El curs nou ja ha començat.</strong>\n"
+"                            <span invisible=\"state != 'cleaning'\"> Tothom hi pot treballar: només queda tancar l'accés al portal dels\n"
+"                                graduats que marxen i alliberar l'espai dels registres del curs passat, que ja no veu\n"
+"                                ningú.</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.view_course_transition_form
+msgid "<strong>These graduates have to be reviewed by hand.</strong>"
+msgstr "<strong>Cal revisar a mà aquests graduats.</strong>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Closing the portal access of the graduates who leave: %s left."
+msgstr "Tancant l'accés al portal dels graduats que marxen: en queden %s."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "Graduates to review after the course transition"
+msgstr "Graduats que cal revisar després de la transició de curs"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
+msgid "The transition was applied correctly, but there is something to review by hand:"
+msgstr "La transició s'ha aplicat correctament, però hi ha alguna cosa per revisar a mà:"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_course_transition__graduates_to_retire
+msgid "Graduates To Retire"
+msgstr "Graduats per donar de baixa del portal"
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/js/backend/grade_wizard_form.js:0
+msgid "This can take several minutes — do not close this window."
+msgstr "Pot trigar diversos minuts — no tanquis aquesta finestra."

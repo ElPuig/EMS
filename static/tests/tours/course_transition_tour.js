@@ -47,3 +47,34 @@ registry.category("web_tour.tours").add("course_transition_preview_tour", {
         },
     ],
 });
+
+/**
+ * Issue #1100: with a transition under way, "Set up the next course" opens it instead of the wizard,
+ * and its screen reads the progress by itself until it ends (the test ends it after the first reads).
+ */
+registry.category("web_tour.tours").add("course_transition_progress_tour", {
+    url: "/odoo/action-ems.action_course_transitions",
+    steps: () => [
+        {
+            content: "The list shows the transition under way",
+            trigger: ".o_list_view .o_data_row:first td[name='state']",
+            run: "click",
+        },
+        {
+            content: "Its form shows the step it is at, with its progress",
+            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='preparing']",
+        },
+        {
+            content: "And nothing else: no wizard to launch another",
+            trigger: ".o_form_view .alert-info:visible",
+        },
+        {
+            content: "It is read again on its own, and ends",
+            trigger: ".o_form_view .o_statusbar_status .o_arrow_button_current[data-value='done']",
+        },
+        {
+            content: "With its result and without the progress bar",
+            trigger: ".o_form_view .alert-success:visible",
+        },
+    ],
+});

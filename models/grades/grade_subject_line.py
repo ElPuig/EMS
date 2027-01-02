@@ -15,6 +15,9 @@ SUBJECT_TYPED_FIELDS = {"external_score", "external_is_scored", "internal_score"
 
 class EmsGradeSubjectLine(models.Model):
     _name = "ems.grade_subject_line"
+    _inherit = ['ems.course_data_mixin']
+    _ems_course_from = ('grade_subject_id',)
+    _ems_transition_scope = "t.student_id = ANY(%(students)s)"
     _description = "Grade subject line: a student's subject grade within a grade session (computed from outcomes, teacher can override)."
     _order = "student_id asc"
 

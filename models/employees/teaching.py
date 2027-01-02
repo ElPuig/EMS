@@ -128,9 +128,8 @@ class EmsTeaching(models.Model):
 						new_teaching.append(item)
 
 		if replace:
-			for key, teaching in old_items.items():
-				if key not in new_items:
-					# NOTE: unlink (not archive) so the schedule editor stays the single source of truth.
-					teaching.unlink()
+			# NOTE: unlink (not archive) so the schedule editor stays the single source of truth.
+			self.env['ems.teaching'].sudo().union(
+				*(teaching for key, teaching in old_items.items() if key not in new_items)).unlink()
 
 		teacher.write({'teaching_ids': new_teaching})

@@ -30,11 +30,12 @@ class EmsGradeEvaluation(models.Model):
     _name = "ems.grade_evaluation"
     _description = "Evaluation of a group in one round."
     _order = "round, group_id"
-    _inherit = ["mail.thread"]
+    _inherit = ["mail.thread", 'ems.course_data_mixin']
+    _ems_course_from = ('group_id',)
     # The conversation of the evaluation (an asynchronous board): whoever reads it may write in it.
     _mail_post_access = "read"
     _sql_constraints = [
-        ("grade_evaluation_is_duped", "UNIQUE(group_id, round)", "This group already has this evaluation."),
+        ("grade_evaluation_is_duped", "UNIQUE(group_id, round, course_id)", "This group already has this evaluation."),
     ]
 
     group_id = fields.Many2one(string="Group", comodel_name="ems.group", required=True, ondelete="cascade", index=True, readonly=True)
@@ -326,10 +327,16 @@ class EmsGradeEvaluation(models.Model):
         elsewhere = defaultdict(set)
         for grade_round in rounds:
             groups = [group_id for group_id, number in own if number == grade_round]
-            for student, line_states in Line._read_group(
+            for student, course, line_states in Line._read_group(
                     [("round", "=", grade_round), ("student_id.tutorship_group_id", "!=", False),
-                     ("student_id.tutorship_group_id", "not in", groups)], ["student_id"], ["evaluation_state:array_agg"]):
-                elsewhere[(student.tutorship_group_id.id, grade_round)].update(line_states)
+                     ("student_id.tutorship_group_id", "not in", groups)], ["student_id", "course_id"], ["evaluation_state:array_agg"]):
+                elsewhere[(student.tutorship_group_id.id, grade_round)].add((course, tuple(line_states)))
+        # Of its own course: a student already placed in the next one may still be graded in the one
+        # that ends (issue #1100).
+        group_courses = dict(zip(elsewhere, self._ems_courses_of([{"group_id": group_id} for group_id, _round in elsewhere])))
+        elsewhere = {key: {state for course, states in found if course == group_courses[key] for state in states}
+                     for key, found in elsewhere.items()}
+        elsewhere = {key: states for key, states in elsewhere.items() if states}
         live = own | set(elsewhere)
         Evaluation = self.sudo().with_context(active_test=False, mail_create_nolog=True, mail_create_nosubscribe=True)
         existing = {(evaluation.group_id.id, evaluation.round): evaluation
@@ -337,7 +344,7 @@ class EmsGradeEvaluation(models.Model):
         missing = sorted(live - set(existing))
         existing.update(zip(missing, Evaluation.create([{
             "group_id": group_id, "round": grade_round,
-            "state": min(elsewhere[(group_id, grade_round)] or {"open"}, key=STATE_ORDER.index),
+            "state": min(elsewhere.get((group_id, grade_round)) or {"open"}, key=STATE_ORDER.index),
         } for group_id, grade_round in missing])))
         obsolete = Evaluation.browse([existing.pop(key).id for key in list(existing) if key not in live | archived])
         if obsolete:
@@ -345,7 +352,7 @@ class EmsGradeEvaluation(models.Model):
             # the database empties it with the rest instead of writing it after the record is gone.
             self.env["ems.grade_subject"].flush_model(["evaluation_id"])
             self.env["ems.minute"].flush_model(["evaluation_id"])
-            obsolete.unlink()
+            obsolete._ems_unlink_or_mark("ems.grade_subject", "evaluation_id")
         for key, evaluation in existing.items():
             if evaluation.active != (key in live):
                 evaluation.active = key in live

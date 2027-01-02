@@ -1,13 +1,17 @@
 # -*- coding: utf-8 -*-
 
 import logging
+from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import split_every
 
 from ..shared.server_flag import server_flag
 
 _logger = logging.getLogger(__name__)
+
+STUDENTS_PER_BATCH = 100
 
 # What registering a title does to the student (issue #635), shared by the title wizards.
 TITLE_EFFECTS = [
@@ -250,9 +254,42 @@ class EmsStudentYearRecord(models.Model):
         records = self.browse()
         # The evaluation boards' decisions of every student, read once.
         decisions = self.env['ems.minute.board.student']._ems_final_decisions(students, course)
-        for student in students:
-            records |= self._generate_one(student, course, group=group, decisions=decisions)
+        # By batches (issue #1100): what the years are copied from is read once for each, and no
+        # more than that is ever held in memory.
+        for ids in split_every(STUDENTS_PER_BATCH, students.ids):
+            batch = students.browse(ids)
+            sources = self._ems_year_sources(batch, course)
+            records |= self._ems_save_years([self._ems_year_of(student, course, group, decisions, sources) for student in batch])
+            self.env.flush_all()
+            self.env.invalidate_all()
         return records
+
+    @api.model
+    def _ems_year_sources(self, students, course):
+        """What the year of each of these students is copied from, read in a few queries for all of
+        them: {'rates': {student id: (rate, {subject: rate})}, 'lines': {student id: subject lines},
+        'outcomes': {(student id, subject id): outcome lines}, 'passed': {(student id, subject id): bool},
+        'records': {student id: their record of the course}, 'issues': {student id: attendance issues},
+        'convalidated': {student id: granted convalidation lines}, 'destinations': {student id: next course's enrollment}}."""
+        of_students = [('student_id', 'in', students.ids)]
+        # Only the fields the copy reads: there are tens of thousands of these lines.
+        lines = self.env['ems.grade_subject_line'].search(of_students)
+        outcome_lines = self.env['ems.grade_outcome_line'].search_fetch(
+            of_students, ['student_id', 'grade_subject_id', 'outcome_id', 'score', 'is_scored', 'ponderation'])
+        of_course = [*of_students, ('course_id', '=', course.id)]
+        issues = self.env['ems.attendance_issue_student']._read_group(of_students, ['student_id'], ['__count'])
+        convalidated = self.env['ems.convalidation.line'].sudo().search(
+            [*of_course, ('state', '=', 'granted'), ('convalidation_id.state', '=', 'completed')])
+        return {
+            'rates': self._ems_attendance_rates(students),
+            'lines': {student.id: student_lines for student, student_lines in lines.grouped('student_id').items()},
+            'outcomes': outcome_lines.grouped(lambda line: (line.student_id.id, line.grade_subject_id.subject_id.id)),
+            'passed': outcome_lines._ems_subjects_passed(),
+            'records': {record.student_id.id: record for record in self.search(of_course)},
+            'issues': {student.id: count for student, count in issues},
+            'convalidated': {student.id: granted for student, granted in convalidated.grouped('student_id').items()},
+            'destinations': self._ems_destination_orders(students, course),
+        }
 
     @api.model
     def freeze_on_leaving(self, student, origin_group):
@@ -283,7 +320,29 @@ class EmsStudentYearRecord(models.Model):
         return self._generate_one(student, course, group=origin_group)
 
     @api.model
-    def _generate_one(self, student, course, group=None, decisions=None):
+    def _generate_one(self, student, course, group=None):
+        decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
+        return self._ems_save_years([
+            self._ems_year_of(student, course, group, decisions, self._ems_year_sources(student, course))])
+
+    @api.model
+    def _ems_save_years(self, years):
+        """Writes what _ems_year_of() returned for each student, and returns their records. What is
+        replaced goes in one go and after reading everything: a deletion empties the whole cache."""
+        # No effects on the student of the title it may write (see _ems_register_title()): it comes
+        # from a graduation already being processed.
+        generating = self.with_context(ems_skip_title_effects=True)
+        generating.env['ems.student.year_record.subject'].union(*(replaced for _record, _vals, replaced in years)).unlink()
+        for record, vals, _replaced in years:
+            if record and vals:
+                record.with_env(generating.env).write(vals)
+        return self.union(*(record for record, _vals, _replaced in years)) | generating.create(
+            [vals for record, vals, _replaced in years if vals and not record])
+
+    @api.model
+    def _ems_year_of(self, student, course, group, decisions, sources):
+        """What the student's record of this course has to hold, for _ems_save_years(): (the record they
+        already have, its values or False to leave it as it is, the subjects they replace)."""
         # sudo() the arguments too, not just the model: every caller already reaches this
         # generator through .sudo() (the operator registering an exit is a secretary, who has
         # no rights over grades or attendance), but that only elevates self - a student passed
@@ -292,9 +351,6 @@ class EmsStudentYearRecord(models.Model):
         # Issue #492.
         student = student.sudo()
         group = (group or student.main_group_id).sudo()
-        # The title it may write comes from a graduation already being processed: no effects
-        # on the student (see _ems_register_title()).
-        generating = self.with_context(ems_skip_title_effects=True)
         # A record already frozen is never rewritten from an empty group. Once the
         # transition has run, the student has no main_group_id (step 4b detached it) and
         # its live grade lines are gone (step 8 deleted them, precisely because this
@@ -302,35 +358,34 @@ class EmsStudentYearRecord(models.Model):
         # trace of the year with blanks. It is not hypothetical: the withdrawal wizard
         # regenerates on every exit, and the manual tells the operator to register the
         # leavers AFTER applying the transition.
-        existing = generating.search([('student_id', '=', student.id), ('course_id', '=', course.id)])
+        existing = sources['records'].get(student.id, self.browse())
+        SubjectRecord = self.env['ems.student.year_record.subject']
         # A course taken at another centre (issue #585) is not this centre's to regenerate:
         # nothing here holds its grades but the record itself.
         if existing and (existing.is_external or not group or existing._ems_is_closed(group)):
-            return existing
-        if decisions is None:
-            decisions = self.env['ems.minute.board.student']._ems_final_decisions(student, course)
+            return existing, False, SubjectRecord
         board_line = decisions.get(student.id)
-        attendance_rate, subject_rates = self._attendance_rates(student)
-        SubjectRecord = self.env['ems.student.year_record.subject']
+        attendance_rate, subject_rates = sources['rates'].get(student.id, (0.0, {}))
         # The placements graded on the provisional record (issue #1079): nothing else holds them.
         placements = {
             subject_record.subject_id: subject_record.external_grade
             for subject_record in existing.subject_record_ids
             if subject_record.convalidated_without_em and subject_record.external_is_scored}
-        subject_vals = self._subject_vals(student, subject_rates, placements)
+        subject_vals = self._subject_vals(student, subject_rates, placements, sources)
         subject_vals += self._convalidated_subject_vals(
-            student, course, group.study_id, {vals['subject_id'] for vals in subject_vals}, placements)
+            student, group.study_id, {vals['subject_id'] for vals in subject_vals}, placements, sources)
         # Grades only the record has: the ones of before a withdrawal, when the student is back.
         kept = existing._ems_subjects_losing_grades(subject_vals)
         if kept:
             _logger.warning("Year record %s: %s saved subject(s) have more grades than the evaluations; kept.",
                             existing.id, len(kept))
             if not existing.exit_type and not any(map(SubjectRecord._ems_graded_count, subject_vals)):
-                return existing
+                return existing, False, SubjectRecord
             subject_vals = [vals for vals in subject_vals if vals['subject_id'] not in kept.subject_id.ids]
         all_passed = all(vals['state'] == 'passed' for vals in subject_vals) \
             and all(subject_record.state == 'passed' for subject_record in kept)
-        academic_result, title_obtained = self._academic_result(student, course, all_passed)
+        academic_result, title_obtained = self._academic_result(
+            student, course, all_passed, sources['destinations'].get(student.id))
         exited_this_course = student.exit_course_id == course
         vals = {
             'student_id': student.id,
@@ -345,8 +400,7 @@ class EmsStudentYearRecord(models.Model):
             'tutor_name': group.tutor_id.name,
             'shift': group.shift,
             'attendance_rate': attendance_rate,
-            'attendance_issue_count': self.env['ems.attendance_issue_student'].search_count(
-                [('student_id', '=', student.id)]),
+            'attendance_issue_count': sources['issues'].get(student.id, 0),
             'exit_type': student.exit_type if exited_this_course else False,
             'exit_date': student.exit_date if exited_this_course else False,
             'academic_result': academic_result,
@@ -355,13 +409,7 @@ class EmsStudentYearRecord(models.Model):
             'is_provisional': False,
             'subject_record_ids': [(0, 0, vals) for vals in subject_vals],
         }
-        record = existing
-        if record:
-            (record.subject_record_ids - kept).unlink()
-            record.write(vals)
-        else:
-            record = generating.create(vals)
-        return record
+        return existing, vals, existing.subject_record_ids - kept
 
     def _ems_is_closed(self, group):
         """Whether this record is of a year already closed, which the generator never rewrites
@@ -389,23 +437,22 @@ class EmsStudentYearRecord(models.Model):
             }) > graded.get(subject_record.subject_id.id, 0))
 
     @api.model
-    def _attendance_rates(self, student):
-        """Global and per-subject attendance rate (0-100). A status counts as
-        assistance when its category is 'assistance' (ems.attendance_status),
-        the same criterion as the attendance reports."""
-        def rate(lines):
-            attended = len([line for line in lines if line.status_id.category == 'assistance'])
-            return round(100.0 * attended / len(lines), 2) if lines else 0.0
-
+    def _ems_attendance_rates(self, students):
+        """{student id: (global rate, {subject: rate})}, 0-100, of the students with roll-calls. A
+        status counts as assistance when its category is 'assistance' (ems.attendance_status), the
+        same criterion as the attendance reports. Counted by the database, not line by line."""
         # active_test forced on: the exit wizards run from the students' list, which turns it off,
         # and a session the student was removed from the roll-call of never counts (issue #628).
-        lines = self.env['ems.attendance_session_line'].with_context(active_test=True).search(
-            [('student_id', '=', student.id)])
-        by_subject = {}
-        for line in lines:
-            by_subject.setdefault(line.attendance_session_id.subject_id, []).append(line)
-        return rate(lines), {subject: rate(subject_lines)
-                             for subject, subject_lines in by_subject.items()}
+        counts = self.env['ems.attendance_session_line'].with_context(active_test=True)._read_group(
+            [('student_id', 'in', students.ids)], ['student_id', 'subject_id', 'status_id'], ['__count'])
+        totals = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+        for student, subject, status, count in counts:
+            for key in (None, subject):
+                totals[student.id][key][0] += count
+                totals[student.id][key][1] += count if status.category == 'assistance' else 0
+        rates = {student_id: {subject: round(100.0 * attended / total, 2) for subject, (total, attended) in by_subject.items()}
+                 for student_id, by_subject in totals.items()}
+        return {student_id: (by_subject.pop(None), by_subject) for student_id, by_subject in rates.items()}
 
     @api.model
     def _ems_provisional_record(self, student, course, study):
@@ -472,28 +519,23 @@ class EmsStudentYearRecord(models.Model):
         return frozen_grades
 
     @api.model
-    def _convalidated_subject_vals(self, student, course, study, taken_subject_ids, placements):
-        """One dict per subject convalidated for `course` that no grade line accounts for.
+    def _convalidated_subject_vals(self, student, study, taken_subject_ids, placements, sources):
+        """One dict per subject convalidated for the course that no grade line accounts for.
         Completing a convalidation deletes the student's enrollment in the subject (issue #276),
         and with it its open grade lines, so the subject would otherwise vanish from the year
         it was convalidated in. `placements`: {subject: work placement grade}, for the ones
         convalidated without it."""
-        lines = self.env['ems.convalidation.line'].sudo().search([
-            ('student_id', '=', student.id),
-            ('course_id', '=', course.id),
-            ('state', '=', 'granted'),
-            ('convalidation_id.state', '=', 'completed'),
-            ('subject_id', 'not in', list(taken_subject_ids)),
-        ])
+        lines = sources['convalidated'].get(student.id, self.env['ems.convalidation.line']).filtered(
+            lambda line: line.subject_id.id not in taken_subject_ids)
         return [self.env['ems.student.year_record.subject']._convalidated_vals(
             line, study, placements.get(line.subject_id)) for line in lines]
 
     @api.model
-    def _subject_vals(self, student, subject_rates, placements):
+    def _subject_vals(self, student, subject_rates, placements, sources):
         """One dict per subject with a grade line, copied from the LAST round's
         ems.grade_subject_line, freezing the planning weights in force. `placements` as in
         _convalidated_subject_vals."""
-        lines = self.env['ems.grade_subject_line'].search([('student_id', '=', student.id)])
+        lines = sources['lines'].get(student.id, self.env['ems.grade_subject_line'])
         vals_list = []
         for subject in lines.mapped('grade_subject_id.subject_id'):
             subject_lines = lines.filtered(lambda line: line.grade_subject_id.subject_id == subject)
@@ -512,7 +554,7 @@ class EmsStudentYearRecord(models.Model):
                     notes=last.notes,
                     attendance_rate=subject_rates.get(subject, 0.0)))
                 continue
-            outcome_vals, state = self._outcome_vals_and_state(student, subject)
+            outcome_vals, state = self._outcome_vals_and_state(student, subject, sources)
             if last.is_convalidated:
                 state = 'passed'
             vals_list.append({
@@ -539,19 +581,16 @@ class EmsStudentYearRecord(models.Model):
         return vals_list
 
     @api.model
-    def _outcome_vals_and_state(self, student, subject):
+    def _outcome_vals_and_state(self, student, subject, sources):
         """One dict per learning outcome (RA) with its scores by round, plus the
         subject's binary state: passed when every RA resolves >= 5 and the work
         placement (EM) is not failed, failed otherwise (issue #927). A pending
         placement fails nothing."""
-        lines = self.env['ems.grade_outcome_line'].search([
-            ('student_id', '=', student.id),
-            ('grade_subject_id.subject_id', '=', subject.id)])
+        lines = sources['outcomes'].get((student.id, subject.id), self.env['ems.grade_outcome_line'])
         vals_list = []
-        state = 'passed' if lines._ems_subjects_passed().get((student.id, subject.id)) else 'failed'
-        for outcome in lines.mapped('outcome_id'):
-            outcome_lines = lines.filtered(lambda line: line.outcome_id == outcome).sorted(
-                key=lambda line: line.grade_subject_id.round)
+        state = 'passed' if sources['passed'].get((student.id, subject.id)) else 'failed'
+        for outcome, outcome_lines in lines.grouped('outcome_id').items():
+            outcome_lines = outcome_lines.sorted(key=lambda line: line.grade_subject_id.round)
             vals = {
                 'outcome_id': outcome.id,
                 'outcome_name': outcome.display_name,
@@ -572,7 +611,7 @@ class EmsStudentYearRecord(models.Model):
         return vals_list, state
 
     @api.model
-    def _academic_result(self, student, course, all_passed):
+    def _academic_result(self, student, course, all_passed, destination):
         """(academic_result, title_obtained) per the transition plan rules. The
         destination enrollment (confirmed sale.order for the enrollment-default
         course) decides promotion vs repetition; the grades decide full vs partial."""
@@ -582,7 +621,6 @@ class EmsStudentYearRecord(models.Model):
                 and student.exit_course_id == course:
             return 'full', True
         group = student.main_group_id
-        destination = self._destination_order(student, course)
         if destination:
             destination_year = destination.ems_group_id.course \
                 or destination.sale_order_template_id.study_year
@@ -597,15 +635,14 @@ class EmsStudentYearRecord(models.Model):
         return False, False
 
     @api.model
-    def _destination_order(self, student, course):
-        destination_course = self.env['ems.course'].search(
-            [('is_enrollment_default', '=', True)], limit=1)
-        if not destination_course or destination_course == course:
-            return self.env['sale.order']
-        return self.env['sale.order'].search([
-            ('partner_id', '=', student.id),
-            ('ems_course_id', '=', destination_course.id),
-            ('state', '=', 'sale')], limit=1)
+    def _ems_destination_orders(self, students, course):
+        """{student id: their confirmed enrollment for the enrollment-default course}."""
+        target = self.env['ems.course'].search([('is_enrollment_default', '=', True)], limit=1)
+        if not target or target == course:
+            return {}
+        orders = self.env['sale.order'].search([
+            ('partner_id', 'in', students.ids), ('ems_course_id', '=', target.id), ('state', '=', 'sale')])
+        return {student.id: student_orders[0] for student, student_orders in orders.grouped('partner_id').items()}
 
     # --- grade reviews (issue #493) ---
 

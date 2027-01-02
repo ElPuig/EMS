@@ -80,10 +80,26 @@ Algunas de ellas merecen tu atención:
 
 Marca **He hecho una copia de seguridad** y pulsa **Aplicar la transición**. Se te pedirá una confirmación más.
 
+La transición se hace **en segundo plano**: se abre su pantalla, con el paso en el que está y una barra de progreso. Puedes salir y seguir trabajando; cuando acabe, **te llegará un aviso a ti, que la has lanzado**, tanto si se ha aplicado como si no. Nadie más recibe ninguno.
+
+![Pantalla de una transición de curso en preparación, con el paso actual, la barra de progreso y quién la ha lanzado](../../assets/admin/admin-course-transition-preparing.png)
+
+| Estado | Qué está pasando |
+|---|---|
+| **En preparación** | EMS localiza los registros del curso pasado. No cambia nada para nadie |
+| **Aplicándola** | Se hace todo lo que se explica más abajo, de una sola vez: o se aplica entera o no se aplica nada. Puede tardar un par de minutos |
+| **Borrando los registros del curso pasado** | El curso nuevo ya está en marcha y **todo el mundo puede trabajar en él**. Solo queda cerrar el acceso al portal de los graduados que se van y borrar registros que ya no ve nadie, tampoco los administradores |
+| **Hecho** | Ha acabado |
+| **No aplicada** | Algo lo ha impedido: la pantalla y el aviso dicen qué, y todo sigue como estaba |
+
+![La misma pantalla con el curso nuevo ya empezado, mientras se borran los registros del curso pasado](../../assets/admin/admin-course-transition-cleaning.png)
+
+Mientras una transición se prepara o se aplica no se puede lanzar otra: **Preparar el curso siguiente** abre la que está en marcha. Si el servidor se reinicia a mitad, continúa sola donde estaba. En **Configuración → EMS Management → Transiciones de curso lanzadas** tienes la lista de todas.
+
 Qué ocurre, y en qué orden:
 
 1. Se congela el **historial académico** de todos los alumnos. Si esto falla, no se ejecuta nada más.
-2. Los graduados **que se van** pasan a exalumnos, se les revoca el acceso al portal y **se archivan**. Los que continúan con matrícula confirmada siguen activos como alumnos. Los que tienen matrícula sin confirmar pasan a **solicitantes y conservan el portal**: sin él no podrían confirmar la matrícula, porque un exalumno archivado no tiene acceso.
+2. Los graduados **que se van** pasan a exalumnos y, al acabar, se les revoca el acceso al portal y **se archivan**. Si alguno no se puede archivar, te llega un aviso con su nombre. Los que continúan con matrícula confirmada siguen activos como alumnos. Los que tienen matrícula sin confirmar pasan a **solicitantes y conservan el portal**: sin él no podrían confirmar la matrícula, porque un exalumno archivado no tiene acceso.
 3. Se archivan las plantillas de asistencia del curso saliente, junto con los bloques de calendario propios de los docentes afectados. Cuando el calendario de un docente se queda sin docencia del curso que termina (un compromiso fijo que quede, como una guardia, no cuenta), pasa automáticamente a un calendario nuevo para el curso siguiente — no hay que configurar nada a mano, y el calendario anterior se conserva, archivado, no se borra.
 4. **Se borran los registros operativos**: inscripciones a módulos, notas, asistencia y sesiones de evaluación. Se borran las de los grupos del curso saliente, aunque el alumno ya haya sido colocado en su grupo nuevo por una ejecución anterior. Esta es la parte irreversible — el historial académico guardado en el paso 1 es lo que los sustituye.
 5. Los alumnos se colocan en su **grupo destino** y se les inscribe en sus asignaturas.
@@ -92,12 +108,12 @@ Qué ocurre, y en qué orden:
 
 ### Si EMS no deja aplicar
 
-Lo que se aplica es exactamente lo que has visto en la previsualización. Si entretanto ha cambiado algo, EMS **no aplica nada** y te dice por qué:
+Lo que se aplica es exactamente lo que has visto en la previsualización. Si entretanto ha cambiado algo, EMS **no aplica nada** y te dice por qué. Lo comprueba al pulsar **Aplicar la transición** y otra vez cuando le llega el turno en segundo plano:
 
 | Qué ha pasado | Qué hacer |
 |---|---|
 | La transición de esos estudios ya se ha aplicado, desde esta ventana o desde otra | Cierra la ventana y vuelve a abrir **Preparar el curso siguiente**: solo salen los estudios que quedan |
-| Otra persona la está aplicando en este momento | Espera a que termine y vuelve a abrir la ventana |
+| Hay otra transición en marcha | Espera a que termine y vuelve a abrir **Preparar el curso siguiente** |
 | Algún alumno ha cambiado de grupo, de matrícula o de situación | Pulsa **Previsualizar** otra vez, revisa la lista y aplica |
 | Ha aparecido un problema que bloquea, como una evaluación abierta de nuevo | Resuélvelo y vuelve a previsualizar |
 
@@ -107,7 +123,7 @@ Si cambias el curso o los estudios después de previsualizar, también tendrás 
 
 ## Después
 
-El asistente deja un **registro con la lista de alumnos y su grupo destino**, descargable al terminar y también adjunto a la conversación de la empresa. Guárdalo: es lo que te permite deshacer un caso concreto a mano.
+El asistente deja un **registro con la lista de alumnos y su grupo destino**, descargable en la pantalla de la transición (**Registro de la transición (CSV)**) y también adjunto a la conversación de la empresa. Guárdalo: es lo que te permite deshacer un caso concreto a mano.
 
 Tres flecos que resolver en los días siguientes:
 

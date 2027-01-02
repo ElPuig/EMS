@@ -14,6 +14,7 @@ from . import test_contact_provider
 from . import test_contact_relation_wizard
 from . import test_contact_tour
 from . import test_course_transition
+from . import test_course_transition_run
 from . import test_course_transition_tour
 from . import test_data_growth
 from . import test_enrollment

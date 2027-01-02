@@ -26,7 +26,7 @@ from odoo.tests.common import HttpCase, tagged
 
 from .common import (
     DocsScreenshotMixin, create_level_study_group, create_role_employee, create_role_user,
-    next_student_id,
+    finish_course_transition, next_student_id,
 )
 
 
@@ -247,12 +247,22 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
             login='doc_shot_admin', wait_for=".o_field_widget[name='seminar_chief_id']",
         )
 
-        # --- Course transition: preview over the made-up study only ---
+    def _previewed_transition(self):
+        """An approved preview over the made-up study only, its groups and its first-year students."""
+        study, group, last_group, subjects = self._curriculum_fixture()[1:]
+        source = self.env.company.current_course_id
+        target = self.env['ems.course'].search([('start', '=', source.start + 1)], limit=1) \
+            or self.env['ems.course'].create({'start': source.start + 1, 'end': source.end + 1})
+        students = self.env['res.partner'].browse([self._student(name, group).id for name in (
+            'Marc Mostra Riera', 'Aina Mostra Puig', 'Nil Exemple Serra', 'Carla Prova Vidal', 'Pol Exemple Mas')])
         graduate = self._student('Júlia Exemple Font', last_group)
-        self._student('Marc Mostra Riera', group)
         self.env['ems.graduation_wizard'].with_context(active_ids=graduate.ids).create({}).action_apply()
-        target = self.env['ems.course'].search([('start', '=', 2098)], limit=1) \
-            or self.env['ems.course'].create({'start': 2098, 'end': 2099})
+        self.env['ems.enrollment'].create([{'student_id': student.id, 'group_id': student.main_group_id.id, 'subject_id': subject.id}
+                                           for student in students | graduate for subject in subjects])
+        for student in students:
+            self.env['sale.order'].create({
+                'partner_id': student.id, 'ems_study_id': study.id, 'ems_course_id': target.id, 'ems_group_id': last_group.id,
+                'shift': 'morning', 'order_line': [(0, 0, {'product_id': subjects[0].product_id.id})]}).action_confirm()
         # Created as the admin: a transient record is only readable by its creator.
         wizard = self.env['ems.course_transition_wizard'].with_user(self.admin_user).create({
             'target_course_id': target.id, 'study_ids': [(6, 0, study.ids)],
@@ -260,16 +270,40 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
         # The "students with no group at all" warning is centre-wide (it names up to 10 of them,
         # whatever studies are picked): empty it for the shot, so no real student can appear.
         Wizard = self.env.registry['ems.course_transition_wizard']
-        with patch.object(Wizard, '_orphan_students', lambda wizard: wizard.env['res.partner']):
-            wizard.action_preview()
+        self.startPatcher(patch.object(Wizard, '_orphan_students', lambda wizard: wizard.env['res.partner']))
+        wizard.action_preview()
+        self.assertFalse(wizard.has_blockers, wizard.blocking_html)
+        return wizard
+
+    def test_capture_course_transition(self):
+        """The preview of the run that leaves no study pending, and two of its states in the background
+        (issue #1100)."""
+        self.env['ems.study'].search([]).transition_state = 'transitioned'
+        wizard = self._previewed_transition()
         action = self.env['ir.actions.act_window'].create({
-            'name': 'Configurar el curs següent', 'res_model': 'ems.course_transition_wizard',
+            'name': self.env.ref('ems.action_course_transition_wizard').with_context(lang='ca_ES').name, 'res_model': 'ems.course_transition_wizard',
             'view_mode': 'form', 'target': 'new', 'res_id': wizard.id,
         })
         self._capture(
             '/odoo/action-%d' % action.id, '.modal-content', 'admin-course-transition-preview.png',
             login='doc_shot_admin', wait_for=".modal-content .o_field_widget[name='line_ids'] .o_data_row",
         )
+        wizard.backup_done = True
+        run = self.env['ems.course_transition'].browse(wizard.action_apply()['res_id'])
+        module = 'odoo.addons.ems.models.settings.course_transition'
+        with patch(f'{module}.MARK_BATCH', 4), patch(f'{module}.MARK_SECONDS', 0):
+            while run.record_count < 8:
+                run._run_step()
+        self._capture_run(run, 'preparing')
+        finish_course_transition(run, until=('cleaning',))
+        with patch(f'{module}.DELETE_BATCH', 4), patch(f'{module}.DELETE_SECONDS', 0):
+            while run.record_count < 20:
+                run._run_step()
+        self._capture_run(run, 'cleaning')
+
+    def _capture_run(self, run, state):
+        self._capture(self._form_url('ems.course_transition', run), '.o_form_sheet_bg', f'admin-course-transition-{state}.png',
+                      login='doc_shot_admin', wait_for=".o_field_widget[name='user_id']", viewport_width=1100)
 
     def test_capture_batch3_curriculum_workgroups(self):
         # --- Levels: the centre's own catalogue (configuration, not personal data), captured

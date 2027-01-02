@@ -6,13 +6,13 @@ from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.ems.models.shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY, EMS_SKIP_AUTO_SCHEDULE_SYNC
-from .common import next_student_id
+from .common import finish_course_transition, next_student_id
 
 
-class TestCourseTransition(TransactionCase):
-    """Fase 6: course transition wizard — 'ems.study.transition_state', the
-    latecomer branch it activates in 'sale.order._ems_admit_student()' and the
-    dry-run preview (blockers, warnings and scope)."""
+class CourseTransitionCase(TransactionCase):
+    """A course that ends with two studies, only one of them transitioned, and the helpers to fill it."""
+
+    BYPASS = {EMS_BYPASS_TEMPLATE_LOCK_KEY: True, EMS_SKIP_AUTO_SCHEDULE_SYNC: True}
 
     @classmethod
     def setUpClass(cls):
@@ -86,8 +86,7 @@ class TestCourseTransition(TransactionCase):
         leftovers = cls.env['ems.course_transition_wizard'].create({
             'source_course_id': cls.source_course.id, 'target_course_id': cls.target_course.id,
             'study_ids': [(5,)]})
-        leftovers._apply_calendar_archival()
-        leftovers._apply_attendance_records_archival()
+        leftovers._apply_schedules()
 
     # --- helpers -------------------------------------------------------------
 
@@ -163,11 +162,16 @@ class TestCourseTransition(TransactionCase):
                              exit_course_id=self.source_course.id, has_graduated=True, **vals)
 
     def _applied(self, studies=None, **vals):
-        """Preview + apply, the only supported sequence."""
+        """Preview + apply, the only supported sequence, and the whole run behind it."""
         wizard = self._wizard(studies, backup_done=True, **vals)
         wizard.action_preview()
-        wizard.action_apply()
-        return wizard
+        run = self._run(wizard)
+        self.assertEqual(run.state, 'done', run.error)
+        return run
+
+    def _run(self, wizard, until=()):
+        """Launches a previewed wizard and runs its jobs."""
+        return finish_course_transition(self.env['ems.course_transition'].browse(wizard.action_apply()['res_id']), until)
 
     def _wizard(self, studies=None, **vals):
         return self.env['ems.course_transition_wizard'].create(dict({
@@ -187,6 +191,35 @@ class TestCourseTransition(TransactionCase):
         ).write({'score': 7, 'is_scored': True})
         session.evaluation_id.state = state
         return session
+
+    def _graded_and_placed(self, name):
+        """A student with grades to freeze who moves up to the second year."""
+        student = self._student(name)
+        self._scored(student, self.group1, self.subject_int, self.outcome_int)
+        self._order(student, self.group2, state='sale')
+        return student
+
+    def _previewed(self, studies=None):
+        wizard = self._wizard(studies, backup_done=True)
+        wizard.action_preview()
+        self.assertFalse(wizard.has_blockers, wizard.blocking_html)
+        return wizard
+
+    def _assert_refused(self, wizard, message):
+        with self.assertRaisesRegex(UserError, message):
+            wizard.action_apply()
+
+    def _past_justification(self, student):
+        return self.env['ems.attendance_justification'].create({
+            'teacher_id': self.teacher.id, 'student_ids': [(6, 0, student.ids)],
+            'start_date': datetime(2020, 9, 15, 8, 0), 'end_date': datetime(2020, 9, 15, 11, 0),
+        })
+
+
+class TestCourseTransition(CourseTransitionCase):
+    """Fase 6: course transition wizard — 'ems.study.transition_state', the
+    latecomer branch it activates in 'sale.order._ems_admit_student()' and the
+    dry-run preview (blockers, warnings and scope)."""
 
     # --- ems.study.transition_state -----------------------------------------
 
@@ -360,7 +393,7 @@ class TestCourseTransition(TransactionCase):
         self.assertEqual(wizard.place_count, 1)
         self.assertEqual(wizard.pending_count, 1)
         wizard.backup_done = True
-        wizard.action_apply()
+        self._run(wizard)
         self.assertEqual(confirmed.main_group_id, self.group2)
         self.assertFalse(unconfirmed.main_group_id)
 
@@ -386,7 +419,7 @@ class TestCourseTransition(TransactionCase):
         self.assertEqual(wizard.place_later_count, 1)
         self.assertIn(student.display_name, wizard.warning_html)
         wizard.backup_done = True
-        wizard.action_apply()
+        self._run(wizard)
         self.assertFalse(student.main_group_id)
 
     def test_preview_warns_about_students_with_no_group_at_all(self):
@@ -497,29 +530,13 @@ class TestCourseTransition(TransactionCase):
             (subject.subject_id.id, subject.internal_grade, outcome.outcome_id.id, outcome.final_score)
             for subject in record.subject_record_ids for outcome in subject.outcome_record_ids)
 
-    def _graded_and_placed(self, name):
-        """A student with grades to freeze who moves up to the second year."""
-        student = self._student(name)
-        self._scored(student, self.group1, self.subject_int, self.outcome_int)
-        self._order(student, self.group2, state='sale')
-        return student
-
-    def _previewed(self, studies=None):
-        wizard = self._wizard(studies, backup_done=True)
-        wizard.action_preview()
-        self.assertFalse(wizard.has_blockers, wizard.blocking_html)
-        return wizard
-
-    def _assert_refused(self, wizard, message):
-        with self.assertRaisesRegex(UserError, message):
-            wizard.action_apply()
-
     def test_the_same_preview_is_not_applied_twice(self):
         student = self._graded_and_placed('CTW Same Preview')
-        wizard = self._applied()
+        wizard = self._previewed()
+        self.assertEqual(self._run(wizard).state, 'done')
         saved = self._history(student)
         self.assertEqual(len(saved), 2)
-        self._assert_refused(wizard, "already been applied")
+        self._assert_refused(wizard, "already been transitioned")
         self.assertEqual(self._history(student), saved)
 
     def test_an_old_preview_is_refused_once_its_study_has_transitioned(self):
@@ -568,8 +585,7 @@ class TestCourseTransition(TransactionCase):
         pending = self._previewed(self.study_other)
         self._applied()
         saved = self._history(first)
-        pending.action_apply()
-        self.assertEqual(pending.state, 'done')
+        self.assertEqual(self._run(pending).state, 'done')
         self.assertEqual(self.study_other.transition_state, 'transitioned')
         self.assertTrue(second.year_record_ids)
         self.assertEqual(self._history(first), saved)
@@ -582,8 +598,7 @@ class TestCourseTransition(TransactionCase):
             other.execute("SELECT id FROM ems_study FOR NO KEY UPDATE")
             self._assert_refused(wizard, "Another course transition is being applied")
         self.assertFalse(student.year_record_ids)
-        wizard.action_apply()
-        self.assertEqual(wizard.state, 'done')
+        self.assertEqual(self._run(wizard).state, 'done')
 
     def test_a_preview_is_refused_when_its_students_changed(self):
         student = self._graded_and_placed('CTW Changed')
@@ -599,8 +614,7 @@ class TestCourseTransition(TransactionCase):
                 self.assertFalse(student.year_record_ids)
                 savepoint.rollback()
                 self.env.invalidate_all()
-        wizard.action_apply()
-        self.assertEqual(wizard.state, 'done')
+        self.assertEqual(self._run(wizard).state, 'done')
 
     def test_a_preview_is_refused_when_a_blocker_appeared_since(self):
         self._graded_and_placed('CTW Reopened')
@@ -636,6 +650,22 @@ class TestCourseTransition(TransactionCase):
         student.action_undo_withdrawal()
         self.assertEqual(student.contact_type, 'student')
         self.assertEqual(self._history(student), saved)
+        # Half way through the transition: back in next course's group, not in the one that ended.
+        self.assertEqual(student.main_group_id, self.group2)
+        self.assertEqual(student.enrollment_ids.course_id, self.target_course)
+
+    def test_a_withdrawal_is_not_undone_into_next_courses_group(self):
+        """Issue #1100: the enrollment of the course that ended points at a group that is next course's
+        once its study has transitioned."""
+        student = self._graded_and_placed('CTW Withdrawn Before')
+        self._order(student, self.group1, state='sale', course=self.source_course)
+        self.env['ems.withdrawal_wizard'].with_context(active_ids=student.ids).create({}).action_apply()
+        self.assertEqual(student._ems_withdrawal_undo_order().ems_group_id, self.group1)
+        student.sale_order_ids.filtered(lambda order: order.ems_course_id == self.target_course)._action_cancel()
+        self._applied()
+        self.assertFalse(student._ems_withdrawal_undo_order())
+        with self.assertRaises(UserError):
+            student.action_undo_withdrawal()
 
     # --- apply step 0: academic history --------------------------------------
 
@@ -654,8 +684,10 @@ class TestCourseTransition(TransactionCase):
         graduate = self._graduate('CTW Abort Graduate')
         target = 'odoo.addons.ems.models.grades.year_record.EmsStudentYearRecord.generate_for_students'
         with patch(target, side_effect=ValueError('boom')):
-            with self.assertRaises(UserError):
-                self._applied()
+            run = self._run(self._previewed())
+        self.assertEqual(run.state, 'failed')
+        self.assertIn('boom', run.error)
+        self.assertFalse(run.applied)
         self.assertEqual(graduate.contact_type, 'student')
         self.assertTrue(graduate.active)
 
@@ -808,7 +840,7 @@ class TestCourseTransition(TransactionCase):
         self.assertFalse(line.destination_group_id)
         self.assertIn(graduate.display_name, wizard.warning_html)
         wizard.backup_done = True
-        wizard.action_apply()
+        self._run(wizard)
         self.assertFalse(graduate.main_group_id)
         self.assertEqual(graduate.contact_type, 'student')
 
@@ -1123,8 +1155,8 @@ class TestCourseTransition(TransactionCase):
     def test_apply_placement_is_idempotent(self):
         student = self._student('CTW Placed Twice')
         self._order(student, self.group2, state='sale')
-        wizard = self._applied()
-        wizard._apply_placement()
+        self._applied()
+        self._wizard()._apply_placement()
         self.assertEqual(student.main_group_id, self.group2)
         self.assertEqual(len(student.enrollment_ids), 1)
 
@@ -1405,7 +1437,7 @@ class TestCourseTransition(TransactionCase):
             return original(sessions, vals)
 
         with patch.object(header_class, 'write', write):
-            self._wizard()._apply_calendar_archival()
+            self._wizard()._apply_schedule_sync(self.env['hr.employee'])
         self.assertEqual(written, current.ids)
         self.assertFalse(current.active)
 
@@ -1793,12 +1825,6 @@ class TestCourseTransition(TransactionCase):
         })
         return session.attendance_session_line_ids.filtered(lambda line: line.student_id in students)
 
-    def _past_justification(self, student):
-        return self.env['ems.attendance_justification'].create({
-            'teacher_id': self.teacher.id, 'student_ids': [(6, 0, student.ids)],
-            'start_date': datetime(2020, 9, 15, 8, 0), 'end_date': datetime(2020, 9, 15, 11, 0),
-        })
-
     def test_a_justification_is_kept_while_a_line_of_an_active_session_points_at_it(self):
         """The real link is the line's own (as a justification or as a prevision): the
         justification's own list is empty here, and it still has to be found."""
@@ -1948,10 +1974,10 @@ class TestCourseTransition(TransactionCase):
     def test_apply_attaches_the_rollback_csv(self):
         student = self._student('CTW Audit CSV')
         self._order(student, self.group2, state='sale')
-        wizard = self._applied()
-        self.assertTrue(wizard.audit_file)
-        self.assertTrue(wizard.audit_file_name.endswith('.csv'))
-        content = base64.b64decode(wizard.audit_file).decode('utf-8-sig')
+        run = self._applied()
+        self.assertTrue(run.audit_file)
+        self.assertTrue(run.audit_file_name.endswith('.csv'))
+        content = base64.b64decode(run.audit_file).decode('utf-8-sig')
         self.assertIn(student.display_name, content)
         self.assertIn(self.group2.name, content)
 

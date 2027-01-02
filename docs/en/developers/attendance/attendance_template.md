@@ -101,8 +101,8 @@ otherwise. It's still used internally by:
 - The **schedule-sync pipeline** (`_archive_stale_schedule_sync`/`_write_schedule_sync`, see "CRUD
   flow" below) for its own per-schedule-line decisions (though it can't call this method as a
   single atomic step there — see that section for why).
-- `ems.course_transition_wizard._apply_calendar_archival()`, to drop a departing co-teacher from a
-  still-shared template without touching the remaining teachers' own historical
+- The course transition (`ems.course_transition_wizard._apply_schedule_sync()`, through that same
+  pipeline), to drop a departing co-teacher from a still-shared template without touching the remaining teachers' own historical
   `template_teacher_ids`.
 - The working-schedule import wizard's own room-reassignment conflict resolution
   (`working_schedule.py`).

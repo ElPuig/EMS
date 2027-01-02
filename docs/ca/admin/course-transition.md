@@ -80,10 +80,26 @@ Algunes d'aquestes mereixen la teva atenció:
 
 Marca **He fet una còpia de seguretat** i fes clic a **Aplicar la transició**. Se't demanarà una confirmació més.
 
+La transició es fa **en segon pla**: s'obre la seva pantalla, amb el pas en què es troba i una barra de progrés. Pots sortir-ne i continuar treballant; quan acabi, **t'arribarà un avís a tu, que l'has llançada**, tant si s'ha aplicat com si no. Ningú més no en rep cap.
+
+![Pantalla d'una transició de curs en preparació, amb el pas actual, la barra de progrés i qui l'ha llançada](../../assets/admin/admin-course-transition-preparing.png)
+
+| Estat | Què està passant |
+|---|---|
+| **En preparació** | L'EMS localitza els registres del curs passat. No canvia res per a ningú |
+| **Aplicant-la** | Es fa tot el que s'explica més avall, d'una sola vegada: o s'aplica sencera o no s'aplica res. Pot trigar un parell de minuts |
+| **Esborrant els registres del curs passat** | El curs nou ja està en marxa i **tothom hi pot treballar**. Només queda tancar l'accés al portal dels graduats que marxen i esborrar registres que ja no veu ningú, tampoc els administradors |
+| **Fet** | Ha acabat |
+| **No aplicada** | Alguna cosa ho ha impedit: la pantalla i l'avís diuen què, i tot continua com estava |
+
+![La mateixa pantalla amb el curs nou ja començat, mentre s'esborren els registres del curs passat](../../assets/admin/admin-course-transition-cleaning.png)
+
+Mentre una transició es prepara o s'aplica no se'n pot llançar cap altra: **Preparar el curs següent** obre la que està en marxa. Si el servidor es reinicia a mitges, continua sola on era. A **Configuració → EMS Management → Transicions de curs llançades** en tens la llista de totes.
+
 Què passa, i en quin ordre:
 
 1. Es congela **l'historial acadèmic** de tots els alumnes. Si això falla, no s'executa res més.
-2. Els graduats **que marxen** passen a exalumnes, se'ls revoca l'accés al portal i **s'arxiven**. Els que continuen amb matrícula confirmada segueixen actius com a alumnes. Els que tenen matrícula sense confirmar passen a **sol·licitants i conserven el portal**: sense ell no podrien confirmar la matrícula, perquè un exalumne arxivat no hi té accés.
+2. Els graduats **que marxen** passen a exalumnes i, en acabar, se'ls revoca l'accés al portal i **s'arxiven**. Si algun no es pot arxivar, t'arriba un avís amb el seu nom. Els que continuen amb matrícula confirmada segueixen actius com a alumnes. Els que tenen matrícula sense confirmar passen a **sol·licitants i conserven el portal**: sense ell no podrien confirmar la matrícula, perquè un exalumne arxivat no hi té accés.
 3. S'arxiven les plantilles d'assistència del curs sortint, junt amb els blocs de calendari propis dels docents afectats. Quan el calendari d'un docent es queda sense docència del curs que finalitza (un compromís fix que quedi, com una guàrdia, no compta), passa automàticament a un calendari nou per al curs següent — no cal configurar res a mà, i el calendari anterior es conserva, arxivat, no s'esborra.
 4. **S'esborren els registres operatius**: inscripcions a mòduls, notes, assistència i sessions d'avaluació. S'esborren els dels grups del curs sortint, encara que l'alumne ja hagi estat col·locat al seu grup nou per una execució anterior. Aquesta és la part irreversible — l'historial acadèmic desat al pas 1 és el que els substitueix.
 5. Els alumnes es col·loquen al **grup destí** i s'hi inscriuen a les assignatures.
@@ -92,12 +108,12 @@ Què passa, i en quin ordre:
 
 ### Si l'EMS no deixa aplicar
 
-El que s'aplica és exactament el que has vist a la previsualització. Si mentrestant ha canviat alguna cosa, l'EMS **no aplica res** i et diu per què:
+El que s'aplica és exactament el que has vist a la previsualització. Si mentrestant ha canviat alguna cosa, l'EMS **no aplica res** i et diu per què. Ho comprova quan fas clic a **Aplicar la transició** i una altra vegada quan li arriba el torn en segon pla:
 
 | Què ha passat | Què cal fer |
 |---|---|
 | La transició d'aquests estudis ja s'ha aplicat, des d'aquesta finestra o des d'una altra | Tanca la finestra i torna a obrir **Preparar el curs següent**: només surten els estudis que queden |
-| Una altra persona l'està aplicant en aquest moment | Espera que acabi i torna a obrir la finestra |
+| Hi ha una altra transició en marxa | Espera que acabi i torna a obrir **Preparar el curs següent** |
 | Algun alumne ha canviat de grup, de matrícula o de situació | Fes clic a **Previsualitzar** una altra vegada, revisa la llista i aplica |
 | Ha aparegut un problema que bloqueja, com ara una avaluació oberta de nou | Resol-lo i torna a previsualitzar |
 
@@ -107,7 +123,7 @@ Si canvies el curs o els estudis després de previsualitzar, també hauràs de p
 
 ## Després
 
-L'auxiliar deixa un **registre amb la llista d'alumnes i el seu grup destí**, descarregable en acabar i també adjunt a la conversa de l'empresa. Guarda'l: és el que et permet desfer un cas concret a mà.
+L'auxiliar deixa un **registre amb la llista d'alumnes i el seu grup destí**, descarregable a la pantalla de la transició (**Registre de la transició (CSV)**) i també adjunt a la conversa de l'empresa. Guarda'l: és el que et permet desfer un cas concret a mà.
 
 Tres serrells per resoldre els dies següents:
 

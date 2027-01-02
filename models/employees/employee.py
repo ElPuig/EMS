@@ -439,7 +439,7 @@ class ems_employee_base(models.AbstractModel):
         'ems.teaching._sync_from_schedule()'/'ems.attendance_template._sync_from_schedule_batch()'
         already expect. Extracted from what used to be inline in
         'ems.attendance_template._regenerate_all_from_calendars()' so course transition's own
-        teaching resync ('course_transition_wizard._apply_teaching_resync()', added 2026-09-01)
+        teaching resync ('course_transition_wizard._apply_schedule_sync()')
         can reuse the exact same entries without duplicating the dict-building logic — both need
         "what does this teacher's calendar say they teach, right now" as their single source of
         truth. Only rows with a real 'subject_id' count; a non-teaching commitment (guard duty, a

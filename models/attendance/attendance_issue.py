@@ -8,7 +8,8 @@ from odoo.tools import format_duration
 class EmsAttendanceIssueTutor(models.Model):
     _name = "ems.attendance_issue_tutor"
     _description = "Attendance issue (tutor): contains the data about isues that can be reviewed by the student's tutor."
-    _inherit = ['ems.base', 'ems.quality.can.edit']
+    _inherit = ['ems.base', 'ems.quality.can.edit', 'ems.course_data_mixin']
+    _ems_course_from = ('tutor_id',)
 
     attendance_issue_student_ids = fields.One2many(string="Students", comodel_name="ems.attendance_issue_student", inverse_name="attendance_issue_tutor_id")
     tutor_id = fields.Many2one(string="Tutor", comodel_name="hr.employee")
@@ -179,10 +180,27 @@ class EmsAttendanceIssueTutor(models.Model):
             lambda issue_student: not issue_student.attendance_issue_status_ids).unlink()
         self.filtered(lambda issue_tutor: not issue_tutor.attendance_issue_student_ids).unlink()
 
+    @api.model
+    def _ems_mark_left_empty(self, transition_id):
+        """Same rule for the notifications whose students this course transition deletes, which go
+        with them. Returns how many."""
+        self.env.cr.execute("""
+            UPDATE ems_attendance_issue_tutor tutor SET pending_deletion_id = %(transition)s
+             WHERE tutor.pending_deletion_id IS DISTINCT FROM %(transition)s
+               AND EXISTS (SELECT 1 FROM ems_attendance_issue_student student
+                            WHERE student.attendance_issue_tutor_id = tutor.id AND student.pending_deletion_id = %(transition)s)
+               AND NOT EXISTS (SELECT 1 FROM ems_attendance_issue_student student
+                                WHERE student.attendance_issue_tutor_id = tutor.id AND student.active
+                                  AND student.pending_deletion_id IS DISTINCT FROM %(transition)s)
+        """, {'transition': transition_id})
+        return self.env.cr.rowcount
+
 class EmsAttendanceIssueStudent(models.Model):
     _name = "ems.attendance_issue_student"
     _description = "Attendance issue (student): groups the attendance's issues by student."
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.course_data_mixin']
+    _ems_course_from = ('student_id',)
+    _ems_transition_scope = "t.active AND t.student_id = ANY(%(students)s)"
 
     attendance_issue_tutor_id = fields.Many2one(string="Tutor notification data", comodel_name="ems.attendance_issue_tutor", ondelete='cascade', index=True)
     attendance_issue_status_ids = fields.One2many(string="Sessions", comodel_name="ems.attendance_issue_status", inverse_name="attendance_issue_student_id")
@@ -197,7 +215,8 @@ class EmsAttendanceIssueStudent(models.Model):
 class EmsAttendanceIssueStatus(models.Model):
     _name = "ems.attendance_issue_status"
     _description = "Attendance issue (status): contains the data about an attendance issue."
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.course_data_mixin']
+    _ems_course_from = ('attendance_session_line_id',)
 
     attendance_issue_student_id = fields.Many2one(string="Student notification data", comodel_name="ems.attendance_issue_student", ondelete='cascade', index=True)
     attendance_session_line_id = fields.Many2one(string="Status data", comodel_name="ems.attendance_session_line", required=True, ondelete='cascade', index=True)

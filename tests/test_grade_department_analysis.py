@@ -6,7 +6,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.ems.models.grades.grade_department_analysis import pass_rate
-from .common import create_role_employee, create_role_user, next_student_id, previous_course, write_grade_analysis
+from .common import (
+    create_role_employee, create_role_user, finish_course_transition, next_student_id, previous_course, write_grade_analysis)
 from .test_grade_claim import build_claim_fixture
 
 
@@ -226,15 +227,25 @@ class TestGradeDepartmentAnalysis(TransactionCase):
         with self.assertRaises(AccessError):
             own.with_user(self.chief_user).unlink()
 
-    def test_archived_by_the_course_transition(self):
-        own, _transversal = self._past_board()
-        html = own.results_html
-        self.sessions._ems_archive_analysis(self.course)
-        self.sessions.unlink()
+    def test_the_course_transition_keeps_the_figures(self):
+        """Issue #1100: the whole transition, which deletes the grades the figures come from."""
+        own, transversal = self._past_board()
+        html, course = own.results_html, self.course
+        self.sessions.evaluation_id.state = 'final'
+        target = self.env['ems.course'].search([('start', '=', course.end)]) \
+            or self.env['ems.course'].create({'start': course.end, 'end': course.end + 1})
+        wizard = self.env['ems.course_transition_wizard'].create({
+            'source_course_id': course.id, 'target_course_id': target.id, 'study_ids': [(6, 0, self.study.ids)],
+            'backup_done': True})
+        wizard.action_preview()
+        self.assertFalse(wizard.has_blockers, wizard.blocking_html)
+        run = finish_course_transition(self.env['ems.course_transition'].browse(wizard.action_apply()['res_id']))
+        self.assertEqual(run.state, 'done', run.error)
         self.env.invalidate_all()
+        self.assertFalse(self.sessions.exists())
         self.assertEqual(own.results_html, html)
-        self.assertEqual(own.passed_rate, 50)
-        self.env.company.current_course_id = previous_course(self.env, self.course)
+        self.assertEqual((own.passed_rate, transversal.passed_rate), (50, 100))
+        self.env.company.current_course_id = target
         self.assertFalse(own.with_user(self.chief_user).can_edit, "Its course is over")
 
     def test_backfill_only_marks_transversal_subjects(self):

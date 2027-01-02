@@ -5,13 +5,13 @@
             <field name="name">ems.course_transition_wizard.form</field>
             <field name="model">ems.course_transition_wizard</field>
             <field name="arch" type="xml">
-                <form string="Set up the next course" js_class="ems_course_transition_form">
+                <form string="Set up the next course">
                     <sheet>
                         <field name="state" invisible="1"/>
                         <field name="has_blockers" invisible="1"/>
                         <field name="will_flip" invisible="1"/>
 
-                        <div invisible="state == 'done'">
+                        <div>
                             <p style="color: #666; font-size: 13px;">
                                 This closes the outgoing course and opens the next one for the
                                 studies you select. It freezes the academic history, turns the
@@ -77,20 +77,13 @@
                                 </list>
                             </field>
                         </div>
-
-                        <div invisible="state != 'done'">
-                            <field name="result_html" nolabel="1" readonly="1"/>
-                            <field name="audit_file" widget="auto_download_binary"
-                                   filename="audit_file_name" string="Download the transition log (CSV)"/>
-                            <field name="audit_file_name" invisible="1"/>
-                        </div>
                     </sheet>
                     <footer>
                         <button name="action_preview" type="object" string="Preview"
-                                class="btn-primary" invisible="state == 'done'"/>
+                                class="btn-primary"/>
                         <button name="action_apply" type="object" string="Apply the transition"
                                 class="btn-danger" invisible="state != 'preview' or has_blockers"
-                                confirm="The operational records of the outgoing course will be deleted and this cannot be undone. It can take several minutes: do not close the window while it runs. Apply the transition?"/>
+                                confirm="The operational records of the outgoing course will be deleted and this cannot be undone. It runs in the background: you can go on working and you will get a notice when it ends. Apply the transition?"/>
                         <button special="cancel" string="Close"/>
                     </footer>
                 </form>
@@ -102,6 +95,100 @@
             <field name="res_model">ems.course_transition_wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        </record>
+
+        <!-- The run itself, in the background (issue #1100). Read only: only the server writes it. -->
+        <record model="ir.ui.view" id="view_course_transition_form">
+            <field name="name">ems.course_transition.form</field>
+            <field name="model">ems.course_transition</field>
+            <field name="arch" type="xml">
+                <form string="Course transition" js_class="ems_course_transition_form" create="0" edit="0" delete="0" duplicate="0">
+                    <header>
+                        <field name="state" widget="statusbar" statusbar_visible="preparing,applying,cleaning,done"/>
+                    </header>
+                    <sheet>
+                        <field name="applied" invisible="1"/>
+                        <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                        <div class="alert alert-info" role="alert" invisible="state not in ('preparing', 'applying')">
+                            <strong>You can leave this page and go on working.</strong>
+                            The transition goes on in the background and you will get a notice when it ends, whether it has
+                            been applied or not. Nothing changes for anybody until it is applied.
+                        </div>
+                        <field name="course_changed" invisible="1"/>
+                        <div class="alert alert-success" role="alert" invisible="not applied or not course_changed">
+                            <strong>The new course has started.</strong>
+                            <span invisible="state != 'cleaning'"> Everybody can work with it already: what is left is to close the
+                                portal access of the graduates who leave and to free the space of last year's records, which
+                                nobody sees any more.</span>
+                        </div>
+                        <div class="alert alert-success" role="alert" invisible="not applied or course_changed">
+                            <strong>The chosen studies are already in the new course.</strong>
+                            The centre's current course will change when the studies still pending make the transition.
+                            <span invisible="state != 'cleaning'"> What is left now is to close the portal access of the graduates
+                                who leave and to free the space of last year's records, which nobody sees any more.</span>
+                        </div>
+                        <div class="alert alert-danger" role="alert" invisible="state != 'failed'">
+                            <strong>The transition has not been applied and nothing has been changed.</strong>
+                            <field name="error" nolabel="1"/>
+                            Once it is solved, open "Set up the next course" again from the settings.
+                        </div>
+                        <div class="alert alert-warning" role="alert" invisible="not warnings">
+                            <strong>These graduates have to be reviewed by hand.</strong>
+                            <field name="warnings" nolabel="1"/>
+                        </div>
+                        <div invisible="state in ('done', 'failed')" class="mb-3">
+                            <field name="progress_text" class="d-block"/>
+                            <field name="progress" widget="progressbar" class="d-block" invisible="state == 'applying'"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="study_ids" widget="many2many_tags"/>
+                                <field name="user_id"/>
+                            </group>
+                            <group>
+                                <field name="create_date" string="Launched on"/>
+                                <field name="applied_date" invisible="not applied_date"/>
+                                <field name="end_date" invisible="not end_date"/>
+                                <field name="audit_file" filename="audit_file_name" invisible="not applied"/>
+                                <field name="audit_file_name" invisible="1"/>
+                            </group>
+                        </group>
+                        <field name="result_html" nolabel="1" invisible="not applied"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_course_transition_list">
+            <field name="name">ems.course_transition.list</field>
+            <field name="model">ems.course_transition</field>
+            <field name="arch" type="xml">
+                <list string="Course transitions" create="0" edit="0" delete="0" decoration-danger="state == 'failed'"
+                      decoration-info="state in ('preparing', 'applying', 'cleaning')">
+                    <field name="create_date" string="Launched on"/>
+                    <field name="source_course_id"/>
+                    <field name="target_course_id"/>
+                    <field name="study_ids" widget="many2many_tags"/>
+                    <field name="user_id"/>
+                    <field name="state"/>
+                    <field name="end_date"/>
+                </list>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="action_course_transitions">
+            <field name="name">Course transitions</field>
+            <field name="res_model">ems.course_transition</field>
+            <field name="view_mode">list,form</field>
+            <field name="groups_id" eval="[(4, ref('ems.group_academic_admin'))]"/>
+        </record>
+
+        <record model="ir.actions.server" id="action_course_transition_open">
+            <field name="name">Set up the next course</field>
+            <field name="model_id" ref="ems.model_ems_course_transition"/>
+            <field name="state">code</field>
+            <field name="code">action = model.action_open_transition()</field>
             <field name="groups_id" eval="[(4, ref('ems.group_academic_admin'))]"/>
         </record>
     </data>

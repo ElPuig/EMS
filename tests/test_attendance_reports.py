@@ -475,7 +475,7 @@ class TestAttendanceReportWizards(AttendanceReportCommon):
 
     def test_year_record_rate_ignores_removed_students_whatever_the_context(self):
         self.line_old.write({'status_id': self.env.ref('ems.attendance_status_miss').id, 'active': False})
-        rate, _by_subject = self.env['ems.student.year_record'].with_context(active_test=False)._attendance_rates(self.student1)
+        rate, _by_subject = self.env['ems.student.year_record'].with_context(active_test=False)._ems_attendance_rates(self.student1)[self.student1.id]
         self.assertEqual(rate, 100.0)
 
     # --- opt-in per-dimension 'Details'/'Strikes' (detail_status_ids/include_strikes) ---

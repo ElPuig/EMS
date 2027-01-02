@@ -20,7 +20,8 @@ class EmsGradeChangeRequest(models.Model):
     that checks who takes it. See docs/en/developers/grades/grade_change_request.md."""
     _name = "ems.grade_change_request"
     _description = "Grade change request"
-    _inherit = ["mail.thread", "mail.activity.mixin", "ems.grade_decision_mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "ems.grade_decision_mixin", 'ems.course_data_mixin']
+    _ems_course_from = ('grade_subject_id',)
     _order = "create_date desc, id desc"
 
     grade_subject_id = fields.Many2one(string="Evaluation session", comodel_name="ems.grade_subject", required=True,
@@ -254,6 +255,8 @@ class EmsGradeChangeRequest(models.Model):
 
 class EmsGradeChangeRequestLine(models.Model):
     _name = "ems.grade_change_request.line"
+    _inherit = ['ems.course_data_mixin']
+    _ems_course_from = ('request_id',)
     _description = "Grade change request: one learning outcome."
     _order = "outcome_id, id"
 

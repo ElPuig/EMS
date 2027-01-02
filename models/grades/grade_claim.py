@@ -47,7 +47,8 @@ class EmsGradeClaim(models.Model):
     See docs/en/developers/grades/grade_claim.md."""
     _name = "ems.grade_claim"
     _description = "Grade claim: a student asks for a published grade to be reviewed."
-    _inherit = ["mail.thread", "mail.activity.mixin", "ems.grade_decision_mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin", "ems.grade_decision_mixin", 'ems.course_data_mixin']
+    _ems_course_from = ('grade_subject_id',)
     _order = "create_date desc, id desc"
     _sql_constraints = [
         ("grade_claim_unique", "UNIQUE(claim_key)", "This grade has already been claimed."),

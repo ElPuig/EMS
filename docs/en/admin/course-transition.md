@@ -80,10 +80,26 @@ Some of these deserve your attention:
 
 Tick **I have taken a backup** and click **Apply the transition**. You will be asked to confirm once more.
 
+The transition runs **in the background**: its screen opens, with the step it is at and a progress bar. You can leave it and go on working; when it ends, **you, who launched it, get a notice**, whether it has been applied or not. Nobody else gets one.
+
+![Screen of a course transition being prepared, with the current step, the progress bar and who launched it](../../assets/admin/admin-course-transition-preparing.png)
+
+| State | What is happening |
+|---|---|
+| **Preparing** | EMS looks for last year's records. Nothing changes for anybody |
+| **Applying** | Everything explained below is done in one go: either it is applied whole or nothing is. It can take a couple of minutes |
+| **Deleting last year's records** | The new course is already running and **everybody can work with it**. What is left is to close the portal access of the graduates who leave and to delete records that nobody sees any more, administrators included |
+| **Done** | It has ended |
+| **Not applied** | Something has prevented it: the screen and the notice say what, and everything is as it was |
+
+![The same screen with the new course already started, while last year's records are deleted](../../assets/admin/admin-course-transition-cleaning.png)
+
+While a transition is being prepared or applied no other can be launched: **Set up the next course** opens the one in progress. If the server restarts half way, it goes on by itself where it was. **Settings → EMS Management → Course transitions launched** lists them all.
+
 What happens, in order:
 
 1. The **academic history** of every student is frozen. If this fails, nothing else runs.
-2. Graduates **who leave** become former students, their portal access is revoked and they are **archived**. Those continuing with a confirmed enrollment stay active as students. Those whose enrollment is not confirmed become **applicants and keep their portal**: without it they could not confirm the enrollment, since an archived former student has no access.
+2. Graduates **who leave** become former students and, at the end, their portal access is revoked and they are **archived**. If one cannot be archived, you get a notice with their name. Those continuing with a confirmed enrollment stay active as students. Those whose enrollment is not confirmed become **applicants and keep their portal**: without it they could not confirm the enrollment, since an archived former student has no access.
 3. The attendance templates of the outgoing year are archived, along with the affected teachers' own calendar blocks. Once a teacher's calendar has no teaching left for a course that is ending (a leftover fixed commitment like a guard duty does not count), it rolls over automatically to a fresh calendar for the next course — nothing to set up by hand, and their previous calendar is kept, archived, not deleted.
 4. The **operational records are deleted**: subject enrollments, grades, attendance and evaluation sessions. Those of the outgoing groups go too, even for a student already moved into their new group by an earlier run. This is the irreversible part — the academic history, saved in step 1, is what replaces them.
 5. Students are placed in their **destination group** and enrolled in its subjects.
@@ -92,12 +108,12 @@ What happens, in order:
 
 ### If EMS refuses to apply
 
-What is applied is exactly what you saw in the preview. If something has changed in the meantime, EMS **applies nothing** and tells you why:
+What is applied is exactly what you saw in the preview. If something has changed in the meantime, EMS **applies nothing** and tells you why. It checks on clicking **Apply the transition** and again when its turn comes in the background:
 
 | What has happened | What to do |
 |---|---|
 | Those studies have already been transitioned, from this window or another one | Close the window and open **Set up the next course** again: only the studies that are left appear |
-| Someone else is applying it right now | Wait for it to finish and open the window again |
+| There is another transition in progress | Wait for it to finish and open **Set up the next course** again |
 | A student has changed group, enrollment or situation | Click **Preview** again, check the list and apply |
 | Something that blocks has appeared, such as an evaluation opened again | Solve it and preview again |
 
@@ -107,7 +123,7 @@ If you change the course or the studies after the preview, you will also have to
 
 ## Afterwards
 
-The wizard leaves a **log with the list of students and their destination group**, downloadable at the end and also attached to the company's chatter. Keep it: it is what lets you undo a specific case by hand.
+The wizard leaves a **log with the list of students and their destination group**, downloadable from the transition's screen (**Transition log (CSV)**) and also attached to the company's chatter. Keep it: it is what lets you undo a specific case by hand.
 
 Three loose ends to deal with in the following days:
 

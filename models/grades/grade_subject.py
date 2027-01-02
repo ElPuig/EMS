@@ -44,11 +44,13 @@ SUBJECT_CELLS = {"external": ("external_score", "external_is_scored"),
 class EmsGradeSubject(models.Model):
     _name = "ems.grade_subject"
     _description = "Grade session: student grading per learning outcome for a group, subject and round."
-    _inherit = ['ems.base']
+    _inherit = ['ems.base', 'ems.course_data_mixin']
+    _ems_course_from = ('group_id',)
+    _ems_transition_scope = "t.active AND t.group_id = ANY(%(groups)s)"
     _sql_constraints = [
         (
             'grade_subject_is_duped',
-            'UNIQUE(group_id, subject_id, round)',
+            'UNIQUE(group_id, subject_id, round, course_id)',
             'A grade session already exists for this group, subject and round.' # Translated within 'create'.
         )
     ]

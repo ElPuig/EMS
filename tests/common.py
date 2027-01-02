@@ -1151,6 +1151,14 @@ def start_board(sessions):
     sessions.env.invalidate_all()
 
 
+def finish_course_transition(run, until=()):
+    """Runs the steps of a launched course transition (ems.course_transition) one after the other, as
+    the job queue would, until it ends or reaches one of these states."""
+    while run.state in ('preparing', 'applying', 'cleaning') and run.state not in until:
+        run._run_step()
+    return run
+
+
 def previous_course(env, course):
     """The course before `course`, created when the database has none (a clean install)."""
     return env['ems.course'].search([('start', '<', course.start)], order='start desc', limit=1) \

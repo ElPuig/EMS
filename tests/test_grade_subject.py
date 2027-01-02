@@ -1513,8 +1513,9 @@ class TestGradeSubject(TransactionCase):
         self.assertEqual(self.student2._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'not_sat')
         self.assertEqual(self.student1._ems_portal_grade_rounds()[0]['subjects'][0]['status'], 'fail')
         # The academic record keeps it: "NP" where the final grade goes.
-        values = {subject['subject_id']: subject for subject in
-                  self.env['ems.student.year_record']._subject_vals(self.student2, {}, {})}
+        YearRecord = self.env['ems.student.year_record']
+        sources = YearRecord._ems_year_sources(self.student2, self.env.company.current_course_id)
+        values = {subject['subject_id']: subject for subject in YearRecord._subject_vals(self.student2, {}, {}, sources)}
         self.assertEqual((values[self.subject.id]['is_not_sat'], values[self.subject.id]['has_final']), (True, False))
 
     def test_there_is_no_pdac_in_the_second_sitting(self):

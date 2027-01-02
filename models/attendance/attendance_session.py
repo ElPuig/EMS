@@ -821,7 +821,9 @@ class EmsAttendanceSessionHeader(models.Model):
 #  attendance issues).
 class EmsAttendanceSessionLine(models.Model):
     _name = "ems.attendance_session_line"
-    _inherit = ["ems.group_format_mixin"]
+    _inherit = ["ems.group_format_mixin", 'ems.course_data_mixin']
+    _ems_course_from = ('student_id',)
+    _ems_transition_scope = "t.active AND t.student_id = ANY(%(students)s)"
     _description = "Attendance status line: information about a status per student within an attendance session."
 
     # Archived = removed from this roll-call (issue #537): neither attended nor missed, so it's

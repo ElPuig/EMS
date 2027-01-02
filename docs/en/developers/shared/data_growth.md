@@ -7,13 +7,14 @@ whole history table to find a few rows.
 
 | Data | At the course transition |
 |---|---|
-| Roll-call lines, and the attendance issues of each student | deleted once the year is in the academic record (`_ems_clear_operational_records()`) |
+| Roll-call lines, and the attendance issues of each student | deleted once the year is in the academic record (see [the course transition](../settings/course_transition.md)) |
 | Subject enrolments, grading sessions and their lines | deleted |
 | Roll-call sessions, staff check-ins | archived: they accumulate |
 | Academic records, notices, minutes, absences, enrolment orders | kept: they accumulate |
 
 So a centre holds one course of roll-call lines, some 350,000, and not one per course. EMS is still built to hold
-several (2 million are six courses without a transition): a transition can be late, or not run.
+several (2 million are six courses without a transition): a transition can be late, or not run. The transition
+itself deletes them in the background, by batches, so their number never makes it exceed the time of a request.
 
 ```mermaid
 flowchart LR

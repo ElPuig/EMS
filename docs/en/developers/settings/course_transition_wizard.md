@@ -8,6 +8,8 @@ It is deliberately **scoped by study** (`study_ids`), because studies do not fin
 
 The wizard is **preview-first**: nothing is written until a dry-run has listed the blockers, the warnings and the exact record counts, and the operator has ticked the backup checkbox. Step 8 is irreversible.
 
+**Applying runs in the background** ([`ems.course_transition`](course_transition.md)): `action_apply()` checks the preview and launches a run, whose queue job calls `_apply_transition()`, with every step below in a single transaction.
+
 **Module files:** `models/settings/course_transition_wizard.py`, `models/curriculum/study.py` (`transition_state`), `models/enrollment/enrollment.py` (`_ems_admit_student` latecomer branch), `views/settings/course_transition_wizard.xml`, `views/settings/form.xml`, `security/ir.model.access.csv`, `tests/test_course_transition.py`, `static/tests/tours/course_transition_tour.js`
 
 ## Hierarchy and relations
@@ -81,26 +83,25 @@ flowchart TD
     LOCK["Lock: one transition at a time<br/>_lock_transitions()"] --> SAME{"Still what the preview showed?<br/>_check_preview_still_matches()"}
     SAME -- no --> REFUSE["Refuse, nothing written"]
     SAME -- yes --> S0["0 · Academic history<br/>generate_for_students(scope, source)"] --> GUARD{"Step 0 OK?"}
-    GUARD -- no --> ABORT["Abort the whole wizard"]
+    GUARD -- no --> ABORT["Nothing is applied"]
     GUARD -- yes --> S0B["0b · Planning rollover<br/>_apply_planning_rollover()"]
-    S0B --> S1["1 · Graduates → alumni<br/>_ems_convert_to_ex_student()"]
-    S1 --> S2["2 · Revoke portal<br/>_ems_revoke_student_portal()"]
-    S2 --> S2B["2b · Archive the graduates<br/>active = False"]
-    S2B --> S7["7 · Archive attendance templates"]
-    S7 --> S8["8 · Operational cleanup<br/>IRREVERSIBLE"]
-    S8 --> S3["3 · Placement (group)"]
+    S0B --> S8["8 · Last year's records are gone for everybody<br/>_apply_deletion() · IRREVERSIBLE"]
+    S8 --> S1["1 · Graduates → alumni<br/>_ems_convert_to_ex_student()"]
+    S1 --> S7["7 · Attendance templates, calendars,<br/>teachings · _apply_schedules()"]
+    S7 --> S3["3 · Placement (group)"]
     S3 --> S4["4 · Subject enrollments"]
     S4 --> S4B["4b · Detach the unplaced<br/>main_group_id = False"]
     S4B --> S5["5 · Mark transitioned<br/>+ conditional global flip"]
     S5 --> S6["6 · Outgoing enrollments<br/>lock confirmed / cancel draft"]
     S6 --> S9["9 · Audit: message_post + CSV"]
+    S9 -. "afterwards, by batches" .-> S2["2 · Graduates: portal revoked,<br/>then archived"] -.-> DEL["Hidden records deleted"]
 ```
 
 Steps 3 and 4 are a single bulk call to `sale.order._ems_apply_destination_placement()`, which is already idempotent and already ordered (group before subject enrollments). Every step is scoped to `study_ids` except the flip.
 
 ### Only the preview that is on screen is applied (issue #1106)
 
-`action_apply()` deletes the grades and the roll-calls the year records were copied from, so running it twice over the same studies would write their history again from nothing. Hiding the button once `state` is `done` does not prevent it: a second tab, a double click or an RPC call keep a preview of their own. Before anything is written, on the server:
+The transition deletes the grades and the roll-calls the year records were copied from, so running it twice over the same studies would write their history again from nothing. Hiding the button once `state` is `done` does not prevent it: a second tab, a double click or an RPC call keep a preview of their own. The server checks it twice, on launching and again when the background run applies it, before anything is written:
 
 1. **`_lock_transitions()`** takes a row lock on every `ems.study` (`FOR NO KEY UPDATE NOWAIT`, which does not hold up whoever is only referring to a study) and keeps it until the commit. Every study, not only the ones in scope, because two partial runs would still race on the flip. While another transition is running, the click is refused at once. If the other one finished after this request had started, PostgreSQL answers with a serialization error, Odoo's `retrying()` runs the request again with fresh data, and the checks below refuse it.
 2. **`_outdated_reasons()`**: the outgoing course must still be the current one (after the flip every study is `active` again, so only the course tells an old window) and no study in scope may be `transitioned` (which is what tells it before the flip). It is also the first blocker of the preview.
@@ -120,13 +121,14 @@ transition never duplicates one. Scoped to `study_ids` like every other step her
 transition at different times — a study still pending never gets its planning rolled forward
 until its own run.
 
-### Why the cleanup runs before the placement
+### Why the deletion runs before everything else
 
-The steps are numbered by the phase they belong to, not by the order they execute in: **7 and 8 run before 3 and 4**, and that is load-bearing rather than cosmetic.
+The steps are numbered by the phase they belong to, not by the order they execute in: **8 runs right after the history, and before 1, 7, 3 and 4**.
 
-`res.partner._ems_clear_operational_records()` deletes *every* `ems.enrollment` of the student with no group or course filter. It was written for a withdrawal, where the student leaves the centre altogether and keeping any enrollment would be wrong. Running it after the placement would therefore delete the very enrollments steps 3-4 had just created, leaving every promoted student in their new group with no subjects at all.
+- The placement creates the same kind of records for the next course: `ems.enrollment`, and with them evaluations and lines. The deletion is by student and by group, without looking at the course, so it has to come first (`test_apply_keeps_the_new_enrollments_after_the_cleanup`).
+- Converting a graduate, archiving a template or placing a student all look at the student's grades and roll-calls to keep them in step. With those already hidden there is nothing to keep in step.
 
-`tests/test_course_transition.py::test_apply_keeps_the_new_enrollments_after_the_cleanup` pins this down: swapping the two blocks makes it fail, together with the two placement tests.
+`_apply_deletion()` also keeps, before hiding the grades, the figures of each evaluation analysis (`ems.grade_subject._ems_archive_analysis()`, which the department analyses read afterwards, issue #917/#924), takes the students out of the rosters (`res.partner._ems_leave_rosters()`) and ends their tutorship transfers.
 
 ### Archiving attendance templates cascades to their schedule lines (step 7)
 
@@ -143,80 +145,23 @@ own docstring assumption that a transitioned study has nothing active left to re
 template tests never caught it because their own `_template()` fixture creates a template with no
 schedule lines at all.
 
-### Teacher calendar blocks: found at preview, archived at apply — now calendar-hook-driven (bottom-up sync redesign, Phase 7, 2026-09-08)
+### Teachers' calendars, templates and teachings (step 7)
 
-`_migrating_calendar_blocks()` finds every active `resource.calendar.attendance` row, on any
-teacher's real (non-framework) personal calendar, whose own `group_ids` belongs to a study in
-scope — read directly from the calendar block itself, which is simply the calendar-driven entry
-point this whole module now works from (see
-[`attendance_template.md`](../attendance/attendance_template.md)'s "Bottom-up sync redesign"
-section) rather than a hedge against drift the way it used to be. `action_preview()` counts these
-blocks (`calendar_block_count`, shown alongside `template_count`) — read-only, same as every other
-preview counter.
+`_migrating_calendar_blocks()` finds every active `resource.calendar.attendance` of a teacher's own calendar (never a framework) whose `group_ids` belong to a study in scope; the preview counts them (`calendar_block_count`). `_apply_schedules()` then:
 
-`_apply_calendar_archival()` (step 7a, called right after `_templates_to_archive().action_archive()`
-in `_apply_cleanup`) archives them — full stop. Before Phase 7, this method also had to work out by
-hand which `ems.attendance_template`/`ems.attendance_schedule` records that archival implied
-(a direct `attendance_schedule_id` FK read, falling back to a fuzzy teacher+subject+group+time
-match for a legacy block that predated the FK), then decide per template whether to archive it
-outright or drop just the departing teacher(s) via `_write_or_new_version()`. None of that is
-needed anymore: archiving a `resource.calendar.attendance` row is a write the automatic sync hook
-(`models/employees/working_schedule.py`, Phase 4 of the redesign) reacts to on its own, resyncing
-the affected teacher(s) exactly as it would for any other calendar change — the SAME decision
-(archive the template outright if no teacher still supports it, else drop just the departing
-teacher, cloning the template if it `has_sessions`) the general sync pipeline already makes and
-already has its own test coverage for (`tests/test_attendance_template.py`), calendar-driven, not
-specific to this wizard. Confirmed empirically before removing the hand-rolled version: temporarily
-un-suppressing the hook here and re-running the full `TestCourseTransition` suite passed 124 of 127
-tests completely unchanged; the 3 failures were fixtures built around a template that had drifted
-from its own calendar (a co-teacher added to `teacher_ids` with no matching calendar block of their
-own) — a state the sync hook makes structurally impossible to reach through any real write path
-once it's the only thing that ever creates or updates a template/schedule line. Those 3 tests were
-deleted rather than adapted with calendar-driven fixtures (see their removal in git history and
-`tests/test_course_transition.py`'s own comment at that spot) — two of them can't be reconstructed
-that way even in principle, since co-teachers only merge into one template when their calendar
-blocks share the exact same `(subject, group_ids)` key (`ems.attendance_template.
-_reconcile_teacher_groups`), so this wizard's own group-scoped archival domain can never single out
-just one of two co-teachers of an otherwise-identical slot.
+1. archives the templates in scope (`_templates_to_archive()`);
+2. archives those calendar blocks (`_apply_calendar_archival()`, which returns their teachers);
+3. rolls those teachers onto next course's calendar (`_apply_calendar_rollover()`, below);
+4. synchronises what hangs from the calendars (`_apply_schedule_sync()`);
+5. archives the justifications and issues left without a live roll-call (below).
 
-Session archival is the one piece this method still does explicitly and unconditionally, right
-before it returns:
+A calendar that changes synchronises its teacher at once (the automatic hook of `models/employees/working_schedule.py`). Here each calendar changes several times, so 2 and 3 run with `EMS_SKIP_AUTO_SCHEDULE_SYNC` and the synchronisation runs **once per teacher** at the end, through the same method the hook calls (`hr.employee._ems_sync_schedule_from_calendar_unless_suppressed()`): teachings, attendance templates and their schedules. A template nobody supports any more is archived and a shared one only loses the teachers who leave it, as after any other calendar change (see [`attendance_template.md`](../attendance/attendance_template.md)).
 
-```mermaid
-flowchart TD
-    B["migrating calendar block archived\n(resource.calendar.attendance.action_archive)"] --> H["automatic sync hook resyncs the\naffected teacher - archives/clones\nthe template as a natural consequence"]
-    U["UNSCOPED catch-up, always runs:\nevery archived ems.attendance_schedule\nline anywhere with active sessions"] --> S["archive its sessions too\n(the sync pipeline never touches\nattendance_session_ids on its own)"]
-```
+The synchronisation never touches sessions, so `_apply_schedule_sync()` archives the active sessions of every archived schedule. That is deliberately **not** limited to these teachers: a calendar archived by an earlier run brings no teacher here, and an archived schedule never has a reason to keep an active session.
 
-Deliberately **unscoped** (2026-08-10, found re-running a real transition): a teacher whose calendar
-was already fully archived in an *earlier* run (zero active blocks left, so they never even enter
-`affected_teachers` this time) can still have a stale line from back then whose session catch-up
-was simply never reached. Real example that surfaced this: David Delgado's own template/line had
-already been archived by a previous run, his whole 2025-2026 calendar was already archived too
-(fully rolled over already), yet 4 of his session headers stayed active because nothing ever
-triggered a look at that specific, by-then-inactive line again. This is a plain data-integrity
-invariant ("an archived line's sessions are also archived"), correct precisely because there is no
-legitimate scenario where an archived line should keep an active session, regardless of which run
-(or how long ago) archived it.
+### Attendance justifications and "daily issues"
 
-### Attendance justifications and "daily issues" also get caught up (2026-08-10)
-
-Found auditing real dev data before a batch import: `ems.attendance_justification` and
-`ems.attendance_issue_status`/`_student`/`_tutor` ("daily issues") were never wired into this
-wizard at all, in any of its earlier phases — confirmed by grep, zero references in this file
-before this fix. `res.partner._ems_clear_operational_records()` (called later in `_apply_cleanup`,
-see "Why the cleanup runs before the placement" above) already **deletes** issue records, but only
-for a student still in `_scope_students()` at run time — captured by *current* `main_group_id`.
-A student already detached from any group (stranded by an earlier run's `_apply_detach_unplaced()`,
-or a reinforcement-group student never captured by `main_group_id` at all) falls outside that scope
-forever, exactly the gap that left 2 justifications and 27 "daily issue" rows (10 tutor + 17 status)
-sitting active in real data, all referencing sessions that were themselves already correctly
-archived.
-
-`_apply_attendance_records_archival()` (step 7c, called right after `_apply_calendar_archival()` in
-`_apply_cleanup`, so it sees both this run's own newly-archived sessions and any pre-existing
-leftover) fixes this with a condition keyed on the session's own archived state instead of student
-scope — correct regardless of which run originally archived the underlying session:
+The issues of the students in scope are deleted with their roll-calls. A student already out of every group (detached by an earlier run, or in a reinforcement group only) is in nobody's scope, so `_apply_attendance_records_archival()` looks at the session's own archived state instead:
 
 - `ems.attendance_justification`: archived once its `end_date` has passed and no line of an active
   session uses it, neither in its own `attendance_session_line_ids` nor through the line's
@@ -228,13 +173,12 @@ scope — correct regardless of which run originally archived the underlying ses
   bookkeeping needed: "no active children left" and "the field reads empty" are the same
   observable state once the children are archived).
 
-**Archives, never deletes** — unlike `_ems_clear_operational_records()`'s deletion, which is
-specifically justified there for a student who has actually left the centre and whose stats are
-already frozen in the year record. These records have no such freezing step, so archiving (keeping
+**Archives, never deletes** — unlike the deletion of step 8, whose records are already frozen in
+the year record. These records have no such freezing step, so archiving (keeping
 them findable via the "Archived" filter, matching every other attendance model in this system) is
 the safer default.
 
-### A teacher's calendar rolls onto the next course once teaching empties out (`plans/course_transition_teacher_schedule_archival.md`, phases 6-7)
+### A teacher's calendar rolls onto the next course once teaching empties out
 
 `_apply_calendar_rollover(teachers)` (step 7b, right after `_apply_calendar_archival()` — which
 returns exactly the teacher set this needs, captured *before* their migrating blocks were
@@ -275,68 +219,27 @@ flowchart TD
   `_apply_calendar_archival()`'s returned teacher set) is the only thing that would otherwise stop
   it from ever reaching a framework calendar by accident.
 
-### The outgoing calendar's leftover non-teaching rows, and `ems.teaching`/`tutor_id` (2026-09-01, `plans/course_transition_stale_teacher_assignments.md`)
+### What the synchronisation and the detachment take with them
 
-Two gaps found via a real Guard Duty Board report (a departed/reassigned teacher still showing
-guard-duty slots), both stemming from the same root cause: the archival above is thorough for the
-*calendar* side of a teacher's outgoing assignments, but nothing downstream of it reacted to the
-adjacent, loosely-coupled models mirroring the same real-world fact.
+- **The non-teaching rows of the calendar left behind.** `ems_working_schedule.action_archive()` archives its `attendance_ids` too: a guard duty does not count as teaching left, so it would stay active on an archived calendar and show up in every screen that reads `resource.calendar.attendance` directly. The guard duty board also filters by `calendar_id.active`.
+- **The teachings and the tutorship.** `ems.teaching._sync_from_schedule()` removes the (subject, group) links the new calendar no longer has. A group's tutorship is one more `ems.teaching`, on its tutorship subject, and `ems.teaching.unlink()` clears the group's `tutor_id` when it is still that teacher's. Groups are never archived: they are reused every course.
+- **The delegate and the sub-delegate** of every group in scope.
 
-**1. `ems_working_schedule.action_archive()` now cascades to its own `attendance_ids`** (mirrors
-`ems.attendance_template.action_archive()`'s cascade to its schedule lines). The emptying check
-above deliberately never counts a non-teaching row as "teaching left" — which is correct for
-*whether to roll over*, but previously meant those non-teaching rows (guard duty, a coordination
-meeting) were simply abandoned, still `active=True`, on the calendar `_apply_calendar_rollover()`
-was about to retire. Any screen reading `resource.calendar.attendance` directly without also
-checking `calendar_id.active` (the Guard Duty Board did) kept surfacing them indefinitely. The
-Guard Duty Board's own query (`guard_duty_board.py`) now also filters `calendar_id.active = True`
-as defense-in-depth — not redundant with the cascade, since a future path could in principle
-archive a calendar through some other route without following the same convention.
-
-**2. `_apply_teaching_resync(teachers)` (step 7c, right after `_apply_calendar_rollover()`)
-resyncs `ems.teaching` from each teacher's now-final calendar.** `ems.teaching` was never touched
-anywhere in this wizard before — a teacher's stale (subject, group) links from before the
-transition survived forever, since the working-schedule importer's own incremental sync is
-additive-only by design (`replace=False`, see `working_schedule.md`) and never removes them
-either. The fix reuses `hr.employee._teaching_entries_from_calendar()` (the same entries dict
-`ems.attendance_template._regenerate_all_from_calendars()` already builds for its own template
-rebuild — extracted into a shared helper so both stay in sync with one calendar-reading
-implementation) and calls `ems.teaching._sync_from_schedule(teacher, entries)` — the same
-`replace=True` reconciliation the Schedule tab's own live edit already uses
-(`ems_working_schedule.apply_schedule_changes`), just triggered from the transition instead of a
-manual save. `_regenerate_all_from_calendars()` itself gained the identical call, since it has the
-exact same "rebuild from the calendar, but never touched `ems.teaching`" gap.
-
-A group's tutoring assignment is itself recorded as an ordinary `ems.teaching` row on the group's
-own tutoring subject (`ems.subject.is_tutorship`) — deliberately never a stored relation to
-`ems.group.tutor_id`, which predates this model's calendar-driven sync and is still set directly
-on the group form. `ems.teaching.unlink()` now clears `tutor_id` whenever the teaching row it
-loses is one of these, and only while `tutor_id` still matches the departing teacher (never
-clobbering a reassignment that happened in between). Because this lives on `unlink()` itself —
-the one choke point every removal path already goes through — it fires for the resync above *and*
-for a plain manual Schedule-tab reset, with no group-emptiness heuristic anywhere in this wizard.
-Groups themselves are never archived by any of this (they're reused across academic years) — only
-the now-stale tutoring/teaching references are.
-
-**3. `_apply_detach_unplaced()` now also clears a stranded student's own group delegate (or sub-delegate)**, via
-the same `res.partner._ems_clear_stale_delegate()` helper `_ems_clear_operational_records()`
-already used for a student leaving the centre entirely — extracted so both paths share one
-implementation instead of the check existing in only one of them.
-
-### Browsing archived templates/sessions/calendars afterwards (phase 8 of the same plan)
+### Browsing archived templates, sessions and calendars afterwards
 
 All three models this section's own steps archive can be found again afterwards via the search
 bar's **Filters → Archived** toggle: `ems.attendance_template`/`ems.attendance_session_header`
 needed the filter added by hand (see their own dev docs — Odoo does not auto-add it), while
 `resource.calendar` already had it natively. A new **Course** group-by option on the "Working
-Schedules" list (`working_schedule.md`) is what actually exposes the "who taught, in which
-course" historical query the plan's phase 3-7 fields were built for.
+Schedules" list (`working_schedule.md`) shows who taught in each course.
 
-### Archiving the graduates (D4, step 2b)
+### Archiving the graduates (D4, step 2)
 
 Graduates are **archived**, not just converted, consistent with issue #357 (withdrawals and alumni are both archived, mirroring how archiving an `hr.employee` asks for a departure reason).
 
-The archive runs **after** the portal revoke and lives in the wizard rather than in `_ems_convert_to_ex_student()`, for two reasons: the helper runs before the revoke, and `res.partner.write()` refuses to archive a contact still linked to an active portal user. A student whose revoke failed is reported and left active instead of raising, so one failure cannot roll back a batch of hundreds.
+The transition turns them into alumni, and the run revokes their portal and archives them afterwards, by batches (`ems.course_transition._retire_batch()`): it takes a while for each and the new course does not wait for it. One brought back in the meantime is left alone.
+
+The archive goes **after** the revoke, both in `res.partner._ems_retire_graduate()`: `res.partner.write()` refuses to archive a contact still linked to an active portal user. A graduate whose revoke failed is left active and told to whoever launched the transition, and does not stop the rest. One with an open Erasmus+ mobility keeps the portal until it is closed (issue #687).
 
 ### Graduating and continuing at the centre (D10, step 2c)
 
@@ -402,7 +305,7 @@ So the freeze moved to `sale.order._ems_apply_destination_placement()` — the s
 Two consequences elsewhere:
 
 - **A blocker**, not a warning: freezing a history half-way is worse than refusing to run, so `_unclosed_origin_studies()` checks the last round of every out-of-scope origin study this run would pull someone out of. `_last_round_sessions()` now takes an optional `groups` argument so both blockers share it.
-- **Step 8 clears `ems.enrollment` by group as well as by student**, for exactly the reason grade sessions already did: a student pulled out by another study's run is no longer in `_scope_students()`, and its enrollments in the outgoing groups would linger forever.
+- **Step 8 takes `ems.enrollment` by group as well as by student**, for exactly the reason grade sessions already did: a student pulled out by another study's run is no longer in `_scope_students()`, and its enrollments in the outgoing groups would linger forever.
 
 ### Detaching whoever nobody placed (step 4b)
 
@@ -594,28 +497,15 @@ Reproduced twice during the first full rehearsal: transitioning ESO/BTX/AO first
 students as `place`, and all 17 ended the run with no group (their own studies placed them in
 the second run, which is the intended flow).
 
-### Cost of the apply (issue #1099)
+### Cost of the apply (issues #1099 and #1100)
 
-What the apply does must cost what is in scope, never (scope x everything the centre has). Three
-places used to break that and are pinned by tests in `tests/test_course_transition.py`:
+What the apply does must cost what is in scope, never (scope x everything the centre has):
 
-- **Deleting needs an index on whatever points at the deleted rows.** PostgreSQL checks every foreign
-  key of each deleted row; without an index it reads the whole referencing table once per row. Half
-  the time of a whole-centre run went in `ems.attendance_issue_status` being read once per deleted
-  roll-call line. `test_what_the_transition_deletes_is_looked_up_by_an_index` lists the
-  models the transition deletes from: a new `Many2one` to one of them needs `index=`, and a new model
-  deleted here goes in that list.
-- **`_apply_attendance_records_archival()` works on all the justifications at once**, not with one
-  search over the roll-call lines for each.
-- **`_ems_clear_operational_records()` works by batches of 100 students**: one at a time,
-  every deletion of grades synchronised the evaluations of the whole centre again.
+- **Deleting needs an index on whatever points at the deleted rows**, or PostgreSQL reads the whole referencing table once per deleted row. `test_what_the_transition_deletes_is_looked_up_by_an_index` covers every model of `ems.course_data_mixin`.
+- **`_apply_attendance_records_archival()` works on all the justifications at once**, not with one search over the roll-call lines for each.
+- **The academic history reads each batch of students once** (`_ems_year_sources()`) and writes their records together (`_ems_save_years()`): an `unlink()` empties the ORM cache, so writing student by student read everything again for each.
 
-Measured on a development database (1,243 students, 128,000 roll-call lines, 23,000 attendance issues,
-387 enrollments for the incoming course), all the studies in one run and in a rolled-back
-transaction: 115 s and 137,000 queries (382 s and 233,000 before), with the same result in every
-table. With four more courses of attendance history added (638,000 roll-call lines) it takes the same.
-The preview takes under 1 s. What is left grows with the number of students, enrollments and
-teaching blocks in scope.
+The measured times, and how they fit in the limits of a request, are in [`course_transition.md`](course_transition.md#measured-cost).
 
 ### Conditional flip (step 5)
 
@@ -661,15 +551,15 @@ Marking a genuine leaver as withdrawn stays **manual** (`ems.withdrawal_wizard`)
 | `ems.group_tutor` / teachers | ❌ | ❌ | — |
 | Portal / families | ❌ | ❌ | — |
 
-The wizard writes through `sudo()` where the reused helpers already do (`_ems_apply_destination_placement`, `_ems_clear_operational_records`): the operator is an academic admin, not necessarily a grades or attendance manager.
+The wizard writes through `sudo()` where the reused helpers already do (`_ems_apply_destination_placement`, `_apply_deletion`): the operator is an academic admin, not necessarily a grades or attendance manager.
 
 ## Safeguards
 
 - **Backup checkbox** — a single mandatory confirmation ("I have taken a backup") enables Apply.
 - **Step 0 gates step 8** — the operational records are only deleted once the history has been frozen.
-- **One transaction** — an interrupted transition leaves nothing behind, and one that finished cannot be applied again (see "Only the preview that is on screen is applied").
+- **One transaction** — an interrupted transition leaves nothing behind (only the portal of the graduates and the deletion of records nobody sees go afterwards), and one that finished cannot be applied again (see "Only the preview that is on screen is applied").
 - **Second line of defence** — the year record generator never rewrites a closed year, whoever calls it.
-- **Grade sessions must be deleted** (step 8) because `UNIQUE(group_id, subject_id, round)` carries no course; deleting them also resets `is_locked` naturally.
+- **Next course's records never clash** with the hidden ones still to be deleted: the course is part of their unique constraints.
 - **`has_graduated` is permanent** — never reset, and readonly on the contact form (D2).
 
 ### The blocking overlay is shared with the grade wizards
@@ -677,9 +567,7 @@ The wizard writes through `sudo()` where the reused helpers already do (`_ems_ap
 `static/src/js/backend/blocking_action_form.js` exposes `blockingActionFormView(messages)`, a
 form-view factory that blocks the UI on the named buttons and unblocks in
 `afterExecuteActionButton` (which Odoo calls even when the action raised, so a failure cannot
-leave the screen stuck — proven by the import wizard's error-dialog tour). It backs this wizard
-(`action_apply`), grade session creation, grade session state change, the Esfer@ grade import, the
+leave the screen stuck — proven by the import wizard's error-dialog tour). It backs grade session creation, grade session state change, the Esfer@ grade import, the
 working schedules import and the contact data request assistant.
 
-No live counter anywhere, for the reason above: a single transaction publishes nothing until it
-commits.
+The transition does not need it: it runs in the background and its own screen (`course_transition_form.js`) reads the progress again every 3 seconds while it lasts.

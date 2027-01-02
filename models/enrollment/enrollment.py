@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from collections import defaultdict
 from datetime import date
 
 from psycopg2 import IntegrityError
@@ -825,67 +826,75 @@ class SaleOrder(models.Model):
             order._ems_apply_destination_placement()
 
     def _ems_apply_destination_placement(self):
-        """Place the student in the destination group and materialize the subject
-        enrollments from the order lines.
+        """Place the students of these orders in their destination group and materialize the
+        subject enrollments from the order lines.
 
-        Idempotent: an existing (student, group, subject) triple is not
+        Idempotent: an existing (student, group, subject) of the order's course is not
         duplicated. Shared by action_confirm (individual latecomers) and the
-        transition wizard (bulk). Runs with sudo because ems.enrollment blocks
+        transition (bulk: what the orders have in common is read once, and the
+        enrollments are created together). Runs with sudo because ems.enrollment blocks
         manual creation for non-admins and the secretary may be confirming.
         """
-        self.ensure_one()
-        group = self.ems_group_id
-        if not group:
-            return
-        student = self.partner_id
-        # Last chance to record the year that ends: the write below overwrites the origin
-        # group, and a student placed by the run of ANOTHER study would otherwise lose it
-        # (see ems.student.year_record.freeze_on_leaving). No-op when the history is
-        # already there, which is the normal case of a student of the study being run.
-        origin_group = student.main_group_id
-        # Not on a change of studies (issue #875): it happens during the course, so freezing would
-        # record the year with the group being left and block the new study's own record.
-        if origin_group and origin_group != group and not self.env.context.get('ems_study_change'):
-            self.env['ems.student.year_record'].sudo().freeze_on_leaving(student, origin_group)
-        # Study and level travel with the group, they are not derived from it: leaving
-        # them behind would keep a student who moves to another study (or an applicant
-        # entering one) pointing at the previous one. Written together and only when
-        # they differ, so re-running the placement stays a no-op.
-        placement = {
-            'main_group_id': group.id,
-            'study_id': group.study_id.id,
-            'level_id': group.level_id.id,
-        }
-        if any(student[field].id != value for field, value in placement.items()):
-            student.sudo().write(placement)
+        orders = self.filtered('ems_group_id')
+        students = orders.partner_id
+        YearRecord = self.env['ems.student.year_record'].sudo()
+        by_group = defaultdict(self.env['res.partner'].browse)
+        for order in orders:
+            group, student = order.ems_group_id, order.partner_id
+            # Last chance to record the year that ends: the write below overwrites the origin
+            # group, and a student placed by the run of ANOTHER study would otherwise lose it
+            # (see ems.student.year_record.freeze_on_leaving). No-op when the history is
+            # already there, which is the normal case of a student of the study being run.
+            origin_group = student.main_group_id
+            # Not on a change of studies (issue #875): it happens during the course, so freezing would
+            # record the year with the group being left and block the new study's own record.
+            if origin_group and origin_group != group and not self.env.context.get('ems_study_change'):
+                YearRecord.freeze_on_leaving(student, origin_group)
+            by_group[group] |= student
+        for group, placed in by_group.items():
+            # Study and level travel with the group, they are not derived from it: leaving
+            # them behind would keep a student who moves to another study (or an applicant
+            # entering one) pointing at the previous one. Written together and only when
+            # they differ, so re-running the placement stays a no-op.
+            placement = {'main_group_id': group, 'study_id': group.study_id, 'level_id': group.level_id}
+            moving = placed.filtered(lambda student: any(student[field] != value for field, value in placement.items()))
+            if moving:
+                moving.sudo().write({field: value.id for field, value in placement.items()})
         Enrollment = self.env['ems.enrollment'].sudo()
         # A line at quantity 0 is a module taken out of a confirmed enrollment (Odoo's way of
         # removing one, see _ems_change_study()): nothing to enrol into.
-        subjects = self.env['ems.subject'].sudo().search([
-            ('product_id', 'in', self.order_line.filtered('product_uom_qty').product_id.ids)])
+        by_product = self.env['ems.subject'].sudo().search([
+            ('product_id', 'in', orders.order_line.filtered('product_uom_qty').product_id.ids)]).grouped('product_id')
         # A convalidated subject is never taken again (issue #276): completing the convalidation
         # already withdrew the student from it, and a placement confirmed afterwards must not
         # enrol them back.
-        ConvalidationLine = self.env['ems.convalidation.line']
-        subjects = subjects.filtered(lambda subject: not ConvalidationLine._ems_is_convalidated(student, subject))
-        for subject in subjects:
-            # A subject the student is retaking from an earlier course (a repeater's
-            # pending module, mixed into the same order as the current course's own
-            # subjects) is taught in THAT course's group, not this order's destination
-            # group - resolved only when the study's own templates sell it for exactly
-            # one course other than this one; ambiguous or unknown stays on `group`,
-            # today's behaviour.
-            subject_group = group._ems_group_for_subject(subject)
-            exists = Enrollment.search_count([
-                ('student_id', '=', student.id),
-                ('group_id', '=', subject_group.id),
-                ('subject_id', '=', subject.id)])
-            if not exists:
-                Enrollment.create({
-                    'student_id': student.id,
-                    'group_id': subject_group.id,
-                    'subject_id': subject.id,
-                })
+        convalidated = self.env['ems.convalidation.line']._ems_convalidated_pairs(students)
+        known = {(enrollment.student_id.id, enrollment.group_id.id, enrollment.subject_id.id)
+                 for enrollment in Enrollment.search([('student_id', 'in', students.ids)])}
+        subject_groups, vals_list = {}, []
+        for order in orders:
+            products = order.order_line.filtered('product_uom_qty').product_id
+            for subject in Enrollment.subject_id.union(*(by_product.get(product, Enrollment.subject_id) for product in products)):
+                if (order.partner_id.id, subject.id) in convalidated:
+                    continue
+                # A subject the student is retaking from an earlier course (a repeater's
+                # pending module, mixed into the same order as the current course's own
+                # subjects) is taught in THAT course's group, not this order's destination
+                # group - resolved only when the study's own templates sell it for exactly
+                # one course other than this one; ambiguous or unknown stays on the
+                # order's group.
+                taught = (order.ems_group_id, subject)
+                if taught not in subject_groups:
+                    subject_groups[taught] = order.ems_group_id._ems_group_for_subject(subject)
+                key = (order.partner_id.id, subject_groups[taught].id, subject.id)
+                if key not in known:
+                    known.add(key)
+                    # The order says the course: the transition places the students of the next one
+                    # while the centre is still in the one that ends (issue #1100).
+                    vals_list.append({'student_id': key[0], 'group_id': key[1], 'subject_id': key[2],
+                                      'course_id': order.ems_course_id.id})
+        if vals_list:
+            Enrollment.create(vals_list)
 
     # ------------------------------------------------------------------
     # Change of studies after confirmation (issue #875)

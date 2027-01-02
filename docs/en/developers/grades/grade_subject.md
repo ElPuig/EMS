@@ -31,7 +31,7 @@ resolved with, whatever its outcomes hold).
 
 ## `ems.grade_subject`: identity and access-control state machine
 
-`_sql_constraints`: `UNIQUE(group_id, subject_id, round)` — the real guard against duplicate
+`_sql_constraints`: `UNIQUE(group_id, subject_id, round, course_id)` — the real guard against duplicate
 sessions; `create()` catches the resulting `IntegrityError` and re-raises as a friendly
 `ValidationError`.
 

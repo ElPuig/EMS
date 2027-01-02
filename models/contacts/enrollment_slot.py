@@ -15,6 +15,8 @@ class EmsEnrollmentSlot(models.Model):
 	enrollment (issue #534). An enrollment with no slot follows its group; see
 	'ems.enrollment._ems_attends' and docs/en/developers/contacts/enrollment_slot.md."""
 	_name = "ems.enrollment.slot"
+	_inherit = ['ems.course_data_mixin']
+	_ems_course_from = ('enrollment_id',)
 	_description = "Enrollment slot: a weekly session a student attends for an enrolled subject"
 	_order = 'student_id, subject_id, weekday, start_time'
 	_sql_constraints = [

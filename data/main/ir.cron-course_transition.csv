@@ -1,0 +1,2 @@
+"id","name","model_id/id","user_id/id","state","code","interval_number","interval_type"
+"ems.ir_cron_course_transition","EMS: Resume an interrupted course transition","ems.model_ems_course_transition","base.user_root","code","model._cron_resume()","10","minutes"

@@ -5,7 +5,7 @@ from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare
+from odoo.tools import SQL, float_compare
 
 from ..grades.grade_subject import SECOND_SITTING, grade_round_selection
 from ..shared import base
@@ -737,7 +737,7 @@ class EmsMinute(models.Model):
         justified = self.env.ref("ems.attendance_status_justified").id
         self.env["ems.attendance_session_line"].flush_model()
         self.env["ems.attendance_session_header"].flush_model(["start_time", "end_time", "active"])
-        self.env.cr.execute("""
+        self.env.cr.execute(SQL("""
             SELECT line.student_id,
                    SUM(header.end_time - header.start_time) AS total,
                    SUM(CASE WHEN status.category = 'absence' THEN header.end_time - header.start_time ELSE 0 END) AS absent,
@@ -747,9 +747,9 @@ class EmsMinute(models.Model):
               JOIN ems_attendance_session_header header ON header.id = line.attendance_session_id
               JOIN ems_attendance_status status ON status.id = line.status_id
              WHERE line.student_id IN %s AND line.date BETWEEN %s AND %s
-               AND line.active AND header.active
+               AND line.active AND header.active AND %s
              GROUP BY line.student_id
-        """, (justified, tuple(students.ids), period_from, period_to))
+        """, justified, tuple(students.ids), period_from, period_to, self.env["ems.attendance_session_line"]._ems_not_deleted_sql("line")))
         absent = unjustified = 0
         for __, total, absent_hours, unjustified_hours in self.env.cr.fetchall():
             if total:

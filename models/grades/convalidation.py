@@ -1315,6 +1315,13 @@ class EmsConvalidationLine(models.Model):
         ], limit=1)
 
     @api.model
+    def _ems_convalidated_pairs(self, students):
+        """{(student id, subject id)} of every subject these students have convalidated. One search, in
+        sudo as _ems_convalidation_line."""
+        return {(line.student_id.id, line.subject_id.id) for line in self.sudo().search([
+            ('student_id', 'in', students.ids), ('state', '=', 'granted'), ('convalidation_id.state', '=', 'completed')])}
+
+    @api.model
     def _ems_convalidated_outcomes(self, students):
         """{(student id, subject id): {outcome id, as text: grade}} of the subjects these students have
         convalidated with the work placement pending. One search, in sudo as _ems_convalidation_line."""

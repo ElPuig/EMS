@@ -755,12 +755,15 @@ class ResPartner(models.Model):
         if not (course and self._origin and self.contact_type in ('withdrawal', 'alumni')
                 and self.exit_type == 'withdrawal' and self.exit_course_id == course):
             return self.env['sale.order']
+        # Half way through a transition by groups of studies (issue #1100) the groups of the studies already
+        # transitioned are next course's: who was in one goes back with the enrollment of that course, and
+        # the one of the course that ends says nothing of them any more.
+        incoming = self.env['ems.course'].sudo()._ems_incoming()
         return self.env['sale.order'].sudo().search([
-            ('partner_id', '=', self._origin.id),
-            ('state', '=', 'sale'),
-            ('ems_course_id', '=', course.id),
-            ('ems_group_id', '!=', False),
-        ], order='date_order desc, id desc', limit=1)
+            ('partner_id', '=', self._origin.id), ('state', '=', 'sale'),
+            '|', '&', ('ems_course_id', '=', course.id), ('ems_group_id.study_id.transition_state', '=', 'active'),
+            '&', ('ems_course_id', '=', incoming.id), ('ems_group_id.study_id.transition_state', '=', 'transitioned'),
+        ], order='date_order desc, id desc').sorted(lambda order: order.ems_course_id.start, reverse=True)[:1]
 
     def action_undo_withdrawal(self):
         """Undo a withdrawal registered by mistake (issue #592): the student goes back to the
@@ -1717,11 +1720,11 @@ class ResPartner(models.Model):
 
         sudo: the secretary running the withdrawal has no write rights over grades or
         attendance, but detaching a student who has left is a legitimate system cleanup.
-        Used by the withdrawal wizard (immediate) and, later, by the transition wizard.
+        Used by every exit of one student; the course transition deletes the records of a whole
+        course its own way (ems.course_transition).
         """
         # A batch at a time (issue #1099): one by one, every student's grades synchronised the
-        # evaluations of the whole centre again, and all at once would hold a whole course's
-        # roll-call lines in memory.
+        # evaluations of the whole centre again.
         for ids in split_every(100, self.ids):
             partners = self.browse(ids)
             of_students = [('student_id', 'in', partners.ids)]
@@ -1738,12 +1741,7 @@ class ResPartner(models.Model):
             self.env['ems.grade_subject_line'].sudo().search(of_students).unlink()
             # Attendance lines (the attendance rate is copied in the year record).
             self.env['ems.attendance_session_line'].sudo().search(of_students).unlink()
-            # Attendance schedule lines: student_ids is a materialised M2m, never recomputed.
-            # Moved from ems.attendance_template.student_ids (removed) 2026-08-11 - see
-            # plans/calendar_driven_attendance_templates.md, point 1.
-            schedules = self.env['ems.attendance_schedule'].sudo().search(
-                [('student_ids', 'in', partners.ids)])
-            schedules.student_ids = [(3, partner.id) for partner in partners]
+            partners._ems_leave_rosters()
             # Attendance issues: the year record already froze attendance_issue_count, so
             # the live notifications have nothing left to say about a student who has gone.
             # Dropping its rows can leave a tutor notification with no student at all;
@@ -1755,8 +1753,17 @@ class ResPartner(models.Model):
             tutor_issues.exists().remove_if_empty()
             for partner in partners:
                 partner._ems_clear_stale_delegate(partner.main_group_id)
-        # A tutorship transfer (issue #807) belongs to the year that ends: leaving the centre or
-        # moving on to the next course (the transition wizard runs this for every student) ends it.
+        self._ems_end_tutorship_transfer()
+
+    def _ems_leave_rosters(self):
+        """Takes these students out of the rosters of every class: student_ids is a stored list,
+        never recomputed. Shared with the transition wizard."""
+        schedules = self.env['ems.attendance_schedule'].sudo().search([('student_ids', 'in', self.ids)])
+        schedules.student_ids = [(3, partner.id) for partner in self]
+
+    def _ems_end_tutorship_transfer(self):
+        """A tutorship transfer (issue #807) belongs to the year that ends: leaving the centre or
+        moving on to the next course (the transition wizard) ends it."""
         self.filtered('transferred_group_id').sudo().write({'transferred_group_id': False})
 
     def _ems_clear_stale_delegate(self, group):

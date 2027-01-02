@@ -7,7 +7,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import format_date, format_datetime, html2plaintext
+from odoo.tools import SQL, format_date, format_datetime, html2plaintext
 
 
 
@@ -788,13 +788,13 @@ class EmsExOfficioWithdrawal(models.Model):
         justified = self.env.ref('ems.attendance_status_justified')
         self.env['ems.attendance_session_line'].flush_model(['student_id', 'date', 'status_id', 'active',
                                                              'session_active'])
-        self.env.cr.execute("""
+        self.env.cr.execute(SQL("""
             WITH days AS (
                 SELECT line.student_id, line.date,
                        bool_or(line.status_id IN %(attended)s) AS attended,
                        bool_and(line.status_id NOT IN %(not_missed)s) AS missed
                   FROM ems_attendance_session_line line
-                 WHERE line.active AND line.session_active AND line.student_id = ANY(%(students)s)
+                 WHERE %(not_deleted)s AND line.active AND line.session_active AND line.student_id = ANY(%(students)s)
                    AND line.date BETWEEN %(since)s AND %(until)s
                  GROUP BY line.student_id, line.date
             ), last_attended AS (
@@ -804,10 +804,8 @@ class EmsExOfficioWithdrawal(models.Model):
               FROM days LEFT JOIN last_attended ON last_attended.student_id = days.student_id
              WHERE days.missed AND (last_attended.date IS NULL OR days.date > last_attended.date)
              GROUP BY days.student_id
-        """, {
-            'attended': tuple(attended.ids), 'not_missed': tuple((attended | justified).ids),
-            'students': students.ids, 'since': since, 'until': until,
-        })
+        """, attended=tuple(attended.ids), not_missed=tuple((attended | justified).ids), students=students.ids,
+            since=since, until=until, not_deleted=self.env['ems.attendance_session_line']._ems_not_deleted_sql('line')))
         closed_by_student = {student.id: day for student, day in closed.items()}
         runs = {}
         for student_id, days in self.env.cr.fetchall():
@@ -1275,6 +1273,8 @@ class EmsExOfficioWithdrawalReview(models.Model):
     justified (the tutor reviews whether the case file goes on). Created by the case file itself
     (_ems_collect_reviews), changed only by its buttons (sudo)."""
     _name = 'ems.ex_officio_withdrawal.review'
+    _inherit = ['ems.course_data_mixin']
+    _ems_course_from = ('line_id',)
     _description = "Ex officio withdrawal: a roll-call to review"
     _order = 'date, id'
 

@@ -9,6 +9,7 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from odoo.tools.misc import file_path
 from odoo.addons.ems.models.settings import db_backup as db_backup_module
 from odoo.addons.ems.models.shared import google_workspace_mixin as mixin_module
 from odoo import fields
@@ -456,6 +457,23 @@ class TestDbBackup(BackupFixtureMixin, TransactionCase):
         record = self.env['ems.db_backup']._deploy_register(info)
         self.assertEqual(record.state, 'failed')
         self.assertIn('encryption key', record.error)
+
+    def test_deploy_backup_works_before_the_database_is_upgraded(self):
+        """Issue #1111: a deploy.sh that runs the new code on the old database, where the columns the
+        release adds don't exist yet."""
+        self.env.flush_all()
+        self.env.cr.execute("ALTER TABLE res_company RENAME COLUMN course_start_day TO not_upgraded_yet")
+        self.env.cr.execute("ALTER TABLE res_users RENAME COLUMN notification_type TO not_upgraded_either")
+        self.env.invalidate_all()
+        plain = os.path.join(self.workdir, 'pre_deploy4.zip')
+        self.env['ems.db_backup']._deploy_backup(plain, os.path.join(self.workdir, 'info4.json'))
+        self.assertTrue(os.path.exists(plain))
+
+    def test_deploy_takes_the_backup_with_the_code_still_running(self):
+        """Issue #1111: before update.sh replaces it, so code and database match."""
+        with open(file_path('ems/deploy.sh'), encoding='utf-8') as stream:
+            lines = [line.strip() for line in stream]
+        self.assertLess(lines.index('backup_database'), lines.index('./update.sh'))
 
 
 @tagged('post_install', '-at_install')

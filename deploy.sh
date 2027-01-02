@@ -39,9 +39,8 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 # The backup taken before the upgrade is EMS's own (issue #1050): ems.db_backup._deploy_backup writes
 # the dump, an unencrypted copy in WORK_DIR (the rollback below, deleted when this script ends) and
 # the encrypted copy kept like any other backup (on this server or in Drive, as Settings says).
-# Run after update.sh, so it is the new code that takes it, against the not yet upgraded database.
-# The first release carrying it still has the old code and schema running in production: there the
-# method is missing or fails, and the copy falls back to the plain pg_dump + filestore it always was.
+# Run before update.sh, so the code still running takes it from its own database. If it fails, the
+# copy falls back to the plain pg_dump + filestore it always was.
 backup_database() {
     echo ">> Backing up database before deployment..."
     mkdir -p "$BACKUP_DIR"
@@ -63,7 +62,7 @@ PY
         rm -f "$WORK_DIR/pre_deploy.zip"
         echo ">> Backup taken by EMS (dump and files); the rollback copy is temporary."
     else
-        echo ">> WARNING: EMS could not take the backup (expected on the first release carrying this): using the plain copy." >&2
+        echo ">> WARNING: EMS could not take the backup: using the plain copy." >&2
         rm -f "$WORK_DIR/pre_deploy.zip" "$BACKUP_INFO"
         legacy_backup_database
     fi
@@ -159,8 +158,9 @@ echo ">> New EMS release detected: starting deployment for $1"
 # left checked out - don't rely on remembering to do this by hand.
 git checkout main
 
-./update.sh
+# Before update.sh: the code that takes the backup matches the database it reads (issue #1111).
 backup_database
+./update.sh
 
 if ! ./upgrade.sh; then
     restore_backup

@@ -249,6 +249,9 @@ class EmsDbBackup(models.Model):
 
         A problem with the encrypted copy (no key, Drive down) never stops the deploy: the plain
         copy is what the rollback needs, and the problem is stored in the record."""
+        # Issue #1111: Odoo reads a record's columns all at once, and a deploy.sh that still calls this
+        # with the new code would ask for those the release adds. Only the ones asked for, then.
+        self = self.with_context(prefetch_fields=False)
         backup = self.new({'backup_format': 'zip'})
         backup._name_the_file()
         encrypted = backup._file_path()

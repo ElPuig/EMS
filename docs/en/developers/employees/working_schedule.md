@@ -57,6 +57,10 @@ Seeded by `data/main/ems.non_teaching_type.csv` with the original 12 codes (`AC`
 
 **`hr.employee`** (`models/employees/employee.py`, `ems_employee_base`): `schedule_attendance_ids` — a **related** One2many to `resource_calendar_id.attendance_ids`, used purely so the "Schedule" tab's widget field can be declared on the employee form (Odoo view archs can't reference a dotted `many2one.one2many` path directly).
 
+`resource.calendar.attendance.calendar_id` is indexed by EMS (Odoo ships it without one). The schedules of
+every course are kept, and creating or removing a public holiday reads the blocks of each employee's
+calendar: without the index each of those reads scans the blocks of every course.
+
 ## The `topic` field (issue #428)
 
 Some subjects are actually split into several distinct topics, each taught by a different teacher

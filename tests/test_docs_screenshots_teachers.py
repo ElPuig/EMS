@@ -200,38 +200,19 @@ class TestDocsScreenshotsTeachers(DocsScreenshotMixin, HttpCase):
         status_miss = self.env.ref('ems.attendance_status_miss')
         student_a = self._student(group, 'Laia Exemple')
         student_b = self._student(group, 'Jordi Mostra')
-        report_lines = self.env['ems.attendance_session_line'].create([
+        self.env['ems.attendance_session_line'].create([
             {'student_id': student_a.id, 'status_id': status_attended.id, 'attendance_session_id': session.id},
             {'student_id': student_b.id, 'status_id': status_miss.id, 'attendance_session_id': session.id},
         ])
 
-        pivot_view = self.env.ref('ems.view_attendance_report_analysis_pivot')
-        pivot_action = self.env['ir.actions.act_window'].create({
-            'name': "Informes d'assistència",
-            'res_model': 'ems.attendance_session_line',
-            'view_mode': 'pivot',
-            'views': [(pivot_view.id, 'pivot')],
-            'domain': [('id', 'in', report_lines.ids)],
-            # The real menu opens with this removable filter on for a teacher (see
-            # action_attendance_reports_open); the manual's step 1 refers to its facet.
-            'context': {'search_default_my_subjects': 1},
-        })
-        # "Expand all" unfolds one row level per click (subject first, then student) - see the
-        # manual's own step-by-step. tbody tr:nth-of-type(N) counts plain table rows (no
-        # group-header/data-row class split like a list view has, so nth-of-type is safe here,
-        # unlike the list-view gotcha elsewhere in this file): 1 (Total) -> 2 (+ subject) after
-        # the first click -> 4 (+ both students) after the second.
+        # The real menu's action: its measures, its 'My subjects' filter and the teacher's own scope. The
+        # screen opens unfolded: Total, the subject and its two students.
         self._capture(
-            '/odoo/action-%d' % pivot_action.id,
+            '/odoo/action-ems.action_attendance_reports_open',
             # The whole action, not just '.o_pivot', so the "My subjects" facet in the search
             # bar shows up too.
             '.o_action_manager', 'informes-01-taula-dinamica.png',
-            login='doc_shot_teacher', wait_for='.o_searchview_facet',
-            click=['.o_pivot_expand_button', '.o_pivot_expand_button'],
-            wait_after=[
-                '.o_pivot table tbody tr:nth-of-type(2)',
-                '.o_pivot table tbody tr:nth-of-type(4)',
-            ],
+            login='doc_shot_teacher', wait_for='.o_pivot table tbody tr:nth-of-type(4)',
         )
 
         report_wizard_action = self.env['ir.actions.act_window'].create({

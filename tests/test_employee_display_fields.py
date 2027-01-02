@@ -45,9 +45,9 @@ class TestEmployeeDisplayFields(TransactionCase):
         self.assertTrue(self.employee.archived_reason_color)
 
     def test_archived_reason_blank_color_for_uncolored_reason(self):
-        # "Fired" is deliberately left with no color (see data/main/hr.departure.reason.csv) -
-        # the widget's own default red is what shows, not a color from this field.
-        reason = self.env.ref('hr.departure_fired')
+        # The widget's own default red is what shows, not a color from this field. A reason of its
+        # own: the centre may have given a color to any of the existing ones, "Fired" included.
+        reason = self.env['hr.departure.reason'].create({'name': 'Test Reason (Uncolored)'})
         self.employee.departure_reason_id = reason
         self.assertEqual(self.employee.archived_reason_label, reason.name)
         self.assertFalse(self.employee.archived_reason_color)

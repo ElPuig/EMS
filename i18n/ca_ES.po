@@ -74719,3 +74719,15 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/views/attendance_report_analysis/attendance_report_analysis_views.xml:0
+msgid "There are too many rows to show at once, so some are folded. Click on a row to unfold it, or use the filters to refine the scope."
+msgstr "Hi ha massa files per mostrar-les totes alhora i algunes s'han plegat. Feu clic a una fila per desplegar-la o feu servir els filtres per acotar la selecció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/ir_actions_report.py:0
+msgid "This report would have %(pages)s pages, and at most %(limit)s can be printed at once. Choose a shorter period, fewer groups or fewer detail statuses."
+msgstr "Aquest informe tindria %(pages)s pàgines i només se'n poden imprimir %(limit)s alhora. Trieu un període més curt, menys grups o menys estats de detall."

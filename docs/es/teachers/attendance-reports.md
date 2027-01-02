@@ -13,7 +13,7 @@
 ## Explorar los informes de asistencia
 
 1. Ve a **Asistencia → Informes**. Se abre directamente con una **tabla dinámica** con el filtro **Mis asignaturas** activado, que muestra solo tus propios grupos y asignaturas. Si eres tutor/a de un grupo, al quitar ese filtro también ves a tus tutorizados en todas las asignaturas (consulta el [manual de tutores](../tutors/attendance-reports.md)).
-2. La tabla agrupa por **asignatura y luego por alumno**. Haz clic en el icono **Expandir todo** (arriba a la derecha, junto a Invertir ejes) dos veces: una para desplegar las asignaturas y otra para desplegar los alumnos de cada asignatura. El número principal es el **% de faltas por alumno** — el **Recuento** (número de sesiones contabilizadas) y el **Recuento de strikes** se muestran al lado, así puedes saber si un 33% sale de 3 sesiones o de 30, y si viene acompañado de strikes disciplinarios. Una asignatura que el horario divide en partes impartidas por separado (su **tema**, por ejemplo la Educación física de un módulo de CFGB) aparece como una asignatura propia, «Asignatura - Tema».
+2. La tabla agrupa por **asignatura y luego por alumno**. Se abre desplegada hasta los alumnos; haz clic en una fila para plegarla o desplegarla. Cuando hay demasiadas filas para mostrarlas todas a la vez, un aviso azul indica que algunas se han plegado: despliega las que necesites o acota la tabla con los filtros. El número principal es el **% de faltas por alumno** — la columna **Número** (las sesiones contabilizadas) y el **Recuento de strikes** se muestran al lado, así puedes saber si un 33% sale de 3 sesiones o de 30, y si viene acompañado de strikes disciplinarios. Una asignatura que el horario divide en partes impartidas por separado (su **tema**, por ejemplo la Educación física de un módulo de CFGB) aparece como una asignatura propia, «Asignatura - Tema».
 
    ![Tabla dinámica de informes de asistencia, expandida por asignatura y alumno](../../assets/teachers/informes-01-taula-dinamica.png)
 3. Usa la barra de búsqueda para filtrar más (por alumno, grupo, asignatura o estado), y **Agrupar por** para cambiar cómo se pliega la tabla. El grupo es el del alumno en la fecha de cada sesión: una sesión compartida por varios grupos cuenta a cada alumno solo en su grupo.
@@ -57,9 +57,11 @@ En la pantalla de **Informes de asistencia**, haz clic en el botón de la **impr
 **Para cualquier tipo de informe**, dos controles gobiernan el detalle por línea en el PDF:
 - **Estados de detalle** — qué estados aparecen en las tablas "Detalles". Por defecto solo incluye estados
   de ausencia (**Falta**, **Falta justificada**) para que el informe se mantenga de un tamaño razonable;
-  añade más y aparece un aviso de que el informe puede volverse lento de generar o fallar para selecciones
-  grandes.
+  añade más y aparece un aviso de que el informe puede volverse lento de generar para
+  selecciones grandes.
 - **Incluir los strikes** (activado por defecto) — añade tablas de los strikes disciplinarios del periodo.
+- **Longitud** — un informe puede tener hasta 1.000 páginas. Si el tuyo tuviera más, un mensaje te indica
+  cuántas; elige un periodo más corto, menos grupos o menos estados de detalle.
 
 El PDF descargado lleva el nombre del informe y del alumno, grupo o asignatura seleccionados (p. ej. `Informe de asistencia_ por estudiante_Nombre_Apellido.pdf`), para poder distinguir varias descargas.
 

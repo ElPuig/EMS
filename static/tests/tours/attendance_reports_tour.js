@@ -107,8 +107,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_wizard", {
 // Self-service 'Attendance reports' screen (pivot/graph on ems.attendance_session_line, no list):
 // entered through the 'Reports' menu's ir.actions.server (action_attendance_reports_open, role-
 // based default domain) rather than the underlying act_window directly — that's the real entry
-// point now. Confirms pivot is the default view, rows drill subject -> student (2 clicks on
-// 'Expand all', per the decision not to add custom auto-expand JS), graph renders, and the unified
+// point now. Confirms pivot is the default view, rows drill subject -> student, graph renders, and the unified
 // PDF wizard is reachable from the Actions (cog) menu instead of a dedicated menu entry.
 registry.category("web_tour.tours").add("ems_attendance_report_analysis", {
     test: true,
@@ -116,14 +115,23 @@ registry.category("web_tour.tours").add("ems_attendance_report_analysis", {
     steps: () => [
         { trigger: ".o_pivot_view .o_pivot_cell_value", content: "Pivot renders by default with at least one value cell" },
         { trigger: ".o_pivot_flip_button, .o_pivot_expand_button", content: "Pivot toolbar loaded" },
+        // Only this tour's subject: the administrator sees the whole centre, whose rows may not all fit
+        // (volume_limits.js, issue #1077).
+        { trigger: ".o_searchview_input", content: "Filter on the subject", run: "edit Attendance Reports Tour Subject" },
+        {
+            trigger: ".o_searchview_autocomplete .o_menu_item b:contains(/^Subject$/)",
+            content: "Search it as a subject",
+            run: "click",
+        },
+        { trigger: ".o_searchview_facet:contains('Attendance Reports Tour Subject')", content: "Filter on" },
         { trigger: ".o_pivot_expand_button", content: "Expand all: Total -> subject", run: "click" },
         {
-            trigger: ".o_pivot_view :contains('Attendance Reports Tour Subject - Tour Topic')",
+            trigger: ".o_pivot tbody th:contains('Attendance Reports Tour Subject - Tour Topic')",
             content: "Subject row appears, with the topic of its schedule block (issue #633)",
         },
         { trigger: ".o_pivot_expand_button", content: "Expand all again: subject -> student", run: "click" },
         {
-            trigger: ".o_pivot_view :contains('Attendance Reports Tour Student')",
+            trigger: ".o_pivot tbody th:contains('Attendance Reports Tour Student')",
             content: "Nested student row appears under the subject",
         },
         // disable_linking: clicking a value cell opens nothing (it used to open the bare lines in a list).
@@ -231,6 +239,77 @@ registry.category("web_tour.tours").add("ems_attendance_report_tutor_scope", {
         },
         { trigger: "button[name='print']", content: "Print the by-subject report", run: "click" },
         { trigger: "body:not(:has(.o_error_dialog))", content: "No client-side error after printing" },
+    ],
+});
+
+// Issue #1077: with more data than the screen can draw, the levels that don't fit stay folded, an alert
+// says so and each row can be unfolded on its own. Run as the student scope's tutor, on 2 subjects x 1
+// student (5 rows of 3 values), with the limits lowered instead of creating thousands of roll-calls.
+function setVolumeLimits(limits) {
+    Object.assign(odoo.loader.modules.get("@ems/views/attendance_report_analysis/volume_limits").VOLUME_LIMITS, limits);
+}
+const subjectRow = (index) => `tbody th:contains('Student Scope Tour Subject ${index}')`;
+const studentRow = "tbody th:contains('Student Scope Tour Student')";
+
+registry.category("web_tour.tours").add("ems_attendance_report_volume", {
+    test: true,
+    url: "/odoo/action-ems.action_attendance_reports_open",
+    steps: () => [
+        {
+            trigger: ".o_searchview_facet:contains('My subjects') .o_facet_remove",
+            content: "Remove the 'My subjects' filter",
+            run: "click",
+        },
+        { trigger: `.o_pivot:has(${studentRow})`, content: "Everything fits: unfolded down to the student" },
+        { trigger: "body:not(:has(.o_attendance_report_folded))", content: "No alert" },
+        { trigger: ".o_pivot thead .o_pivot_measure_row:contains('Count')", content: "Sort by a measure", run: "click" },
+        { trigger: ".o_pivot thead .o_pivot_sort_order_asc, .o_pivot thead .o_pivot_sort_order_desc", content: "Sorted" },
+        {
+            trigger: ".o_pivot_expand_button",
+            content: "Room for 4 rows only: reload",
+            run(helpers) {
+                setVolumeLimits({ cells: 12 });
+                return helpers.click();
+            },
+        },
+        { trigger: ".o_attendance_report_folded", content: "The alert says that some rows are folded" },
+        { trigger: `.o_pivot:has(${subjectRow(2)}):not(:has(${studentRow}))`, content: "Folded at the subjects" },
+        { trigger: `.o_pivot ${subjectRow(1)}`, content: "Unfold one subject", run: "click" },
+        { trigger: `.o_pivot ${studentRow}`, content: "Its student appears" },
+        { trigger: `.o_pivot ${subjectRow(2)}`, content: "Unfold the other one, which doesn't fit any more", run: "click" },
+        { trigger: `.o_pivot ${subjectRow(2)}.o_pivot_header_cell_closed`, content: "It stays folded" },
+        {
+            trigger: ".o_pivot_expand_button",
+            content: "Too many groups for the server to send: reload",
+            run(helpers) {
+                setVolumeLimits({ groups: 1 });
+                return helpers.click();
+            },
+        },
+        { trigger: `.o_pivot:not(:has(${subjectRow(1)}))`, content: "Only the total is left" },
+        { trigger: ".o_attendance_report_folded", content: "Still with the alert" },
+        { trigger: ".o_switch_view.o_graph", content: "Switch to graph", run: "click" },
+        {
+            trigger: ".o_graph_alert:not(:has(.o_graph_load_all_btn))",
+            content: "The graph says that it only shows a sample, and doesn't offer to load everything",
+        },
+        { trigger: ".o_graph_renderer canvas", content: "And draws it" },
+        { trigger: ".o_switch_view.o_pivot", content: "Back to the pivot", run: "click" },
+        { trigger: ".o_attendance_report_folded", content: "It still says that rows are folded" },
+        { trigger: ".o_switch_view.o_graph", content: "To the graph again", run: "click" },
+        { trigger: ".o_graph_renderer canvas", content: "Drawn" },
+        {
+            trigger: ".o_switch_view.o_pivot",
+            content: "Room for everything again: back to the pivot",
+            run(helpers) {
+                setVolumeLimits({ groups: 10000, cells: 30000 });
+                return helpers.click();
+            },
+        },
+        { trigger: `.o_pivot ${subjectRow(1)}`, content: "The subjects are back" },
+        { trigger: ".o_pivot_expand_button", content: "Expand all", run: "click" },
+        { trigger: `.o_pivot ${studentRow}`, content: "And their students" },
+        { trigger: "body:not(:has(.o_attendance_report_folded))", content: "No alert" },
     ],
 });
 

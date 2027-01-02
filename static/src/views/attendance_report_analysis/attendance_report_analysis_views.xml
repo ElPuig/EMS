@@ -7,6 +7,22 @@
         </xpath>
     </t>
 
+    <!-- The table has more rows than can be drawn (volume_limits.js): same alert as the native graph's. -->
+    <t t-name="ems.AttendanceReportPivotRenderer" t-inherit="web.PivotRenderer" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_pivot')]" position="before">
+            <div t-if="model.folded" class="alert alert-info text-center o_attendance_report_folded" role="status">
+                There are too many rows to show at once, so some are folded. Click on a row to unfold it, or use the filters to refine the scope.
+            </div>
+        </xpath>
+    </t>
+
+    <!-- No "Load everything anyway" when it would freeze the browser (volume_limits.js). -->
+    <t t-name="ems.AttendanceReportGraphController" t-inherit="web.GraphView" t-inherit-mode="primary">
+        <xpath expr="//a[hasclass('o_graph_load_all_btn')]" position="attributes">
+            <attribute name="t-if">model.canLoadAll</attribute>
+        </xpath>
+    </t>
+
     <t t-name="ems.AttendanceReportGraph.Buttons" t-inherit="web.GraphView.Buttons" t-inherit-mode="primary">
         <xpath expr="." position="inside">
             <div class="btn-group" role="toolbar">

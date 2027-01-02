@@ -31022,8 +31022,8 @@ msgstr "<b>Corregeix el fitxatge</b>: el docent era al centre; es registra el se
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
-msgid "<b>Discard</b>: nothing to do, for the reason you choose; it is archived and nobody is told."
-msgstr "<b>Descarta</b>: no cal fer res, pel motiu que triïs; s'arxiva i no s'avisa ningú."
+msgid "<b>Discard</b>: nothing to do, for the reason you choose, which also says whether the hours count as worked; it is archived and nobody is told."
+msgstr "<b>Descarta</b>: no cal fer res, pel motiu que triïs, que també indica si les hores compten com a treballades; s'arxiva i no s'avisa ningú."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_form
@@ -50889,11 +50889,11 @@ msgstr "Error"
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
 msgid ""
-"Nothing is done about these absences: they are archived with this reason\n"
-"                        and nobody is told. The teacher does not see the reason."
+"These absences are archived with this reason and nobody is told. The teacher\n"
+"                        does not see the reason, which decides whether the hours count as worked."
 msgstr ""
-"No es fa res amb aquestes absències: s'arxiven amb aquest motiu\n"
-"                        i no s'avisa ningú. El docent no veu el motiu."
+"Aquestes absències s'arxiven amb aquest motiu i no s'avisa ningú. El docent\n"
+"                        no veu el motiu, que decideix si les hores compten com a treballades."
 
 #. module: ems
 #: model_terms:ir.ui.view,arch_db:ems.view_absence_pending_discard_wizard_form
@@ -74719,3 +74719,104 @@ msgstr "el seu alumnat s'avalua en altres grups"
 #: code:addons/ems/models/quality/minute_board_session.py:0
 msgid "The session can only be finished while the evaluation is in the board."
 msgstr "La sessió només es pot finalitzar mentre l'avaluació és a la junta."
+
+#. module: ems
+#. odoo-javascript
+#: code:addons/ems/static/src/views/attendance_report_analysis/attendance_report_analysis_views.xml:0
+msgid "There are too many rows to show at once, so some are folded. Click on a row to unfold it, or use the filters to refine the scope."
+msgstr "Hi ha massa files per mostrar-les totes alhora i algunes s'han plegat. Feu clic a una fila per desplegar-la o feu servir els filtres per acotar la selecció."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/shared/ir_actions_report.py:0
+msgid "This report would have %(pages)s pages, and at most %(limit)s can be printed at once. Choose a shorter period, fewer groups or fewer detail statuses."
+msgstr "Aquest informe tindria %(pages)s pàgines i només se'n poden imprimir %(limit)s alhora. Trieu un període més curt, menys grups o menys estats de detall."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,field_description:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Hours count as worked"
+msgstr "Les hores compten com a treballades"
+
+#. module: ems
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_reason__counts_as_worked
+#: model:ir.model.fields,help:ems.field_ems_absence_pending_discard_wizard__counts_as_worked
+msgid "Discarding an absence for this reason records the teacher's attendance for the hours of their schedule it covers. Untick it for the reasons whose hours were not worked, such as a strike."
+msgstr "En descartar una absència per aquest motiu es registra el fitxatge del docent durant les hores del seu horari que cobreix. Desmarca-ho en els motius amb hores no treballades, com ara una vaga."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/employees/absence_pending.py:0
+msgid "The discarded hours count as worked."
+msgstr "Les hores descartades compten com a treballades."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label\" style=\"width: 14ch;\">First day</span>"
+msgstr "<span class=\"o_form_label\" style=\"width: 14ch;\">Primer dia</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label\" style=\"width: 14ch;\">Last day</span>"
+msgstr "<span class=\"o_form_label\" style=\"width: 14ch;\">Últim dia</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid ""
+"Classes must end, the following year, on an earlier day of the year than the"
+" one they start on."
+msgstr ""
+"Les classes han d'acabar, l'any següent, en un dia de l'any anterior al del "
+"començament."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_end_day
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_end_day
+msgid "Course End Day"
+msgstr "Dia de fi de curs"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_end_month
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_end_month
+msgid "Course End Month"
+msgstr "Mes de fi de curs"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_start_day
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_start_day
+msgid "Course Start Day"
+msgstr "Dia d'inici de curs"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_start_month
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_start_month
+msgid "Course Start Month"
+msgstr "Mes d'inici de curs"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Course dates"
+msgstr "Dates del curs"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__calendar_id
+msgid "Resource's Calendar"
+msgstr "Calendari del recurs"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The course dates use a day that does not exist."
+msgstr "Les dates del curs fan servir un dia que no existeix."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid ""
+"The first and last day of classes, every year. The course starts on the "
+"first one: before it, the current course is the one that began the previous "
+"year. New timetables are dated between both."
+msgstr ""
+"El primer i l'últim dia de classe, cada any. El curs comença el primer: "
+"abans, el curs actual és el que va començar l'any anterior. Els horaris nous"
+" es daten entre tots dos."

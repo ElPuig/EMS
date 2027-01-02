@@ -69,6 +69,22 @@ flowchart TD
 
 ---
 
+## The course a timetable is for
+
+`_ems_timetable_dates()` returns the first and last day of the classes a timetable written today is for. The timetable sync dates every new attendance template with it (see [`attendance_template.md`](../attendance/attendance_template.md)), so nothing else may derive a course from the calendar year.
+
+| Today | Course |
+|-------|--------|
+| From the first day to 31 December | The one that has just started |
+| 1 January to the last day | The same one, started the previous year |
+| After the last day, before the first | The one starting next: classes are over, so what is being prepared is the next course |
+
+The first and last day of classes are the **Course dates** setting (`res.company.course_start_day/month`, `course_end_day/month`; 1 September and 30 June by default). `_ems_course_start_year()` gives the year the course of today's date started in, and `post_init_hook` uses it to seed the current course of a fresh installation, so one made between January and August gets the course that began the year before. `date_range()`, the 1 September to 31 August window that per-course counts use, doesn't depend on the setting.
+
+A course ahead of that wins: the centre's current course (`res.company.current_course_id`) after an early [course transition](course_transition_wizard.md), or the course the teachers' own schedules belong to (`resource.calendar.course_id`), which a study moved before the rest already has. A course left behind never does, so a transition still pending in September doesn't date the new timetables in the past.
+
+---
+
 ## Delete
 
 A course is not archivable. Deleting one is refused while anything points at it (plannings, groups, enrolments, minutes...), so only one created by mistake can be deleted — see [the in-use guard](../shared/in_use_guard.md).
@@ -100,6 +116,7 @@ No record-level rules exist for this model. Administrators exercise create throu
 | `ems.enrollment_proposal_wizard` | Bulk draft enrolments target the enrollment-default course |
 | `ems.graduation_wizard` | Withdrawal/graduation flows reference the current course |
 | `ems.student.year_record` | `course_id`; historical academic records link to a specific course |
+| `ems.attendance_template` | `_ems_timetable_dates()` dates the templates the timetable sync creates |
 
 ---
 

@@ -46,6 +46,9 @@ class AbsenceCoverageCase(GuardDutyBoardCase):
             (employee.user_id.partner_id or employee.work_contact_id).lang = 'en_US'
         # Every timetable change is off by default (issue #679): these tests are about them.
         allow_every_absence_change(cls.env)
+        # Once for the class: removing a holiday recomputes the overtime of every employee for each
+        # of its days, more than a second for a school break on a real database (issue #1077).
+        next_open_monday(cls.env)
 
     def setUp(self):
         super().setUp()
@@ -481,6 +484,47 @@ class TestAbsenceCoverage(AbsenceCoverageCase):
 
         with self.assertRaises(UserError):
             self._assign()
+
+    def test_the_board_does_not_read_the_history(self):
+        """Covers, absences and students' notices are kept for every course (issue #1077): the board of
+        a day must cost the same with many more of them, and load none from other days."""
+        self._morning()
+        leave = self._absence(self.teacher_a, self.day)
+        cover = self.Cover.browse(self._assign())
+        notice = self.Notice.create({
+            'subject': 'TABC notice', 'message': '<p>x</p>', 'group_ids': [(6, 0, self.group_a.ids)],
+            'absence_date': self.day, 'absence_group_id': self.group_a.id, 'absence_changes': []})
+
+        def board_queries():
+            self.env.flush_all()
+            self.env.invalidate_all()
+            start = self.env.cr.sql_log_count
+            self.course.get_guard_duty_board_data('0', 'morning', day=str(self.day))
+            return self.env.cr.sql_log_count - start
+
+        board_queries()  # what the first call of the test loads once
+        before = board_queries()
+        days = [self.day - timedelta(weeks=week) for week in range(1, 31)]
+        history = [self.Cover.sudo().create([dict(cover.copy_data()[0], date=day) for day in days]),
+                   self.Notice.sudo().create([dict(notice.copy_data()[0], absence_date=day, absence_group_id=self.group_a.id)
+                                              for day in days])]
+        # Straight to the table: what matters is that they are there, not how each one is approved.
+        self.env.cr.execute("""
+            INSERT INTO hr_leave (employee_id, employee_company_id, holiday_status_id, state, ems_direction_state,
+                                  request_date_from, request_date_to, date_from, date_to)
+            SELECT employee_id, employee_company_id, holiday_status_id, state, ems_direction_state,
+                   request_date_from - 7 * week, request_date_to - 7 * week,
+                   date_from - 7 * week * interval '1 day', date_to - 7 * week * interval '1 day'
+              FROM hr_leave, generate_series(1, 30) AS week WHERE id = %s
+            RETURNING id""", [leave.id])
+        history.append(self.env['hr.leave'].browse([row[0] for row in self.env.cr.fetchall()]))
+
+        self.assertEqual(board_queries(), before)
+        for records in history:
+            self.assertEqual(len(records), 30)
+            loaded = self.env.cache.get_records(records, records._fields['state'])
+            self.assertFalse(loaded & records, records._name)
+        self.assertIn(cover, self.env.cache.get_records(cover, cover._fields['state']), 'the day itself is read')
 
     def test_a_past_day_cannot_be_managed(self):
         self._morning()

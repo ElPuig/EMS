@@ -25,6 +25,15 @@ Navigate to: **Settings → EMS Management → Course Management Settings**
 
 ---
 
+## Course dates
+
+**Course dates** sets the **First day** and **Last day** of classes (day and month; the same dates repeat every year). By default, 1 September and 30 June.
+
+- A course starts on its first day: until then, the current one is still the one that began the year before.
+- New timetables are dated between both days. Timetables already created keep theirs.
+
+---
+
 ## Managing the courses
 
 Each mark is moved with **its own selector** on this same page:

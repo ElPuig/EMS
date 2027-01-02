@@ -122,6 +122,7 @@ class EmsErasmusCommitment(models.AbstractModel):
         self.ensure_one()
         return self.commitment_signed_text or self._ems_commitment_letter()
 
+    @api.private
     def action_sign_commitment(self, accepted=False, ip_address=False, guardian=False):
         """The participant, or the family of a minor (`guardian`), accepts and signs the commitment
         letter in EMS, from the portal."""

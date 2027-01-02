@@ -126,6 +126,16 @@ Dos blocs que comparteixen exactament la mateixa hora (vegeu "Canvi d'assignatur
 
 ---
 
+## Consultar l'assignació d'assignatures
+
+**Comunitat Educativa → Configuració → Professorat → Assignació d'assignatures** mostra, en una sola llista, quina assignatura imparteix cada docent a cada grup. EMS la calcula a partir dels horaris: en desar o importar un horari, hi afegeix les assignacions noves i en treu les que ja no hi són.
+
+![Llista d'assignació d'assignatures, sense cap botó per crear ni editar](../../assets/admin/working-schedules-subject-assignation.png)
+
+Per això la llista és només de consulta, també per al cap d'estudis, el cap d'estudis adjunt i la direcció. Per canviar una assignació, edita l'horari del docent (vegeu l'apartat següent). Només l'administrador la pot modificar a mà, per a una emergència: el canvi es perd la pròxima vegada que es desa l'horari d'aquell docent.
+
+---
+
 ## Editar l'horari d'un docent
 
 La graella setmanal es divideix en 5 columnes de dia (dilluns–divendres); dins de cada dia, **targetes** independents — una per franja real o encara sense assignar — contenen tot el que fa referència a aquell bloc: un interval de dates opcional, la seva pròpia hora d'inici/fi, una assignatura/grup o un motiu no lectiu, i una aula.
@@ -167,6 +177,8 @@ La mateixa franja de dia/hora/aula pot contenir dues assignatures diferents al l
    ![Totes dues assignatures es mostren una al costat de l'altra a la graella setmanal (només lectura) de dilluns](../../assets/admin/working-schedules-midcourse-handoff.png)
 
 Totes dues targetes apareixen llavors una al costat de l'altra a la graella setmanal (només lectura), en lloc que una amagui l'altra. Deixar en blanc els camps de data d'una targeta vol dir "vàlida tot el curs" — el comportament per defecte normal, sense canvis, per a una targeta que mai necessita cedir el pas a una altra.
+
+**A quin curs pertany una classe.** Una classe sense dates pròpies s'imparteix del primer a l'últim dia de classe (el paràmetre **Dates del curs**) del curs actual, també quan l'afegeixes a mig curs: el docent en pot passar llista des d'aquell mateix dia. Al juliol i a l'agost, quan ja s'han acabat les classes, els horaris que introdueixes són per al curs que comença al setembre i, per tant, no es pot passar llista de les seves classes fins llavors.
 
 ---
 

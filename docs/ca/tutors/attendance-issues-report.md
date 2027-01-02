@@ -46,6 +46,8 @@ Les faltes que apareixen en revertir una [baixa prevista](withdrawal-expected.md
 
 El moment és el del teu resum diari: **El meu perfil** > pestanya **Preferències** > grup **Resum diari**. Vegeu [Triar quan i com el reps](../teachers/daily-summary.md#triar-quan-i-com-el-reps).
 
+![El grup Resum diari de la pestanya Preferències d'El meu perfil, d'una tutora que ha triat rebre'l quan acaben les classes dels seus alumnes](../../assets/tutors/incidencies-resum-02-moment.png)
+
 | Opció | Et va bé si... |
 |-------|----------------|
 | **Quan comença la meva jornada** (per defecte) | Prefereixes revisar-lo en arribar, amb el dia anterior complet. |

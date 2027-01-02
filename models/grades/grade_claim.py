@@ -411,6 +411,7 @@ class EmsGradeClaim(models.Model):
                 items.append((session, "final", subject_line, subject_line.final_score))
         return items
 
+    @api.private
     @api.model
     def ems_file_from_portal(self, student, partner, item_key, reason):
         """File a claim from the portal: `item_key` is 'outcome-<line id>' or 'final-<line id>', one
@@ -437,6 +438,7 @@ class EmsGradeClaim(models.Model):
             return claim
         raise UserError(_("This grade cannot be claimed now."))
 
+    @api.private
     def ems_escalate_from_portal(self, partner, reason):
         """Take a denied claim further, from the portal, until escalation_deadline: to the tutor after the
         teacher's denial; to the Head of Studies after the teacher's denial following the review, or the

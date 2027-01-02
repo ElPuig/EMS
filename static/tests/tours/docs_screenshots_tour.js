@@ -108,11 +108,11 @@ registry.category("web_tour.tours").add("ems_doc_shot_photo_visibility", {
         {
             // The real record's own name, not just ".o_form_view" - see user_profile_tour.js's
             // own NOTE on why a blank "New" form would otherwise pass this check too. The form's
-            // header shows the res.users' own 'name' ("Professor Exemple", set on
+            // header shows the res.users' own 'name' ("Professor Exemple" or "Tutora Exemple", set on
             // create_role_user()), NOT the linked hr.employee's "0000 "-prefixed one (a separate
             // field, only used for the employee's own sort order elsewhere) - confirmed via the
             // tour's own auto-saved failure screenshot after first trying the "0000 " variant.
-            trigger: ".o_form_view:contains('Professor Exemple')",
+            trigger: ".o_form_view:contains('Exemple')",
             content: "My Profile loaded for the real logged-in user, not a blank new record",
         },
         {

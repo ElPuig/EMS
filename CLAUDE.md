@@ -406,6 +406,27 @@ have been asked live, not optional. State plainly which mode-scoped tasks got fi
 - Use `assertRaises(Exception)` for DB-level violations (Odoo's `assertRaises` does not accept exception tuples).
 - Use unique codes/acronyms in test data that do not conflict with production data (ESO, BTX, CFGM, CFGS, EFPS, CFGB, PFI already exist).
 
+**Tests are pessimistic: they assume the worst case and prove the code will not fail because of the
+volume of data (developer, 2026-12-31).** Before writing a test, and again before closing the work, ask:
+*would this hold with (hypothetically) infinite data?* If it works today but will fail when the data
+grows, it is fixed now, so that it never happens in production. It applies to any part of the app. CI
+starts from an empty database and this box holds about one course, so neither shows this kind of
+failure. **How to apply:**
+- Work out the cost of the algorithm first, in time and in memory (see "Efficiency first" in Coding
+  standards): what grows (students, sessions, courses kept in the history, recipients), and how the
+  number of queries, the records loaded and the size of what is sent to the browser grow with it.
+  Whatever grows without limit gets one: a search domain, pagination, batches, streaming.
+- For what reads or processes a set that grows (a list, a pivot, a report, an export, an RPC, a
+  scheduled job, a migration), add a test that would fail if it stopped scaling: `assertQueryCount`, or
+  the same number of queries with N and with 10N records, rather than a time limit, which depends on the
+  machine. Test the edges as well: no records, one, many, repeated values, very long texts.
+- Before closing, try it once with several courses' worth of data (synthetic and rolled back, or in a
+  throwaway clone) and give the numbers in rows 4 and 5 of the closing table. The permanent test keeps the
+  smallest fixture that proves the point, so that the suite stays fast.
+- A test that fails only on a database with real data is a possible production defect, not noise: check
+  the real screen first, then the test. A failing test blocks "Ready to merge" even when it also fails
+  without the change: it is fixed in that branch or in another one.
+
 **Email safety in tests:** this environment's `ir.mail_server` table can point to real, credentialed outgoing servers (e.g. AWS SES, Gmail). Odoo's test runner does **not** suppress real SMTP delivery on its own — `mail.mail.send()` attempts a genuine connection/send even during `TransactionCase`/`HttpCase` tests, regardless of `--test-enable`. Any test whose code path can trigger an email (`send_mail(..., force_send=True)`, `message_post()` with followers, a cron/queue_job send invoked synchronously, etc.) must neutralize real delivery — never let a test send to an address read from seed/production data, since it could be a real person's mailbox. Two options, in order of preference:
 - **Default — mock the transport:** patch `odoo.addons.base.models.ir_mail_server.IrMailServer.send_email` (e.g. `unittest.mock.patch(...).start()` + `cls.addClassCleanup(...)` in `setUpClass`) so the full recipient-resolution/template logic still runs and stays assertable, but no network call happens. See `tests/test_strike.py`/`tests/test_strike_tour.py` for the pattern. Use only fictitious addresses (`@example.com` or similar) in test fixtures.
 - **Only if explicitly requested by the developer:** if a real send is genuinely needed (e.g. to visually verify formatting), do not use an address read from the database — require an explicit, authorized address from the developer (their own inbox, a designated test mailbox) passed in for that run, and confirm with them before sending.
@@ -1078,8 +1099,8 @@ Issue items:
 | 1 | Test coverage first: the missing tests for what is about to be touched, written and run on the current code before refactoring |
 | 2 | Refactoring: duplicated logic (server/client and across files), convoluted code, two paths/UIs for the same job, leftovers (methods, labels, translations, comments) |
 | 3 | "Odoo way": every new custom mechanism compared with Odoo/OCA; a built-in ruled out has its reason written in the code or the developer doc |
-| 4 | Efficiency, time: what runs often (screens, RPCs, scheduled jobs, summaries) measured on real data, cold and warm, numbers in the note (no data: cost of the algorithm analysed and estimated, never left unmeasured); filtering in the domain, no search/filtered inside loops |
-| 5 | Efficiency, memory: no whole tables in memory, batch reads, large exports and files streamed, no unbounded caches |
+| 4 | Efficiency, time: what runs often (screens, RPCs, scheduled jobs, summaries) measured on real data, cold and warm, numbers in the note (no data: cost of the algorithm analysed and estimated, never left unmeasured); filtering in the domain, no search/filtered inside loops; tried with several courses' worth of data |
+| 5 | Efficiency, memory: no whole tables in memory, batch reads, large exports and files streamed, no unbounded caches; how it grows with the data stated |
 | 6 | Redundant tests (same path, same assertion) removed or merged |
 | 7 | Permission audit of the touched area, re-run with 0 mismatches |
 | 8 | Backend tests + tour (least-privileged role, every view mode); scoped `./test.sh` green |

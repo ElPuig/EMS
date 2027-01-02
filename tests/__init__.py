@@ -33,6 +33,7 @@ from . import test_convalidation_em_pending
 from . import test_convalidation_requested_grade
 from . import test_certificate
 from . import test_portal_certificate
+from . import test_portal_client_calls
 from . import test_certificate_tour
 from . import test_convalidation_period
 from . import test_preenrollment_period
@@ -338,6 +339,7 @@ from . import test_employee_identity_visibility
 from . import test_employee_identity_visibility_tour
 from . import test_timezone
 from . import test_schedule_edit_roles
+from . import test_schedule_sync_course_dates
 from . import test_i18n_coverage
 from . import test_dev_mail_guard
 from . import test_employee_presence_tour
@@ -508,3 +510,5 @@ from . import test_docs_screenshots_department_analysis
 from . import test_portal_erasmus_ep
 from . import test_permission_forms
 from . import test_permission_forms_tour
+from . import test_chart_of_accounts
+from . import test_chart_of_accounts_tour

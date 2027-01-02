@@ -78,7 +78,7 @@ erDiagram
     ems_attendance_session_header ||--o{ ems_attendance_session_line : "attendance_session_id"
     ems_attendance_session_line }o--|| ems_attendance_status : "status_id"
     ems_attendance_session_line }o--o| res_partner : "student_id"
-    ems_attendance_report_wizard ..> ems_attendance_session_line : "_get_scope_lines()"
+    ems_attendance_report_wizard ..> ems_attendance_session_line : "_get_report_lines()"
 ```
 
 Stored fields on `ems.attendance_session_line`, so the screen can group and filter without joins and without
@@ -146,8 +146,7 @@ and, for whoever doesn't see the whole centre, turns on the removable **My subje
 
 - **Pivot:** rows `subject_label` → `student_id`, measures `absence_rate`, `strike_count`, `__count`.
   `disable_linking="1"`: a cell click opens nothing (it used to open the bare lines in a default list). It
-  always loads collapsed; reaching subject → student takes the **Expand all** button twice (no custom
-  auto-expand JS).
+  opens unfolded down to the student, as far as it fits (see [Volume](#volume)).
 - **Graph:** grouped by `subject_label`, `disable_linking="1"` too (a bar click opened the same list). The graph shows one measure at a time, and its default is the
   **last** `type="measure"` field of the arch (`graph_arch_parser.js`), so `absence_rate` is declared last;
   `graph_measure` alone did not decide the first paint.
@@ -156,7 +155,7 @@ and, for whoever doesn't see the whole centre, turns on the removable **My subje
 - **Students removed from the roll-call never count (issue #628):** removing a student archives their line.
   A button's result inherits the context of the screen it is clicked on, and the students' list runs with
   `active_test: False`, so every read path forces it back on (`_get_reports_action()`'s context, the
-  wizard's `_get_scope_lines()`/`_get_scope_values()`, the year record's `_attendance_rates()`).
+  wizard's `_scope_model()`, the year record's `_attendance_rates()`).
 - **Print button:** both views have a `js_class` (`ems_attendance_report_pivot`, `ems_attendance_report_graph`,
   `static/src/views/attendance_report_analysis/`) that only swaps the toolbar (`buttonTemplate`, a primary
   inherit of `web.PivotView.Buttons`/`web.GraphView.Buttons` adding a printer button last) and the
@@ -178,22 +177,24 @@ One `ems.attendance_report_wizard` with `report_type` (`group` / `student` / `su
 the chosen type are shown and required. Every list it offers and every line it prints comes from the scope
 above:
 
-- `_get_scope_lines(domain, date_range)`: `search(_get_reports_domain() + domain [+ dates])` as the user,
-  with `active_test=True`, returned under `sudo()`. The scope is already decided by the domain; the `sudo()`
-  is what lets the PDF read the session's date and teacher when another teacher took it.
+- `_get_report_lines()`: `search(_get_reports_domain() + _get_selection_domain() + dates)` as the user,
+  with `active_test=True` (`_scope_model()`), returned under `sudo()`. The scope is already decided by the
+  domain; the `sudo()` is what lets the PDF read the session's date and teacher when another teacher took it.
 - `_get_scope_values(field, domain)`: the distinct values of one field over the scope (`_read_group`), for
   the dropdowns: `allowed_student_ids` (`student_id`), `allowed_group_ids` (`student_group_id`, or, by
   subject, the groups having the chosen subject) and the options of `subject_label`
   (`_selection_subject_label()`).
 
+`_get_selection_domain()` turns the selection into:
+
 | Report | Selection | Lines |
 |---|---|---|
-| By student | `student_id` | `_get_student_lines()`: that student's lines in scope |
-| By group | `group_id` | `_get_group_lines()`: `student_group_id` = the group, with a student |
-| By subject | `subject_label` (a `Selection` of the labels in scope) + `group_ids` (prefilled with every group having it, removable) | `_get_subject_lines()`: `subject_label` = the choice, `student_group_id` in the groups, with a student |
+| By student | `student_id` | that student's lines in scope |
+| By group | `group_id` | `student_group_id` = the group, with a student |
+| By subject | `subject_label` (a `Selection` of the labels in scope) + `group_ids` (prefilled with every group having it, removable) | `subject_label` = the choice, `student_group_id` in the groups, with a student |
 
 - **From/To prefill:** each selection's onchange fills the dates with the first and last `date` of its own
-  lines (date range off).
+  lines (`_fill_dates()`: a `date:min`/`date:max` aggregate, no line is loaded).
 - **Prefill from the screen's filters:** the print button (and the ⚙ entry) pass the active search facets
   on `student_id`, `student_group_id` and `subject_id` as `ems_report_<field>` context keys
   (`attendance_report_print.js`; a facet with several values or free text is ignored).
@@ -218,8 +219,8 @@ above:
   lines' environment, the same ones the screen counts as `strike_count`.
 - **Details/Strikes sections:** `detail_status_ids` (default: absence-category statuses) decides which
   lines are listed one by one; `include_strikes` (default on) adds the strikes table; `detail_status_warning`
-  shows an inline alert when the selection goes beyond the default (a long period × many statuses made the
-  PDF fail in wkhtmltopdf). The summary percentages always count every line. The shared section template is
+  shows an inline alert when the selection goes beyond the default (a long period × many statuses makes a
+  very long PDF, see [Volume](#volume)). The summary percentages always count every line. The shared section template is
   `ems.attendance_template_detail_section`.
 - **`default_get()` seeds `allowed_*`:** a compute depending only on the context (`uid`) isn't reliably run on
   a freshly opened wizard, so the dropdowns would come up empty.
@@ -227,6 +228,38 @@ above:
   by-subject reports filter `('student_id', '!=', False)`, otherwise they would render a blank row.
 - **QWeb gotcha:** `t-field` cannot go on a `<td>` (`QWeb widgets do not work correctly on 'td' elements`);
   wrap it in a `<span>`. Every report table row carries `page-break-inside: avoid`.
+
+---
+
+## Volume
+
+The lines grow with every roll-call, so nothing here may depend on there being few of
+them (issue #1077). Measured on 1.28 million lines (383,000 of the current course, a full year for three
+times the centre's students):
+
+| What | Limit | Beyond it |
+|---|---|---|
+| Pivot, groups asked to the server per level | `VOLUME_LIMITS.groups` (10,000) | That level and the deeper ones stay folded |
+| Pivot, values drawn (rows × columns × measures) | `VOLUME_LIMITS.cells` (30,000, about 10,000 rows with 3 measures) | The deepest levels are folded, rows first, until it fits |
+| Graph, groups asked to the server | `VOLUME_LIMITS.groups` | The native "only shows a sample" alert |
+| Graph, **Load everything anyway** | `VOLUME_LIMITS.cells` (datasets × labels) | The link isn't offered |
+| PDF, pages | `LONG_REPORT_MAX_PAGES` (1,000) | A `UserError` with the number of pages |
+
+- **Pivot and graph:** Odoo's pivot has no limit of its own: grouping by subject, student and day hung the
+  browser for good, and by month took 79 s and 2.8 GB. `LimitedPivotModel` and `LimitedGraphModel`
+  (`static/src/views/attendance_report_analysis/volume_limits.js`) bound both the query and what is drawn;
+  the same groupings now take 3-4 s. A folded pivot shows an alert (`.o_attendance_report_folded`), and each
+  row still unfolds on its own with a click. The Excel export writes what is shown. Another pivot over data
+  that grows can use the same models.
+- **PDF:** wkhtmltopdf loads the header and the footer again for each page and keeps them until the end, so
+  one document crashed at about 450 pages (memory and open files). `ir.actions.report._run_wkhtmltopdf()`
+  (`models/shared/ir_actions_report.py`) prints the reports of `LONG_REPORTS` in runs of about 150 pages when
+  their HTML is over `LONG_REPORT_BYTES`: it counts the pages first with a run without header or footer (fast
+  and light at any length), cuts the body at the report's own page breaks, numbers the pages as a whole and
+  merges the files. 635 pages: 41 s and 1 GB. A new report that can grow without limit goes in
+  `LONG_REPORTS`.
+- **Queries:** `student_id` and `attendance_session_id` are indexed on the lines. The PDF's statuses and
+  strikes are searched once per report, not per student or subject.
 
 ---
 
@@ -239,6 +272,7 @@ above:
 | Actions, `Attendance → Reports` menu, `action_attendance_reports_open` | `views/attendance/attendance_reports/menu.xml` |
 | PDF templates | `reports/attendance/{group,student,subject,session}.xml` + `reports/attendance/templates/{sumary_table,details_table,detail_section}.xml` |
 | Print button (pivot/graph `js_class`) | `static/src/views/attendance_report_analysis/attendance_report_analysis_views.{js,xml}` |
+| Volume limits (pivot/graph models) | `static/src/views/attendance_report_analysis/volume_limits.js` |
 | ⚙ Actions entry | `static/src/js/backend/attendance_report_analysis_cog_menu.js` + `static/src/xml/backend/attendance_report_analysis_cog_menu.xml` |
 
 ## Access control
@@ -270,10 +304,13 @@ above, applied identically by both screens.
   - `TestAttendanceReportWizards`, `TestAttendanceStudentReportScope`, `TestAttendanceGroupSubjectReportScope`,
     `TestAttendanceReportsAnalysisScope`: dropdowns, prefills, printing, file names, detail sections, the
     stored fields, the screen's actions, archived lines (issue #628).
+  - `TestAttendanceReportsVolume`: the date prefill loads no lines, a report's queries don't grow with its
+    students, the indexes, and long PDFs (bounded runs, page numbers, long tables, the page limit).
 - `tests/test_attendance_template.py` (`TestEmployeeSyncScheduleFromCalendar`): two topics of one subject make
   two templates; no topic changes nothing; a changed topic keeps the old sessions' label.
 - `tests/test_attendance_reports_tour.py` + `static/tests/tours/attendance_reports_tour.js`: the wizard through
   its 3 types (the subject picked by its "subject - topic" label), the screen (pivot rows with the topic, a
   cell click opening nothing, the print button in the pivot and the graph, measures, ⚙ entry), the by-student wizard as a plain teacher and as a tutor, the tutor's screen and
-  PDFs, and the student form's **Attendance** button.
+  PDFs, the student form's **Attendance** button,
+  and the volume limits (lowered by the tour instead of creating thousands of roll-calls).
 - `tests/test_access_matrix.py`: the wizard's ACL for teachers and Secretariat.

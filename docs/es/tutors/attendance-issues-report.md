@@ -46,6 +46,8 @@ Las faltas que aparecen al revertir una [baja prevista](withdrawal-expected.md) 
 
 El momento es el de tu resumen diario: **Mi perfil** > pestaña **Preferencias** > grupo **Resumen diario**. Consulta [Elegir cuándo y cómo lo recibes](../teachers/daily-summary.md#elegir-cuándo-y-cómo-lo-recibes).
 
+![El grupo Resumen diario de la pestaña Preferencias de Mi perfil, de una tutora que ha elegido recibirlo cuando acaban las clases de sus alumnos](../../assets/tutors/incidencies-resum-02-moment.png)
+
 | Opción | Te va bien si... |
 |--------|------------------|
 | **Cuando empieza mi jornada** (por defecto) | Prefieres revisarlo al llegar, con el día anterior completo. |

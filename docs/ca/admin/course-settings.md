@@ -25,6 +25,15 @@ Navega a: **Configuració → Gestió EMS → Ajustos de gestió de cursos**
 
 ---
 
+## Dates del curs
+
+A **Dates del curs** s'indiquen el **Primer dia** i l'**Últim dia** de classe (dia i mes; les mateixes dates es repeteixen cada any). Per defecte, l'1 de setembre i el 30 de juny.
+
+- Un curs comença el seu primer dia: fins llavors, l'actual continua sent el que va començar l'any anterior.
+- Els horaris nous es daten entre aquests dos dies. Els horaris ja creats conserven les seves dates.
+
+---
+
 ## Gestionar els cursos
 
 Cada marca es canvia amb **el seu propi desplegable** en aquesta mateixa pantalla:

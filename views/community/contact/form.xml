@@ -196,13 +196,13 @@
                                class="oe_inline"/>.
                     </div>
                     <!-- Issue #644: the student is still a student, but off every roll-call. -->
-                    <div class="alert alert-warning" role="alert" invisible="not withdrawal_expected">
+                    <div class="alert alert-warning" role="alert" groups="base.group_user" invisible="not withdrawal_expected">
                         Expected withdrawal since
                         <field name="withdrawal_expected_date" options="{'show_time': false}" readonly="1" nolabel="1" class="oe_inline"/>,
                         marked by <field name="withdrawal_expected_by_id" readonly="1" nolabel="1" class="oe_inline"
                                          options="{'no_open': True}"/>.
                         The student is not required to attend any class while the withdrawal is processed.
-                        <div invisible="not withdrawal_expected_note">
+                        <div invisible="not withdrawal_expected_note" groups="base.group_user">
                             <field name="withdrawal_expected_note" readonly="1" nolabel="1"/>
                         </div>
                     </div>

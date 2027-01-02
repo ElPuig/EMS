@@ -868,8 +868,174 @@ class TestAbsenceDetection(TransactionCase):
         self.assertTrue(self.Pending.fields_get(['active'])['active']['readonly'],
                         'no Archive/Unarchive of its own: Discard is the way')
         self.assertFalse(self._teacher_messages(absence))
-        self.assertFalse(self.env['hr.attendance'].search([('employee_id', '=', self.teacher.id)]))
         self.assertFalse(absence.leave_id)
+
+    # --- Discarded hours that count as worked (issue #1088) -----------------------------------------
+
+    def _attended(self, employee=None):
+        """The hours recorded for the teacher yesterday, in the company's timezone."""
+        attendances = self.env['hr.attendance'].search(
+            [('employee_id', '=', (employee or self.teacher).id), ('in_mode', '!=', 'technical')], order='check_in')
+        return [self._hours_between(attendance.check_in, attendance.check_out) for attendance in attendances]
+
+    def _hours_between(self, *values):
+        return tuple(self.Pending.time_to_float(self.Pending._to_local(value)) for value in values)
+
+    def _balance(self, employee=None):
+        return sum(self.env['hr.attendance.overtime'].search(
+            [('employee_id', '=', (employee or self.teacher).id), ('date', '=', self.yesterday)]).mapped('duration'))
+
+    def test_discarded_hours_count_as_worked(self):
+        """Only the hours of the teacher's schedule, never its gaps: the day's balance ends at zero."""
+        red = self._red_attendance()
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        absence = self._detected()
+        self.assertAlmostEqual(self._balance(), -3.0, places=2)
+
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(absence.state, 'discarded', 'not reviewed again by the attendance it records')
+        self.assertEqual(self._attended(), [(9.0, 11.0), (12.0, 13.0)])
+        self.assertAlmostEqual(self._balance(), 0.0)
+        self.assertFalse(red.exists())
+        registered = self.env['hr.attendance'].search([('employee_id', '=', self.teacher.id)])
+        self.assertEqual(registered.ems_checked_in_by_id, self.head_of_studies)
+        self.assertTrue(absence.message_ids.filtered(lambda message: 'count as worked' in message.body))
+
+    def test_a_strike_never_counts_as_worked(self):
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        absence = self._detected()
+        strike = self.env.ref('ems.absence_pending_discard_reason_strike')
+        strike.counts_as_worked = False
+
+        absence.with_user(self.head_of_studies)._ems_discard(strike)
+
+        self.assertEqual(absence.state, 'discarded')
+        self.assertFalse(self._attended())
+        self.assertFalse(absence.message_ids.filtered(lambda message: 'count as worked' in message.body))
+
+    def test_discarding_keeps_the_teacher_s_own_check_in(self):
+        self._check_in(self.teacher, self.yesterday, 12.5)
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        self._detected().with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(self._attended(), [(9.0, 11.0), (12.0, 12.5), (12.5, 14.0)])
+
+    def test_discarded_hours_under_an_absence_request_are_not_worked(self):
+        """The absence was already requested ("already informed"): those hours are the request's."""
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        absence = self._detected()
+        span = (self._utc(self.yesterday, 9.0), self._utc(self.yesterday, 11.0))
+        with patch.object(type(absence), '_ems_requested_spans', return_value=[span]):
+            absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(self._attended(), [(12.0, 13.0)])
+
+    def test_discarding_an_absence_not_over_records_nothing(self):
+        absence = self.Pending.create({
+            'employee_id': self.teacher.id, 'date_from': self._utc(self.today, 9.0),
+            'date_to': self._utc(self.today, 13.0)})
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(absence.state, 'discarded')
+        self.assertFalse(self._attended())
+
+    def test_discarding_overlapping_entries_together_records_the_hours_once(self):
+        first = self.Pending.create({
+            'employee_id': self.teacher.id, 'date_from': self._utc(self.yesterday, 9.0),
+            'date_to': self._utc(self.yesterday, 13.0)})
+        second = first.copy({'date_from': self._utc(self.yesterday, 10.0)})
+
+        (first | second).with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(self._attended(), [(9.0, 11.0), (12.0, 13.0)])
+
+    def test_discarding_several_days_skips_public_holidays(self):
+        day_before = self.yesterday - timedelta(days=1)
+        if day_before.weekday() > 4:
+            day_before -= timedelta(days=2)
+        self.env['resource.calendar.leaves'].search([
+            ('resource_id', '=', False), ('date_to', '>', self._utc(day_before, 0.0)),
+            ('date_from', '<', self._utc(self.today, 0.0))]).unlink()
+        absence = self.Pending.create({
+            'employee_id': self.teacher.id, 'date_from': self._utc(day_before, 9.0),
+            'date_to': self._utc(self.yesterday, 11.0)})
+        self.env['resource.calendar.leaves'].create({
+            'name': 'TAD Holiday', 'date_from': self._utc(day_before, 0.0), 'date_to': self._utc(day_before, 23.9)})
+
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        attendances = self.env['hr.attendance'].search([('employee_id', '=', self.teacher.id)])
+        self.assertEqual([(attendance.check_in, attendance.check_out) for attendance in attendances],
+                         [(self._utc(self.yesterday, 9.0), self._utc(self.yesterday, 11.0))])
+
+    def test_discarding_for_a_teacher_without_schedule_records_nothing(self):
+        """A substitute who has left: their schedule is archived."""
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        absence = self._detected()
+        self.teacher.resource_calendar_id.action_archive()
+
+        absence.with_user(self.head_of_studies)._ems_discard(self.discard_reason)
+
+        self.assertEqual(absence.state, 'discarded')
+        self.assertFalse(self._attended())
+
+    def test_the_reason_decides_whether_the_hours_count(self):
+        """The dialog only shows it: a value sent by RPC changes nothing."""
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        action = self._detected().with_user(self.head_of_studies).action_discard()
+        Wizard = self.env['ems.absence_pending.discard_wizard'].with_user(self.head_of_studies)
+        self.assertTrue(Wizard.fields_get(['counts_as_worked'])['counts_as_worked']['readonly'])
+        strike = self.env.ref('ems.absence_pending_discard_reason_strike')
+        strike.counts_as_worked = False
+
+        wizard = Wizard.with_context(action['context']).create({'reason_id': strike.id, 'counts_as_worked': True})
+        wizard.action_confirm()
+
+        self.assertFalse(strike.counts_as_worked)
+        self.assertFalse(self._attended())
+
+    def test_new_reasons_count_and_the_seed_leaves_out_strikes(self):
+        Reason = self.env['ems.absence_pending.discard_reason']
+        self.assertTrue(Reason.create({'name': 'TAD Reduced day'}).counts_as_worked)
+        strike = self.env.ref('ems.absence_pending_discard_reason_strike')
+        strike.counts_as_worked = True
+        Reason._ems_seed_counts_as_worked()
+        self.assertFalse(strike.counts_as_worked)
+        self.assertTrue(self.discard_reason.counts_as_worked)
+
+    def test_regularize_what_was_discarded_before(self):
+        """Only what a reviewer discarded, for a reason whose hours count, on a day whose balance is
+        still negative."""
+        strike = self.env.ref('ems.absence_pending_discard_reason_strike')
+        strike.counts_as_worked = False
+        striker, balanced, unexplained, by_system = (
+            self._teacher(f'TAD {name}') for name in ('Striker', 'Balanced', 'Unexplained', 'By System'))
+        teachers = self.teacher | striker | balanced | unexplained | by_system
+        for teacher in teachers:
+            self._red_attendance(teacher)
+        self.Pending._ems_detect_missing_check_ins(self.yesterday)
+        # As the discard left them before: no attendance.
+        old = {'state': 'discarded', 'active': False, 'discard_reason_id': self.discard_reason.id}
+        entries = {teacher: self._detected(teacher) for teacher in teachers}
+        entries[self.teacher].write(old)
+        entries[balanced].write(old)
+        entries[striker].write({**old, 'discard_reason_id': strike.id})
+        entries[unexplained].write({**old, 'discard_reason_id': False})
+        entries[by_system].write({'state': 'discarded'})
+        self.env['hr.attendance'].create({
+            'employee_id': balanced.id, 'check_in': self._utc(self.yesterday, 13.0),
+            'check_out': self._utc(self.yesterday, 17.0), 'in_mode': 'manual'})
+
+        done = self.Pending._ems_regularize_discarded()
+
+        self.assertEqual(done, entries[self.teacher])
+        self.assertEqual(self._attended(), [(9.0, 11.0), (12.0, 13.0)])
+        self.assertAlmostEqual(self._balance(), 0.0)
+        self.assertEqual(self._attended(balanced), [(13.0, 17.0)])
+        for teacher in striker | unexplained | by_system:
+            self.assertFalse(self._attended(teacher))
+        self.assertFalse(self.Pending._ems_regularize_discarded(), 'nothing left to do a second time')
 
     def test_discard_asks_why(self):
         """Issue #818: Discard opens a dialog with the reason, from the form for the entry, from the

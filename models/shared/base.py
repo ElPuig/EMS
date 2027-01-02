@@ -34,6 +34,7 @@ class EmsBase(models.AbstractModel):
         if not any(self.env.user.has_group(group) for group in SCHEDULE_DECLARATION_GROUPS):
             raise AccessError(_("Only the Heads and Deputy Heads of Studies, the Director and the administrators can print the schedule declaration."))
 
+    @api.private
     def next_course_number(self, key, label, prefix, course):
         """Next registry entry of `course` for one kind of record: <prefix>-<start>-<end, two
         digits>-<4-digit counter>, the counter starting again every course. One ir.sequence per
@@ -74,6 +75,7 @@ class EmsBase(models.AbstractModel):
             return self.env['res.users']
         return self.env['hr.employee'].sudo().browse(role.sudo().employee_ids.ids).exists().user_id
 
+    @api.private
     def secretariat_task_users(self):
         """The whole secretariat, for a task that is its. The EMS administrator is left out: it
         implies every group, so a group alone would hand it every task of every kind - the very

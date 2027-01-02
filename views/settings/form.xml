@@ -18,6 +18,20 @@
                                             groups="ems.group_academic_admin"/>
                                 </div>
                             </setting>
+                            <setting string="Course dates" help="The first and last day of classes, every year. The course starts on the first one: before it, the current course is the one that began the previous year. New timetables are dated between both." id="course_dates">
+                                <div class="content-group mt8">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="o_form_label" style="width: 14ch;">First day</span>
+                                        <field name="course_start_day" class="text-center" style="width: 4ch;"/>
+                                        <field name="course_start_month" class="w-auto"/>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="o_form_label" style="width: 14ch;">Last day</span>
+                                        <field name="course_end_day" class="text-center" style="width: 4ch;"/>
+                                        <field name="course_end_month" class="w-auto"/>
+                                    </div>
+                                </div>
+                            </setting>
                             <setting string="Enrollment course" help="The course new enrollments are created for. During the year it points at the next one; after the course transition it stays on the year that has just started, because enrollments keep being processed in September. Move it on only when you open the following year's campaign." id="enrollment_course_id">
                                 <field name="enrollment_course_id"/>
                             </setting>

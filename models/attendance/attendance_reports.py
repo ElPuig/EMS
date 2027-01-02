@@ -36,7 +36,7 @@ class EmsAttendanceReportWizard(models.TransientModel):
 	subject_label = fields.Selection(string="Subject", selection="_selection_subject_label")
 	group_ids = fields.Many2many(string="Groups", comodel_name="ems.group")
 
-	# Dropdown scoping: what the user may consult (see _get_scope_lines); computed per report_type.
+	# Dropdown scoping: what the user may consult (see _scope_model); computed per report_type.
 	allowed_group_ids = fields.Many2many("ems.group", compute="_compute_allowed_ids")
 	allowed_student_ids = fields.Many2many("res.partner", compute="_compute_allowed_ids")
 
@@ -63,67 +63,44 @@ class EmsAttendanceReportWizard(models.TransientModel):
 		return self.env["ems.attendance_status"].search([("category", "=", "absence")])
 
 	@api.model
-	def _get_scope_lines(self, domain, date_range=None):
-		"""The attendance lines the user may consult (ems.attendance_session_line._get_reports_domain(),
-		the same the 'Reports' screen shows, issue #633) narrowed down by 'domain' and, if given, a
-		(from, to) 'date_range'. Searched as the user, returned under sudo(): the scope is already
-		decided by the domain, and the PDF reads the session's date and teacher, which the session's
-		record rules hide from a tutor or a chief when another teacher took it. active_test forced on:
-		a student removed from the roll-call (archived line) never counts, even when the wizard is
-		reached from a screen listing archived records (issue #628)."""
-		Line = self.env["ems.attendance_session_line"].with_context(active_test=True)
-		domain = Line._get_reports_domain() + domain
-		if date_range:
-			domain += [("date", ">=", date_range[0]), ("date", "<=", date_range[1])]
-		return Line.search(domain).sudo()
+	def _scope_model(self):
+		"""The attendance lines, to be read with ems.attendance_session_line._get_reports_domain(): the
+		lines the user may consult, the same the 'Reports' screen shows (issue #633). active_test
+		forced on: a student removed from the roll-call (archived line) never counts, even when the
+		wizard is reached from a screen listing archived records (issue #628)."""
+		return self.env["ems.attendance_session_line"].with_context(active_test=True)
+
+	def _get_selection_domain(self):
+		"""The domain of what is picked in the wizard, or None while nothing is. By group and by
+		subject go by the group each line keeps from its roll-call (student_group_id), not by the
+		session's groups, which would bring in every other group's students of a shared session; and
+		skip the student-less lines (a hard-deleted student keeps their lines with student_id = NULL),
+		which would render a phantom blank row."""
+		self.ensure_one()
+		# _origin: inside an onchange the wizard's relational values are NewId copies.
+		if self.report_type == "student" and self.student_id:
+			return [("student_id", "=", self.student_id._origin.id)]
+		if self.report_type == "group" and self.group_id:
+			return [("student_group_id", "=", self.group_id._origin.id), ("student_id", "!=", False)]
+		if self.report_type == "subject" and self.subject_label:
+			return [
+				("subject_label", "=", self.subject_label),
+				("student_group_id", "in", self.group_ids._origin.ids),
+				("student_id", "!=", False),
+			]
+		return None
 
 	@api.model
 	def _get_scope_values(self, field_name, domain=None):
-		"""The distinct values of one field over the user's scope (_get_scope_lines' domain), without
-		loading the lines: what the dropdowns offer."""
-		Line = self.env["ems.attendance_session_line"].with_context(active_test=True)
+		"""The distinct values of one field over the user's scope, without loading the lines: what
+		the dropdowns offer."""
+		Line = self._scope_model()
 		groups = Line._read_group(Line._get_reports_domain() + (domain or []), [field_name])
 		return [value for value, in groups if value]
 
 	@api.model
 	def _selection_subject_label(self):
 		return [(label, label) for label in sorted(self._get_scope_values("subject_label"))]
-
-	def _date_range(self):
-		return (self.from_date, self.to_date)
-
-	def _get_student_lines(self, date_range=True):
-		"""The by-student report's lines: every subject of this one student in the user's scope."""
-		self.ensure_one()
-		if not self.student_id:
-			return self.env["ems.attendance_session_line"]
-		return self._get_scope_lines([("student_id", "=", self.student_id._origin.id)], date_range and self._date_range())
-
-	def _get_group_lines(self, date_range=True):
-		"""The by-group report's lines: those of the group's students, by the group each line keeps
-		from its roll-call (student_group_id), not by the session's groups, which would bring in
-		every other group's students of a shared session."""
-		self.ensure_one()
-		if not self.group_id:
-			return self.env["ems.attendance_session_line"]
-		return self._get_scope_lines(
-			[("student_group_id", "=", self.group_id._origin.id), ("student_id", "!=", False)],
-			date_range and self._date_range())
-
-	def _get_subject_lines(self, date_range=True):
-		"""The by-subject report's lines: the selected subject (and topic) of the selected groups'
-		students, by the group each line keeps from its roll-call, like the by-group report.
-		Student-less lines (a hard-deleted student keeps their lines with student_id = NULL) would
-		render a phantom blank row."""
-		self.ensure_one()
-		if not self.subject_label:
-			return self.env["ems.attendance_session_line"]
-		# _origin: inside an onchange the wizard's x2many values are NewId copies of the groups.
-		return self._get_scope_lines([
-			("subject_label", "=", self.subject_label),
-			("student_group_id", "in", self.group_ids._origin.ids),
-			("student_id", "!=", False),
-		], date_range and self._date_range())
 
 	def _get_groups_teaching(self, subject_label):
 		"""The groups whose students have the given subject (and topic) in the user's scope."""
@@ -196,24 +173,27 @@ class EmsAttendanceReportWizard(models.TransientModel):
 
 	# --- onchange: fill From/To from the selection's own lines --------------------------------
 
-	def _fill_dates(self, lines):
-		if not lines:
-			return
-		dates = lines.mapped("date")
-		self.from_date = min(dates)
-		self.to_date = max(dates)
+	def _fill_dates(self):
+		"""From/To = the first and last roll-call of the selection, read by the database: loading the
+		lines grew with the course (issue #1077)."""
+		Line = self._scope_model()
+		[(from_date, to_date)] = Line._read_group(
+			Line._get_reports_domain() + self._get_selection_domain(), aggregates=["date:min", "date:max"])
+		if from_date:
+			self.from_date = from_date
+			self.to_date = to_date
 
 	@api.onchange("group_id")
 	def _onchange_group_id(self):
 		for wizard in self:
 			if wizard.report_type == "group" and wizard.group_id:
-				wizard._fill_dates(wizard._get_group_lines(date_range=False))
+				wizard._fill_dates()
 
 	@api.onchange("student_id")
 	def _onchange_student_id(self):
 		for wizard in self:
 			if wizard.report_type == "student" and wizard.student_id:
-				wizard._fill_dates(wizard._get_student_lines(date_range=False))
+				wizard._fill_dates()
 
 	@api.onchange("subject_label")
 	def _onchange_subject_label(self):
@@ -227,7 +207,7 @@ class EmsAttendanceReportWizard(models.TransientModel):
 			searched = groups.browse(self.env.context.get("ems_report_student_group_id")) & groups
 			wizard.group_ids = searched or groups
 			if wizard.subject_label:
-				wizard._fill_dates(wizard._get_subject_lines(date_range=False))
+				wizard._fill_dates()
 
 	# --- action -------------------------------------------------------------------------------
 
@@ -240,13 +220,16 @@ class EmsAttendanceReportWizard(models.TransientModel):
 	# --- business -----------------------------------------------------------------------------
 
 	def _get_report_lines(self):
-		"""The session lines the selected report covers."""
-		self.ensure_one()
-		return {
-			"student": self._get_student_lines,
-			"group": self._get_group_lines,
-			"subject": self._get_subject_lines,
-		}[self.report_type]()
+		"""The lines the selected report covers: the selection's, within the user's scope and the date
+		range. Searched as the user, returned under sudo(): the scope is already decided by the domain,
+		and the PDF reads the session's date and teacher, which the session's record rules hide from a
+		tutor or a chief when another teacher took it."""
+		Line = self._scope_model()
+		selection = self._get_selection_domain()
+		if selection is None:
+			return Line
+		return Line.search(Line._get_reports_domain() + selection + [
+			("date", ">=", self.from_date), ("date", "<=", self.to_date)]).sudo()
 
 	def get_report_filename(self):
 		"""Download file name (print_report_name of the 3 reports): the report's own name plus the
@@ -260,30 +243,33 @@ class EmsAttendanceReportWizard(models.TransientModel):
 def _build_report_values(env, docids, group_key):
 	# Shared by the 3 report data models below: they only differ in group_key (the dimension the
 	# per-line entries are grouped by for the detail sections). docids is the wizard: the lines are
-	# always recomputed from it, never taken from the client (see _get_scope_lines).
+	# always recomputed from it, never taken from the client (see _get_report_lines).
 	wizard = env["ems.attendance_report_wizard"].browse(docids)
 	report_lines = wizard._get_report_lines()
 	entries = list(report_lines)
-	main = _report_data(entries, env)
+	statuses = env["ems.attendance_status"].with_context(active_test=False).search([])
+	main = _report_data(entries, statuses)
 
 	grouped = {}
 	for entry in entries:
 		grouped.setdefault(group_key(entry), []).append(entry)
-	lines = {key: _report_data(items, env) for key, items in grouped.items()}
+	lines = {key: _report_data(items, statuses) for key, items in grouped.items()}
 
 	detail_status_ids = set(wizard.detail_status_ids.ids)
 	# Per-dimension "Details"/"Strikes" are kept out of _report_data (which still aggregates every
 	# entry, regardless of detail_status_ids, for the % summary) — they're only the optional,
 	# filterable session-by-session listing.
-	detail_entries = {}
-	detail_strikes = {}
-	for key, items in grouped.items():
-		detail_entries[key] = [entry for entry in items if entry.status_id.id in detail_status_ids]
-		# Same environment as the lines (sudo): the strikes of lines already in the user's scope, the
-		# ones the 'Reports' screen counts as strike_count.
-		detail_strikes[key] = report_lines.env["ems.strike"].search([
-			("attendance_session_line_id", "in", [entry.id for entry in items]),
-		]) if wizard.include_strikes else env["ems.strike"]
+	detail_entries = {
+		key: [entry for entry in items if entry.status_id.id in detail_status_ids]
+		for key, items in grouped.items()
+	}
+	# Same environment as the lines (sudo): the strikes of lines already in the user's scope, the ones
+	# the 'Reports' screen counts as strike_count. One search for the whole report.
+	Strike = report_lines.env["ems.strike"]
+	detail_strikes = dict.fromkeys(grouped, Strike)
+	if wizard.include_strikes:
+		for strike in Strike.search([("attendance_session_line_id", "in", report_lines.ids)]):
+			detail_strikes[group_key(strike.attendance_session_line_id)] |= strike
 
 	return {
 		"doc_ids": docids,
@@ -293,7 +279,7 @@ def _build_report_values(env, docids, group_key):
 		"lines": lines,
 		"detail_entries": detail_entries,
 		"detail_strikes": detail_strikes,
-		"attendance_session_line": {status.id: status.name for status in env["ems.attendance_status"].with_context(active_test=False).search([])},
+		"attendance_session_line": {status.id: status.name for status in statuses},
 		# Translated here, in the report's language: the module-level labels are only the keys' English.
 		"overall_status": {"assistance": env._("Assistance"), "absence": env._("Absence")},
 	}
@@ -324,11 +310,10 @@ class EmsAttendanceReportSubject(models.AbstractModel):
 
 
 class _report_data:
-	def __init__(self, entries, env):
+	def __init__(self, entries, statuses):
 		self.entries = entries
 		self.comments = []
 		self.breakdown = {}
-		statuses = env['ems.attendance_status'].with_context(active_test=False).search([])
 
 		assistance = 	self._get_status('assistance')[0]
 		absence = 	self._get_status('absence')[0]

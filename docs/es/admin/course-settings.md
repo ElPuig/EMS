@@ -25,6 +25,15 @@ Navega a: **Ajustes → Gestión EMS → Ajustes de gestión de cursos**
 
 ---
 
+## Fechas del curso
+
+En **Fechas del curso** se indican el **Primer día** y el **Último día** de clase (día y mes; las mismas fechas se repiten cada año). Por defecto, el 1 de septiembre y el 30 de junio.
+
+- Un curso empieza su primer día: hasta entonces, el actual sigue siendo el que empezó el año anterior.
+- Los horarios nuevos se fechan entre esos dos días. Los horarios ya creados conservan sus fechas.
+
+---
+
 ## Gestionar los cursos
 
 Cada marca se cambia con **su propio desplegable** en esta misma pantalla:

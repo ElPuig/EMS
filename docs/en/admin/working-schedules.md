@@ -126,6 +126,16 @@ Two blocks sharing the exact same time (see "Mid-Course Subject Handoff" below) 
 
 ---
 
+## See the Subject Assignation
+
+**Educational Community → Configuration → Teachers → Subject assignation** shows, in a single list, which subject each teacher teaches to each group. EMS works it out from the schedules: saving or importing a schedule adds the new assignments and removes the ones no longer there.
+
+![Subject assignation list, with no button to create or edit](../../assets/admin/working-schedules-subject-assignation.png)
+
+That is why the list is read only, also for the Head of Studies, the Deputy Head of Studies and the Director. To change an assignment, edit the teacher's schedule (see the next section). Only the administrator can change it by hand, for an emergency: the change is lost the next time that teacher's schedule is saved.
+
+---
+
 ## Edit a Teacher's Schedule
 
 The weekly grid splits into 5 day columns (Monday–Friday); within each day, independent **cards** — one per real or still-unassigned period — hold everything about that block: an optional date range, its own start/end time, a subject/group or a non-teaching reason, and a classroom.
@@ -167,6 +177,8 @@ The same weekday/time/room slot can hold two different subjects across the year 
    ![Both subjects showing side by side on Monday's read-only weekly grid](../../assets/admin/working-schedules-midcourse-handoff.png)
 
 Both cards then show up side by side on the read-only weekly grid, instead of one hiding the other. Leaving a card's date fields blank means "valid all course year" — the normal, unchanged default for a card that never needs to hand off to anything else.
+
+**Which course a class belongs to.** A class with no dates of its own is taken as taught from the first to the last day of classes (the **Course dates** setting) of the course being taught, also when you add it in the middle of the course: the teacher can take its attendance from that same day. In July and August, once classes are over, the timetables you enter are for the course that starts in September, so their classes aren't offered for roll-call until then.
 
 ---
 

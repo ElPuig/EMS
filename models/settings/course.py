@@ -54,6 +54,31 @@ class EmsCourse(models.Model):
 		self.ensure_one()
 		return date(self.start, 9, 1), date(self.end, 8, 31)
 
+	def _ems_course_day(self, boundary, year):
+		"""The first ('start') or last ('end') day of classes in 'year', as set in the settings."""
+		company = self.env.company
+		return date(year, int(company[f'course_{boundary}_month']), company[f'course_{boundary}_day'])
+
+	def _ems_course_start_year(self):
+		"""The year the course of today's date started in: a course lasts from its first day of classes
+		until the next one's, so from January to August it is the one that began the year before."""
+		today = self.env['ems.datetime_utils'].get_local_today()
+		return today.year if today >= self._ems_course_day('start', today.year) else today.year - 1
+
+	def _ems_timetable_dates(self):
+		"""The (first day, last day) of classes a timetable written today is for (issue #1096), with the
+		dates of the settings. It is the course being taught while its classes last; once they end, the
+		one that starts next.
+
+		A course that is already ahead of the calendar wins: the centre's current course after an early
+		course transition, or any in 'self' (the courses the teachers' own schedules belong to, which a
+		study moved before the rest already has). One left behind never does, so a transition still
+		pending in September doesn't date the new timetables in the past."""
+		today = self.env['ems.datetime_utils'].get_local_today()
+		start = today.year if today > self._ems_course_day('end', today.year) else today.year - 1
+		start = max([start, *(self | self.env.company.current_course_id).mapped('start')])
+		return self._ems_course_day('start', start), self._ems_course_day('end', start + 1)
+
 	@api.model
 	def _ems_seed_enrollment_default(self):
 		"""Mark an enrollment default when no course carries one, and only then.

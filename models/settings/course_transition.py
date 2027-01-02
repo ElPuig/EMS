@@ -424,20 +424,24 @@ class EmsCourseTransition(models.Model):
     def _cron_resume(self):
         """A run whose job is no longer in the queue (it failed for good, or somebody cancelled it)
         goes on where it was, or is given up if the new course could not be started."""
-        for active in self.sudo().search([('state', 'in', ACTIVE_STATES)]):
-            run = active._in_launcher_env().sudo()
-            job = self.env['queue.job'].sudo().search([('uuid', '=', run.job_uuid)], limit=1) if run.job_uuid else None
-            if job and job.state in ('wait_dependencies', 'pending', 'enqueued', 'started'):
-                continue
-            reason = job and job.exc_message or _("The server stopped while it was running.")
-            run.resume_count += 1
-            if run.state == 'applying' or run.state == 'preparing' and run.resume_count > MAX_RESUMES:
-                run._fail(reason)
-                continue
-            if run.state == 'cleaning' and run.resume_count == MAX_RESUMES:
-                # The course goes on as normal: only the space those records take is not freed yet.
-                run.error = reason
-                run._notify(_("Last year's records are still to be deleted"), Markup("<p>%s</p><p>%s</p>") % (
-                    _("The transition was applied correctly and nobody sees last year's records, but deleting them keeps failing. "
-                      "EMS goes on trying; the reason is:"), reason))
-            run._schedule()
+        for run in self.sudo().search([('state', 'in', ACTIVE_STATES)]):
+            run._in_launcher_env().sudo()._resume()
+
+    def _resume(self):
+        """A method of the run, not part of the loop above: what it writes is translated into the language
+        of whoever launched it, and the scheduled job has none."""
+        job = self.env['queue.job'].sudo().search([('uuid', '=', self.job_uuid)], limit=1) if self.job_uuid else None
+        if job and job.state in ('wait_dependencies', 'pending', 'enqueued', 'started'):
+            return
+        reason = job and job.exc_message or _("The server stopped while it was running.")
+        self.resume_count += 1
+        if self.state == 'applying' or self.state == 'preparing' and self.resume_count > MAX_RESUMES:
+            self._fail(reason)
+            return
+        if self.state == 'cleaning' and self.resume_count == MAX_RESUMES:
+            # The course goes on as normal: only the space those records take is not freed yet.
+            self.error = reason
+            self._notify(_("Last year's records are still to be deleted"), Markup("<p>%s</p><p>%s</p>") % (
+                _("The transition was applied correctly and nobody sees last year's records, but deleting them keeps failing. "
+                  "EMS goes on trying; the reason is:"), reason))
+        self._schedule()

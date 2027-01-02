@@ -143,3 +143,5 @@ Interruptions were checked end to end on a copy with the scale of the whole cent
 | Odoo stopped and started, as a deploy does, in each step | 5 s after it is up. The stop waits for the job under way (3 / 22 / 10 s), which is then finished and not repeated; systemd allows 90 s |
 | Every process killed at once while `applying` / `cleaning` | 5 s after it is up |
 | The runner stopped for 150 s | As soon as it is back |
+| The job cancelled while `preparing` / `cleaning` | `_cron_resume()`, within its 10 minutes |
+| The job cancelled while `applying` | Ends as `failed` within those 10 minutes, with nothing changed and its launcher told |

@@ -10,6 +10,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import mute_logger
 
+from ..models.settings.course_transition import MAX_RESUMES
 from .common import ROLE_GROUP_XMLIDS, create_role_user, finish_course_transition
 from .test_course_transition import CourseTransitionCase
 
@@ -600,6 +601,29 @@ class TestCourseTransitionRun(CourseDataCase):
         self.assertEqual(run.state, 'cleaning')
         self.assertEqual(len(self._ours(run)), before + 1)
         self.assertEqual(finish_course_transition(run).state, 'done')
+
+    def test_the_cron_writes_in_the_language_of_whoever_launched_it(self):
+        """The scheduled job has no language of its own: the reason was told in English."""
+        self.env['res.lang']._activate_lang('ca_ES')
+        self.admin.lang = 'ca_ES'
+        self.env.user.lang = 'en_US'
+        cron = self.env['ems.course_transition'].with_context(lang=None)
+        self._year_of('CTR Language')
+
+        def launched(state):
+            wizard = self._wizard(backup_done=True).with_user(self.admin)
+            wizard.action_preview()
+            return self._run(wizard, until=(state,))
+
+        run = launched('applying')
+        self._job(run, 'cancelled').unlink()
+        cron._cron_resume()
+        self.assertEqual((run.state, run.error), ('failed', "El servidor es va aturar mentre s'estava fent."))
+        run = launched('cleaning')
+        run.sudo().resume_count = MAX_RESUMES - 1
+        self._job(run, 'cancelled').unlink()
+        cron._cron_resume()
+        self.assertEqual(self._ours(run)[0].subject, "Els registres del curs passat encara s'han d'esborrar")
 
     def test_the_note_of_the_company_is_formatted(self):
         """It showed its HTML tags: a plain text is escaped when it is posted."""

@@ -35,6 +35,7 @@
 - The note left in the company's conversation showed its HTML tags.
 - The lists of the preview said "12 students" and named ten: they now say how many are left out, and the pending studies are all named.
 - The transition failed if whoever launched it had no email address.
+- The reason of a run given up by the scheduled job came in English: it is written in the language of whoever launched it.
 
 ## Progress bars (corporate colour):
 

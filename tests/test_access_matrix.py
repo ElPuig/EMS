@@ -263,7 +263,8 @@ ACCESS_MATRIX = {
     'ems.student.previous_curriculum_record.line': {'teacher': 'r', 'secretary': 'rwc', 'head_of_studies': 'r', 'academic_admin': 'rwcu'},
     'ems.study': {'teacher': 'r', 'secretary': 'r', 'quality': 'r', 'erasmus': 'r'},
     'ems.subject': {'teacher': 'r', 'secretary': 'r', 'quality': 'r'},
-    'ems.teaching': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'rwc'},
+    # Issue #891: derived from the timetables, so only the administrator edits it by hand.
+    'ems.teaching': {'teacher': 'r', 'secretary': 'r', 'head_of_studies': 'r', 'director': 'r', 'academic_admin': 'rwcu'},
     'ems.teaching_reduction_type': {'teacher': 'r', 'department_chief': 'rwcu'},
     'ems.tracking': {'teacher': 'r', 'secretary': 'r'},
     # Issue #635: the roles that may edit the academic history.

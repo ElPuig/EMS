@@ -126,6 +126,16 @@ Dos bloques que comparten exactamente la misma hora (ver "Cambio de asignatura a
 
 ---
 
+## Consultar la asignación de asignaturas
+
+**Comunidad Educativa → Configuración → Profesorado → Asignación de asignaturas** muestra, en una sola lista, qué asignatura imparte cada docente en cada grupo. EMS la calcula a partir de los horarios: al guardar o importar un horario, añade las asignaciones nuevas y quita las que ya no están.
+
+![Lista de asignación de asignaturas, sin ningún botón para crear ni editar](../../assets/admin/working-schedules-subject-assignation.png)
+
+Por eso la lista es solo de consulta, también para el jefe de estudios, el jefe de estudios adjunto y la dirección. Para cambiar una asignación, edita el horario del docente (ver el apartado siguiente). Solo el administrador puede modificarla a mano, para una emergencia: el cambio se pierde la próxima vez que se guarda el horario de ese docente.
+
+---
+
 ## Editar el horario de un docente
 
 La cuadrícula semanal se divide en 5 columnas de día (lunes–viernes); dentro de cada día, **tarjetas** independientes — una por franja real o todavía sin asignar — contienen todo lo relativo a ese bloque: un rango de fechas opcional, su propia hora de inicio/fin, una asignatura/grupo o un motivo no lectivo, y un aula.

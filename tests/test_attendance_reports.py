@@ -10,7 +10,7 @@ import lxml.html
 
 from odoo.addons.base.models.ir_actions_report import IrActionsReport as NativeReport, _get_wkhtmltopdf_bin
 from odoo.addons.ems.models.shared import ir_actions_report as long_reports
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 from odoo.tools.pdf import OdooPdfFileReader, PdfFileWriter
 from odoo.tools.safe_eval import safe_eval, time
@@ -376,6 +376,12 @@ class TestAttendanceReportWizards(AttendanceReportCommon):
         values = self._values(wizard)
         self.assertEqual(values['doc_ids'], [wizard.id])
         self.assertEqual(len(values['main'].overall), 2)
+
+    def test_a_wizard_is_only_its_creators(self):
+        creator, other = (create_role_user(self, 'teacher', login) for login in ('att_wiz_owner', 'att_wiz_other'))
+        wizard = self.env['ems.attendance_report_wizard'].with_user(creator).create({'report_type': 'student'})
+        with self.assertRaises(AccessError):
+            wizard.with_user(other).write({'report_type': 'group'})
 
     def test_the_detail_table_shows_the_fields_of_each_line(self):
         self.line_recent.notes = 'A note of the detail table'

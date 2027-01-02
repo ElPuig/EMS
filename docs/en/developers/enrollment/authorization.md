@@ -444,8 +444,14 @@ which is what allows one email per student instead of one per authorization.
 | `group_head_of_studies` | full CRUD | read/write/create; unlink only pending ones (`rule_ems_authorization_head_of_studies_unlink_pending`, so the catalogue's "Remove from Pre-Enrollments" works for them, issue #654) | Needs a rule of its own with `domain_force = []`: rules of *different* groups are ANDed, so inheriting only the teacher's read-only rule and the tutor's own-students-only one would stop them sending anything to a student they do not tutor. |
 | `group_teacher` | read-only | read-only | Every teacher can read every authorization (`rule_ems_authorization_teacher`, domain `[]`); it predates issue #443 and the student file relies on it. |
 | `group_tutor` | read-only | create/write, no unlink, own students only | Scoped to `partner_id.tutor_id.tutor_scope_user_ids = user.id` (the tutor and every chief above them). Sends forms from the catalogue to their own students through the send assistant and follows up their answers; never sees the catalogue's Configuration section. |
-| `base.group_portal` | read-only | read/write, no create/unlink | `[('partner_id', 'in', [user.partner_id.id] + user.partner_id._ems_portal_all_students().ids)]`. |
+| `base.group_portal` | read-only | read-only; answered through the portal page (below) | `[('partner_id', 'in', [user.partner_id.id] + user.partner_id._ems_portal_all_students().ids)]`. |
 | `group_student_data_reader` | — | read-only | |
+
+Portal accounts read their own (and their children's) authorizations and answers
+(`ems.authorization.response`, same scope), and write neither: the portal controller checks the
+authorization is theirs and writes it. They also read only their own rows of `res.partner.relation`
+and `res.partner.relation.all` (`security/rules/portal.xml`). Helpers the portal pages call on the
+server are marked `@api.private`, so no client can call them (`tests/test_portal_client_calls.py`).
 
 The portal rule calls `_ems_portal_all_students()` rather than traversing the
 relation table, and every child rather than the one selected on the portal

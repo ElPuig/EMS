@@ -481,6 +481,20 @@
         <field name="domain_force">[('employee_id.employee_type', '=', 'teacher')]</field>
     </record>
 
+    <!-- A wizard's rows are its own creator's. -->
+    <record id="rule_ems_attendance_report_wizard_own" model="ir.rule">
+        <field name="name">Attendance report wizard: own records only</field>
+        <field name="model_id" ref="ems.model_ems_attendance_report_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <!-- A wizard's rows are its own creator's. -->
+    <record id="rule_ems_absence_pending_discard_wizard_own" model="ir.rule">
+        <field name="name">Detected absence discard wizard: own records only</field>
+        <field name="model_id" ref="ems.model_ems_absence_pending_discard_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
     <!-- Issue #696: a teacher reads their own detected absences, so the reminder's link opens and
          they can request the absence from it. Read only (their ACL), and never the note left by
          whoever entered it (the field's own groups). Issue #707: not while it waits for review;

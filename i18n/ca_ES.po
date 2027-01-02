@@ -75015,6 +75015,12 @@ msgstr "Tancant l'accés al portal dels graduats que marxen: en queden %s."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/settings/course_transition.py:0
+msgid "Waiting for its turn among the background tasks since %s. It will go on by itself; if this lasts more than a few minutes, tell whoever manages the server."
+msgstr "Esperant el seu torn entre les tasques en segon pla des de les %s. Continuarà sola; si dura més d'uns minuts, avisa qui gestiona el servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
 msgid "Graduates to review after the course transition"
 msgstr "Graduats que cal revisar després de la transició de curs"
 

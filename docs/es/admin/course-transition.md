@@ -94,7 +94,7 @@ La transición se hace **en segundo plano**: se abre su pantalla, con el paso en
 
 ![La misma pantalla con el curso nuevo ya empezado, mientras se borran los registros del curso pasado](../../assets/admin/admin-course-transition-cleaning.png)
 
-Mientras una transición se prepara o se aplica no se puede lanzar otra: **Preparar el curso siguiente** abre la que está en marcha. Si el servidor se reinicia a mitad, continúa sola donde estaba. En **Configuración → EMS Management → Transiciones de curso lanzadas** tienes la lista de todas.
+Mientras una transición se prepara o se aplica no se puede lanzar otra: **Preparar el curso siguiente** abre la que está en marcha. Si el servidor se reinicia a mitad, continúa sola donde estaba, en un minuto como mucho. Si la pantalla dice que está **esperando su turno**, el servidor está haciendo otras tareas: empieza cuando acaban, pero si dura más de unos minutos avisa a quien lo gestiona. En **Configuración → EMS Management → Transiciones de curso lanzadas** tienes la lista de todas.
 
 Qué ocurre, y en qué orden:
 

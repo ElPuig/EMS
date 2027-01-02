@@ -94,7 +94,7 @@ La transició es fa **en segon pla**: s'obre la seva pantalla, amb el pas en qu�
 
 ![La mateixa pantalla amb el curs nou ja començat, mentre s'esborren els registres del curs passat](../../assets/admin/admin-course-transition-cleaning.png)
 
-Mentre una transició es prepara o s'aplica no se'n pot llançar cap altra: **Preparar el curs següent** obre la que està en marxa. Si el servidor es reinicia a mitges, continua sola on era. A **Configuració → EMS Management → Transicions de curs llançades** en tens la llista de totes.
+Mentre una transició es prepara o s'aplica no se'n pot llançar cap altra: **Preparar el curs següent** obre la que està en marxa. Si el servidor es reinicia a mitges, continua sola on era, en un minut com a molt. Si la pantalla diu que està **esperant el seu torn**, el servidor està fent altres tasques: comença quan acaben, però si dura més d'uns minuts avisa qui el gestiona. A **Configuració → EMS Management → Transicions de curs llançades** en tens la llista de totes.
 
 Què passa, i en quin ordre:
 

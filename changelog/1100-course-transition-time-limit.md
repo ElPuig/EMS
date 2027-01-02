@@ -10,7 +10,8 @@
 
 - A transition is now a chain of queue jobs, each one far below the 60 s of processor and 120 s in all a request may take in production: preparing, applying and deleting last year's records. Its screen shows the current step and the progress, reads itself again and can be left at any moment. "Course transitions launched", in the settings, lists them all.
 - Applying is still a single transaction: either the new course starts whole or nothing has changed. The preview is checked again when its turn comes, and no other transition can be launched meanwhile.
-- A restart or a deploy in the middle loses only the batch under way: the run goes on by itself, and a scheduled job gives up the ones that cannot.
+- A restart or a deploy in the middle loses only the batch under way: the run goes on by itself, and a scheduled job gives up the ones that cannot. Checked end to end with the real queue: 5 s after Odoo is up again, and within a minute if only its worker dies.
+- If the queue is busy or stopped for more than a minute, the screen says the transition is waiting for its turn, and since when.
 - Measured with the whole centre (1,145 students): from 220 s in one request to about 2 minutes in 13 jobs, the longest 36 s (21 s of processor). With seven courses of roll-calls never cleaned (2.7 million lines): from 622 s to 6 minutes, the longest job 53 s (27 s).
 
 # Changes

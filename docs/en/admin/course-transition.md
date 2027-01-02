@@ -94,7 +94,7 @@ The transition runs **in the background**: its screen opens, with the step it is
 
 ![The same screen with the new course already started, while last year's records are deleted](../../assets/admin/admin-course-transition-cleaning.png)
 
-While a transition is being prepared or applied no other can be launched: **Set up the next course** opens the one in progress. If the server restarts half way, it goes on by itself where it was. **Settings → EMS Management → Course transitions launched** lists them all.
+While a transition is being prepared or applied no other can be launched: **Set up the next course** opens the one in progress. If the server restarts half way, it goes on by itself where it was, within a minute. If the screen says it is **waiting for its turn**, the server is busy with other tasks: it starts when they end, but if this lasts more than a few minutes tell whoever manages it. **Settings → EMS Management → Course transitions launched** lists them all.
 
 What happens, in order:
 

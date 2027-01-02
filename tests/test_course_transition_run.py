@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from psycopg2.errors import LockNotAvailable
 
+from odoo import fields
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import mute_logger
 
@@ -488,13 +489,30 @@ class TestCourseTransitionRun(CourseDataCase):
                 run._run_step()
         self.assertEqual(run.state, 'applying')
 
+    def test_the_screen_says_when_it_is_waiting_for_the_queue(self):
+        """The queue busy with something else, or stopped: a counter that does not move would say nothing."""
+        self._graded_and_placed('CTR Waiting')
+        run = self._launched(until=('preparing',)).with_user(self.admin)
+        job = self.env['queue.job'].sudo().search([('uuid', '=', run.sudo().job_uuid)])
+        now = fields.Datetime.now()
+        for state, minutes, waiting in (('pending', 0, False), ('pending', 5, True), ('enqueued', 5, True), ('started', 5, False)):
+            with self.subTest(state=state, minutes=minutes):
+                self.env.flush_all()
+                self.env.cr.execute("UPDATE queue_job SET state = %s, date_created = %s WHERE id = %s",
+                                    [state, now - timedelta(minutes=minutes), job.id])
+                self.env.invalidate_all()
+                self.assertEqual('Waiting for its turn' in run.with_context(lang='en_US').progress_text, waiting)
+                if waiting:
+                    since = self.env['ems.datetime_utils'].utc_datetime_to_local(now - timedelta(minutes=minutes))
+                    self.assertIn(since.strftime('%H:%M'), run.with_context(lang='en_US').progress_text)
+
     def test_the_notice_goes_only_to_whoever_launched_it(self):
         self._graded_and_placed('CTR Notice')
         bystander = create_role_user(self, 'academic_admin', 'ctr_bystander')
         for fails in (True, False):
             with self.subTest(fails=fails):
                 last = self.env['mail.message'].search([], order='id desc', limit=1).id
-                mails = self.env['mail.mail'].search([], order='id desc', limit=1).id
+                mails = self.env['mail.mail'].search([], order='id desc', limit=1).id or 0
                 wizard = self._wizard(backup_done=True).with_user(self.admin)
                 wizard.action_preview()
                 run = self._run(wizard, until=('applying',))
@@ -505,7 +523,9 @@ class TestCourseTransitionRun(CourseDataCase):
                 messages = self.env['mail.message'].search([('id', '>', last)])
                 self.assertEqual(messages.notified_partner_ids | messages.partner_ids, self.admin.partner_id)
                 self.assertEqual(len(messages.filtered('partner_ids')), 1)
-                self.assertLessEqual(self.env['mail.mail'].search([('id', '>', mails)]).recipient_ids, self.admin.partner_id)
+                # Really sent, although the run works as the very user who gets it.
+                self.assertEqual(messages.notified_partner_ids, self.admin.partner_id)
+                self.assertEqual(self.env['mail.mail'].search([('id', '>', mails)]).recipient_ids, self.admin.partner_id)
                 self.assertNotIn(bystander.partner_id, messages.notified_partner_ids)
 
     def test_only_the_last_run_says_the_new_course_has_started(self):

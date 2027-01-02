@@ -2,6 +2,7 @@
 
 import logging
 import time
+from datetime import timedelta
 
 from markupsafe import Markup
 from psycopg2 import OperationalError
@@ -28,6 +29,8 @@ DELETE_BATCH = 2000
 JOB_PRIORITY = 50
 JOB_RETRIES = 5
 MAX_RESUMES = 5
+# A step starts some seconds after it is queued: from here on, its screen says it is waiting.
+WAITING_NOTICE = timedelta(minutes=1)
 
 
 class EmsCourseTransition(models.Model):
@@ -110,6 +113,21 @@ class EmsCourseTransition(models.Model):
             retiring = run.state == 'cleaning' and run.sudo().graduates_to_retire
             if retiring:
                 run.progress_text = _("Closing the portal access of the graduates who leave: %s left.", len(retiring))
+            waiting_since = run._waiting_since()
+            if waiting_since:
+                run.progress_text = _(
+                    "Waiting for its turn among the background tasks since %s. It will go on by itself; if this lasts more than a "
+                    "few minutes, tell whoever manages the server.", waiting_since.strftime('%H:%M'))
+
+    def _waiting_since(self):
+        """Since when (local time) the next step has been queued without starting, if it is long enough to
+        tell: another job takes the queue, or nothing is running it."""
+        if self.state not in ACTIVE_STATES or not self.sudo().job_uuid:
+            return False
+        job = self.env['queue.job'].sudo().search(
+            [('uuid', '=', self.sudo().job_uuid), ('state', 'in', ('pending', 'enqueued')),
+             ('date_created', '<', fields.Datetime.now() - WAITING_NOTICE)], limit=1)
+        return job and self.env['ems.datetime_utils'].utc_datetime_to_local(job.date_created)
 
     # --- launch ------------------------------------------------------------------------------------
 
@@ -186,13 +204,14 @@ class EmsCourseTransition(models.Model):
 
     def _notify(self, subject, body):
         """To whoever launched it and nobody else, and at once instead of in the daily summary: they
-        are waiting for it, and if it failed the centre is still in the old course."""
+        are waiting for it, and if it failed the centre is still in the old course. notify_author: the
+        run works as them, and Odoo does not notify a user of what they do themselves."""
         partner = self.user_id.partner_id
         try:
             with self.env.cr.savepoint():
                 partner.message_notify(
                     partner_ids=partner.ids, author_id=self.env.ref('base.partner_root').id, subject=subject, body=body,
-                    record_name=subject, email_layout_xmlid='mail.mail_notification_light')
+                    notify_author=True, record_name=subject, email_layout_xmlid='mail.mail_notification_light')
         except OperationalError:
             raise
         except Exception:  # a notice that cannot be sent never undoes the course it announces

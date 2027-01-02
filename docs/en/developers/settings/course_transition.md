@@ -41,7 +41,7 @@ stateDiagram-v2
 - **Everything runs as whoever launched it** (`_in_launcher_env()`), with their rights and language.
 - **Only one at a time.** `action_apply()` refuses a second launch while one is `preparing` or `applying`, "Set up the next course" opens the run in progress instead of the wizard, and a partial unique index (`ems_course_transition_one_starting`) backs both. While one is `cleaning` another group of studies can be launched.
 - **Checked twice.** The wizard's four checks (see "Only the preview that is on screen is applied" in the wizard's page) run on launching and again at the start of `_apply()`, where the lock of the studies is also taken. `preview` keeps the approved lines and counters, because the wizard, a transient record, may have been vacuumed by then.
-- **Notices only to whoever launched it** (`_notify()`), immediately, as they are waiting for it: applied, not applied, graduates to review or a deletion that keeps failing. Nobody else gets anything.
+- **Notices only to whoever launched it** (`_notify()`), immediately, as they are waiting for it: applied, not applied, graduates to review or a deletion that keeps failing. Nobody else gets anything. `notify_author` is needed because the run works as that same user, and Odoo does not notify users of their own actions.
 
 ### Interruptions
 
@@ -51,6 +51,7 @@ stateDiagram-v2
 | `_apply()` refuses or fails | The savepoint is undone, the run ends as `failed` with the reason and its launcher is told. Its marks are worth nothing and the next run takes them over |
 | Somebody is writing the same records | PostgreSQL's concurrency error goes up and the queue tries the job again |
 | The job is no longer in the queue (failed for good, cancelled) | `_cron_resume()`, every 10 minutes: a run still `preparing` or `cleaning` goes on, one left in `applying` ends as `failed`. None stays "running" for ever |
+| The queue is busy or nothing runs it | The job waits. After a minute its screen says so, and since when (`_waiting_since()`), instead of a counter that does not move |
 
 ## `ems.course_data_mixin`: the records the transition deletes
 
@@ -134,4 +135,11 @@ The whole centre in one run (12 studies, 1,145 students, some 100 teachers), on 
 
 Hiding the records costs the rest of EMS nothing that can be noticed. A roll-call of some 23 students, taken by its teacher over the pessimistic copy (median of 45, before / with the mixin): opening the list of classes 853 / 851 ms, starting the roll-call 722 / 690 ms, marking a student 90 / 90 ms, reading its lines 4 / 4 ms. Starting it would have been 50% slower, because looking for the previous period of the same class read every line of the history of its students: `_previous_period()` now looks at the students only in that day's few sessions.
 
-An interrupted run was checked on a copy by killing the process (`kill -9`) in the middle of `applying` (nothing had changed, the next job applied it whole) and of `cleaning` (it went on with the rows left).
+Interruptions were checked end to end on a copy with the scale of the whole centre (561,000 records), launched from the screen, with an Odoo process like production's (6 workers, no limits set, the real runner and cron). Every run ended with the same data as an uninterrupted one (128 s) and one notice:
+
+| Interruption | Goes on by itself |
+|---|---|
+| The job's worker killed (`kill -9`) while `preparing` / `applying` / `cleaning` | 58 / 45 / 57 s later: the runner looks for dead jobs once a minute at most |
+| Odoo stopped and started, as a deploy does, in each step | 5 s after it is up. The stop waits for the job under way (3 / 22 / 10 s), which is then finished and not repeated; systemd allows 90 s |
+| Every process killed at once while `applying` / `cleaning` | 5 s after it is up |
+| The runner stopped for 150 s | As soon as it is back |

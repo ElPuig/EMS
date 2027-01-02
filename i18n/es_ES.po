@@ -75050,6 +75050,12 @@ msgstr "Cerrando el acceso al portal de los graduados que se van: quedan %s."
 #. module: ems
 #. odoo-python
 #: code:addons/ems/models/settings/course_transition.py:0
+msgid "Waiting for its turn among the background tasks since %s. It will go on by itself; if this lasts more than a few minutes, tell whoever manages the server."
+msgstr "Esperando su turno entre las tareas en segundo plano desde las %s. Seguirá sola; si dura más de unos minutos, avisa a quien gestiona el servidor."
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/course_transition.py:0
 msgid "Graduates to review after the course transition"
 msgstr "Graduados que hay que revisar tras la transición de curso"
 

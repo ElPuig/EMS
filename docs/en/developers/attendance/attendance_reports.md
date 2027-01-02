@@ -233,7 +233,7 @@ above:
 
 ## Volume
 
-The lines grow with every roll-call and are never deleted, so nothing here may depend on there being few of
+The lines grow with every roll-call, so nothing here may depend on there being few of
 them (issue #1077). Measured on 1.28 million lines (383,000 of the current course, a full year for three
 times the centre's students):
 

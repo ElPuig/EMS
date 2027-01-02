@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 
-from datetime import date, datetime
+import logging
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..shared.attendance_mixin import EMS_BYPASS_TEMPLATE_LOCK_KEY, EMS_SKIP_AUTO_SCHEDULE_SYNC
+
+_logger = logging.getLogger(__name__)
 
 TEMPLATE_COLOR_PALETTE = [
 	'#EE2D2D', '#DC8534', '#E8BB1D', '#5794DD', '#9F628F', '#DB8865',
@@ -437,21 +441,23 @@ class EmsAttendanceTemplate(models.Model):
 		]).fill_students()
 		return skipped
 
-	def _entry_dates_overlap(self, entry_a, entry_b):
+	@api.model
+	def _entry_dates(self, teachers, entry, start_date=None):
+		"""The (first day, last day) of the template a schedule entry of 'teachers' gives: its own
+		'date_from'/'date_to' where set (core Odoo's own field names on resource.calendar.attendance,
+		see that model's own NOTE), otherwise 'start_date' and the course the timetable is for
+		('ems.course._ems_timetable_dates', issue #1096)."""
+		course_start, course_end = teachers.sudo().resource_calendar_id.course_id._ems_timetable_dates()
+		return entry.get('date_from') or start_date or course_start, entry.get('date_to') or course_end
+
+	def _entry_dates_overlap(self, teacher_a, entry_a, teacher_b, entry_b):
 		"""Mirrors 'ems.attendance_schedule.check_overlap's own template-date-range filter, at the
 		entry-dict level (before any template exists to read dates from) - two entries whose own
-		'date_from'/'date_to' (core Odoo's own field names on resource.calendar.attendance, see that
-		model's own NOTE; plans/calendar_driven_attendance_templates.md's "Mid-course subject
-		handoff" refinement) don't overlap were never going to collide once synced into templates
-		either, so '_drop_unresolved_conflicts' must not treat them as a conflict. Falls back to the
-		same full-course-year default '_plan_schedule_sync' itself uses when an entry carries no
-		explicit dates, so an unset date range still compares consistently against an explicit one."""
-		now = self.env['ems.datetime_utils'].get_local_datetime()
-		default_start, default_end = date(now.year, 9, 1), date(now.year + 1, 7, 1)
-		start_a = entry_a.get('date_from') or default_start
-		end_a = entry_a.get('date_to') or default_end
-		start_b = entry_b.get('date_from') or default_start
-		end_b = entry_b.get('date_to') or default_end
+		dates (plans/calendar_driven_attendance_templates.md's "Mid-course subject handoff"
+		refinement) don't overlap were never going to collide once synced into templates either, so
+		'_drop_unresolved_conflicts' must not treat them as a conflict."""
+		start_a, end_a = self._entry_dates(teacher_a, entry_a)
+		start_b, end_b = self._entry_dates(teacher_b, entry_b)
 		return start_a <= end_b and end_a >= start_b
 
 	def _drop_unresolved_conflicts(self, teacher_entries):
@@ -502,7 +508,7 @@ class EmsAttendanceTemplate(models.Model):
 					entry_a['hour_from'], entry_a['hour_to'], entry_b['hour_from'], entry_b['hour_to']
 				):
 					continue
-				if not self._entry_dates_overlap(entry_a, entry_b):
+				if not self._entry_dates_overlap(teacher_a, entry_a, teacher_b, entry_b):
 					continue  # non-overlapping date ranges - never a conflict, see check_overlap's own filter
 				if entry_a['subject_id'] == entry_b['subject_id'] and set(entry_a['group_ids']) & set(entry_b['group_ids']):
 					continue  # legitimate co-teaching (is_co_teaching_with's own definition) - keep both
@@ -833,10 +839,7 @@ class EmsAttendanceTemplate(models.Model):
 		cell dicts, see 'apply_schedule_changes') and a _regenerate_all_from_calendars() entry (read
         straight off an 'ems.attendance_schedule' ORM record) both carry the SAME key without either
 		needing a translation step."""
-		now = self.env['ems.datetime_utils'].get_local_datetime()
-		entry_dates = entries[0] if entries else {}
-		start_date = entry_dates.get('date_from') or start_date or datetime(now.year, 9, 1)
-		end_date = entry_dates.get('date_to') or datetime(now.year + 1, 7, 1)
+		start_date, end_date = self._entry_dates(teachers, entries[0] if entries else {}, start_date)
 
 		grouped_entries = dict()
 		for entry in entries:
@@ -1157,7 +1160,6 @@ class EmsAttendanceTemplate(models.Model):
 		for key, group_entries in grouped_entries.items():
 			if key in old_items:
 				continue
-			# TODO: define default start and end date for subjects within settings.
 			groups = self.env['ems.group'].browse(group_entries[0]["group_ids"])
 			first_group = groups[:1]
 			# NOTE: no existing lines to fall back to at all (this key has no survivor template
@@ -1190,3 +1192,47 @@ class EmsAttendanceTemplate(models.Model):
 		# NOTE: every line of a BRAND NEW template is itself brand new - see
 		# plans/calendar_driven_attendance_templates.md, point 1.
 		new_templates.attendance_schedule_ids.fill_students()
+
+	@api.model
+	def _ems_correct_next_course_dates(self):
+		"""Migration helper (issue #1096): a timetable change made from January on used to date its new
+		templates one course ahead, so the roll-call never offered them. Brings those back to the
+		course they were made for and returns them.
+
+		Only what that mistake left is touched: active templates created since this January whose
+		start or end is exactly the default one of the following course, unless that date was set by
+		hand on the schedule block. A second run finds nothing.
+
+		Written in SQL because 'check_overlap' would refuse the ones sharing a classroom with another
+		class, which the wrong dates kept hidden: the classes are taught there anyway, and left as they
+		were nobody could take their attendance. Those are logged for someone to review."""
+		utils, a_year = self.env['ems.datetime_utils'], relativedelta(years=1)
+		start, end = self.env['ems.course']._ems_timetable_dates()
+		candidates = self.search([
+			('create_date', '>=', utils.start_of_local_day(end.replace(month=1, day=1))),
+			'|', ('start_date', '=', start + a_year), ('end_date', '=', end + a_year),
+		])
+		corrected = self.browse()
+		for template in candidates:
+			if template._entry_dates(template.teacher_ids, {}) != (start, end):
+				continue  # its teachers' schedules already belong to the next course
+			blocks = template.attendance_schedule_ids.calendar_attendance_ids
+			new_start, new_end = template.start_date, template.end_date
+			if new_start == start + a_year and new_start not in blocks.mapped('date_from'):
+				new_start = start
+			if new_end == end + a_year and new_end not in blocks.mapped('date_to'):
+				new_end = end
+			if (new_start, new_end) == (template.start_date, template.end_date) or new_start > new_end:
+				continue
+			self.env.cr.execute(
+				"UPDATE ems_attendance_template SET start_date = %s, end_date = %s WHERE id = %s",
+				(new_start, new_end, template.id))
+			corrected |= template
+		corrected.invalidate_recordset(['start_date', 'end_date'])
+		corrected.modified(['start_date', 'end_date'])
+		self.env.flush_all()
+		for line in corrected.attendance_schedule_ids:
+			for other, _same_teacher in line.find_room_conflicts(line.space_id.id):
+				_logger.warning("Issue #1096: '%s' (id %s) overlaps with '%s' (id %s), review their schedules.",
+					line.display_name, line.id, other.display_name, other.id)
+		return corrected

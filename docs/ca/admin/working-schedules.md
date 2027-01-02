@@ -178,6 +178,8 @@ La mateixa franja de dia/hora/aula pot contenir dues assignatures diferents al l
 
 Totes dues targetes apareixen llavors una al costat de l'altra a la graella setmanal (només lectura), en lloc que una amagui l'altra. Deixar en blanc els camps de data d'una targeta vol dir "vàlida tot el curs" — el comportament per defecte normal, sense canvis, per a una targeta que mai necessita cedir el pas a una altra.
 
+**A quin curs pertany una classe.** Una classe sense dates pròpies s'imparteix de l'1 de setembre a l'1 de juliol del curs actual, també quan l'afegeixes a mig curs: el docent en pot passar llista des d'aquell mateix dia. Al juliol i a l'agost, quan ja s'han acabat les classes, els horaris que introdueixes són per al curs que comença al setembre i, per tant, no es pot passar llista de les seves classes fins llavors.
+
 ---
 
 ## Importar horaris de treball des d'un fitxer

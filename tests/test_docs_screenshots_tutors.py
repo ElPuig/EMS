@@ -158,6 +158,19 @@ class TestDocsScreenshotsTutors(DocsScreenshotMixin, HttpCase):
             run='document.body.innerHTML = %s;' % json.dumps(page), wait_after='#ems-digest',
         )
 
+    def test_capture_attendance_issues_moment(self):
+        """Issue #556: where a tutor chooses when the summary with their students' issues arrives
+        ("My Profile" > "Preferences"), with the moment meant for tutors already chosen. The walk to
+        that tab is a tour because "My Profile" has no URL (see test_capture_photo_visibility)."""
+        self.tutor_user.ems_digest_moment = 'students_end'
+        block = ".o_inner_group:has([name='ems_digest_moment'])"
+        self._capture(
+            '/odoo', block, 'incidencies-resum-02-moment.png',
+            login='doc_shot_tutor', tour='ems_doc_shot_photo_visibility',
+            # The block spans the whole screen: narrower, its text stays readable in the manual.
+            run='document.querySelector(%s).style.maxWidth = "640px";' % json.dumps(block),
+        )
+
     def test_capture_attendance_reports(self):
         # The colleague's session, so the tutee's by-student report has a date range to fill in.
         subject = self.env['ems.subject'].create({

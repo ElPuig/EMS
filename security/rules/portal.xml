@@ -26,9 +26,29 @@
                  Odoo caches a rule's domain per user, so it must not depend on the selection. -->
             <field name="domain_force">[('partner_id', 'in', [user.partner_id.id] + user.partner_id._ems_portal_all_students().ids)]</field>
             <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
+            <!-- Answered through the page only (controllers/portal_enrollment.py), which checks it. -->
+            <field name="perm_write" eval="False"/>
             <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_ems_authorization_response_portal" model="ir.rule">
+            <field name="name">Portal Users: Answers Of Own Authorizations Only</field>
+            <field name="model_id" ref="model_ems_authorization_response"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('authorization_id.partner_id', 'in', [user.partner_id.id] + user.partner_id._ems_portal_all_students().ids)]</field>
+        </record>
+        <!-- A family reads its own relations, never who else is related to whom. -->
+        <record id="rule_res_partner_relation_portal" model="ir.rule">
+            <field name="name">Portal Users: Own Relations Only</field>
+            <field name="model_id" ref="partner_multi_relation.model_res_partner_relation"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">['|', ('left_partner_id', '=', user.partner_id.id), ('right_partner_id', '=', user.partner_id.id)]</field>
+        </record>
+        <record id="rule_res_partner_relation_all_portal" model="ir.rule">
+            <field name="name">Portal Users: Own Relations Only (Both Sides)</field>
+            <field name="model_id" ref="partner_multi_relation.model_res_partner_relation_all"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">['|', ('this_partner_id', '=', user.partner_id.id), ('other_partner_id', '=', user.partner_id.id)]</field>
         </record>
     </data>
 

@@ -234,6 +234,7 @@ class EmsStudentYearRecord(models.Model):
 
     # --- generation (called by the withdrawal wizard and the transition wizard) ---
 
+    @api.private
     @api.model
     def generate_for_students(self, students, course, group=None):
         """Create or refresh the year record of each student for the given course.
@@ -251,6 +252,7 @@ class EmsStudentYearRecord(models.Model):
             records |= self._generate_one(student, course, group=group, decisions=decisions)
         return records
 
+    @api.private
     @api.model
     def freeze_on_leaving(self, student, origin_group):
         """Freeze the outgoing course of a student about to be moved out of its group.
@@ -978,6 +980,7 @@ class EmsStudentYearRecordSubject(models.Model):
                 'has_final': has_final,
             })
 
+    @api.private
     def apply_external_grade(self, score, is_scored=True):
         """Write the work placement (EM) grade on an archived subject (called by the EM
         grading wizard), completing its final grade with the weights frozen in the record.

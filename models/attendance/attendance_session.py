@@ -592,6 +592,7 @@ class EmsAttendanceSessionHeader(models.Model):
 
         return res
 
+    @api.private
     def create_notification_entries(self, issue_status_by_tutor, notification_status_eta=None, rectification=False, issue_kind='attendance'):
         if notification_status_eta is None: notification_status_eta = self._get_notification_status_eta()
 
@@ -648,16 +649,19 @@ class EmsAttendanceSessionHeader(models.Model):
             'send_to': separator.join(send_to)
         })
 
+    @api.private
     def get_issue_tutor(self, tutor_id):
         repo = self.sudo().env['ems.attendance_issue_tutor']
         issue_tutor = repo.search([('issue_date', '=', self.date), ('tutor_id', '=', tutor_id.id)]) or False
         return {"repo": repo, "values": issue_tutor}
 
+    @api.private
     def get_issue_student(self, issue_tutor, student_id):
         repo = self.sudo().env['ems.attendance_issue_student']
         issue_student = repo.search([('attendance_issue_tutor_id', '=', issue_tutor.id), ('student_id', '=', student_id)]) or False
         return {"repo": repo, "values": issue_student}
 
+    @api.private
     def get_issue_status(self, attendance_session_line, issue_kind='attendance'):
         # NOTE: On rectification, multiple issue_status can be attanched to the same attendance_session_line, but we always
         #  whant the most recent. Of its own kind: a line can have an attendance issue and a phone one (issue #463).
@@ -1103,9 +1107,13 @@ class EmsAttendanceSessionLine(models.Model):
         vals.pop('active', None)
         return vals
 
-    def report_eval(self, field):
-        # NOTE: this is used within the 'details_table' template in order to render custom fields.
-        return eval(field)
+    def _ems_report_value(self, path):
+        """The cell of the 'details_table' report template: the value of a dotted field path, as
+        in "attendance_session_id.date"."""
+        value = self
+        for name in path.split('.'):
+            value = value[name]
+        return value
 
     def _update_notification(self):
         session = self.attendance_session_id

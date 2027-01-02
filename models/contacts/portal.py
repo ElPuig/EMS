@@ -44,6 +44,7 @@ class ems_contact_portal(models.Model):
         for partner in self:
             partner.portal_email_shared_with_family = partner._ems_email_shared_with_family()
 
+    @api.private
     def get_portal_students(self):
         """The students this partner's portal pages show, the one point every page and every
         helper reads them from (issue #1036): a family browsing its own portal sees only the child
@@ -334,6 +335,7 @@ class ems_contact_portal(models.Model):
             return self
         return self | self._ems_family_contacts()
 
+    @api.private
     def get_portal_student(self, student_id=None):
         """Returns the student partner for this partner.
 
@@ -694,6 +696,7 @@ class ems_contact_portal(models.Model):
             issues += ex_student._ems_retire_graduate()
         return ex_students.filtered(lambda partner: not partner.active), issues
 
+    @api.private
     def get_portal_inner_circle_ids(self):
         """Returns partner IDs considered 'own side' in portal chats:
         the student itself plus any related family contacts.
@@ -704,6 +707,7 @@ class ems_contact_portal(models.Model):
         self.ensure_one()
         return [self.id] + self._ems_family_contacts().ids
 
+    @api.private
     def get_portal_authorizations(self):
         """Every authorization addressed to this student for the courses that are live for
         them - the one being taught and the one being enrolled into - whether it came through
@@ -728,6 +732,7 @@ class ems_contact_portal(models.Model):
             ('course_id', 'in', courses.ids),
         ], order='course_id desc, id')
 
+    @api.private
     def get_portal_enrollment_ids(self):
         """Returns all sale order IDs for this student in the portal context.
 
@@ -757,6 +762,7 @@ class ems_contact_portal(models.Model):
             return False
         return birth_date
 
+    @api.private
     def get_portal_enrollment(self, course):
         """Returns the active enrollment for this student in the portal context.
 

@@ -333,6 +333,7 @@ class EmsAttendanceJustification(models.Model):
         if not self._user_may_justify(self.student_ids):
             raise UserError(message)
 
+    @api.private
     @api.model
     def get_current_justification_by_student(self, start_date, end_date):
         """The justification covering each student over that period, by student id (previsions).

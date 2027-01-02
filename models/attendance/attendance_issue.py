@@ -285,6 +285,7 @@ class EmsAttendanceIssueStatus(models.Model):
         return (self.env.ref(f'{prefix}_family', raise_if_not_found=True),
                 self.env.ref(f'{prefix}_student', raise_if_not_found=True))
 
+    @api.private
     def send_notification(self):
         self.ensure_one()
         # Issue #816: the status can be gone by the time the delayed job runs. Deleting a session

@@ -27,6 +27,7 @@ class EmsMultithreading(models.AbstractModel):
         self.env.user._ems_reload_request(self, message)
 
     # Allows running the 'func' method in a new thread with retries (due to BBDD commit's concurrent exception).
+    @api.private
     def run_in_thread(self, setup, compute, store, callback, max_retries=5, *args, **kwargs):
         uid = self.env.uid
         dbname = self.env.cr.dbname

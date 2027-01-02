@@ -254,7 +254,8 @@ class TestAuthorization(TransactionCase):
         self.assertEqual(auth.response_uid, self.env.user)
 
     def test_portal_user_can_respond_without_document(self):
-        auth = self._auth().with_user(self.portal_user)
+        # As the portal's page does (controllers/portal_enrollment.py), once it has checked it is his.
+        auth = self._auth().with_user(self.portal_user).sudo()
         auth.write({'status': 'yes'})
         self.assertEqual(auth.status, 'yes')
         self.assertTrue(auth.response_date)

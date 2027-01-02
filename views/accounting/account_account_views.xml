@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo forces New and Delete in these two lists (create="1" delete="1"), so they are offered
+         even to the Secretary, who may only read the chart of accounts, and the save then fails
+         (issue #826). Without the two attributes, Odoo itself works them out from each user's
+         access rights, as it does in the kanban and the form: whoever may write keeps them. -->
+    <record id="view_account_list_access_rights" model="ir.ui.view">
+        <field name="name">account.account.list.ems.access.rights</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create"/>
+                <attribute name="delete"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The list opened by "Review Chart of Accounts" in the Invoicing dashboard's first steps. -->
+    <record id="init_accounts_list_access_rights" model="ir.ui.view">
+        <field name="name">account.setup.opening.move.line.list.ems.access.rights</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.init_accounts_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create"/>
+                <attribute name="delete"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

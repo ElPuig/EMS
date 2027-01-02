@@ -16,6 +16,8 @@
                                             string="Set up the next course" class="btn-link"
                                             icon="fa-arrow-circle-right"
                                             groups="ems.group_academic_admin"/>
+                                </div>
+                                <div class="content-group">
                                     <button name="%(ems.action_course_transitions)d" type="action"
                                             string="Course transitions launched" class="btn-link"
                                             icon="fa-history"

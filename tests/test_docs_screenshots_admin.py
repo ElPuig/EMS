@@ -296,8 +296,9 @@ class TestDocsScreenshotsAdmin(HttpCase, DocsScreenshotMixin):
                 run._run_step()
         self._capture_run(run, 'preparing')
         finish_course_transition(run, until=('cleaning',))
+        self.assertEqual(run.state, 'cleaning', run.error)
         with patch(f'{module}.DELETE_BATCH', 4), patch(f'{module}.DELETE_SECONDS', 0):
-            while run.record_count < 20:
+            while run.graduates_to_retire or run.record_count < 8:
                 run._run_step()
         self._capture_run(run, 'cleaning')
 

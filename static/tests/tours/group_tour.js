@@ -2,6 +2,14 @@
 
 import { registry } from "@web/core/registry";
 
+// A centre can have more groups than the list shows on its first page.
+function searchGroup(name) {
+    return [
+        { trigger: ".o_searchview_input", content: `Search for ${name}`, run: `edit ${name}` },
+        { trigger: ".o_searchview_input", content: "Confirm the search", run: "press Enter" },
+    ];
+}
+
 // Two halves: (1) open an existing, real 'main' group and click through every tab
 // (Students/Enrolled/Schedule/Notes) to confirm none of them crash on render — a real
 // group with real enrollments/schedule data exercises this far more realistically than a
@@ -102,7 +110,7 @@ registry.category("web_tour.tours").add("ems_group_form_tabs_and_reinforcement_c
         {
             // Wait for the save to finish: clicking a tab before its re-render lets the form
             // switch back to another page right after the click.
-            trigger: ".o_breadcrumb .active:contains('Tour Reinforcement Group')",
+            trigger: ".o_form_view:has(.o_form_saved) .o_breadcrumb .active:contains('Tour Reinforcement Group')",
             content: "Reinforcement group saved",
         },
         // A reinforcement group has no "Students" tab of its own (removed 2026-09-07 along with
@@ -129,6 +137,7 @@ registry.category("web_tour.tours").add("ems_group_form_tabs_and_reinforcement_c
             content: "Remove the DAM1A search filter",
             run: "click",
         },
+        ...searchGroup("Tour Reinforcement Group"),
         {
             trigger: ".o_list_view .o_data_row td:contains('Tour Reinforcement Group')",
             content: "New reinforcement group confirmed in list",
@@ -150,7 +159,7 @@ registry.category("web_tour.tours").add("ems_group_form_tabs_and_reinforcement_c
             run: "click",
         },
         {
-            trigger: ".o_list_view, .o_breadcrumb a",
+            trigger: "body:not(:has(.modal)) :is(.o_list_view, .o_breadcrumb a)",
             content: "Back in list after deletion (navigating there explicitly if needed)",
             run: () => {
                 document.querySelector(".o_breadcrumb a")?.click();
@@ -214,7 +223,7 @@ registry.category("web_tour.tours").add("ems_group_reactivate_archived_duplicate
             run: "click",
         },
         {
-            trigger: ".o_form_view .o_breadcrumb:contains('Tour Archived Reinforcement Reactivate')",
+            trigger: "body:not(:has(.modal)) .o_form_view:has(.o_form_saved) .o_breadcrumb:contains('Tour Archived Reinforcement Reactivate')",
             content: "Landed on the (now reactivated) group's own form",
         },
         {
@@ -222,6 +231,7 @@ registry.category("web_tour.tours").add("ems_group_reactivate_archived_duplicate
             content: "Back to the list",
             run: "click",
         },
+        ...searchGroup("Tour Archived Reinforcement Reactivate"),
         {
             trigger:
                 ".o_list_view .o_data_row td:contains('Tour Archived Reinforcement Reactivate')",

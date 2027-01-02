@@ -520,7 +520,10 @@ class TestErasmusMobility(ErasmusMobilityCase):
         self.student.has_graduated = True
         wizard = self.env['ems.course_transition_wizard'].create({
             'target_course_id': self.env['ems.course'].search([], limit=1).id})
-        issues = wizard._apply_graduates(self.student)
+        run = self.env['ems.course_transition'].create({
+            'source_course_id': wizard.source_course_id.id, 'target_course_id': wizard.target_course_id.id, 'state': 'applying'})
+        issues = wizard._apply_graduates(run, self.student)
+        self.assertFalse(run.graduates_to_retire, "Nothing left to close for them once the course starts")
         self.assertTrue(self.student.active)
         self.assertTrue(self.student._has_active_portal_user())
         self.assertTrue(any(self.student.display_name in issue for issue in issues))

@@ -107,8 +107,7 @@ registry.category("web_tour.tours").add("ems_attendance_report_wizard", {
 // Self-service 'Attendance reports' screen (pivot/graph on ems.attendance_session_line, no list):
 // entered through the 'Reports' menu's ir.actions.server (action_attendance_reports_open, role-
 // based default domain) rather than the underlying act_window directly — that's the real entry
-// point now. Confirms pivot is the default view, rows drill subject -> student (2 clicks on
-// 'Expand all', per the decision not to add custom auto-expand JS), graph renders, and the unified
+// point now. Confirms pivot is the default view, rows drill subject -> student, graph renders, and the unified
 // PDF wizard is reachable from the Actions (cog) menu instead of a dedicated menu entry.
 registry.category("web_tour.tours").add("ems_attendance_report_analysis", {
     test: true,
@@ -116,14 +115,23 @@ registry.category("web_tour.tours").add("ems_attendance_report_analysis", {
     steps: () => [
         { trigger: ".o_pivot_view .o_pivot_cell_value", content: "Pivot renders by default with at least one value cell" },
         { trigger: ".o_pivot_flip_button, .o_pivot_expand_button", content: "Pivot toolbar loaded" },
+        // Only this tour's subject: the administrator sees the whole centre, whose rows may not all fit
+        // (volume_limits.js, issue #1077).
+        { trigger: ".o_searchview_input", content: "Filter on the subject", run: "edit Attendance Reports Tour Subject" },
+        {
+            trigger: ".o_searchview_autocomplete .o_menu_item b:contains(/^Subject$/)",
+            content: "Search it as a subject",
+            run: "click",
+        },
+        { trigger: ".o_searchview_facet:contains('Attendance Reports Tour Subject')", content: "Filter on" },
         { trigger: ".o_pivot_expand_button", content: "Expand all: Total -> subject", run: "click" },
         {
-            trigger: ".o_pivot_view :contains('Attendance Reports Tour Subject - Tour Topic')",
+            trigger: ".o_pivot tbody th:contains('Attendance Reports Tour Subject - Tour Topic')",
             content: "Subject row appears, with the topic of its schedule block (issue #633)",
         },
         { trigger: ".o_pivot_expand_button", content: "Expand all again: subject -> student", run: "click" },
         {
-            trigger: ".o_pivot_view :contains('Attendance Reports Tour Student')",
+            trigger: ".o_pivot tbody th:contains('Attendance Reports Tour Student')",
             content: "Nested student row appears under the subject",
         },
         // disable_linking: clicking a value cell opens nothing (it used to open the bare lines in a list).

@@ -96,8 +96,9 @@ class EmsCourseTransition(models.Model):
     @api.depends('state', 'record_total', 'record_count', 'graduates_to_retire')
     def _compute_progress(self):
         for run in self:
-            # Of its own step: the numbers are records, and starting the course is a single step.
-            total, count = max(run.record_total, 1), run.record_count
+            # Of its own step: the numbers are records, and starting the course is a single step. The preview's
+            # total is an estimate: what hangs from the records it lists is found on the way.
+            total, count = max(run.record_total, 1), min(run.record_count, run.record_total)
             run.progress = {'done': 100.0, 'preparing': min(99.0, 100.0 * count / total),
                             'cleaning': min(99.0, 100.0 * count / total)}.get(run.state, 0.0)
             run.progress_text = {
@@ -119,6 +120,7 @@ class EmsCourseTransition(models.Model):
     @api.model
     def action_open_transition(self):
         """"Set up the next course": the wizard or, while a transition is starting, that one."""
+        self.check_access('read')
         running = self._ems_starting()
         if running:
             return running.with_env(self.env)._action_form()

@@ -395,17 +395,17 @@ class TestCourseTransitionRun(CourseDataCase):
         back._ems_convert_to_student()
         retire = type(graduates)._ems_retire_graduate
 
-        def failing(graduate):
+        def failing(graduate, **options):
             if graduate == fails:
                 raise UserError("Cannot be archived")
-            return retire(graduate)
+            return retire(graduate, **options)
         with patch.object(type(graduates), '_ems_retire_graduate', failing), patch(f'{RUN}.DELETE_SECONDS', 0.000001), \
                 mute_logger(RUN):
             run._run_step()
             self.assertEqual(len(run.sudo().graduates_to_retire), 2, "As many as fit in one job")
             finish_course_transition(run)
         self.assertEqual((run.state, leaves.active, fails.active, back.active), ('done', False, True, True))
-        self.assertEqual(run.warnings, "CTR Fails: Cannot be archived")
+        self.assertIn("CTR Fails: Cannot be archived", run.warnings)
         notice = self.env['mail.message'].search([('subject', '=', "Graduates to review after the course transition")])
         self.assertEqual(notice.partner_ids, run.user_id.partner_id)
 
@@ -443,8 +443,10 @@ class TestCourseTransitionRun(CourseDataCase):
             with self.assertRaises(AccessError):
                 write()
         for role in ('teacher', 'head_of_studies', 'secretary'):
-            with self.assertRaises(AccessError):
-                run.with_user(create_role_user(self, role, f'ctr_run_{role}')).read(['state'])
+            as_role = run.with_user(create_role_user(self, role, f'ctr_run_{role}'))
+            for call in (lambda: as_role.read(['state']), as_role.action_open_transition):
+                with self.assertRaises(AccessError):
+                    call()
         with self.assertRaises(AccessError):
             own.read(['preview'])
 

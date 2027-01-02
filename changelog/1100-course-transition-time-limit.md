@@ -44,5 +44,13 @@
 ## Course transition (faster in the places that grow):
 
 - The academic history reads and writes each batch of students together, the teachers' calendars are synchronised once per teacher instead of after each change, and the placement asks once which classes and evaluations there are.
+- Starting a roll-call no longer reads the whole history of its students to look for the previous period of the class, so it is no slower with the new condition (690 ms against 722 ms with 2.7 million lines).
 - This branch contains #1099, #1101, #1106 and #1088 (whose version and migration folder, 18.0.0.61.1, it shares). It needs no migration script: the course of the existing records is filled in when the column is created.
 - `tests/test_course_transition_run.py` goes through every model of the mixin: nothing hidden can be reached by any route or role, and a unique constraint that forgets the course fails.
+- Three tests that failed on a database with real data take the fix already made in #936 (`group_tour.js`) and #1077 (`attendance_reports_tour.js`, `test_employee_display_fields.py`), with the same text.
+
+## To merge with #1102 (former students' grades):
+
+- `_retire_batch()` takes `problems` from `_ems_former_access_problems()`, read once for the batch; `_apply_graduates()` stays as here.
+- The evaluations are frozen in `_ems_save_years()`, once the records exist, instead of in the old loop.
+- The sessions are deleted in SQL, which skips #1102's `unlink()`: what it does there goes to a method of its own, called from `unlink()` and, just before hiding the records, from `_apply_deletion()`. Without it former students lose the grades already published.

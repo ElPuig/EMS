@@ -432,16 +432,19 @@ class EmsAttendanceSessionHeader(models.Model):
         teachers are part of a template's identity), but the same class (issue #908). Removed
         students count (active_test=False), since a removal carries over too."""
         self.ensure_one()
-        template = self.attendance_schedule_id.sudo().attendance_template_id
-        return self.with_context(active_test=False).search([
+        schedule = self.attendance_schedule_id.sudo()
+        template = schedule.attendance_template_id
+        # The students are looked at afterwards, in the few sessions found: as a search condition, every
+        # roll-call line of the history of those students was read to start each class (issue #1100).
+        candidates = self.with_context(active_test=False).search([
             ('date', '=', self.date),
             ('end_time', '<=', self.start_time),
             ('id', '!=', self.id),
             ('subject_id', '=', template.subject_id.id),
             ('attendance_schedule_id.attendance_template_id.topic', '=', template.topic),
             ('attendance_schedule_id.attendance_template_id.teacher_ids', 'in', template.teacher_ids.ids),
-            ('attendance_session_line_ids.student_id', 'in', self.attendance_schedule_id.sudo().student_ids.ids),
-        ], order='end_time DESC', limit=1)
+        ], order='end_time DESC')
+        return candidates.filtered(lambda session: session.attendance_session_line_ids.student_id & schedule.student_ids)[:1]
 
     def _auto_populate_lines(self):
         """Populate session lines when created via ORM (onchange doesn't fire outside form view)."""

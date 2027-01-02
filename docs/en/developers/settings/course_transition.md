@@ -110,7 +110,7 @@ In the same transaction `_detach()` empties what would keep pointing at a hidden
 
 | Group | Runs | Notes |
 |---|---|---|
-| `ems.group_academic_admin` | Read | Settings → EMS Management → "Course transitions" lists them; launching is the wizard's |
+| `ems.group_academic_admin` | Read | Settings → EMS Management → "Course transitions launched" lists them; launching is the wizard's |
 | Everybody else | None | |
 
 Nobody creates, edits or deletes a run by RPC: only the server does. `preview`, `cursor`, `job_uuid`, `graduates_to_retire` and the mark are `NO_ACCESS` fields.
@@ -131,3 +131,7 @@ The whole centre in one run (12 studies, 1,145 students, some 100 teachers), on 
 | Peak memory | 303 MB | 320 MB |
 
 (The pessimistic copy has every last-year student, 409, graduating and leaving.) Production is some 15% slower than the machine measured. Against 120 s and 60 s, `applying` keeps twice what it needs in the pessimistic case. It grows with the students, teachers and enrollments in scope and not with the courses stored, so if it ever came close, running the transition by groups of studies divides it. Going over a limit does no harm: the transaction is undone and the run ends as "Not applied".
+
+Hiding the records costs the rest of EMS nothing that can be noticed. A roll-call of some 23 students, taken by its teacher over the pessimistic copy (median of 45, before / with the mixin): opening the list of classes 853 / 851 ms, starting the roll-call 722 / 690 ms, marking a student 90 / 90 ms, reading its lines 4 / 4 ms. Starting it would have been 50% slower, because looking for the previous period of the same class read every line of the history of its students: `_previous_period()` now looks at the students only in that day's few sessions.
+
+An interrupted run was checked on a copy by killing the process (`kill -9`) in the middle of `applying` (nothing had changed, the next job applied it whole) and of `cleaning` (it went on with the rows left).

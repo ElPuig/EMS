@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from datetime import datetime
 
 from psycopg2.extras import Json
 
@@ -101,14 +100,14 @@ def _ems_seed_current_course(env):
     """res.company.current_course_id is never auto-seeded on a fresh install (the code itself
     already documents this gap - see res.company.get_current_course_or_raise()) - nothing sets
     it, so a freshly installed instance runs with no operational course at all until an admin
-    configures one by hand. Seeds a real course for the actual installation year (no Sept-Aug
-    academic-year cutover logic - not worth it yet, per the developer) and sets it as current, so
-    a fresh install starts in a sane state.
+    configures one by hand. Seeds the course of the installation date, which starts on the first
+    day of classes (an installation made in January belongs to the course of the year before), and
+    sets it as current, so a fresh install starts in a sane state.
 
     Reuses an existing course for that year if one already exists (e.g. an existing
     installation's __import__-owned courses already cover it) instead of creating a
     duplicate - ems.course's own unique_course_name constraint would block that anyway."""
-    year = datetime.now().year
+    year = env['ems.course']._ems_course_start_year()
     course = env['ems.course'].search([('start', '=', year)], limit=1) \
         or env['ems.course'].create({'start': year, 'end': year + 1})
     env['res.company'].search([]).write({'current_course_id': course.id})

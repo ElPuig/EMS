@@ -396,7 +396,7 @@ involved, since `ems.attendance_schedule` create/unlink are ACL-revoked too as o
 
 ## Known limitations
 
-- **No setting for the first and last day of classes**: 1 September and 1 July are fixed in `ems.course._ems_timetable_dates()`.
+- **The first and last day of classes** are the **Course dates** setting (see [`course.md`](../settings/course.md#the-course-a-timetable-is-for)); templates already created keep their dates when it changes.
 - **A template's dates are only set when it is created**: changing the dates of a schedule block whose class already has a template (same subject, groups and teachers) leaves the template with the dates it had.
 - **Auto-assigned color is cosmetic only** — it exists to visually tell templates apart in the list view, nothing else reads it (no calendar/kanban `highlight_color` currently wired to it). See [Free-pick color widget](../shared/color_widget.md) for the rotation logic and the "all red" issue it replaced.
 - **`study_ids` desync risk: resolved (2026-08-11), left here for history.** `group_ids`/`study_ids` used to be directly editable by hand before `has_sessions` became true, risking a stale-but-consistent `study_ids` if only `group_ids` was edited. Both fields are now unconditionally locked (see "Lock extended..." above) - a template's `group_ids`/`study_ids` can no longer be edited directly at all, only ever recomputed by the sync pipeline itself, so this specific desync path no longer exists.

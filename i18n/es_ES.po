@@ -74783,3 +74783,74 @@ msgstr "Al descartar una ausencia por este motivo se registra el fichaje del doc
 #: code:addons/ems/models/employees/absence_pending.py:0
 msgid "The discarded hours count as worked."
 msgstr "Las horas descartadas cuentan como trabajadas."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label\" style=\"width: 14ch;\">First day</span>"
+msgstr "<span class=\"o_form_label\" style=\"width: 14ch;\">Primer día</span>"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "<span class=\"o_form_label\" style=\"width: 14ch;\">Last day</span>"
+msgstr "<span class=\"o_form_label\" style=\"width: 14ch;\">Último día</span>"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid ""
+"Classes must end, the following year, on an earlier day of the year than the"
+" one they start on."
+msgstr ""
+"Las clases deben terminar, al año siguiente, en un día del año anterior al "
+"de inicio."
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_end_day
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_end_day
+msgid "Course End Day"
+msgstr "Día de fin de curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_end_month
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_end_month
+msgid "Course End Month"
+msgstr "Mes de fin de curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_start_day
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_start_day
+msgid "Course Start Day"
+msgstr "Día de inicio de curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_res_company__course_start_month
+#: model:ir.model.fields,field_description:ems.field_res_config_settings__course_start_month
+msgid "Course Start Month"
+msgstr "Mes de inicio de curso"
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid "Course dates"
+msgstr "Fechas del curso"
+
+#. module: ems
+#: model:ir.model.fields,field_description:ems.field_resource_calendar_attendance__calendar_id
+msgid "Resource's Calendar"
+msgstr "Calendario del recurso"
+
+#. module: ems
+#. odoo-python
+#: code:addons/ems/models/settings/company.py:0
+msgid "The course dates use a day that does not exist."
+msgstr "Las fechas del curso usan un día que no existe."
+
+#. module: ems
+#: model_terms:ir.ui.view,arch_db:ems.res_config_settings_view_form
+msgid ""
+"The first and last day of classes, every year. The course starts on the "
+"first one: before it, the current course is the one that began the previous "
+"year. New timetables are dated between both."
+msgstr ""
+"El primer y el último día de clase, cada año. El curso empieza el primero: "
+"antes, el curso actual es el que empezó el año anterior. Los horarios nuevos"
+" se fechan entre ambos."

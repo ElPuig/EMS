@@ -71,13 +71,15 @@ flowchart TD
 
 ## The course a timetable is for
 
-`_ems_timetable_dates()` returns the first and last day (1 September to 1 July) of the classes a timetable written today is for. The timetable sync dates every new attendance template with it (see [`attendance_template.md`](../attendance/attendance_template.md)), so nothing else may derive a course from the calendar year.
+`_ems_timetable_dates()` returns the first and last day of the classes a timetable written today is for. The timetable sync dates every new attendance template with it (see [`attendance_template.md`](../attendance/attendance_template.md)), so nothing else may derive a course from the calendar year.
 
 | Today | Course |
 |-------|--------|
-| 1 September to 31 December | The one that has just started |
-| 1 January to 1 July | The same one, started the previous September |
-| 2 July to 31 August | The one starting next September: classes are over, so what is being prepared is the next course |
+| From the first day to 31 December | The one that has just started |
+| 1 January to the last day | The same one, started the previous year |
+| After the last day, before the first | The one starting next: classes are over, so what is being prepared is the next course |
+
+The first and last day of classes are the **Course dates** setting (`res.company.course_start_day/month`, `course_end_day/month`; 1 September and 30 June by default). `_ems_course_start_year()` gives the year the course of today's date started in, and `post_init_hook` uses it to seed the current course of a fresh installation, so one made between January and August gets the course that began the year before. `date_range()`, the 1 September to 31 August window that per-course counts use, doesn't depend on the setting.
 
 A course ahead of that wins: the centre's current course (`res.company.current_course_id`) after an early [course transition](course_transition_wizard.md), or the course the teachers' own schedules belong to (`resource.calendar.course_id`), which a study moved before the rest already has. A course left behind never does, so a transition still pending in September doesn't date the new timetables in the past.
 
@@ -157,8 +159,7 @@ def _ems_seed_current_course(env):
 Deliberately a plain calendar year, no September/August academic-year cutover logic — decided
 against for now (not worth the complexity yet). Reuses an existing course for that year instead
 of creating a duplicate if that course already exists (`unique_course_name` would
-block a real duplicate anyway). On an installation made between January and August, the administrator
-has to set the course being taught in the settings: until then, timetables are dated in the seeded one. `migrations/18.0.0.28.0/post-migrate.py::_backfill_current_course_id`
+block a real duplicate anyway). `migrations/18.0.0.28.0/post-migrate.py::_backfill_current_course_id`
 covers the equivalent for an already-existing install that somehow never configured one — a no-op
 for an install that already has (this box's own DB included).
 

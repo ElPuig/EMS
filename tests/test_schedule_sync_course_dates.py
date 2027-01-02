@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.ems.models.shared.datetime_utils import EmsDatetimeUtils
@@ -80,7 +81,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
         with self._today(2027, 1, 11):
             self._save([self._cell()])
             self.assertEqual(self._offered('2027-01-11'), [8.0])
-            self._assert_dates(self._templates(), (2026, 9, 1), (2027, 7, 1))
+            self._assert_dates(self._templates(), (2026, 9, 1), (2027, 6, 30))
 
     def test_changes_to_an_existing_class_in_january_keep_its_dates(self):
         with self._today(2026, 9, 7):
@@ -91,7 +92,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
             self._save([self._cell(10.0, space=self.other_space), self._cell(9.0, self.other_subject)])
             self.assertEqual(self._templates(), template)
             self.assertEqual(self._templates(self.other_subject), untouched)
-            self._assert_dates(template | untouched, (2026, 9, 1), (2027, 7, 1))
+            self._assert_dates(template | untouched, (2026, 9, 1), (2027, 6, 30))
             self.assertEqual(self._offered('2027-01-11'), [9.0, 10.0])
 
     def test_class_split_between_two_teachers_in_january_is_offered_to_both(self):
@@ -99,7 +100,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
             self._save([self._cell(), self._cell(9.0)])
         with self._today(2027, 1, 11):
             self._save([self._cell(9.0)], self.colleague)
-            self._assert_dates(self._templates(), (2026, 9, 1), (2027, 7, 1))
+            self._assert_dates(self._templates(), (2026, 9, 1), (2027, 6, 30))
             self.assertEqual(self._offered('2027-01-11'), [8.0, 9.0])
             self.assertEqual(self._offered('2027-01-11', self.colleague), [9.0])
 
@@ -110,7 +111,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
                 self._cell(subject=self.other_subject, date_from=date(2027, 3, 1)),
             ])
             self._assert_dates(self._templates(), (2026, 9, 1), (2027, 2, 28))
-            self._assert_dates(self._templates(self.other_subject), (2027, 3, 1), (2027, 7, 1))
+            self._assert_dates(self._templates(self.other_subject), (2027, 3, 1), (2027, 6, 30))
 
     def test_conflicts_between_dated_and_undated_classes_in_january(self):
         Template = self.env['ems.attendance_template']
@@ -128,10 +129,10 @@ class TestScheduleSyncCourseDates(TransactionCase):
     # --- Around the end of a course and the beginning of the next one ------------------------
 
     def test_june_and_the_last_day_belong_to_the_current_course(self):
-        for index, day in enumerate(((2027, 6, 14), (2027, 7, 1))):
+        for index, day in enumerate(((2027, 6, 14), (2027, 6, 30))):
             with self.subTest(day=day), self._today(*day):
                 self._save([self._cell(8.0 + index)])
-                self._assert_dates(self._templates(), (2026, 9, 1), (2027, 7, 1))
+                self._assert_dates(self._templates(), (2026, 9, 1), (2027, 6, 30))
                 self._save([])
 
     def test_june_schedule_already_in_the_next_course(self):
@@ -140,7 +141,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
         self.teacher.resource_calendar_id.course_id = self.next_course
         with self._today(2027, 6, 28):
             self._save([self._cell()])
-            self._assert_dates(self._templates(), (2027, 9, 1), (2028, 7, 1))
+            self._assert_dates(self._templates(), (2027, 9, 1), (2028, 6, 30))
 
     def test_summer_schedules_are_for_the_next_course(self):
         for current in (self.course, self.next_course):
@@ -148,7 +149,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
             for day in ((2027, 7, 2), (2027, 8, 30), (2027, 9, 6)):
                 with self.subTest(current=current.name, day=day), self._today(*day):
                     self._save([self._cell()])
-                    self._assert_dates(self._templates(), (2027, 9, 1), (2028, 7, 1))
+                    self._assert_dates(self._templates(), (2027, 9, 1), (2028, 6, 30))
                     self.assertEqual(self._offered('2027-09-06'), [8.0])
                     self._save([])
 
@@ -158,8 +159,24 @@ class TestScheduleSyncCourseDates(TransactionCase):
         for day, start in (((2026, 9, 1), 2026), ((2026, 12, 31), 2026), ((2027, 1, 1), 2026), ((2027, 8, 1), 2027)):
             with self.subTest(day=day), self._today(*day):
                 self._save([self._cell()])
-                self._assert_dates(self._templates(), (start, 9, 1), (start + 1, 7, 1))
+                self._assert_dates(self._templates(), (start, 9, 1), (start + 1, 6, 30))
                 self._save([])
+
+    def test_the_dates_are_the_ones_of_the_settings(self):
+        self.env.company.write({'course_start_month': '9', 'course_start_day': 12,
+                                'course_end_month': '6', 'course_end_day': 19})
+        courses = self.env['ems.course']
+        for day, start in (((2027, 1, 11), 2026), ((2027, 9, 11), 2026), ((2027, 9, 12), 2027)):
+            with self.subTest(day=day), self._today(*day):
+                self.assertEqual(courses._ems_course_start_year(), start)
+        with self._today(2027, 1, 11):
+            self._save([self._cell()])
+            self._assert_dates(self._templates(), (2026, 9, 12), (2027, 6, 19))
+
+    def test_the_course_dates_must_exist_and_span_two_years(self):
+        for values in ({'course_end_day': 31}, {'course_end_month': '10'}):
+            with self.subTest(values=values), self.assertRaises(ValidationError):
+                self.env.company.write(values)
 
     # --- Correcting what was already created (the migration's helper) ------------------------
 
@@ -186,8 +203,8 @@ class TestScheduleSyncCourseDates(TransactionCase):
             self.assertEqual(self._offered('2027-01-18'), [9.0])
 
             self.assertEqual(self._correct(), template | dated)
-            self._assert_dates(template, (2026, 9, 1), (2027, 7, 1))
-            self._assert_dates(dated, (2027, 1, 11), (2027, 7, 1))
+            self._assert_dates(template, (2026, 9, 1), (2027, 6, 30))
+            self._assert_dates(dated, (2027, 1, 11), (2027, 6, 30))
             self.assertEqual(self._offered('2027-01-18'), [8.0, 9.0])
             self.assertFalse(self._correct())
 
@@ -195,7 +212,7 @@ class TestScheduleSyncCourseDates(TransactionCase):
         with self._today(2027, 1, 11):
             self._save([
                 self._cell(),
-                self._cell(9.0, self.other_subject, date_from=date(2027, 9, 1), date_to=date(2028, 7, 1)),
+                self._cell(9.0, self.other_subject, date_from=date(2027, 9, 1), date_to=date(2028, 6, 30)),
             ])
             self.assertFalse(self._correct(), "a right class, and one dated by hand in the next course")
             template = self._templates()
@@ -217,5 +234,5 @@ class TestScheduleSyncCourseDates(TransactionCase):
             with self.assertLogs('odoo.addons.ems.models.attendance.attendance_template', 'WARNING') as logs:
                 self.assertEqual(self._correct(), template)
             self.assertEqual(len(logs.output), 1)
-            self._assert_dates(template, (2026, 9, 1), (2027, 7, 1))
+            self._assert_dates(template, (2026, 9, 1), (2027, 6, 30))
             self.assertEqual(self._offered('2027-01-18'), [8.0])

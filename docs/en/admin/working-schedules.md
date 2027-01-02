@@ -178,7 +178,7 @@ The same weekday/time/room slot can hold two different subjects across the year 
 
 Both cards then show up side by side on the read-only weekly grid, instead of one hiding the other. Leaving a card's date fields blank means "valid all course year" — the normal, unchanged default for a card that never needs to hand off to anything else.
 
-**Which course a class belongs to.** A class with no dates of its own is taken as taught from 1 September to 1 July of the course being taught, also when you add it in the middle of the course: the teacher can take its attendance from that same day. In July and August, once classes are over, the timetables you enter are for the course that starts in September, so their classes aren't offered for roll-call until then.
+**Which course a class belongs to.** A class with no dates of its own is taken as taught from the first to the last day of classes (the **Course dates** setting) of the course being taught, also when you add it in the middle of the course: the teacher can take its attendance from that same day. In July and August, once classes are over, the timetables you enter are for the course that starts in September, so their classes aren't offered for roll-call until then.
 
 ---
 

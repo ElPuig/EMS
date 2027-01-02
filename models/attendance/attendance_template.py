@@ -1208,9 +1208,11 @@ class EmsAttendanceTemplate(models.Model):
 		were nobody could take their attendance. Those are logged for someone to review."""
 		utils, a_year = self.env['ems.datetime_utils'], relativedelta(years=1)
 		start, end = self.env['ems.course']._ems_timetable_dates()
+		# The mistake wrote 1 July, whatever the last day of classes set in the settings is now.
+		wrong_start, wrong_end = start + a_year, end.replace(year=end.year + 1, month=7, day=1)
 		candidates = self.search([
 			('create_date', '>=', utils.start_of_local_day(end.replace(month=1, day=1))),
-			'|', ('start_date', '=', start + a_year), ('end_date', '=', end + a_year),
+			'|', ('start_date', '=', wrong_start), ('end_date', '=', wrong_end),
 		])
 		corrected = self.browse()
 		for template in candidates:
@@ -1218,9 +1220,9 @@ class EmsAttendanceTemplate(models.Model):
 				continue  # its teachers' schedules already belong to the next course
 			blocks = template.attendance_schedule_ids.calendar_attendance_ids
 			new_start, new_end = template.start_date, template.end_date
-			if new_start == start + a_year and new_start not in blocks.mapped('date_from'):
+			if new_start == wrong_start and new_start not in blocks.mapped('date_from'):
 				new_start = start
-			if new_end == end + a_year and new_end not in blocks.mapped('date_to'):
+			if new_end == wrong_end and new_end not in blocks.mapped('date_to'):
 				new_end = end
 			if (new_start, new_end) == (template.start_date, template.end_date) or new_start > new_end:
 				continue

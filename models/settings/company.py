@@ -144,6 +144,14 @@ class ems_company(models.Model):
     schedule_import_first_entry_time = fields.Float(default=8.0)
     schedule_import_last_entry_time  = fields.Float(default=21.0)
 
+    # The first and last day of classes, every year (no year). A course starts on the first one, so
+    # between January and then the current course is the one that started the year before; the
+    # timetables are dated with both (ems.course._ems_timetable_dates()).
+    course_start_day = fields.Integer(default=1)
+    course_start_month = fields.Selection(selection=MONTHS, default='9', required=True)
+    course_end_day = fields.Integer(default=30)
+    course_end_month = fields.Selection(selection=MONTHS, default='6', required=True)
+
     # Issue #276 - yearly period (no year: it repeats every year) during which students and
     # families can file convalidation requests from the portal, in the centre's local time. Staff
     # handle requests at any time. See docs/en/developers/grades/convalidation.md.
@@ -329,6 +337,18 @@ class ems_company(models.Model):
                     'preenrollment_end_day', 'preenrollment_end_month', 'preenrollment_end_time')
     def _check_preenrollment_period(self):
         self._ems_check_yearly_period('preenrollment', _("pre-enrollment period"))
+
+    @api.constrains('course_start_day', 'course_start_month', 'course_end_day', 'course_end_month')
+    def _check_course_dates(self):
+        for company in self:
+            start = (int(company.course_start_month), company.course_start_day)
+            end = (int(company.course_end_month), company.course_end_day)
+            # A non-leap year: the dates have to be the same every year, so no 29 February.
+            if any(not 1 <= day <= calendar.monthrange(2001, month)[1] for month, day in (start, end)):
+                raise ValidationError(_("The course dates use a day that does not exist."))
+            if end >= start:
+                raise ValidationError(_(
+                    "Classes must end, the following year, on an earlier day of the year than the one they start on."))
 
     def _ems_check_yearly_period(self, prefix, period):
         """Validates the yearly period whose fields start with `prefix` ('<prefix>_start_day',

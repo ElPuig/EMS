@@ -1130,7 +1130,11 @@ class TestAttendanceReportsVolume(AttendanceReportCommon):
             self._print(self._one_page_per_break, LONG_REPORT_BYTES=0, LONG_REPORT_MAX_PAGES=2)
 
     def test_long_pdf_is_numbered_as_a_whole(self):
-        version = subprocess.run([_get_wkhtmltopdf_bin(), '--version'], capture_output=True, text=True, check=False).stdout
+        try:
+            version = subprocess.run(
+                [_get_wkhtmltopdf_bin(), '--version'], capture_output=True, text=True, check=False).stdout
+        except OSError:
+            self.skipTest("wkhtmltopdf isn't installed.")
         if 'patched qt' not in version:
             self.skipTest("Only wkhtmltopdf's patched build prints headers and footers.")
         self._add_students(6)

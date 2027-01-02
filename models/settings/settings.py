@@ -85,6 +85,10 @@ class ems_settings(models.TransientModel):
    convalidation_attendance_notice = fields.Html(related="company_id.convalidation_attendance_notice", readonly=False)
    convalidation_sign_by_delegation = fields.Boolean(related="company_id.convalidation_sign_by_delegation", readonly=False)
 
+   course_start_day = fields.Integer(related="company_id.course_start_day", readonly=False)
+   course_start_month = fields.Selection(related="company_id.course_start_month", readonly=False)
+   course_end_day = fields.Integer(related="company_id.course_end_day", readonly=False)
+   course_end_month = fields.Selection(related="company_id.course_end_month", readonly=False)
    current_course_id = fields.Many2one(comodel_name="ems.course", related="company_id.current_course_id", readonly=False)
    enrollment_course_id = fields.Many2one(comodel_name="ems.course", related="company_id.enrollment_course_id", readonly=False)
    # NOTE: cannot be named 'default_*' here — res.config.settings treats that prefix as a special

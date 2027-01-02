@@ -4,7 +4,7 @@ import pytz
 
 from odoo.tests.common import TransactionCase
 
-from .common import mock_outgoing_email
+from .common import make_working_day, mock_outgoing_email
 
 
 class TestPublicHoliday(TransactionCase):
@@ -148,6 +148,8 @@ class TestPublicHoliday(TransactionCase):
         # The job's own notion of "yesterday" (datetime.today(), server time), so the test can't
         # drift a day from it around midnight.
         yesterday = datetime.today().date() - timedelta(days=1)
+        # Two public holidays cannot overlap, and the database may already have one that day.
+        make_working_day(self, yesterday)
         self.env['resource.calendar.leaves'].with_context(
             default_calendar_id=self.other_calendar.id,
         ).create({

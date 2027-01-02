@@ -66,13 +66,13 @@
                             {'style' : 'width:20%;', 'label' : 'student'},
                             {'style' : '', 'label' : 'comment'}
                         ]"/>
-                        <!-- Note: 'self' will be an 'attendance_session_line' object and is necessary to run the 'report_eval' method from the 'details_table' template. -->
+                        <!-- 'value': a field path of the ems.attendance_session_line (_ems_report_value, in the 'details_table' template). -->
                         <t t-set="rows" t-value="[
-                            {'style' : '', 'value' : 'self.attendance_session_id.date'},
-                            {'style' : '', 'value' : 'self.status_id.name'},
-                            {'style' : '', 'value' : 'self.attendance_session_id.session_teacher_id.display_name'},
-                            {'style' : '', 'value' : 'self.student_id.display_name'},
-                            {'style' : '', 'value' : 'self.notes'},
+                            {'style' : '', 'value' : 'attendance_session_id.date'},
+                            {'style' : '', 'value' : 'status_id.name'},
+                            {'style' : '', 'value' : 'attendance_session_id.session_teacher_id.display_name'},
+                            {'style' : '', 'value' : 'student_id.display_name'},
+                            {'style' : '', 'value' : 'notes'},
                         ]"/>
                         <t t-call="ems.attendance_template_details_table"/>
                         <p style="page-break-after:always;" />

@@ -325,6 +325,7 @@ class EmsNoticeLine(models.Model):
             if not email_normalize(line.email):
                 raise ValidationError(_("%(email)s is not a valid email address.", email=line.email))
 
+    @api.private
     def send_notification(self):
         self.ensure_one()
 

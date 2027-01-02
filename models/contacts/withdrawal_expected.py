@@ -22,10 +22,13 @@ class EmsWithdrawalExpectedPartner(models.Model):
     _inherit = 'res.partner'
 
     withdrawal_expected = fields.Boolean(string="Expected withdrawal", readonly=True, copy=False, tracking=True)
-    withdrawal_expected_date = fields.Datetime(string="Expected withdrawal since", readonly=True, copy=False)
+    # groups: the staff's working notes about the student, never on his own portal account.
+    withdrawal_expected_date = fields.Datetime(string="Expected withdrawal since", readonly=True, copy=False,
+                                               groups='base.group_user')
     withdrawal_expected_by_id = fields.Many2one(string="Expected withdrawal marked by", comodel_name='res.users',
-                                                readonly=True, copy=False)
-    withdrawal_expected_note = fields.Text(string="Expected withdrawal note", readonly=True, copy=False)
+                                                readonly=True, copy=False, groups='base.group_user')
+    withdrawal_expected_note = fields.Text(string="Expected withdrawal note", readonly=True, copy=False,
+                                           groups='base.group_user')
     can_mark_withdrawal_expected = fields.Boolean(string="Can mark an expected withdrawal",
                                                   compute='_compute_can_mark_withdrawal_expected')
     # For the Schedule tab (readonly_schedule_grid): the subjects the student is not expected at,

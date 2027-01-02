@@ -33,6 +33,7 @@ from . import test_convalidation_em_pending
 from . import test_convalidation_requested_grade
 from . import test_certificate
 from . import test_portal_certificate
+from . import test_portal_client_calls
 from . import test_certificate_tour
 from . import test_convalidation_period
 from . import test_preenrollment_period

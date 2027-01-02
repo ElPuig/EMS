@@ -367,6 +367,17 @@ class TestAttendanceReportWizards(AttendanceReportCommon):
         self.assertEqual(values['doc_ids'], [wizard.id])
         self.assertEqual(len(values['main'].overall), 2)
 
+    def test_the_detail_table_shows_the_fields_of_each_line(self):
+        self.line_recent.notes = 'A note of the detail table'
+        wizard = self._wizard(report_type='student', student_id=self.student1.id,
+                              from_date=self.old_date, to_date=self.today)
+        html = self.env['ir.actions.report']._render_qweb_html(
+            'ems.action_attendance_report_student', wizard.ids)[0].decode()
+        self.assertIn('A note of the detail table', html)
+        self.assertIn(self.line_recent.status_id.name, html)
+        self.assertEqual(self.line_recent._ems_report_value('attendance_session_id.date'),
+                         self.line_recent.attendance_session_id.date)
+
     def test_report_filename_names_the_selected_element(self):
         # The filename expression is evaluated as the download controller does.
         for vals, element in [

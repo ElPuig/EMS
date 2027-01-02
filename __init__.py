@@ -83,6 +83,8 @@ def post_init_hook(env):
     env['res.company']._ems_seed_phone_storage_levels()
     env['ems.strike.reason']._ems_seed_notify_family_now()
     env['ems.convalidation.info_reason']._ems_seed_requires_verification()
+    # Issue #1088: a strike's hours never count as worked.
+    env['ems.absence_pending.discard_reason']._ems_seed_counts_as_worked()
     # Issue #828: a new installation counts a student walkout's hours from the moment of the proposal.
     env['res.company'].search([]).write({'walkout_count_from': 'proposal'})
     # Issue #904: EMS's .po files also rename native 'hr' terms (job positions, work locations), but
